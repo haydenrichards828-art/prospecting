@@ -2012,3 +2012,9 @@ body.h-ltab.h-lsheet .ltab3.l15 .lt3>:nth-child(2){display:none!important}
 #main .cl2 .num2{min-height:54px!important;height:54px!important}
 #main .cl2 .fh6{margin-bottom:0!important}
 #main .cl2 .bar2x button{min-height:50px!important;height:50px!important}
+/* Result sheet when calling from the list */
+.ls21{display:flex;flex-direction:column;gap:10px}
+.ls21a{color:var(--t2);font-size:14px}
+.ls21n{width:100%;box-sizing:border-box;min-height:72px;padding:10px 12px;background:var(--sub);color:var(--t1);border:1px solid var(--hair);font:inherit;font-size:16px;resize:vertical}
+.ls21 .bar2x button{min-height:56px}
+.ls21o{width:100%}
