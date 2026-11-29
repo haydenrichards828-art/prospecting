@@ -2005,3 +2005,10 @@ body.h-ltab.h-lsheet .ltab3.l15 .lt3>:nth-child(2){display:none!important}
 .photo2:not(.svon) img.sv16{opacity:0}
 .photo2 .credit,.photo2 .svt,.photo2 .sv{z-index:2}
 @media (prefers-reduced-motion:reduce){.photo2 img.sv16{transition:none}}
+/* Call screen, tighter (29 Nov): smaller gaps so the whole call fits a laptop screen without scrolling */
+#main .cl2{gap:14px!important;padding-top:14px!important;padding-bottom:14px!important}
+#main .cl2 label.nw2{margin-top:2px!important;margin-bottom:0!important;gap:6px!important}
+#main .cl2 label.nw2 .h{margin-bottom:0!important}
+#main .cl2 .num2{min-height:54px!important;height:54px!important}
+#main .cl2 .fh6{margin-bottom:0!important}
+#main .cl2 .bar2x button{min-height:50px!important;height:50px!important}
