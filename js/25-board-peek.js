@@ -3,7 +3,7 @@
 // like Trello on a phone or the board view on a fold phone. The edge of the next column shows at the right (and the previous
 // at the left once you've moved). Tap an edge, or swipe, to move one column over.
 (function(){
-const PEEK = 36, MINW = 290;
+const PEEK = 30, MINW = 290;
 function setup(){
   const bd = document.querySelector('#main .bd3'); if (!bd) return;
   const cols = [...bd.querySelectorAll(':scope > .bc3')], W = bd.clientWidth; if (!cols.length || !W) return;
