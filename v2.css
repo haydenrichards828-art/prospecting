@@ -2170,3 +2170,30 @@ button.xr2.v23t b.q23{color:#93c0ff}
   .sfc16.on{border-color:#2f5fbf}
 }
 @media print{.sf16{display:none!important}.dlw16{display:block}}
+
+/* Call screen fit (1 Dec): nothing runs past the bottom on a 1280x720 screen */
+.rm28{display:flex;gap:16px;margin-top:6px;font-size:14px;color:var(--t2)}
+.rm28 span{display:inline-flex;align-items:center;gap:6px}
+#main .cr2 .prop2 .pcol2{min-height:0!important}
+#main .cr2 .prop2 .pcol2 .photo2{min-height:clamp(140px,26vh,270px)!important}
+#main .cr2 .sales2 .gain2{display:block;margin:2px 0 0;font-size:13px;line-height:18px;font-weight:600}
+#main .cr2 .sales2 .gain2:not(.up):not(.dn){color:var(--t2)}
+#main .cr2 .sales2{gap:8px}
+#main .cr2 .calls2{min-height:120px}
+
+/* Lead sheet fit (1 Dec): two columns on a computer, so a buyer's matches sit beside the notes instead of below */
+@media (min-width:1000px){
+  .sheet.lsheet.two29{max-width:min(1000px,94vw)!important;width:min(1000px,94vw)}
+  #sheet.lsheet>.lrow29{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:stretch;padding:0!important;border-bottom:0!important}
+  .lc29{min-width:0;display:flex;flex-direction:column}
+  .lc29.r{border-left:1px solid #232831}
+  /* each section keeps the look it has in the single column sheet */
+  #sheet.lsheet .lc29>*{margin:0!important;padding:12px 16px!important;border:0!important;border-bottom:1px solid #232831!important;border-radius:0!important;box-shadow:none!important;background:none!important}
+  #sheet.lsheet .lc29>*:last-child{border-bottom:0!important}
+  #sheet.lsheet .lc29>.laddr,#sheet.lsheet .lc29>.lcta:not(:last-of-type){border-bottom:0!important}
+  #sheet.lsheet .lc29>.laddr{padding-top:4px!important;padding-bottom:10px!important}
+  #sheet.lsheet .lc29>.lcta{padding-top:0!important}
+  #sheet.lsheet .lc29>.pm23{padding-top:6px!important;padding-bottom:6px!important;border-bottom:0!important}
+  #sheet.lsheet .lc29>.tg23{padding-top:4px!important;padding-bottom:10px!important;border-bottom:0!important}
+  #sheet.lsheet .lc29>[hidden],#sheet.lsheet .lc29>:empty{display:none}
+}
