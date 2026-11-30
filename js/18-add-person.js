@@ -21,14 +21,12 @@ function open(kind){ const side = kind === 'buyer' ? 'buyer' : 'seller'; if (kin
   openSheet2('Add a person', `<div class="ad16">
     <div class="kd16" role="tablist" aria-label="What are they">${KINDS.map(([k, l, ic]) => `<button role="tab" type="button" data-k="${k}" aria-selected="${k === S.ad16.kind}" class="${k === S.ad16.kind ? 'on' : ''}" onclick="AD16.kind('${k}')">${IC(ic)}<span>${l}</span></button>`).join('')}</div>
     <div id="ad_sideslot"></div>
-    <div class="gr16">
+    <div class="gr16 r3_16 one16">
       <label class="fl2">Name<input id="ap_name" autocomplete="off"></label>
       <label class="fl2">Phone<input id="ap_phone" inputmode="tel" autocomplete="off" onblur="AD16.dupe()"></label>
-      <div id="ad_dupe" class="sp16"></div>
-    </div>
-    <div class="gr16 as16 one16">
       <label class="fl2 aw16">Address<input id="ap_addr" placeholder="Start typing, like 12 Smith St Thirroul" autocomplete="off" role="combobox" aria-autocomplete="list" aria-controls="ad_hits" aria-expanded="false" oninput="AD16.find(this.value)" onkeydown="AD16.key(event)"><div id="ad_hits" class="qhits2" role="listbox"></div></label>
       <input type="hidden" id="ap_sub">
+      <div id="ad_dupe" class="sp16"></div>
       <div id="ad_link" class="sp16"></div>
     </div>
     <datalist id="sublist16">${(typeof SUBURBS !== 'undefined' ? SUBURBS : []).map(s => `<option value="${esc(s)}">`).join('')}</datalist>
@@ -96,18 +94,19 @@ function date(v){ const a = S.ad16; a.when = v ? sydToISO(v + 'T10:00') : null; 
 let ft = 0;
 // a suburb typed at the end of the address ("12 Smith St Thirroul")
 function subOf(t){ const l = t.toLowerCase().replace(/[,\s]+$/, ''); return (typeof SUBURBS !== 'undefined' ? SUBURBS : []).filter(x => l.endsWith(' ' + x.toLowerCase()) || l.endsWith(',' + x.toLowerCase())).sort((x, y) => y.length - x.length)[0] || null; }
-function find(v){ clearTimeout(ft); const a = S.ad16; a.pid = null; a.hi = -1; $('#ap_sub').value = ''; $('#ad_link').innerHTML = ''; const q0 = v.trim(); if (q0.length < 4){ $('#ad_hits').innerHTML = ''; $('#ap_addr').setAttribute('aria-expanded', 'false'); return; }
+function find(v){ clearTimeout(ft); const a = S.ad16; a.pid = null; a.hi = -1; $('#ap_sub').value = ''; $('#ad_link').innerHTML = ''; $('#ap_addr').parentElement.classList.remove('lk16'); $('#ap_addr').title = ''; const q0 = v.trim(); if (q0.length < 4){ $('#ad_hits').innerHTML = ''; $('#ap_addr').setAttribute('aria-expanded', 'false'); return; }
   const sub = subOf(q0), q = sub ? q0.slice(0, q0.toLowerCase().lastIndexOf(sub.toLowerCase())).replace(/[,\s]+$/, '') : q0;
   ft = setTimeout(async () => { let r; try { r = await api('search', { q: q.length >= 3 ? q : q0 }); } catch { return; } if ($('#ap_addr')?.value.trim() !== q0) return;
     const same = p => !sub || String(p.suburb || '').toLowerCase() === sub.toLowerCase();
     const props = (r.props || []).filter(same).slice(0, 6), leads = (r.leads || []).slice(0, 2); a.hits = props; $('#ap_addr').setAttribute('aria-expanded', String(!!(props.length || leads.length)));
     $('#ad_hits').innerHTML = leads.map(l => `<button type="button" class="dup" onclick="closeOv();openLead(${l.id})">${ic2('lead', 15)}<span><b>Already a lead: ${esc(leadTitle(l))}</b><em>${esc([l.address, l.suburb].filter(Boolean).join(', '))}. Open them</em></span></button>`).join('')
-      + props.map((p, i) => `<button type="button" role="option" data-i="${i}" onclick="AD16.link(${i})">${ic2('house', 15)}<span><b>${esc(String(p.street_address || '').trim())}, ${esc(p.suburb || '')}</b><em>${esc(p.owner_name || 'Owner not known')}${p.is_lead ? ', already a lead' : ''}</em></span></button>`).join(''); }, 250); }
+      + props.map((p, i) => `<button type="button" role="option" data-i="${i}" onclick="AD16.link(${i})">${ic2('house', 15)}<span><b>${esc(String(p.street_address || '').trim())}, ${esc(nice16(p.suburb || ''))}</b><em>${esc(p.owner_name || 'Owner not known')}${p.is_lead ? ', already a lead' : ''}</em></span></button>`).join(''); }, 250); }
 function link(i){ const a = S.ad16, p = (a.hits || [])[i]; if (!p) return; a.pid = p.id; a.suburb = p.suburb || '';
   $('#ap_addr').value = String(p.street_address || '').trim() + (a.suburb ? ', ' + nice16(a.suburb) : ''); $('#ap_sub').value = a.suburb; $('#ad_hits').innerHTML = ''; $('#ap_addr').setAttribute('aria-expanded', 'false');
   if (!$('#ap_name').value.trim() && p.owner_name) $('#ap_name').value = people(p.owner_name)[0] || p.owner_name;
   if (!$('#ap_phone').value.trim() && p.phone) $('#ap_phone').value = fmtPh2(p.phone);
-  $('#ad_link').innerHTML = `<div class="qlink2">${ic2('check', 15)} Linked to the home on file</div>`; }
+  // linked: a small tick inside the box instead of a whole extra line
+  const w = $('#ap_addr').parentElement; w.classList.add('lk16'); $('#ap_addr').title = 'Linked to the home on file'; }
 const nice16 = t => String(t).toLowerCase().replace(/\b\w/g, c => c.toUpperCase());
 function key(e){ const bs = [...document.querySelectorAll('#ad_hits button')]; if (!bs.length) return; const a = S.ad16;
   if (e.key === 'ArrowDown' || e.key === 'ArrowUp'){ e.preventDefault(); a.hi = ((a.hi ?? -1) + (e.key === 'ArrowDown' ? 1 : -1) + bs.length) % bs.length; bs.forEach((b, i) => b.classList.toggle('hi', i === a.hi)); bs[a.hi].scrollIntoView({ block: 'nearest' }); }
