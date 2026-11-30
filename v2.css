@@ -2117,13 +2117,15 @@ button.xr2.v23t b.q23{color:#93c0ff}
   scrollbar-width:none;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
 .bd3.car25::-webkit-scrollbar{display:none}
 .bd3.car25>.bc3{flex:0 0 var(--cw25)!important;width:var(--cw25);min-width:0;scroll-snap-align:start;border-right:1px solid #232831!important;border-bottom:0!important;position:relative}
-.bd3.car25>.bc3.pkl25>*,.bd3.car25>.bc3.pkr25>*{opacity:0;transition:opacity .15s ease-out}
+.bd3.car25>.bc3.pkl25>*,.bd3.car25>.bc3.pkr25>*{opacity:0}
 .bd3.car25>.bc3.pkl25,.bd3.car25>.bc3.pkr25{cursor:pointer}
-.tab25{position:fixed;z-index:30;width:16px;padding:0;border:0;cursor:pointer;border-radius:10px 0 0 10px;
-  background:#a8521f no-repeat center/16px 16px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 7l5 5-5 5'/%3E%3C/svg%3E");transition:background-color .15s ease-out}
-.tab25[hidden]{display:none}
+.tab25{position:fixed;z-index:30;width:16px;padding:0;border:0;cursor:pointer;border-radius:10px 0 0 10px;-webkit-tap-highlight-color:transparent;
+  background:#a8521f no-repeat center/16px 16px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 7l5 5-5 5'/%3E%3C/svg%3E");transition:opacity .08s ease-out}
+.tab25[hidden]{display:none}.tab25.mv{opacity:0;pointer-events:none;transition:none}
 .tab25.l{transform:scaleX(-1)}
 .tab25.ld{background-color:#2a52a3}
-.tab25:hover{background-color:#c2622a}.tab25.ld:hover{background-color:#3462c2}
+@media (hover:hover){.tab25:hover{background-color:#c2622a}.tab25.ld:hover{background-color:#3462c2}}
+.tab25:active{filter:brightness(1.15)}
 .tab25:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.bd3.car25.mv25>.bc3>*{opacity:1!important;transition:none!important}
 @media (prefers-reduced-motion:reduce){.bd3.car25>.bc3>*{transition:none}}
