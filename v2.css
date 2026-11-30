@@ -2263,3 +2263,5 @@ button.xr2.v23t b.q23{color:#93c0ff}
 .bq5{padding:0 6px 0 12px;transition:background-color .12s ease-out}
 .bq5:focus-within{background:#162033;box-shadow:inset 0 0 0 1px #2f6fe0}
 .sfi16 input:focus,.sfi16 input:focus-visible{outline:none!important}
+/* the right side of the call screen sits closer to its edges (1 Dec) */
+#main .cr2{--px:16px}
