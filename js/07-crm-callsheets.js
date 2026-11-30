@@ -28,7 +28,7 @@ async function board3(local){
   const rows=local===true&&S.pipe?S.pipe:((await api("pipeline")).rows||[]); S.pipe=rows;
   if(!S.leads) await loadLeads().catch(()=>{});
   const ls=(S.leads||[]).slice().sort((a,b)=>(a.follow_up||'9999').localeCompare(b.follow_up||'9999'));
-  const apA=rows.filter(x=>x.stage==='appraisal'), liA=rows.filter(x=>x.stage==='listed'), ap=apA.filter(x=>pm5(x,'ap')), li=liA.filter(x=>pm5(x,'ls'));
+  const apA=rows.filter(x=>x.stage==='appraisal'), liA=rows.filter(x=>x.stage==='listed'), soA=rows.filter(x=>x.stage==='sold').sort((a,b)=>String(b.sold_at||'').localeCompare(String(a.sold_at||''))), ap=apA.filter(x=>pm5(x,'ap')), li=liA.filter(x=>pm5(x,'ls'));
   const n=d=>dueIn(d);
   const lsf=lsFilter5(ls); const lc=lsf.slice(0,S.bfit5||5).map(l=>{ const d=n(l.follow_up); return card3({buyer:hasCriteria(l.buy),photo:aerialUrl(l,PH_SMALL[0],PH_SMALL[1]),name:leadTitle(l),
     key:d===null?'No date':d<0?`${-d} day${d===-1?'':'s'} overdue`:d===0?'Today':dayK3(l.follow_up),cls:d!==null&&d<0?'od':d===0?'td':'',sub:ltype3(l),
@@ -39,12 +39,14 @@ async function board3(local){
   const src=x=>'from '+(SOURCES[x.source||'calls']||'calls').toLowerCase();
   const apc=ap.map(x=>x.appt_at?pc(x,'Appraisal '+new Date(x.appt_at).toLocaleString('en-AU',{timeZone:'Australia/Sydney',weekday:'short',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}),'',src(x).replace(/^f/,'F')):pc(x,'Set a time','td',src(x).replace(/^f/,'F')));
   const lic=li.map(x=>pc(x,'Listed '+when3(x,'listed_at'),'',src(x).replace(/^f/,'F')));
+  const soc=soA.slice(0,S.bfit5||5).map(x=>pc(x,'Sold '+when3(x,'sold_at'),'',src(x).replace(/^f/,'F')));
   const col=(k,title,count,cards,go,add,more)=>`<section class="bc3 ${k}"><div class="bh3"><button onclick="${go}">${title}</button><span>${count}</span><button class="ad3" aria-label="Add" onclick="${add}">${ic2('plus',16)}</button></div>${cards.join('')||'<p class="be3">Nothing here yet</p>'}<button class="bm3" onclick="${go}">${more}${ic2('chev',14)}</button></section>`;
   $("#main").className='v2main';
   $("#main").innerHTML=`<div class="pg2 bp3"><div class="bd3">
     ${col('ld','Leads',ls.length,lc,"go('leads')",'openLead(null)',`View all ${ls.length} leads`)}
     ${col('ap','Appraisals',apA.length,apc,"sideGo('appraisal')",'openAddPipe()','Open Appraisals')}
-    ${col('ls','Listings',liA.length,lic,"sideGo('listed')",'openAddPipe()','Open Listings')}</div></div>`;
+    ${col('ls','Listings',liA.length,lic,"sideGo('listed')",'openAddPipe()','Open Listings')}
+    ${col('sd','Sold',soA.length,soc,"sideGo('sold')",'openAddPipe()','Open Sold')}</div></div>`;
   const s=document.querySelector('.side2'); if(s) s.outerHTML=sideHTML();
   document.querySelectorAll('.tabbtn').forEach(t=>t.textContent='Pipeline');
 }

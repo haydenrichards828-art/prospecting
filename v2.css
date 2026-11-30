@@ -2111,3 +2111,16 @@ button.xr2.v23t b.q23{color:#93c0ff}
 .r22 button.s22.on>svg{color:#93c0ff}
 .r22 button.s22.on .c22{background:#1f3563;color:#cfe1ff!important}
 .r22 button.s22.on.open{background:#111a2e!important}
+/* Pipeline board: Sold column, and sliding columns with the next one peeking in (30 Nov) */
+.bc3.sd .bh3{border-top-color:#b45309!important}
+.bd3.car25{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto;overflow-y:visible;scroll-snap-type:x mandatory;scroll-padding-inline:var(--pk25);
+  scrollbar-width:none;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+.bd3.car25::-webkit-scrollbar{display:none}
+.bd3.car25>.bc3{flex:0 0 var(--cw25)!important;width:var(--cw25);min-width:0;scroll-snap-align:start;border-right:1px solid #232831!important;border-bottom:0!important;position:relative}
+.bd3.car25>.bc3.pkl25>*,.bd3.car25>.bc3.pkr25>*{opacity:.35;transition:opacity .15s ease-out}
+.bd3.car25>.bc3.pkl25,.bd3.car25>.bc3.pkr25{cursor:pointer}
+.bd3.car25>.bc3.pkl25::after,.bd3.car25>.bc3.pkr25::after{content:'';position:absolute;top:0;bottom:0;width:var(--pk25);z-index:2;
+  background:no-repeat center 120px/18px 18px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2393c0ff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 6l6 6-6 6'/%3E%3C/svg%3E")}
+.bd3.car25>.bc3.pkr25::after{left:0}
+.bd3.car25>.bc3.pkl25::after{right:0;transform:scaleX(-1)}
+@media (prefers-reduced-motion:reduce){.bd3.car25>.bc3>*{transition:none}}
