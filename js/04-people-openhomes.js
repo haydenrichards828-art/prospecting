@@ -26,8 +26,11 @@ async function saveContact2(id){ const n=$('#ec_name').value.trim(), p=$('#ec_ph
   if(S.ecFromSearch){ S.ecFromSearch=false; toast(ph?'Saved. They go on the call list on days they rank high enough':'Saved'); if(S.searching&&S.sq) runSearch(S.sq); return; }
   drawList(); toast('Saved'); }
 // Call screen More: adds Edit name and phone
-window.moreSheet2=(function(orig){ return function(id){ S.ecFromSearch=false; S.ecFrom=null; orig(id);
-  const g=document.querySelector('#sheet .sb2 .g2'); if(g) g.insertAdjacentHTML('beforeend',row2('#4b5565','users','Edit name and phone','Fix a wrong name or number',chev2(),`editContact2(${id})`)); }; })(window.moreSheet2);
+window.moreSheet2=(function(orig){ return function(id){ S.ecFromSearch=false; S.ecFrom=null; orig(id); }; })(window.moreSheet2);
+// Something is wrong (1 Dec): first choice is fixing the name or number and carrying on with the call.
+// Every fix is logged and counts toward the weekly error rate in List health.
+window.wrongSheet2=(function(orig){ return function(id){ orig(id);
+  const g=document.querySelector('#sheet .sb2 .g2'); if(g) g.insertAdjacentHTML('afterbegin',`<button class="r2" style="grid-template-columns:1fr" onclick="editContact2(${id})"><span class="rt2"><b>Name or number is wrong</b><span>Fix it and keep calling</span></span></button>`); }; })(window.wrongSheet2);
 // Call back sheet: adds Months or years from now
 window.callbackSheet2=(function(orig){ return function(id){ orig(id);
   const gs=document.querySelectorAll('#sheet .sb2 .g2'); const g=gs[gs.length-1]; if(g) g.insertAdjacentHTML('beforeend',row2('#4b5565','clock','Months or years from now','For someone who just sold or bought',chev2(),`laterSheet2(${id})`)); }; })(window.callbackSheet2);

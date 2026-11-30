@@ -135,10 +135,10 @@ function details2(id,tab){
   openSheet2(esc(people(r.owner_name)[0]||'Owner unknown'),`<div class="seg2">${[['calls','Calls'],['why','Why'],['history','Sales']].map(([k,l])=>`<button class="${k===tab?'on':''}" onclick="details2(${id},'${k}')">${l}</button>`).join('')}</div>${body}`);
 }
 function moreSheet2(id){
-  openSheet2('More',`<div class="g2">${row2('var(--acc)','msg','Text message','Schedule a text from a template','<span class="kb2 hide-phone">T</span>',`closeOv();openMessage(${id})`)}${row2('var(--lst)','star','Listed with us','They signed with Dignam','',`record(${id},'listed')`)}</div>
-   <div class="g2">${row2('#4b5565','warn','Something is wrong','Wrong person, rented, already listed',chev2(),`wrongSheet2(${id})`)}</div>
+  openSheet2('More',`<div class="g2">${row2('var(--acc)','msg','Text them','Send info, a template now or later, or refer them','<span class="kb2 hide-phone">T</span>',`textSheet2(${id})`)}${row2('var(--lst)','star','Listed with us','They signed with Dignam','',`record(${id},'listed')`)}</div>
+   <div class="g2">${row2('#4b5565','warn','Something is wrong','Fix the name or number, or skip: rented, listed, wrong person',chev2(),`wrongSheet2(${id})`)}</div>
    <div class="g2">${row2('var(--ns)','ban','<span style="color:var(--nsT)">Do not call</span>','Never list this number again','',`dncSheet2(${id})`)}</div>`);
-  S.sheetKeys={t:()=>{ closeOv(); openMessage(id); }};
+  S.sheetKeys={t:()=>textSheet2(id)};
 }
 function wrongSheet2(id){
   const r=queue().find(x=>x.property_id===id)||{};
@@ -222,7 +222,7 @@ document.addEventListener('keydown',e=>{
   if(S.view==='list'){ if(e.key==='Enter'){ e.preventDefault(); startSub(); } return; }
   const r=curCall(); if(!r) return; const id=r.property_id, k=e.key.toLowerCase();
   const o=OUT2.find(x=>x.key===e.key); if(o){ e.preventDefault(); return act2(id,o.o); }
-  if(k==='s') skip2(id); else if(k==='m') moreSheet2(id); else if(k==='t') openMessage(id);
+  if(k==='s') skip2(id); else if(k==='m') moreSheet2(id); else if(k==='t') textSheet2(id);
   else if(k==='n') $(desk2()?'#note2':'#pnote2')?.focus();
   else if(k==='c'){ const a=$('.num2[href^="tel:"]'); if(a) a.click(); }
   else if(k==='a') copyAddr(id);

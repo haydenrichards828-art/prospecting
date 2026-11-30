@@ -21,12 +21,13 @@ async function sendInfo(who){ S.sw=who; if(!S.templates&&!DEMO) api('templates')
   opts.push(['appraisal','Offer a free appraisal',`${hi} If you're curious what your home would sell for in today's market, I can arrange a free, no obligation appraisal at a time that suits you.`]);
   (S.templates||[]).slice(0,4).forEach(t=>opts.push(['tpl'+t.id,t.name,t.body.replace(/\{first_name\}/g,fn!=='them'?fn:'there')]));
   S.swOpts=opts;
-  openSheet2(`Message ${esc(who.name||'them')}`,`<div class="later2" style="grid-template-columns:repeat(2,minmax(0,1fr))">${opts.map((o,i)=>`<button onclick="swPick(${i},this)"><b>${esc(o[1])}</b></button>`).join('')}</div>
+  openSheet2(`Text ${esc(who.name||'them')}`,`<div class="later2" style="grid-template-columns:repeat(2,minmax(0,1fr))">${opts.map((o,i)=>`<button onclick="swPick(${i},this)"><b>${esc(o[1])}</b></button>`).join('')}</div>
     <div id="sw_list"></div>
     <label class="fl2">Message<textarea id="sw_body" rows="4" data-grow placeholder="Pick one above or write your own"></textarea></label>
     <div class="sw2">${who.phone&&canText6()?`<button class="b2 pri" onclick="swSend('text')">${ic2('msg',18)}Text</button>`:''}${who.email?`<button class="b2" onclick="swSend('email')">${ic2('mail',18)}Email</button>`:''}<button class="b2${who.phone&&canText6()?'':' pri'}" onclick="swSend('copy')">Copy</button></div>
 
-    ${who.phone?'':'<p class="hint2">No phone number on file, so copy it and paste where you need it.</p>'}`); }
+    ${who.phone?'':'<p class="hint2">No phone number on file, so copy it and paste where you need it.</p>'}
+    <div class="g2" style="margin-top:12px">${who.call?row2('var(--acc)','clock','Send a template later','Tomorrow, next week or a set time',chev2(),`closeOv();openMessage(${who.property_id})`):''}${row2('#6366f1','users','Refer them','To a broker, conveyancer or agent you work with',chev2(),`referSheet(S.sw)`)}</div>`,who.call?`moreSheet2(${who.property_id})`:undefined); }
 async function swPick(i,btn){ pickOne(btn,'#sheet .later2'); const o=S.swOpts[i], w=S.sw, fn=firstName(w.name||''), hi=`Hi ${fn!=='them'?fn:'there'}, it's ${ME}.`; $('#sw_list').innerHTML='';
   if(o[0]==='street'){ $('#sw_body').value='Looking up recent sales…'; try{ const r=(await api2('street_update',{property_id:w.property_id})).rows||[];
       $('#sw_body').value=r.length?`${hi} Thought you might like to know what's sold near you lately:\n${r.slice(0,4).map(s=>`${s.addr}, ${money2(s.price)} (${new Date(s.d+'T00:00').toLocaleDateString('en-AU',{month:'short',year:'numeric'})})`).join('\n')}\nIf you ever want to know what yours is worth, just let me know.`:`${hi} There haven't been many sales on your street lately, which can mean buyers are waiting for the right home to come up. Happy to chat about what yours might be worth.`; }
@@ -70,14 +71,13 @@ async function saveRef(){ const w=S.rw; if(!S.rfp) return toast('Pick who you’
 // Entry points: lead sheet, call screen More, pipeline sheet, open home list
 window.openLead=(function(orig){ return function(id,opts){ orig(id,opts); const l=(S.leads||[]).find(x=>x.id===id); const c=document.querySelector('#sheet .lcta'); if(!l||!c||c.querySelector('.snd2')) return;
   c.insertAdjacentHTML('afterend',`<div class="lcta snd2"><button class="ghost" onclick="sendInfo({name:${esc(JSON.stringify(leadTitle(l)))},phone:${esc(JSON.stringify(l.phone||''))},lead_id:${l.id},property_id:${l.property_id||'null'},lead:(S.leads||[]).find(x=>x.id===${l.id})})">${ic2('msg',18)} Send info</button><button class="ghost" onclick="referSheet({name:${esc(JSON.stringify(leadTitle(l)))},phone:${esc(JSON.stringify(l.phone||''))},lead_id:${l.id},property_id:${l.property_id||'null'}})">${ic2('users',18)} Refer</button></div>`); }; })(window.openLead);
-// Call screen More: adds Refer to a partner
-window.moreSheet2=(function(orig){ return function(id){ orig(id); const r=findRow(id); const g=document.querySelector('#sheet .sb2 .g2'); if(!g||!r) return;
-  const who=JSON.stringify({name:people(r.owner_name)[0]||'',phone:r.owner_phone||r.phone||'',property_id:id});
-  g.insertAdjacentHTML('afterbegin',row2('var(--acc)','msg','Message','Text them: street sales, a listing, a check in',chev2(),`sendInfo(${esc(who)})`)+row2('#6366f1','users','Refer','To a broker, conveyancer or agent you work with',chev2(),`referSheet(${esc(who)})`)); }; })(window.moreSheet2);
+// Call screen Text them (1 Dec): one place for every text. Info to send now, a template now or later, or a referral.
+window.textSheet2=function(id){ const r=findRow(id)||{};
+  sendInfo({name:people(r.owner_name)[0]||'',phone:r.owner_phone||r.phone||'',property_id:id,call:true}); };
 // Pipeline sheet: adds Refer to a partner
 window.pipeSheet=(function(orig){ return function(id){ orig(id); const x=(S.pipe||[]).find(r=>r.property_id===id); const gs=document.querySelectorAll('#sheet .sb2 .g2'); const g=gs[gs.length-1]; if(!g||!x) return;
   const who=JSON.stringify({name:pName(x)||'',phone:x.lead_phone||x.phone||'',property_id:id,lead_id:x.lead_id||null});
-  g.insertAdjacentHTML('beforeend',row2('var(--acc)','msg','Message','',chev2(),`sendInfo(${esc(who)})`)+row2('#6366f1','users','Refer','',chev2(),`referSheet(${esc(who)})`)); }; })(window.pipeSheet);
+  g.insertAdjacentHTML('beforeend',row2('var(--acc)','msg','Text them','Send info or refer them',chev2(),`sendInfo(${esc(who)})`)); }; })(window.pipeSheet);
 
 const RST=[['sent','Sent'],['in_progress','In progress'],['won','Won'],['lost','Lost']];
 function refEdit(id){ const r=(S.ref?.referrals||[]).find(x=>x.id===id); if(!r) return;

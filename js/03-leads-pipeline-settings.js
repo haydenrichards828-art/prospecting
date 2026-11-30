@@ -202,10 +202,17 @@ async function loadHealth(){ const el=$("#health"); if(!el) return;
   try{ const h=(await api("list_health")).rows||{}; const c=(h.checks||[])[0], rep=h.reports||[], bad=h.rule_breakers_on_list||0, stops=(h.data_checks||[]).filter(x=>x.level==='stop'&&x.n>0).length;
     el.innerHTML=`<div class="hb2 ${bad||stops?'bad':''}">${ic2(bad||stops?'warn':'check',22)}<div><b>${bad?`${bad} rule breaker${bad>1?'s':''} on today's list`:stops?`${stops} problem${stops>1?'s':''} with today's list, see the data check`:'Today\'s list passes every check'}</b><span>${[h.list_size!=null?h.list_size+' people on the list':'',c?c.removed+' taken off this morning':''].filter(Boolean).join(' · ')}</span></div></div>
      ${(h.safeguards||[]).length?`<div class="sth2">Safeguards</div><div class="g2">${h.safeguards.map(g=>`<div class="r2"><span class="tile" style="--c:${g.ok?'#16a34a':'#d97706'}">${ic2(g.ok?'check':'warn',16,'#fff')}</span><span class="rt2"><b>${esc(g.name)}</b></span><span class="sv2">${Number(g.n).toLocaleString()}</span></div>`).join('')}</div>`:''}
+     ${accuracy6(h)}
      ${dataChecks6(h)}
      ${c&&Object.keys(c.rules||{}).length?`<div class="sth2">Taken off this morning</div><div class="g2">${Object.entries(c.rules).map(([k,v])=>`<div class="hr2"><span>${esc(k[0].toUpperCase()+k.slice(1))}</span><b>${v}</b></div>`).join('')}</div>`:''}
      ${rep.length?`<div class="sth2">Problems you reported</div><div class="g2">${rep.slice(0,10).map(r=>`<div class="hr2"><span>${esc(r.address)}<em>${esc((WRONG.find(w=>w[0]===r.kind)||[,r.kind])[1])}${r.note?' · '+esc(r.note):''}</em></span></div>`).join('')}</div>`:''}`;
   }catch(e){ el.innerHTML=`<p class="hint2">${esc(e.message)}</p>`; } }
+// Weekly error rate (1 Dec): homes where something was reported wrong or the name or number had to be fixed,
+// out of the homes called that week. The proof that the list is right is this number staying low.
+function accuracy6(h){ const w=(h.accuracy||[]).filter(x=>x.called>0); if(!w.length) return '';
+  const wk=d=>{ const t=new Date(d+'T00:00:00'); return t.getDate()+' '+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][t.getMonth()]; };
+  const c=r=>r==null?'#64748b':r<=5?'#16a34a':r<=15?'#d97706':'#dc2626';
+  return `<div class="sth2">Error rate by week</div><div class="g2">${w.map(x=>`<div class="r2 dc6"><span class="tile" style="--c:${c(x.rate)}">${ic2(x.rate<=5?'check':'warn',16,'#fff')}</span><span class="rt2"><b>Week of ${wk(x.week)}</b><em>${x.called} home${x.called===1?'':'s'} called · ${x.reported} reported wrong · ${x.fixed} name or number fixed</em></span><span class="sv2">${x.rate}%</span></div>`).join('')}</div>`; }
 // The nightly data check: anything wrong on today's list first, then wrong data elsewhere, then what passed
 function dataChecks6(h){ const all=h.data_checks||[]; if(!all.length) return '';
   const bad=all.filter(x=>x.n>0&&x.level!=='info'), ok=all.filter(x=>!x.n&&x.level!=='info'), info=all.filter(x=>x.n>0&&x.level==='info');
