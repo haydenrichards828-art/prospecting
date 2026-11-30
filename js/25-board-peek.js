@@ -24,7 +24,8 @@ function go25(bd, i){ const cols = [...bd.querySelectorAll(':scope > .bc3')], c 
 // which columns are only partly on screen (they get the edge look and slide in when tapped)
 function mark(bd){ const r = bd.getBoundingClientRect(); let first = -1;
   [...bd.querySelectorAll(':scope > .bc3')].forEach((c, i) => { const q = c.getBoundingClientRect(), L = q.left < r.left - 2 && q.right > r.left + 2, R = q.right > r.right + 2 && q.left < r.right - 2;
-    c.classList.toggle('pkl25', L); c.classList.toggle('pkr25', R); if (!L && !R && first < 0 && q.left >= r.left - 2) first = i; });
+    c.classList.toggle('pkl25', L); c.classList.toggle('pkr25', R);
+    if (L || R) c.style.setProperty('--vis25', Math.round(L ? q.right - r.left : r.right - q.left) + 'px'); if (!L && !R && first < 0 && q.left >= r.left - 2) first = i; });
   if (first >= 0) S.bcol25 = first; }
 window.board3 = (function(o){ return async function(...a){ const r = await o.apply(this, a); try { setup(); } catch (e) { console.error(e); } return r; }; })(window.board3);
 let rt = 0; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (S.tab === 'pipeline' && S.pst === 'board') setup(); }, 120); });
