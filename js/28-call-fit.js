@@ -7,8 +7,8 @@
 // Second pass (1 Dec), sized for the extremes in the real data: up to 13 sales on one home and up to 38 dated
 // Dignam notes. Busy homes: the sales history shows every sale, newest first, and scrolls inside its own space with a
 // count; each note shows two lines and opens on a tap, with a count. Quiet homes: when there is little sales history the
-// recent sales on their street fill the space (something to talk about), and with no notes at all the photo grows and a
-// short line says this is the first contact.
+// recent sales on their street fill the space (something to talk about); with no notes at all they fill the space under
+// the map instead, and a short line says this is the first contact. The map is the same size on every home.
 (function(){
   const SHORT = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
   const mon = d => { const x = new Date(String(d).slice(0, 10) + 'T12:00:00Z'); return isNaN(x) ? '' : SHORT[x.getUTCMonth()] + ' ' + x.getUTCFullYear(); };
@@ -29,27 +29,29 @@
 
   const tl = (h, last) => `<div class="tl2"><div class="d"><i style="background:${h.col};box-shadow:0 0 0 3px ${h.col}33"></i>${last ? '' : '<u></u>'}</div><div><div class="tlh2"><b>${h.lab}</b>${h.val ? `<em style="color:${h.col === '#9ba4b2' ? 'var(--t1)' : h.col}">${esc(h.val)}</em>` : ''}</div><small>${esc(h.when)}${h.gain ? ` <span class="gain2 ${h.gain[0] === '+' ? 'up' : h.gain[0] === '−' ? 'dn' : ''}">${esc(h.gain)}</span>` : ''}</small>${h.agency ? `<small class="agy2">Sold through ${esc(h.agency)}</small>` : ''}</div></div>`;
 
-  function sales(r, cr){
+  function sales(r, cr, quiet){
     const box = cr.querySelector('.sales2'); if (!box) return;
     const ev = events(r);
     box.classList.add('sl28');
     box.innerHTML = `<span class="lab2">Sales history${ev.length > 3 ? ` <span class="n28">${ev.length}</span>` : ''}</span>` +
       (ev.length ? `<div class="sls28">${ev.map((h, j) => tl(h, j === ev.length - 1)).join('')}</div>` : '') +
       (ev.length ? '' : `<p class="hint28">No sales on record</p>`) +
-      (ev.length <= 2 ? `<div class="st28" data-id="${r.property_id}"><span class="lab2">Sold on their street</span><p class="hint28">Looking up…</p></div>` : '');
-    if (ev.length <= 2) street(r.property_id, box);
+      (ev.length <= 2 && !quiet ? `<div class="st28" data-id="${r.property_id}"><span class="lab2">Sold on their street</span><p class="hint28">Looking up…</p></div>` : '');
+    if (ev.length <= 2 && !quiet) street(r.property_id, box, 3);
+    // no notes yet: the space under the map lists what has sold on their street instead (the map never changes size)
+    if (quiet){ const c = cr.querySelector('.calls2'); if (c && !c.querySelector('.st28')){ c.insertAdjacentHTML('beforeend', `<div class="st28 wide28" data-id="${r.property_id}"><span class="lab2">Sold on their street</span><p class="hint28">Looking up…</p></div>`); street(r.property_id, c, 6); } }
     // a soft fade at the bottom while there are more sales below
     const l = box.querySelector('.sls28');
     if (l){ const upd = () => l.classList.toggle('ov28', l.scrollHeight - l.scrollTop - l.clientHeight > 4); requestAnimationFrame(upd); l.addEventListener('scroll', upd, { passive: true }); } }
 
   // recent sales on their street: something to talk about when the home itself has little history
   const cache = {};
-  async function street(id, box){
+  async function street(id, box, n){
     try {
       const rows = cache[id] || (cache[id] = ((await api2('street_update', { property_id: id })).rows || []));
       const el = box.querySelector(`.st28[data-id="${id}"]`); if (!el || !el.isConnected) return;
       el.querySelector('.hint28').outerHTML = rows.length
-        ? `<div class="str28">${rows.slice(0, 4).map(s => `<div><b>${esc(String(s.addr || '').replace(/,.*$/, ''))}</b><em>${s.price ? price2(s.price) : 'Undisclosed'}</em><small>${esc(mon(s.d))}</small></div>`).join('')}</div>`
+        ? `<div class="str28">${rows.slice(0, n || 4).map(s => `<div><b>${esc(String(s.addr || '').replace(/,.*$/, ''))}</b><em>${s.price ? price2(s.price) : 'Undisclosed'}</em><small>${esc(mon(s.d))}</small></div>`).join('')}</div>`
         : `<p class="hint28">No sales on their street lately.</p>`;
     } catch { const el = box.querySelector(`.st28[data-id="${id}"]`); if (el) el.remove(); } }
 
@@ -76,7 +78,7 @@
         ad.insertAdjacentHTML('afterend', `<div class="rm28">${bits.map(([i, n, l]) => `<span>${ic2(i, 16, 'var(--t2)')}${esc(n)} ${l}${n === '1' || n === 1 ? '' : 's'}</span>`).join('')}</div>`);
     }
     const r = typeof curCall === 'function' && curCall(); if (!r) return;
-    sales(r, cr); notes(cr);
+    notes(cr); sales(r, cr, cr.classList.contains('quiet28'));
   }
   window.drawCall2 = (function(o){ return function(...a){ const r = o.apply(this, a); try { fit(); } catch (e) { console.error(e); } return r; }; })(window.drawCall2);
 })();

@@ -2218,8 +2218,7 @@ button.xr2.v23t b.q23{color:#93c0ff}
 #main .cr2 .calls2 .cc2.more28>div::after{content:'More';margin-left:auto;font-size:12px;line-height:22px;color:#93b4f5}
 #main .cr2 .calls2 .cc2.more28.open28>div::after{content:'Less'}
 #main .cr2 .calls2 .cc2.more28:focus-visible{outline:2px solid #3b82f6;outline-offset:-2px}
-#main .cr2.quiet28 .calls2{flex:none;min-height:0!important}
-#main .cr2.quiet28 .prop2{flex:1 1 auto}
-#main .cr2.quiet28 .prop2 .pcol2 .photo2{min-height:clamp(200px,40vh,440px)!important}
 .sls28.ov28{-webkit-mask-image:linear-gradient(#000 calc(100% - 36px),transparent);mask-image:linear-gradient(#000 calc(100% - 36px),transparent)}
 .sl28>.hint28{margin-top:-2px}
+.st28.wide28{margin-top:14px;padding-top:12px}
+.wide28 .str28{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px 24px}
