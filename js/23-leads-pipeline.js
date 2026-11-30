@@ -6,7 +6,7 @@
 (function(){
 
 // ---- the newer write actions go to their own small server function ----
-const EDITS = API.replace(/\/api$/, '/edits'), EDIT_ACTIONS = new Set(['set_value', 'set_tags', 'delete_lead', 'delete_pipeline', 'restore_trash', 'houses', 'house']);
+const EDITS = API.replace(/\/api$/, '/edits'), EDIT_ACTIONS = new Set(['set_value', 'set_tags', 'delete_lead', 'delete_pipeline', 'restore_trash', 'houses', 'house', 'blds']);
 window.api = (function(o){ return async function(action, body = {}, ...a){ if (DEMO || !EDIT_ACTIONS.has(action)) return o(action, body, ...a);
   let r; try { r = await fetch(EDITS, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-session': S.token || '' }, body: JSON.stringify({ action, ...body }) }); }
   catch { throw new Error("Can't reach the server. Check your signal."); }

@@ -41,7 +41,8 @@ function pinFeatures(){ const rows = dropRows().filter(x => x.lat != null), max 
 
 // ---- every house (30 Nov): small light dots under the pins, from suburb level in. The pins are the best ones to drop. ----
 const H_DROP = ['boolean', ['feature-state', 'd'], false];
-function houses16(m){ m = m || S.gl; if (!m || !S.hgeo || m.getSource('houses') || !m.getLayer('hi-line')) return;
+// (30 Nov, later) houses show as their shapes with numbers instead of dots, so this layer is no longer added
+function houses16(m){ return; m = m || S.gl; if (!m || !S.hgeo || m.getSource('houses') || !m.getLayer('hi-line')) return;
   m.addSource('houses', { type: 'geojson', data: S.hgeo, maxzoom: 15, buffer: 16 });
   m.addLayer({ id: 'houses', type: 'circle', source: 'houses', minzoom: 13, paint: {
     'circle-radius': ['interpolate', ['linear'], ['zoom'], 13, 1.3, 15, 2.6, 17, 4.2, 19, 6.5],
@@ -55,7 +56,7 @@ function hstate16(){ const m = S.gl; if (!m || !m.getSource('houses')) return; c
   for (const id of want) if (!old.has(id)) m.setFeatureState({ source: 'houses', id }, { d: true });
   for (const id of old) if (!want.has(id)) m.removeFeatureState({ source: 'houses', id }, 'd');
   S.hset16 = want; }
-window.hstate16 = hstate16;
+window.hstate16 = function(){ try { hstate16(); } catch {} try { bstate16(); } catch {} };
 async function housePop16(m, ll, id){ S.gl16pop?.remove();
   S.gl16pop = new maplibregl.Popup({ maxWidth: '260px', offset: 8 }).setLngLat(ll).setHTML('<span style="color:#667">Loading</span>').addTo(m); const p = S.gl16pop;
   let x; try { x = await api('house', { id }); } catch (e){ if (S.gl16pop === p) p.setHTML(esc(e.message)); return; }
@@ -63,8 +64,64 @@ async function housePop16(m, ll, id){ S.gl16pop?.remove();
   p.setHTML(`<b>${esc(x.address || 'Address unknown')}</b><br>${esc(x.suburb || '')}<br><span style="color:#667">${x.has_phone ? 'On the call lists' : 'Not one of the best to drop'}</span><br>` +
     (d ? `<button class="gp16" onclick="toggleDrop([${id}],true)">Undo dropped</button>` : `<button class="gp16 pri" onclick="toggleDrop([${id}],false)">Mark dropped</button>`)); }
 
+// ---- house shapes with their street numbers (30 Nov), from close in. Outlines: Overture Maps (OpenStreetMap, Microsoft, Esri). ----
+// The map is cut into 0.01 degree squares; each square's shapes are fetched once and kept on the device.
+const BLD_VER = 'b1', BLD_Z = 15;
+S.bc = S.bc || {}; S.bgeo = S.bgeo || { type: 'FeatureCollection', features: [] }; S.bloose = S.bloose || { type: 'FeatureCollection', features: [] }; S.bpids = S.bpids || [];
+function blds16(m){ if (m.getSource('bld')) return;
+  m.addSource('bld', { type: 'geojson', data: S.bgeo, maxzoom: 17, attribution: 'Houses © Overture Maps Foundation, OpenStreetMap contributors' });
+  m.addSource('bldl', { type: 'geojson', data: S.bloose, maxzoom: 17 });
+  const DROP = ['boolean', ['feature-state', 'd'], false], BEST = ['boolean', ['feature-state', 'b'], false];
+  m.addLayer({ id: 'bld-fill', type: 'fill', source: 'bld', minzoom: BLD_Z, paint: {
+    'fill-color': ['case', DROP, '#9aa3ad', BEST, '#9cc2ff', '#e6e9ee'], 'fill-opacity': ['interpolate', ['linear'], ['zoom'], BLD_Z, 0, BLD_Z + .4, .95] } });
+  m.addLayer({ id: 'bld-line', type: 'line', source: 'bld', minzoom: BLD_Z, paint: { 'line-color': ['case', BEST, '#2563eb', '#8a93a0'], 'line-width': ['case', BEST, 1.6, .7],
+    'line-opacity': ['interpolate', ['linear'], ['zoom'], BLD_Z, 0, BLD_Z + .4, 1] } });
+  m.addLayer({ id: 'bld-num', type: 'symbol', source: 'bld', minzoom: 16.4, layout: { 'text-field': ['coalesce', ['get', 'n'], ''], 'text-font': ['Noto Sans Medium'],
+    'text-size': ['interpolate', ['linear'], ['zoom'], 16.4, 10, 18, 13, 19, 15], 'text-max-width': 6, 'text-padding': 1, 'symbol-placement': 'point' },
+    paint: { 'text-color': ['case', DROP, '#4b5563', '#1c2330'], 'text-halo-color': 'rgba(255,255,255,.65)', 'text-halo-width': .8 } });
+  m.addLayer({ id: 'bld-loose', type: 'circle', source: 'bldl', minzoom: BLD_Z, paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], BLD_Z, 2, 18, 5],
+    'circle-color': ['case', DROP, '#9aa3ad', '#e6e9ee'], 'circle-stroke-color': '#8a93a0', 'circle-stroke-width': .8 } });
+  m.addLayer({ id: 'bld-lnum', type: 'symbol', source: 'bldl', minzoom: 16.4, layout: { 'text-field': ['get', 'n'], 'text-font': ['Noto Sans Medium'], 'text-size': 11, 'text-offset': [0, 1], 'text-padding': 1 },
+    paint: { 'text-color': '#1c2330', 'text-halo-color': '#fff', 'text-halo-width': 1.2 } });
+  bldLoad16(); }
+function cellsInView(m){ const b = m.getBounds(), out = [];
+  for (let y = Math.floor(b.getSouth() * 100); y <= Math.floor(b.getNorth() * 100); y++) for (let x = Math.floor(b.getWest() * 100); x <= Math.floor(b.getEast() * 100); x++) out.push(y + '_' + x);
+  return out; }
+let bldBusy = false;
+async function bldLoad16(){ const m = S.gl; if (!m || !m.getSource('bld') || m.getZoom() < BLD_Z - .5 || bldBusy) return;
+  const want = cellsInView(m).filter(c => !S.bc[c]); if (!want.length || want.length > 24) return;
+  bldBusy = true;
+  try {
+    const miss = [];
+    for (const c of want){ const v = await idbGet('blds:' + c); if (v && v.ver === BLD_VER) bldAdd(c, v.d); else miss.push(c); }
+    for (let i = 0; i < miss.length; i += 6){ const part = miss.slice(i, i + 6); const r = await api('blds', { cells: part });
+      for (const c of part){ const d = r[c] || { b: [], h: [] }; bldAdd(c, d); idbSet('blds:' + c, { ver: BLD_VER, d }); } }
+  } catch (e) { console.warn('house shapes', e); }
+  finally { bldBusy = false; }
+  if (S.gl === m){ m.getSource('bld').setData(S.bgeo); m.getSource('bldl').setData(S.bloose); bstate16(true); if (cellsInView(m).some(c => !S.bc[c])) bldLoad16(); } }
+function bldAdd(c, d){ if (S.bc[c]) return; S.bc[c] = 1;
+  for (const [ring, n, pids] of d.b || []){ const id = S.bpids.length; S.bpids.push(pids || []);
+    S.bgeo.features.push({ type: 'Feature', id, properties: n ? { n } : {}, geometry: { type: 'Polygon', coordinates: [ring] } }); }
+  for (const [lng, lat, n, pid] of d.h || []) S.bloose.features.push({ type: 'Feature', id: pid, properties: { n }, geometry: { type: 'Point', coordinates: [+lng, +lat] } }); }
+// grey when every home in it is dropped, blue when one of the best homes to drop is in it
+function bstate16(all){ const m = S.gl; if (!m || !m.getSource('bld')) return;
+  const best = new Set(dropRows().filter(x => !isDropped(x)).map(x => x.id)), dd = id => window.hDropped24 ? hDropped24(id) : false;
+  S.bstate = S.bstate || [];
+  S.bpids.forEach((p, id) => { const d = p.length > 0 && p.every(dd), b = !d && p.some(x => best.has(x)), o = S.bstate[id] || 0, v = (d ? 1 : 0) | (b ? 2 : 0);
+    if (v !== o || all){ m.setFeatureState({ source: 'bld', id }, { d, b }); S.bstate[id] = v; } });
+  for (const f of S.bloose.features) m.setFeatureState({ source: 'bldl', id: f.id }, { d: dd(f.id) }); }
+async function bldPop16(m, ll, id){ const pids = S.bpids[id] || [], f = S.bgeo.features[id]; S.gl16pop?.remove();
+  const n = f && f.properties.n;
+  if (!pids.length){ S.gl16pop = new maplibregl.Popup({ maxWidth: '240px', offset: 6 }).setLngLat(ll).setHTML('<span style="color:#667">No home recorded in this building</span>').addTo(m); return; }
+  S.gl16pop = new maplibregl.Popup({ maxWidth: '260px', offset: 6 }).setLngLat(ll).setHTML(`<b>${esc(n || 'House')}</b><br><span style="color:#667">Loading</span>`).addTo(m); const p = S.gl16pop;
+  let x = null; try { x = await api('house', { id: pids[0] }); } catch {}
+  if (S.gl16pop !== p) return; const left = pids.filter(i => !(window.hDropped24 && hDropped24(i)));
+  const addr = x && x.address ? (pids.length > 1 ? x.address.replace(/^\d+[A-Za-z]?\//, '') : x.address) : (n || 'House');
+  p.setHTML(`<b>${esc(addr)}</b><br>${esc((x && x.suburb) || '')}${pids.length > 1 ? `<br><span style="color:#667">${pids.length} homes in this building</span>` : ''}<br>` +
+    (left.length ? `<button class="gp16 pri" onclick="toggleDrop([${left}],false)">${pids.length > 1 ? 'Mark all dropped' : 'Mark dropped'}</button>` : `<button class="gp16" onclick="toggleDrop([${pids}],true)">Undo dropped</button>`)); }
+
 // ---- map ----
-function rasterStyle(){ return { version: 8, sources: { osm: { type: 'raster', tiles: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'], tileSize: 256, maxzoom: 19, attribution: '© OpenStreetMap' } },
+function rasterStyle(){ return { version: 8, glyphs: location.origin + location.pathname.replace(/[^/]*$/, '') + 'fonts/{fontstack}/{range}.pbf', sources: { osm: { type: 'raster', tiles: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'], tileSize: 256, maxzoom: 19, attribution: '© OpenStreetMap' } },
   layers: [{ id: 'osm', type: 'raster', source: 'osm', paint: { 'raster-fade-duration': 120 } }] }; }
 const zw = (k) => ['interpolate', ['linear'], ['zoom'], 11, ['*', ['get', 'w'], .55 * k], 14, ['*', ['get', 'w'], .9 * k], 16, ['*', ['get', 'w'], 1.25 * k], 18, ['*', ['get', 'w'], 2 * k]];
 const pinR = ['interpolate', ['linear'], ['zoom'], 11, ['max', 2.6, ['*', ['get', 'base'], .55 * 1.45]], 13, ['max', 3.5, ['*', ['get', 'base'], .7 * 1.45]], 15, ['*', ['get', 'base'], 1.45], 16, ['*', ['get', 'base'], 1.3 * 1.45], 18, ['*', ['get', 'base'], 1.9 * 1.45]];
@@ -95,8 +152,8 @@ function mount(){ const el = document.getElementById('dmap'); if (!el || S.tab !
     m.addLayer({ id: 'streets-hit', type: 'line', source: 'streets', paint: { 'line-color': '#000', 'line-opacity': .001, 'line-width': 22 } });
     m.addLayer({ id: 'hi-casing', type: 'line', source: 'hi', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#fff', 'line-width': ['interpolate', ['linear'], ['zoom'], 12, 7, 16, 14, 18, 20] } });
     m.addLayer({ id: 'hi-line', type: 'line', source: 'hi', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#2563eb', 'line-width': ['interpolate', ['linear'], ['zoom'], 12, 4, 16, 8, 18, 12] } });
-    houses16(m);
-    m.addLayer({ id: 'pins', type: 'circle', source: 'pins', layout: { 'circle-sort-key': ['-', 1, ['get', 'd']] }, paint: {
+    blds16(m);
+    m.addLayer({ id: 'pins', type: 'circle', source: 'pins', maxzoom: 16.5, layout: { 'circle-sort-key': ['-', 1, ['get', 'd']] }, paint: {
       'circle-radius': pinR, 'circle-color': ['case', ['==', ['get', 'd'], 1], DONE, PIN], 'circle-opacity': ['case', ['==', ['get', 'd'], 1], .75, 1],
       'circle-stroke-color': '#fff', 'circle-stroke-width': ['case', ['==', ['get', 'many'], 1], 2, 1.4] } });
     m.addLayer({ id: 'walk-glow', type: 'line', source: 'walk', filter: ['==', ['get', 'k'], 'glow'], layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#f6c026', 'line-opacity': .5, 'line-width': ['interpolate', ['linear'], ['zoom'], 13, 9, 17, 18] } });
@@ -107,15 +164,16 @@ function mount(){ const el = document.getElementById('dmap'); if (!el || S.tab !
     // taps
     const pop = (ll, html) => { S.gl16pop?.remove(); S.gl16pop = new maplibregl.Popup({ maxWidth: '280px', offset: 10 }).setLngLat(ll).setHTML(html).addTo(m); };
     m.on('click', e => {
-      const hit = m.queryRenderedFeatures([[e.point.x - 6, e.point.y - 6], [e.point.x + 6, e.point.y + 6]], { layers: ['pins', 'ext-dot', 'houses', 'streets-hit'].filter(id => m.getLayer(id) && m.getLayoutProperty(id, 'visibility') !== 'none') });
-      const f = hit.find(h => h.layer.id === 'pins') || hit.find(h => h.layer.id === 'houses') || hit.find(h => h.layer.id === 'ext-dot') || hit.find(h => h.layer.id === 'streets-hit');
+      const hit = m.queryRenderedFeatures([[e.point.x - 6, e.point.y - 6], [e.point.x + 6, e.point.y + 6]], { layers: ['pins', 'ext-dot', 'bld-fill', 'bld-loose', 'streets-hit'].filter(id => m.getLayer(id) && m.getLayoutProperty(id, 'visibility') !== 'none') });
+      const f = hit.find(h => h.layer.id === 'pins') || hit.find(h => h.layer.id === 'bld-fill' || h.layer.id === 'bld-loose') || hit.find(h => h.layer.id === 'ext-dot') || hit.find(h => h.layer.id === 'streets-hit');
       if (!f){ clearHi(); S.gl16pop?.remove(); return; }
-      if (f.layer.id === 'houses') return housePop16(m, f.geometry.coordinates, f.id);
+      if (f.layer.id === 'bld-fill') return bldPop16(m, e.lngLat, f.id);
+      if (f.layer.id === 'bld-loose') return housePop16(m, f.geometry.coordinates, f.id);
       if (f.layer.id === 'pins') return pop(f.geometry.coordinates, pinHTML(f.properties.b));
       if (f.layer.id === 'ext-dot') return pop(f.geometry.coordinates, f.properties.html);
       const st = (S.streets || [])[f.properties.i]; if (st) pop(e.lngLat, streetHTML(st, f.properties.tier)); });
-    ['pins', 'houses', 'ext-dot', 'streets-hit'].forEach(id => { m.on('mouseenter', id, () => { m.getCanvas().style.cursor = 'pointer'; }); m.on('mouseleave', id, () => { m.getCanvas().style.cursor = ''; }); });
-    m.on('moveend', () => labels());
+    ['pins', 'bld-fill', 'bld-loose', 'ext-dot', 'streets-hit'].forEach(id => { m.on('mouseenter', id, () => { m.getCanvas().style.cursor = 'pointer'; }); m.on('mouseleave', id, () => { m.getCanvas().style.cursor = ''; }); });
+    m.on('moveend', () => { labels(); bldLoad16(); });
   });
   controls(el);
 }
@@ -132,7 +190,7 @@ function streetHTML(st, tier){ const t = { most: STREET_TIERS[0], likely: STREET
 function sync(){ const m = S.gl; if (!m || !m.getSource('pins')) return;
   m.getSource('pins').setData(pinFeatures()); m.getSource('streets').setData(streetFeatures());
   const L5 = lays5(), vis = (id, on) => m.getLayer(id) && m.setLayoutProperty(id, 'visibility', on && !S.gl16walk ? 'visible' : 'none');
-  vis('pins', L5.has('pins')); vis('heat', L5.has('heat')); vis('houses', true); hstate16();
+  vis('pins', L5.has('pins')); vis('heat', L5.has('heat')); ['bld-fill', 'bld-line', 'bld-num', 'bld-loose', 'bld-lnum'].forEach(id => vis(id, true)); hstate16(); bstate16();
   ['streets', 'streets-done', 'streets-hit'].forEach(id => vis(id, L5.has('streets')));
   const shown = [...streetShown()]; m.setFilter('streets', ['in', ['get', 'tier'], ['literal', shown]]); m.setFilter('streets-hit', ['in', ['get', 'tier'], ['literal', shown]]);
   m.setFilter('streets-done', ['all', ['==', ['get', 'tier'], 'done'], ['in', 'done', ['literal', shown]]]);

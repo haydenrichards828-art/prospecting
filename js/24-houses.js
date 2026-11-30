@@ -1,6 +1,6 @@
 // ---------- Every house on the card drop map (30 Nov) ----------
-// The map used to show only the top homes to card drop. Now every home in the patch shows as a small light dot from
-// suburb level in, and the blue pins on top are the best ones to drop. Tap any house to see its address and mark it dropped.
+// The map used to show only the top homes to card drop. Every home in the patch is now known to the map (the house shapes
+// with their numbers are drawn from close in, see 16-glmap.js), and the blue pins are the best ones to drop.
 // A street counts as done once every home on it is dropped, best ones or not. The houses are kept on the device and only
 // sent again when a home is added or moved.
 (function(){
@@ -11,9 +11,13 @@ window.api = (function(o){ return async function(action, body = {}, ...a){
     ids.forEach(id => body.undo ? S.hmarks.delete(id) : S.hmarks.set(id, now)); refresh();
     try { return await o(action, body, ...a); } catch (e){ prev.forEach((v, id) => v ? S.hmarks.set(id, v) : S.hmarks.delete(id)); refresh(); throw e; } }
   if (DEMO && action === 'houses') return demoHouses();
+  if (DEMO && action === 'blds'){ const out = {}; for (const c of body.cells || []){ const [y, x] = c.split('_').map(Number); out[c] = { b: [], h: [] };
+      for (const f of (S.hgeo || { features: [] }).features){ const [lng, lat] = f.geometry.coordinates; if (Math.floor(lat * 100) !== y || Math.floor(lng * 100) !== x) continue;
+        const a = 0.00006, o = 0.00008; out[c].b.push([[[lng - o, lat - a], [lng + o, lat - a], [lng + o, lat + a], [lng - o, lat + a], [lng - o, lat - a]], String(f.id % 90 + 1), [f.id]]); } }
+    return out; }
   if (DEMO && action === 'house'){ const x = (S.drops || []).find(d => d.id === body.id - 7e6) || {}; return { id: body.id, address: `${(body.id % 90) + 1} ${x.street || 'Demo St'}`, suburb: x.suburb || 'Thirroul', has_phone: body.id % 4 === 0 }; }
   return o(action, body, ...a); }; })(window.api);
-function refresh(){ try { hstate16(); } catch {} try { if (S.gl) drawDropLayer(); } catch {} }
+function refresh(){ try { S.gl16pop?.remove(); } catch {} try { hstate16(); } catch {} try { if (S.gl) drawDropLayer(); } catch {} }
 
 // every mark from the server, not only the best homes'
 window.applyDrops = (function(o){ return function(raw, dropped){ const r = o.apply(this, arguments); if (dropped) S.hmarks = new Map(dropped.map(([id, at]) => [id, at])); return r; }; })(window.applyDrops);

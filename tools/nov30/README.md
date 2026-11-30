@@ -21,3 +21,10 @@ The new write actions go to their own small server function, `supabase/functions
 Every house on the card drop map (applied 30 Nov): `houses_pack()` packs every home with a map position in the patch (81,266) into `app_cache` 'houses'.
 `refresh_drops_cache` rebuilds it and only bumps the version when a home was added or moved. `house_info(id)` gives the popup address.
 The app fetches the pack through the `edits` function (`houses`, `house`) and keeps it in IndexedDB.
+
+House shapes (applied 30 Nov): `buildings` holds Overture Maps building outlines for the patch (release 2026-11-18.0, 119,022 pieces, 109,951 buildings; ODbL, credited on the map).
+They were loaded by the `buildings-import` function, driven from SQL with pg_net (`buildings_import` table lists the tile batches).
+`buildings_match()` links each home to the building its map point sits in, or to the nearest house sized building within 20 m. That covers 77,989 of 81,266 homes.
+It also sets the street number shown. `buildings_cells(cells)` serves shapes and numbers per 0.01 degree square through the `edits` function (`blds`).
+To refresh from a newer Overture release: run the import again, then `select buildings_match();`.
+The house number font (Noto Sans Medium, SIL Open Font License) is in `fonts/`.
