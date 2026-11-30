@@ -58,8 +58,8 @@ function data22(){
 const cnt = n => n == null ? '' : `<span class="c22">${n}</span>`;
 function row(k, label, n, icon, cls){ const on = active().key === k;
   return `<button class="i22${on ? ' on' : ''}${cls ? ' ' + cls : ''}" data-k="${esc(k)}"${on ? ' aria-current="true"' : ''} title="${esc(label)}">${icon ? ic2(icon, 15) : ''}<em>${esc(label)}</em>${cnt(n)}</button>`; }
-function sec(k, label, total, kids, empty){ const o = isOpen(k);
-  return `<button class="s22${o ? ' open' : ''}" data-t="${k}" aria-expanded="${o}">${ic2('chev', 14)}<em>${label}</em>${cnt(total)}</button>` +
+function sec(k, label, total, kids, empty){ const o = isOpen(k), on = active().sec === k;
+  return `<button class="s22${o ? ' open' : ''}${on ? ' on' : ''}" data-t="${k}" aria-expanded="${o}"${on ? ' aria-current="true"' : ''}>${ic2('chev', 14)}<em>${label}</em>${cnt(total)}</button>` +
     (o ? `<div class="k22">${kids.length ? kids.join('') : `<p class="e22">${empty}</p>`}</div>` : ''); }
 function tree22(){ const d = data22(), sum = a => a.reduce((t, x) => t + x.n, 0);
   return (d.cb ? row('cb', 'Call backs', (S.callbacks || []).filter(c => !c.done && !c.today_outcome).length, 'clock', 'l22') : '') +

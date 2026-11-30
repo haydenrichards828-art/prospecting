@@ -2106,3 +2106,8 @@ button.xr2.v23t b.q23{color:#93c0ff}
 .maplibregl-popup-content b{overflow-wrap:anywhere}
 .leaflet-popup-content{margin:12px 36px 12px 14px!important;overflow-wrap:anywhere}
 .leaflet-container a.leaflet-popup-close-button{width:32px!important;height:32px!important;top:4px!important;right:4px!important;font:20px/32px system-ui,sans-serif!important}
+/* the dropdown holding the list you're on is lit too (30 Nov) */
+.r22 button.s22.on{background:#162544!important;color:#fff!important}
+.r22 button.s22.on>svg{color:#93c0ff}
+.r22 button.s22.on .c22{background:#1f3563;color:#cfe1ff!important}
+.r22 button.s22.on.open{background:#111a2e!important}
