@@ -2265,3 +2265,7 @@ button.xr2.v23t b.q23{color:#93c0ff}
 .sfi16 input:focus,.sfi16 input:focus-visible{outline:none!important}
 /* the right side of the call screen sits closer to its edges (1 Dec) */
 #main .cr2{--px:16px}
+
+/* Messages (1 Dec): the empty strip and extra line above the inbox go; the inbox fills the page to the bottom */
+#main:has(>.ib15){padding:0!important;overflow:hidden}
+#main>.ib15{margin:0!important;height:100%!important;min-height:0!important;border-top:0!important}
