@@ -81,7 +81,15 @@ Deno.serve(async (req) => {
         if (!cells.length) return json({});
         const { data, error } = await db.rpc("buildings_cells", { p_cells: cells });
         if (error) throw new Error(error.message);
-        return gz(req, data ?? {});
+        if (b.fmt !== 2) return gz(req, data ?? {});
+        // smaller: each outline as whole numbers (millionths of a degree), every point but the first as the change from the one before
+        const out: Record<string, unknown> = {};
+        for (const [c, d] of Object.entries((data ?? {}) as Record<string, { b: [number[][], string | null, number[] | null][]; h: unknown[] }>)) {
+          out[c] = { h: d.h, b: d.b.map(([ring, n, p]) => { const f: number[] = []; let px = 0, py = 0;
+            for (const [x, y] of ring) { const X = Math.round(x * 1e6), Y = Math.round(y * 1e6); f.push(X - px, Y - py); px = X; py = Y; }
+            return [f, n, p]; }) };
+        }
+        return gz(req, { v: 2, c: out });
       }
       default: return json({ error: "Unknown action" }, 400);
     }

@@ -56,7 +56,7 @@ function hstate16(){ const m = S.gl; if (!m || !m.getSource('houses')) return; c
   for (const id of want) if (!old.has(id)) m.setFeatureState({ source: 'houses', id }, { d: true });
   for (const id of old) if (!want.has(id)) m.removeFeatureState({ source: 'houses', id }, 'd');
   S.hset16 = want; }
-window.hstate16 = function(){ try { hstate16(); } catch {} try { bstate16(); } catch {} };
+window.hstate16 = function(){ try { hstate16(); } catch {} try { bstate16(true); } catch {} };
 async function housePop16(m, ll, id){ S.gl16pop?.remove();
   S.gl16pop = new maplibregl.Popup({ maxWidth: '260px', offset: 8 }).setLngLat(ll).setHTML('<span style="color:#667">Loading</span>').addTo(m); const p = S.gl16pop;
   let x; try { x = await api('house', { id }); } catch (e){ if (S.gl16pop === p) p.setHTML(esc(e.message)); return; }
@@ -66,39 +66,62 @@ async function housePop16(m, ll, id){ S.gl16pop?.remove();
 
 // ---- house shapes with their street numbers (30 Nov), from close in. Outlines: Overture Maps (OpenStreetMap, Microsoft, Esri). ----
 // The map is cut into 0.01 degree squares; each square's shapes are fetched once and kept on the device.
-const BLD_VER = 'b1', BLD_Z = 15;
+const BLD_VER = 'b2', BLD_Z = 14;
 S.bc = S.bc || {}; S.bgeo = S.bgeo || { type: 'FeatureCollection', features: [] }; S.bloose = S.bloose || { type: 'FeatureCollection', features: [] }; S.bpids = S.bpids || [];
+// Real app: ready made map tiles from the file servers (built in the database, tiles-build), loaded square by square as you move, like
+// Google Maps, and kept by the browser. Zoom 14 tiles have the outlines; zoom 15 tiles add the numbers and which homes are in each.
+const VT = !DEMO || !!window.__vtForce, TILE_URL = API.replace(/\/functions\/v1\/api$/, '') + '/storage/v1/object/public/maptiles/b1/{z}/{x}/{y}.pbf';
+const SB = VT ? { source: 'bld', 'source-layer': 'b' } : { source: 'bld' }, SH = VT ? { source: 'bld', 'source-layer': 'h' } : { source: 'bldl' };
 function blds16(m){ if (m.getSource('bld')) return;
-  m.addSource('bld', { type: 'geojson', data: S.bgeo, maxzoom: 17, attribution: 'Houses © Overture Maps Foundation, OpenStreetMap contributors' });
-  m.addSource('bldl', { type: 'geojson', data: S.bloose, maxzoom: 17 });
+  const ATT = 'Houses © Overture Maps Foundation, OpenStreetMap contributors';
+  if (VT) m.addSource('bld', { type: 'vector', tiles: [TILE_URL], minzoom: 14, maxzoom: 15, bounds: [150.70, -34.62, 150.98, -34.23], attribution: ATT });
+  else { m.addSource('bld', { type: 'geojson', data: S.bgeo, maxzoom: 17, attribution: ATT }); m.addSource('bldl', { type: 'geojson', data: S.bloose, maxzoom: 17 }); }
   const DROP = ['boolean', ['feature-state', 'd'], false], BEST = ['boolean', ['feature-state', 'b'], false];
-  m.addLayer({ id: 'bld-fill', type: 'fill', source: 'bld', minzoom: BLD_Z, paint: {
+  m.addLayer({ id: 'bld-fill', type: 'fill', ...SB, minzoom: BLD_Z, paint: {
     'fill-color': ['case', DROP, '#9aa3ad', BEST, '#9cc2ff', '#e6e9ee'], 'fill-opacity': ['interpolate', ['linear'], ['zoom'], BLD_Z, 0, BLD_Z + .4, .95] } });
-  m.addLayer({ id: 'bld-line', type: 'line', source: 'bld', minzoom: BLD_Z, paint: { 'line-color': ['case', BEST, '#2563eb', '#8a93a0'], 'line-width': ['case', BEST, 1.6, .7],
+  m.addLayer({ id: 'bld-line', type: 'line', ...SB, minzoom: BLD_Z, paint: { 'line-color': ['case', BEST, '#2563eb', '#8a93a0'], 'line-width': ['case', BEST, 1.6, .7],
     'line-opacity': ['interpolate', ['linear'], ['zoom'], BLD_Z, 0, BLD_Z + .4, 1] } });
-  m.addLayer({ id: 'bld-num', type: 'symbol', source: 'bld', minzoom: 16.4, layout: { 'text-field': ['coalesce', ['get', 'n'], ''], 'text-font': ['Noto Sans Medium'],
+  m.addLayer({ id: 'bld-num', type: 'symbol', ...SB, minzoom: 16.4, layout: { 'text-field': ['coalesce', ['get', 'n'], ''], 'text-font': ['Noto Sans Medium'],
     'text-size': ['interpolate', ['linear'], ['zoom'], 16.4, 10, 18, 13, 19, 15], 'text-max-width': 6, 'text-padding': 1, 'symbol-placement': 'point' },
     paint: { 'text-color': ['case', DROP, '#4b5563', '#1c2330'], 'text-halo-color': 'rgba(255,255,255,.65)', 'text-halo-width': .8 } });
-  m.addLayer({ id: 'bld-loose', type: 'circle', source: 'bldl', minzoom: BLD_Z, paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], BLD_Z, 2, 18, 5],
+  m.addLayer({ id: 'bld-loose', type: 'circle', ...SH, minzoom: VT ? 15 : BLD_Z, paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], BLD_Z, 2, 18, 5],
     'circle-color': ['case', DROP, '#9aa3ad', '#e6e9ee'], 'circle-stroke-color': '#8a93a0', 'circle-stroke-width': .8 } });
-  m.addLayer({ id: 'bld-lnum', type: 'symbol', source: 'bldl', minzoom: 16.4, layout: { 'text-field': ['get', 'n'], 'text-font': ['Noto Sans Medium'], 'text-size': 11, 'text-offset': [0, 1], 'text-padding': 1 },
+  m.addLayer({ id: 'bld-lnum', type: 'symbol', ...SH, minzoom: 16.4, layout: { 'text-field': ['get', 'n'], 'text-font': ['Noto Sans Medium'], 'text-size': 11, 'text-offset': [0, 1], 'text-padding': 1 },
     paint: { 'text-color': '#1c2330', 'text-halo-color': '#fff', 'text-halo-width': 1.2 } });
-  bldLoad16(); }
+  if (VT){ let t = 0; m.on('sourcedata', e => { if (e.sourceId === 'bld' && e.isSourceLoaded){ clearTimeout(t); t = setTimeout(() => bstate16(), 60); } }); m.on('moveend', () => { bstate16(); prefetch16(m); }); prefetch16(m); }
+  else bldLoad16(); }
 function cellsInView(m){ const b = m.getBounds(), out = [];
   for (let y = Math.floor(b.getSouth() * 100); y <= Math.floor(b.getNorth() * 100); y++) for (let x = Math.floor(b.getWest() * 100); x <= Math.floor(b.getEast() * 100); x++) out.push(y + '_' + x);
   return out; }
 let bldBusy = false;
-async function bldLoad16(){ const m = S.gl; if (!m || !m.getSource('bld') || m.getZoom() < BLD_Z - .5 || bldBusy) return;
-  const want = cellsInView(m).filter(c => !S.bc[c]); if (!want.length || want.length > 24) return;
-  bldBusy = true;
+// the squares on screen, nearest the middle first, a few at a time so the closest houses show first
+// the squares around the one on screen are fetched in the background, so moving across the map shows houses straight away
+const pre16 = new Set();
+function prefetch16(m){ if (!VT || m.getZoom() < 12.5) return; const b = m.getBounds(), w = b.getEast() - b.getWest(), h = b.getNorth() - b.getSouth();
+  const W = Math.max(150.70, b.getWest() - w), E = Math.min(150.98, b.getEast() + w), N = Math.min(-34.23, b.getNorth() + h), So = Math.max(-34.62, b.getSouth() - h); if (W >= E || So >= N) return;
+  const tx = (lon, z) => Math.floor((lon + 180) / 360 * 2 ** z), ty = (lat, z) => { const r = lat * Math.PI / 180; return Math.floor((1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * 2 ** z); };
+  const urls = [];
+  for (const z of [14, 15]) for (let x = tx(W, z); x <= tx(E, z); x++) for (let y = ty(N, z); y <= ty(So, z); y++){ const u = TILE_URL.replace('{z}', z).replace('{x}', x).replace('{y}', y); if (!pre16.has(u)) urls.push(u); }
+  const go = urls.slice(0, 60); go.forEach(u => pre16.add(u));
+  let i = 0; const next = () => { const u = go[i++]; if (!u) return; fetch(u, { cache: 'force-cache' }).catch(() => pre16.delete(u)).finally(next); };
+  for (let k = 0; k < 4; k++) next(); }
+async function bldLoad16(){ const m = S.gl; if (VT || !m || !m.getSource('bld') || m.getZoom() < BLD_Z - .5 || bldBusy) return;
+  const c0 = m.getCenter(), dist = c => { const [y, x] = c.split('_').map(Number); return Math.hypot((y + .5) / 100 - c0.lat, (x + .5) / 100 - c0.lng); };
+  const want = cellsInView(m).filter(c => !S.bc[c]).sort((a, b) => dist(a) - dist(b)).slice(0, 60); if (!want.length) return;
+  bldBusy = true; const show = () => { if (S.gl === m && m.getSource('bld')){ m.getSource('bld').setData(S.bgeo); m.getSource('bldl').setData(S.bloose); bstate16(true); } };
   try {
     const miss = [];
     for (const c of want){ const v = await idbGet('blds:' + c); if (v && v.ver === BLD_VER) bldAdd(c, v.d); else miss.push(c); }
-    for (let i = 0; i < miss.length; i += 6){ const part = miss.slice(i, i + 6); const r = await api('blds', { cells: part });
-      for (const c of part){ const d = r[c] || { b: [], h: [] }; bldAdd(c, d); idbSet('blds:' + c, { ver: BLD_VER, d }); } }
+    if (miss.length < want.length) show();
+    for (let i = 0; i < miss.length; i += 6){ if (S.gl !== m) break; const part = miss.slice(i, i + 6); const r = await api('blds', { cells: part, fmt: 2 }); const got = (r && r.v === 2 ? r.c : r) || {};
+      for (const c of part){ const d = bldDec(got[c] || { b: [], h: [] }, r && r.v === 2); bldAdd(c, d); idbSet('blds:' + c, { ver: BLD_VER, d }); }
+      show(); }
   } catch (e) { console.warn('house shapes', e); }
   finally { bldBusy = false; }
-  if (S.gl === m){ m.getSource('bld').setData(S.bgeo); m.getSource('bldl').setData(S.bloose); bstate16(true); if (cellsInView(m).some(c => !S.bc[c])) bldLoad16(); } }
+  if (S.gl === m && cellsInView(m).some(c => !S.bc[c])) setTimeout(bldLoad16, 50); }
+// outlines come as whole numbers, each point the change from the one before
+function bldDec(d, packed){ if (!packed) return d;
+  return { h: d.h || [], b: (d.b || []).map(([f, n, p]) => { const ring = []; let x = 0, y = 0; for (let i = 0; i + 1 < f.length; i += 2){ x += f[i]; y += f[i + 1]; ring.push([x / 1e6, y / 1e6]); } return [ring, n, p]; }) }; }
 function bldAdd(c, d){ if (S.bc[c]) return; S.bc[c] = 1;
   for (const [ring, n, pids] of d.b || []){ const id = S.bpids.length; S.bpids.push(pids || []);
     S.bgeo.features.push({ type: 'Feature', id, properties: n ? { n } : {}, geometry: { type: 'Polygon', coordinates: [ring] } }); }
@@ -106,11 +129,19 @@ function bldAdd(c, d){ if (S.bc[c]) return; S.bc[c] = 1;
 // grey when every home in it is dropped, blue when one of the best homes to drop is in it
 function bstate16(all){ const m = S.gl; if (!m || !m.getSource('bld')) return;
   const best = new Set(dropRows().filter(x => !isDropped(x)).map(x => x.id)), dd = id => window.hDropped24 ? hDropped24(id) : false;
+  if (VT){ if (m.getZoom() < 14.8) return; S.vst = S.vst || new Map(); S.vsth = S.vsth || new Map();
+    for (const f of m.querySourceFeatures('bld', { sourceLayer: 'b' })){ if (f.id == null || !f.properties.p) continue;
+      const p = String(f.properties.p).split(',').map(Number), d = p.every(dd), b = !d && p.some(x => best.has(x)), v = (d ? 1 : 0) | (b ? 2 : 0);
+      if (S.vst.get(f.id) !== v || all){ m.setFeatureState({ source: 'bld', sourceLayer: 'b', id: f.id }, { d, b }); S.vst.set(f.id, v); } }
+    for (const f of m.querySourceFeatures('bld', { sourceLayer: 'h' })){ if (f.id == null) continue; const d = dd(f.id);
+      if (S.vsth.get(f.id) !== d || all){ m.setFeatureState({ source: 'bld', sourceLayer: 'h', id: f.id }, { d }); S.vsth.set(f.id, d); } }
+    return; }
   S.bstate = S.bstate || [];
   S.bpids.forEach((p, id) => { const d = p.length > 0 && p.every(dd), b = !d && p.some(x => best.has(x)), o = S.bstate[id] || 0, v = (d ? 1 : 0) | (b ? 2 : 0);
     if (v !== o || all){ m.setFeatureState({ source: 'bld', id }, { d, b }); S.bstate[id] = v; } });
   for (const f of S.bloose.features) m.setFeatureState({ source: 'bldl', id: f.id }, { d: dd(f.id) }); }
-async function bldPop16(m, ll, id){ const pids = S.bpids[id] || [], f = S.bgeo.features[id]; S.gl16pop?.remove();
+async function bldPop16(m, ll, id, vf){ const f = VT ? vf : S.bgeo.features[id], pids = VT ? (vf && vf.properties.p ? String(vf.properties.p).split(',').map(Number) : []) : (S.bpids[id] || []); S.gl16pop?.remove();
+  if (VT && vf && !vf.properties.p && m.getZoom() < 15){ S.gl16pop = new maplibregl.Popup({ maxWidth: '220px', offset: 6 }).setLngLat(ll).setHTML('<span style="color:#667">Zoom in a little to pick this house</span>').addTo(m); return; }
   const n = f && f.properties.n;
   if (!pids.length){ S.gl16pop = new maplibregl.Popup({ maxWidth: '240px', offset: 6 }).setLngLat(ll).setHTML('<span style="color:#667">No home recorded in this building</span>').addTo(m); return; }
   S.gl16pop = new maplibregl.Popup({ maxWidth: '260px', offset: 6 }).setLngLat(ll).setHTML(`<b>${esc(n || 'House')}</b><br><span style="color:#667">Loading</span>`).addTo(m); const p = S.gl16pop;
@@ -167,7 +198,7 @@ function mount(){ const el = document.getElementById('dmap'); if (!el || S.tab !
       const hit = m.queryRenderedFeatures([[e.point.x - 6, e.point.y - 6], [e.point.x + 6, e.point.y + 6]], { layers: ['pins', 'ext-dot', 'bld-fill', 'bld-loose', 'streets-hit'].filter(id => m.getLayer(id) && m.getLayoutProperty(id, 'visibility') !== 'none') });
       const f = hit.find(h => h.layer.id === 'pins') || hit.find(h => h.layer.id === 'bld-fill' || h.layer.id === 'bld-loose') || hit.find(h => h.layer.id === 'ext-dot') || hit.find(h => h.layer.id === 'streets-hit');
       if (!f){ clearHi(); S.gl16pop?.remove(); return; }
-      if (f.layer.id === 'bld-fill') return bldPop16(m, e.lngLat, f.id);
+      if (f.layer.id === 'bld-fill') return bldPop16(m, e.lngLat, f.id, f);
       if (f.layer.id === 'bld-loose') return housePop16(m, f.geometry.coordinates, f.id);
       if (f.layer.id === 'pins') return pop(f.geometry.coordinates, pinHTML(f.properties.b));
       if (f.layer.id === 'ext-dot') return pop(f.geometry.coordinates, f.properties.html);
@@ -190,7 +221,7 @@ function streetHTML(st, tier){ const t = { most: STREET_TIERS[0], likely: STREET
 function sync(){ const m = S.gl; if (!m || !m.getSource('pins')) return;
   m.getSource('pins').setData(pinFeatures()); m.getSource('streets').setData(streetFeatures());
   const L5 = lays5(), vis = (id, on) => m.getLayer(id) && m.setLayoutProperty(id, 'visibility', on && !S.gl16walk ? 'visible' : 'none');
-  vis('pins', L5.has('pins')); vis('heat', L5.has('heat')); ['bld-fill', 'bld-line', 'bld-num', 'bld-loose', 'bld-lnum'].forEach(id => vis(id, true)); hstate16(); bstate16();
+  vis('pins', L5.has('pins')); vis('heat', L5.has('heat')); ['bld-fill', 'bld-line', 'bld-num', 'bld-loose', 'bld-lnum'].forEach(id => m.getLayer(id) && m.setLayoutProperty(id, 'visibility', 'visible')); hstate16(); bstate16();
   ['streets', 'streets-done', 'streets-hit'].forEach(id => vis(id, L5.has('streets')));
   const shown = [...streetShown()]; m.setFilter('streets', ['in', ['get', 'tier'], ['literal', shown]]); m.setFilter('streets-hit', ['in', ['get', 'tier'], ['literal', shown]]);
   m.setFilter('streets-done', ['all', ['==', ['get', 'tier'], 'done'], ['in', 'done', ['literal', shown]]]);

@@ -28,3 +28,8 @@ They were loaded by the `buildings-import` function, driven from SQL with pg_net
 It also sets the street number shown. `buildings_cells(cells)` serves shapes and numbers per 0.01 degree square through the `edits` function (`blds`).
 To refresh from a newer Overture release: run the import again, then `select buildings_match();`.
 The house number font (Noto Sans Medium, SIL Open Font License) is in `fonts/`.
+
+House shapes as map tiles (applied 30 Nov, later): `bld_tile(z,x,y)` builds a vector tile with layers b (outlines; at zoom 15 also n = number and p = home ids) and h (homes with no building).
+The `tiles-build` function stores every zoom 14 and 15 tile of the patch (1,466 tiles) as public files in the `maptiles` storage bucket under `b1/`.
+The `tiles_build` table lists the batches. The map loads them like Google Maps, square by square, and the browser keeps them.
+After `buildings_match()` or a new building import, rebuild the tiles under a new folder (b2) and change `b1` in js/16-glmap.js.
