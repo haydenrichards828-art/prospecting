@@ -83,18 +83,10 @@ async function drop3(e,col){ e.preventDefault(); dragEnd3(); let d; try{ d=JSON.
   const from=d.kind; if(from===col) return;
   if(from==='ld'){ const l=(S.leads||[]).find(x=>x.id===d.id); if(!l) return;
     if(!l.property_id) return toast('This lead has no house linked. Use + on Appraisals to add it.');
-    if(col==='ap') return setStage(l.property_id,'appraisal'); if(col==='ls') return setStage(l.property_id,'listed'); return; }
+    if(col==='ap') return setStage(l.property_id,'appraisal'); if(col==='ls') return setStage(l.property_id,'listed'); if(col==='sd') return setStage(l.property_id,'sold'); return; }
   if(col==='ld'){ const x=(S.pipe||[]).find(r=>r.property_id===d.id); return x&&x.lead_id?pipeLead(x.lead_id):pipeMakeLead(d.id); }
-  return setStage(d.id,col==='ap'?'appraisal':'listed'); }
-// Pipeline board: cards can be dragged between columns
-window.board3=(function(orig){ return async function(local){ const r=await orig(local);
-  const cols=document.querySelectorAll('.bd3 .bc3');
-  cols.forEach(c=>{ const k=c.classList.contains('ap')?'ap':c.classList.contains('ls')?'ls':'ld';
-    c.addEventListener('dragover',e=>{ e.preventDefault(); c.classList.add('over'); }); c.addEventListener('dragleave',e=>{ if(!c.contains(e.relatedTarget)) c.classList.remove('over'); });
-    c.addEventListener('drop',e=>drop3(e,k));
-    c.querySelectorAll('.cd3').forEach(cd=>{ const o=cd.querySelector('.cn3')?.getAttribute('onclick')||''; const m=o.match(/\((\d+)\)/); if(!m) return;
-      cd.draggable=true; cd.addEventListener('dragstart',e=>dragStart3(e,k,+m[1])); cd.addEventListener('dragend',dragEnd3); }); });
-  return r; }; })(window.board3);
+  return setStage(d.id,col==='ap'?'appraisal':col==='sd'?'sold':'listed'); }
+// Pipeline board: cards are dragged between columns by js/26-board-drag.js (the card lifts where you grab it)
 
 // Card drop map extras: our appraisals and listings, recent sales with price, the date each street was last dropped, and a walking route
 async function mapExtras3(){ if(!S.map||S.tab!=='drops'||S.walk) return;

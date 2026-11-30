@@ -2129,3 +2129,18 @@ button.xr2.v23t b.q23{color:#93c0ff}
 .tab25:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .bd3.car25.mv25>.bc3>*{opacity:1!important;transition:none!important}
 @media (prefers-reduced-motion:reduce){.bd3.car25>.bc3>*{transition:none}}
+
+/* Pipeline drag (1 Dec): the lifted card follows the pointer from exactly where it was grabbed */
+.bd3 .cd3{-webkit-touch-callout:none}
+.bd3 .cd3 img{-webkit-user-drag:none;user-select:none}
+.drag26,.drag26 *{user-select:none!important;-webkit-user-select:none!important;cursor:grabbing!important}
+.bd3.dgw26{position:fixed!important;z-index:60;display:block!important;margin:0!important;padding:0!important;border:0!important;min-height:0!important;
+  pointer-events:none;will-change:transform;background:none!important;overflow:visible!important}
+.dgw26.back26{transition:transform .22s cubic-bezier(.2,.8,.2,1)}
+.dgw26 .cd3{height:100%!important;transition:transform .15s ease-out,box-shadow .15s ease-out,opacity .17s ease-out;transform-origin:var(--ox,50%) 50%}
+.dgw26 .cd3.up26{transform:scale(1.03);background:#1e242c!important;border-radius:10px!important;
+  box-shadow:0 14px 32px rgba(0,0,0,.5),0 0 0 1px #343c48!important}
+.dgw26 .cd3.in26{transform:scale(.97);opacity:0;background:#1e242c!important;border-radius:10px!important}
+.bd3 .cd3.src26{opacity:.3;transition:opacity .12s ease-out}
+.bd3 .cd3.hold26{transform:scale(.985);transition:transform .3s ease-out}
+@media (prefers-reduced-motion:reduce){.dgw26.back26,.dgw26 .cd3{transition:opacity .12s linear!important}.dgw26 .cd3.up26{transform:none}}
