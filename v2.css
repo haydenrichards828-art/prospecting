@@ -2257,3 +2257,9 @@ button.xr2.v23t b.q23{color:#93c0ff}
 .ad16 .ch16.g4 button{white-space:nowrap;padding:0 6px!important}
 .ad16 .fl2.aw16>span{display:block}
 .ws16{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);padding-right:24px}
+
+/* Column search (1 Dec): no ring inside the box covering the first letter; the whole bar lights up evenly instead */
+.bq5 input:focus,.bq5 input:focus-visible{outline:none!important;box-shadow:none!important}
+.bq5{padding:0 6px 0 12px;transition:background-color .12s ease-out}
+.bq5:focus-within{background:#162033;box-shadow:inset 0 0 0 1px #2f6fe0}
+.sfi16 input:focus,.sfi16 input:focus-visible{outline:none!important}
