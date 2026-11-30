@@ -15,18 +15,20 @@ function setup(){
     // a tap on a column that is only half on screen slides it in, instead of opening what was under the finger
     bd.addEventListener('click', e => { const c = e.target.closest('.bc3'); if (!c || !(c.classList.contains('pkl25') || c.classList.contains('pkr25'))) return;
       e.preventDefault(); e.stopPropagation(); go25(bd, cols.indexOf(c)); }, true);
-    if (S.bcol25) bd.scrollLeft = Math.max(0, cols[Math.min(S.bcol25, cols.length - 1)].offsetLeft - PEEK);
+    if (S.bcol25) bd.scrollLeft = Math.max(0, x25(bd, cols[Math.min(S.bcol25, cols.length - 1)]) - PEEK);
   }
   mark(bd);
 }
+// a column's position inside the board's scroll area (offsetLeft is wrong here: it counts the sidebar on a computer)
+function x25(bd, c){ return bd.scrollLeft + c.getBoundingClientRect().left - bd.getBoundingClientRect().left; }
 function go25(bd, i){ const cols = [...bd.querySelectorAll(':scope > .bc3')], c = cols[Math.max(0, Math.min(i, cols.length - 1))]; if (!c) return;
-  const to = Math.max(0, Math.min(bd.scrollWidth - bd.clientWidth, c.offsetLeft - (i ? PEEK : 0))), from = bd.scrollLeft, d = to - from;
+  const to = Math.max(0, Math.min(bd.scrollWidth - bd.clientWidth, x25(bd, c) - (i ? PEEK : 0))), from = bd.scrollLeft, d = to - from;
   cancelAnimationFrame(bd._raf25); bd._anim25 = 0;
   if (!d) return;
   if (matchMedia('(prefers-reduced-motion: reduce)').matches){ bd.scrollLeft = to; return; }
-  // a quick, decisive slide: 220ms, fast start and soft landing (ease out quint). Snapping is paused so it can't fight the slide.
-  const T = 220, t0 = performance.now(); bd.style.scrollSnapType = 'none'; bd._anim25 = 1; moving(bd);
-  const step = now => { const k = Math.min(1, (now - t0) / T), e = 1 - Math.pow(1 - k, 5);
+  // the next column visibly glides into place: 300ms, ease out cubic, so you can follow it rather than see a jump. Snapping is paused so it can't fight the slide.
+  const T = 300, t0 = performance.now(); bd.style.scrollSnapType = 'none'; bd._anim25 = 1; moving(bd);
+  const step = now => { const k = Math.min(1, (now - t0) / T), e = 1 - Math.pow(1 - k, 3);
     bd.scrollLeft = from + d * e;
     if (k < 1 && Math.abs(d * (1 - e)) >= 1) bd._raf25 = requestAnimationFrame(step); else { bd.scrollLeft = to; bd.style.scrollSnapType = ''; bd._anim25 = 0; bd._end25 = performance.now(); mark(bd); } };
   bd._raf25 = requestAnimationFrame(step); }
