@@ -75,7 +75,7 @@ async function apptSave2(id){ const v=$('#apt3').value; if(!v) return toast('Pic
 // Reminder the day before and on the day
 window.dueItems=(function(orig){ return function(){ const out=orig(), now=Date.now();
   (S.pipe||[]).forEach(x=>{ if(x.stage!=='appraisal'||!x.appt_at) return; const t=new Date(x.appt_at).getTime(); if(t<now-3600e3||t-now>30*3600e3) return;
-    out.push({k:'a'+x.property_id+':'+x.appt_at,title:`Appraisal ${apptTxt2(x.appt_at)}`,sub:[people(x.owner_name)[0],[x.street_address,x.suburb].filter(Boolean).join(', ')].filter(Boolean).join(' · '),act:`S.pst='appraisal';go('pipeline')`,over:false}); });
+    out.push({k:'a'+x.property_id+':'+x.appt_at,title:`Appraisal ${apptTxt2(x.appt_at)}`,sub:[pName(x),[x.street_address,x.suburb].filter(Boolean).join(', ')].filter(Boolean).join(' · '),act:`S.pst='appraisal';go('pipeline')`,over:false}); });
   return out; }; })(window.dueItems);
 // Reminders: refreshes the pipeline every 30 minutes so appraisal reminders are current
 window.checkReminders=(function(orig){ return async function(){ try{ if(!S.pipe||Date.now()-(S.pipeAt||0)>30*60e3){ const r=await api('pipeline'); S.pipe=r.rows||[]; S.pipeAt=Date.now(); } }catch{} return orig(); }; })(window.checkReminders);

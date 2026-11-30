@@ -13,7 +13,7 @@ function sheet21(id) {
   const r = queue().find(x => x.property_id === id); if (!r || r.today_outcome) return;
   const nm = people(r.owner_name)[0] || 'Owner';
   openSheet2(esc(nm), `<div class="ls21"><div class="ls21a">${esc(r.street_address || '')}${r.suburb ? ', ' + esc(r.suburb) : ''}</div>
-    <textarea class="ls21n" rows="3" placeholder="Note" oninput="notes[${id}]=this.value">${esc(notes[id] || '')}</textarea>
+    <textarea class="ls21n" rows="3" placeholder="Notes" aria-label="Notes" oninput="notes[${id}]=this.value">${esc(notes[id] || '')}</textarea>
     <div class="ls21b" onclick="if(event.target.closest('button'))S.listCall21=null">${barHTML2(id, true)}</div>
     <button class="b2 ls21o" onclick="closeOv();open2(${id})">Open the full call screen</button></div>`);
 }

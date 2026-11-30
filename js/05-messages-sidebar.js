@@ -76,14 +76,14 @@ window.moreSheet2=(function(orig){ return function(id){ orig(id); const r=findRo
   g.insertAdjacentHTML('afterbegin',row2('var(--acc)','msg','Message','Text them: street sales, a listing, a check in',chev2(),`sendInfo(${esc(who)})`)+row2('#6366f1','users','Refer','To a broker, conveyancer or agent you work with',chev2(),`referSheet(${esc(who)})`)); }; })(window.moreSheet2);
 // Pipeline sheet: adds Refer to a partner
 window.pipeSheet=(function(orig){ return function(id){ orig(id); const x=(S.pipe||[]).find(r=>r.property_id===id); const gs=document.querySelectorAll('#sheet .sb2 .g2'); const g=gs[gs.length-1]; if(!g||!x) return;
-  const who=JSON.stringify({name:people(x.owner_name)[0]||'',phone:x.phone||'',property_id:id,lead_id:x.lead_id||null});
+  const who=JSON.stringify({name:pName(x)||'',phone:x.lead_phone||x.phone||'',property_id:id,lead_id:x.lead_id||null});
   g.insertAdjacentHTML('beforeend',row2('var(--acc)','msg','Message','',chev2(),`sendInfo(${esc(who)})`)+row2('#6366f1','users','Refer','',chev2(),`referSheet(${esc(who)})`)); }; })(window.pipeSheet);
 
 const RST=[['sent','Sent'],['in_progress','In progress'],['won','Won'],['lost','Lost']];
 function refEdit(id){ const r=(S.ref?.referrals||[]).find(x=>x.id===id); if(!r) return;
   openSheet2(`${esc(r.person_name||'Referral')} to ${esc(r.partner||'')}`,`<div class="later2 sm" id="re_st">${RST.map(([k,l])=>`<button class="${r.status===k?'on':''}" onclick="pickOne(this,'#re_st');S.rest='${k}'">${l}</button>`).join('')}</div>
    <div class="ap2"><label class="fl2">Fee received ($)<input id="re_fee" inputmode="decimal" value="${r.fee??''}"></label><label class="fl2">Paid on<input id="re_paid" type="date" value="${r.paid_at||''}"></label></div>
-   <label class="fl2">Note<textarea id="re_note" rows="2" data-grow>${esc(r.note||'')}</textarea></label>
+   <label class="fl2"><textarea id="re_note" rows="2" data-grow placeholder="Notes" aria-label="Notes">${esc(r.note||'')}</textarea></label>
    <button class="b2 pri" onclick="refSave(${id})">Save</button>`); S.rest=r.status; }
 async function refSave(id){ const fee=$('#re_fee').value.replace(/[$,\s]/g,'');
   try{ await api2('save_referral',{referral:{id,status:S.rest,fee,paid_at:$('#re_paid').value,note:$('#re_note').value}}); }catch(e){ return toast(e.message); }

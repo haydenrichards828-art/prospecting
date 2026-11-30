@@ -15,7 +15,7 @@ function hoursStrip(){ return ''; // outside hours is now a warning when you tap
   if(callingAllowed()) return ''; return `<div class="hline2">${ic2('clock',16)}Outside legal calling hours. Next window ${nextWindowText()}. Only call if they asked you to call at this time.</div>`; }
 function failStrip(){ return ''; }   // the overnight job warning is not shown
 function barHTML2(id,small){ return `<div class="bar2x">${OUT2.map(o=>`<button style="--c:${o.bg}" onclick="act2(${id},'${o.o}')" ${small?`onmousedown="event.preventDefault()" aria-label="${o.lab}"`:''}>${ic2(o.icon,small?18:20)}${small?`<span class="sl3">${o.lab}</span>`:`<span>${o.lab}</span><span class="k">${o.key}</span>`}</button>`).join('')}</div>`; }
-function setNote(id,v){ if(v.trim()) notes[id]=v; else delete notes[id]; document.querySelectorAll('.nsaved').forEach(x=>x.textContent=v.trim()?'· saved':''); document.querySelectorAll('textarea[data-note]').forEach(t=>{ if(t!==document.activeElement) t.value=v; }); }
+function setNote(id,v){ if(v.trim()) notes[id]=v; else delete notes[id]; document.querySelectorAll('.nsaved').forEach(x=>x.textContent=v.trim()?'Saved':''); document.querySelectorAll('textarea[data-note]').forEach(t=>{ if(t!==document.activeElement) t.value=v; }); }
 function numBtn(r,cls){
   const id=r.property_id, probate=(r.signals||[]).includes('probate');
   if(probate&&!(r.solicitor&&r.phone)) return `<button class="${cls} sol" onclick="addSolicitor(${id})">${ic2('plus',24,'#fff')}<span style="flex:1;font-size:.7em">Add solicitor's number</span></button>`;
@@ -70,8 +70,8 @@ function drawCall2(){
     ${tag}${warnBox(r)}
     ${numBtn(r,'num2')}
     ${why.length?`<div class="whyl2"><div class="wl2" style="grid-template-columns:repeat(${Math.min(why.length,4)},minmax(0,1fr))">${why.slice(0,4).map(([i,t,l])=>`<div class="wc2" style="--c:${RC2[i]||LVL2[l][0]};--t:${LVL2[l][1]}"><span class="ti2">${ic2(i,18,'#fff')}</span><span><b>${esc(t)}</b><em>${LVW6[l]||l}</em></span></div>`).join('')}</div></div>`:''}
-    <label class="nw2"><span class="h"><span class="lab2">Note <span class="nsaved" style="font-weight:600;color:var(--t3)">${note?'· saved':''}</span></span><span class="kb2">N</span></span>
-     <textarea class="note2" id="note2" data-note placeholder="Type while you talk" oninput="setNote(${id},this.value)">${esc(note)}</textarea></label>
+    <label class="nw2"><span class="nsaved ns23" aria-live="polite">${note?'Saved':''}</span>
+     <textarea class="note2" id="note2" data-note placeholder="Notes" aria-label="Notes" oninput="setNote(${id},this.value)">${esc(note)}</textarea></label>
     ${barHTML2(id)}
     <div class="ends2"><button onclick="skip2(${id})">${ic2('skip',16)}Skip<span class="k kb2">S</span></button><button onclick="moreSheet2(${id})">${ic2('more',16)}More<span class="k kb2">M</span></button></div>
    </section>
@@ -94,7 +94,7 @@ function drawCall2(){
      ${lastRow}
      ${row2('#4b5565','clock',bought?`Bought ${bought.when}${bought.val?' for '+bought.val:''}`:'Sales history','',chev2(),`details2(${id},'history')`)}
     </div>
-    <textarea class="pnote2" id="pnote2" data-note placeholder="Note, saves as you type" oninput="setNote(${id},this.value)" onfocus="typing2(true)" onblur="typing2(false)">${esc(note)}</textarea>
+    <textarea class="pnote2" id="pnote2" data-note placeholder="Notes" aria-label="Notes" oninput="setNote(${id},this.value)" onfocus="typing2(true)" onblur="typing2(false)">${esc(note)}</textarea>
    </div>
    <div class="pf2">${barHTML2(id)}<div class="ends2"><button onclick="skip2(${id})">${ic2('skip',16)}Skip</button><button onclick="moreSheet2(${id})">${ic2('more',16)}More</button></div></div>
   </div>`;

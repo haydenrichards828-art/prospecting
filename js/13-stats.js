@@ -7,12 +7,14 @@ const ST9_T=[['talk','Talking','#e2e8f0'],['ring','Ringing','#8b95a5'],['between
 function st9Today(){ const p=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:'Australia/Sydney',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date()).map(x=>[x.type,x.value])); return new Date(Date.UTC(+p.year,+p.month-1,+p.day)); }
 const st9Iso=d=>d.toISOString().slice(0,10);
 function st9Range(per,off){ const t=st9Today(); let a,b;
-  if(per==='week'){ const dow=(t.getUTCDay()+6)%7; a=new Date(t); a.setUTCDate(t.getUTCDate()-dow+7*off); b=new Date(a); b.setUTCDate(a.getUTCDate()+6); }
+  if(per==='day'){ a=new Date(t); a.setUTCDate(t.getUTCDate()+off); b=new Date(a); }
+  else if(per==='week'){ const dow=(t.getUTCDay()+6)%7; a=new Date(t); a.setUTCDate(t.getUTCDate()-dow+7*off); b=new Date(a); b.setUTCDate(a.getUTCDate()+6); }
   else if(per==='month'){ a=new Date(Date.UTC(t.getUTCFullYear(),t.getUTCMonth()+off,1)); b=new Date(Date.UTC(a.getUTCFullYear(),a.getUTCMonth()+1,0)); }
   else if(per==='quarter'){ const q=Math.floor(t.getUTCMonth()/3)+off; a=new Date(Date.UTC(t.getUTCFullYear(),q*3,1)); b=new Date(Date.UTC(a.getUTCFullYear(),a.getUTCMonth()+3,0)); }
   else { a=new Date(Date.UTC(t.getUTCFullYear()+off,0,1)); b=new Date(Date.UTC(t.getUTCFullYear()+off,11,31)); }
   return [a,b]; }
 function st9Label(per,a,b){ const yr=st9Today().getUTCFullYear(), M=d=>d.toLocaleDateString('en-AU',{month:'short',timeZone:'UTC'}), ML=d=>d.toLocaleDateString('en-AU',{month:'long',timeZone:'UTC'}), Y=d=>d.getUTCFullYear()!==yr?' '+d.getUTCFullYear():'';
+  if(per==='day') return off0Day(a);
   if(per==='week') return a.getUTCMonth()===b.getUTCMonth()?`${a.getUTCDate()} to ${b.getUTCDate()} ${M(b)}${Y(b)}`:`${a.getUTCDate()} ${M(a)} to ${b.getUTCDate()} ${M(b)}${Y(b)}`;
   if(per==='month') return ML(a)+Y(a);
   if(per==='quarter') return `${M(a)} to ${M(b)}${Y(b)}`;
@@ -53,7 +55,7 @@ function st9Paint(d){ const m=$("#main"); if(!m||S.tab!=='insights') return;
   m.innerHTML=`<div class="s9">
    <div class="tp9"><div class="h9">Call results</div>
     <div class="nav9"><button class="ar9" onclick="st9Go(-1)" aria-label="Previous ${ST9.per}">${ic2('back',18)}</button><b>${st9Label(ST9.per,a,b)}</b><button class="ar9" onclick="st9Go(1)" aria-label="Next ${ST9.per}" ${ST9.off>=0?'disabled':''}>${ic2('chev',18)}</button>
-     <div class="sg9" role="tablist">${['week','month','quarter','year'].map(p=>`<button role="tab" aria-selected="${p===ST9.per}" class="${p===ST9.per?'on':''}" onclick="st9Per('${p}')">${p[0].toUpperCase()+p.slice(1)}</button>`).join('')}</div></div></div>
+     <div class="sg9" role="tablist">${['day','week','month','quarter','year'].map(p=>`<button role="tab" aria-selected="${p===ST9.per}" class="${p===ST9.per?'on':''}" onclick="st9Per('${p}')">${p[0].toUpperCase()+p.slice(1)}</button>`).join('')}</div></div></div>
    <div class="rs9">${res}<div class="tot9"><span>Calls</span><b>${N.toLocaleString('en-AU')}<small>of ${goal.toLocaleString('en-AU')}</small></b></div></div>
    <div class="dots9"><canvas id="dots9" aria-label="${N} calls of ${goal}" role="img"></canvas></div>
    <div class="st9">
@@ -83,9 +85,12 @@ async function st9Show(){ const m=$("#main"); if(!m) return; const [a]=st9Range(
   try{ const d=await st9Load(); if(S.tab==='insights') st9Paint(d); }catch(e){ m.querySelector('.s9')?.classList.remove('ld9'); toast(e.message||'Could not load stats'); } }
 function st9Go(n){ if(ST9.off+n>0) return; ST9.off+=n; st9Show(); }
 function st9Per(p){ ST9.per=p; ST9.off=0; try{ localStorage.setItem('dp_st9',p); }catch{} st9Show(); }
-try{ const p=localStorage.getItem('dp_st9'); if(['week','month','quarter','year'].includes(p)) ST9.per=p; }catch{}
+try{ const p=localStorage.getItem('dp_st9'); if(['day','week','month','quarter','year'].includes(p)) ST9.per=p; }catch{}
 window.viewInsights=async function(){ ST9.cache={}; return st9Show(); };
 window.paintInsights=function(){ if(S.tab==='insights') st9Show(); };
 window.render=(function(o){ return function(...a){ const m=$("#main"); if(m&&S.tab!=='insights') m.classList.remove('st9main'); return o.apply(this,a); }; })(window.render);
 let st9rz; addEventListener('resize',()=>{ clearTimeout(st9rz); st9rz=setTimeout(()=>{ if(S.tab==='insights'){ const [a]=st9Range(ST9.per,ST9.off), d=ST9.cache[ST9.per+'|'+st9Iso(a)]; if(d) st9Dots(d); } },120); });
 
+
+// Day (30 Nov): today, yesterday, then the date
+function off0Day(a){ const n=Math.round((a-st9Today())/864e5); if(n===0) return 'Today'; if(n===-1) return 'Yesterday'; return a.toLocaleDateString('en-AU',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'}); }

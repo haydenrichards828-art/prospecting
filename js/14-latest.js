@@ -137,7 +137,7 @@ window.dfHTML5 = function(){ const m = mx5();
    <div class="dfh5"><b>Map</b><button class="dfx5" onclick="S.mx={...MX5_DEF};mxSave5();layReset5()">Clear all</button><button class="dfq14" onclick="popClose5()" aria-label="Close">${ic2('x', 16)}</button></div>
    <div class="dft5">${[['pins', 'Pins'], ['heat', 'Heat'], ['streets', 'Streets']].map(([v, l]) => `<button class="${lays5().has(v) ? 'on' : ''}" aria-pressed="${lays5().has(v)}" onclick="layToggle5('${v}')">${l}</button>`).join('')}</div>
    ${lays5().has('streets') ? `<div class="dtr5">${STREET_KEYS.map(k => `<button class="${streetShown().has(k) ? 'on' : ''}" aria-pressed="${streetShown().has(k)}" onclick="toggleTier('${k}');dfRefresh5()"><i style="background:${col[k]}"></i>${STREET_LABELS[k]}</button>`).join('')}</div>` : ''}
-   <div class="dfb5x">${row('pipe', 'Our appraisals and listings', nPipe)}${row('sales', 'Recent sales', nSales)}${row('dropped', 'Dropped dates', nDrop)}</div></div>`; };
+   <div class="dfb5x">${row('pipe', 'Our appraisals and listings', nPipe)}${row('sales', 'Sold in the last 3 months', nSales)}</div></div>`; };
 
 // Best streets list (24 Nov): rank, street, suburb and letterboxes, with a plain Dropped button.
 window.drawBest = function(){

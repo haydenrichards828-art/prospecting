@@ -49,7 +49,7 @@ window.phrAdd8=function(btn,i){ const t=btn.closest('.phr8')?.previousElementSib
 window.phrEdit8=async function(){ const v=await uiAsk('Quick notes, one per line',{input:phrs().join('\n'),ok:'Save notes'}); if(v===null) return;
   const list=v.split('\n').map(x=>x.trim()).filter(Boolean).slice(0,10); try{ localStorage.setItem('dp_phr8',JSON.stringify(list.length?list:PHR_DEF)); }catch{} drawList(); };
 const phrHTML=()=>`<div class="phr8" role="group" aria-label="Quick notes">${phrs().map((p,i)=>`<button type="button" onmousedown="event.preventDefault()" onclick="phrAdd8(this,${i})">${esc(p)}</button>`).join('')}<button type="button" class="phre8" onclick="phrEdit8()" aria-label="Change the quick notes" title="Change the quick notes">${ic2('pen',14)}</button></div>`;
-window.drawCall2=(function(o){ return function(...a){ const r=o(...a); try{ for(const id of ['note2','pnote2']){ const t=document.getElementById(id); if(t&&!(t.nextElementSibling&&t.nextElementSibling.classList.contains('phr8'))) t.insertAdjacentHTML('afterend',phrHTML()); } }catch(e){} return r; }; })(window.drawCall2);
+// Quick note chips under the note box were removed on 30 Nov at Hayden's request (the note box is plain again)
 
 // ---- Booked call backs: the button shows how many are booked; with none it says so instead of opening an empty panel
 let ucbN=null, ucbAt=0;

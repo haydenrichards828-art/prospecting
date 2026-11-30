@@ -36,7 +36,7 @@ function open(kind){ S.ad16 = { kind: kind || 'callback', when: null, fu: 3, tem
 function kind16(k){ const a = S.ad16; a.kind = k;
   document.querySelectorAll('.kd16 button').forEach(b => { const on = b.dataset.k === k; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
   $('#ad_hint').textContent = KINDS.find(x => x[0] === k)[3];
-  const note = ph => `<label class="fl2"><span>Note <em class="op16">optional</em></span><textarea id="ap_note" rows="2" data-grow placeholder="${ph}"></textarea></label>`;
+  const note = ph => `<label class="fl2"><textarea id="ap_note" rows="2" data-grow placeholder="Notes (optional)" aria-label="Notes"></textarea></label>`;
   const src = () => `<div class="fl2"><span>Where from <em class="op16">optional</em></span>${chips('ad_src', SRC.map(s => [s[0], s[1]]), 'src', a.src, 'wrap')}</div>`;
   let h = '';
   if (k === 'callback') h = `<div class="fl2">Call them back in${chips('ad_when', LATER.map(([l, m]) => [m, l]), 'when', a.whenM, 'g4')}

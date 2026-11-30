@@ -44,8 +44,8 @@ addEventListener('keydown',e=>{ if(e.key==='Escape'){ const f=document.querySele
 window.areaSheet=(function(orig){ return async function(pid){ const r=await orig(pid); mapFsBtn5('ar3m',()=>S.area3?.map); return r; }; })(window.areaSheet);
 
 // Card drop map controls float on the map, like Google Maps: Plan a walk and Filters top left, full screen top right
-const MX5_DEF={sales:false,pipe:true,dropped:true};
-function mx5(){ if(!S.mx){ try{ S.mx={...MX5_DEF,...JSON.parse(localStorage.getItem('dp_mx')||'{}')}; }catch{ S.mx={...MX5_DEF}; } } return S.mx; }
+const MX5_DEF={sales:false,pipe:true,dropped:false};   // Dropped dates taken out 30 Nov: grey streets already show what's done
+function mx5(){ if(!S.mx){ try{ S.mx={...MX5_DEF,...JSON.parse(localStorage.getItem('dp_mx')||'{}')}; }catch{ S.mx={...MX5_DEF}; } S.mx.dropped=false; } return S.mx; }
 function mxSave5(){ try{ localStorage.setItem('dp_mx',JSON.stringify(S.mx)); }catch{} }
 function dfActive5(){ const m=mx5(), L5=lays5(); return !(L5.size===1&&L5.has('pins'))||streetShown().size<STREET_KEYS.length||Object.keys(MX5_DEF).some(k=>m[k]!==MX5_DEF[k]); }
 function mapCtl5(){ let n=0; const t=setInterval(()=>{ const el=document.getElementById('dmap'); if(!el||++n>40){ clearInterval(t); return; }
@@ -70,7 +70,7 @@ function dfHTML5(){ const m=mx5();
    <div class="dft5">${[['pins','Pins'],['heat','Heat'],['streets','Streets']].map(([v,l])=>`<button class="${lays5().has(v)?'on':''}" aria-pressed="${lays5().has(v)}" onclick="layToggle5('${v}')">${l}</button>`).join('')}</div>
    ${lays5().has('streets')?`<div class="dfs5">Streets most likely to sell</div><div class="dtr5">${STREET_KEYS.map(k=>`<button class="${streetShown().has(k)?'on':''}" onclick="toggleTier('${k}');dfRefresh5()"><i style="background:${{most:STREET_TIERS[0][2],likely:STREET_TIERS[1][2],some:STREET_TIERS[2][2],done:'#9aa3ad',rest:'#c9ced4'}[k]}"></i>${STREET_LABELS[k]}</button>`).join('')}</div>`:''}
    <div class="dfs5">Show on map</div>
-   <div class="dfb5x">${row('pipe','Our appraisals and listings',nPipe)}${row('sales','Recent sales',nSales)}${row('dropped','Dropped dates',nDrop)}</div>
+   <div class="dfb5x">${row('pipe','Our appraisals and listings',nPipe)}${row('sales','Sold in the last 3 months',nSales)}</div>
    <div class="dff5"><button class="pri" onclick="popClose5()">Done</button><button class="pri" onclick="S.mx={...MX5_DEF};mxSave5();layReset5()">Reset</button></div></div>`; }
 function dfRefresh5(){ const p=document.querySelector('.dfp5'); if(p){ const m=document.getElementById('dmap'); p.remove(); m.insertAdjacentHTML('beforeend',dfHTML5()); const q=m.querySelector('.dfp5'); L.DomEvent.disableClickPropagation(q); L.DomEvent.disableScrollPropagation(q); } dfBtn5(); }
 // Plan a walk: pick the suburb only when you ask for a walk

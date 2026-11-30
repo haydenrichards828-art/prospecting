@@ -255,7 +255,8 @@ async function send15(){ const txt = (S.ib.draft || '').trim(); if (!txt || (txt
 // Messages replaces the old Texts page; the scheduled texts list stays one click away
 window.viewMessages = (function(orig){ return async function(){ if (S.msgOld){ S.msgOld = 0; await orig(); $('#main')?.insertAdjacentHTML('afterbegin', `<button class="b2" style="margin-bottom:12px" onclick="render()">${ic2('back', 16)}Back to messages</button>`); return; } return view15(); }; })(window.viewMessages);
 window.tabName = (function(orig){ return function(){ return !S.searching && S.tab === 'messages' ? 'Messages' : orig(); }; })(window.tabName);
-if (!SIDE.some(x => x[0] === 'messages')) SIDE.splice(1, 0, ['messages', 'Messages', 'msg']);
+// Messages sits under Card drops (30 Nov)
+if (!SIDE.some(x => x[0] === 'messages')) { const i = SIDE.findIndex(x => x[0] === 'drops'); SIDE.splice(i >= 0 ? i + 1 : SIDE.length, 0, ['messages', 'Messages', 'msg']); }
 if (!TB2.some(x => x[0] === 'messages')) TB2.splice(3, 0, ['messages', 'Messages', 'msg']);
 // refresh every minute while Messages is open, so deliveries and focus endings show without a tap
 setInterval(() => { if (S.tab === 'messages' && !S.msgOld && !document.querySelector('#ov.show') && document.activeElement?.id !== 'ib15d') { if (S.ib) S.ib.at = 0; view15().catch(() => {}); } }, 60e3);

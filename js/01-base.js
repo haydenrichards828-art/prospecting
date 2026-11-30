@@ -201,3 +201,6 @@ function openSheet2(title,body,back){
 }
 function closeOv(){ S.sheetKeys=null; $("#ov").classList.remove("show"); $("#sheet").classList.remove("lsheet","v2s","wide2"); }
 
+
+// The person on a pipeline card: the lead's own name when there is one, otherwise the owner on the title (30 Nov)
+function pName(x){ return (x&&x.lead_name)||people(x&&x.owner_name)[0]||''; }
