@@ -2197,3 +2197,29 @@ button.xr2.v23t b.q23{color:#93c0ff}
   #sheet.lsheet .lc29>.tg23{padding-top:4px!important;padding-bottom:10px!important;border-bottom:0!important}
   #sheet.lsheet .lc29>[hidden],#sheet.lsheet .lc29>:empty{display:none}
 }
+/* second pass: busy homes scroll inside their own space, quiet homes fill it */
+#main .cr2 .sales2.sl28{contain:size;align-self:stretch;display:flex;flex-direction:column;gap:8px;overflow:hidden;min-height:0}
+#main .cr2 .sl28>.lab2{flex:none}
+.sls28{flex:0 1 auto;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding-right:4px;scrollbar-width:thin}
+.n28{display:inline-block;min-width:20px;padding:0 6px;margin-left:4px;border-radius:9px;background:#232831;color:var(--t2);font-size:12px;line-height:18px;text-align:center;font-weight:600;vertical-align:1px}
+.st28{flex:none;margin-top:6px;padding-top:10px;border-top:1px solid var(--line2);display:flex;flex-direction:column;gap:6px;min-height:0}
+.sls28:empty{display:none}
+.st28:first-child,.sl28>.lab2+.st28{margin-top:0;padding-top:0;border-top:0}
+.str28{display:flex;flex-direction:column;gap:6px}
+.str28>div{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:8px;font-size:13px;line-height:18px}
+.str28 b{font-weight:500;color:var(--t1);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.str28 em{font-style:normal;font-weight:600;color:var(--t1);text-align:right}
+.str28 small{grid-column:1/-1;color:var(--t2);font-size:12px}
+.hint28{margin:0;font-size:13px;color:var(--t2)}
+#main .cr2 .calls2 .cc2 p.cl28{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#main .cr2 .calls2 .cc2.open28 p.cl28{display:block;-webkit-line-clamp:unset}
+#main .cr2 .calls2 .cc2.more28{cursor:pointer}
+#main .cr2 .calls2 .cc2.more28:hover{background:#1d222a}
+#main .cr2 .calls2 .cc2.more28>div::after{content:'More';margin-left:auto;font-size:12px;line-height:22px;color:#93b4f5}
+#main .cr2 .calls2 .cc2.more28.open28>div::after{content:'Less'}
+#main .cr2 .calls2 .cc2.more28:focus-visible{outline:2px solid #3b82f6;outline-offset:-2px}
+#main .cr2.quiet28 .calls2{flex:none;min-height:0!important}
+#main .cr2.quiet28 .prop2{flex:1 1 auto}
+#main .cr2.quiet28 .prop2 .pcol2 .photo2{min-height:clamp(200px,40vh,440px)!important}
+.sls28.ov28{-webkit-mask-image:linear-gradient(#000 calc(100% - 36px),transparent);mask-image:linear-gradient(#000 calc(100% - 36px),transparent)}
+.sl28>.hint28{margin-top:-2px}
