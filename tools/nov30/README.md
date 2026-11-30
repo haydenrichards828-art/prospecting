@@ -11,10 +11,7 @@ Applied to the live database on 30 Nov:
 - `get_list` and `merge_property` were patched in place to carry the value (see `04_get_list_value.sql` and `03_merge_values.sql`).
 - The `listings_lock_edits` trigger records which listing fields were changed by hand.
 
-Not applied yet:
-- `05_delete_undo_value.sql` (`delete_lead`, `delete_pipeline`, `restore_trash`, `set_value`). The Supabase confirm prompt was cancelled by the client each time. Until it runs, Delete and Value in the app say "This needs the last database update".
-
-To apply it, paste the file into the Supabase SQL editor and run it, or approve it from a client that shows the prompt.
+Applied 30 Nov at 12:40: `05_delete_undo_value.sql` (`delete_lead`, `delete_pipeline`, `restore_trash`, `set_value`). Delete, Undo and Value were tested and rolled back.
 
 The new write actions go to their own small server function, `supabase/functions/edits`. It's deployed and handles `set_value`, `set_tags`, `delete_lead`, `delete_pipeline` and `restore_trash`.
 
