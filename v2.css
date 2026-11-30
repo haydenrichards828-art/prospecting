@@ -2144,3 +2144,29 @@ button.xr2.v23t b.q23{color:#93c0ff}
 .bd3 .cd3.src26{opacity:.3;transition:opacity .12s ease-out}
 .bd3 .cd3.hold26{transform:scale(.985);transition:transform .3s ease-out}
 @media (prefers-reduced-motion:reduce){.dgw26.back26,.dgw26 .cd3{transition:opacity .12s linear!important}.dgw26 .cd3.up26{transform:none}}
+
+/* Card drop suburb finder (1 Dec) */
+.dlw16{display:grid;grid-template-columns:minmax(0,820px) 232px;gap:28px;align-items:start;padding-right:clamp(16px,2vw,28px)}
+.dlw16>.dl16{grid-column:1;grid-row:1;padding-bottom:40vh}
+.sf16{grid-column:2;grid-row:1;position:sticky;top:12px;margin-top:12px;display:flex;flex-direction:column;gap:8px;max-height:calc(100dvh - 110px)}
+.sfi16{display:flex;align-items:center;gap:8px;height:40px;padding:0 12px;border-radius:8px;background:#171b21;border:1px solid #262c35;color:#8b94a1;flex:none}
+.sfi16:focus-within{border-color:#3b82f6}
+.sfi16 input{flex:1;min-width:0;background:none;border:0;outline:0;color:#f2f4f7;font:inherit;font-size:15px}
+.sfl16{display:flex;flex-direction:column;gap:2px;overflow-y:auto;overscroll-behavior:contain;padding-bottom:8px}
+.sfc16{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:36px;padding:0 10px;border-radius:6px;background:none;border:0;color:#c9ced6;font:inherit;font-size:14px;text-align:left;cursor:pointer;flex:none}
+.sfc16[hidden]{display:none}
+.sfc16 b{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sfc16 span{font-size:12px;color:#8b94a1;font-variant-numeric:tabular-nums}
+.sfc16:hover{background:#1a1f26}
+.sfc16.on{background:#162544;color:#fff}.sfc16.on span{color:#93b4f5}
+.sfc16.done b{color:#6b7380}
+.dlw16 .dsub16{scroll-margin-top:12px}
+@media (max-width:1179px){
+  .dlw16{display:block;padding-right:0}
+  .sf16{position:sticky;top:0;z-index:5;margin:0;padding:10px clamp(16px,2vw,28px) 8px;background:var(--base);border-bottom:1px solid #232831;max-height:none}
+  .sfl16{flex-direction:row;overflow-x:auto;overflow-y:hidden;padding-bottom:2px;scrollbar-width:none}
+  .sfl16::-webkit-scrollbar{display:none}
+  .sfc16{min-height:34px;padding:0 12px;border-radius:17px;background:#171b21;border:1px solid #262c35}
+  .sfc16.on{border-color:#2f5fbf}
+}
+@media print{.sf16{display:none!important}.dlw16{display:block}}
