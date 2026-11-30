@@ -2269,3 +2269,8 @@ button.xr2.v23t b.q23{color:#93c0ff}
 /* Messages (1 Dec): the empty strip and extra line above the inbox go; the inbox fills the page to the bottom */
 #main:has(>.ib15){padding:0!important;overflow:hidden}
 #main>.ib15{margin:0!important;height:100%!important;min-height:0!important;border-top:0!important}
+
+/* Pipeline cards (1 Dec): the coloured pills go. The status is plain bright text beside the muted source;
+   only a late follow up keeps a colour (red), because that is the one that needs doing */
+.bd3 .tg16,.bd3 .tg16.td,.bd3 .bc3.ap .tg16:not(.td),.bd3 .bc3.ls .tg16{background:none!important;padding:0!important;border-radius:0!important;color:#e6e9ee!important;font-size:13px;font-weight:600}
+.bd3 .tg16.od{background:none!important;color:#ff9aa6!important}
