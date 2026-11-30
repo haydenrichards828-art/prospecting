@@ -2098,3 +2098,11 @@ button.xr2.v23t b.q23{color:#93c0ff}
 .v23p{margin:0 4px;min-height:18px;font-size:13px;color:#93c0ff}
 .lmenu2 .lm23d,.lmenu2 .lm23d span{color:#ff8a8a!important}.lmenu2 .lm23d svg{stroke:#ff8a8a}
 .ltab3 .pt3 span>.lb4{display:flex}.ltab3 .pt3 span>.lb4 b{display:block!important;white-space:nowrap}.ltab3 .pt3 span>.lb4 i{display:block;font-style:normal;color:var(--t2)}
+/* Map popups (30 Nov): the close button has its own space at the top right, so a long address never runs under it */
+#dmap.gl16 .maplibregl-popup-content,.maplibregl-popup-content{padding:12px 40px 12px 14px!important}
+#dmap.gl16 .maplibregl-popup-close-button,.maplibregl-popup-close-button{top:4px!important;right:4px!important;width:32px!important;height:32px!important;
+  display:flex;align-items:center;justify-content:center;padding:0!important;border-radius:4px;font-size:20px!important;line-height:1;color:#556!important;background:transparent}
+.maplibregl-popup-close-button:hover{background:#eef1f4!important}
+.maplibregl-popup-content b{overflow-wrap:anywhere}
+.leaflet-popup-content{margin:12px 36px 12px 14px!important;overflow-wrap:anywhere}
+.leaflet-container a.leaflet-popup-close-button{width:32px!important;height:32px!important;top:4px!important;right:4px!important;font:20px/32px system-ui,sans-serif!important}
