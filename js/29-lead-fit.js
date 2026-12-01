@@ -8,7 +8,8 @@
   function fit(){
     const sh = document.querySelector('#sheet.lsheet'); if (!sh || sh.querySelector('.lc29')) return;
     sh.classList.remove('two29');  // the sheet element is reused: a seller opened after a buyer must not stay wide
-    if (innerWidth < 1000) return;
+    // on the Leads list the sheet sits beside the list, 460px wide: too narrow to split, so it stays one column
+    if (innerWidth < 1000 || document.querySelector('#main .ltab3')) return;
     const right = [...sh.querySelectorAll(':scope > ' + RIGHT.split(', ').join(', :scope > '))].filter(e => e.textContent.trim() || e.classList.contains('weditor'));
     if (!right.some(e => e.offsetHeight > 0)) return;
     const head = sh.querySelector(':scope > .lhead');

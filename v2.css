@@ -2365,3 +2365,6 @@ body.fs30 .fl30{padding:18px 28px}
   .fg30{height:auto}
   .sh30{padding:0 0 6px}
 }
+/* the lead sheet beside the Leads list is 460px: never split it into two columns */
+body.h-ltab #sheet.lsheet>.lrow29{display:block!important}
+body.h-ltab #sheet.lsheet .lc29.r{border-left:0!important;border-top:1px solid #232831}
