@@ -133,9 +133,10 @@ const MODES15 = { needs: 'Only when it needs me', every: 'Every message', never:
 .ib15 .il{background:var(--panel);border-right:1px solid var(--line2);overflow-y:auto;padding:12px 8px 24px}
 .ib15 .ic{display:flex;flex-direction:column;min-width:0;background:var(--base)}
 .ib15 .ip{width:280px;background:var(--panel);border-left:1px solid var(--line2);overflow-y:auto;padding:22px 20px}
-.ib15 .dbox{margin:0 4px 10px;padding:10px 12px;border-radius:8px;background:#1c2129;border:1px solid var(--line2);display:flex;flex-direction:column;gap:6px}
-.ib15 .dbox.fo{background:#162544;border-color:var(--acc)}
-.ib15 .dbox b{font-size:13px;line-height:18px}.ib15 .dbox span{font-size:12px;line-height:16px;color:var(--t2)}
+.ib15 .dbox{margin:0 0 4px;padding:0 4px 0 10px;min-height:34px;border-radius:6px;background:none;border:0;display:flex;flex-direction:column;gap:6px}
+.ib15 .dbox.fo{background:none}
+.ib15 .dbox b{font-size:13px;line-height:18px;font-weight:500;color:var(--t2);min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ib15 .dbox.fo b{color:#cfe0ff}.ib15 .dbox span{font-size:12px;line-height:16px;color:var(--t2)}
+.ib15 .dbox .sm{height:26px;min-height:0;min-width:0;padding:0 8px;flex:none;border-color:#363e4b;font-weight:500}.ib15 .dbox.fo .sm{border-color:#2f5fbf}
 .ib15 .dbox div{display:flex;gap:10px;align-items:center}
 .ib15 .sm{height:30px;padding:0 10px;border-radius:6px;border:1px solid #636d7e;background:transparent;color:var(--t1);font-size:12px;font-weight:600;cursor:pointer}
 .ib15 .ln{font-size:12px;font-weight:600;color:var(--accT);background:none;border:0;padding:0;cursor:pointer}

@@ -167,7 +167,7 @@ function photo2(r,style,big,on=true){ const sz=big?PH_BIG:PH_SMALL, u=aerialUrl(
 function ensureExtras(){
   if(!$("#pop2")) document.body.insertAdjacentHTML('beforeend','<div id="popscrim2" onclick="closePop2()"></div><div id="pop2" role="menu"></div><div id="acc2"></div>');
 }
-const PTITLE2={appraisal:'Appraisals',listed:'Listings',sold:'Sold',withdrawn:'Withdrawn',lost:'Lost'};
+const PTITLE2={board:'Pipeline',appraisal:'Appraisals',listed:'Listings',sold:'Sold',withdrawn:'Withdrawn',lost:'Lost'};
 function tabName(){ if(!S.searching&&S.tab==='pipeline') return PTITLE2[S.pst||'appraisal']||'Appraisals'; return S.searching?'Search':(TABS2.find(t=>t[0]===S.tab)||[,S.tab==='messages'?'Texts':'Prospect'])[1]; }
 function hasDot(){ return (S.ov?.ready_texts||0)>0 || (S.leads||[]).some(l=>newMatches(l).length); }
 function tabBtn(id){ return `<span class="tabbtn" id="${id}">${tabName()}</span>`; }
