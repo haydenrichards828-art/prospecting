@@ -162,6 +162,7 @@
     $('#main').className = 'v2main';
     $('#main').innerHTML = `<div class="fl30">
       ${fs ? '' : vsw('fvp30')}<div class="tb30"><div class="sg30" role="tablist" aria-label="Leads added in the last">${WIN.map(([w, l]) => `<button role="tab" aria-selected="${o.W === w}" class="${o.W === w ? 'on' : ''}" title="${w === 'all' ? 'Every lead, followed to today' : `Leads added in the last ${l}, followed to today`}" onclick="FL30.win('${w}')">${l}</button>`).join('')}</div>
+        <div class="sg30 vt30" role="tablist" aria-label="View"><button role="tab" aria-selected="${o.vt !== 'table'}" class="${o.vt !== 'table' ? 'on' : ''}" onclick="FL30.vt('graph')">Graph</button><button role="tab" aria-selected="${o.vt === 'table'}" class="${o.vt === 'table' ? 'on' : ''}" onclick="FL30.vt('table')">Losses</button></div>
         <div class="acs30" id="acs30"></div>
         <button class="fs30b" onclick="FL30.fs()" aria-label="${fs ? 'Leave full screen' : 'Full screen'}" title="${fs ? 'Leave full screen' : 'Full screen'}">${ic2(fs ? 'shrink' : 'expand', 18)}</button></div>
       <div class="bd30"><section class="gw30"><div class="tt30" id="tt30" hidden></div></section><aside class="dt30" id="dt30" hidden></aside></div></div>`;
@@ -177,11 +178,26 @@
     const r = g.getBoundingClientRect(), sc = r.width < MINW ? MINW / Math.max(1, r.width) : r.width > MAXW ? MAXW / r.width : 1;
     o.vw = ph ? Math.max(320, Math.round(r.width)) : Math.round(r.width * sc); o.vh = Math.max(360, Math.round(r.height * sc));
     const G = model(); window.__fl30 = G;
-    g.querySelector('svg')?.remove(); g.insertAdjacentHTML('afterbegin', svg(G)); zoom(g, G);
+    g.querySelector('svg')?.remove(); g.querySelector('.ls30')?.remove();
+    if (o.vt === 'table'){ g.querySelector('.zc30')?.remove(); g.insertAdjacentHTML('afterbegin', table(G)); }
+    else { g.insertAdjacentHTML('afterbegin', svg(G)); zoom(g, G); }
     if (sel){ const n = G.N[o.sel]; aside.innerHTML = `<div class="dh30"><b>${esc(n.label)}</b><span>${n.n}</span><button class="bx30" onclick="FL30.pick('${o.sel}')" aria-label="Close">${ic2('x', 16)}</button></div>${detail(o.sel)}`; }
     const N = G.N, ac = (id, icon, t, tt) => N[id].n ? `<button class="ac30${o.sel === id ? ' on' : ''}" title="${tt}" onclick="FL30.pick('${id}')">${ic2(icon, 15)}<span>${t}</span></button>` : '';
     $('#acs30').innerHTML = ac('cold2', 'phone', `<b>${N.cold2.n}</b> went cold`, 'Call them back') + ac('notr', 'clock', `<b>${N.notr.n}</b> not ready yet`, 'Follow them up') + ac('else2', 'flag', `<b>${N.else2.n}</b> lost after appraisal`, 'See who won them');
-    wire(); }
+    if (o.vt !== 'table') wire(); }
+
+  // the losses table: one row per source, where its people were lost. A cell turns red when that source loses
+  // clearly more people at that step than the sources overall do (a fifth more, and at least 30 leads behind it)
+  function table(G){ const o = st(), cols = [['cold2', 'Went cold'], ['else1', 'Listed elsewhere'], ['else2', 'Lost after appraisal'], ['wd', 'Withdrawn']];
+    const cell = (v, n) => `<span class="c"><b>${v}</b><em>${pct(v, n)}%</em></span>`;
+    const tot = { n: 0, sold: 0 }; cols.forEach(([k]) => tot[k] = 0);
+    SRC.forEach(([s]) => { const c = G.C[s]; tot.n += c.n; tot.sold += c.sold; cols.forEach(([k]) => tot[k] += c[k]); });
+    const rows = SRC.map(([s, l]) => { const c = G.C[s], few = c.n < FEW, bad = k => !few && c[k] >= 2 && c[k] / c.n > 1.2 * tot[k] / Math.max(1, tot.n);
+      return `<tr class="${o.SF === s ? 'on' : ''}${few ? ' few' : ''}"><th><button onclick="FL30.src('${s}')">${l}</button></th><td class="n">${c.n}</td>`
+        + cols.map(([k]) => `<td class="${bad(k) ? 'big' : ''}"><button onclick="FL30.cell('${s}','${k}')" ${c[k] ? '' : 'disabled'}>${cell(c[k], c.n)}</button></td>`).join('')
+        + `<td class="sd">${cell(c.sold, c.n)}</td></tr>`; }).join('');
+    return `<div class="ls30"><table><thead><tr><th>Where from</th><th class="n">Leads</th>${cols.map(([, l]) => `<th>${l}</th>`).join('')}<th>Sold</th></tr></thead><tbody>${rows}</tbody>`
+      + `<tfoot><tr><th>All</th><td class="n">${tot.n}</td>${cols.map(([k]) => `<td>${cell(tot[k], tot.n)}</td>`).join('')}<td class="sd">${cell(tot.sold, tot.n)}</td></tr></tfoot></table></div>`; }
 
   function trace(id){ const { E } = window.__fl30, k = new Set(), u = [id], d = [id];
     while (u.length){ const c = u.pop(); E.forEach(e => { if (e.b === c && !k.has(e.i)){ k.add(e.i); u.push(e.a); } }); }
@@ -234,7 +250,8 @@
     idle(); }
 
   function fsOff(){ document.body.classList.remove('fs30'); try { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); } catch {} }
-  window.FL30 = { win(w){ st().W = w; draw(); document.querySelectorAll('.sg30 button').forEach((b, i) => { const on = WIN[i][0] === w; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); }); },
+  window.FL30 = { vt(v){ st().vt = v; page(); }, cell(s, k){ const o = st(); o.SF = s; o.sel = null; FL30.pick(k); },
+    win(w){ st().W = w; draw(); document.querySelectorAll('.sg30 button').forEach((b, i) => { const on = WIN[i][0] === w; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); }); },
     src(s){ const o = st(); o.SF = o.SF === s ? 'all' : s; draw(); },
     pick(id){ const o = st(); o.sel = o.sel === id ? null : id;
       if (phone() && o.sel){ const n = window.__fl30.N[id]; openSheet2(`${esc(n.label)} <span class="shn30">${n.n}</span>`, `<div class="sh30">${detail(id)}</div>`); o.sel = null; return; }

@@ -2431,3 +2431,23 @@ body:has(.ls31) .pg2{padding:0 0 24px!important;max-width:none!important}
 .zc30 button:last-child{border-bottom:0}.zc30 button:hover{background:#1d222a;color:#fff}.zc30 button:disabled{color:#4b5361;cursor:default;background:none}
 @media (max-width:899px){.fg30{touch-action:pan-y}.gw30.zm30 .fg30{touch-action:none}.zc30{bottom:auto;top:0}}
 .gw30{overflow:hidden}.fg30{overflow:hidden!important}
+/* Flow losses table */
+.vt30{margin-left:4px}
+.ls30{width:100%;overflow:auto}
+.ls30 table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+.ls30 th,.ls30 td{padding:0 14px;height:52px;border-bottom:1px solid #232831;text-align:right;white-space:nowrap}
+.ls30 thead th{height:40px;font-size:12px;font-weight:600;color:#858e9c;border-bottom-color:#363e4b}
+.ls30 tbody th,.ls30 tfoot th,.ls30 thead th:first-child{text-align:left}
+.ls30 th button,.ls30 td button{all:unset;cursor:pointer;display:inline-flex;align-items:baseline;gap:6px;padding:6px 8px;margin:0 -8px;border-radius:4px}
+.ls30 td button:hover,.ls30 th button:hover{background:#1d222a}.ls30 td button:disabled{cursor:default;background:none}
+.ls30 tbody th button{font-weight:600;color:#f2f4f7}
+.ls30 b{font-weight:600;color:#e6e9ee}.ls30 em{font-style:normal;font-size:12px;color:#8b94a1;min-width:32px;text-align:right}
+.ls30 td.n{color:#c9cfd8}
+.ls30 td.big{background:rgba(224,86,107,.14)}.ls30 td.big b{color:#ff9aa6}
+.ls30 td.sd b{color:#7ee2a8}
+.ls30 tr.few th button,.ls30 tr.few b{color:#8b94a1}
+.ls30 tr.on{background:#162544}
+.ls30 tfoot th,.ls30 tfoot td{border-bottom:0;border-top:1px solid #363e4b;color:#c9cfd8}
+@media (max-width:899px){.vt30{display:none}}
+.ls30 .c{display:inline-flex;align-items:baseline;gap:6px}
+.ls30 th button,.ls30 td button{font-size:14px}
