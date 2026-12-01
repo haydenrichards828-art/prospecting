@@ -194,11 +194,12 @@
     el.textContent = t; el.hidden = false; el.style.left = Math.max(4, Math.min(ev.clientX - box.left + 14, box.width - el.offsetWidth - 8)) + 'px'; el.style.top = (ev.clientY - box.top + 14) + 'px'; }
   // zoom and move: scroll or pinch to zoom where you point, drag the empty space to move, buttons in the corner
   function zoom(g, G){ const o = st(), z = o.z = o.z || { k: 1, x: 0, y: 0 }, el = g.querySelector('.fg30');
-    const put = () => { z.k = Math.min(4, Math.max(1, z.k)); const w = G.VW / z.k, h = G.VH / z.k;
-      z.x = Math.min(G.VW - w, Math.max(0, z.x)); z.y = Math.min(G.VH - h, Math.max(0, z.y));
-      el.setAttribute('viewBox', `${z.x} ${z.y} ${w} ${h}`); g.classList.toggle('zm30', z.k > 1.01); const r = g.querySelector('.zr30'); if (r) r.disabled = z.k <= 1.01; };
+    // zoom from half size to four times; move freely, but never so far that the drawing leaves the screen
+    const put = () => { z.k = Math.min(4, Math.max(.5, z.k)); const w = G.VW / z.k, h = G.VH / z.k;
+      z.x = Math.min(G.VW - w * .25, Math.max(-(w * .75), z.x)); z.y = Math.min(G.VH - h * .25, Math.max(-(h * .75), z.y));
+      el.setAttribute('viewBox', `${z.x} ${z.y} ${w} ${h}`); g.classList.add('zm30'); const r = g.querySelector('.zr30'); if (r) r.disabled = Math.abs(z.k - 1) < .01 && !z.x && !z.y; };
     const pt = (cx, cy) => { const b = el.getBoundingClientRect(), s = Math.min(b.width / (G.VW / z.k), b.height / (G.VH / z.k)), ox = (b.width - G.VW / z.k * s) / 2, oy = (b.height - G.VH / z.k * s) / 2; return [z.x + (cx - b.left - ox) / s, z.y + (cy - b.top - oy) / s, s]; };
-    const at = (k, cx, cy) => { const [px, py] = pt(cx, cy); const k0 = z.k; z.k = Math.min(4, Math.max(1, k)); z.x = px - (px - z.x) * k0 / z.k; z.y = py - (py - z.y) * k0 / z.k; put(); };
+    const at = (k, cx, cy) => { const [px, py] = pt(cx, cy); const k0 = z.k; z.k = Math.min(4, Math.max(.5, k)); z.x = px - (px - z.x) * k0 / z.k; z.y = py - (py - z.y) * k0 / z.k; put(); };
     el.addEventListener('wheel', ev => { ev.preventDefault(); at(z.k * Math.exp(-ev.deltaY * .0008), ev.clientX, ev.clientY); }, { passive: false });
     const ps = new Map(); let drag = null, moved = false, pinch = null;
     el.addEventListener('pointerdown', ev => { ps.set(ev.pointerId, [ev.clientX, ev.clientY]); moved = false;
@@ -206,7 +207,7 @@
       drag = { cx: ev.clientX, cy: ev.clientY, x: z.x, y: z.y }; });
     el.addEventListener('pointermove', ev => { if (!ps.has(ev.pointerId)) return; ps.set(ev.pointerId, [ev.clientX, ev.clientY]);
       if (pinch && ps.size === 2){ const [a, b] = [...ps.values()]; moved = true; at(pinch.k * Math.hypot(a[0] - b[0], a[1] - b[1]) / pinch.d, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2); return; }
-      if (!drag || z.k <= 1.01) return; const dx = ev.clientX - drag.cx, dy = ev.clientY - drag.cy; if (!moved && Math.hypot(dx, dy) < 5) return;
+      if (!drag) return; const dx = ev.clientX - drag.cx, dy = ev.clientY - drag.cy; if (!moved && Math.hypot(dx, dy) < 5) return;
       if (!moved){ moved = true; try { el.setPointerCapture(ev.pointerId); } catch {} }
       const s = pt(0, 0)[2]; z.x = drag.x - dx / s; z.y = drag.y - dy / s; put(); });
     const up = ev => { ps.delete(ev.pointerId); if (ps.size < 2) pinch = null; if (!ps.size) drag = null; };
