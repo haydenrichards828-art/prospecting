@@ -12,7 +12,7 @@
     oh: { leads: 35, l2a: 9, dir: 6, cold2: 15, still: 8, else1: 3, a2l: 7, notr: 4, else2: 4, sold: 5, wd: 1, onm: 1 },
     ref: { leads: 15, l2a: 6, dir: 4, cold2: 7, still: 2, else1: 0, a2l: 5, notr: 3, else2: 2, sold: 5, wd: 0, onm: 0 } };
   const KIND = { leads: 'stage', appr: 'stage', list: 'stage', sold: 'stage', cold2: 'exit', else1: 'exit', notr: 'exit', else2: 'exit', wd: 'exit', still: 'keep', onm: 'keep' };
-  const LAB = { leads: 'Leads', appr: 'Appraisals', list: 'Listings', sold: 'Sold', cold2: 'Went cold', still: 'Still a lead', else1: 'Listed elsewhere', notr: 'Not ready yet', else2: 'Listed elsewhere', wd: 'Withdrawn', onm: 'Still on market' };
+  const LAB = { leads: 'Leads', appr: 'Appraisals', list: 'Listings', sold: 'Sold', cold2: 'Went cold', still: 'Still a lead', else1: 'Listed elsewhere', notr: 'Not ready yet', else2: 'Listed elsewhere', wd: 'Withdrawn', onm: 'On market' };
   const COL = { leads: '#2563eb', appr: '#15803d', list: '#0d9488', sold: '#b45309' };
   const LOST = '#e0566b';
   const st = () => (S.fl30 = S.fl30 || { F: 1, SF: 'all', sel: null });
@@ -26,16 +26,18 @@
     const N = {}; SRC.forEach(([s, l]) => N[s] = { id: s, label: l, kind: 'src', n: r(M[s].leads + M[s].dir), off: !use.includes(s) });
     Object.keys(KIND).forEach(id => N[id] = { id, label: LAB[id], kind: KIND[id], n: 0 });
     E.forEach((e, i) => { e.i = i; if (N[e.b].kind !== 'src') N[e.b].n += e.v; });
-    const CY = 124, k = 200 / Math.max(1, N.leads.n), X = { leads: 174, appr: 314, list: 454, sold: 596 }, BW = { leads: 76, appr: 76, list: 76, sold: 84 };
+    const VW = st().vw || 680, sx = (VW - 80) / 600, CY = 124, k = 200 / Math.max(1, N.leads.n), X = { leads: 200 * sx, appr: 334 * sx, list: 468 * sx, sold: VW - 80 }, BW = { leads: 76, appr: 76, list: 76, sold: 80 };
     Object.keys(X).forEach(id => { const n = N[id]; n.w = BW[id]; n.h = Math.max(46, n.n * k); n.x = X[id]; n.y = CY - n.h / 2; });
-    SRC.forEach(([s], i) => { const n = N[s]; n.x = 0; n.w = 120; n.h = 32; n.y = CY - 104 + i * 42; });
-    [['cold2', 136, 300], ['still', 136, 344], ['else1', 278, 300], ['notr', 278, 344], ['else2', 420, 300], ['wd', 562, 300], ['onm', 562, 344]].forEach(([id, x, y]) => { const n = N[id]; n.x = x; n.y = y; n.w = id === 'wd' || id === 'onm' ? 118 : 136; n.h = 32; });
+    const rates = SRC.map(([s]) => { const m = M[s]; return m.sold / Math.max(1, m.leads + m.dir); }), rmax = Math.max(...rates);
+    SRC.forEach(([s], i) => { const n = N[s]; n.x = 0; n.w = 156; n.h = 34; n.y = CY - 108 + i * 44; n.rate = rates[i]; n.rmax = rmax; });
+    const ex = (VW - 104 - 150) / 426;
+    [['cold2', 150, 300], ['still', 150, 344], ['else1', 150 + 142 * ex, 300], ['notr', 150 + 142 * ex, 344], ['else2', 150 + 284 * ex, 300], ['wd', VW - 104, 300], ['onm', VW - 104, 344]].forEach(([id, x, y]) => { const n = N[id]; n.x = x; n.y = y; n.w = id === 'wd' || id === 'onm' ? 104 : 136; n.h = 32; });
     return { N, E }; }
 
   function svg(G){ const { N, E } = G, sel = st().sel, outs = {}, ins = {};
     E.forEach(e => { (outs[e.a] = outs[e.a] || []).push(e); (ins[e.b] = ins[e.b] || []).push(e); });
     const leak = E.filter(e => N[e.b].kind === 'exit').sort((a, b) => b.v - a.v)[0];
-    let s = `<svg viewBox="0 0 680 384" class="fg30" role="img" aria-label="Pipeline flow"><g class="ln30">`;
+    let s = `<svg viewBox="0 0 ${st().vw || 680} 384" class="fg30" role="img" aria-label="Pipeline flow"><g class="ln30">`;
     E.forEach(e => { const a = N[e.a], b = N[e.b];
       if (b.kind !== 'stage'){ const o = outs[e.a].filter(x => N[x.b].kind !== 'stage'), j = o.indexOf(e), x1 = a.x + a.w / 2 + (j - (o.length - 1) / 2) * 12, y1 = a.y + a.h, x2 = b.x + b.w / 2, y2 = b.y;
         e.d = `M${x1} ${y1} C${x1} ${y1 + 44},${x2} ${y2 - 44},${x2} ${y2}`; e.dash = 1; e.col = b.kind === 'keep' ? '#4b5462' : LOST; }
@@ -49,9 +51,11 @@
     Object.values(N).forEach(n => { const isSt = n.kind === 'stage', on = sel === n.id, isLeak = leak && n.id === leak.b;
       const fill = isSt ? COL[n.id] : isLeak ? LOST : '#171b21', stroke = on ? '#f2f4f7' : isSt ? COL[n.id] : n.kind === 'exit' ? LOST : '#363e4b';
       s += `<g data-n="${n.id}" tabindex="0" role="button" aria-label="${n.label}, ${n.n} people" class="${n.off ? 'off30' : ''}"><rect x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="6" fill="${fill}" stroke="${stroke}" stroke-width="${on ? 2 : 1}"/>`;
-      s += isSt ? `<text x="${n.x + n.w / 2}" y="${n.y + n.h / 2 - 5}" text-anchor="middle" class="sl30">${n.label}</text><text x="${n.x + n.w / 2}" y="${n.y + n.h / 2 + 13}" text-anchor="middle" class="sn30">${n.n}</text>`
+      if (n.kind === 'src') s += `<text x="${n.x + 10}" y="${n.y + n.h / 2 + 2}" class="bl30">${n.label} <tspan class="bm30">${n.n}</tspan></text><text x="${n.x + n.w - 10}" y="${n.y + n.h / 2 + 2}" text-anchor="end" class="rt30">${Math.round(n.rate * 100)}%</text><rect x="${n.x + 1}" y="${n.y + n.h - 4}" width="${Math.max(2, (n.w - 2) * n.rate / n.rmax)}" height="3" rx="1.5" class="rb30"/>`;
+      else s += isSt ? `<text x="${n.x + n.w / 2}" y="${n.y + n.h / 2 - 5}" text-anchor="middle" class="sl30">${n.label}</text><text x="${n.x + n.w / 2}" y="${n.y + n.h / 2 + 13}" text-anchor="middle" class="sn30">${n.n}</text>`
         : `<text x="${n.x + 10}" y="${n.y + n.h / 2 + 4}" class="bl30${isLeak ? ' w' : ''}">${n.label}</text><text x="${n.x + n.w - 10}" y="${n.y + n.h / 2 + 4}" text-anchor="end" class="bn30${isLeak ? ' w' : ''}">${n.n}</text>`;
       s += '</g>'; });
+    s += `<text x="0" y="${N.cold.y - 10}" class="hd30">Where they came from</text><text x="156" y="${N.cold.y - 10}" text-anchor="end" class="hd30">sold</text>`;
     if (leak){ const b = N[leak.b]; s += `<text x="${b.x}" y="${b.y - 8}" class="lk30">Biggest leak</text>`; }
     return s + '</svg>'; }
 
@@ -60,27 +64,28 @@
   function page(){ const G = model(), { N, E } = G, o = st(); window.__fl30 = G;
     const all = SRC.map(([s, l]) => ({ s, l, ...stats(s) })), tot = all.reduce((a, x) => ({ ld: a.ld + x.ld, sd: a.sd + x.sd, lost: a.lost + x.lost }), { ld: 0, sd: 0, lost: 0 });
     const best = [...all].sort((a, b) => b.rate - a.rate)[0], most = [...all].sort((a, b) => b.sd - a.sd)[0], leak = E.filter(e => N[e.b].kind === 'exit').sort((a, b) => b.v - a.v)[0];
-    const card = (l, v, s, act) => `<button class="ic30" onclick="${act}"><span>${l}</span><b>${v}</b><em>${s}</em></button>`;
+    const card = (l, v, s, act, tone) => `<button class="ic30 ${tone || ''}" onclick="${act}"><span>${l}</span><b>${v}</b><em>${s}</em></button>`;
     const chips = (items, cur, fn) => `<div class="sg30">${items.map(([v, l]) => `<button class="${String(cur) === String(v) ? 'on' : ''}" onclick="${fn}('${v}')">${l}</button>`).join('')}</div>`;
     const rows = [...all].sort((a, b) => b.rate - a.rate), mx = Math.max(...rows.map(x => x.rate), .01);
     const sel = o.sel && N[o.sel], from = sel ? E.filter(e => e.b === o.sel).sort((a, b) => b.v - a.v) : [], to = sel ? E.filter(e => e.a === o.sel).sort((a, b) => b.v - a.v) : [];
     const pc = (v, t) => t ? Math.round(v / t * 100) + '%' : '';
     $('#main').className = 'v2main';
     $('#main').innerHTML = `<div class="fl30">
-      ${vsw('fvp30')}<div class="tb30">${chips([[0.09, 'This month'], [1, 'This year'], [2.6, 'All time']], o.F, 'FL30.time')}${chips([['all', 'All sources'], ...SRC], o.SF, 'FL30.src')}<span class="ex30">Example numbers</span></div>
-      <div class="ins30">${card('Best source', best.l, `${Math.round(best.rate * 100)}% of them sell, ${Math.round(tot.sd / Math.max(1, tot.ld) * 100)}% overall`, `FL30.src('${best.s}')`)}${card('Most sales from', most.l, `${most.sd} of ${tot.sd} sold homes`, `FL30.src('${most.s}')`)}${leak ? card('Biggest leak', N[leak.b].label, `${leak.v} people, ${Math.round(leak.v / Math.max(1, N[leak.a].n) * 100)}% of ${N[leak.a].label.toLowerCase()}`, `FL30.pick('${leak.b}')`) : ''}${card('Lost to other agents', tot.lost, `${r(SRC.reduce((a, [s]) => a + M[s].else2, 0))} of them after we appraised`, `FL30.pick('else2')`)}</div>
-      <div class="bd30">
-        <section class="gw30">${svg(G)}<p class="hint30" id="hint30">${o.sel ? 'Click it again to clear.' : 'Point at anything to trace it. Click a stage to see who is in it, or a source to see only its funnel.'}</p></section>
-        <aside class="sd30">
-          ${sel ? `<div class="dt30"><div class="dh30"><b>${esc(sel.label)}</b><span>${sel.n} people</span><button class="bx30" onclick="FL30.pick('${o.sel}')" aria-label="Back to sources">${ic2('x', 16)}</button></div>
-            ${from.length ? `<div class="dl30">Came from</div>${from.map(e => `<div class="dr30"><span>${esc(N[e.a].label)}</span><span>${e.v}, ${pc(e.v, sel.n)}</span></div>`).join('')}` : ''}
-            ${to.length ? `<div class="dl30">Went to</div>${to.map(e => `<div class="dr30${N[e.b].kind === 'exit' ? ' lost' : ''}"><span>${esc(N[e.b].label)}</span><span>${e.v}, ${pc(e.v, sel.n)}</span></div>`).join('')}` : ''}
-            ${KIND[o.sel] === 'stage' ? `<button class="op30" onclick="${{ leads: "go('leads')", appr: "sideGo('appraisal')", list: "sideGo('listed')", sold: "sideGo('sold')" }[o.sel]}">Open ${esc(sel.label)}${ic2('chev', 14)}</button>` : ''}</div>` : ''}
-          ${sel ? '' : `<div class="tw30"><div class="dl30">Which source sells</div>
-            ${rows.map(x => `<button class="sr30${o.SF === x.s ? ' on' : ''}" onclick="FL30.src('${x.s}')"><span class="n">${x.l}</span><span class="p">${Math.round(x.rate * 100)}%</span><span class="c">${x.ld} people, ${x.sd} sold</span><span class="b"><i style="width:${Math.round(x.rate / mx * 100)}%"></i></span></button>`).join('')}
-            <p class="hint30">Chance a person from each source ends up sold.</p></div>`}
-        </aside></div></div>`;
-    wire(); }
+      ${vsw('fvp30')}<div class="tb30">${chips([[0.09, 'This month'], [1, 'This year'], [2.6, 'All time']], o.F, 'FL30.time')}${o.SF !== 'all' ? `<button class="fx30" onclick="FL30.src('${o.SF}')">${esc(N[o.SF].label)} only ${ic2('x', 14)}</button>` : ''}<span class="ex30">Example numbers</span></div>
+      <div class="ins30">${card('Best source', best.l, `${Math.round(best.rate * 100)}% sell`, `FL30.src('${best.s}')`, 'g')}${card('Most sales', most.l, `${most.sd} of ${tot.sd}`, `FL30.src('${most.s}')`)}${leak ? card('Biggest leak', N[leak.b].label, `${Math.round(leak.v / Math.max(1, N[leak.a].n) * 100)}% of ${N[leak.a].label.toLowerCase()}`, `FL30.pick('${leak.b}')`, 'r') : ''}${card('Lost to agents', tot.lost, `${r(SRC.reduce((a, [s]) => a + M[s].else2, 0))} after appraisal`, `FL30.pick('else2')`, 'r')}</div>
+      <div class="bd30${sel ? ' pk30' : ''}">
+        <section class="gw30">${svg(G)}<div class="tt30" id="tt30" hidden></div></section>
+        ${sel ? `<aside class="dt30"><div class="dh30"><b>${esc(sel.label)}</b><span>${sel.n}</span><button class="bx30" onclick="FL30.pick('${o.sel}')" aria-label="Close">${ic2('x', 16)}</button></div>
+            ${from.length ? `<div class="dl30">In from</div>${from.map(e => `<div class="dr30"><span>${esc(N[e.a].label)}</span><span>${e.v}<em>${pc(e.v, sel.n)}</em></span></div>`).join('')}` : ''}
+            ${to.length ? `<div class="dl30">Out to</div>${to.map(e => `<div class="dr30${N[e.b].kind === 'exit' ? ' lost' : ''}"><span>${esc(N[e.b].label)}</span><span>${e.v}<em>${pc(e.v, sel.n)}</em></span></div>`).join('')}` : ''}
+            ${KIND[o.sel] === 'stage' ? `<button class="op30" onclick="${{ leads: "go('leads')", appr: "sideGo('appraisal')", list: "sideGo('listed')", sold: "sideGo('sold')" }[o.sel]}">Open ${esc(sel.label)}${ic2('chev', 14)}</button>` : ''}</aside>` : ''}
+      </div></div>`;
+    wire(); fitW(); }
+  // match the drawing's width to its box (between 680 and 1100 units wide), then redraw once
+  function fitW(){ const g = document.querySelector('.gw30'); if (!g) return; const r = g.getBoundingClientRect(); if (!r.width || !r.height) return;
+    const vw = Math.round(Math.max(680, Math.min(1100, 384 * r.width / r.height))); const o = st();
+    if (Math.abs((o.vw || 680) - vw) > 8){ o.vw = vw; const G = model(); window.__fl30 = G; g.querySelector('svg').outerHTML = svg(G); wire(); } }
+  addEventListener('resize', () => { clearTimeout(window.__fw30); window.__fw30 = setTimeout(() => { if (document.querySelector('.fl30')) fitW(); }, 150); });
 
   function trace(id){ const { E } = window.__fl30, k = new Set(), u = [id], d = [id];
     while (u.length){ const c = u.pop(); E.forEach(e => { if (e.b === c && !k.has(e.i)){ k.add(e.i); u.push(e.a); } }); }
@@ -90,14 +95,18 @@
     document.querySelectorAll('.fg30 [data-p]').forEach(p => p.style.opacity = !k || k.has(+p.dataset.p) ? 1 : .15);
     document.querySelectorAll('.fg30 [data-n] rect').forEach(r => r.style.opacity = !k || ns.has(r.parentNode.dataset.n) ? 1 : .3); }
   const idle = () => show(st().sel ? trace(st().sel) : null);
-  function wire(){ const G = window.__fl30, h = $('#hint30'), base = h ? h.textContent : '';
+  function tip(ev, t){ const el = $('#tt30'), box = el && el.parentElement.getBoundingClientRect(); if (!el) return; if (!t){ el.hidden = true; return; }
+    el.textContent = t; el.hidden = false; el.style.left = Math.min(ev.clientX - box.left + 14, box.width - el.offsetWidth - 8) + 'px'; el.style.top = (ev.clientY - box.top + 14) + 'px'; }
+  function wire(){ const G = window.__fl30;
     document.querySelectorAll('.fg30 [data-n]').forEach(g => { const id = g.dataset.n;
-      g.onmouseenter = g.onfocus = () => show(trace(id)); g.onmouseleave = g.onblur = idle;
+      g.onmouseenter = g.onfocus = () => show(trace(id)); g.onmouseleave = g.onblur = () => { idle(); tip(null); };
+      g.onmousemove = ev => tip(ev, `${G.N[id].label}: ${G.N[id].n} people`);
       const t = () => G.N[id].kind === 'src' ? FL30.src(id) : FL30.pick(id);
       g.onclick = t; g.onkeydown = ev => { if (ev.key === 'Enter' || ev.key === ' '){ ev.preventDefault(); t(); } }; });
     document.querySelectorAll('.fg30 path[data-h]').forEach(p => { const e = G.E[+p.dataset.h];
-      p.onmouseenter = () => { show(new Set([e.i])); if (h) h.textContent = `${G.N[e.a].label} to ${G.N[e.b].label}: ${e.v} people, ${Math.round(e.v / Math.max(1, G.N[e.a].n) * 100)}% of ${G.N[e.a].label.toLowerCase()}`; };
-      p.onmouseleave = () => { idle(); if (h) h.textContent = base; }; });
+      p.onmouseenter = () => show(new Set([e.i]));
+      p.onmousemove = ev => tip(ev, `${G.N[e.a].label} to ${G.N[e.b].label}: ${e.v} (${Math.round(e.v / Math.max(1, G.N[e.a].n) * 100)}%)`);
+      p.onmouseleave = () => { idle(); tip(null); }; });
     idle(); }
 
   window.FL30 = { time(f){ st().F = +f; page(); }, src(s){ const o = st(); o.SF = o.SF === s ? 'all' : s; o.sel = null; page(); }, pick(id){ const o = st(); o.sel = o.sel === id ? null : id; page(); } };
