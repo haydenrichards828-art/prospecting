@@ -67,7 +67,7 @@
     const pc = (v, t) => t ? Math.round(v / t * 100) + '%' : '';
     $('#main').className = 'v2main';
     $('#main').innerHTML = `<div class="fl30">
-      <div class="tb30">${chips([[0.09, 'This month'], [1, 'This year'], [2.6, 'All time']], o.F, 'FL30.time')}${chips([['all', 'All sources'], ...SRC], o.SF, 'FL30.src')}<span class="ex30">Example numbers</span></div>
+      ${vsw('fvp30')}<div class="tb30">${chips([[0.09, 'This month'], [1, 'This year'], [2.6, 'All time']], o.F, 'FL30.time')}${chips([['all', 'All sources'], ...SRC], o.SF, 'FL30.src')}<span class="ex30">Example numbers</span></div>
       <div class="ins30">${card('Best source', best.l, `${Math.round(best.rate * 100)}% of them sell, ${Math.round(tot.sd / Math.max(1, tot.ld) * 100)}% overall`, `FL30.src('${best.s}')`)}${card('Most sales from', most.l, `${most.sd} of ${tot.sd} sold homes`, `FL30.src('${most.s}')`)}${leak ? card('Biggest leak', N[leak.b].label, `${leak.v} people, ${Math.round(leak.v / Math.max(1, N[leak.a].n) * 100)}% of ${N[leak.a].label.toLowerCase()}`, `FL30.pick('${leak.b}')`) : ''}${card('Lost to other agents', tot.lost, `${r(SRC.reduce((a, [s]) => a + M[s].else2, 0))} of them after we appraised`, `FL30.pick('else2')`)}</div>
       <div class="bd30">
         <section class="gw30">${svg(G)}<p class="hint30" id="hint30">${o.sel ? 'Click it again to clear.' : 'Point at anything to trace it. Click a stage to see who is in it, or a source to see only its funnel.'}</p></section>
@@ -77,8 +77,8 @@
             ${to.length ? `<div class="dl30">Went to</div>${to.map(e => `<div class="dr30${N[e.b].kind === 'exit' ? ' lost' : ''}"><span>${esc(N[e.b].label)}</span><span>${e.v}, ${pc(e.v, sel.n)}</span></div>`).join('')}` : ''}
             ${KIND[o.sel] === 'stage' ? `<button class="op30" onclick="${{ leads: "go('leads')", appr: "sideGo('appraisal')", list: "sideGo('listed')", sold: "sideGo('sold')" }[o.sel]}">Open ${esc(sel.label)}${ic2('chev', 14)}</button>` : ''}</div>` : ''}
           ${sel ? '' : `<div class="tw30"><div class="dl30">Which source sells</div>
-            ${rows.map(x => `<button class="sr30${o.SF === x.s ? ' on' : ''}" onclick="FL30.src('${x.s}')"><span class="n">${x.l}</span><span class="c">${x.ld} people, ${x.sd} sold</span><span class="b"><i style="width:${Math.round(x.rate / mx * 100)}%"></i></span><span class="p">${Math.round(x.rate * 100)}%</span></button>`).join('')}
-            <p class="hint30">Chance a person from each source ends up sold. Click one to see only its funnel.</p></div>`}
+            ${rows.map(x => `<button class="sr30${o.SF === x.s ? ' on' : ''}" onclick="FL30.src('${x.s}')"><span class="n">${x.l}</span><span class="p">${Math.round(x.rate * 100)}%</span><span class="c">${x.ld} people, ${x.sd} sold</span><span class="b"><i style="width:${Math.round(x.rate / mx * 100)}%"></i></span></button>`).join('')}
+            <p class="hint30">Chance a person from each source ends up sold.</p></div>`}
         </aside></div></div>`;
     wire(); }
 
@@ -102,11 +102,14 @@
 
   window.FL30 = { time(f){ st().F = +f; page(); }, src(s){ const o = st(); o.SF = o.SF === s ? 'all' : s; o.sel = null; page(); }, pick(id){ const o = st(); o.sel = o.sel === id ? null : id; page(); } };
 
+  const vsw = cls => { const v = S.pview || 'board'; return `<div class="seg ${cls}" role="tablist" aria-label="Pipeline view"><button role="tab" aria-selected="${v === 'board'}" class="${v === 'board' ? 'on' : ''}" onclick="FL30.view('board')">Board</button><button role="tab" aria-selected="${v === 'flow'}" class="${v === 'flow' ? 'on' : ''}" onclick="FL30.view('flow')">Flow</button></div>`; };
   // Board or Flow, switched from the page header like Map or List on Card drops
   function sw(){ const head = document.querySelector('header.top2'); if (!head) return; head.querySelectorAll('.fv30').forEach(x => x.remove());
     if (S.tab !== 'pipeline' || (S.pst && S.pst !== 'board')) return;
     const v = S.pview || 'board';
-    head.querySelector('.tabbtn')?.insertAdjacentHTML('afterend', `<div class="seg fv30" role="tablist" aria-label="Pipeline view"><button role="tab" aria-selected="${v === 'board'}" class="${v === 'board' ? 'on' : ''}" onclick="FL30.view('board')">Board</button><button role="tab" aria-selected="${v === 'flow'}" class="${v === 'flow' ? 'on' : ''}" onclick="FL30.view('flow')">Flow</button></div>`); }
+    head.querySelector('.tabbtn')?.insertAdjacentHTML('afterend', vsw('fv30'));
+    // phone board: the same switch above the columns
+    const bp = document.querySelector('#main .bp3'); if (bp && !bp.querySelector('.fvp30')) bp.insertAdjacentHTML('afterbegin', vsw('fvp30')); }
   FL30.view = v => { S.pview = v; board3(true); };
   window.board3 = (function(o){ return async function(...a){ if (S.pview === 'flow' && (!S.pst || S.pst === 'board')){ page(); sw(); return; } const r = await o.apply(this, a); try { sw(); } catch {} return r; }; })(window.board3);
   window.go = (function(o){ return function(...a){ const r = o.apply(this, a); setTimeout(() => { try { sw(); } catch {} }, 0); return r; }; })(window.go);
