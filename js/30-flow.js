@@ -64,7 +64,7 @@
     const CY = y0 + hdr + LH / 2, k = LH / Math.max(1, N.leads.n);
     const L = SW + Math.max(86, VW * .1), R = VW - 88, gap = (R - L) / 3;
     ['leads', 'appr', 'list', 'sold'].forEach((id, i) => { const n = N[id]; n.w = 88; n.h = Math.max(50, n.n * k); n.x = L + gap * i; n.y = CY - n.h / 2; });
-    const rh = 32, rg = Math.min(18, Math.max(8, (LH - 5 * rh) / 4)), sy = Math.max(46, CY - (5 * rh + 4 * rg) / 2);
+    const rh = 32, rg = Math.min(18, Math.max(8, (LH - 5 * rh) / 4)), sy = Math.max(28, CY - (5 * rh + 4 * rg) / 2);
     SRC.forEach(([s], i) => { const n = N[s]; n.x = 0; n.w = SW; n.h = rh; n.y = sy + i * (rh + rg); });
     const ew = 144, r1 = y0 + hdr + LH + gx, r2 = r1 + 36, at = (id, x, y) => { const n = N[id]; n.x = x; n.y = y; n.w = ew; n.h = 28; };
     const cx = id => N[id].x + N[id].w / 2;
@@ -75,8 +75,8 @@
 
   // phone: top to bottom, the sources as a short table, then the stages with the places people leave on the right
   function tall(G){ const { N } = G, o = st(), VW = o.vw || 358, SW = VW, rh = 30;
-    SRC.forEach(([s], i) => { const n = N[s]; n.x = 0; n.w = SW; n.h = rh; n.y = 40 + i * (rh + 4); });
-    const sw = Math.min(150, Math.round(VW * .42)), ew = Math.min(156, Math.round(VW * .45)); let y = 40 + 5 * (rh + 4) + 22;
+    SRC.forEach(([s], i) => { const n = N[s]; n.x = 0; n.w = SW; n.h = rh; n.y = 22 + i * (rh + 4); });
+    const sw = Math.min(150, Math.round(VW * .42)), ew = Math.min(156, Math.round(VW * .45)); let y = 22 + 5 * (rh + 4) + 22;
     ['leads', 'appr', 'list', 'sold'].forEach(id => { const n = N[id]; n.x = 0; n.w = sw; n.h = 38; n.y = y;
       const outs = OUT[id] || []; outs.forEach((x, j) => { const e = N[x]; e.x = VW - ew; e.w = ew; e.h = 28; e.y = y + j * 33; });
       y = Math.max(y + 38, y + outs.length * 33 - 5) + (id === 'leads' ? 32 : 30); });
@@ -120,12 +120,9 @@
       else s += `<text x="${n.x + 10}" y="${n.y + n.h / 2 + 4}" class="bl30${isLeak ? ' w' : ''}">${n.label}</text><text x="${n.x + n.w - 10}" y="${n.y + n.h / 2 + 4}" text-anchor="end" class="bn30${isLeak ? ' w' : ''}">${n.n}</text>`;
       s += '</g>'; });
     const hy = N[SRC[0][0]].y - 9;
-    s += o.SF === 'all' ? `<text x="0" y="${hy - 18}" class="hw30">${o.W === 'all' ? 'Every lead so far' : `Leads added in the last ${o.W === '3m' ? '3' : '12'} months`}</text>`
-      : `<text x="0" y="${hy - 18}" class="hw30">${N[o.SF].label} only  <tspan class="sa30" data-all="1">Show all</tspan></text>`;
-    s += `<text x="0" y="${hy}" class="hd30">Where from</text>`;
+    if (o.SF !== 'all') s += `<text x="0" y="${hy}" class="sa30" data-all="1">Show all</text>`;
     s += `<text x="${SW - 62}" y="${hy}" text-anchor="end" class="hd30">appraised</text><text x="${SW - 10}" y="${hy}" text-anchor="end" class="hd30${early ? ' few' : ''}" data-soon="1">sold</text>`;
     if (!v) s += `<text x="${VW}" y="${hy}" text-anchor="end" class="ex30">Example numbers</text>`;
-    if (leak && !v){ const b = N[leak.b]; s += `<text x="${b.x}" y="${b.y - 7}" class="lk30">Biggest leak</text>`; }
     return s + '</svg>'; }
 
   // what shows when someone picks a stage or a place people leave
@@ -140,22 +137,22 @@
       const wks = d => d < 14 ? `${d} days` : `${Math.round(d / 7)} weeks`;
       if (nx){ const is = pct(nx.v, n.n), was = PREV[o.W] ? Math.round(nx.v / Math.max(1, n.n) * PREV[o.W][step] * 100) : null;
         h += `<div class="hl30"><b>${is}%</b><span>${{ leads: 'booked an appraisal', appr: 'became listings', list: 'sold' }[id]}</span></div>`
-          + `<div class="hs30">${was != null && was !== is ? `<span class="${is > was ? 'up' : 'dn'}">${is > was ? 'Up' : 'Down'} from ${was}%</span>` : ''}<span>Usually takes ${wks(days(G, step))}</span></div>`; }
-      else if (id === 'sold') h += `<div class="hl30"><b>${n.n}</b><span>sold</span></div><div class="hs30"><span>About ${Math.round((days(G, 0) + days(G, 1) + days(G, 2)) / 30)} months from first lead</span></div>`;
+          + `<div class="hs30">${was != null && was !== is ? `<span class="${is > was ? 'up' : 'dn'}">${is > was ? 'Up' : 'Down'} from ${was}%</span>` : ''}<span>${ic2('clock', 13)}${wks(days(G, step))}</span></div>`; }
+      else if (id === 'sold') h += `<div class="hl30"><b>${n.n}</b><span>sold</span></div><div class="hs30"><span>${ic2('clock', 13)}${Math.round((days(G, 0) + days(G, 1) + days(G, 2)) / 30)} months from first lead</span></div>`;
       if (to.length){ const rank = e => ({ stage: 0, keep: 1, exit: 2 })[KIND[e.b]], ord = [...to].sort((a, b) => rank(a) - rank(b) || b.v - a.v); let ex = 0;
         const col = e => KIND[e.b] === 'stage' ? COL[e.b] : KIND[e.b] === 'keep' ? '#4b5462' : ex++ ? '#9c3646' : LOST, cs = ord.map(col);
-        h += `<div class="dl30">Where the ${n.n} went</div><div class="sb30" aria-hidden="true">${ord.map((e, i) => `<i style="flex:${e.v};background:${cs[i]}"></i>`).join('')}</div>`
+        h += `<div class="sb30" aria-hidden="true">${ord.map((e, i) => `<i style="flex:${e.v};background:${cs[i]}"></i>`).join('')}</div>`
           + `<div class="lg30">${ord.map((e, i) => `<div><i style="background:${cs[i]}"></i><span>${esc(N[e.b].label)}</span><b>${e.v}</b></div>`).join('')}</div>`; }
-      if (from.length && id !== 'leads') h += `<p class="cf30">Came from ${from.map(e => `${N[e.a].label.toLowerCase()} ${e.v}`).join(', ')}</p>`;
+      if (from.length > 1 && id !== 'leads') h += `<p class="cf30">From ${from.map(e => `${N[e.a].label.toLowerCase()} ${e.v}`).join(', ')}</p>`;
       h += btn(`Open ${n.label}`, { leads: "go('leads')", appr: "sideGo('appraisal')", list: "sideGo('listed')", sold: "sideGo('sold')" }[id]); }
     else if (id === 'else1' || id === 'else2'){
-      h += `<p class="ds30">${id === 'else1' ? 'Listed with another agency before an appraisal.' : 'Appraised, then listed with someone else.'}</p><div class="dl30">Who won</div>`;
+      h += `<p class="ds30">${id === 'else1' ? 'Before appraisal' : 'After appraisal'}</p>`;
       let left = n.n; h += AG.map(([a, f], i) => { const c = i === AG.length - 1 ? left : Math.min(left, Math.round(n.n * f)); left -= c; return c ? `<div class="ag30"><span>${a}</span><i><b style="width:${pct(c, n.n)}%"></b></i><span>${c}</span></div>` : ''; }).join(''); }
     else if (id === 'cold2' || id === 'notr' || id === 'wd'){
-      const P = { cold2: ['Stopped answering or said not now.', `Call back all ${n.n}`, i => `${7 + i * 2} mo`], notr: ['Appraised and waiting to sell.', `Follow up all ${n.n}`, i => ['Jan', 'Feb', 'Mar', 'Apr', 'May'][i]], wd: ['Took it off the market. They often relist.', `Call all ${n.n}`, i => `${12 + i * 9} days`] }[id];
-      h += `<p class="ds30">${P[0]}</p>` + PPL.slice(0, Math.min(5, n.n)).map(([nm, ad], i) => `<div class="pp30"><span><b>${nm}</b><em>${ad}</em></span><span>${P[2](i)}</span></div>`).join('')
+      const P = { cold2: ['', `Call back all ${n.n}`, i => `${7 + i * 2} mo`], notr: ['', `Follow up all ${n.n}`, i => ['Jan', 'Feb', 'Mar', 'Apr', 'May'][i]], wd: ['', `Call all ${n.n}`, i => `${12 + i * 9} days`] }[id];
+      h += PPL.slice(0, Math.min(5, n.n)).map(([nm, ad], i) => `<div class="pp30"><span><b>${nm}</b><em>${ad}</em></span><span>${P[2](i)}</span></div>`).join('')
         + (n.n > 5 ? `<div class="mo30">and ${n.n - 5} more</div>` : '') + btn(P[1], preview('this makes a call list of these people'), 1); }
-    else { h += `<p class="ds30">${id === 'still' ? 'Still being called, no outcome yet.' : 'Listed and still for sale.'}</p>` + btn(id === 'still' ? 'Open Leads' : 'Open Listings', id === 'still' ? "go('leads')" : "sideGo('listed')"); }
+    else { h += btn(id === 'still' ? 'Open Leads' : 'Open Listings', id === 'still' ? "go('leads')" : "sideGo('listed')"); }
     return h; }
 
   function page(){ const o = st(); if (o.sel && !KIND[o.sel]) o.sel = null;
@@ -180,8 +177,8 @@
     const G = model(); window.__fl30 = G;
     g.querySelector('svg')?.remove(); g.insertAdjacentHTML('afterbegin', svg(G));
     if (sel){ const n = G.N[o.sel]; aside.innerHTML = `<div class="dh30"><b>${esc(n.label)}</b><span>${n.n}</span><button class="bx30" onclick="FL30.pick('${o.sel}')" aria-label="Close">${ic2('x', 16)}</button></div>${detail(o.sel)}`; }
-    const N = G.N, ac = (id, icon, t) => N[id].n ? `<button class="ac30${o.sel === id ? ' on' : ''}" onclick="FL30.pick('${id}')">${ic2(icon, 15)}<span>${t}</span></button>` : '';
-    $('#acs30').innerHTML = ac('cold2', 'phone', `Call back <b>${N.cold2.n}</b> who went cold`) + ac('notr', 'clock', `Follow up <b>${N.notr.n}</b> not ready yet`) + ac('else2', 'flag', `<b>${N.else2.n}</b> lost after appraisal`);
+    const N = G.N, ac = (id, icon, t, tt) => N[id].n ? `<button class="ac30${o.sel === id ? ' on' : ''}" title="${tt}" onclick="FL30.pick('${id}')">${ic2(icon, 15)}<span>${t}</span></button>` : '';
+    $('#acs30').innerHTML = ac('cold2', 'phone', `<b>${N.cold2.n}</b> went cold`, 'Call them back') + ac('notr', 'clock', `<b>${N.notr.n}</b> not ready yet`, 'Follow them up') + ac('else2', 'flag', `<b>${N.else2.n}</b> lost after appraisal`, 'See who won them');
     wire(); }
 
   function trace(id){ const { E } = window.__fl30, k = new Set(), u = [id], d = [id];

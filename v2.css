@@ -2383,3 +2383,8 @@ body.h-ltab #sheet.lsheet .lc29.r{border-left:0!important;border-top:1px solid #
 .lg30 b{font-weight:600;font-variant-numeric:tabular-nums}
 .cf30{margin:16px 0 0;font-size:13px;line-height:18px;color:#8b94a1}
 .dt30 .hl30+.hs30+.dl30,.sh30 .hl30+.hs30+.dl30{margin-top:22px}
+.hs30 span{display:inline-flex;align-items:center;gap:5px}
+.ds30{margin:2px 0 8px!important;color:#8b94a1!important}
+.lg30{margin-bottom:2px}
+.pp30:first-of-type{margin-top:6px}
+.hs30+.sb30{margin-top:18px}
