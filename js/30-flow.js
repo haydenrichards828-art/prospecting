@@ -30,7 +30,7 @@
   const LAB = { leads: 'Leads', appr: 'Appraisals', list: 'Listings', sold: 'Sold', cold2: 'Went cold', still: 'Still a lead', else1: 'Listed elsewhere', notr: 'Not ready yet', else2: 'Listed elsewhere', wd: 'Withdrawn', onm: 'On market' };
   const OUT = { leads: ['else1', 'cold2', 'still'], appr: ['else2', 'notr'], list: ['wd', 'onm'] };
   const COL = { leads: '#2563eb', appr: '#15803d', list: '#0d9488', sold: '#b45309' };
-  const LOST = '#e0566b', FEW = 30, MINW = 860;
+  const LOST = '#e0566b', FEW = 30, MINW = 900, MAXW = 1300;
   const st = () => (S.fl30 = S.fl30 || { W: '12m', SF: 'all', sel: null });
 
   // one source's people in the chosen window, following each step to today
@@ -64,7 +64,7 @@
     const CY = y0 + hdr + LH / 2, k = LH / Math.max(1, N.leads.n);
     const L = SW + Math.max(86, VW * .1), R = VW - 88, gap = (R - L) / 3;
     ['leads', 'appr', 'list', 'sold'].forEach((id, i) => { const n = N[id]; n.w = 88; n.h = Math.max(50, n.n * k); n.x = L + gap * i; n.y = CY - n.h / 2; });
-    const rh = 32, rg = Math.min(18, Math.max(8, (LH - 5 * rh) / 4)), sy = CY - (5 * rh + 4 * rg) / 2;
+    const rh = 32, rg = Math.min(18, Math.max(8, (LH - 5 * rh) / 4)), sy = Math.max(46, CY - (5 * rh + 4 * rg) / 2);
     SRC.forEach(([s], i) => { const n = N[s]; n.x = 0; n.w = SW; n.h = rh; n.y = sy + i * (rh + rg); });
     const ew = 144, r1 = y0 + hdr + LH + gx, r2 = r1 + 36, at = (id, x, y) => { const n = N[id]; n.x = x; n.y = y; n.w = ew; n.h = 28; };
     const cx = id => N[id].x + N[id].w / 2;
@@ -75,8 +75,8 @@
 
   // phone: top to bottom, the sources as a short table, then the stages with the places people leave on the right
   function tall(G){ const { N } = G, o = st(), VW = o.vw || 358, SW = VW, rh = 30;
-    SRC.forEach(([s], i) => { const n = N[s]; n.x = 0; n.w = SW; n.h = rh; n.y = 20 + i * (rh + 4); });
-    const sw = Math.min(150, Math.round(VW * .42)), ew = Math.min(156, Math.round(VW * .45)); let y = 20 + 5 * (rh + 4) + 26;
+    SRC.forEach(([s], i) => { const n = N[s]; n.x = 0; n.w = SW; n.h = rh; n.y = 40 + i * (rh + 4); });
+    const sw = Math.min(150, Math.round(VW * .42)), ew = Math.min(156, Math.round(VW * .45)); let y = 40 + 5 * (rh + 4) + 22;
     ['leads', 'appr', 'list', 'sold'].forEach(id => { const n = N[id]; n.x = 0; n.w = sw; n.h = 38; n.y = y;
       const outs = OUT[id] || []; outs.forEach((x, j) => { const e = N[x]; e.x = VW - ew; e.w = ew; e.h = 28; e.y = y + j * 33; });
       y = Math.max(y + 38, y + outs.length * 33 - 5) + (id === 'leads' ? 32 : 30); });
@@ -120,8 +120,9 @@
       else s += `<text x="${n.x + 10}" y="${n.y + n.h / 2 + 4}" class="bl30${isLeak ? ' w' : ''}">${n.label}</text><text x="${n.x + n.w - 10}" y="${n.y + n.h / 2 + 4}" text-anchor="end" class="bn30${isLeak ? ' w' : ''}">${n.n}</text>`;
       s += '</g>'; });
     const hy = N[SRC[0][0]].y - 9;
-    s += o.SF === 'all' ? `<text x="0" y="${hy}" class="hd30">${o.W === 'all' ? 'All leads' : `Leads added in the last ${o.W === '3m' ? '3' : '12'} months`}</text>`
-      : `<text x="0" y="${hy}" class="hd30 on">${N[o.SF].label} only  <tspan class="sa30" data-all="1">Show all</tspan></text>`;
+    s += o.SF === 'all' ? `<text x="0" y="${hy - 18}" class="hw30">${o.W === 'all' ? 'Every lead so far' : `Leads added in the last ${o.W === '3m' ? '3' : '12'} months`}</text>`
+      : `<text x="0" y="${hy - 18}" class="hw30">${N[o.SF].label} only  <tspan class="sa30" data-all="1">Show all</tspan></text>`;
+    s += `<text x="0" y="${hy}" class="hd30">Where from</text>`;
     s += `<text x="${SW - 62}" y="${hy}" text-anchor="end" class="hd30">appraised</text><text x="${SW - 10}" y="${hy}" text-anchor="end" class="hd30${early ? ' few' : ''}" data-soon="1">sold</text>`;
     if (!v) s += `<text x="${VW}" y="${hy}" text-anchor="end" class="ex30">Example numbers</text>`;
     if (leak && !v){ const b = N[leak.b]; s += `<text x="${b.x}" y="${b.y - 7}" class="lk30">Biggest leak</text>`; }
@@ -169,8 +170,8 @@
   function draw(){ const g = document.querySelector('.gw30'); if (!g) return; const o = st(), aside = $('#dt30');
     const ph = phone(), sel = o.sel && !ph;
     aside.hidden = !sel; document.querySelector('.bd30').classList.toggle('pk30', !!sel);
-    const r = g.getBoundingClientRect(), sc = Math.max(1, MINW / Math.max(1, r.width));
-    o.vw = ph ? Math.max(320, Math.round(r.width)) : Math.round(r.width * sc); o.vh = Math.max(380, Math.round(r.height * sc));
+    const r = g.getBoundingClientRect(), sc = r.width < MINW ? MINW / Math.max(1, r.width) : r.width > MAXW ? MAXW / r.width : 1;
+    o.vw = ph ? Math.max(320, Math.round(r.width)) : Math.round(r.width * sc); o.vh = Math.max(360, Math.round(r.height * sc));
     const G = model(); window.__fl30 = G;
     g.querySelector('svg')?.remove(); g.insertAdjacentHTML('afterbegin', svg(G));
     if (sel){ const n = G.N[o.sel]; aside.innerHTML = `<div class="dh30"><b>${esc(n.label)}</b><span>${n.n}</span><button class="bx30" onclick="FL30.pick('${o.sel}')" aria-label="Close">${ic2('x', 16)}</button></div>${detail(o.sel)}`; }

@@ -2317,12 +2317,12 @@ header.top2 .fv30 button.on{background:#262c35;color:#f2f4f7}
 .fg30 .off30{opacity:.35}
 .sl30{fill:#fff;font-size:13px;font-weight:600}.sn30{fill:rgba(255,255,255,.88);font-size:13px;font-variant-numeric:tabular-nums}
 .bl30{fill:#e6e9ee;font-size:12px}.bm30{fill:#8b94a1}.bn30{fill:#a3acb9;font-size:12px;font-weight:600}.bl30.w,.bn30.w{fill:#fff}
-.rt30{fill:#e6e9ee;font-size:12px;font-weight:600;font-variant-numeric:tabular-nums}.rt30.best{fill:#7ee2a8}.rt30.few{fill:#5d6573;font-weight:400}
+.rt30{fill:#e6e9ee;font-size:12px;font-weight:600;font-variant-numeric:tabular-nums}.rt30.best{fill:#7ee2a8}.rt30.few{fill:#7d8593;font-weight:400}
 .pt30{fill:#e6e9ee;font-size:11px;font-weight:600}.tm30{fill:#8b94a1;font-size:11px}
-.hd30{fill:#6b7380;font-size:11px}.hd30.on{fill:#cfe0ff}.hd30.few{fill:#4b5361}
-.sa30{fill:#93c0ff;cursor:pointer;text-decoration:underline}
+.hd30{fill:#7d8593;font-size:11px}.hw30{fill:#c9cfd8;font-size:12px;font-weight:600}.hd30.on{fill:#cfe0ff}.hd30.few{fill:#7d8593}
+.sa30{fill:#93c0ff;font-weight:500;cursor:pointer}
 .lk30{fill:#ff9aa6;font-size:11px;font-weight:600}
-.ex30{fill:#8b6a2a;font-size:11px}
+.ex30{fill:#a88440;font-size:11px}
 .tt30{position:absolute;z-index:3;pointer-events:none;padding:5px 9px;border-radius:6px;background:#0b0d10;border:1px solid #2c333d;color:#e6e9ee;font-size:12px;white-space:nowrap;box-shadow:0 6px 16px rgba(0,0,0,.35)}
 .tt30[hidden]{display:none}
 .dt30,.sh30{display:flex;flex-direction:column;min-height:0}
@@ -2330,11 +2330,11 @@ header.top2 .fv30 button.on{background:#262c35;color:#f2f4f7}
 .dt30[hidden]{display:none}
 .dh30{display:flex;align-items:baseline;gap:8px}.dh30 b{font-size:16px;color:#f2f4f7}.dh30 span{font-size:14px;color:#8b94a1}
 .bx30{min-height:0;min-width:0;margin-left:auto;align-self:center;width:28px;height:28px;display:grid;place-items:center;border:0;border-radius:4px;background:none;color:#8b94a1;cursor:pointer}.bx30:hover{background:#1d222a}
-.dl30{font-size:12px;color:#6b7380;margin:12px 0 2px}
+.dl30{font-size:12px;color:#7d8593;margin:12px 0 2px}
 .ds30{margin:4px 0 6px;font-size:13px;color:#a3acb9;line-height:18px}
 .dr30{display:flex;justify-content:space-between;gap:8px;font-size:13px;line-height:18px;padding:4px 0;border-bottom:1px solid #1a1e24;color:#e6e9ee}
 .dr30 span:last-child{color:#c9cfd8;font-variant-numeric:tabular-nums;white-space:nowrap}
-.dr30 em{font-style:normal;color:#6b7380;margin-left:8px;display:inline-block;min-width:34px;text-align:right}
+.dr30 em{font-style:normal;color:#7d8593;margin-left:8px;display:inline-block;min-width:34px;text-align:right}
 .dr30.lost span:first-child{color:#ff9aa6}.dr30.keep span:first-child{color:#a3acb9}
 .dr30.up span:last-child{color:#7ee2a8}.dr30.down span:last-child{color:#ff9aa6}
 .ag30{display:grid;grid-template-columns:84px minmax(0,1fr) 28px;align-items:center;gap:10px;font-size:13px;padding:5px 0;color:#e6e9ee}
@@ -2344,13 +2344,14 @@ header.top2 .fv30 button.on{background:#262c35;color:#f2f4f7}
 .pp30>span:first-child{display:flex;flex-direction:column;min-width:0}.pp30 b{font-weight:500;color:#e6e9ee}
 .pp30 em{font-style:normal;font-size:12px;color:#8b94a1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pp30>span:last-child{flex:none;color:#8b94a1;font-size:12px}
-.mo30{font-size:12px;color:#6b7380;padding:6px 0 0}
+.mo30{font-size:12px;color:#7d8593;padding:6px 0 0}
 .op30{min-height:0;margin-top:12px;align-self:flex-start;display:inline-flex;align-items:center;gap:4px;border:0;background:none;padding:0;color:#93c0ff;font:inherit;font-size:13px;cursor:pointer}
 .pr30{flex:none;margin-top:12px;height:40px;min-height:0;border:0;border-radius:6px;background:#2563eb;color:#fff;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
 .pr30:hover{background:#1d4fd8}
 .shn30{font-weight:400;color:#8b94a1;margin-left:6px}
 /* full screen: only the Flow, edge to edge */
 body.fs30 nav.side2,body.fs30 header.top2,body.fs30 header.ptop2,body.fs30 #demobar{display:none!important}
+body.fs30 #demobar ~ #app #shell,body.fs30 #shell{height:100dvh!important}
 body.fs30 .fl30{padding:18px 28px}
 @media (max-width:899px){
   .fvp30{display:flex;margin:0 0 10px;width:100%;padding:3px;border-radius:6px;background:#14181e;border:1px solid #232831;box-sizing:border-box}
