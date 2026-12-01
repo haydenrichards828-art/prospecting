@@ -2413,3 +2413,13 @@ body.h-ltab #sheet.lsheet .lc29.r{border-left:0!important;border-top:1px solid #
   .lr31 .tx em{white-space:normal}
   .lr31>svg{grid-column:3;grid-row:1}
 }
+/* Listings tab: one flush list like Leads, rows split by a line, no gaps or cards */
+body:has(.ls31) .pg2{padding:0 0 24px!important;max-width:none!important}
+.ls31{gap:0;border-top:1px solid #363e4b}
+.lr31{border:0;border-bottom:1px solid #363e4b;border-radius:0;background:none;padding:10px 20px 10px 20px}
+.lr31:hover{background:#171b21;border-color:#363e4b}
+.lr31 .mt{min-width:170px}
+.lr31 .mt b{min-width:34px}
+@media (max-width:699px){.lr31{padding:10px 16px}}
+.lr31{border-radius:0!important}
+@media (max-width:699px){.lr31 .mt{min-width:0}.lr31 .mt b{min-width:0}}
