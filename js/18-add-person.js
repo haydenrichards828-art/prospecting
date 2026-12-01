@@ -24,7 +24,7 @@ function open(kind){ const side = kind === 'buyer' ? 'buyer' : 'seller'; if (kin
     <div class="gr16 r3_16 one16">
       <label class="fl2">Name<input id="ap_name" autocomplete="off"></label>
       <label class="fl2">Phone<input id="ap_phone" inputmode="tel" autocomplete="off" onblur="AD16.dupe()"></label>
-      <label class="fl2 aw16">Address<input id="ap_addr" placeholder="Start typing, like 12 Smith St Thirroul" autocomplete="off" role="combobox" aria-autocomplete="list" aria-controls="ad_hits" aria-expanded="false" oninput="AD16.find(this.value)" onkeydown="AD16.key(event)"><div id="ad_hits" class="qhits2" role="listbox"></div></label>
+      <label class="fl2 aw16"><span>Address<em class="op16" id="ap_aopt" hidden>optional</em></span><input id="ap_addr" autocomplete="off" role="combobox" aria-autocomplete="list" aria-controls="ad_hits" aria-expanded="false" oninput="AD16.find(this.value)" onkeydown="AD16.key(event)"><div id="ad_hits" class="qhits2" role="listbox"></div></label>
       <input type="hidden" id="ap_sub">
       <div id="ad_dupe" class="sp16"></div>
       <div id="ad_link" class="sp16"></div>
@@ -57,7 +57,7 @@ function kind16(k){ const a = S.ad16; a.kind = k;
   if (k === 'listed' || k === 'sold') h = src();
   $('#ad_more').innerHTML = h; subs16();
   $('#ap_go').textContent = { callback: 'Add to call backs', lead: a.side === 'buyer' ? 'Add buyer lead' : 'Add seller lead', appraisal: 'Add to Appraisals', listed: 'Add to Listings', sold: 'Add to Sold' }[k];
-  $('#ap_addr').placeholder = k === 'lead' && a.side === 'buyer' ? 'Where they live now, optional' : 'Start typing, like 12 Smith Street'; }
+  const ao = $('#ap_aopt'); if (ao) ao.hidden = !(k === 'lead' && a.side === 'buyer'); }
 // Appraisal time without typing (1 Dec): the browser's date box wanted mm/dd/yyyy typed in and wouldn't let you
 // delete. Now: tap a day (the next two weeks), tap a time, fine tune the minutes. Tap a picked day again to clear it.
 const DN = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'], MN = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
