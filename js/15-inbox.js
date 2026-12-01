@@ -198,7 +198,7 @@ async function view15(){
   const quiet = all.reduce((n, x) => n + x.hidden, 0);
   const nxt = nextSlot15();
   const dTitle = f ? `Focus until ${clock15(f)}` : waiting ? `${waiting} waiting${nxt ? ', next ' + nxt : ''}` : (nxt ? `Next delivery ${nxt}` : 'Live');
-  const dBtn = f ? `<button class="sm" onclick="focusEnd15();render()">End</button>` : waiting ? `<button class="sm" onclick="ls15('dp_deliv',Date.now());render()">Show</button>` : `<button class="sm" onclick="focusStart15();render()">Focus</button>`;
+  const dBtn = f ? `<button class="sm" onclick="focusEnd15();render()">End</button>` : waiting ? `<button class="sm" onclick="ls15('dp_deliv',Date.now());render()">Show</button>` : `<button class="sm" onclick="focusPick15()">Focus</button>`;
   const sel = ib.view === 'chat' ? byId[ib.sel] : null;
   const row = x => { const t = x.t, mode = t.group ? (s.groups[t.id] || 'needs') : '', mu = mode === 'never', on = sel && sel.t.id === t.id, b = !f && x.badge > 0;
     return `<button class="rw${on ? ' on' : ''}${b ? ' b' : ''}${mu ? ' mu' : ''}" onclick="open15('${esc(t.id)}')"${on ? ' aria-current="true"' : ''}>${t.group ? i15('grp') : `<span class="av${t.kind === 'agent' ? ' ag' : ''}" aria-hidden="true">${ini15(t.name)}</span>`}<span class="nm">${esc(t.name)}</span>${mu ? `<span role="img" aria-label="Muted">${i15('mute', 14)}</span>` : ''}${b ? `<span class="bd">${x.badge}</span>` : ''}</button>`; };
@@ -271,7 +271,6 @@ window.viewSettings = (function(orig){ return async function(){ await orig(); co
   const html = `<div class="set2"><div class="sth2">Messages</div><div class="g2">${[
     row2('var(--acc)', 'msg', 'Connect your Mac', '', val(S.ib?.srv ? (S.ib.srv.connected ? 'Connected' : 'Not set up') : 'Check'), 'set15Mac()'),
     row2('var(--acc)', 'clock', 'When messages are delivered', '', val(whenTxt15()), 'set15When()'),
-    row2('#6366f1', 'clock', 'Focus sessions', '', val(s.focusLen >= 9999 ? 'Until I end it' : s.focusLen >= 60 ? s.focusLen / 60 + ' hr' : s.focusLen + ' min'), 'set15Focus()'),
     row2('#0d9488', 'users', 'Group chats', '', val('Only when it needs me'), 'set15Groups()')].join('')}</div></div>`;
   const texts = [...m.querySelectorAll('.sth2')].find(x => x.textContent === 'Texts'); if (texts) texts.parentElement.insertAdjacentHTML('beforebegin', html); else m.querySelector('.setw2')?.insertAdjacentHTML('beforeend', html); }; })(window.viewSettings);
 const sw15 = (id, on, t, sub) => `<label style="display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--line2);cursor:pointer"><input type="checkbox" id="${id}" ${on ? 'checked' : ''} style="width:20px;height:20px;margin:2px 0 0;accent-color:var(--acc);flex:none"><span><b style="display:block">${t}</b><span style="font-size:13px;color:var(--t2)">${sub}</span></span></label>`;
@@ -301,6 +300,11 @@ function set15Focus(){ const s = ms15(), L = [[30, '30 min'], [60, '1 hour'], [1
    <div class="fg2 one"><label><span>Default length</span><select id="fl15">${L.map(([v, l]) => `<option value="${v}" ${+s.focusLen === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label></div>
    ${sw15('af15', s.autoFocus, 'Start focus when I open the call list', 'Ends when you leave the call list.')}${sw15('fu15', s.focusUrgent, 'Still let urgent lead messages through', 'Off means Prospect stays completely quiet.')}
    <div style="display:flex;gap:8px;margin-top:12px"><button class="b2 pri wide2b" onclick="save15Focus()">Save</button><button class="b2" onclick="save15Focus(1)">Start one now</button></div>`); }
+// Focus (1 Dec): pick how long when you start it, so Settings needs no Focus page. Tapping a length starts it.
+function focusPick15(){ const s = ms15(), L = [[30, '30 min'], [60, '1 hour'], [120, '2 hours'], [9999, 'Until I end it']];
+  openSheet2('Focus', `<p class="hint2">New messages wait quietly until it ends.</p>
+   <div class="fp15">${L.map(([v, l]) => `<button class="${+s.focusLen === v ? 'on' : ''}" onclick="ms15Save({focusLen:${v}});focusStart15(${v});closeOv();toast('Focus on');render()">${l}</button>`).join('')}</div>
+   <div class="g2">${[['autoFocus', 'Start by itself on the call list'], ['focusUrgent', 'Let urgent lead messages through']].map(([k, t]) => `<button class="ft15" role="switch" aria-checked="${!!s[k]}" onclick="const on=this.getAttribute('aria-checked')!=='true';this.setAttribute('aria-checked',on);this.querySelector('.sw2').classList.toggle('on',on);ms15Save({${k}:on})"><span>${t}</span><span class="sw2 ${s[k] ? 'on' : ''}"><i></i></span></button>`).join('')}</div>`); }
 function save15Focus(now){ ms15Save({ focusLen: +$('#fl15').value, autoFocus: $('#af15').checked, focusUrgent: $('#fu15').checked }); if (now) focusStart15(); closeOv(); toast(now ? 'Focus on' : 'Saved'); render(); }
 function set15Groups(){ const s = ms15(), r = s.rules;
   openSheet2('Group chats', `<p class="hint2">Messages from just you always count. In groups, these are the only things that do. Change a single group with the bell at the top of that chat.</p>

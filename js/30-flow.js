@@ -157,7 +157,7 @@
     else { h += btn(id === 'still' ? 'Open Leads' : 'Open Listings', id === 'still' ? "go('leads')" : "sideGo('listed')"); }
     return h; }
 
-  function page(){ const o = st(); if (o.sel && !KIND[o.sel]) o.sel = null;
+  function page(){ const o = st(); if (o.sel && !KIND[o.sel]) o.sel = null; o.z = null;
     const fs = document.body.classList.contains('fs30');
     $('#main').className = 'v2main';
     $('#main').innerHTML = `<div class="fl30">
@@ -176,7 +176,10 @@
     const ph = phone(), sel = o.sel && !ph;
     aside.hidden = !sel; document.querySelector('.bd30').classList.toggle('pk30', !!sel);
     const r = g.getBoundingClientRect(), sc = r.width < MINW ? MINW / Math.max(1, r.width) : r.width > MAXW ? MAXW / r.width : 1;
+    const pw = o.vw, phh = o.vh;
     o.vw = ph ? Math.max(320, Math.round(r.width)) : Math.round(r.width * sc); o.vh = Math.max(360, Math.round(r.height * sc));
+    // a new size starts from the whole drawing again, so nothing is left cut off at an edge
+    if (pw !== o.vw || phh !== o.vh) o.z = null;
     const G = model(); window.__fl30 = G;
     g.querySelector('svg')?.remove(); g.querySelector('.ls30')?.remove();
     if (o.vt === 'table'){ g.querySelector('.zc30')?.remove(); g.insertAdjacentHTML('afterbegin', table(G)); }
@@ -212,11 +215,11 @@
   // zoom and move: scroll or pinch to zoom where you point, drag the empty space to move, buttons in the corner
   function zoom(g, G){ const o = st(), z = o.z = o.z || { k: 1, x: 0, y: 0 }, el = g.querySelector('.fg30');
     // zoom from half size to four times; move freely, but never so far that the drawing leaves the screen
-    const put = () => { z.k = Math.min(4, Math.max(.5, z.k)); const w = G.VW / z.k, h = G.VH / z.k;
+    const M = 14, put = () => { z.k = Math.min(4, Math.max(.5, z.k)); const w = (G.VW + 2 * M) / z.k, h = (G.VH + 2 * M) / z.k;
       z.x = Math.min(G.VW - w * .25, Math.max(-(w * .75), z.x)); z.y = Math.min(G.VH - h * .25, Math.max(-(h * .75), z.y));
-      el.setAttribute('viewBox', `${z.x} ${z.y} ${w} ${h}`); g.classList.add('zm30'); const r = g.querySelector('.zr30'); if (r) r.disabled = Math.abs(z.k - 1) < .01 && !z.x && !z.y; };
-    const pt = (cx, cy) => { const b = el.getBoundingClientRect(), s = Math.min(b.width / (G.VW / z.k), b.height / (G.VH / z.k)), ox = (b.width - G.VW / z.k * s) / 2, oy = (b.height - G.VH / z.k * s) / 2; return [z.x + (cx - b.left - ox) / s, z.y + (cy - b.top - oy) / s, s]; };
-    const at = (k, cx, cy) => { const [px, py] = pt(cx, cy); const k0 = z.k; z.k = Math.min(4, Math.max(.5, k)); z.x = px - (px - z.x) * k0 / z.k; z.y = py - (py - z.y) * k0 / z.k; put(); };
+      el.setAttribute('viewBox', `${z.x - M} ${z.y - M} ${w} ${h}`); g.classList.add('zm30'); const r = g.querySelector('.zr30'); if (r) r.disabled = Math.abs(z.k - 1) < .01 && !z.x && !z.y; };
+    const pt = (cx, cy) => { const b = el.getBoundingClientRect(), W = (G.VW + 2 * M) / z.k, H = (G.VH + 2 * M) / z.k, s = Math.min(b.width / W, b.height / H), ox = (b.width - W * s) / 2, oy = (b.height - H * s) / 2; return [z.x - M + (cx - b.left - ox) / s, z.y - M + (cy - b.top - oy) / s, s]; };
+    const at = (k, cx, cy) => { const [px, py] = pt(cx, cy); const k0 = z.k; z.k = Math.min(4, Math.max(.5, k)); z.x = px - (px - (z.x - M)) * k0 / z.k + M; z.y = py - (py - (z.y - M)) * k0 / z.k + M; put(); };
     el.addEventListener('wheel', ev => { ev.preventDefault(); at(z.k * Math.exp(-ev.deltaY * .0008), ev.clientX, ev.clientY); }, { passive: false });
     const ps = new Map(); let drag = null, moved = false, pinch = null;
     el.addEventListener('pointerdown', ev => { ps.set(ev.pointerId, [ev.clientX, ev.clientY]); moved = false;

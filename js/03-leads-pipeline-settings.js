@@ -195,8 +195,8 @@ function setTargets(){ const s=S.setv||{};
     <label><span>Only DNCR washed numbers</span><select id="s4"><option value="true" ${s.require_dncr_wash?"selected":""}>Yes</option><option value="false" ${!s.require_dncr_wash?"selected":""}>No</option></select></label>
    </div><button class="b2 pri wide2b" onclick="saveSettings().then(()=>{closeOv();render()})">Save</button>`); }
 function setReturn(){ const s=S.setv||{};
-  openSheet2('When people come back',`<p class="hint2">Days before someone is back on your list.</p><div class="fg2 one">${RET2.map(([k,l,d])=>`<label><span>${l}</span><span class="din2"><input type="number" min="1" id="r_${k}" value="${s[k]??d}"><em>days</em></span></label>`).join('')}</div>
-   <p class="hint2">Do not call is forever. Open leads and booked call backs stay off until dealt with.</p><button class="b2 pri wide2b" onclick="saveReturn().then(()=>{closeOv();render()})">Save</button>`); }
+  openSheet2('When people come back',`<p class="hint2">Days before someone is back on your list.</p><div class="fg2 one rt8">${RET2.map(([k,l,d])=>`<label><span>${l}</span><span class="din2"><input type="number" min="1" id="r_${k}" value="${s[k]??d}"><em>days</em></span></label>`).join('')}</div>
+   <button class="b2 pri wide2b" onclick="saveReturn().then(()=>{closeOv();render()})">Save</button>`); }
 function setHealth(){ openSheet2('List health',`<div id="health"><p class="hint2">Checking…</p></div>`); loadHealth(); }
 async function loadHealth(){ const el=$("#health"); if(!el) return;
   try{ const h=(await api("list_health")).rows||{}; const c=(h.checks||[])[0], rep=h.reports||[], bad=h.rule_breakers_on_list||0, stops=(h.data_checks||[]).filter(x=>x.level==='stop'&&x.n>0).length;
