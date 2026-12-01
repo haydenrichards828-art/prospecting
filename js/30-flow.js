@@ -264,7 +264,9 @@
   addEventListener('keydown', ev => { if (ev.key !== 'Escape' || !document.querySelector('.fl30') || $('#ov').classList.contains('show')) return;
     if (st().sel){ FL30.pick(st().sel); return; } if (document.body.classList.contains('fs30')){ fsOff(); page(); } });
 
-  const vsw = cls => { const v = S.pview || 'board'; return `<div class="seg ${cls}" role="tablist" aria-label="Pipeline view"><button role="tab" aria-selected="${v === 'board'}" class="${v === 'board' ? 'on' : ''}" onclick="FL30.view('board')">Board</button><button role="tab" aria-selected="${v === 'flow'}" class="${v === 'flow' ? 'on' : ''}" onclick="FL30.view('flow')">Flow</button></div>`; };
+  // Flow only shows in the demo until it can count real leads: made up numbers have no place in the live app
+  const live = () => S.token !== 'demo';
+  const vsw = cls => { if (live()) return ''; const v = S.pview || 'board'; return `<div class="seg ${cls}" role="tablist" aria-label="Pipeline view"><button role="tab" aria-selected="${v === 'board'}" class="${v === 'board' ? 'on' : ''}" onclick="FL30.view('board')">Board</button><button role="tab" aria-selected="${v === 'flow'}" class="${v === 'flow' ? 'on' : ''}" onclick="FL30.view('flow')">Flow</button></div>`; };
   // Board or Flow, switched from the page header like Map or List on Card drops
   function sw(){ const head = document.querySelector('header.top2'); if (!head) return; head.querySelectorAll('.fv30').forEach(x => x.remove());
     if (S.tab !== 'pipeline' || S.pst !== 'board') return;
@@ -272,6 +274,6 @@
     // phone board: the same switch above the columns
     const bp = document.querySelector('#main .bp3'); if (bp && !bp.querySelector('.fvp30')) bp.insertAdjacentHTML('afterbegin', vsw('fvp30')); }
   FL30.view = v => { S.pview = v; if (v !== 'flow') fsOff(); board3(true); };
-  window.board3 = (function(o){ return async function(...a){ if (S.pview === 'flow' && S.pst === 'board'){ page(); sw(); return; } const r = await o.apply(this, a); try { sw(); } catch {} return r; }; })(window.board3);
+  window.board3 = (function(o){ return async function(...a){ if (S.pview === 'flow' && S.pst === 'board' && !live()){ page(); sw(); return; } const r = await o.apply(this, a); try { sw(); } catch {} return r; }; })(window.board3);
   window.go = (function(o){ return function(...a){ if (document.body.classList.contains('fs30')) fsOff(); const r = o.apply(this, a); setTimeout(() => { try { sw(); } catch {} }, 0); return r; }; })(window.go);
 })();

@@ -132,13 +132,13 @@ window.valueSave23 = async function(pid, back){ const raw = $('#v23i')?.value ||
 // call screen: the value sits with the home's facts (computer) or as a row under Bought (phone)
 window.drawCall2 = (function(o){ return function(...a){ const r = o.apply(this, a); try {
   const c = typeof curCall === 'function' ? curCall() : null; if (!c) return r; const pid = c.property_id;
-  const lab = c.value_est ? fmtV(c.value_est) : 'Add value', sub = c.value_est ? `Set ${setOn(c.value_at)}` : 'What it is worth now';
+  const lab = c.value_est ? fmtV(c.value_est) : 'Add an estimate', sub = c.value_est ? `Set ${setOn(c.value_at)}` : 'Your guess at its price today';
   const tile = `<button class="xr2 v23t" onclick="valueSet23(${pid})"><span>Value</span><b class="${c.value_est ? '' : 'q23'}">${esc(lab)}</b><em>${esc(sub)}</em></button>`;
   const col = document.querySelector('#main .cr2 .pcol2'), grid = col && col.querySelector('.xg2');
   if (grid && !grid.querySelector('.v23t')) grid.insertAdjacentHTML('afterbegin', tile);
   else if (col && !grid) col.insertAdjacentHTML('beforeend', `<div class="xg2 v23g">${tile}</div>`);
   const pg = document.querySelector('#main .pgl2');
-  if (pg && !pg.querySelector('.v23r')) pg.insertAdjacentHTML('beforeend', row2('#4b5565', 'trend', c.value_est ? `Worth ${esc(lab)}` : 'Add what it is worth', c.value_est ? esc(sub) : '', chev2(), `valueSet23(${pid})`).replace('class="r2', 'class="r2 v23r'));
+  if (pg && !pg.querySelector('.v23r')) pg.insertAdjacentHTML('beforeend', row2('#4b5565', 'trend', c.value_est ? `Worth ${esc(lab)}` : 'Add an estimate', c.value_est ? esc(sub) : '', chev2(), `valueSet23(${pid})`).replace('class="r2', 'class="r2 v23r'));
 } catch (e){ console.error(e); } return r; }; })(window.drawCall2);
 
 // pipeline sheet: call the lead, the value, and Delete
@@ -147,7 +147,7 @@ window.pipeSheet = (function(o){ return function(id){ const r = o.apply(this, ar
   const g0 = gs[0];
   if (x.lead_phone && ![x.phone, x.phone2].some(p => p && String(p).replace(/\D/g, '') === String(x.lead_phone).replace(/\D/g, '')))
     g0.insertAdjacentHTML('beforeend', row2('var(--ap)', 'phone', `Call ${firstName(x.lead_name || '')!=='them' ? esc(firstName(x.lead_name)) + ' ' : ''}${esc(fmtPh2(x.lead_phone))}`, 'Their lead number', chev2(), `if(hoursOk())openUrl('tel:${esc(String(x.lead_phone).replace(/[^0-9+]/g, ''))}')`));
-  g0.insertAdjacentHTML('beforeend', row2('#4b5565', 'trend', x.value_est ? `Worth ${esc(fmtV(x.value_est))}` : 'Add what it is worth', x.value_est ? `Set ${esc(setOn(x.value_at))}` : '', chev2(), `valueSet23(${id},'pipe')`));
+  g0.insertAdjacentHTML('beforeend', row2('#4b5565', 'trend', x.value_est ? `Worth ${esc(fmtV(x.value_est))}` : 'Add an estimate', x.value_est ? `Set ${esc(setOn(x.value_at))}` : '', chev2(), `valueSet23(${id},'pipe')`));
   const names = [...document.querySelectorAll('#sheet .sb2 .r2 b')].find(b => b.textContent === 'Names and phones');
   if (names && x.lead_name && x.owner_name && x.lead_name.trim().toLowerCase() !== x.owner_name.trim().toLowerCase()) names.textContent = 'Owners on the title';
   const last = gs[gs.length - 1];

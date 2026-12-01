@@ -161,7 +161,8 @@ textarea.note2:focus{border-color:var(--acc)!important}
 button,.btnlike{border-color:var(--hair);background:var(--btn);color:var(--t1)}
 button.primary{background:var(--acc)!important;border-color:var(--acc)!important;color:#fff!important}
 button.ghost{background:transparent}
-input,select,textarea{background:var(--sub);border-color:var(--hair);color:var(--t1)}
+/* text boxes have an outline you can see: 3:1 against every background they sit on (WCAG 1.4.11, 1 Dec) */
+input,select,textarea{background:var(--sub);border-color:#636b79;color:var(--t1)}
 .card{background:var(--rowbg)!important;border:0!important}
 h2{color:var(--t1)}
 .seg{background:var(--sub)!important;border:0!important}
@@ -2451,3 +2452,21 @@ body:has(.ls31) .pg2{padding:0 0 24px!important;max-width:none!important}
 @media (max-width:899px){.vt30{display:none}}
 .ls30 .c{display:inline-flex;align-items:baseline;gap:6px}
 .ls30 th button,.ls30 td button{font-size:14px}
+/* 1 Dec: the outcome buttons look the same on phone and computer (the calmer tinted style) */
+.pf2 .bar2x button,#acc2 .bar2x button,.ls21 .bar2x button{background:color-mix(in srgb,var(--c) 20%,#151a21)!important;border:1px solid color-mix(in srgb,var(--c) 55%,#151a21)!important;color:#f2f4f7!important;font-weight:600}
+.pf2 .bar2x button svg,#acc2 .bar2x button svg,.ls21 .bar2x button svg{stroke:color-mix(in srgb,var(--c) 55%,#fff)!important}
+.pf2 .bar2x button:active,#acc2 .bar2x button:active,.ls21 .bar2x button:active{background:var(--c)!important}
+.nbox8{border-color:#636b79}
+.nbox8:focus-within{border-color:var(--acc)}
+/* 1 Dec: phone tap targets at the comfortable 44px on the Pipeline board and in Messages */
+@media (max-width:899px){
+  .bd3 .cb3 a,.bd3 .cb3 button{width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important}
+  .bd3 .cb3{gap:0!important}
+  .bd3 .cn3{padding:10px 0!important;margin:-10px 0!important}
+  .bd3 .bh3 button.ad3,.bd3 .bh3 .bs5{width:40px!important;height:40px!important;min-height:40px!important}
+  .ib15 .rw{min-height:44px!important}
+  .ib15 .dbox .sm{height:36px}
+}
+/* 1 Dec: Cancel and other second choices in a sheet get a button shape, not bare text */
+#sheet button.ghost:not(.lact){background:var(--btn)!important;border:1px solid #363e4b!important;color:#f2f4f7!important}
+#sheet button.ghost:not(.lact):hover{background:#323946!important}

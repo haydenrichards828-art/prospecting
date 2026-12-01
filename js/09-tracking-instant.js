@@ -75,7 +75,7 @@ window.drawProg=function(){ const ov=S.ov; if(!ov) return; const tg=ov.settings?
   const t=$("#tstats"); if(t) t.innerHTML=`<div><b>${c}</b><span>/ ${tg} calls</span></div><div><b style="color:var(--ok)">${a}</b><span>appraisals</span></div>`;
   const p=$("#pstats"); if(p) p.innerHTML=`<span><b>${c}</b> / ${tg}</span><span><b style="color:var(--ok)">${a}</b> appr</span>`; };
 // Keyboard letters on buttons stay hidden until a shortcut key is used once (they show on hover meanwhile)
-(function(){ const on=()=>document.body.classList.add('kb6'); try{ if(localStorage.getItem('dp_kb6')) on(); }catch{}
+(function(){ const on=()=>document.body.classList.add('kb6'); try{ if(localStorage.getItem('dp_kb6')||matchMedia('(hover:hover) and (pointer:fine)').matches) on(); }catch{}
   document.addEventListener('keydown',e=>{ if(/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName||'')||e.ctrlKey||e.metaKey||e.altKey) return;
     if(/^[1-5scnm]$/i.test(e.key)&&S.tab==='calls'){ on(); try{ localStorage.setItem('dp_kb6','1'); }catch{} } },true); })();
 // One time help on the first call: three steps, gone after Got it or the first outcome

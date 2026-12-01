@@ -15,7 +15,7 @@
   };
   window.listingsHTML = function(){
     const ts = S.listings || [];
-    if (!ts.length) return `<div class="empty"><i class="ti ti-home-check"></i>No listings yet.<br><span class="muted">Tap + to add a Dignam home for sale. They load by themselves once the Dignam website is connected.</span></div>`;
+    if (!ts.length) return `<div class="empty"><i class="ti ti-home-check"></i>No properties yet.<br><span class="muted">Tap + to add a Dignam home for sale. They load by themselves once the Dignam website is connected.</span></div>`;
     return `<div class="ls31">` + ts.map(t => { const by = buyersFor(t), top = by.filter(x => x.m.tier === 1).length;
       return `<button class="lr31" onclick="openListingMatches(${t.id})">${thumb(t, 64)}
         <span class="tx"><b>${esc(t.address)}${t.suburb ? `, ${esc(t.suburb)}` : ''}</b><em>${esc(listingLine(t))}</em></span>

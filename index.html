@@ -204,10 +204,10 @@ body.srch header nav{display:none}body.srch .hsearch{max-width:none;flex:1 1 aut
 @media (max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}}
 body.h-dialer .wrap{padding-bottom:16px!important}
 </style>
-<link rel="preload" href="js/01-base.js?v=329" as="script">
-<link rel="preload" href="js/02-calls.js?v=329" as="script">
-<link rel="preload" href="js/03-leads-pipeline-settings.js?v=329" as="script">
-<link rel="stylesheet" href="v2.css?v=329">
+<link rel="preload" href="js/01-base.js?v=330" as="script">
+<link rel="preload" href="js/02-calls.js?v=330" as="script">
+<link rel="preload" href="js/03-leads-pipeline-settings.js?v=330" as="script">
+<link rel="stylesheet" href="v2.css?v=330">
 </head>
 <body>
 <div id="app"></div>
@@ -1139,7 +1139,7 @@ function drawLeads(){
   S.lview=S.lview||"leads"; S.lf=S.lf||"all";
   const ls=S.leads||[], cnt={overdue:0,today:0,week:0,buyers:0,hot:0};
   for (const l of ls){ const n=dueIn(l.follow_up); if(n!==null&&n<0) cnt.overdue++; else if(n===0) cnt.today++; else if(n!==null&&n<=7) cnt.week++; if(hasCriteria(l.buy)) cnt.buyers++; if(l.temperature==="Hot") cnt.hot++; }
-  const seg=`<div class="seg"><button class="${S.lview==="leads"?"on":""}" onclick="S.lview='leads';drawLeads()">Leads ${ls.length}</button><button class="${S.lview==="listings"?"on":""}" onclick="S.lview='listings';drawLeads()">Listings ${(S.listings||[]).length}</button></div>`;
+  const seg=`<div class="seg"><button class="${S.lview==="leads"?"on":""}" onclick="S.lview='leads';drawLeads()">Leads ${ls.length}</button><button class="${S.lview==="listings"?"on":""}" onclick="S.lview='listings';drawLeads()">Properties ${(S.listings||[]).length}</button></div>`;
   if (S.lview==="listings") { $("#main").innerHTML=`<div class="top">${seg}<button class="iconbtn" onclick="openListing()" title="Add listing" aria-label="Add listing"><i class="ti ti-plus"></i></button></div>`+listingsHTML(); return; }
   const f=S.lf, keep=l=>{ const n=dueIn(l.follow_up); return f==="all"||(f==="overdue"&&n!==null&&n<0)||(f==="today"&&n===0)||(f==="week"&&n!==null&&n>=0&&n<=7)||(f==="buyers"&&hasCriteria(l.buy))||(f==="hot"&&l.temperature==="Hot"); };
   const chip=(k,l,n,red)=>`<button class="${f===k?"on":""}" onclick="S.lf='${k}';drawLeads()"${red&&n?' style="color:var(--bad);font-weight:600"':""}>${l}${n!=null?` ${n}`:""}</button>`;
@@ -1626,37 +1626,37 @@ window.__boot=()=>{ render(); };
 if (!DEMO && "serviceWorker" in navigator && location.protocol==="https:") navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script>
 <!-- The new design, in load order. Each file wraps functions from the ones before it, so the order matters. -->
-<script src="js/01-base.js?v=329"></script>
-<script src="js/02-calls.js?v=329"></script>
-<script src="js/03-leads-pipeline-settings.js?v=329"></script>
-<script src="js/04-people-openhomes.js?v=329"></script>
-<script src="js/05-messages-sidebar.js?v=329"></script>
-<script src="js/06-fixes-20nov.js?v=329"></script>
-<script src="js/07-crm-callsheets.js?v=329"></script>
-<script src="js/08-card-drops.js?v=329"></script>
-<script src="js/09-tracking-instant.js?v=329"></script>
-<script src="js/10-feel.js?v=329"></script>
-<script src="js/11-tracking-review.js?v=329"></script>
-<script src="js/12-needs-number-rail.js?v=329"></script>
-<script src="js/13-stats.js?v=329"></script>
-<script src="js/14-latest.js?v=329"></script>
-<script src="js/15-inbox.js?v=329"></script>
-<script src="js/16-glmap.js?v=329"></script>
-<script src="js/17-photos.js?v=329"></script>
-<script src="js/18-add-person.js?v=329"></script>
-<script src="js/19-phone-link.js?v=329"></script>
-<script src="js/20-map-speed.js?v=329"></script>
-<script src="js/21-list-calls.js?v=329"></script>
-<script src="js/22-rail.js?v=329"></script>
-<script src="js/23-leads-pipeline.js?v=329"></script>
-<script src="js/24-houses.js?v=329"></script>
-<script src="js/25-board-peek.js?v=329"></script>
-<script src="js/26-board-drag.js?v=329"></script>
-<script src="js/27-drop-finder.js?v=329"></script>
-<script src="js/28-call-fit.js?v=329"></script>
-<script src="js/29-lead-fit.js?v=329"></script>
-<script src="js/30-flow.js?v=329"></script>
-<script src="js/31-listings.js?v=329"></script>
+<script src="js/01-base.js?v=330"></script>
+<script src="js/02-calls.js?v=330"></script>
+<script src="js/03-leads-pipeline-settings.js?v=330"></script>
+<script src="js/04-people-openhomes.js?v=330"></script>
+<script src="js/05-messages-sidebar.js?v=330"></script>
+<script src="js/06-fixes-20nov.js?v=330"></script>
+<script src="js/07-crm-callsheets.js?v=330"></script>
+<script src="js/08-card-drops.js?v=330"></script>
+<script src="js/09-tracking-instant.js?v=330"></script>
+<script src="js/10-feel.js?v=330"></script>
+<script src="js/11-tracking-review.js?v=330"></script>
+<script src="js/12-needs-number-rail.js?v=330"></script>
+<script src="js/13-stats.js?v=330"></script>
+<script src="js/14-latest.js?v=330"></script>
+<script src="js/15-inbox.js?v=330"></script>
+<script src="js/16-glmap.js?v=330"></script>
+<script src="js/17-photos.js?v=330"></script>
+<script src="js/18-add-person.js?v=330"></script>
+<script src="js/19-phone-link.js?v=330"></script>
+<script src="js/20-map-speed.js?v=330"></script>
+<script src="js/21-list-calls.js?v=330"></script>
+<script src="js/22-rail.js?v=330"></script>
+<script src="js/23-leads-pipeline.js?v=330"></script>
+<script src="js/24-houses.js?v=330"></script>
+<script src="js/25-board-peek.js?v=330"></script>
+<script src="js/26-board-drag.js?v=330"></script>
+<script src="js/27-drop-finder.js?v=330"></script>
+<script src="js/28-call-fit.js?v=330"></script>
+<script src="js/29-lead-fit.js?v=330"></script>
+<script src="js/30-flow.js?v=330"></script>
+<script src="js/31-listings.js?v=330"></script>
 <script>
 // If one of the app's files failed to load (a dropped connection, or GitHub mid update), reload once instead of
 // showing a half working screen. A second failure in a row is left alone so it can't loop.
