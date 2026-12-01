@@ -2369,3 +2369,17 @@ body.fs30 .fl30{padding:18px 28px}
 /* the lead sheet beside the Leads list is 460px: never split it into two columns */
 body.h-ltab #sheet.lsheet>.lrow29{display:block!important}
 body.h-ltab #sheet.lsheet .lc29.r{border-left:0!important;border-top:1px solid #232831}
+/* Flow stage panel: one answer first, then one bar of where everyone went */
+.hl30{display:flex;align-items:baseline;gap:8px;margin-top:12px}
+.hl30 b{font-size:32px;line-height:36px;font-weight:600;color:#f2f4f7;font-variant-numeric:tabular-nums}
+.hl30 span{font-size:15px;color:#c9cfd8}
+.hs30{display:flex;flex-wrap:wrap;gap:2px 14px;margin-top:4px;font-size:13px;line-height:18px;color:#8b94a1}
+.hs30 .up{color:#7ee2a8}.hs30 .dn{color:#ff9aa6}
+.sb30{display:flex;gap:2px;height:10px;border-radius:5px;overflow:hidden;margin:2px 0 12px}
+.sb30 i{min-width:4px}
+.lg30{display:flex;flex-direction:column;gap:8px}
+.lg30 div{display:grid;grid-template-columns:10px minmax(0,1fr) auto;align-items:center;gap:10px;font-size:14px;line-height:18px;color:#e6e9ee}
+.lg30 i{width:10px;height:10px;border-radius:3px}
+.lg30 b{font-weight:600;font-variant-numeric:tabular-nums}
+.cf30{margin:16px 0 0;font-size:13px;line-height:18px;color:#8b94a1}
+.dt30 .hl30+.hs30+.dl30,.sh30 .hl30+.hs30+.dl30{margin-top:22px}

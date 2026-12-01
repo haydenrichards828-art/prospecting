@@ -134,14 +134,19 @@
     const btn = (l, act, main) => `<button class="${main ? 'pr30' : 'op30'}" onclick="${act}">${l}${main ? '' : ic2('chev', 14)}</button>`;
     const preview = t => `toast2('Preview: ${t}')`;
     let h = '';
-    if (k === 'stage'){ const to = E.filter(e => e.a === id).sort((a, b) => (KIND[a.b] === 'stage' ? -1 : 0) - (KIND[b.b] === 'stage' ? -1 : 0) || b.v - a.v), from = E.filter(e => e.b === id).sort((a, b) => b.v - a.v);
-      if (to.length) h += `<div class="dl30">Went to</div>` + to.map(e => row(N[e.b].label, e.v, pct(e.v, n.n) + '%', KIND[e.b] === 'exit' ? 'lost' : KIND[e.b] === 'keep' ? 'keep' : '')).join('');
-      if (from.length && id !== 'leads') h += `<div class="dl30">Came from</div>` + from.map(e => row(N[e.a].label, e.v, pct(e.v, n.n) + '%')).join('');
-      const step = { leads: 0, appr: 1, list: 2 }[id], nx = to.find(e => KIND[e.b] === 'stage');
-      if (step != null){ h += `<div class="dl30">Moving on</div>` + row('Usually takes', wk(days(G, step)));
-        if (nx && PREV[o.W]){ const now = nx.v / Math.max(1, n.n), was = Math.round(now * PREV[o.W][step] * 100), is = pct(nx.v, n.n);
-          h += row(`To ${N[nx.b].label.toLowerCase()} now`, `${is}%`, null, is >= was ? 'up' : 'down') + row(o.W === '3m' ? 'The 3 months before' : 'The 12 months before', `${was}%`); } }
-      if (id === 'sold') h += `<div class="dl30">Moving on</div>` + row('First lead to sold', `${Math.round((days(G, 0) + days(G, 1) + days(G, 2)) / 30)} months`);
+    // a stage reads as one answer first (how many moved on, against before, how long it takes), then a single bar of
+    // where everyone went, then where they came from in one line
+    if (k === 'stage'){ const step = { leads: 0, appr: 1, list: 2 }[id], to = E.filter(e => e.a === id), from = E.filter(e => e.b === id).sort((a, b) => b.v - a.v), nx = to.find(e => KIND[e.b] === 'stage');
+      const wks = d => d < 14 ? `${d} days` : `${Math.round(d / 7)} weeks`;
+      if (nx){ const is = pct(nx.v, n.n), was = PREV[o.W] ? Math.round(nx.v / Math.max(1, n.n) * PREV[o.W][step] * 100) : null;
+        h += `<div class="hl30"><b>${is}%</b><span>${{ leads: 'booked an appraisal', appr: 'became listings', list: 'sold' }[id]}</span></div>`
+          + `<div class="hs30">${was != null && was !== is ? `<span class="${is > was ? 'up' : 'dn'}">${is > was ? 'Up' : 'Down'} from ${was}%</span>` : ''}<span>Usually takes ${wks(days(G, step))}</span></div>`; }
+      else if (id === 'sold') h += `<div class="hl30"><b>${n.n}</b><span>sold</span></div><div class="hs30"><span>About ${Math.round((days(G, 0) + days(G, 1) + days(G, 2)) / 30)} months from first lead</span></div>`;
+      if (to.length){ const rank = e => ({ stage: 0, keep: 1, exit: 2 })[KIND[e.b]], ord = [...to].sort((a, b) => rank(a) - rank(b) || b.v - a.v); let ex = 0;
+        const col = e => KIND[e.b] === 'stage' ? COL[e.b] : KIND[e.b] === 'keep' ? '#4b5462' : ex++ ? '#9c3646' : LOST, cs = ord.map(col);
+        h += `<div class="dl30">Where the ${n.n} went</div><div class="sb30" aria-hidden="true">${ord.map((e, i) => `<i style="flex:${e.v};background:${cs[i]}"></i>`).join('')}</div>`
+          + `<div class="lg30">${ord.map((e, i) => `<div><i style="background:${cs[i]}"></i><span>${esc(N[e.b].label)}</span><b>${e.v}</b></div>`).join('')}</div>`; }
+      if (from.length && id !== 'leads') h += `<p class="cf30">Came from ${from.map(e => `${N[e.a].label.toLowerCase()} ${e.v}`).join(', ')}</p>`;
       h += btn(`Open ${n.label}`, { leads: "go('leads')", appr: "sideGo('appraisal')", list: "sideGo('listed')", sold: "sideGo('sold')" }[id]); }
     else if (id === 'else1' || id === 'else2'){
       h += `<p class="ds30">${id === 'else1' ? 'Listed with another agency before an appraisal.' : 'Appraised, then listed with someone else.'}</p><div class="dl30">Who won</div>`;
