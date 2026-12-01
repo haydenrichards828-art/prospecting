@@ -204,10 +204,10 @@ body.srch header nav{display:none}body.srch .hsearch{max-width:none;flex:1 1 aut
 @media (max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}}
 body.h-dialer .wrap{padding-bottom:16px!important}
 </style>
-<link rel="preload" href="js/01-base.js?v=337" as="script">
-<link rel="preload" href="js/02-calls.js?v=337" as="script">
-<link rel="preload" href="js/03-leads-pipeline-settings.js?v=337" as="script">
-<link rel="stylesheet" href="v2.css?v=337">
+<link rel="preload" href="js/01-base.js?v=338" as="script">
+<link rel="preload" href="js/02-calls.js?v=338" as="script">
+<link rel="preload" href="js/03-leads-pipeline-settings.js?v=338" as="script">
+<link rel="stylesheet" href="v2.css?v=338">
 </head>
 <body>
 <div id="app"></div>
@@ -649,9 +649,16 @@ document.addEventListener("click",e=>{ const now=Date.now(), el=e.target.closest
   const m={}; if(UX.hovs.length) m.hov=UX.hovs.filter(h=>h[0]!==lbl);
   if(UX.mx!=null&&uxDevice(e)==="mouse") m.still=now-UX.lastMove;
   if(S.ol&&S.ol.id&&$("#sheet")?.classList.contains("lsheet")) m.lead=S.ol.id;
-  UX.rage=UX.rage.filter(r=>now-r[1]<900&&r[0]===lbl); UX.rage.push([lbl,now]);
-  uxPush(el?"click":"dead",{g:lbl,p:uxPid(e.target),dt:now-UX.lastAct,tr:Math.round(UX.travel),x:+(e.clientX/innerWidth).toFixed(3),y:+(e.clientY/innerHeight).toFixed(3),d:uxDevice(e),m:Object.keys(m).length?m:undefined});
-  if(UX.rage.length===3) uxPush("rage",{g:lbl,p:uxPid(e.target)});
+  // a double or triple click in a text box selects words, so it isn't counted as a frustrated repeat tap (1 Dec)
+  const sel=e.detail>1&&/^(INPUT|TEXTAREA)$/.test(e.target.tagName);
+  if(!sel){ UX.rage=UX.rage.filter(r=>now-r[1]<900&&r[0]===lbl); UX.rage.push([lbl,now]); }
+  const ev={g:lbl,p:uxPid(e.target),dt:now-UX.lastAct,tr:Math.round(UX.travel),x:+(e.clientX/innerWidth).toFixed(3),y:+(e.clientY/innerHeight).toFixed(3),d:uxDevice(e),m:Object.keys(m).length?m:undefined};
+  // a tap on something that isn't a button only counts as dead when nothing on screen changes in the next 0.6s
+  // (closing a panel by clicking outside it, or a card that opens on click, used to be counted as dead) (1 Dec)
+  if(el) uxPush("click",ev);
+  else { let moved=false; const mo=new MutationObserver(()=>{ moved=true; }), y=scrollY; mo.observe(document.body,{subtree:true,childList:true,attributes:true});
+    setTimeout(()=>{ mo.disconnect(); uxPush(moved||scrollY!==y?"click":"dead",ev); },600); }
+  if(!sel&&UX.rage.length===3) uxPush("rage",{g:lbl,p:uxPid(e.target)});
   UX.lastAct=now; UX.travel=0; UX.hovs=[]; },true);
 document.addEventListener("keydown",e=>{ const now=Date.now(); uxIdleCheck(now);
   if(/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName||"")){ UX.lastAct=now; return; }
@@ -1634,43 +1641,44 @@ window.__boot=()=>{ render(); };
 if (!DEMO && "serviceWorker" in navigator && location.protocol==="https:") navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script>
 <!-- The new design, in load order. Each file wraps functions from the ones before it, so the order matters. -->
-<script src="js/00-format.js?v=337"></script>
-<script src="js/01-base.js?v=337"></script>
-<script src="js/02-calls.js?v=337"></script>
-<script src="js/03-leads-pipeline-settings.js?v=337"></script>
-<script src="js/04-people-openhomes.js?v=337"></script>
-<script src="js/05-messages-sidebar.js?v=337"></script>
-<script src="js/06-fixes-20nov.js?v=337"></script>
-<script src="js/07-crm-callsheets.js?v=337"></script>
-<script src="js/08-card-drops.js?v=337"></script>
-<script src="js/09-tracking-instant.js?v=337"></script>
-<script src="js/10-feel.js?v=337"></script>
-<script src="js/11-tracking-review.js?v=337"></script>
-<script src="js/12-needs-number-rail.js?v=337"></script>
-<script src="js/13-stats.js?v=337"></script>
-<script src="js/14-latest.js?v=337"></script>
-<script src="js/15-inbox.js?v=337"></script>
-<script src="js/16-glmap.js?v=337"></script>
-<script src="js/17-photos.js?v=337"></script>
-<script src="js/18-add-person.js?v=337"></script>
-<script src="js/19-phone-link.js?v=337"></script>
-<script src="js/20-map-speed.js?v=337"></script>
-<script src="js/21-list-calls.js?v=337"></script>
-<script src="js/22-rail.js?v=337"></script>
-<script src="js/23-leads-pipeline.js?v=337"></script>
-<script src="js/24-houses.js?v=337"></script>
-<script src="js/25-board-peek.js?v=337"></script>
-<script src="js/26-board-drag.js?v=337"></script>
-<script src="js/27-drop-finder.js?v=337"></script>
-<script src="js/28-call-fit.js?v=337"></script>
-<script src="js/29-lead-fit.js?v=337"></script>
-<script src="js/30-flow.js?v=337"></script>
-<script src="js/31-listings.js?v=337"></script>
-<script src="js/32-templates.js?v=337"></script>
-<script src="js/33-health.js?v=337"></script>
-<script src="js/34-errors.js?v=337"></script>
-<script src="js/35-money.js?v=337"></script>
-<script src="js/36-undo.js?v=337"></script>
+<script src="js/00-format.js?v=338"></script>
+<script src="js/01-base.js?v=338"></script>
+<script src="js/02-calls.js?v=338"></script>
+<script src="js/03-leads-pipeline-settings.js?v=338"></script>
+<script src="js/04-people-openhomes.js?v=338"></script>
+<script src="js/05-messages-sidebar.js?v=338"></script>
+<script src="js/06-fixes-20nov.js?v=338"></script>
+<script src="js/07-crm-callsheets.js?v=338"></script>
+<script src="js/08-card-drops.js?v=338"></script>
+<script src="js/09-tracking-instant.js?v=338"></script>
+<script src="js/10-feel.js?v=338"></script>
+<script src="js/11-tracking-review.js?v=338"></script>
+<script src="js/12-needs-number-rail.js?v=338"></script>
+<script src="js/13-stats.js?v=338"></script>
+<script src="js/14-latest.js?v=338"></script>
+<script src="js/15-inbox.js?v=338"></script>
+<script src="js/16-glmap.js?v=338"></script>
+<script src="js/17-photos.js?v=338"></script>
+<script src="js/18-add-person.js?v=338"></script>
+<script src="js/19-phone-link.js?v=338"></script>
+<script src="js/20-map-speed.js?v=338"></script>
+<script src="js/21-list-calls.js?v=338"></script>
+<script src="js/22-rail.js?v=338"></script>
+<script src="js/23-leads-pipeline.js?v=338"></script>
+<script src="js/24-houses.js?v=338"></script>
+<script src="js/25-board-peek.js?v=338"></script>
+<script src="js/26-board-drag.js?v=338"></script>
+<script src="js/27-drop-finder.js?v=338"></script>
+<script src="js/28-call-fit.js?v=338"></script>
+<script src="js/29-lead-fit.js?v=338"></script>
+<script src="js/30-flow.js?v=338"></script>
+<script src="js/31-listings.js?v=338"></script>
+<script src="js/32-templates.js?v=338"></script>
+<script src="js/33-health.js?v=338"></script>
+<script src="js/34-errors.js?v=338"></script>
+<script src="js/35-money.js?v=338"></script>
+<script src="js/36-undo.js?v=338"></script>
+<script src="js/37-weak-spots.js?v=338"></script>
 <script>
 // If one of the app's files failed to load (a dropped connection, or GitHub mid update), reload once instead of
 // showing a half working screen. A second failure in a row is left alone so it can't loop.
