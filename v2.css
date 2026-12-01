@@ -2538,3 +2538,24 @@ body.h-ls31 .pg2{padding:0 0 24px!important;max-width:none!important}
 @media (max-height:700px){.hs33{padding:10px 14px}.hs33 b{font-size:16px}.hi33 summary{padding:8px 14px}.wk33>div{padding:5px 4px}.ok33{margin-top:10px}.ok33 summary{padding:8px 14px}}
 .hi33 .rt2 b{white-space:normal;overflow:visible;text-overflow:clip}
 @media (max-width:480px){.hs33{padding:10px 12px}.hi33 summary{padding:8px 12px;gap:10px}.wk33>div{padding:5px 2px}.wk33 em{display:none}.ok33{margin-top:10px}.ok33 summary{padding:8px 12px}}
+/* 1 Dec: the call screen fits short laptop screens (down to about 500px tall, e.g. a 1280 screen at 150% with the
+   bookmarks bar). Spacing, the name and the buttons shrink with the height, and the notes box gives up space first. */
+@media (min-width:900px) and (max-height:760px){
+  #main .cl2{gap:clamp(6px,1.4vh,14px)!important;padding-top:clamp(8px,1.6vh,14px)!important;padding-bottom:clamp(8px,1.6vh,14px)!important}
+  #main .cl2 .nm2{font-size:clamp(24px,4.6vh,36px)!important}
+  #main .cl2 .num2{min-height:clamp(42px,7.5vh,54px)!important;height:clamp(42px,7.5vh,54px)!important;font-size:clamp(24px,4.6vh,32px)!important}
+  #main .cl2 .nw2{flex:1 1 auto!important;min-height:56px!important}
+  #main .cl2 .nbox8{flex:1 1 auto!important;min-height:52px!important}
+  #main .cl2 .bar2x button{min-height:clamp(42px,7vh,50px)!important;height:clamp(42px,7vh,50px)!important}
+  #main .cl2 .ends2 button{min-height:clamp(36px,6vh,44px)!important;height:clamp(36px,6vh,44px)!important}
+  #main .cl2 .whyl2>*{padding-top:6px!important;padding-bottom:6px!important}
+  #main .cl2 .fh6{padding-top:6px!important;padding-bottom:6px!important}
+}
+@media (min-width:900px) and (max-height:640px){
+  #main .cl2 .bar2x button svg{display:none}
+  #main .cl2 .bar2x button{white-space:nowrap}
+  #main .cl2 .bar2x .k{top:4px!important;right:6px!important;font-size:11px}
+}
+/* 1 Dec: when all four columns fit (290px each) they share the width in one row; they used to wrap Sold underneath
+   between 1160 and 1200px wide, which made the board scroll */
+@media (min-width:900px){.bd3:not(.car25){flex-wrap:nowrap!important}.bd3:not(.car25)>.bc3{flex:1 1 0!important}}
