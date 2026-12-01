@@ -11,6 +11,7 @@
   P2.expand = 'M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7';
   P2.shrink = 'M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7';
   P2.minus = P2.minus || 'M5 12h14';
+  P2.fit30 = 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5';
 
   const SRC = [['cold', 'Cold calls'], ['db', 'Database'], ['drop', 'Card drops'], ['oh', 'Open homes'], ['ref', 'Referrals']];
   const M = { cold: { leads: 220, l2a: 22, dir: 0, cold2: 120, else1: 23, a2l: 10, else2: 5, sold: 7, wd: 2 },
@@ -214,7 +215,7 @@
     el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
     // a drag that moved is not a click on whatever it started on
     el.addEventListener('click', ev => { if (moved){ ev.stopPropagation(); ev.preventDefault(); moved = false; } }, true);
-    if (!g.querySelector('.zc30')) g.insertAdjacentHTML('beforeend', `<div class="zc30"><button aria-label="Zoom in" onclick="FL30.zoom(1.4)">${ic2('plus', 16)}</button><button aria-label="Zoom out" onclick="FL30.zoom(1 / 1.4)">${ic2('minus', 16)}</button><button class="zr30" aria-label="Fit to screen" onclick="FL30.zoom(0)">${ic2('expand', 15)}</button></div>`);
+    if (!g.querySelector('.zc30')) g.insertAdjacentHTML('beforeend', `<div class="zc30"><button aria-label="Zoom in" onclick="FL30.zoom(1.4)">${ic2('plus', 16)}</button><button aria-label="Zoom out" onclick="FL30.zoom(1 / 1.4)">${ic2('minus', 16)}</button><button class="zr30" aria-label="Fit to screen" title="Fit to screen" onclick="FL30.zoom(0)">${ic2('fit30', 15)}</button></div>`);
     FL30.zoom = f => { const b = el.getBoundingClientRect(); if (!f){ z.k = 1; z.x = z.y = 0; put(); } else at(z.k * f, b.left + b.width / 2, b.top + b.height / 2); };
     put(); }
 
