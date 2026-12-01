@@ -10,6 +10,7 @@
 (function(){
   P2.expand = 'M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7';
   P2.shrink = 'M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7';
+  P2.minus = P2.minus || 'M5 12h14';
 
   const SRC = [['cold', 'Cold calls'], ['db', 'Database'], ['drop', 'Card drops'], ['oh', 'Open homes'], ['ref', 'Referrals']];
   const M = { cold: { leads: 220, l2a: 22, dir: 0, cold2: 120, else1: 23, a2l: 10, else2: 5, sold: 7, wd: 2 },
@@ -175,7 +176,7 @@
     const r = g.getBoundingClientRect(), sc = r.width < MINW ? MINW / Math.max(1, r.width) : r.width > MAXW ? MAXW / r.width : 1;
     o.vw = ph ? Math.max(320, Math.round(r.width)) : Math.round(r.width * sc); o.vh = Math.max(360, Math.round(r.height * sc));
     const G = model(); window.__fl30 = G;
-    g.querySelector('svg')?.remove(); g.insertAdjacentHTML('afterbegin', svg(G));
+    g.querySelector('svg')?.remove(); g.insertAdjacentHTML('afterbegin', svg(G)); zoom(g, G);
     if (sel){ const n = G.N[o.sel]; aside.innerHTML = `<div class="dh30"><b>${esc(n.label)}</b><span>${n.n}</span><button class="bx30" onclick="FL30.pick('${o.sel}')" aria-label="Close">${ic2('x', 16)}</button></div>${detail(o.sel)}`; }
     const N = G.N, ac = (id, icon, t, tt) => N[id].n ? `<button class="ac30${o.sel === id ? ' on' : ''}" title="${tt}" onclick="FL30.pick('${id}')">${ic2(icon, 15)}<span>${t}</span></button>` : '';
     $('#acs30').innerHTML = ac('cold2', 'phone', `<b>${N.cold2.n}</b> went cold`, 'Call them back') + ac('notr', 'clock', `<b>${N.notr.n}</b> not ready yet`, 'Follow them up') + ac('else2', 'flag', `<b>${N.else2.n}</b> lost after appraisal`, 'See who won them');
@@ -191,6 +192,31 @@
   const idle = () => show(st().sel && !phone() ? trace(st().sel) : null);
   function tip(ev, t){ const el = $('#tt30'), box = el && el.parentElement.getBoundingClientRect(); if (!el) return; if (!t || phone()){ el.hidden = true; return; }
     el.textContent = t; el.hidden = false; el.style.left = Math.max(4, Math.min(ev.clientX - box.left + 14, box.width - el.offsetWidth - 8)) + 'px'; el.style.top = (ev.clientY - box.top + 14) + 'px'; }
+  // zoom and move: scroll or pinch to zoom where you point, drag the empty space to move, buttons in the corner
+  function zoom(g, G){ const o = st(), z = o.z = o.z || { k: 1, x: 0, y: 0 }, el = g.querySelector('.fg30');
+    const put = () => { z.k = Math.min(4, Math.max(1, z.k)); const w = G.VW / z.k, h = G.VH / z.k;
+      z.x = Math.min(G.VW - w, Math.max(0, z.x)); z.y = Math.min(G.VH - h, Math.max(0, z.y));
+      el.setAttribute('viewBox', `${z.x} ${z.y} ${w} ${h}`); g.classList.toggle('zm30', z.k > 1.01); const r = g.querySelector('.zr30'); if (r) r.disabled = z.k <= 1.01; };
+    const pt = (cx, cy) => { const b = el.getBoundingClientRect(), s = Math.min(b.width / (G.VW / z.k), b.height / (G.VH / z.k)), ox = (b.width - G.VW / z.k * s) / 2, oy = (b.height - G.VH / z.k * s) / 2; return [z.x + (cx - b.left - ox) / s, z.y + (cy - b.top - oy) / s, s]; };
+    const at = (k, cx, cy) => { const [px, py] = pt(cx, cy); const k0 = z.k; z.k = Math.min(4, Math.max(1, k)); z.x = px - (px - z.x) * k0 / z.k; z.y = py - (py - z.y) * k0 / z.k; put(); };
+    el.addEventListener('wheel', ev => { ev.preventDefault(); at(z.k * Math.exp(-ev.deltaY * .0008), ev.clientX, ev.clientY); }, { passive: false });
+    const ps = new Map(); let drag = null, moved = false, pinch = null;
+    el.addEventListener('pointerdown', ev => { ps.set(ev.pointerId, [ev.clientX, ev.clientY]); moved = false;
+      if (ps.size === 2){ const [a, b] = [...ps.values()]; pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), k: z.k }; drag = null; return; }
+      drag = { cx: ev.clientX, cy: ev.clientY, x: z.x, y: z.y }; });
+    el.addEventListener('pointermove', ev => { if (!ps.has(ev.pointerId)) return; ps.set(ev.pointerId, [ev.clientX, ev.clientY]);
+      if (pinch && ps.size === 2){ const [a, b] = [...ps.values()]; moved = true; at(pinch.k * Math.hypot(a[0] - b[0], a[1] - b[1]) / pinch.d, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2); return; }
+      if (!drag || z.k <= 1.01) return; const dx = ev.clientX - drag.cx, dy = ev.clientY - drag.cy; if (!moved && Math.hypot(dx, dy) < 5) return;
+      if (!moved){ moved = true; try { el.setPointerCapture(ev.pointerId); } catch {} }
+      const s = pt(0, 0)[2]; z.x = drag.x - dx / s; z.y = drag.y - dy / s; put(); });
+    const up = ev => { ps.delete(ev.pointerId); if (ps.size < 2) pinch = null; if (!ps.size) drag = null; };
+    el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+    // a drag that moved is not a click on whatever it started on
+    el.addEventListener('click', ev => { if (moved){ ev.stopPropagation(); ev.preventDefault(); moved = false; } }, true);
+    if (!g.querySelector('.zc30')) g.insertAdjacentHTML('beforeend', `<div class="zc30"><button aria-label="Zoom in" onclick="FL30.zoom(1.4)">${ic2('plus', 16)}</button><button aria-label="Zoom out" onclick="FL30.zoom(1 / 1.4)">${ic2('minus', 16)}</button><button class="zr30" aria-label="Fit to screen" onclick="FL30.zoom(0)">${ic2('expand', 15)}</button></div>`);
+    FL30.zoom = f => { const b = el.getBoundingClientRect(); if (!f){ z.k = 1; z.x = z.y = 0; put(); } else at(z.k * f, b.left + b.width / 2, b.top + b.height / 2); };
+    put(); }
+
   function wire(){ const G = window.__fl30, early = st().W === '3m';
     document.querySelectorAll('.fg30 [data-n]').forEach(g => { const id = g.dataset.n, n = G.N[id];
       g.onmouseenter = g.onfocus = () => show(trace(id)); g.onmouseleave = g.onblur = () => { idle(); tip(null); };

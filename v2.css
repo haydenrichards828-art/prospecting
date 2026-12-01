@@ -2423,3 +2423,11 @@ body:has(.ls31) .pg2{padding:0 0 24px!important;max-width:none!important}
 @media (max-width:699px){.lr31{padding:10px 16px}}
 .lr31{border-radius:0!important}
 @media (max-width:699px){.lr31 .mt{min-width:0}.lr31 .mt b{min-width:0}}
+/* Flow zoom and move */
+.fg30{touch-action:none;user-select:none;-webkit-user-select:none}
+.gw30.zm30 .fg30{cursor:grab}.gw30.zm30 .fg30:active{cursor:grabbing}
+.zc30{position:absolute;right:0;bottom:0;z-index:2;display:flex;flex-direction:column;border:1px solid #363e4b;border-radius:6px;background:#14181e;overflow:hidden}
+.zc30 button{width:34px;height:34px;min-height:0;min-width:0;display:grid;place-items:center;border:0;border-bottom:1px solid #232831;background:none;color:#c9cfd8;cursor:pointer}
+.zc30 button:last-child{border-bottom:0}.zc30 button:hover{background:#1d222a;color:#fff}.zc30 button:disabled{color:#4b5361;cursor:default;background:none}
+@media (max-width:899px){.fg30{touch-action:pan-y}.gw30.zm30 .fg30{touch-action:none}.zc30{bottom:auto;top:0}}
+.gw30{overflow:hidden}.fg30{overflow:hidden!important}
