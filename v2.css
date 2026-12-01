@@ -458,7 +458,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;p
 .fg2{display:grid;grid-template-columns:1fr 1fr;gap:12px 14px}.fg2.one{grid-template-columns:1fr}
 .fg2 label{display:flex;flex-direction:column;gap:6px;margin:0;font-size:13px;font-weight:600;color:var(--t2)}
 .fg2 input,.fg2 select{height:44px;min-height:44px;border-radius:8px;font-size:14px;margin:0}
-.fg2.one label:has(.din2){flex-direction:row;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line2);color:var(--t1);font-size:14px;font-weight:600}
+.fg2.one label.dl2{flex-direction:row;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line2);color:var(--t1);font-size:14px;font-weight:600}
 .din2{display:flex;align-items:center;gap:8px}.din2 input{width:90px;text-align:right}.din2 em{font-style:normal;color:var(--t2);font-size:13px}
 .wide2b{width:100%;margin-top:16px;height:48px}
 .hb2{display:flex;gap:12px;align-items:center;padding:14px;background:#16a34a1f;color:#5ee08f;margin-bottom:6px}.hb2.bad{background:#d6455a1f;color:var(--nsT)}
@@ -1025,7 +1025,7 @@ body.mfs5on #tb2{display:none}
 .dfp5 .dfc5 input{min-height:0!important;height:18px!important;padding:0!important}
 .dfp5 .dfc5 span{display:block;margin:0!important}
 /* Appraisals and Listings table: one shared set of columns, text can take two lines, actions get exactly the room they need */
-.ltab3:has(.pt3){display:grid;grid-template-columns:minmax(150px,1.2fr) minmax(150px,1.5fr) minmax(110px,.9fr) minmax(90px,.7fr) minmax(90px,.7fr) max-content}
+body.h-pt3 .ltab3{display:grid;grid-template-columns:minmax(150px,1.2fr) minmax(150px,1.5fr) minmax(110px,.9fr) minmax(90px,.7fr) minmax(90px,.7fr) max-content}
 .ltab3 .pt3{grid-column:1/-1;display:grid!important;grid-template-columns:subgrid!important;height:auto!important;min-height:52px}
 .ltab3 .pt3.h{min-height:40px}
 .ltab3 .pt3:not(.h)>*{white-space:normal;padding-top:8px;padding-bottom:8px;line-height:19px}
@@ -1140,7 +1140,7 @@ body.h-res2 .pg2{padding:0!important}
 #sheet.lsheet .ldrows4{border-radius:0!important}
 body.h-setw #main{padding:0!important}
 #sheet.lsheet .wcard{border-radius:0!important;border:0!important;background:none!important;padding:0!important;margin:0!important;box-shadow:none!important}
-#sheet.lsheet>*:has(>.wcard){padding:12px 16px!important}
+#sheet.lsheet>#wview_box{padding:12px 16px!important}
 #sheet.lsheet button,#sheet.lsheet .lmenu2{border-radius:4px!important}
 .dfp5,.wkp5{width:min(300px,calc(100% - 20px))!important}
 .dtr5{display:flex;flex-wrap:wrap;gap:6px}
@@ -1351,7 +1351,7 @@ input:focus-visible,textarea:focus-visible,select:focus-visible{outline-offset:-
 @media (min-width:900px) and (max-width:1279px){
   .lt3{grid-template-columns:minmax(180px,1.6fr) 90px 140px minmax(150px,1.4fr) 92px}
   .lt3>:nth-child(5){display:none}
-  .ltab3:has(.pt3){grid-template-columns:minmax(130px,1.2fr) minmax(130px,1.4fr) minmax(100px,.9fr) max-content}
+  body.h-pt3 .ltab3{grid-template-columns:minmax(130px,1.2fr) minmax(130px,1.4fr) minmax(100px,.9fr) max-content}
   .ltab3 .pt3>:nth-child(4),.ltab3 .pt3>:nth-child(5){display:none!important}
 }
 /* phone: the round add button sits above the bottom bar, not behind it */
@@ -2225,7 +2225,7 @@ button.xr2.v23t b.q23{color:#93c0ff}
 .wide28 .str28{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px 24px}
 
 /* Add a person fit (1 Dec): To call, Lead, Appraisal, Listing, Sold; fits a 1280x720 screen */
-.sheet:has(.ad16){max-width:640px!important}
+body.h-ad16 #sheet{max-width:640px!important}
 .ad16{gap:10px}
 .kd16 button{flex-direction:row!important;gap:6px!important;min-height:40px!important;font-size:14px!important}
 .kh16{margin:-4px 2px 0}
@@ -2268,7 +2268,7 @@ button.xr2.v23t b.q23{color:#93c0ff}
 #main .cr2{--px:16px}
 
 /* Messages (1 Dec): the empty strip and extra line above the inbox go; the inbox fills the page to the bottom */
-#main:has(>.ib15){padding:0!important;overflow:hidden}
+body.h-ib15 #main{padding:0!important;overflow:hidden}
 #main>.ib15{margin:0!important;height:100%!important;min-height:0!important;border-top:0!important}
 
 /* Pipeline cards (1 Dec): the coloured pills go. The status is plain bright text beside the muted source;
@@ -2277,7 +2277,7 @@ button.xr2.v23t b.q23{color:#93c0ff}
 .bd3 .tg16.od{background:none!important;color:#ff9aa6!important}
 
 /* Add a person (1 Dec, second pass): wider, a little more room, and the address list reads as a proper list */
-.sheet:has(.ad16){max-width:760px!important}
+body.h-ad16 #sheet{max-width:760px!important}
 .ad16{gap:12px}
 .one16 #ad_hits button{display:grid!important;grid-template-columns:20px minmax(0,1fr);align-items:center!important;justify-content:stretch!important;column-gap:10px;text-align:left!important;width:100%;padding:8px 10px!important;min-height:48px!important;height:auto!important;line-height:normal}
 .one16 #ad_hits button>span{display:flex;flex-direction:column;gap:2px;min-width:0;align-items:flex-start}
@@ -2415,7 +2415,7 @@ body.h-ltab #sheet.lsheet .lc29.r{border-left:0!important;border-top:1px solid #
   .lr31>svg{grid-column:3;grid-row:1}
 }
 /* Listings tab: one flush list like Leads, rows split by a line, no gaps or cards */
-body:has(.ls31) .pg2{padding:0 0 24px!important;max-width:none!important}
+body.h-ls31 .pg2{padding:0 0 24px!important;max-width:none!important}
 .ls31{gap:0;border-top:1px solid #363e4b}
 .lr31{border:0;border-bottom:1px solid #363e4b;border-radius:0;background:none;padding:10px 20px 10px 20px}
 .lr31:hover{background:#171b21;border-color:#363e4b}

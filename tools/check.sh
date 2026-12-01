@@ -11,5 +11,6 @@ echo "3. Every screen";       rm -rf "$NOW"; $W node tools/screens.js "$NOW" $( 
 echo "4. Design numbers";     $W node tools/design_check.js 2>/dev/null | grep -E "distinct|fails|under 24|cut off" | sed 's/ rgb.*//'
 echo "5. Main jobs: taps, typing, screens, response"; $W node tools/tasks.js | sed 's/^/   /' || ok=0
 echo "6. Nothing cut off";       $W node tools/clip_check.js | tail -12 | sed 's/^/   /'; [ ${PIPESTATUS[0]} -eq 0 ] || ok=0
+echo "8. Typing stays fast on Safari"; bad=$(grep -o '[^{}]*:has([^{]*{' v2.css | grep -v -E '^\s*(\.toast\.show|\.p6h):has' ); if [ -n "$bad" ]; then echo "   X :has() rules make Safari recheck the page on every key (24 Nov, about 450ms a key). Use a body class from js/14-latest.js instead:"; echo "$bad" | sed 's/^/     /'; ok=0; else echo "   no page wide :has() rules"; fi
 echo "7. Version numbers";    grep -o '\(js/[0-9a-z-]*\.js\|v2\.css\)?v=[0-9]*' index.html | sed 's/.*?//' | sort | uniq -c
 [ $ok = 1 ] && echo "All checks passed." || { echo "Something failed above."; exit 1; }
