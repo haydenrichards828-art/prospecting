@@ -204,10 +204,10 @@ body.srch header nav{display:none}body.srch .hsearch{max-width:none;flex:1 1 aut
 @media (max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}}
 body.h-dialer .wrap{padding-bottom:16px!important}
 </style>
-<link rel="preload" href="js/01-base.js?v=334" as="script">
-<link rel="preload" href="js/02-calls.js?v=334" as="script">
-<link rel="preload" href="js/03-leads-pipeline-settings.js?v=334" as="script">
-<link rel="stylesheet" href="v2.css?v=334">
+<link rel="preload" href="js/01-base.js?v=335" as="script">
+<link rel="preload" href="js/02-calls.js?v=335" as="script">
+<link rel="preload" href="js/03-leads-pipeline-settings.js?v=335" as="script">
+<link rel="stylesheet" href="v2.css?v=335">
 </head>
 <body>
 <div id="app"></div>
@@ -1084,7 +1084,7 @@ const addDaysKey=n=>sydInfo(new Date(Date.now()+n*864e5)).key;
 function dueIn(d){ if(!d) return null; const a=new Date(todayKey()+"T00:00:00Z"), b=new Date(d+"T00:00:00Z"); return Math.round((b-a)/864e5); }
 function dueLabel(d){ const n=dueIn(d); if(n===null) return "No follow up set"; if(n<0) return `${-n} day${n===-1?"":"s"} overdue`; if(n===0) return "Follow up today"; if(n===1) return "Tomorrow";
   return new Date(d+"T12:00:00Z").toLocaleDateString("en-AU",{weekday:"short",day:"numeric",month:"short",timeZone:"UTC"}); }
-const money=v=>v==null||v===""?"":"$"+(v>=1e6?(Math.round(v/1e4)/100)+"M":Math.round(v/1e3)+"k");
+const money=v=>v==null||v===""?"":"$"+(v>=1e6?(Math.round(v/1e4)/100)+"m":Math.round(v/1e3)+"k");
 const leadTitle=l=>l.name||l.address||(l.phone?fmtPh2(l.phone):"")||"Unnamed lead";
 function hasCriteria(b){ b=b||{}; return !!(b.max||b.min||b.beds||b.baths||b.cars||(b.types||[]).length||b.land||b.flat||(b.musts||[]).length||(b.suburbs||[]).length); }
 
@@ -1305,29 +1305,31 @@ function openListingMatches(lid){
   const row=x=>{ const l=x.l;
     return `<div class="mcard"><div style="flex:1;min-width:0" onclick="openLead(${l.id})"><b>${esc(leadTitle(l))}</b><div class="muted" style="font-size:13px">${x.m.tier===1?"In their area":"Other area"}${l.buy?.max?` · budget ${money(l.buy.max)}`:""}${x.m.unknown.length?` · check ${esc(x.m.unknown.join(", "))}`:""}</div></div>
      ${l.phone?`<a class="iconbtn" href="tel:${esc(telOf(l.phone))}" aria-label="Call"><i class="ti ti-phone"></i></a><a class="iconbtn" href="${smsLink(l.phone,pitch(l,t))}" aria-label="Text"><i class="ti ti-message"></i></a>`:""}</div>`; };
-  $("#sheet").innerHTML=`<div style="display:flex;gap:8px;align-items:flex-start"><div style="flex:1"><h3>${esc(t.address)}${t.suburb?`, ${esc(t.suburb)}`:""}</h3><div class="muted" style="font-size:14px">${esc(listingLine(t))}</div></div><button class="ghost" onclick="closeOv()" aria-label="Close"><i class="ti ti-x"></i></button></div>
-   ${t.url?`<a href="${esc(t.url)}" target="_blank" rel="noopener" style="display:inline-block;margin-top:8px">Open listing</a>`:""}
+  openSheet2(esc(t.address)+(t.suburb?`, ${esc(t.suburb)}`:""),`<div class="lm35"><div class="muted" style="font-size:14px">${esc(listingLine(t))}</div>
+   ${t.url?`<a href="${esc(t.url)}" target="_blank" rel="noopener" class="lk35">Open listing</a>`:""}
    <div class="lsec"><b>Leads it suits</b>${by.length?by.map(row).join(""):`<p class="muted" style="margin:6px 0 0">No lead's criteria match this home yet.</p>`}</div>
-   <div style="display:flex;gap:8px;margin-top:14px"><button style="flex:1" onclick="openListing(${t.id})"><i class="ti ti-notes"></i>Edit</button><button class="ghost" style="flex:1;color:var(--bad)" onclick="removeListing(${t.id})">Remove</button></div>`;
-  $("#ov").classList.add("show");
+   <div class="bt35"><button class="ghost" onclick="openListing(${t.id})">Edit</button><button class="ghost dng35" onclick="removeListing(${t.id})">Remove</button></div></div>`);
 }
 function openListing(lid){
   const t=lid?(S.listings||[]).find(x=>x.id===lid):{};
-  const f=(k,l,ph,mode)=>`<div><label>${l}</label><input id="t_${k}" ${mode?`inputmode="${mode}"`:""} placeholder="${ph||""}" value="${esc(t[k]??"")}"></div>`;
-  $("#sheet").innerHTML=`<h3>${lid?"Edit listing":"Add a Dignam listing"}</h3>
-   <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${f("address","Address","12 Smith St")}${f("suburb","Suburb","Thirroul")}${f("price_text","Price as shown","Guide $1.4M")}${f("price_min","Price from","$1.4M","decimal")}${f("price_max","Price to","$1.5M","decimal")}
-    <div><label>Type</label><select id="t_ptype">${["","House","Apartment","Townhouse","Villa","Land"].map(o=>`<option ${ltype(t.ptype)===o?"selected":""}>${o}</option>`).join("")}</select></div>${f("beds","Beds","","numeric")}${f("baths","Baths","","numeric")}${f("cars","Parking","","numeric")}${f("land","Land (m²)","","numeric")}</div>
-   <label>Link</label><input id="t_url" value="${esc(t.url||"")}" placeholder="https://">
-   <label>Description (used to match must haves like no stairs or pool)</label><textarea id="t_description" rows="4">${esc(t.description||"")}</textarea>
-   <div style="display:flex;gap:8px;margin-top:14px"><button class="ghost" style="flex:1" onclick="closeOv()">Cancel</button><button class="primary" style="flex:2" onclick="saveListing(${lid||"null"})">Save</button></div>`;
-  $("#ov").classList.add("show");
+  const v=k=>{ const x=t[k]; if(!/^price_m/.test(k)||x==null||x==="") return x??""; const m=money(+x); return parseMoney(m)===+x?m:"$"+(+x).toLocaleString("en-AU"); };
+  const f=(k,l,ph,mode)=>`<label class="fl2">${l}<input id="t_${k}" autocomplete="off" oninput="this.classList.remove('bad2')" ${mode?`inputmode="${mode}"`:""} placeholder="${ph||""}" value="${esc(v(k))}"></label>`;
+  openSheet2(lid?"Edit listing":"Add a Dignam listing",`<div class="ad16 ls35">
+   <div class="gr16 as16">${f("address","Address","12 Smith St")}${f("suburb","Suburb","Thirroul")}</div>
+   <div class="gr16 g3">${f("price_text","Price as shown","Guide $1.4m")}${f("price_min","Price from","$1.4m","decimal")}${f("price_max","Price to","$1.5m","decimal")}</div>
+   <div class="gr16 g5"><label class="fl2">Type<select id="t_ptype">${["","House","Apartment","Townhouse","Villa","Land"].map(o=>`<option ${ltype(t.ptype)===o?"selected":""}>${o}</option>`).join("")}</select></label>${f("beds","Beds","","numeric")}${f("baths","Baths","","numeric")}${f("cars","Parking","","numeric")}${f("land","Land m²","","numeric")}</div>
+   ${f("url","Link","https://","url")}
+   <label class="fl2"><span>Description<em class="op16">optional</em></span><textarea id="t_description" rows="2" placeholder="Helps match must haves, like no stairs or a pool">${esc(t.description||"")}</textarea></label>
+   <div class="bt35"><button class="ghost" onclick="${lid?`openListingMatches(${lid})`:"closeOv()"}">Cancel</button><button class="primary" id="ls_go" onclick="saveListing(${lid||"null"})">Save listing</button></div></div>`);
 }
 async function saveListing(lid){
   const g=k=>$("#t_"+k).value.trim();
   const listing={address:g("address"),suburb:g("suburb")||null,price_text:g("price_text")||null,price_min:parseMoney(g("price_min")),price_max:parseMoney(g("price_max")),ptype:g("ptype")||null,
     beds:+g("beds")||null,baths:+g("baths")||null,cars:+g("cars")||null,land:+g("land")||null,url:g("url")||null,description:g("description")||null};
   if(listing.price_min && !listing.price_max) listing.price_max=listing.price_min;
-  try{ await api("save_listing",{id:lid,listing}); await loadLeads(); closeOv(); toast("Listing saved"); S.lview="listings"; drawLeads(); }catch(e){ toast(e.message); }
+  if(!listing.address){ const i=$("#t_address"); i.classList.add("bad2"); i.focus(); return toast("Add the address first"); }
+  const go=$("#ls_go"); if(go) go.disabled=true;
+  try{ await api("save_listing",{id:lid,listing}); await loadLeads(); closeOv(); toast("Listing saved"); S.lview="listings"; drawLeads(); }catch(e){ if(go) go.disabled=false; toast(e.message); }
 }
 async function removeListing(lid){ if(!(await uiAsk("Remove this listing? It stops matching leads.",{ok:"Remove"}))) return; try{ await api("remove_listing",{id:lid}); await loadLeads(); toast("Removed"); drawLeads(); }catch(e){ toast(e.message); } }
 async function importLeadsSheet(){
@@ -1632,39 +1634,42 @@ window.__boot=()=>{ render(); };
 if (!DEMO && "serviceWorker" in navigator && location.protocol==="https:") navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script>
 <!-- The new design, in load order. Each file wraps functions from the ones before it, so the order matters. -->
-<script src="js/01-base.js?v=334"></script>
-<script src="js/02-calls.js?v=334"></script>
-<script src="js/03-leads-pipeline-settings.js?v=334"></script>
-<script src="js/04-people-openhomes.js?v=334"></script>
-<script src="js/05-messages-sidebar.js?v=334"></script>
-<script src="js/06-fixes-20nov.js?v=334"></script>
-<script src="js/07-crm-callsheets.js?v=334"></script>
-<script src="js/08-card-drops.js?v=334"></script>
-<script src="js/09-tracking-instant.js?v=334"></script>
-<script src="js/10-feel.js?v=334"></script>
-<script src="js/11-tracking-review.js?v=334"></script>
-<script src="js/12-needs-number-rail.js?v=334"></script>
-<script src="js/13-stats.js?v=334"></script>
-<script src="js/14-latest.js?v=334"></script>
-<script src="js/15-inbox.js?v=334"></script>
-<script src="js/16-glmap.js?v=334"></script>
-<script src="js/17-photos.js?v=334"></script>
-<script src="js/18-add-person.js?v=334"></script>
-<script src="js/19-phone-link.js?v=334"></script>
-<script src="js/20-map-speed.js?v=334"></script>
-<script src="js/21-list-calls.js?v=334"></script>
-<script src="js/22-rail.js?v=334"></script>
-<script src="js/23-leads-pipeline.js?v=334"></script>
-<script src="js/24-houses.js?v=334"></script>
-<script src="js/25-board-peek.js?v=334"></script>
-<script src="js/26-board-drag.js?v=334"></script>
-<script src="js/27-drop-finder.js?v=334"></script>
-<script src="js/28-call-fit.js?v=334"></script>
-<script src="js/29-lead-fit.js?v=334"></script>
-<script src="js/30-flow.js?v=334"></script>
-<script src="js/31-listings.js?v=334"></script>
-<script src="js/32-templates.js?v=334"></script>
-<script src="js/33-health.js?v=334"></script>
+<script src="js/00-format.js?v=335"></script>
+<script src="js/01-base.js?v=335"></script>
+<script src="js/02-calls.js?v=335"></script>
+<script src="js/03-leads-pipeline-settings.js?v=335"></script>
+<script src="js/04-people-openhomes.js?v=335"></script>
+<script src="js/05-messages-sidebar.js?v=335"></script>
+<script src="js/06-fixes-20nov.js?v=335"></script>
+<script src="js/07-crm-callsheets.js?v=335"></script>
+<script src="js/08-card-drops.js?v=335"></script>
+<script src="js/09-tracking-instant.js?v=335"></script>
+<script src="js/10-feel.js?v=335"></script>
+<script src="js/11-tracking-review.js?v=335"></script>
+<script src="js/12-needs-number-rail.js?v=335"></script>
+<script src="js/13-stats.js?v=335"></script>
+<script src="js/14-latest.js?v=335"></script>
+<script src="js/15-inbox.js?v=335"></script>
+<script src="js/16-glmap.js?v=335"></script>
+<script src="js/17-photos.js?v=335"></script>
+<script src="js/18-add-person.js?v=335"></script>
+<script src="js/19-phone-link.js?v=335"></script>
+<script src="js/20-map-speed.js?v=335"></script>
+<script src="js/21-list-calls.js?v=335"></script>
+<script src="js/22-rail.js?v=335"></script>
+<script src="js/23-leads-pipeline.js?v=335"></script>
+<script src="js/24-houses.js?v=335"></script>
+<script src="js/25-board-peek.js?v=335"></script>
+<script src="js/26-board-drag.js?v=335"></script>
+<script src="js/27-drop-finder.js?v=335"></script>
+<script src="js/28-call-fit.js?v=335"></script>
+<script src="js/29-lead-fit.js?v=335"></script>
+<script src="js/30-flow.js?v=335"></script>
+<script src="js/31-listings.js?v=335"></script>
+<script src="js/32-templates.js?v=335"></script>
+<script src="js/33-health.js?v=335"></script>
+<script src="js/34-errors.js?v=335"></script>
+<script src="js/35-money.js?v=335"></script>
 <script>
 // If one of the app's files failed to load (a dropped connection, or GitHub mid update), reload once instead of
 // showing a half working screen. A second failure in a row is left alone so it can't loop.

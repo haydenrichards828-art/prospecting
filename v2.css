@@ -2559,3 +2559,34 @@ body.h-ls31 .pg2{padding:0 0 24px!important;max-width:none!important}
 /* 1 Dec: when all four columns fit (290px each) they share the width in one row; they used to wrap Sold underneath
    between 1160 and 1200px wide, which made the board scroll */
 @media (min-width:900px){.bd3:not(.car25){flex-wrap:nowrap!important}.bd3:not(.car25)>.bc3{flex:1 1 0!important}}
+/* offline banner */
+#off34{position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:8px;background:#3a2a10;border:1px solid #8a5a14;color:#fde2b4;font-size:13px;font-weight:600;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+#off34 svg{color:#fbbf6a;flex:none}
+
+/* Listing sheets (1 Dec): same header, fields and buttons as Add a person */
+.ls35 .gr16.g3{grid-template-columns:1.3fr 1fr 1fr}
+.ls35 .gr16.g5{grid-template-columns:1.5fr repeat(4,1fr)}
+.ls35 textarea{min-height:64px;resize:vertical}
+.bt35{display:grid;grid-template-columns:1fr 2fr;gap:10px;margin-top:4px}
+.bt35 button{height:46px;border-radius:4px!important;font-size:16px!important;font-weight:600}
+.lm35 .bt35{grid-template-columns:1fr 1fr;margin-top:16px}
+.lk35{display:inline-block;margin-top:8px;font-weight:600}
+@media (max-width:520px){
+ .ls35{gap:8px}.ls35 .fl2{gap:4px}
+ .ls35 .gr16{gap:8px}
+ .ls35 .gr16.as16{grid-template-columns:2fr 1fr}
+ .ls35 .gr16.g3{grid-template-columns:1fr 1fr}.ls35 .gr16.g3>.fl2:first-child{grid-column:1/-1}
+ .ls35 .gr16.g5{grid-template-columns:1.7fr repeat(4,minmax(0,1fr))}
+ .ls35 .gr16.g5 select{padding:0 6px!important;font-size:15px}
+ .ls35 .gr16.g5 input{padding:0 8px!important;text-align:center}
+ .ls35 textarea{min-height:44px;height:44px}
+}
+@media (max-width:520px) and (max-height:700px){ body.h-ls35 #sheet.v2s{max-height:96vh} .ls35 .fl2 input,.ls35 .fl2 select{height:40px;min-height:40px} }
+.bt35 .dng35{color:#ff8a8a!important}
+
+/* Price boxes (1 Dec): what it saves as, shown inside the box while typing */
+.mr35.mr35{position:absolute;display:flex;align-items:center;justify-content:flex-end;padding-right:12px;box-sizing:border-box;pointer-events:none;z-index:1}
+.mr35 b{font-size:14px;font-weight:700;color:#8fb8ff;white-space:nowrap}
+.mr35 b:empty{display:none}
+.mr35.warn b{color:#f5b453}
+.mr35.bad b{color:#ff8a8a}
