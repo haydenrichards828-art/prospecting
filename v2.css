@@ -2388,3 +2388,28 @@ body.h-ltab #sheet.lsheet .lc29.r{border-left:0!important;border-top:1px solid #
 .lg30{margin-bottom:2px}
 .pp30:first-of-type{margin-top:6px}
 .hs30+.sb30{margin-top:18px}
+/* Listings tab (1 Dec): the photo is never covered by the placeholder icon; price, then matches in their own column */
+.thumb img{z-index:1}
+.ls31{display:flex;flex-direction:column;gap:8px}
+.lr31{display:grid;grid-template-columns:auto minmax(0,1fr) auto 16px;align-items:center;gap:16px;width:100%;min-height:0;padding:10px 16px 10px 10px;border:1px solid #232831;border-radius:8px;background:#171b21;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.lr31:hover{background:#1a1f26;border-color:#2c333d}
+.lr31 .thumb{border-radius:6px}
+.lr31 .tx{display:flex;flex-direction:column;gap:3px;min-width:0}
+.lr31 .tx b{font-size:16px;font-weight:600;color:#f2f4f7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lr31 .tx em{font-style:normal;font-size:14px;color:#a3acb9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lr31 .mt{display:flex;align-items:center;gap:10px;min-width:150px}
+.lr31 .mt b{font-size:24px;line-height:28px;font-weight:600;color:#7ee2a8;font-variant-numeric:tabular-nums;min-width:28px;text-align:right}
+.lr31 .mt span{display:flex;flex-direction:column}
+.lr31 .mt em{font-style:normal;font-size:13px;color:#e6e9ee}
+.lr31 .mt i{font-style:normal;font-size:12px;color:#8b94a1}
+.lr31 .mt.no em{color:#7d8593}
+.lr31>svg{color:#7d8593}
+@media (max-width:699px){
+  .lr31{grid-template-columns:auto minmax(0,1fr) 16px;gap:12px;padding:8px 12px 8px 8px}
+  .lr31 .thumb{width:56px!important;height:56px!important}
+  .lr31 .mt{grid-column:2;grid-row:2;min-width:0;gap:6px;margin-top:-6px}
+  .lr31 .mt b{font-size:14px;line-height:18px;min-width:0}
+  .lr31 .mt span{flex-direction:row;gap:6px}
+  .lr31 .tx em{white-space:normal}
+  .lr31>svg{grid-column:3;grid-row:1}
+}

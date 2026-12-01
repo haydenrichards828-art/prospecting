@@ -37,8 +37,15 @@ async function board3(local){
   const pc=(x,key,cls,sub)=>card3({photo:aerialUrl(x,PH_SMALL[0],PH_SMALL[1]),name:pName(x)||'Owner unknown',key,cls,sub,addr:[x.street_address,x.suburb].filter(Boolean).join(', '),
     open:`pipeSheet(${x.property_id})`,acts:telBtn3(x.lead_phone||x.phone)+`<button aria-label="Move to the next stage" onclick="pipeSheet(${x.property_id})">${ic2('more',16)}</button>`});
   const src=x=>'from '+(SOURCES[x.source||'calls']||'calls').toLowerCase();
-  const apc=ap.map(x=>x.appt_at?pc(x,'Appraisal '+new Date(x.appt_at).toLocaleString('en-AU',{timeZone:'Australia/Sydney',weekday:'short',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}),'',src(x).replace(/^f/,'F')):pc(x,'Set a time','td',src(x).replace(/^f/,'F')));
-  const lic=li.map(x=>pc(x,'Listed '+when3(x,'listed_at'),'',src(x).replace(/^f/,'F')));
+  // appraisals read as when they are ("Today 2pm", "Thu 10:30am"); a past one still here needs an outcome, so it goes red
+  const syd=d=>new Date(d).toLocaleDateString('en-CA',{timeZone:'Australia/Sydney'}), dd=(a,b)=>Math.round((Date.parse(syd(a))-Date.parse(syd(b)))/864e5);
+  const tm=d=>new Date(d).toLocaleTimeString('en-AU',{timeZone:'Australia/Sydney',hour:'numeric',minute:'2-digit'}).replace(':00','').replace(/\s/g,'').toLowerCase();
+  const apK=x=>{ const g=dd(x.appt_at,Date.now()), day=new Date(x.appt_at).toLocaleDateString('en-AU',{timeZone:'Australia/Sydney',day:'numeric',month:'short'});
+    return g<0?['Was '+day,'od']:g===0?['Today '+tm(x.appt_at),'td']:g===1?['Tomorrow '+tm(x.appt_at),'']:g<7?[new Date(x.appt_at).toLocaleDateString('en-AU',{timeZone:'Australia/Sydney',weekday:'short'})+' '+tm(x.appt_at),'']:[day+' '+tm(x.appt_at),'']; };
+  const apc=ap.map(x=>{ if(!x.appt_at) return pc(x,'Set a time','td',src(x).replace(/^f/,'F')); const [k,c]=apK(x); return pc(x,k,c,src(x).replace(/^f/,'F')); });
+  // listings read as how long they have been on the market
+  const dom=x=>{ const at=x.listed_at||x.updated_at, d=at?dd(Date.now(),at):null; return d===null?'Listed':d<=0?'Listed today':d===1?'1 day on market':d+' days on market'; };
+  const lic=li.map(x=>pc(x,dom(x),'',src(x).replace(/^f/,'F')));
   const soc=soA.slice(0,S.bfit5||5).map(x=>pc(x,'Sold '+when3(x,'sold_at'),'',src(x).replace(/^f/,'F')));
   const col=(k,title,count,cards,go,add,more)=>`<section class="bc3 ${k}"><div class="bh3"><button onclick="${go}">${title}</button><span>${count}</span><button class="ad3" aria-label="Add" onclick="${add}">${ic2('plus',16)}</button></div>${cards.join('')||'<p class="be3">Nothing here yet</p>'}<button class="bm3" onclick="${go}">${more}${ic2('chev',14)}</button></section>`;
   $("#main").className='v2main';
