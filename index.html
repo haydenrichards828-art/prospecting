@@ -204,10 +204,10 @@ body.srch header nav{display:none}body.srch .hsearch{max-width:none;flex:1 1 aut
 @media (max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}}
 body.h-dialer .wrap{padding-bottom:16px!important}
 </style>
-<link rel="preload" href="js/01-base.js?v=333" as="script">
-<link rel="preload" href="js/02-calls.js?v=333" as="script">
-<link rel="preload" href="js/03-leads-pipeline-settings.js?v=333" as="script">
-<link rel="stylesheet" href="v2.css?v=333">
+<link rel="preload" href="js/01-base.js?v=334" as="script">
+<link rel="preload" href="js/02-calls.js?v=334" as="script">
+<link rel="preload" href="js/03-leads-pipeline-settings.js?v=334" as="script">
+<link rel="stylesheet" href="v2.css?v=334">
 </head>
 <body>
 <div id="app"></div>
@@ -737,7 +737,13 @@ function nextCallDay(offsetDays){ for(let k=offsetDays;k<offsetDays+10;k++){ con
 function nextWindowText(){ for(let k=0;k<10;k++){ const i=sydInfo(new Date(Date.now()+k*864e5)); if(!callDayOk(i)) continue; if(k===0 && i.mins >= (i.dow===6?1020:1200)) continue; return k===0 ? "today at 9am" : k===1 ? "tomorrow at 9am" : `${i.wd} at 9am`; } return "on the next business day"; }
 function hoursBanner(){ return ""; if(callingAllowed()) return ""; return `<div class="banner warn" style="margin:0 0 10px"><i class="ti ti-clock-pause"></i><div><b>Outside legal calling hours.</b> Telemarketing calls are allowed weekdays 9am to 8pm and Saturdays 9am to 5pm, never Sundays or public holidays. Next window: ${nextWindowText()}. Only call now if the person asked you to call at this time.</div></div>`; }
 // Every dial goes through here: outside the legal hours it asks first (a person who asked for a call at this time is fine)
-function hoursOk(e){ if(callingAllowed()) return true; const ok=confirm("It's outside legal calling hours. Only call now if this person asked you to call at this time. Call anyway?"); if(!ok&&e){ e.preventDefault(); e.stopPropagation(); } return ok; }
+// Outside calling hours: ask in the app's own panel (1 Dec, was a browser pop up). The tap is held, and if they say yes
+// the same button is pressed again with a short pass so the call goes through.
+function hoursOk(e){ if(callingAllowed()) return true; if(window.__hrs&&Date.now()-window.__hrs<4000){ window.__hrs=0; return true; }
+  const ev=e||window.event, el=ev&&ev.target&&ev.target.closest?ev.target.closest('a,button,[onclick]'):null;
+  if(ev&&ev.preventDefault){ ev.preventDefault(); ev.stopPropagation&&ev.stopPropagation(); }
+  uiAsk("It's outside legal calling hours. Only call now if this person asked you to call at this time.",{ok:'Call anyway'}).then(y=>{ if(!y) return; window.__hrs=Date.now(); if(el&&el.isConnected) el.click(); });
+  return false; }
 function callbackPicks(){
   const a=nextCallDay(1), b=a, c=nextCallDay(7);
   const lab=(d,h)=>`${d.k===1?"Tomorrow":d.wd} ${h>12?h-12+"pm":h+"am"}`;
@@ -1258,7 +1264,7 @@ async function saveLeadAll(id){
 // One tap: lead status becomes Listed and, if it came from a property, the pipeline moves to Listed
 async function markLeadListed(id){
   const l=(S.leads||[]).find(x=>x.id===id); if(!l) return;
-  if(!confirm("Mark "+(l.name||l.address||"this lead")+" as listed?")) return;
+  if(!(await uiAsk("Mark "+(l.name||l.address||"this lead")+" as listed?",{ok:'Mark as listed'}))) return;
   try{
     await api("lead_note",{id,body:"Listed",status:"Listed",next_action:null});
     if(l.property_id) await api("set_stage",{property_id:l.property_id,stage:"listed"});
@@ -1626,39 +1632,39 @@ window.__boot=()=>{ render(); };
 if (!DEMO && "serviceWorker" in navigator && location.protocol==="https:") navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script>
 <!-- The new design, in load order. Each file wraps functions from the ones before it, so the order matters. -->
-<script src="js/01-base.js?v=333"></script>
-<script src="js/02-calls.js?v=333"></script>
-<script src="js/03-leads-pipeline-settings.js?v=333"></script>
-<script src="js/04-people-openhomes.js?v=333"></script>
-<script src="js/05-messages-sidebar.js?v=333"></script>
-<script src="js/06-fixes-20nov.js?v=333"></script>
-<script src="js/07-crm-callsheets.js?v=333"></script>
-<script src="js/08-card-drops.js?v=333"></script>
-<script src="js/09-tracking-instant.js?v=333"></script>
-<script src="js/10-feel.js?v=333"></script>
-<script src="js/11-tracking-review.js?v=333"></script>
-<script src="js/12-needs-number-rail.js?v=333"></script>
-<script src="js/13-stats.js?v=333"></script>
-<script src="js/14-latest.js?v=333"></script>
-<script src="js/15-inbox.js?v=333"></script>
-<script src="js/16-glmap.js?v=333"></script>
-<script src="js/17-photos.js?v=333"></script>
-<script src="js/18-add-person.js?v=333"></script>
-<script src="js/19-phone-link.js?v=333"></script>
-<script src="js/20-map-speed.js?v=333"></script>
-<script src="js/21-list-calls.js?v=333"></script>
-<script src="js/22-rail.js?v=333"></script>
-<script src="js/23-leads-pipeline.js?v=333"></script>
-<script src="js/24-houses.js?v=333"></script>
-<script src="js/25-board-peek.js?v=333"></script>
-<script src="js/26-board-drag.js?v=333"></script>
-<script src="js/27-drop-finder.js?v=333"></script>
-<script src="js/28-call-fit.js?v=333"></script>
-<script src="js/29-lead-fit.js?v=333"></script>
-<script src="js/30-flow.js?v=333"></script>
-<script src="js/31-listings.js?v=333"></script>
-<script src="js/32-templates.js?v=333"></script>
-<script src="js/33-health.js?v=333"></script>
+<script src="js/01-base.js?v=334"></script>
+<script src="js/02-calls.js?v=334"></script>
+<script src="js/03-leads-pipeline-settings.js?v=334"></script>
+<script src="js/04-people-openhomes.js?v=334"></script>
+<script src="js/05-messages-sidebar.js?v=334"></script>
+<script src="js/06-fixes-20nov.js?v=334"></script>
+<script src="js/07-crm-callsheets.js?v=334"></script>
+<script src="js/08-card-drops.js?v=334"></script>
+<script src="js/09-tracking-instant.js?v=334"></script>
+<script src="js/10-feel.js?v=334"></script>
+<script src="js/11-tracking-review.js?v=334"></script>
+<script src="js/12-needs-number-rail.js?v=334"></script>
+<script src="js/13-stats.js?v=334"></script>
+<script src="js/14-latest.js?v=334"></script>
+<script src="js/15-inbox.js?v=334"></script>
+<script src="js/16-glmap.js?v=334"></script>
+<script src="js/17-photos.js?v=334"></script>
+<script src="js/18-add-person.js?v=334"></script>
+<script src="js/19-phone-link.js?v=334"></script>
+<script src="js/20-map-speed.js?v=334"></script>
+<script src="js/21-list-calls.js?v=334"></script>
+<script src="js/22-rail.js?v=334"></script>
+<script src="js/23-leads-pipeline.js?v=334"></script>
+<script src="js/24-houses.js?v=334"></script>
+<script src="js/25-board-peek.js?v=334"></script>
+<script src="js/26-board-drag.js?v=334"></script>
+<script src="js/27-drop-finder.js?v=334"></script>
+<script src="js/28-call-fit.js?v=334"></script>
+<script src="js/29-lead-fit.js?v=334"></script>
+<script src="js/30-flow.js?v=334"></script>
+<script src="js/31-listings.js?v=334"></script>
+<script src="js/32-templates.js?v=334"></script>
+<script src="js/33-health.js?v=334"></script>
 <script>
 // If one of the app's files failed to load (a dropped connection, or GitHub mid update), reload once instead of
 // showing a half working screen. A second failure in a row is left alone so it can't loop.

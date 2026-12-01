@@ -105,7 +105,8 @@ const COL={no_answer:'#7C3AED',not_selling:'#d6455a',call_back:'#d97706',lead:'#
 
 // ---------- Side bar on computers: every page one click away (the menu took 7 to 30 seconds to use) ----------
 // Pipeline opens Leads, Appraisals and Listings when you point at it. The button at the top folds the bar down to just the icons.
-const SIDE=[['calls','Calls','phone'],['pipe','Pipeline','appr',[['leads','Leads','users'],['appraisal','Appraisals','appr'],['listed','Listings','star'],['sold','Sold','tag']]],['drops','Card drops','mail'],['insights','Stats','chart']];
+// 1 Dec: Leads sits at the top level, the same as the phone's bottom bar; Pipeline opens the board and lists its stages
+const SIDE=[['calls','Calls','phone'],['leads','Leads','users'],['pipe','Pipeline','appr',[['appraisal','Appraisals','appr'],['listed','Listings','star'],['sold','Sold','tag']]],['drops','Card drops','mail'],['insights','Stats','chart']];
 const LOGO2=`<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2.2" width="20" height="15.6" rx="4.2" fill="#3b82f6"/><path d="M5.2 16.8 4.4 22.4 10.6 17.4z" fill="#3b82f6" stroke="#3b82f6" stroke-width="1" stroke-linejoin="round"/><rect x="15.3" y="5.3" width="1.7" height="3.4" rx=".4" fill="#fff"/><path d="M5.8 9.9 12 5l6.2 4.9" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M6.9 9.4 12 5.4l5.1 4v6.3H6.9z" fill="#fff"/><path d="M10.5 15.7v-4a.4.4 0 0 1 .4-.4h2.2a.4.4 0 0 1 .4.4v4z" fill="#3b82f6"/></svg>`;
 function sideFolded(){ try{ return localStorage.getItem('dp_side')==='1'; }catch{ return false; } }
 function sideFold(){ try{ localStorage.setItem('dp_side',sideFolded()?'0':'1'); }catch{} sideApply(); }
@@ -120,10 +121,10 @@ function sideGo(k){ closePop2(); closeOv(); if(k==='appraisal'||k==='listed'||k=
 function sideOn(k){ if(S.searching) return false; if(k==='appraisal'||k==='listed'||k==='sold') return S.tab==='pipeline'&&(S.pst||'appraisal')===k; return S.tab===k; }
 function sideHTML(){ const nl=(S.leads||[]).filter(l=>newMatches(l).length).length;
   const item=(k,l,ic,sub)=>`<button class="si2${sideOn(k)?' on':''}${sub?' sub':''}" onclick="sideGo('${k}')" title="${esc(l)}"${sideOn(k)?' aria-current="page"':''}>${ic2(ic,sub?16:19)}<span class="sl">${esc(l)}</span>${k==='leads'&&nl?'<i class="dot"></i>':''}</button>`;
-  const inPipe=['leads','pipeline'].includes(S.tab)&&!S.searching;
+  const inPipe=S.tab==='pipeline'&&!S.searching;
   return `<nav class="side2${sideFolded()?' fold':''}" aria-label="Pages"${sideFolded()?'':` style="width:${sideW()}px"`}><div class="rz2" onpointerdown="sideDrag(event)" title="Drag to resize, double click to reset" role="separator" aria-orientation="vertical" aria-label="Resize sidebar"></div>
    <div class="sh2"><span class="brand2">${LOGO2}</span><span class="bn2">Prospect</span><button class="fold2" onclick="sideFold()" aria-label="Show icons only or icons and names">${ic2('menu',18)}</button></div>
-   <div class="sg2">${SIDE.map(([k,l,ic,kids])=>kids?`<div class="grp2${inPipe?' open':''}"><button class="si2${inPipe?' on':''}" onclick="this.parentElement.classList.toggle('open')" aria-expanded="${inPipe}" title="${l}">${ic2(ic,19)}<span class="sl">${l}</span><span class="car2">${ic2('down',14)}</span>${nl?'<i class="dot"></i>':''}</button><div class="kids2">${kids.map(([k2,l2,i2])=>item(k2,l2,i2,true)).join('')}</div></div>`:item(k,l,ic)).join('')}</div>
+   <div class="sg2">${SIDE.map(([k,l,ic,kids])=>kids?`<div class="grp2${inPipe?' open':''}"><button class="si2${inPipe?' on':''}" onclick="if(S.tab==='pipeline'&&S.pst==='board'){this.parentElement.classList.toggle('open')}else{sideGo('board')}" aria-expanded="${inPipe}" title="${l}">${ic2(ic,19)}<span class="sl">${l}</span><span class="car2">${ic2('down',14)}</span></button><div class="kids2">${kids.map(([k2,l2,i2])=>item(k2,l2,i2,true)).join('')}</div></div>`:item(k,l,ic)).join('')}</div>
    <div class="sf2">${item('settings','Settings','gear')}</div></nav>`; }
 // Every render: puts the side bar in
 window.render=(function(orig){ return async function(){ const p=orig(); const sh=document.getElementById('shell');
