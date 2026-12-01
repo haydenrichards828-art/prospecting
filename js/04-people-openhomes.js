@@ -33,6 +33,8 @@ window.wrongSheet2=(function(orig){ return function(id){ orig(id);
   const g=document.querySelector('#sheet .sb2 .g2'); if(g) g.insertAdjacentHTML('afterbegin',`<button class="r2" style="grid-template-columns:1fr" onclick="editContact2(${id})"><span class="rt2"><b>Name or number is wrong</b><span>Fix it and keep calling</span></span></button>`); }; })(window.wrongSheet2);
 // Call back sheet: adds Months or years from now
 window.callbackSheet2=(function(orig){ return function(id){ orig(id);
+  // 3 months is one tap too, beside Tomorrow and Next week (1 Dec)
+  const g1=document.querySelector('#sheet .sb2 .g2'); if(g1){ const n=g1.children.length+1; g1.insertAdjacentHTML('beforeend',row2('var(--cb)','clock','In 3 months',new Date(monthsAhead(3)).toLocaleDateString('en-AU',{timeZone:'Australia/Sydney',weekday:'long',day:'numeric',month:'long'})+', 10am',`<span class="kb2 hide-phone">${n}</span>`,`closeOv();record(${id},'call_back',monthsAhead(3))`)); if(S.sheetKeys) S.sheetKeys[String(n)]=()=>{ closeOv(); record(id,'call_back',monthsAhead(3)); }; }
   const gs=document.querySelectorAll('#sheet .sb2 .g2'); const g=gs[gs.length-1]; if(g) g.insertAdjacentHTML('beforeend',row2('#4b5565','clock','Months or years from now','For someone who just sold or bought',chev2(),`laterSheet2(${id})`)); }; })(window.callbackSheet2);
 function laterSheet2(id){ openSheet2('Call back in',`<div class="later2">${LATER.map(([l,m])=>`<button onclick="closeOv();record(${id},'call_back',monthsAhead(${m}))"><b>${l}</b><span>${esc(longLab(monthsAhead(m)))}</span></button>`).join('')}</div>`,`callbackSheet2(${id})`); }
 function addPerson2(){ S.apWhen=null;

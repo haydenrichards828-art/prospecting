@@ -63,9 +63,8 @@ function st9Paint(d){ const m=$("#main"); if(!m||S.tab!=='insights') return;
      <div class="h9">Phone time<small>${hasT?st9hm(act)+' total':''}</small></div>
      <div class="pb9">${tbar}</div><div class="pl9">${tleg}</div>
      <div class="h9" style="margin-top:22px">Best time to call<small>${best?`Best ${best.d} ${hl(best.h)}, ${Math.round(best.r*100)}% pick up`:''}</small></div>
-     ${enough?'':`<div class="bt9"><b>${(d.heat_calls||0)} of 100 calls</b><em><i style="width:${Math.min(100,d.heat_calls||0)}%"></i></em><span>Fills in at 100 calls</span></div>`}
-     <div class="hm9">${hm}</div>
-     <div class="sc9"><span>Fewer answered</span><i></i><span>More</span></div>
+     ${enough?`<div class="hm9">${hm}</div>
+     <div class="sc9"><span>Fewer answered</span><i></i><span>More</span></div>`:`<div class="bt9"><b>${(d.heat_calls||0)} of 100 calls</b><em><i style="width:${Math.min(100,d.heat_calls||0)}%"></i></em><span>Shows the hours people pick up once 100 calls are logged, ${Math.max(0,100-(d.heat_calls||0))} to go</span></div>`}
     </div>
     <div class="c9"><div class="h9">Appraisals by suburb<small>per 100</small></div><div class="sb9${subs.length>=4?' full':''}">${sub}</div></div>
    </div></div>`;

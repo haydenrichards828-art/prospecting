@@ -47,7 +47,7 @@ async function board3(local){
   const dom=x=>{ const at=x.listed_at||x.updated_at, d=at?dd(Date.now(),at):null; return d===null?'Listed':d<=0?'Listed today':d===1?'1 day on market':d+' days on market'; };
   const lic=li.map(x=>pc(x,dom(x),'',src(x).replace(/^f/,'F')));
   const soc=soA.slice(0,S.bfit5||5).map(x=>pc(x,'Sold '+when3(x,'sold_at'),'',src(x).replace(/^f/,'F')));
-  const col=(k,title,count,cards,go,add,more)=>`<section class="bc3 ${k}"><div class="bh3"><button onclick="${go}">${title}</button><span>${count}</span><button class="ad3" aria-label="Add" onclick="${add}">${ic2('plus',16)}</button></div>${cards.join('')||'<p class="be3">Nothing here yet</p>'}<button class="bm3" onclick="${go}">${more}${ic2('chev',14)}</button></section>`;
+  const col=(k,title,count,cards,go,add,more)=>`<section class="bc3 ${k}"><div class="bh3"><button onclick="${go}">${title}</button><span>${count}</span><button class="ad3" aria-label="Add to ${String(title).replace(/<[^>]+>/g,'')}" onclick="${add}">${ic2('plus',16)}</button></div>${cards.join('')||'<p class="be3">Nothing here yet</p>'}<button class="bm3" onclick="${go}">${more}${ic2('chev',14)}</button></section>`;
   $("#main").className='v2main';
   $("#main").innerHTML=`<div class="pg2 bp3"><div class="bd3">
     ${col('ld','Leads',ls.length,lc,"go('leads')",'openLead(null)',`View all ${ls.length} leads`)}

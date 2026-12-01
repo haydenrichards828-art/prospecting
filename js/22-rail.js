@@ -56,8 +56,11 @@ function data22(){
 }
 
 const cnt = n => n == null ? '' : `<span class="c22">${n}</span>`;
-function row(k, label, n, icon, cls){ const on = active().key === k;
-  return `<button class="i22${on ? ' on' : ''}${cls ? ' ' + cls : ''}" data-k="${esc(k)}"${on ? ' aria-current="true"' : ''} title="${esc(label)}">${icon ? ic2(icon, 15) : ''}<em>${esc(label)}</em>${cnt(n)}</button>`; }
+// why these people are on the list, shown under the list you are on (1 Dec)
+const WHY22 = { cb: 'Asked you to ring back', nn: 'Add a number to call them', sol: 'Deceased estates', ll: 'Owners who rent it out' };
+const why22 = (k, icon) => WHY22[k] || (k.startsWith('oh:') ? 'Enquired on this home' : k.startsWith('g:') ? (icon === 'pin' ? 'Homes near this one' : 'Likeliest sellers first') : '');
+function row(k, label, n, icon, cls){ const on = active().key === k, w = on ? why22(k, icon) : '';
+  return `<button class="i22${on ? ' on' : ''}${w ? ' w22' : ''}${cls ? ' ' + cls : ''}" data-k="${esc(k)}"${on ? ' aria-current="true"' : ''} title="${esc(label)}">${icon ? ic2(icon, 15) : ''}<em>${esc(label)}${w ? `<small>${esc(w)}</small>` : ''}</em>${cnt(n)}</button>`; }
 function sec(k, label, total, kids, empty){ const o = isOpen(k), on = active().sec === k;
   return `<button class="s22${o ? ' open' : ''}${on ? ' on' : ''}" data-t="${k}" aria-expanded="${o}"${on ? ' aria-current="true"' : ''}>${ic2('chev', 14)}<em>${label}</em>${cnt(total)}</button>` +
     (o ? `<div class="k22">${kids.length ? kids.join('') : `<p class="e22">${empty}</p>`}</div>` : ''); }

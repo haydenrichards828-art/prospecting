@@ -2590,3 +2590,16 @@ body.h-ls31 .pg2{padding:0 0 24px!important;max-width:none!important}
 .mr35 b:empty{display:none}
 .mr35.warn b{color:#f5b453}
 .mr35.bad b{color:#ff8a8a}
+
+/* Call screen on a phone (1 Dec): every outcome label on one line ("No answer", "Not selling" were wrapping) */
+@media (max-width:520px){
+ #main .bar2x{gap:4px!important}
+ #main .bar2x button{padding-left:0!important;padding-right:0!important}
+ #main .bar2x button span{white-space:nowrap;letter-spacing:-.15px}
+}
+@media (max-width:380px){ #main .bar2x button span{font-size:11.5px!important;letter-spacing:-.25px} }
+@media (max-width:340px){ #main .bar2x button span{font-size:10.5px!important;letter-spacing:-.3px} }
+
+/* Calls lists (1 Dec): why these people are on the list you are on, one quiet line under its name */
+.r22 button.w22 em{white-space:normal}.r22 button.w22 em small{display:block;margin-top:1px;font-size:12px;font-weight:400;line-height:16px;color:#9aa6b8}
+.r22 button.w22{padding-top:6px!important;padding-bottom:6px!important}
