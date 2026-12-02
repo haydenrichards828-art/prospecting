@@ -65,7 +65,11 @@
       if (l && n){ const u = aerialUrl(l, PH_SMALL[0], PH_SMALL[1]); n.innerHTML = `<span class="th42">${ic2('house', 18)}${u ? `<img src="${u}" alt="" loading="lazy" onerror="this.remove()">` : ''}</span><span class="nt42">${n.innerHTML}</span>`; }
       // the follow up column is one line: just when (2 Dec, simpler again)
       row.querySelectorAll('.b3 a:not(.call)').forEach(a => a.remove());
-      row.querySelectorAll('.due3.od').forEach(d => d.title = d.textContent);   // overdue shows as a red dot; hover says how late
+      row.querySelectorAll('.due3.od').forEach(d => d.title = d.textContent);
+      // About them: the tag and when they were last spoken to on one line, the full note underneath (2 Dec)
+      const ab = row.querySelector('.ab15'), ls15 = row.querySelector('.ls15');
+      if (l && ab && ab.children[0] && !ab.querySelector('.sp42')) ab.children[0].insertAdjacentHTML('afterend', `<i class="sp42">${l.last_contact ? 'Spoke ' + esc(ago14(l.last_contact).toLowerCase()) : 'Not spoken to yet'}</i>`);
+      void ls15;   // overdue shows as a red dot; hover says how late
       if (!l || !t || t.classList.contains('by')) return;
       if (TFS[l.timeframe]){ t.textContent = TFS[l.timeframe]; t.classList.add('tf40'); if (RANK[l.timeframe] <= 1) t.classList.add('sn40'); } });
     const hh = div.querySelector('.lt3.h'); if (hh && hh.children[2]) hh.children[2].textContent = '';
