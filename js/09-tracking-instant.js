@@ -169,12 +169,14 @@ function crmPdfRecords(txt){
     const h=[...src.matchAll(new RegExp(HEADER.source,'ig'))].pop(); if(h) cut=Math.max(cut,h.index+h[0].length);
     let s=ws(src.slice(cut).replace(FURN,' ')).split('(')[0].replace(/^[ ,\-]+|[ ,\-]+$/g,'');
     return s.length<2||s.length>55||!/[A-Za-z]/.test(s)?'':s; };
-  const pieces=txt.split('Status:'), out=[];
+  const pieces=txt.split('Status:'), out=[], dnc=[];
   for(let k=0;k<pieces.length-1;k++){ let body=pieces[k+1]; const hb=body.search(HEADER); if(hb>=0) body=body.slice(0,hb);
     const ma=body.match(ADDR); if(!ma) continue; const ad=addr(ma[1]); if(!ad) continue;
     // every number with its kind (mobile first), and the rest of the report that used to be dropped (2 Dec)
     const ph=[]; for(const m of body.matchAll(PHONE)){ const d=m[2].replace(/\D/g,''); if(d.length>=8&&d.length<=10&&!ph.some(x=>x.d===d)) ph.push({d,k:{M:'mobile',H:'home',W:'work'}[m[1]]}); }
     ph.sort((a,b)=>(a.k!=='mobile')-(b.k!=='mobile'));
+    // a contact marked Do Not Call in the CRM is never called: their numbers are kept off and added to the blocked numbers (2 Dec)
+    if(/Do Not Call/i.test(body.split(/Contact\s+Classes:/i)[0])){ ph.forEach(p=>dnc.push(p.d)); ph.length=0; }
     const x=crmExtra(body), own=name(pieces[k]);
     const row={...ad,owner_name:own,phone:ph[0]?.d||'',phone2:ph[1]?.d||'',phone3:ph[2]?.d||'',phone_kind:ph[0]?.k||'',phone2_kind:ph[1]?.k||'',crm_flag:true,...x.fields};
     if(x.modified) row.contact_as_of=x.modified;
@@ -183,7 +185,7 @@ function crmPdfRecords(txt){
       // an owner who doesn't live here and lives locally: where they live is a home to prospect too
       if(/Owner Absentee/i.test(x.fields.crm_classes||'')&&/^25\d\d$/.test(post.postcode||'')) out.push({...post,owner_name:own,phone:row.phone,phone2:row.phone2,phone_kind:row.phone_kind,phone2_kind:row.phone2_kind,crm_flag:true,contact_as_of:row.contact_as_of,crm_modified:x.fields.crm_modified,crm_created:x.fields.crm_created,owner_email:x.fields.owner_email,crm_classes:'Lives here (owns '+[ad.unit&&ad.unit+'/',ad.house_number,' ',ad.street,', ',ad.suburb].join('').trim()+')'}); }
     out.push(row); }
-  return {rows:out,records:pieces.length-1}; }
+  return {rows:out,records:pieces.length-1,dnc}; }
 // the rest of a CRM report record: dates, classes, past appraisal prices, email, postal address, agent (2 Dec)
 function crmExtra(body){ const ws=s=>String(s||'').replace(/\s+/g,' ').trim(), MON={jan:1,feb:2,mar:3,apr:4,may:5,jun:6,jul:7,aug:8,sep:9,oct:10,nov:11,dec:12};
   const day=s=>{ const m=String(s||'').match(/(\d{1,2})\s+([A-Za-z]{3})[a-z]*\s+(\d{4})/); if(!m||!MON[m[2].toLowerCase()]) return ''; return `${m[3]}-${String(MON[m[2].toLowerCase()]).padStart(2,'0')}-${m[1].padStart(2,'0')}`; };
@@ -214,7 +216,7 @@ window.previewCSV=(function(orig){ return async function(){
       pdfjs.GlobalWorkerOptions.workerSrc='https://cdn.jsdelivr.net/npm/pdfjs-dist@4.4.168/build/pdf.worker.min.mjs';
       const txt=await pdfText(pdfjs,new Uint8Array(await f.arrayBuffer()),(p,n)=>{ if(p%10===0||p===n) ir.textContent=`Reading page ${p} of ${n}…`; });
       if(/Detailed Contact Report|Related\s+Properties/i.test(txt)&&/\[Address\]:/.test(txt)){
-        const r=crmPdfRecords(txt); S.pending=r.rows; $("#ik").value="crm";
+        const r=crmPdfRecords(txt); S.pending=r.rows; S.pendingDnc=r.dnc; $("#ik").value="crm";
         const wp=r.rows.filter(x=>x.phone).length, ex=r.rows[0];
         ir.innerHTML=r.rows.length?`<b>Dignam CRM contact report. ${r.rows.length.toLocaleString()} ${r.rows.length===1?'house':'houses'} found, ${wp.toLocaleString()} with a number.</b><br>${(r.records-r.rows.length).toLocaleString()} contacts skipped with no street address.<br>First one reads as: ${esc([ex.unit&&ex.unit+"/",ex.house_number," ",ex.street,", ",ex.suburb," · ",ex.owner_name," · ",ex.phone].join("").replace(/\s+/g," "))}<br>Tap Import.`:"No addresses found in that report.";
         return; }
@@ -278,7 +280,9 @@ window.previewCSV=(function(orig){ return async function(){
   const wp=all.filter(x=>x.phone).length;
   ir.innerHTML=`<b>${list.length} files, ${all.length.toLocaleString()} houses, ${wp.toLocaleString()} with a number.</b><br>${per.join(' · ')}<br>Tap Import.`;
 }; })(window.previewCSV);
-window.importCSV=(function(orig){ return async function(){ const r=await orig(); if(!S.pending) S.impDir=null; return r; }; })(window.importCSV);
+window.importCSV=(function(orig){ return async function(){ const dnc=S.pendingDnc||[]; S.pendingDnc=null; const r=await orig(); if(!S.pending) S.impDir=null;
+  if(dnc.length){ try{ for(let i=0;i<dnc.length;i+=500) await api('import',{kind:'dncr',rows:dnc.slice(i,i+500).map(p=>({phone:p,registered:true}))}); toast(`${dnc.length} Do Not Call numbers from the CRM kept off the list`); }catch(e){ toast("Couldn't save the CRM's Do Not Call numbers. "+e.message); } }
+  return r; }; })(window.importCSV);
 // Notes sit together (23 Nov): the entries, oldest to newest, with the box to write the next one right under them
 function notesBlock7(l){ const ns=(l.notes||[]).slice().sort((a,b)=>String(a.at).localeCompare(String(b.at)));
   const when=n=>{ const d=new Date(n.at); return isNaN(d)?'':d.toLocaleDateString('en-AU',{timeZone:'Australia/Sydney',day:'numeric',month:'short',year:d.getFullYear()===new Date().getFullYear()?undefined:'numeric'}); };
