@@ -2605,3 +2605,8 @@ body.h-ltab.h-lsheet .ltab3.l15 .nn14 b{white-space:normal}
 #sheet.lsheet .mcard>.iconbtn{grid-row:1;width:34px!important;height:34px!important;min-width:34px!important;min-height:34px!important;padding:0!important;display:inline-flex;align-items:center;justify-content:center;margin:0 0 0 6px!important}
 #sheet.lsheet>.lhead{align-items:flex-start}
 #sheet.lsheet>.lhead .ldw2,#sheet.lsheet>.lhead>button{margin-top:-2px}
+/* 2 Dec: the folded side bar is a little thinner (64 to 56px); icons keep their size */
+@media (min-width:900px){
+  .side2.fold{width:56px!important;padding-left:5px!important;padding-right:5px!important}
+  .side2.fold .grp2 .kids2{left:48px}
+}
