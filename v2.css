@@ -2591,8 +2591,8 @@ body.h-ltab.h-lsheet .ltab3.l15 .nn14 b{white-space:normal}
   #sheet.lsheet .laddr.moved29{display:none!important}
   #sheet.lsheet .lc29>.tg23,#sheet.lsheet>.tg23{padding-top:12px!important}
   #sheet.lsheet .whead{align-items:center}
-  #sheet.lsheet .whead>div:first-child:has(.wbudget.none){display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
-  #sheet.lsheet .wbudget.none{font-size:14px;margin:0}
+  #sheet.lsheet .whead .wl2{display:inline-block;margin-right:10px}
+  #sheet.lsheet .wbudget.none{display:inline-block;font-size:14px;margin:0}
   #sheet.lsheet .wedit{min-height:32px;padding:4px 10px}
 }
 /* 2 Dec: matching homes. The buttons sit on the address line, so the price and details line runs the full width
@@ -2615,6 +2615,8 @@ body.h-ltab.h-lsheet .ltab3.l15 .nn14 b{white-space:normal}
 @media (max-width:899px){
   /* the undo bar sat in the middle of the screen, over the notes box. It now covers the bottom tab bar for its few seconds */
   body.hastb2 .toast{bottom:calc(6px + env(safe-area-inset-bottom))!important;top:auto!important}
+  /* with a panel open the bottom holds its buttons, so the undo bar goes to the top instead */
+  body.hastb2 #ov.show~.toast{top:calc(10px + env(safe-area-inset-top))!important;bottom:auto!important}
   /* a lead's name and close button stay at the top while you scroll the sheet */
   #sheet.lsheet>.lhead{position:sticky;top:0;z-index:20;background:rgb(17,20,25)!important;padding-bottom:10px!important;border-bottom:1px solid #232831!important}
   #sheet.lsheet>.laddr{padding-top:10px!important}

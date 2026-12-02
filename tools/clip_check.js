@@ -15,7 +15,7 @@ const STATES=[
  ['lead open',"sideGo('leads');setTimeout(()=>document.querySelector('.lt3:not(.h), .lead2, .g2 .r2')?.click(),400)"],
  ['add lead',"sideGo('leads');setTimeout(()=>document.querySelector('.hadd5, button[aria-label=Add]')?.click(),400)"],
  ['board',"sideGo('board')"],
- ['lead menu',"sideGo('board');setTimeout(()=>document.querySelector('.lm6')?.click(),500)"],
+ ['lead menu',"sideGo('board');setTimeout(()=>{document.querySelector('.bc3.ld .cd3')?.click();setTimeout(()=>document.querySelector('#sheet .ldots2')?.click(),400)},500)"],
  ['appraisals',"sideGo('appraisal')"],
  ['appraisal open',"sideGo('appraisal');setTimeout(()=>document.querySelector('.pt3:not(.h), .cd3 .cn3')?.click(),500)"],
  ['listings',"sideGo('listed')"],
