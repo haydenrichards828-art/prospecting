@@ -154,7 +154,7 @@ window.openLead=(function(orig){ return function(...a){ const r=orig.apply(this,
 function crmPdfRecords(txt){
   const HEADER=/Name\s+Details\s+Contact\s+Related\s+Contacts\s+Related\s+Properties\s+Requirements\s+Notes\s+Record\s+Details/i;
   const TAIL=/Last\s+Modified:\s*\d{1,2}\s+\w{3,9}\s+\d{4}/ig, PRINT=/Print this Page/ig;
-  const FURN=/Printed by:|Print Date:|Detailed Contact Report|Marlowe Richards|\d{1,2}-\w{3}-\d{4}|Contact report is ready.*/ig;
+  const FURN=/Printed by:|Print Date:|Detailed Contact Report|Marlowe Richards|\d{1,2}-\w{3}-\d{4}|Contact report is ready.*|Last\s+Contacted:\s*\S+(?:\s*\([^)]*\))?/ig;
   const ADDR=/\[Address\]:\s*([\s\S]+?)(?:\[Postal\]|\[E\]|\[M\]|\[H\]|\[W\]|Spouse:|\?:|Buyer:|For Sale:|For Lease:|Owner Occupier|Owner:|Tenant:|Last 3 notes|Comments:|Primary\s+Owner|First\s+Created|Full\s+Access|$)/i;
   const PHONE=/\[([MHW])\]:\s*(0\d[\d \-]{6,})/g, ws=s=>String(s||'').replace(/\s+/g,' ').trim();
   const addr=a=>{ a=ws(a); const parts=a.split(',').map(p=>p.trim()).filter(Boolean); if(parts.length<2) return null;
@@ -206,6 +206,13 @@ async function pdfText(pdfjs,data,onPage){ const doc=await pdfjs.getDocument({da
 
 window.previewCSV=(function(orig){ return async function(){
   const f=$("#if")&&$("#if").files[0]; if(!f) return;
+  // CRM contact reports saved as text from Reapit (one file per batch): pick them all at once (2 Dec)
+  const fl=[...$("#if").files];
+  if(fl.every(x=>/\.txt$/i.test(x.name))){ const ir=$("#ir"); ir.textContent="Reading…";
+    const txt=(await Promise.all(fl.map(x=>x.text()))).join('\n');
+    const r=crmPdfRecords(txt); S.pending=r.rows; S.pendingDnc=r.dnc; $("#ik").value="crm";
+    ir.innerHTML=`<b>Dignam CRM contacts from ${fl.length} ${fl.length===1?'file':'files'}. ${r.rows.length.toLocaleString()} homes found, ${r.rows.filter(x=>x.phone).length.toLocaleString()} with a number.</b><br>${r.dnc.length.toLocaleString()} numbers marked Do Not Call will be kept off.`;
+    return; }
   const pdf=/\.pdf$/i.test(f.name)||f.type==="application/pdf", xl=/\.xlsx?$/i.test(f.name);
   if(!pdf&&!xl) return orig();
   const ir=$("#ir"); ir.textContent="Reading…";
