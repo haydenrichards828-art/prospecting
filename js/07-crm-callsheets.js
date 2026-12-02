@@ -221,7 +221,7 @@ async function areaMake3(pid){
     const x=await api('area_list',{id:pid,radius:r});
     if(x.error) throw new Error(x.error);
     try{ S.area3?.map?.remove(); }catch{} S.area3=null; closeOv();
-    toast(`${x.n} people added to ${x.name}`);
+    toast(`${x.n} people added to ${campName(x.name)}`);
     S.type='seller'; go('calls'); await refreshCalls(true); S.lsub=x.name; paintCalls();
   }catch(e){ b.disabled=false; areaDraw3(); toast(e.message); }
 }

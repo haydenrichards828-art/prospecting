@@ -105,7 +105,8 @@ window.act2=(function(orig){ return function(...a){ hint6done(); return orig.app
   function redraw(action){ if(busy()) return;
     if(action==='leads'){ loadLeads().then(()=>{ if(busy()) return; if(S.tab==='leads') viewLeads(); else if(S.tab==='pipeline') viewPipeline(); }).catch(()=>{}); return; }
     if(action==='pipeline'&&S.tab==='pipeline') return viewPipeline();
-    if(action==='overview'&&S.tab==='insights'){ S.ovFull=null; return viewInsights(); } }
+    if(action==='overview'&&S.tab==='insights'){ S.ovFull=null; return viewInsights(); }
+    if(action==='elists'&&typeof loadEl5==='function') return loadEl5(); }   // open home counts: show the fresh numbers, not the saved ones (2 Dec)
   const orig=window.api;
   window.api=async function(action,body={},...rest){
     if(DEMO||!S.token) return orig.call(this,action,body,...rest);

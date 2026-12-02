@@ -56,6 +56,8 @@ function data22(){
 }
 
 const cnt = n => n == null ? '' : `<span class="c22">${n}</span>`;
+// a radius list is always shown as just its address: older lists were named "Near ...", newer ones "Around ..." (2 Dec)
+window.campName = n => String(n || '').replace(/^(around|near)\s+/i, '');
 // why these people are on the list, shown under the list you are on (1 Dec)
 const WHY22 = { cb: 'Asked you to ring back', nn: 'Add a number to call them', sol: 'Deceased estates', ll: 'Owners who rent it out' };
 const why22 = (k, icon) => WHY22[k] || (k.startsWith('oh:') ? 'Enquired on this home' : k.startsWith('g:') ? (icon === 'pin' ? 'Homes near this one' : 'Likeliest sellers first') : '');
@@ -68,7 +70,7 @@ function tree22(){ const d = data22(), sum = a => a.reduce((t, x) => t + x.n, 0)
   return (d.cb ? row('cb', 'Call backs', (S.callbacks || []).filter(c => !c.done && !c.today_outcome).length, 'clock', 'l22') : '') +
     (d.nn ? row('nn', 'Needs a number', d.nn, 'phone', 'l22') : '') +
     `<div class="g22">` +
-    sec('radius', 'Radius lists', sum(d.camps), d.camps.map(c => row('g:' + c.name, c.name.replace(/^Around /, ''), c.n, 'pin')), 'None yet. Make one with New call sheet.') +
+    sec('radius', 'Radius lists', sum(d.camps), d.camps.map(c => row('g:' + c.name, campName(c.name), c.n, 'pin')), 'None yet. Make one with New call sheet.') +
     sec('buyers', 'Buyers', d.buyers.reduce((t, x) => t + Math.max(0, (x.total || 0) - (x.done || 0)), 0), d.buyers.map(x => row('oh:' + x.id, shortAddr(x.address || x.title), Math.max(0, (x.total || 0) - (x.done || 0)), 'house')), 'No open home lists. Import one with New call sheet.') +
     sec('suburbs', 'Suburbs', sum(d.subs), d.subs.map(s => row('g:' + s.name, s.name, s.n))) +
     row('sol', 'Solicitors', d.sol, 'scale', 't22') + row('ll', 'Landlords', d.ll, 'key', 't22') + `</div>`; }
@@ -88,7 +90,7 @@ window.r22go = function(k){
 function label22(){ const a = active().key, d = data22();
   if (a === 'cb') return ['Call backs', d.cb]; if (a === 'nn') return ['Needs a number', d.nn]; if (a === 'sol') return ['Solicitors', d.sol]; if (a === 'll') return ['Landlords', d.ll];
   if (a.startsWith('oh:')){ const x = (S.el || []).find(y => y.id === +a.slice(3)); return [x ? shortAddr(x.address || x.title) : 'Open home', x ? Math.max(0, x.total - x.done) : null]; }
-  const g = a.slice(2), c = d.camps.find(x => x.name === g), s = d.subs.find(x => x.name === g); return [g, (c || s || {}).n]; }
+  const g = a.slice(2), c = d.camps.find(x => x.name === g), s = d.subs.find(x => x.name === g); return [c ? campName(g) : g, (c || s || {}).n]; }
 
 function wire(el){ el.onclick = e => { const t = e.target.closest('[data-t]'); if (t){ e.stopPropagation(); return r22toggle(t.dataset.t); }
   const b = e.target.closest('[data-k]'); if (b) r22go(b.dataset.k); }; }

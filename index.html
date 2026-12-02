@@ -204,10 +204,10 @@ body.srch header nav{display:none}body.srch .hsearch{max-width:none;flex:1 1 aut
 @media (max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}}
 body.h-dialer .wrap{padding-bottom:16px!important}
 </style>
-<link rel="preload" href="js/01-base.js?v=338" as="script">
-<link rel="preload" href="js/02-calls.js?v=338" as="script">
-<link rel="preload" href="js/03-leads-pipeline-settings.js?v=338" as="script">
-<link rel="stylesheet" href="v2.css?v=338">
+<link rel="preload" href="js/01-base.js?v=340" as="script">
+<link rel="preload" href="js/02-calls.js?v=340" as="script">
+<link rel="preload" href="js/03-leads-pipeline-settings.js?v=340" as="script">
+<link rel="stylesheet" href="v2.css?v=340">
 </head>
 <body>
 <div id="app"></div>
@@ -433,7 +433,7 @@ async function refreshCalls(first){
   const sig=JSON.stringify([l.rows?.length, (l.rows||[]).map(r=>r.property_id+(r.today_outcome||"")).join(), ov.today_calls, (S.callbacks||[]).length]);
   S.rows = l.rows || []; S.rowsType=type; S.ov = ov; S.holidays = new Set(ov.holidays||[]); saveCallsCache();
   if (S.tab!=="calls" || S.type!==type) return;
-  if (first || sig!==S.callsSig) { S.callsSig=sig; if (!first && ($("#ov").classList.contains("show") || /INPUT|TEXTAREA/.test(document.activeElement?.tagName||""))) { drawProg(); return; } paintCalls(); }
+  if (first || sig!==S.callsSig) { S.callsSig=sig; if (!first && ($("#ov").classList.contains("show") || /INPUT|TEXTAREA/.test(document.activeElement?.tagName||""))) { S.callsDirty=true; drawProg(); return; } S.callsDirty=false; paintCalls(); }
   else drawProg();
 }
 // Today's list kept on the phone, so opening the app shows it straight away while the fresh copy loads behind it
@@ -775,7 +775,10 @@ async function record(id, o, cb){
   const note = notes[id]||null;
   const tm = S.tmDone&&S.tmDone.pid===id ? S.tmDone : S.tm&&S.tm.pid===id ? S.tm : {}; if (S.tm&&S.tm.pid===id) S.tm=null; S.tmDone=null;   // grab the timing before the next card replaces it
   // Update the screen straight away, save in the background
-  const apply = (v)=>{ if(row) row.today_outcome=v; if(cbr){ cbr.today_outcome=v; cbr.done=!!v; }
+  // the same home can sit in a radius list, its suburb and the other list type: mark every copy, so every count drops at once (2 Dec)
+  // looked up each time, so an Undo after the list has refreshed in the background still finds them
+  const copies = ()=>[...new Set([...(S.rows||[]),...(S.rows22s||[]),...(S.rows22l||[])])].filter(x=>x.property_id===id);
+  const apply = (v)=>{ if(window.markLocal6) markLocal6(id,v); copies().forEach(x=>x.today_outcome=v); (S.callbacks||[]).filter(x=>x.property_id===id).forEach(c=>{ c.today_outcome=v; c.done=!!v; });
     if(S.ov){ const d=v?1:-1; S.ov.today_calls+=d; if(o!=="no_answer") S.ov.today_connected+=d; if(o==="appraisal") S.ov.today_appraisals+=d; } };
   apply(o); delete notes[id];
   if (navigator.vibrate) try{ navigator.vibrate(12); }catch{}
@@ -1641,44 +1644,44 @@ window.__boot=()=>{ render(); };
 if (!DEMO && "serviceWorker" in navigator && location.protocol==="https:") navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script>
 <!-- The new design, in load order. Each file wraps functions from the ones before it, so the order matters. -->
-<script src="js/00-format.js?v=338"></script>
-<script src="js/01-base.js?v=338"></script>
-<script src="js/02-calls.js?v=338"></script>
-<script src="js/03-leads-pipeline-settings.js?v=338"></script>
-<script src="js/04-people-openhomes.js?v=338"></script>
-<script src="js/05-messages-sidebar.js?v=338"></script>
-<script src="js/06-fixes-20nov.js?v=338"></script>
-<script src="js/07-crm-callsheets.js?v=338"></script>
-<script src="js/08-card-drops.js?v=338"></script>
-<script src="js/09-tracking-instant.js?v=338"></script>
-<script src="js/10-feel.js?v=338"></script>
-<script src="js/11-tracking-review.js?v=338"></script>
-<script src="js/12-needs-number-rail.js?v=338"></script>
-<script src="js/13-stats.js?v=338"></script>
-<script src="js/14-latest.js?v=338"></script>
-<script src="js/15-inbox.js?v=338"></script>
-<script src="js/16-glmap.js?v=338"></script>
-<script src="js/17-photos.js?v=338"></script>
-<script src="js/18-add-person.js?v=338"></script>
-<script src="js/19-phone-link.js?v=338"></script>
-<script src="js/20-map-speed.js?v=338"></script>
-<script src="js/21-list-calls.js?v=338"></script>
-<script src="js/22-rail.js?v=338"></script>
-<script src="js/23-leads-pipeline.js?v=338"></script>
-<script src="js/24-houses.js?v=338"></script>
-<script src="js/25-board-peek.js?v=338"></script>
-<script src="js/26-board-drag.js?v=338"></script>
-<script src="js/27-drop-finder.js?v=338"></script>
-<script src="js/28-call-fit.js?v=338"></script>
-<script src="js/29-lead-fit.js?v=338"></script>
-<script src="js/30-flow.js?v=338"></script>
-<script src="js/31-listings.js?v=338"></script>
-<script src="js/32-templates.js?v=338"></script>
-<script src="js/33-health.js?v=338"></script>
-<script src="js/34-errors.js?v=338"></script>
-<script src="js/35-money.js?v=338"></script>
-<script src="js/36-undo.js?v=338"></script>
-<script src="js/37-weak-spots.js?v=338"></script>
+<script src="js/00-format.js?v=340"></script>
+<script src="js/01-base.js?v=340"></script>
+<script src="js/02-calls.js?v=340"></script>
+<script src="js/03-leads-pipeline-settings.js?v=340"></script>
+<script src="js/04-people-openhomes.js?v=340"></script>
+<script src="js/05-messages-sidebar.js?v=340"></script>
+<script src="js/06-fixes-20nov.js?v=340"></script>
+<script src="js/07-crm-callsheets.js?v=340"></script>
+<script src="js/08-card-drops.js?v=340"></script>
+<script src="js/09-tracking-instant.js?v=340"></script>
+<script src="js/10-feel.js?v=340"></script>
+<script src="js/11-tracking-review.js?v=340"></script>
+<script src="js/12-needs-number-rail.js?v=340"></script>
+<script src="js/13-stats.js?v=340"></script>
+<script src="js/14-latest.js?v=340"></script>
+<script src="js/15-inbox.js?v=340"></script>
+<script src="js/16-glmap.js?v=340"></script>
+<script src="js/17-photos.js?v=340"></script>
+<script src="js/18-add-person.js?v=340"></script>
+<script src="js/19-phone-link.js?v=340"></script>
+<script src="js/20-map-speed.js?v=340"></script>
+<script src="js/21-list-calls.js?v=340"></script>
+<script src="js/22-rail.js?v=340"></script>
+<script src="js/23-leads-pipeline.js?v=340"></script>
+<script src="js/24-houses.js?v=340"></script>
+<script src="js/25-board-peek.js?v=340"></script>
+<script src="js/26-board-drag.js?v=340"></script>
+<script src="js/27-drop-finder.js?v=340"></script>
+<script src="js/28-call-fit.js?v=340"></script>
+<script src="js/29-lead-fit.js?v=340"></script>
+<script src="js/30-flow.js?v=340"></script>
+<script src="js/31-listings.js?v=340"></script>
+<script src="js/32-templates.js?v=340"></script>
+<script src="js/33-health.js?v=340"></script>
+<script src="js/34-errors.js?v=340"></script>
+<script src="js/35-money.js?v=340"></script>
+<script src="js/36-undo.js?v=340"></script>
+<script src="js/37-weak-spots.js?v=340"></script>
 <script>
 // If one of the app's files failed to load (a dropped connection, or GitHub mid update), reload once instead of
 // showing a half working screen. A second failure in a row is left alone so it can't loop.

@@ -53,9 +53,9 @@ window.demoApi=(function(orig){ return function(action,body){ const r=orig(actio
 function rpBtn(){ return ''; }
 
 // ---------- fixing things after the fact ----------
-async function undoToday(pid,callId){ try{ await api("undo_outcome",{call_id:callId}); }catch(e){ return toast("Couldn't undo. "+e.message); }
-  const row=S.rows.find(x=>x.property_id===pid), cb=(S.callbacks||[]).find(x=>x.property_id===pid);
-  if(row){ row.today_outcome=null; row.history=(row.history||[]).filter(h=>h.id!==callId); } if(cb){ cb.today_outcome=null; cb.done=false; }
+async function undoToday(pid,callId){ try{ await api("undo_outcome",{call_id:callId}); }catch(e){ return toast("Couldn't undo. "+e.message); } if(window.markLocal6) markLocal6(pid,null);
+  [...new Set([...(S.rows||[]),...(S.rows22s||[]),...(S.rows22l||[])])].filter(x=>x.property_id===pid).forEach(row=>{ row.today_outcome=null; row.history=(row.history||[]).filter(h=>h.id!==callId); });
+  (S.callbacks||[]).filter(x=>x.property_id===pid).forEach(cb=>{ cb.today_outcome=null; cb.done=false; });
   if(S.ov) S.ov.today_calls=Math.max(0,(S.ov.today_calls||0)-1);
   toast("Cleared. Pick what happened"); S.pick=pid; drawList(); drawProg(); }
 async function upcomingCB(){
