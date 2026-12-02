@@ -2603,3 +2603,9 @@ body.h-ls31 .pg2{padding:0 0 24px!important;max-width:none!important}
 /* Calls lists (1 Dec): why these people are on the list you are on, one quiet line under its name */
 .r22 button.w22 em{white-space:normal}.r22 button.w22 em small{display:block;margin-top:1px;font-size:12px;font-weight:400;line-height:16px;color:#9aa6b8}
 .r22 button.w22{padding-top:6px!important;padding-bottom:6px!important}
+
+/* Wrong number and Wrong person under the number on the call screen (2 Dec) */
+.wn38{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin-top:8px;flex-wrap:wrap}
+.wn38 .ag38{font-style:normal;font-size:13px;color:#f5b453;margin-right:auto}
+.wn38 button{height:34px;min-height:34px!important;padding:0 12px;border-radius:4px;background:#1b2029;border:1px solid #363e4b;color:#c9d1dd;font-size:13px;font-weight:600}
+.wn38 button:hover{border-color:#5b6576;color:#fff}
