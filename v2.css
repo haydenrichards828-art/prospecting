@@ -2546,7 +2546,12 @@ body.h-ls31 .pg2{padding:0 0 24px!important;max-width:none!important}
 .ltab3.l15 .lt3.h>:nth-child(3){font-size:0}
 
 /* 2 Dec: tag and last spoke on one line, the whole note underneath, nothing cut off */
-.ltab3.l15 .ab15{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding-top:10px;padding-bottom:10px}
+.ltab3.l15 .ab15{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;padding-top:7px;padding-bottom:7px}
 .ltab3.l15 .ab15>.sp42{font-style:normal;font-size:13px;color:#8b94a3;white-space:nowrap}
 .ltab3.l15 .ab15>span{flex:1 0 100%;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.45;overflow-wrap:anywhere}
 .ltab3.l15 .lt3{align-items:center}
+
+/* 2 Dec: Edit listing. The price as shown gets room for a full guide, and the description grows to show all of it */
+.ls35:not(.af39) .gr16.g3{grid-template-columns:2fr 1fr 1fr}
+.ls35 #t_description{field-sizing:content;min-height:64px;max-height:min(40vh,260px);resize:vertical;line-height:1.45}
+@media (max-width:520px){ .ls35:not(.af39) .gr16.g3{grid-template-columns:1fr 1fr} }
