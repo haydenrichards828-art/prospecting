@@ -332,7 +332,7 @@ function addMissing7(addr,sub){ addPerson2(); setTimeout(()=>{ const a=$('#ap_ad
     if((m=txt.match(/Imported ([\d,]+) of ([\d,]+)/))){ const a=num(m[1]),b=num(m[2]); h=bar(a>=b?'Finishing':'Importing',b?a/b:null); }
     else if(/^Reading/.test(txt)){ m=txt.match(/Reading (\d+) of (\d+)/)||txt.match(/page (\d+) of (\d+)/); h=bar('Reading',m?num(m[1])/num(m[2]):null); }
     else if((m=txt.match(/^([\d,]+) files, ([\d,]+) houses, ([\d,]+) with a number/))) h=done(num(m[2]),'houses',num(m[3]),`from ${m[1]} files`);
-    else if((m=txt.match(/([\d,]+) (?:house|houses) found, ([\d,]+) with a number/))) h=done(num(m[1]),'houses',num(m[2]));
+    else if((m=txt.match(/([\d,]+) (?:house|houses|homes?) found, ([\d,]+) with a number/))){ const f=txt.match(/from ([\d,]+) files?/); h=done(num(m[1]),'homes',num(m[2]),f&&num(f[1])>1?`from ${f[1]} files`:''); }
     else if((m=txt.match(/^([\d,]+) rows found, ([\d,]+) with a usable address/))) h=done(num(m[2]),'ready to import',null,num(m[1])>num(m[2])?`${fmt(num(m[1])-num(m[2]))} without an address`:'');
     else if((m=txt.match(/^([\d,]+) notes found/))) h=done(num(m[1]),'notes');
     else h=`<div class="imp8e">${esc(txt.split('\n')[0])}</div>`;
