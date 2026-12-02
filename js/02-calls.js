@@ -8,7 +8,8 @@ function drawProg(){
 }
 // The call screen stays inside the group you started from (a suburb, a call sheet, Solicitors or Call backs) and never moves on to another one
 function grpOf(r){ return r.callback?'Call backs':(grp(r)||'Suburb unknown'); }
-function callQ(){ const all=queue(), f=S.lsub||S.focusSub; if(!f) return all; const g=all.filter(r=>grpOf(r)===f); if(g.length) return g; return f===S.focusSub&&f==='Call backs'?g:(f===S.focusSub&&S.focusType===S.type?g:all); }
+// the list you picked is the only list you call from, even when it runs out (2 Dec): it never falls through to everyone
+function callQ(){ const all=queue(), f=S.lsub||S.focusSub; if(!f) return all; return all.filter(r=>grpOf(r)===f); }
 function curCall(){ const all=callQ(); if(S.pick){ const p=all.find(r=>r.property_id===S.pick); if(p) return p; S.pick=null; } return all.find(r=>!r.today_outcome&&!S.skipped.has(r.property_id)); }
 function drawList(){ if(S.tab!=='calls'||S.searching||!$("#main")) return; $("#main").className='v2main'; if(S.view==='list') return drawList2(); drawCall2(); }
 function hoursStrip(){ return ''; // outside hours is now a warning when you tap call, not a banner
@@ -46,7 +47,7 @@ function drawCall2(){
   const all=callQ();
   if(!S.rows.length&&!all.length){ $("#main").innerHTML=`<div class="empty2">${ic2('search',30)}<b>No list yet for today</b>It builds itself at 4:30am. To build it now, go to Settings.</div>`; return; }
   const r=curCall();
-  if(!r){ $("#main").innerHTML=hoursStrip()+`<div class="empty2">${ic2('check',30,'var(--ok)')}<b>${(()=>{ const f=S.lsub||S.focusSub; return f&&(f===S.focusSub||queue().some(x=>grpOf(x)===f))?`That's everyone in ${esc(f)}`:"That's everyone for today"; })()}</b>${S.skipped.size?`<button class="b2" onclick="S.skipped.clear();drawList()">Go back to ${S.skipped.size} skipped</button>`:''}<button class="b2" onclick="setView('list')">Open the list</button></div>`; return; }
+  if(!r){ $("#main").innerHTML=hoursStrip()+`<div class="empty2">${ic2('check',30,'var(--ok)')}<b>${(()=>{ const f=S.lsub||S.focusSub; return f&&(f===S.focusSub||queue().some(x=>grpOf(x)===f))?`That's everyone in ${esc(typeof campName==='function'?campName(f):f)}`:"That's everyone for today"; })()}</b>${S.skipped.size?`<button class="b2" onclick="S.skipped.clear();drawList()">Go back to ${S.skipped.size} skipped</button>`:''}<button class="b2" onclick="setView('list')">Open the list</button></div>`; return; }
   const id=r.property_id, R=reasonOf(r), note=notes[id]||'', ppl=people(r.owner_name), nm=ppl[0]||'Owner unknown';
   const addr=`${esc(r.street_address||'')}${r.suburb?', '+esc(r.suburb):''}`, rpu=r.street_address||r.suburb?rpUrl(r.street_address,r.suburb,r.rp_link,r.postcode):null;
   const yrs=yrsSince(r.last_sale_date), why=whyRows(r), hist=histRows(r), g=callGroups(r);

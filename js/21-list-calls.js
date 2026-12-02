@@ -22,11 +22,5 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden || !S.listCall21 || S.tab !== 'calls' || S.view !== 'list') return;
   if (!document.querySelector('#ov.show .ls21')) sheet21(S.listCall21);
 });
-// Call screen: at the end of a group, carry on with the rest of today's list instead of sending you back to the list
-window.drawCall2 = (function (orig) { return function () {
-  if (S.view === 'call' && (S.lsub || S.focusSub) && !curCall()) {
-    const rest = queue().filter(r => !r.today_outcome && !S.skipped.has(r.property_id));
-    if (rest.length) { const g = S.lsub || S.focusSub; S.lsub = null; S.focusSub = null; S.pick = null; toast(`That's everyone in ${g}. On to the rest of today's list.`); }
-  }
-  return orig.apply(this, arguments);
-}; })(window.drawCall2);
+// (2 Dec, Hayden: never move someone off the list they are calling. At the end of a list the call screen says it's done,
+// offers the skipped ones and the list, and stays on that list.)
