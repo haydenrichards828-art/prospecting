@@ -63,7 +63,13 @@
     div.querySelectorAll('.lt3[data-id]').forEach(row => { const l = s.find(x => x.id === +row.dataset.id), t = row.querySelector('.tg14'), n = row.querySelector('.n3');
       // a photo of the house beside the name, like the board and Appraisals (2 Dec)
       if (l && n){ const u = aerialUrl(l, PH_SMALL[0], PH_SMALL[1]); n.innerHTML = `<span class="th42">${ic2('house', 18)}${u ? `<img src="${u}" alt="" loading="lazy" onerror="this.remove()">` : ''}</span><span class="nt42">${n.innerHTML}</span>`; }
+      // one date column: when to follow up, and underneath when they were last spoken to (2 Dec)
+      row.querySelectorAll('.b3 a:not(.call)').forEach(a => a.remove());
+      const due = row.children[2], sp = row.querySelector('.ls15');
+      if (l && due && sp && !due.querySelector('.sp42')) due.insertAdjacentHTML('beforeend', `<i class="sp42">${l.last_contact ? 'Spoke ' + sp.textContent.toLowerCase() : 'Never spoken to'}</i>`);
       if (!l || !t || t.classList.contains('by')) return;
       if (TFS[l.timeframe]){ t.textContent = TFS[l.timeframe]; t.classList.add('tf40'); if (RANK[l.timeframe] <= 1) t.classList.add('sn40'); } });
+    const hh = div.querySelector('.lt3.h'); if (hh && hh.children[2]) hh.children[2].textContent = 'Follow up';
     return div.innerHTML; }; })(window.leadsTable3);
+  S.tag23 = null;
 })();

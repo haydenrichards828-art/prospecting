@@ -22,7 +22,7 @@ window.closeOv=(function(orig){ return function(...a){ const r=orig(...a); docum
 // Pipeline board: one column per stage. Click a column name to open that full page, a name to open the person.
 function when3(x,k){ const d=x[k]||x.updated_at; return d?new Date(d).toLocaleDateString('en-AU',{timeZone:'Australia/Sydney',weekday:'short',day:'numeric',month:'short'}):''; }
 function card3(o){ const ph=o.buyer?`<span class="ph3 b">${ic2('search',18)}</span>`:`<span class="ph3">${ic2('house',20)}${o.photo?`<img src="${o.photo}" alt="" loading="lazy" onerror="this.remove()">`:''}</span>`;
-  return `<div class="cd3">${ph}<div class="cx3"><button class="cn3" onclick="${o.open}">${esc(o.name)}</button><span class="ck3"><b class="${o.cls||''}">${esc(o.key)}</b>${o.sub?`&nbsp;&nbsp;${esc(o.sub)}`:''}</span><span class="ca3">${esc(o.addr)}</span></div><div class="cb3">${o.acts}</div></div>`; }
+  return `<div class="cd3" onclick="if(!event.target.closest('.cb3,.cn3'))${esc(o.open)}">${ph}<div class="cx3"><button class="cn3" onclick="${o.open}">${esc(o.name)}</button><span class="ck3"><b class="${o.cls||''}">${esc(o.key)}</b>${o.sub?`&nbsp;&nbsp;${esc(o.sub)}`:''}</span><span class="ca3">${esc(o.addr)}</span></div><div class="cb3">${o.acts}</div></div>`; }
 function telBtn3(p){ return p?`<button aria-label="Call" class="call" onclick="if(hoursOk())openUrl('tel:${esc(String(p).replace(/[^0-9+]/g,''))}')">${ic2('phone',16)}</button>`:''; }
 async function board3(local){
   const rows=local===true&&S.pipe?S.pipe:((await api("pipeline")).rows||[]); S.pipe=rows;
@@ -32,10 +32,10 @@ async function board3(local){
   const n=d=>dueIn(d);
   const lsf=lsFilter5(ls); const lc=lsf.slice(0,S.bfit5||5).map(l=>{ const d=n(l.follow_up); return card3({buyer:hasCriteria(l.buy),photo:aerialUrl(l,PH_SMALL[0],PH_SMALL[1]),name:leadTitle(l),
     key:d===null?'No date':d<0?`${-d} day${d===-1?'':'s'} overdue`:d===0?'Today':dayK3(l.follow_up),cls:d!==null&&d<0?'od':d===0?'td':'',sub:ltype3(l),
-    addr:[l.address,l.suburb].filter(Boolean).join(', '),open:`openLead(${l.id})`,
-    acts:l.phone?`<a class="call" href="tel:${esc(telOf(l.phone))}" aria-label="Call">${ic2('phone',16)}</a><a href="${smsLink(l.phone,'')}" aria-label="Text">${ic2('msg',16)}</a>`:''}); });
+    addr:[l.address,l.suburb].filter(Boolean).join(', ')||(l.phone?fmtPh2(l.phone):''),open:`openLead(${l.id})`,
+    acts:l.phone?`<a class="call" href="tel:${esc(telOf(l.phone))}" aria-label="Call">${ic2('phone',16)}</a>`:''}); });
   const pc=(x,key,cls,sub)=>card3({photo:aerialUrl(x,PH_SMALL[0],PH_SMALL[1]),name:pName(x)||'Owner unknown',key,cls,sub,addr:[x.street_address,x.suburb].filter(Boolean).join(', '),
-    open:`pipeSheet(${x.property_id})`,acts:telBtn3(x.lead_phone||x.phone)+`<button aria-label="Move to the next stage" onclick="pipeSheet(${x.property_id})">${ic2('more',16)}</button>`});
+    open:`pipeSheet(${x.property_id})`,acts:telBtn3(x.lead_phone||x.phone)});
   const src=x=>'from '+(SOURCES[x.source||'calls']||'calls').toLowerCase();
   // appraisals read as when they are ("Today 2pm", "Thu 10:30am"); a past one still here needs an outcome, so it goes red
   const syd=d=>new Date(d).toLocaleDateString('en-CA',{timeZone:'Australia/Sydney'}), dd=(a,b)=>Math.round((Date.parse(syd(a))-Date.parse(syd(b)))/864e5);
@@ -43,18 +43,19 @@ async function board3(local){
   const apK=x=>{ const g=dd(x.appt_at,Date.now()), day=new Date(x.appt_at).toLocaleDateString('en-AU',{timeZone:'Australia/Sydney',day:'numeric',month:'short'});
     return g<0?['Was '+day,'od']:g===0?['Today '+tm(x.appt_at),'td']:g===1?['Tomorrow '+tm(x.appt_at),'']:g<7?[new Date(x.appt_at).toLocaleDateString('en-AU',{timeZone:'Australia/Sydney',weekday:'short'})+' '+tm(x.appt_at),'']:[day+' '+tm(x.appt_at),'']; };
   // once an appraisal has a result, its card says what to do next and the price gap (js/39)
-  const apc=ap.map(x=>{ const r=window.apprCard39&&apprCard39(x); if(r) return pc(x,r.key,r.cls,r.sub); if(!x.appt_at) return pc(x,'Set a time','td',src(x).replace(/^f/,'F')); const [k,c]=apK(x); return pc(x,k,c,src(x).replace(/^f/,'F')); });
+  // each appraisal card says the next job: when it is, that it needs a result, or the next follow up (js/39)
+  const apc=ap.map(x=>{ const r=window.apprCard39&&apprCard39(x); if(r) return pc(x,r.key,r.cls,r.sub);
+    if(window.apprNoResult39&&apprNoResult39(x)) return pc(x,'Needs a result','od','');
+    if(!x.appt_at) return pc(x,'Book a time','td',''); const [k,c]=apK(x); return pc(x,'Appraisal '+k,c,''); });
   // listings read as how long they have been on the market
   const dom=x=>{ const at=x.listed_at||x.updated_at, d=at?dd(Date.now(),at):null; return d===null?'Listed':d<=0?'Listed today':d===1?'1 day on market':d+' days on market'; };
-  const lic=li.map(x=>pc(x,dom(x),'',src(x).replace(/^f/,'F')));
-  const soc=soA.slice(0,S.bfit5||5).map(x=>pc(x,'Sold '+when3(x,'sold_at'),'',src(x).replace(/^f/,'F')));
+  const lic=li.map(x=>pc(x,dom(x),'',''));
   const col=(k,title,count,cards,go,add,more)=>`<section class="bc3 ${k}"><div class="bh3"><button onclick="${go}">${title}</button><span>${count}</span><button class="ad3" aria-label="Add to ${String(title).replace(/<[^>]+>/g,'')}" onclick="${add}">${ic2('plus',16)}</button></div>${cards.join('')||'<p class="be3">Nothing here yet</p>'}<button class="bm3" onclick="${go}">${more}${ic2('chev',14)}</button></section>`;
   $("#main").className='v2main';
   $("#main").innerHTML=`<div class="pg2 bp3"><div class="bd3">
     ${col('ld','Leads',ls.length,lc,"go('leads')",'openLead(null)',`View all ${ls.length} leads`)}
     ${col('ap','Appraisals',apA.length,apc,"sideGo('appraisal')",'openAddPipe()','Open Appraisals')}
-    ${col('ls','Listings',liA.length,lic,"sideGo('listed')",'openAddPipe()','Open Listings')}
-    ${col('sd','Sold',soA.length,soc,"sideGo('sold')",'openAddPipe()','Open Sold')}</div></div>`;
+    ${col('ls','Listings',liA.length,lic,"sideGo('listed')",'openAddPipe()','Open Listings').replace('</section>',soA.length?`<button class="bm3 sd42" onclick="sideGo('sold')">Sold ${soA.length}${ic2('chev',14)}</button></section>`:'</section>')}</div></div>`;
   const s=document.querySelector('.side2'); if(s) s.outerHTML=sideHTML();
   document.querySelectorAll('.tabbtn').forEach(t=>t.textContent='Pipeline');
 }
@@ -69,7 +70,7 @@ window.sideHTML=(function(orig){ return function(){ return orig().replace(`oncli
 function pipeTable3(local){
   const rows=S.pipe||[], list=rows.filter(x=>ptab(x.stage)===S.pst), P=PST[S.pst];
   const when=x=>{ const d=x[PST[x.stage][2]]||x.updated_at; return d?new Date(d).toLocaleDateString('en-AU',{timeZone:'Australia/Sydney',weekday:'short',day:'numeric',month:'short'}):''; };
-  const key=x=>{ const r=window.apprCard39&&apprCard39(x); if(r) return `<span class="lb4"><b class="due3 ${r.cls}">${esc(r.key)}</b><i>${esc(r.sub)}</i></span>`; if(x.stage==='appraisal'){ return x.appt_at?`<b class="due3">${esc(new Date(x.appt_at).toLocaleString('en-AU',{timeZone:'Australia/Sydney',weekday:'short',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}))}</b>`:`<b class="due3 td">Set a time</b>`; } return `<b class="due3">${esc(when(x))}</b>`; };
+  const key=x=>{ const r=window.apprCard39&&apprCard39(x); if(r) return `<span class="lb4"><b class="due3 ${r.cls}">${esc(r.key)}</b><i>${esc(r.sub)}</i></span>`; if(window.apprNoResult39&&apprNoResult39(x)) return `<b class="due3 od">Needs a result</b>`; if(x.stage==='appraisal'){ return x.appt_at?`<b class="due3">${esc(new Date(x.appt_at).toLocaleString('en-AU',{timeZone:'Australia/Sydney',weekday:'short',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}))}</b>`:`<b class="due3 td">Set a time</b>`; } return `<b class="due3">${esc(when(x))}</b>`; };
   const sub=x=>x.stage==='appraisal'?when(x):(x.stage==='listed_other'?'Another agency':'From '+(SOURCES[x.source||'calls']||'calls').toLowerCase());
   const head=`<div class="pt3 h"><span>Name</span><span>Address</span><span>${P[1]==='Booked'?'Appraisal':P[1]}</span><span>${S.pst==='appraisal'?'Booked':'Came from'}</span><span>Last bought</span><span></span></div>`;
   const body=list.map(x=>{ const u=aerialUrl(x,PH_SMALL[0],PH_SMALL[1]), id=x.property_id;

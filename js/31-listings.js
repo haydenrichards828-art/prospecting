@@ -19,6 +19,6 @@
     return `<div class="ls31">` + ts.map(t => { const by = buyersFor(t), top = by.filter(x => x.m.tier === 1).length;
       return `<button class="lr31" onclick="openListingMatches(${t.id})">${thumb(t, 64)}
         <span class="tx"><b>${esc(t.address)}${t.suburb ? `, ${esc(t.suburb)}` : ''}</b><em>${esc(listingLine(t))}</em></span>
-        <span class="mt${by.length ? '' : ' no'}">${by.length ? `<b>${by.length}</b><span><em>${by.length === 1 ? 'lead matches' : 'leads match'}</em>${top ? `<i>${top} in their area</i>` : ''}</span>` : '<em>No leads match yet</em>'}</span>${ic2('chev', 16)}</button>`; }).join('') + '</div>';
+        <span class="mt${top ? '' : ' no'}">${top ? `<b>${top}</b><span><em>${top === 1 ? 'buyer to call' : 'buyers to call'}</em>${by.length > top ? `<i>${by.length - top} more in other areas</i>` : ''}</span>` : by.length ? `<em>${by.length} in other areas</em>` : '<em>No buyers match yet</em>'}</span>${ic2('chev', 16)}</button>`; }).join('') + '</div>';
   };
 })();

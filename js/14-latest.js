@@ -345,4 +345,4 @@ window.card3 = function(o){
   const short = t => String(t || '').replace(/\b(Mon|Tue|Wed|Thu|Fri|Sat|Sun),\s*/g, '').replace(/ overdue\b/, ' late');
   const ph = o.buyer && !o.photo ? `<span class="ph3 b">${ic2('search', 18)}</span>` : `<span class="ph3">${ic2('house', 20)}${o.photo ? `<img src="${o.photo}" alt="" decoding="async" onerror="this.remove()">` : ''}</span>`;
   const key = short(o.key), sub = short(o.sub).replace(/^(Booked [^,]+),\s*from .*$/, '$1');
-  return `<div class="cd3 c16">${ph}<div class="cx3"><button class="cn3" onclick="${o.open}">${esc(o.name)}</button><span class="ca3">${esc(o.addr)}</span><span class="ck3"><em class="tg16 ${o.cls || ''}">${esc(key)}</em>${sub ? `<span>${esc(sub)}</span>` : ''}</span></div><div class="cb3">${o.acts}</div></div>`; };
+  return `<div class="cd3 c16" onclick="if(!event.target.closest('.cb3,.cn3'))${esc(o.open)}">${ph}<div class="cx3"><button class="cn3" onclick="${o.open}">${esc(o.name)}</button><span class="ca3">${esc(o.addr)}</span><span class="ck3"><em class="tg16 ${o.cls || ''}">${esc(key)}</em>${sub ? `<span>${esc(sub)}</span>` : ''}</span></div><div class="cb3">${o.acts}</div></div>`; };

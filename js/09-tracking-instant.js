@@ -55,12 +55,7 @@ async function leadStatus6(id,val){ const l=(S.leads||[]).find(x=>x.id===id); if
 // dragging a lead onto Appraisals or Listings goes through the same steps
 window.drop3=(function(orig){ return async function(e,col){ let d; try{ d=JSON.parse(e.dataTransfer.getData('text/plain')); }catch{ return orig(e,col); }
   if(d.kind==='ld'&&(col==='ap'||col==='ls')){ e.preventDefault(); dragEnd3(); return leadMove6(d.id,col==='ap'?'appraisal':'listed'); } return orig(e,col); }; })(window.drop3);
-// the ⋯ button on each lead card, after call and text
-window.board3=(function(orig){ return async function(local){ const r=await orig(local);
-  document.querySelectorAll('.bd3 .bc3.ld .cd3').forEach(cd=>{ const o=cd.querySelector('.cn3')?.getAttribute('onclick')||'', m=o.match(/openLead\((\d+)\)/); if(!m||cd.querySelector('.lm6')) return;
-    const acts=cd.querySelector('.cb3'); if(!acts) return; const b=document.createElement('button');
-    b.className='lm6'; b.setAttribute('aria-label','Move to the next stage'); b.title='Move to the next stage'; b.innerHTML=ic2('more',16); b.onclick=ev=>{ ev.stopPropagation(); leadMenu6(+m[1]); }; acts.appendChild(b); });
-  return r; }; })(window.board3);
+// the ⋯ button on lead cards was removed 2 Dec: tap the card to open it, drag to move it
 
 // ---------- Lead follow up saves the moment it is tapped (22 Nov): it used to need Save, and closing the panel lost it ----------
 async function fuSave6(){ const o=S.ol; if(!o||!o.id||!o.follow_up) return; const l=(S.leads||[]).find(x=>x.id===o.id), prev=l?l.follow_up:null, val=o.follow_up;
