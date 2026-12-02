@@ -55,7 +55,7 @@ async function board3(local){
   $("#main").innerHTML=`<div class="pg2 bp3"><div class="bd3">
     ${col('ld','Leads',ls.length,lc,"go('leads')",'openLead(null)',`View all ${ls.length} leads`)}
     ${col('ap','Appraisals',apA.length,apc,"sideGo('appraisal')",'openAddPipe()','Open Appraisals')}
-    ${col('ls','Listings',liA.length,lic,"sideGo('listed')",'openAddPipe()','Open Listings').replace('</section>',soA.length?`<button class="bm3 sd42" onclick="sideGo('sold')">Sold ${soA.length}${ic2('chev',14)}</button></section>`:'</section>')}</div></div>`;
+    ${col('ls','Listings',liA.length,lic,"sideGo('listed')",'openAddPipe()','Open Listings')}</div></div>`;
   const s=document.querySelector('.side2'); if(s) s.outerHTML=sideHTML();
   document.querySelectorAll('.tabbtn').forEach(t=>t.textContent='Pipeline');
 }

@@ -22,3 +22,12 @@
     setTimeout(() => { try { const sh = document.querySelector('#sheet.lsheet.two29'); if (sh){ const R = sh.querySelector('.lc29.r'); sh.querySelectorAll(':scope > ' + RIGHT.split(', ').join(', :scope > ')).forEach(e => R.appendChild(e)); sh.querySelectorAll(':scope > :not(.lhead):not(.lrow29)').forEach(e => sh.querySelector('.lc29.l').appendChild(e)); } else fit(); } catch {} }, 250);
     return r; }; })(window.openLead);
 })();
+// 2 Dec: on a computer the address sits beside the name in the header, not on its own line under it
+(function(){
+  function head(){ if (innerWidth < 1000) return; const sh = document.querySelector('#sheet.lsheet'); if (!sh) return;
+    const h = sh.querySelector('.lhead h3'), a = sh.querySelector('.laddr'); if (!h || !a) return;
+    const t = a.textContent.trim(); if (!t) return;
+    let s = sh.querySelector('.lhead .had29'); if (!s){ s = document.createElement('span'); s.className = 'had29'; h.after(s); }
+    s.textContent = t; a.classList.add('moved29'); }
+  window.openLead = (function(o){ return function(...a){ const r = o.apply(this, a); try { head(); } catch {} setTimeout(() => { try { head(); } catch {} }, 260); return r; }; })(window.openLead);
+})();
