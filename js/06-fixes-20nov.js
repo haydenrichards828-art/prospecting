@@ -13,7 +13,7 @@ window.openLead=(function(orig){ return function(id,opts){ opts=opts||{};
   const l=(S.leads||[]).find(x=>x.id===id); if(!l) return;
   if(opts.fresh && !isBuyer2(l)){
     const we=document.getElementById('weditor'); if(we) we.hidden=true; const wv=document.getElementById('wview_box'); if(wv) wv.hidden=true;
-    const bn=sh.querySelector('.banner.info div'); if(bn) bn.textContent=(l.notes||[]).length?'Added to Leads with your call note. Pick when to follow up, then Save.':'Added to Leads. Pick when to follow up, then Save.';
+    const bn=sh.querySelector('.banner.info div'); if(bn) bn.textContent=(l.notes||[]).length?'Added to Leads with your call note. Follow up set for a week, change it below.':'Added to Leads. Follow up set for a week, change it below.';
     const b=[...sh.querySelectorAll('#ln_fu button')].find(x=>x.textContent.trim()==='1 week'); if(b){ b.click(); }
   }
   if(S.fq && opts.fq){

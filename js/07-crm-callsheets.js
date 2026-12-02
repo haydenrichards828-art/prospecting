@@ -71,7 +71,7 @@ function pipeTable3(local){
   const rows=S.pipe||[], list=rows.filter(x=>ptab(x.stage)===S.pst), P=PST[S.pst];
   const when=x=>{ const d=x[PST[x.stage][2]]||x.updated_at; return d?new Date(d).toLocaleDateString('en-AU',{timeZone:'Australia/Sydney',weekday:'short',day:'numeric',month:'short'}):''; };
   const key=x=>{ const r=window.apprCard39&&apprCard39(x); if(r) return `<span class="lb4"><b class="due3 ${r.cls}">${esc(r.key)}</b><i>${esc(r.sub)}</i></span>`; if(window.apprNoResult39&&apprNoResult39(x)) return `<b class="due3 od">Needs a result</b>`; if(x.stage==='appraisal'){ return x.appt_at?`<b class="due3">${esc(new Date(x.appt_at).toLocaleString('en-AU',{timeZone:'Australia/Sydney',weekday:'short',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}))}</b>`:`<b class="due3 td">Set a time</b>`; } return `<b class="due3">${esc(when(x))}</b>`; };
-  const sub=x=>x.stage==='appraisal'?when(x):(x.stage==='listed_other'?'Another agency':'From '+(SOURCES[x.source||'calls']||'calls').toLowerCase());
+  const sub=x=>x.stage==='appraisal'?when(x):(x.stage==='listed_other'?'Another agency':'');
   const head=`<div class="pt3 h"><span>Name</span><span>Address</span><span>${P[1]==='Booked'?'Appraisal':P[1]}</span><span>${S.pst==='appraisal'?'Booked':'Came from'}</span><span>Last bought</span><span></span></div>`;
   const body=list.map(x=>{ const u=aerialUrl(x,PH_SMALL[0],PH_SMALL[1]), id=x.property_id;
     return `<div class="pt3" onclick="pipeSheet(${id})"><span class="n3"><span class="th4">${ic2('house',14)}${u?`<img src="${u}" alt="" loading="lazy" onerror="this.remove()">`:''}</span><b>${esc(pName(x)||'Owner unknown')}</b></span>

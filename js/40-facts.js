@@ -74,5 +74,13 @@
       if (TFS[l.timeframe]){ t.textContent = TFS[l.timeframe]; t.classList.add('tf40'); if (RANK[l.timeframe] <= 1) t.classList.add('sn40'); } });
     const hh = div.querySelector('.lt3.h'); if (hh && hh.children[2]) hh.children[2].textContent = '';
     return div.innerHTML; }; })(window.leadsTable3);
+  // Phone leads list (2 Dec): same facts as the computer list. The tag and when they last spoke on one line, the full note under
+  window.drawLeads = (function(o){ return function(...a){ const r = o.apply(this, a); if (desk2() || S.lview === 'listings') return r;
+    document.querySelectorAll('#main .lr42').forEach(row => { const m = (row.getAttribute('onclick') || '').match(/openLead\((\d+)\)/); if (!m || row.querySelector('.ab42')) return;
+      const l = (S.leads || []).find(x => x.id === +m[1]); if (!l) return; const ab = about14(l), by = ab.t === 'Buyer';
+      const tg = by ? 'Buyer' : (TFS[l.timeframe] || 'Seller'), sp = l.last_contact ? 'Spoke ' + ago14(l.last_contact).toLowerCase() : 'Not spoken to yet';
+      const rt = row.querySelector('.rt2'); if (!rt) return;
+      rt.insertAdjacentHTML('beforeend', `<span class="ab42"><em class="${by ? 'by' : RANK[l.timeframe] <= 1 ? 'sn' : ''}">${esc(tg)}</em><i>${esc(sp)}</i></span>${ab.none ? '' : `<span class="nt42b">${esc(ab.x)}</span>`}`); });
+    return r; }; })(window.drawLeads);
   S.tag23 = null;
 })();

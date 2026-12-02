@@ -2610,3 +2610,32 @@ body.h-ltab.h-lsheet .ltab3.l15 .nn14 b{white-space:normal}
   .side2.fold{width:56px!important;padding-left:5px!important;padding-right:5px!important}
   .side2.fold .grp2 .kids2{left:48px}
 }
+
+/* ---------- Phone audit fixes (2 Dec) ---------- */
+@media (max-width:899px){
+  /* the undo bar sat in the middle of the screen, over the notes box. It now covers the bottom tab bar for its few seconds */
+  body.hastb2 .toast{bottom:calc(6px + env(safe-area-inset-bottom))!important;top:auto!important}
+  /* a lead's name and close button stay at the top while you scroll the sheet */
+  #sheet.lsheet>.lhead{position:sticky;top:0;z-index:20;background:rgb(17,20,25)!important;padding-bottom:10px!important;border-bottom:1px solid #232831!important}
+  #sheet.lsheet>.laddr{padding-top:10px!important}
+  /* beds, baths, cars sit together on the left instead of spread to the edges */
+  .icons2{justify-content:flex-start!important;gap:22px!important}
+  /* first call help: on shorter phones it took the notes box's room, so it only shows where there is space */
+  @media (max-height:799px){ .fh6{display:none!important} }
+  .fh6{padding:6px 10px!important}
+  .fh6 ol{flex-direction:row!important;gap:12px!important;flex-wrap:wrap}
+  .fh6 .lg6{display:none}
+  /* Properties header had no side margin, so the add button touched the edge */
+  .pg2.oldin>.ph2{padding-left:16px!important;padding-right:16px!important}
+  /* "Set a time" stays on one line */
+  .apt4{white-space:nowrap}
+  /* leads list: tag and last spoke, then the full note */
+  .g2 .r2.lr42{align-items:start}
+  .g2 .r2.lr42 .rt2{display:flex;flex-direction:column;gap:3px;min-width:0}
+  .ab42{display:flex;align-items:center;gap:8px;margin-top:3px;flex-wrap:wrap}
+  .ab42 em{font-style:normal;font-size:12px;font-weight:600;padding:2px 7px;border-radius:4px;background:#272d37;color:#c9d1db}
+  .ab42 em.by{background:#2a1f45;color:#c4b5fd}
+  .ab42 em.sn{color:#fbbf24}
+  .ab42 i{font-style:normal;font-size:12px;color:#8b94a3}
+  .nt42b{font-size:14px;line-height:1.4;color:#c9d1db;white-space:normal;overflow-wrap:anywhere}
+}
