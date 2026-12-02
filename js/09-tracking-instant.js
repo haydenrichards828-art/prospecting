@@ -172,9 +172,32 @@ function crmPdfRecords(txt){
   const pieces=txt.split('Status:'), out=[];
   for(let k=0;k<pieces.length-1;k++){ let body=pieces[k+1]; const hb=body.search(HEADER); if(hb>=0) body=body.slice(0,hb);
     const ma=body.match(ADDR); if(!ma) continue; const ad=addr(ma[1]); if(!ad) continue;
-    const ph=[]; for(const m of body.matchAll(PHONE)){ const d=m[2].replace(/\D/g,''); if(d.length>=8&&d.length<=10&&!ph.includes(d)) ph.push(d); }
-    out.push({...ad,owner_name:name(pieces[k]),phone:ph[0]||'',phone2:ph[1]||'',crm_flag:true}); }
+    // every number with its kind (mobile first), and the rest of the report that used to be dropped (2 Dec)
+    const ph=[]; for(const m of body.matchAll(PHONE)){ const d=m[2].replace(/\D/g,''); if(d.length>=8&&d.length<=10&&!ph.some(x=>x.d===d)) ph.push({d,k:{M:'mobile',H:'home',W:'work'}[m[1]]}); }
+    ph.sort((a,b)=>(a.k!=='mobile')-(b.k!=='mobile'));
+    const x=crmExtra(body), own=name(pieces[k]);
+    const row={...ad,owner_name:own,phone:ph[0]?.d||'',phone2:ph[1]?.d||'',phone3:ph[2]?.d||'',phone_kind:ph[0]?.k||'',phone2_kind:ph[1]?.k||'',crm_flag:true,...x.fields};
+    if(x.modified) row.contact_as_of=x.modified;
+    const post=x.postal&&addr(x.postal), same=post&&post.house_number===ad.house_number&&post.street.toLowerCase()===ad.street.toLowerCase()&&post.suburb.toLowerCase()===ad.suburb.toLowerCase();
+    if(post&&!same){ row.owner_address=ws(x.postal);
+      // an owner who doesn't live here and lives locally: where they live is a home to prospect too
+      if(/Owner Absentee/i.test(x.fields.crm_classes||'')&&/^25\d\d$/.test(post.postcode||'')) out.push({...post,owner_name:own,phone:row.phone,phone2:row.phone2,phone_kind:row.phone_kind,phone2_kind:row.phone2_kind,crm_flag:true,contact_as_of:row.contact_as_of,crm_modified:x.fields.crm_modified,crm_created:x.fields.crm_created,owner_email:x.fields.owner_email,crm_classes:'Lives here (owns '+[ad.unit&&ad.unit+'/',ad.house_number,' ',ad.street,', ',ad.suburb].join('').trim()+')'}); }
+    out.push(row); }
   return {rows:out,records:pieces.length-1}; }
+// the rest of a CRM report record: dates, classes, past appraisal prices, email, postal address, agent (2 Dec)
+function crmExtra(body){ const ws=s=>String(s||'').replace(/\s+/g,' ').trim(), MON={jan:1,feb:2,mar:3,apr:4,may:5,jun:6,jul:7,aug:8,sep:9,oct:10,nov:11,dec:12};
+  const day=s=>{ const m=String(s||'').match(/(\d{1,2})\s+([A-Za-z]{3})[a-z]*\s+(\d{4})/); if(!m||!MON[m[2].toLowerCase()]) return ''; return `${m[3]}-${String(MON[m[2].toLowerCase()]).padStart(2,'0')}-${m[1].padStart(2,'0')}`; };
+  const last=(re)=>{ let v=null; for(const m of body.matchAll(re)) v=m; return v; };
+  const mod=last(/Last\s+Modified:\s*(\d{1,2}\s+\w{3,9}\s+\d{4})/g), cre=last(/First\s+Created:\s*(\d{1,2}\s+\w{3,9}\s+\d{4})/g);
+  const cls=(body.match(/Contact\s+Classes:\s*([\s\S]+?)(?=\[|Related|Owner:|Prospective Vendor:|Comments:|Last 3 notes|Primary\s+Owner|$)/i)||[])[1];
+  const apps=[...body.matchAll(/\(\s*Prospect\s*\|\s*(\d{4}-\d{2}-\d{2})\s*\|\s*\$\s*([\d,]+)\s*\)/g)].map(m=>({d:m[1],p:+m[2].replace(/,/g,'')})).filter(a=>a.p>0).sort((a,b)=>a.d<b.d?1:-1);
+  const em=(body.match(/\[E\]:\s*([^\s\[]+@[^\s\[]+)/)||[])[1];
+  const post=(body.match(/\[Postal\]:\s*([\s\S]+?)(?=\[|Spouse:|Owner|Prospective|Tenant:|Buyer:|Comments:|Last 3 notes|Primary\s+Owner|First\s+Created|Full\s+Access|$)/i)||[])[1];
+  const ag=(body.match(/Primary\s+Owner:\s*([\s\S]+?)(?=\s*(?:Full\s+Access|First\s+Created|Last\s+Modified|$))/)||[])[1];
+  const classes=cls?ws(cls).replace(/[;,]\s*$/,''):'';
+  return { modified:day(mod&&mod[1]), postal:post?ws(post):'',
+    fields:{ crm_modified:day(mod&&mod[1]), crm_created:day(cre&&cre[1]), crm_classes:classes, crm_vendor:/Prospective Vendor/i.test(classes)||apps.length>0,
+      crm_appraisal_price:apps[0]?apps[0].p:'', crm_appraisal_date:apps[0]?apps[0].d:'', owner_email:em?em.replace(/[;,.]+$/,''):'', crm_agent:ag?ws(ag):'' } }; }
 async function pdfText(pdfjs,data,onPage){ const doc=await pdfjs.getDocument({data}).promise; let t='';
   for(let p=1;p<=doc.numPages;p++){ const tc=await (await doc.getPage(p)).getTextContent();
     for(const it of tc.items){ t+=it.str+(it.hasEOL?'\n':''); } t+='\n'; onPage&&onPage(p,doc.numPages); } try{ await doc.destroy(); }catch(e){} return t; }
