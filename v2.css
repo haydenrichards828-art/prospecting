@@ -2555,3 +2555,33 @@ body.h-ls31 .pg2{padding:0 0 24px!important;max-width:none!important}
 .ls35:not(.af39) .gr16.g3{grid-template-columns:2fr 1fr 1fr}
 .ls35 #t_description{field-sizing:content;min-height:64px;max-height:min(40vh,260px);resize:vertical;line-height:1.45}
 @media (max-width:520px){ .ls35:not(.af39) .gr16.g3{grid-template-columns:1fr 1fr} }
+
+/* 2 Dec: two column lead sheet. A slim header across the top, then each column scrolls on its own,
+   like the sale history on the call screen, so the call button and notes stay in view beside a long list of matches */
+@media (min-width:1000px){
+  #sheet.lsheet.two29{display:flex!important;flex-direction:column;max-height:min(92dvh,920px)!important;overflow:hidden!important}
+  #sheet.lsheet.two29>.lhead{flex:none;display:flex;align-items:center;padding:12px 12px 12px 16px!important;border-bottom:1px solid #232831!important}
+  #sheet.lsheet.two29>.lhead>div:first-child{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+  #sheet.lsheet.two29>.lhead h3{margin:0}
+  #sheet.lsheet.two29>.lhead .lsub{margin:0;font-size:14px}
+  #sheet.lsheet.two29>.lrow29{flex:1 1 auto;min-height:0;grid-template-rows:minmax(0,1fr)}
+  #sheet.lsheet.two29 .lc29{min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+  #sheet.lsheet.two29 .lc29>.laddr{padding-top:12px!important}
+  #sheet.lsheet.two29 .lc29.r>:first-child{padding-top:12px!important}
+}
+
+/* 2 Dec: with a lead open beside the list, keep showing the tag, last spoke and notes */
+body.h-ltab.h-lsheet .ltab3.l15 .lt3{grid-template-columns:minmax(180px,1fr) minmax(0,1.5fr) 24px 64px!important}
+body.h-ltab.h-lsheet .ltab3.l15 .ab15{display:flex!important}
+body.h-ltab.h-lsheet .ltab3.l15 .lt3>:nth-child(2){display:flex!important}
+body.h-ltab.h-lsheet .ltab3.l15 .lt3>:nth-child(3){display:flex!important}
+body.h-ltab.h-lsheet .ltab3.l15 .lt3.h>:nth-child(2){display:block!important}
+body.h-ltab.h-lsheet .ltab3.l15 .nn14{flex-wrap:wrap;row-gap:0}
+body.h-ltab.h-lsheet .ltab3.l15 .nn14 b{white-space:normal}
+@media (min-width:1000px){
+  #sheet.lsheet>.lhead{align-items:center}
+  #sheet.lsheet>.lhead>div:first-child{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+  #sheet.lsheet>.lhead h3{margin:0}
+  #sheet.lsheet>.lhead .lsub{margin:0;font-size:14px}
+  #sheet.lsheet>.lhead{padding-bottom:6px!important}
+}
