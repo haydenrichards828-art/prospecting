@@ -258,7 +258,7 @@ window.viewMessages = (function(orig){ return async function(){ if (S.msgOld){ S
 window.tabName = (function(orig){ return function(){ return !S.searching && S.tab === 'messages' ? 'Messages' : orig(); }; })(window.tabName);
 // Messages sits under Card drops (30 Nov)
 if (!SIDE.some(x => x[0] === 'messages')) { const i = SIDE.findIndex(x => x[0] === 'drops'); SIDE.splice(i >= 0 ? i + 1 : SIDE.length, 0, ['messages', 'Messages', 'msg']); }
-if (!TB2.some(x => x[0] === 'messages')) TB2.splice(3, 0, ['messages', 'Messages', 'msg']);
+if (!TB2.some(x => x[0] === 'messages')) TB2.splice(TB2.findIndex(x => x[0] === 'more'), 0, ['messages', 'Messages', 'msg']);
 // refresh every minute while Messages is open, so deliveries and focus endings show without a tap
 setInterval(() => { if (S.tab === 'messages' && !S.msgOld && !document.querySelector('#ov.show') && document.activeElement?.id !== 'ib15d') { if (S.ib) S.ib.at = 0; view15().catch(() => {}); } }, 60e3);
 // Focus starts by itself while she is on the call list, if she wants that

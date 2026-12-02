@@ -2530,7 +2530,7 @@ body.h-ls31 .pg2{padding:0 0 24px!important;max-width:none!important}
 .ltab3.l15 .lt3>:nth-child(3){display:flex;flex-direction:column;justify-content:center;gap:2px}
 .sp42{font-style:normal;font-size:13px;color:#858e9c}
 .ltab3.l15 .due3.od{color:#f2f4f7!important;display:inline-flex;align-items:center;gap:8px}
-.ltab3.l15 .due3.od::before{content:'';width:7px;height:7px;border-radius:50%;background:#ef4444;flex:none}
+.ltab3.l15 .due3.od::before{content:none}
 @media(max-width:1199px){ .ltab3.l15 .lt3{grid-template-columns:minmax(170px,1.2fr) minmax(170px,1.6fr) minmax(130px,.9fr) 64px!important} }
 .tb23{display:none!important}
 .bd3 .cd3{cursor:pointer}

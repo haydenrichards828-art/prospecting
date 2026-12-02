@@ -132,8 +132,8 @@ async function qaSave(){ const q=S.qa, name=$('#qa_name').value.trim(), phone=$(
   catch(e){ b.disabled=false; b.textContent='Add lead'; toast(e.message); } }
 
 // Phone: a bottom bar so every page is one tap away
-const TB2=[['calls','Calls','phone'],['leads','Leads','users'],['pipeline','Pipeline','appr'],['more','More','more']];
-function tbHTML2(){ return `<nav id="tb2" aria-label="Pages">${TB2.map(([k,l,ic])=>`<button class="${S.tab===k||(k==='more'&&['drops','insights','settings','messages'].includes(S.tab))?'on':''}" onclick="${k==='more'?'tbMore2()':`closeOv();closePop2();go('${k}')`}">${ic2(ic,20)}<span>${l}</span></button>`).join('')}</nav>`; }
+const TB2=[['calls','Calls','phone'],['pipeline','Pipeline','appr'],['more','More','more']];   // 2 Dec: Leads lives inside Pipeline
+function tbHTML2(){ return `<nav id="tb2" aria-label="Pages">${TB2.map(([k,l,ic])=>`<button class="${S.tab===k||(k==='pipeline'&&S.tab==='leads')||(k==='more'&&['drops','insights','settings','messages'].includes(S.tab))?'on':''}" onclick="${k==='more'?'tbMore2()':`closeOv();closePop2();go('${k}')`}">${ic2(ic,20)}<span>${l}</span></button>`).join('')}</nav>`; }
 function tbMore2(){ openSheet2('More',`<div class="g2">${[['drops','Card drops','mail'],['insights','Stats','chart'],['settings','Settings','gear']].map(([k,l,ic])=>row2(NAVI[k]?NAVI[k][0]:'#4b5565',ic,l,'',chev2(),`closeOv();go('${k}')`)).join('')}</div>`); }
 function tbPaint2(){ if(desk2()){ document.getElementById('tb2')?.remove(); document.body.classList.remove('hastb2'); return; } document.getElementById('tb2')?.remove(); if(!S.token&&!DEMO) return; document.body.insertAdjacentHTML('beforeend',tbHTML2()); document.body.classList.add('hastb2'); }
 // Every render: phone bottom bar
