@@ -60,7 +60,10 @@
   window.leadsTable3 = (function(o){ return function(ls, ...a){
     const s = (ls || []).map(l => ({ ...l, temperature: RANK[l.timeframe] != null ? l.timeframe : 'Unknown' }));
     const h = o.call(this, s, ...a), div = document.createElement('div'); div.innerHTML = h;
-    div.querySelectorAll('.lt3[data-id]').forEach(row => { const l = s.find(x => x.id === +row.dataset.id), t = row.querySelector('.tg14'); if (!l || !t || t.classList.contains('by')) return;
+    div.querySelectorAll('.lt3[data-id]').forEach(row => { const l = s.find(x => x.id === +row.dataset.id), t = row.querySelector('.tg14'), n = row.querySelector('.n3');
+      // a photo of the house beside the name, like the board and Appraisals (2 Dec)
+      if (l && n){ const u = aerialUrl(l, PH_SMALL[0], PH_SMALL[1]); n.innerHTML = `<span class="th42">${ic2('house', 18)}${u ? `<img src="${u}" alt="" loading="lazy" onerror="this.remove()">` : ''}</span><span class="nt42">${n.innerHTML}</span>`; }
+      if (!l || !t || t.classList.contains('by')) return;
       if (TFS[l.timeframe]){ t.textContent = TFS[l.timeframe]; t.classList.add('tf40'); if (RANK[l.timeframe] <= 1) t.classList.add('sn40'); } });
     return div.innerHTML; }; })(window.leadsTable3);
 })();

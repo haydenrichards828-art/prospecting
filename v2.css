@@ -2517,13 +2517,10 @@ body.h-ls31 .pg2{padding:0 0 24px!important;max-width:none!important}
 .fe40 textarea,.fe40 input{flex:1;min-width:0;border-radius:4px!important}
 .fe40 .primary{flex:0 0 auto;height:44px;padding:0 18px;border-radius:4px!important}
 .lt3 .tg14.tf40{color:#c9cfd8}.lt3 .tg14.sn40{color:#ffc864}
-/* The flow in the board's headings (2 Dec): how many got here from the step before, and where people are slipping out */
-.cv41{display:flex;align-items:center;gap:4px;padding:6px 12px;font-size:12px;color:#858e9c;border-bottom:1px solid #232831;background:#14181e}
-.cv41 svg{transform:rotate(90deg);color:#5b6472}.cv41 b{color:#c9cfd8;font-weight:600;font-variant-numeric:tabular-nums}
-.lk41{display:flex;flex-wrap:wrap;gap:6px;padding:8px 12px;border-bottom:1px solid #232831}
-.lk41 button{min-height:30px!important;height:30px;padding:0 10px!important;border-radius:4px!important;border:1px solid #4a2a31!important;background:#2a1a1f!important;color:#ffb3bd!important;font-size:13px!important;font-weight:600;white-space:nowrap}
-.lk41 button b{color:#fff;font-variant-numeric:tabular-nums;margin-left:2px}
-.lk41 button:hover{background:#3a222a!important}
-.shn41{font-weight:400;color:#858e9c;margin-left:6px}
-.fx41{border-bottom:1px solid #232831;background:#14181e;box-sizing:border-box}
-.fx41 .cv41,.fx41 .lk41{border-bottom:0}
+/* Leads table: a photo of the house beside each name (2 Dec) */
+.ltab3.l14 .lt3 .n3{flex-direction:row!important;align-items:center!important;gap:12px!important}
+.nt42{display:flex;flex-direction:column;gap:2px;min-width:0}
+.th42{position:relative;flex:0 0 48px;width:48px;height:48px;border-radius:4px;background:#272d37;display:grid;place-items:center;color:#858e9c;overflow:hidden}
+.th42 img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ltab3.l14 .lt3 .n3{justify-content:flex-start!important}
+.g2 .r2.lr42{grid-template-columns:48px minmax(0,1fr) auto}
