@@ -65,9 +65,10 @@
       if (l && n){ const u = aerialUrl(l, PH_SMALL[0], PH_SMALL[1]); n.innerHTML = `<span class="th42">${ic2('house', 18)}${u ? `<img src="${u}" alt="" loading="lazy" onerror="this.remove()">` : ''}</span><span class="nt42">${n.innerHTML}</span>`; }
       // the follow up column is one line: just when (2 Dec, simpler again)
       row.querySelectorAll('.b3 a:not(.call)').forEach(a => a.remove());
+      row.querySelectorAll('.due3.od').forEach(d => d.title = d.textContent);   // overdue shows as a red dot; hover says how late
       if (!l || !t || t.classList.contains('by')) return;
       if (TFS[l.timeframe]){ t.textContent = TFS[l.timeframe]; t.classList.add('tf40'); if (RANK[l.timeframe] <= 1) t.classList.add('sn40'); } });
-    const hh = div.querySelector('.lt3.h'); if (hh && hh.children[2]) hh.children[2].textContent = 'Follow up';
+    const hh = div.querySelector('.lt3.h'); if (hh && hh.children[2]) hh.children[2].textContent = '';
     return div.innerHTML; }; })(window.leadsTable3);
   S.tag23 = null;
 })();
