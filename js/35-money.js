@@ -2,7 +2,7 @@
 // Every price box reads 1.4m, 950k, 1.4, 950 or 1400000 the same way, shows what it will save as while you type,
 // tidies itself to $1.4m when you leave the box, and flags a price that looks like an extra or missing zero.
 (function(){
-  const SEL = '#t_price_min,#t_price_max,#b_min,#b_max,#qa_max,#ad_max';
+  const SEL = '#t_price_min,#t_price_max,#b_min,#b_max,#qa_max,#ad_max,#ap_low,#ap_high,#ap_hope,#ff_price';
   // One reading for every box: m or k if typed, otherwise under 100 is millions, under 10,000 is thousands
   function read(s){ s = String(s || '').toLowerCase().replace(/[$,\s]/g, ''); if (!s) return null;
     const m = s.match(/^(\d+(?:\.\d+)?)(m|mil|million|k|thousand)?$/); if (!m) return NaN; let n = +m[1];

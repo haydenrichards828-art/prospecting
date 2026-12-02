@@ -42,7 +42,8 @@ async function board3(local){
   const tm=d=>new Date(d).toLocaleTimeString('en-AU',{timeZone:'Australia/Sydney',hour:'numeric',minute:'2-digit'}).replace(':00','').replace(/\s/g,'').toLowerCase();
   const apK=x=>{ const g=dd(x.appt_at,Date.now()), day=new Date(x.appt_at).toLocaleDateString('en-AU',{timeZone:'Australia/Sydney',day:'numeric',month:'short'});
     return g<0?['Was '+day,'od']:g===0?['Today '+tm(x.appt_at),'td']:g===1?['Tomorrow '+tm(x.appt_at),'']:g<7?[new Date(x.appt_at).toLocaleDateString('en-AU',{timeZone:'Australia/Sydney',weekday:'short'})+' '+tm(x.appt_at),'']:[day+' '+tm(x.appt_at),'']; };
-  const apc=ap.map(x=>{ if(!x.appt_at) return pc(x,'Set a time','td',src(x).replace(/^f/,'F')); const [k,c]=apK(x); return pc(x,k,c,src(x).replace(/^f/,'F')); });
+  // once an appraisal has a result, its card says what to do next and the price gap (js/39)
+  const apc=ap.map(x=>{ const r=window.apprCard39&&apprCard39(x); if(r) return pc(x,r.key,r.cls,r.sub); if(!x.appt_at) return pc(x,'Set a time','td',src(x).replace(/^f/,'F')); const [k,c]=apK(x); return pc(x,k,c,src(x).replace(/^f/,'F')); });
   // listings read as how long they have been on the market
   const dom=x=>{ const at=x.listed_at||x.updated_at, d=at?dd(Date.now(),at):null; return d===null?'Listed':d<=0?'Listed today':d===1?'1 day on market':d+' days on market'; };
   const lic=li.map(x=>pc(x,dom(x),'',src(x).replace(/^f/,'F')));
@@ -68,7 +69,7 @@ window.sideHTML=(function(orig){ return function(){ return orig().replace(`oncli
 function pipeTable3(local){
   const rows=S.pipe||[], list=rows.filter(x=>ptab(x.stage)===S.pst), P=PST[S.pst];
   const when=x=>{ const d=x[PST[x.stage][2]]||x.updated_at; return d?new Date(d).toLocaleDateString('en-AU',{timeZone:'Australia/Sydney',weekday:'short',day:'numeric',month:'short'}):''; };
-  const key=x=>{ if(x.stage==='appraisal'){ return x.appt_at?`<b class="due3">${esc(new Date(x.appt_at).toLocaleString('en-AU',{timeZone:'Australia/Sydney',weekday:'short',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}))}</b>`:`<b class="due3 td">Set a time</b>`; } return `<b class="due3">${esc(when(x))}</b>`; };
+  const key=x=>{ const r=window.apprCard39&&apprCard39(x); if(r) return `<span class="lb4"><b class="due3 ${r.cls}">${esc(r.key)}</b><i>${esc(r.sub)}</i></span>`; if(x.stage==='appraisal'){ return x.appt_at?`<b class="due3">${esc(new Date(x.appt_at).toLocaleString('en-AU',{timeZone:'Australia/Sydney',weekday:'short',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}))}</b>`:`<b class="due3 td">Set a time</b>`; } return `<b class="due3">${esc(when(x))}</b>`; };
   const sub=x=>x.stage==='appraisal'?when(x):(x.stage==='listed_other'?'Another agency':'From '+(SOURCES[x.source||'calls']||'calls').toLowerCase());
   const head=`<div class="pt3 h"><span>Name</span><span>Address</span><span>${P[1]==='Booked'?'Appraisal':P[1]}</span><span>${S.pst==='appraisal'?'Booked':'Came from'}</span><span>Last bought</span><span></span></div>`;
   const body=list.map(x=>{ const u=aerialUrl(x,PH_SMALL[0],PH_SMALL[1]), id=x.property_id;
