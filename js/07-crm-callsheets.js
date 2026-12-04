@@ -72,15 +72,28 @@ function pipeTable3(local){
   const when=x=>{ const d=x[PST[x.stage][2]]||x.updated_at; return d?new Date(d).toLocaleDateString('en-AU',{timeZone:'Australia/Sydney',weekday:'short',day:'numeric',month:'short'}):''; };
   const key=x=>{ const r=window.apprCard39&&apprCard39(x); if(r) return `<span class="lb4"><b class="due3 ${r.cls}">${esc(r.key)}</b><i>${esc(r.sub)}</i></span>`; if(window.apprNoResult39&&apprNoResult39(x)) return `<b class="due3 od">Needs a result</b>`; if(x.stage==='appraisal'){ return x.appt_at?`<b class="due3">${esc(new Date(x.appt_at).toLocaleString('en-AU',{timeZone:'Australia/Sydney',weekday:'short',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}))}</b>`:`<b class="due3 td">Set a time</b>`; } return `<b class="due3">${esc(when(x))}</b>`; };
   const sub=x=>x.stage==='appraisal'?when(x):(x.stage==='listed_other'?'Another agency':'');
-  const head=`<div class="pt3 h"><span>Name</span><span>Address</span><span>${P[1]==='Booked'?'Appraisal':P[1]}</span><span>${S.pst==='appraisal'?'Booked':'Came from'}</span><span>Last bought</span><span></span></div>`;
-  const body=list.map(x=>{ const u=aerialUrl(x,PH_SMALL[0],PH_SMALL[1]), id=x.property_id;
-    return `<div class="pt3" onclick="pipeSheet(${id})"><span class="n3"><span class="th4">${ic2('house',14)}${u?`<img src="${u}" alt="" loading="lazy" onerror="this.remove()">`:''}</span><b>${esc(pName(x)||'Owner unknown')}</b></span>
-     <span><span class="ad4">${esc([x.street_address,x.suburb].filter(Boolean).join(', '))}</span></span><span>${key(x)}</span><span>${x.stage==='appraisal'?`<span class="lb4"><b class="due3">${esc(when(x))}</b><i>From ${esc((SOURCES[x.source||'calls']||'calls').toLowerCase())}</i></span>`:esc(sub(x))}</span>
-     <span class="lb4">${x.last_sale_date?`<b class="due3">${x.last_sale_price?esc(price2(x.last_sale_price)):'Price n/a'}</b><i>${String(x.last_sale_date).slice(0,4)}</i>`:'<i>No sale on record</i>'}</span>
-     <span class="ac3">${PNEXT[x.stage].map(([s2,l],i)=>`<button class="${i===0&&!pBad(s2)?'go':''}" onclick="event.stopPropagation();setStage(${id},'${s2}')">${l}</button>`).join('')}${(x.lead_phone||x.phone)?`<button class="cl" aria-label="Call" onclick="event.stopPropagation();if(hoursOk())openUrl('tel:${esc(String(x.lead_phone||x.phone).replace(/[^0-9+]/g,''))}')">${ic2('phone',16)}</button>`:'<span class="cl clx" aria-hidden="true"></span>'}</span></div>`; }).join('');
+  // 4 Dec: same layout as the Leads table. Photo, name and address on the left; a chip, one grey line and the note in the middle; buttons on the right
+  const day=d=>d?new Date(d).toLocaleDateString('en-AU',{timeZone:'Australia/Sydney',weekday:'short',day:'numeric',month:'short'}):'';
+  const dom=x=>{ const d=x[PST[x.stage][2]]||x.updated_at; if(!d) return ''; const n=Math.floor((Date.now()-new Date(d))/864e5); return n<1?'Listed today':n+' day'+(n===1?'':'s')+' on market'; };
+  const about=x=>{ let chip='', cls='', line='';
+    if(x.stage==='appraisal'){ const r=window.apprCard39&&apprCard39(x);
+      if(r){ chip=r.key; line=r.sub||''; cls=r.cls||''; }
+      else if(window.apprNoResult39&&apprNoResult39(x)){ chip='Needs a result'; cls='od'; line=x.appt_at?'Appraised '+day(x.appt_at):''; }
+      else if(x.appt_at){ chip=new Date(x.appt_at).toLocaleString('en-AU',{timeZone:'Australia/Sydney',weekday:'short',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}).replace(/:00/,''); line='Appraisal booked'; }
+      else { chip='Book a time'; line='Booked '+day(x[PST[x.stage][2]]||x.updated_at); } }
+    else if(x.stage==='listed'){ chip=dom(x); line='Listed '+day(x[PST[x.stage][2]]||x.updated_at); cls='ok'; }
+    else if(x.stage==='sold'){ chip='Sold'; line=day(x[PST[x.stage][2]]||x.updated_at); cls='ok'; }
+    else { chip=PST[x.stage]?PST[x.stage][1]:x.stage; line=day(x[PST[x.stage][2]]||x.updated_at); }
+    return `<span class="ab15"><em class="tg14 pc44 ${cls}">${esc(chip)}</em>${line?`<i class="sp42">${esc(line)}</i>`:''}${x.notes?`<span>${esc(x.notes)}</span>`:''}</span>`; };
+  const what={appraisal:'Appraisal',listed:'Listing',sold:'Sale'}[S.pst]||'Name';
+  const head=`<div class="lt3 h"><span>${what}</span><span>About them</span><span></span></div>`;
+  const body=list.map(x=>{ const u=aerialUrl(x,PH_SMALL[0],PH_SMALL[1]), id=x.property_id, ph=x.lead_phone||x.phone;
+    return `<div class="lt3" onclick="pipeSheet(${id})"><span class="n3"><span class="th42">${ic2('house',18)}${u?`<img src="${u}" alt="" loading="lazy" onerror="this.remove()">`:''}</span><span class="nt42"><span class="nn14"><b>${esc(pName(x)||'Owner unknown')}</b></span><em class="na14">${esc([x.street_address,x.suburb].filter(Boolean).join(', '))}</em></span></span>
+     ${about(x)}
+     <span class="ac44">${PNEXT[x.stage].map(([s2,l],i)=>`<button class="${i===0&&!pBad(s2)?'go':''}" onclick="event.stopPropagation();setStage(${id},'${s2}')">${l}</button>`).join('')}${ph?`<button class="cl" aria-label="Call" onclick="event.stopPropagation();if(hoursOk())openUrl('tel:${esc(String(ph).replace(/[^0-9+]/g,''))}')">${ic2('phone',16)}</button>`:''}</span></div>`; }).join('');
   $("#main").className='v2main';
   $("#main").innerHTML=`<div class="pg2 pl3"><div class="ph2"><button class="b2 pri" onclick="openAddPipe()" aria-label="Add">${ic2('plus',18)}<span>Add</span></button></div>
-   ${list.length?`<div class="ltab3">${head}${body}</div>`:`<div class="empty2"><b>${S.pst==='sold'?'Nothing sold yet':`No ${P[0].toLowerCase()} yet`}</b>${S.pst==='appraisal'?'Book one from the call list and it shows up here.':''}</div>`}</div>`;
+   ${list.length?`<div class="ltab3 l15 pp44" style="--ac44:${{appraisal:'430px',listed:'280px',sold:'80px'}[S.pst]||'300px'}">${head}${body}</div>`:`<div class="empty2"><b>${S.pst==='sold'?'Nothing sold yet':`No ${P[0].toLowerCase()} yet`}</b>${S.pst==='appraisal'?'Book one from the call list and it shows up here.':''}</div>`}</div>`;
 }
 // Pipeline page: Appraisals and Listings tables on desktop
 window.viewPipeline=(function(orig){ return async function(local){ const r=await orig(local); if(S.pst!=='board'&&desk2()&&PST[S.pst]) pipeTable3(); return r; }; })(window.viewPipeline);

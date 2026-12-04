@@ -17,7 +17,7 @@ const STATES=[
  ['board',"sideGo('board')"],
  ['lead menu',"sideGo('board');setTimeout(()=>{document.querySelector('.bc3.ld .cd3')?.click();setTimeout(()=>document.querySelector('#sheet .ldots2')?.click(),400)},500)"],
  ['appraisals',"sideGo('appraisal')"],
- ['appraisal open',"sideGo('appraisal');setTimeout(()=>document.querySelector('.pt3:not(.h), .cd3 .cn3')?.click(),500)"],
+ ['appraisal open',"sideGo('appraisal');setTimeout(()=>document.querySelector('.pp44 .lt3:not(.h), .cd3 .cn3')?.click(),500)"],
  ['listings',"sideGo('listed')"],
  ['card drops',"go('drops')"],
  ['drop filters',"go('drops');setTimeout(()=>document.querySelector('.dfb5')?.click(),900)"],

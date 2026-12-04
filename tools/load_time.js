@@ -5,7 +5,7 @@
 // Usage: PW=... node tools/load_time.js [cold_ms] [warm_ms]
 const {chromium}=require(process.env.PW||'playwright'); const fs=require('fs'), os=require('os'), path=require('path');
 const URL='http://localhost:8765/index.html', COLD=+(process.argv[2]||2000), WARM=+(process.argv[3]||400);
-const CONTENT={calls:'a.num2:visible, a.pnum2:visible', board:'.cd3', leads:'.lt3:not(.h), .r2', insights:'.s9 .tot9', appraisal:'.pt3:not(.h), .cd3'};
+const CONTENT={calls:'a.num2:visible, a.pnum2:visible', board:'.cd3', leads:'.lt3:not(.h), .r2', insights:'.s9 .tot9', appraisal:'.pp44 .lt3:not(.h), .cd3'};
 const SWITCH={board:"sideGo('board')", leads:"sideGo('leads')", insights:"go('insights')", appraisal:"sideGo('appraisal')"};
 (async()=>{
   const b0=await chromium.launch(); const p0=await b0.newPage(); await p0.goto(URL+'#demo'); await p0.waitForTimeout(1200);
