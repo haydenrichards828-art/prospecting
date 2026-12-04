@@ -83,6 +83,7 @@ window.render = (function(o){ return function(...a){ const x = o.apply(this, a);
 // Follow ups due (24 Nov): no more popup of names. The same small orange button as on the Leads page,
 // phone and number, sits in the corner; tapping it calls the due leads one after another.
 window.paintReminders = function(){ document.getElementById('rem2')?.remove(); const it = S.remind || []; if (!it.length || S.tab === 'leads') return;
+  if (S.tab === 'calls' && !desk2()) return;   // 4 Dec: on a phone it sat over Skip and More on the call screen. Due follow ups are on Pipeline, Leads
   const n = it.length;
   document.body.insertAdjacentHTML('beforeend', `<button id="rem2" class="rem14" onclick="remGo14()" aria-label="${n} follow up${n === 1 ? '' : 's'} due, call them" title="${n} follow up${n === 1 ? '' : 's'} due. Tap to call them one after another">${ic2('phone', 18)}<span>${n}</span></button>`); };
 function remGo14(){ document.getElementById('rem2')?.remove(); go('leads'); setTimeout(() => { try { fqStart(); } catch {} }, 250); }
