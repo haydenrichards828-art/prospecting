@@ -2679,3 +2679,25 @@ body:not(.h-lsheet) .ltab3.l15:not(.pp44) .lt3{grid-template-columns:clamp(260px
 .ltab3.l15.pp44 .gh44 i{width:8px;height:8px;border-radius:50%}
 .ltab3.l15.pp44 .gh44 b{font-size:14px;font-weight:600;color:#f2f4f7}.ltab3.l15.pp44 .gh44 em{font-style:normal;color:#8b94a3;font-size:14px}
 .ltab3.l15.pp44 .od44{width:10px;height:10px;border-radius:50%;background:#ef4444;margin:0 6px 0 4px;flex:none}
+
+/* ---------- Phone audit, 4 Dec (HAY-14) ---------- */
+@media (max-width:899px){
+  /* Calls list: room under the header, and the suburb count no longer clipped */
+  .rail22{padding-top:12px!important}
+  .rail22 .p22 .c22{padding:0 7px!important;min-width:28px!important;border-radius:4px!important}
+  /* Leads: one row for the switch, the follow ups button and Add, instead of a button stranded on its own row */
+  .pg2 .ph2{flex-wrap:nowrap!important;gap:8px!important}
+  .pg2 .ph2 .seg2{min-width:0!important;flex:1 1 auto}
+  .pg2 .ph2 .fqb2{order:2;flex:none;height:44px!important;padding:0 12px!important;gap:6px!important;margin:0!important;border-radius:4px!important}
+  .pg2 .ph2 .fqb2 span{display:none}
+  .pg2 .ph2 .fqb2::after{content:attr(data-n);font-size:16px;font-weight:700}
+  .pg2 .ph2>.b2.pri{order:3;flex:none;width:44px;padding:0!important;border-radius:4px!important}
+  .pg2 .ph2 .seg2,.pg2 .ph2 .seg2 button{border-radius:4px!important}
+  /* sheets: sharp corners like the rest of the app */
+  #sheet,#sheet.v2s,.sheet2{border-radius:0!important}
+  /* pipeline board: the edge tab is a quiet square strip, not a big orange slab */
+  .tab25{border-radius:0!important;background-color:#2a313c!important;max-width:24px}
+  .tab25.ld{background-color:#2a313c!important}
+  /* lists run edge to edge, like Calls and Appraisals */
+  .pg2>.g2{margin-left:-16px!important;margin-right:-16px!important;border-radius:0!important;border-left:0!important;border-right:0!important}
+}
