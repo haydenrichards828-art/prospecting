@@ -1,0 +1,51 @@
+# Instant agents: the Supabase function linear-hook sends a repository_dispatch
+# (lane-screens, lane-database or lane-server) the moment a Linear issue is ready.
+# One job per issue, so several issues run side by side.
+name: Prospect lane agent
+on:
+  repository_dispatch:
+    types: [lane-screens, lane-database, lane-server]
+permissions:
+  contents: write
+concurrency:
+  group: issue-${{ github.event.client_payload.issue }}
+  cancel-in-progress: false
+jobs:
+  agent:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - name: Set up Playwright (screens lane)
+        if: github.event.action == 'lane-screens'
+        run: npm i -g playwright@1 && npx -y playwright install --with-deps chromium
+      - name: Build prompt and tools
+        env:
+          ISSUE: ${{ github.event.client_payload.issue }}
+          LANE: ${{ github.event.action }}
+        run: |
+          case "$ISSUE" in HAY-[0-9]*) ;; *) echo "bad issue id"; exit 1;; esac
+          L=${LANE#lane-}
+          NAME=$(echo "$L" | sed 's/./\U&/')
+          sed -e "s/ISSUE_ID/$ISSUE/g" -e "s/LANE_NAME/$NAME/g" .github/lanes/common.md > /tmp/prompt.md
+          echo >> /tmp/prompt.md; cat .github/lanes/$L.md >> /tmp/prompt.md
+          git config user.name "Prospect agent"; git config user.email "agent@users.noreply.github.com"
+          cat > /tmp/mcp.json <<'JSON'
+          {"mcpServers":{
+            "linear":{"type":"http","url":"https://mcp.linear.app/mcp","headers":{"Authorization":"Bearer ${LINEAR_API_KEY}"}},
+            "supabase":{"command":"npx","args":["-y","@supabase/mcp-server-supabase@latest","--project-ref=hywtghpfhhvbygunokca"],"env":{"SUPABASE_ACCESS_TOKEN":"${SUPABASE_ACCESS_TOKEN}"}}
+          }}
+          JSON
+          { echo 'PROMPT<<EOP'; cat /tmp/prompt.md; echo 'EOP'; } >> "$GITHUB_ENV"
+      - uses: anthropics/claude-code-action@v1
+        env:
+          LINEAR_API_KEY: ${{ secrets.LINEAR_API_KEY }}
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          prompt: ${{ env.PROMPT }}
+          claude_args: >-
+            --model claude-opus-5-5
+            --mcp-config /tmp/mcp.json
+            --allowedTools "Bash,Read,Edit,Write,Glob,Grep,mcp__linear,mcp__supabase"
