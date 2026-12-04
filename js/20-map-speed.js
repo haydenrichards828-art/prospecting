@@ -60,3 +60,17 @@ if (window.loadLeaflet) window.loadLeaflet = (function(o){ return function(...a)
       m.insertAdjacentHTML('beforeend', `<div class="gpu20" id="gpu20"><b>Zooming may stutter on this computer</b><span>Your browser isn't using the graphics chip. Turn it on in ${where}: <i>Use graphics acceleration when available</i>, then relaunch the browser.</span><button class="b2" onclick="gpuOk20()">Got it</button></div>`); }, 1500);
     return r; }; })(window.drawDrops);
 })();
+
+// ---------- Card drop map opens without waiting (4 Dec, HAY-13) ----------
+// The map code (about 1 MB) and the saved addresses used to load only when Card drops was opened, so the first open each
+// session sat on a blank map. A few seconds after the app starts, once it is idle, both are fetched in the background.
+(function(){
+  const warm = () => { if (document.hidden) return;
+    try { if (window.GL16 && GL16.on && !window.maplibregl){ const add = (tag, at) => { const e = document.createElement(tag); Object.assign(e, at); document.head.appendChild(e); };
+        add('link', { rel: 'prefetch', href: 'https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js', as: 'script' });
+        add('link', { rel: 'prefetch', href: 'https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css', as: 'style' }); }
+      else if (!(window.L && L.heatLayer) && window.loadLeaflet) loadLeaflet().catch(() => {}); } catch {}
+    try { if (!S.dropsRaw && window.idbGet) idbGet('drops').then(c => { if (c && c.version && !S.dropsRaw){ S.dropsRaw = c; S.dropMarks = c.marks || null; } }).catch(() => {}); } catch {} };
+  const later = () => (window.requestIdleCallback ? requestIdleCallback(warm, { timeout: 6000 }) : setTimeout(warm, 1000));
+  if (document.readyState === 'complete') setTimeout(later, 4000); else addEventListener('load', () => setTimeout(later, 4000), { once: true });
+})();
