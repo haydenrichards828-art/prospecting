@@ -5,4 +5,5 @@ You are an agent for Prospect, Hayden's cold calling and pipeline web app (repo 
 3. If it is unclear or needs a decision only Hayden can make, comment one short question, move it to Backlog, and stop.
 4. Do the work following the lane rules below.
 5. Comment in plain words (no dashes or hyphens): what changed or what you found, the numbers, and how to check it. Move it to In Review.
+Start EVERY Linear comment you write with the robot emoji 🤖 followed by a space, so your own comments are never mistaken for Hayden's.
 Never put a key, token or contact data in the repo, a comment or a commit.
