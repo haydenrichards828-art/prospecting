@@ -87,10 +87,19 @@ function pipeTable3(local){
     return `<span class="ab15"><em class="tg14 pc44 ${cls}">${esc(chip)}</em>${line?`<i class="sp42">${esc(line)}</i>`:''}${x.notes?`<span>${esc(x.notes)}</span>`:''}</span>`; };
   const what={appraisal:'Appraisal',listed:'Listing',sold:'Sale'}[S.pst]||'Name';
   const head=`<div class="lt3 h"><span>${what}</span><span>About them</span><span></span></div>`;
-  const body=list.map(x=>{ const u=aerialUrl(x,PH_SMALL[0],PH_SMALL[1]), id=x.property_id, ph=x.lead_phone||x.phone;
+  // 4 Dec: who needs calling, grouped like Leads. Appraisals: no result yet is overdue, else the next follow up or the appraisal time.
+  // Listings: the vendor is due a call a week after the last one (or a week after listing)
+  const dueOf=x=>{ if(x.stage==='appraisal'){ if(window.apprNoResult39&&apprNoResult39(x)) return new Date(x.appt_at||x.updated_at); if(x.fu_at) return new Date(x.fu_at); if(x.appt_at) return new Date(x.appt_at); return null; }
+    if(x.stage==='listed'){ const b=x.last_call||x[PST[x.stage][2]]||x.updated_at; return b?new Date(new Date(b).getTime()+7*864e5):null; } return null; };
+  const syd=d=>new Date(d).toLocaleDateString('en-CA',{timeZone:'Australia/Sydney'}), today=syd(Date.now());
+  const bucket=x=>{ const d=dueOf(x); if(!d) return 4; const k=syd(d); if(k<today||(x.stage==='appraisal'&&window.apprNoResult39&&apprNoResult39(x))) return 0; if(k===today) return 1; if(d-Date.now()<7*864e5) return 2; return 3; };
+  const GN=[['Overdue','#ef4444'],['Today','#3b82f6'],['Next 7 days',''],['Later',''],['No date','']];
+  const grouped=S.pst==='sold'?null:GN.map((g,i)=>[g,list.filter(x=>bucket(x)===i).sort((a,b)=>(dueOf(a)||0)-(dueOf(b)||0))]).filter(g=>g[1].length);
+  const row=x=>{ const u=aerialUrl(x,PH_SMALL[0],PH_SMALL[1]), id=x.property_id, ph=x.lead_phone||x.phone;
     return `<div class="lt3" onclick="pipeSheet(${id})"><span class="n3"><span class="th42">${ic2('house',18)}${u?`<img src="${u}" alt="" loading="lazy" onerror="this.remove()">`:''}</span><span class="nt42"><span class="nn14"><b>${esc(pName(x)||'Owner unknown')}</b></span><em class="na14">${esc([x.street_address,x.suburb].filter(Boolean).join(', '))}</em></span></span>
      ${about(x)}
-     <span class="ac44">${PNEXT[x.stage].map(([s2,l],i)=>`<button class="${i===0&&!pBad(s2)?'go':''}" onclick="event.stopPropagation();setStage(${id},'${s2}')">${l}</button>`).join('')}${ph?`<button class="cl" aria-label="Call" onclick="event.stopPropagation();if(hoursOk())openUrl('tel:${esc(String(ph).replace(/[^0-9+]/g,''))}')">${ic2('phone',16)}</button>`:''}</span></div>`; }).join('');
+     <span class="ac44">${PNEXT[x.stage].map(([s2,l],i)=>`<button class="${i===0&&!pBad(s2)?'go':''}" onclick="event.stopPropagation();setStage(${id},'${s2}')">${l}</button>`).join('')}${bucket(x)===0&&S.pst!=='sold'?'<i class="od44" title="Overdue"></i>':''}${ph?`<button class="cl" aria-label="Call" onclick="event.stopPropagation();if(hoursOk())openUrl('tel:${esc(String(ph).replace(/[^0-9+]/g,''))}')">${ic2('phone',16)}</button>`:''}</span></div>`; };
+  const body=grouped?grouped.map(([g,xs])=>`<div class="lt3 gh44"><span><i style="${g[1]?'background:'+g[1]:'display:none'}"></i><b>${g[0]}</b><em>${xs.length}</em></span></div>`+xs.map(row).join('')).join(''):list.map(row).join('');
   $("#main").className='v2main';
   $("#main").innerHTML=`<div class="pg2 pl3"><div class="ph2"><button class="b2 pri" onclick="openAddPipe()" aria-label="Add">${ic2('plus',18)}<span>Add</span></button></div>
    ${list.length?`<div class="ltab3 l15 pp44" style="--ac44:${{appraisal:'430px',listed:'280px',sold:'80px'}[S.pst]||'300px'}">${head}${body}</div>`:`<div class="empty2"><b>${S.pst==='sold'?'Nothing sold yet':`No ${P[0].toLowerCase()} yet`}</b>${S.pst==='appraisal'?'Book one from the call list and it shows up here.':''}</div>`}</div>`;
