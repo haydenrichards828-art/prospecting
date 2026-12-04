@@ -34,10 +34,4 @@
       () => { lists.forEach((a, i) => { a.length = 0; a.push(...before[i]); rowsBefore[i].forEach(s => { s.x.phone = s.phone; s.x.owner_phone = s.owner_phone; s.x.phone2 = s.phone2; }); });
         S.pick = pid; drawList(); }); };
 })();
-// On a phone the call screen has no room under the number, so the two sit at the top of More there (on a computer too)
-window.moreSheet2 = (function(o){ return function(id){ o(id);
-  const r = [...(S.rows || [])].find(x => x.property_id === id), g = document.querySelector('#sheet .sb2 .g2');
-  if (!g || !r || !r.phone || r.callback) return;
-  const old = r.contact_as_of && (Date.now() - new Date(r.contact_as_of)) > 2 * 365.25 * 864e5 ? `Details from ${String(r.contact_as_of).slice(0, 4)}. ` : '';
-  g.insertAdjacentHTML('afterbegin', row2('#b45309', 'x', 'Wrong number', old + 'Disconnected or no such number', '', `closeOv();wrong38(${id},'wrong_number')`) +
-    row2('#b45309', 'users', 'Wrong person', 'Someone else answered', '', `closeOv();wrong38(${id},'wrong_person')`)); }; })(window.moreSheet2);
+// 4 Dec: Wrong number and Wrong person live only under the number on the call screen (no copies in More)

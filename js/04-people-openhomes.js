@@ -29,8 +29,7 @@ async function saveContact2(id){ const n=$('#ec_name').value.trim(), p=$('#ec_ph
 window.moreSheet2=(function(orig){ return function(id){ S.ecFromSearch=false; S.ecFrom=null; orig(id); }; })(window.moreSheet2);
 // Something is wrong (1 Dec): first choice is fixing the name or number and carrying on with the call.
 // Every fix is logged and counts toward the weekly error rate in List health.
-window.wrongSheet2=(function(orig){ return function(id){ orig(id);
-  const g=document.querySelector('#sheet .sb2 .g2'); if(g) g.insertAdjacentHTML('afterbegin',`<button class="r2" style="grid-template-columns:1fr" onclick="editContact2(${id})"><span class="rt2"><b>Name or number is wrong</b><span>Fix it and keep calling</span></span></button>`); }; })(window.wrongSheet2);
+// 4 Dec: "Name or number is wrong" is gone from this list; Wrong number and Wrong person sit under the number, tap the name on the call screen to edit names and numbers
 // Call back sheet: adds Months or years from now
 window.callbackSheet2=(function(orig){ return function(id){ orig(id);
   // 3 months is one tap too, beside Tomorrow and Next week (1 Dec)
