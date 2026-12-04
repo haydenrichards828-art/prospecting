@@ -2701,3 +2701,8 @@ body:not(.h-lsheet) .ltab3.l15:not(.pp44) .lt3{grid-template-columns:clamp(260px
   /* lists run edge to edge, like Calls and Appraisals */
   .pg2>.g2{margin-left:-16px!important;margin-right:-16px!important;border-radius:0!important;border-left:0!important;border-right:0!important}
 }
+/* Suburbs list: top eight, then More suburbs with a filter box (HAY-15) */
+.r22 .k22 button.mr22{color:#93c0ff!important;font-weight:600!important;justify-content:space-between!important;text-align:left!important}
+.r22 .sq22{width:100%;box-sizing:border-box;height:36px;margin:2px 0 4px;padding:0 10px;border:1px solid #2c333e;border-radius:4px;background:#0f1318;color:#f2f4f7;font:inherit;font-size:14px}
+.r22s .sq22{height:44px;font-size:16px}
+.r22 .sq22:focus{outline:2px solid #3b82f6;outline-offset:-1px}

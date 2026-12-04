@@ -66,13 +66,24 @@ function row(k, label, n, icon, cls){ const on = active().key === k, w = on ? wh
 function sec(k, label, total, kids, empty){ const o = isOpen(k), on = active().sec === k;
   return `<button class="s22${o ? ' open' : ''}${on ? ' on' : ''}" data-t="${k}" aria-expanded="${o}"${on ? ' aria-current="true"' : ''}>${ic2('chev', 14)}<em>${label}</em>${cnt(total)}</button>` +
     (o ? `<div class="k22">${kids.length ? kids.join('') : `<p class="e22">${empty}</p>`}</div>` : ''); }
+// Suburbs (4 Dec, HAY-15): the eight likeliest suburbs with people left, plus the one you are on. The rest sit behind one
+// "More suburbs" row, and opening that adds a filter box so you can type a few letters instead of scrolling 40 rows.
+const TOP22 = 8;
+function subs22(all){ const cur = active().key, open = !!S.subAll22, q = (S.subQ22 || '').trim().toLowerCase();
+  if (open){ const list = q ? all.filter(x => x.name.toLowerCase().includes(q)) : all;
+    return [`<input class="sq22" type="search" placeholder="Find a suburb" value="${esc(S.subQ22 || '')}" aria-label="Find a suburb" autocomplete="off">`]
+      .concat(list.map(x => row('g:' + x.name, x.name, x.n)), [`<button class="i22 mr22" data-t="sublessq">Fewer suburbs</button>`]); }
+  const live = all.filter(x => x.n > 0), top = live.slice(0, TOP22), on = all.find(x => 'g:' + x.name === cur);
+  if (on && !top.includes(on)) top.push(on);
+  const rest = all.length - top.length;
+  return top.map(x => row('g:' + x.name, x.name, x.n)).concat(rest > 0 ? [`<button class="i22 mr22" data-t="submore">More suburbs<span class="c22">${rest}</span></button>`] : []); }
 function tree22(){ const d = data22(), sum = a => a.reduce((t, x) => t + x.n, 0);
   return (d.cb ? row('cb', 'Call backs', (S.callbacks || []).filter(c => !c.done && !c.today_outcome).length, 'clock', 'l22') : '') +
     (d.nn ? row('nn', 'Needs a number', d.nn, 'phone', 'l22') : '') +
     `<div class="g22">` +
     sec('radius', 'Radius lists', sum(d.camps), d.camps.map(c => row('g:' + c.name, campName(c.name), c.n, 'pin')), 'None yet. Make one with New call sheet.') +
     sec('buyers', 'Buyers', d.buyers.reduce((t, x) => t + Math.max(0, (x.total || 0) - (x.done || 0)), 0), d.buyers.map(x => row('oh:' + x.id, shortAddr(x.address || x.title), Math.max(0, (x.total || 0) - (x.done || 0)), 'house')), 'No open home lists. Import one with New call sheet.') +
-    sec('suburbs', 'Suburbs', sum(d.subs), d.subs.map(s => row('g:' + s.name, s.name, s.n))) +
+    sec('suburbs', 'Suburbs', sum(d.subs), subs22(d.subs)) +
     row('sol', 'Solicitors', d.sol, 'scale', 't22') + row('ll', 'Landlords', d.ll, 'key', 't22') + `</div>`; }
 
 // what a tap does
@@ -92,7 +103,14 @@ function label22(){ const a = active().key, d = data22();
   if (a.startsWith('oh:')){ const x = (S.el || []).find(y => y.id === +a.slice(3)); return [x ? shortAddr(x.address || x.title) : 'Open home', x ? Math.max(0, x.total - x.done) : null]; }
   const g = a.slice(2), c = d.camps.find(x => x.name === g), s = d.subs.find(x => x.name === g); return [c ? campName(g) : g, (c || s || {}).n]; }
 
-function wire(el){ el.onclick = e => { const t = e.target.closest('[data-t]'); if (t){ e.stopPropagation(); return r22toggle(t.dataset.t); }
+// redraw just the list tree in place (rail or sheet), keeping the filter box focused while typing
+function redraw22(el, focus){ el.innerHTML = tree22(); const q = el.querySelector('.sq22');
+  if (q){ q.oninput = () => { S.subQ22 = q.value; const pos = q.selectionStart; redraw22(el, true); const n = el.querySelector('.sq22'); if (n){ n.focus(); try { n.setSelectionRange(pos, pos); } catch {} } };
+    if (focus && matchMedia('(hover:hover)').matches) q.focus(); } }
+function wire(el){ setTimeout(() => { const q = el.querySelector('.sq22'); if (q && !q.oninput) q.oninput = () => { S.subQ22 = q.value; const pos = q.selectionStart; redraw22(el, true); const n = el.querySelector('.sq22'); if (n){ n.focus(); try { n.setSelectionRange(pos, pos); } catch {} } }; }); el.onclick = e => { const t = e.target.closest('[data-t]'); if (t){ e.stopPropagation();
+    if (t.dataset.t === 'submore' || t.dataset.t === 'sublessq'){ S.subAll22 = t.dataset.t === 'submore'; S.subQ22 = ''; return redraw22(el, S.subAll22); }
+    return r22toggle(t.dataset.t); }
+  if (e.target.closest('.sq22')) return;
   const b = e.target.closest('[data-k]'); if (b) r22go(b.dataset.k); }; }
 function sheet22(){ S.r22sheet = true; openSheet2('Pick a list', `<div class="r22 r22s">${tree22()}</div>`); const w = document.querySelector('#sheet .r22s'); if (w) wire(w); }
 window.r22pick = sheet22;
