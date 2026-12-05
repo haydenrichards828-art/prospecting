@@ -53,7 +53,7 @@ async function board3(local){
   const col=(k,title,count,cards,go,add,more)=>`<section class="bc3 ${k}"><div class="bh3"><button onclick="${go}">${title}</button><span>${count}</span><button class="ad3" aria-label="Add to ${String(title).replace(/<[^>]+>/g,'')}" onclick="${add}">${ic2('plus',16)}</button></div>${cards.join('')||'<p class="be3">Nothing here yet</p>'}<button class="bm3" onclick="${go}">${more}${ic2('chev',14)}</button></section>`;
   $("#main").className='v2main';
   $("#main").innerHTML=`<div class="pg2 bp3"><div class="bd3">
-    ${col('ld','Leads',ls.length,lc,"go('leads')",'openLead(null)',`View all ${ls.length} leads`)}
+    ${col('ld','Leads',ls.length,lc,"go('leads')",'openLead(null)','Open Leads')}
     ${col('ap','Appraisals',apA.length,apc,"sideGo('appraisal')",'openAddPipe()','Open Appraisals')}
     ${col('ls','Listings',liA.length,lic,"sideGo('listed')",'openAddPipe()','Open Listings')}</div></div>`;
   const s=document.querySelector('.side2'); if(s) s.outerHTML=sideHTML();
