@@ -159,7 +159,7 @@ const queue = tid => st().hos.filter(h => h.toTeam === tid && h.state === 'waiti
 .ib15 .bf41{display:grid;flex-direction:row;gap:0}.ib15 .bf41 dd{margin:2px 0 0}
 .wc41{display:flex;flex-wrap:wrap;gap:8px}.wc41 button{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 8px 0 10px;font-size:13px!important;border-radius:8px;border:1px solid var(--line2);background:var(--rowbg);color:var(--t1);font-size:14px;font-weight:600;cursor:pointer}
 .wc41 button.on{border-color:var(--accT);background:var(--accent-bg)}.wc41 .kb2{min-width:20px;height:20px;font-size:12px;padding:0 4px}
-.hs41{position:relative;margin:12px 0;padding:14px 0 16px;border-top:1px solid #363e4b;border-bottom:1px solid #363e4b}
+.hs41{scroll-margin-top:96px;position:relative;margin:12px 0;padding:14px 0 16px;border-top:1px solid #363e4b;border-bottom:1px solid #363e4b}
 .hh41b{display:flex;align-items:center;gap:12px}.hh41b b{font-size:16px;flex:1;min-width:0}
 .hb41{display:flex;gap:8px;margin-top:14px}.hb41 .b2{flex:1}
 .lb41{max-width:100%;max-height:70vh;display:block;margin:0 auto;border-radius:8px}
@@ -272,7 +272,7 @@ function leftRows(){ const i = S.ib || {}, q = queue(myTeam()).length, on = ['tq
 function top(active, sub){ const q = queue(myTeam()).length, tab = (v, t, n) => `<button class="${active === v ? 'on' : ''}" onclick="tm41go('${v}')"${active === v ? ' aria-current="page"' : ''}>${t}${n ? ` (${n})` : ''}</button>`;
   return `<div class="hd"><div>${back()}<h2>Handovers</h2><p>${sub}</p></div>
     <label class="as41">Viewing as<select onchange="as41(this.value)">${TM.map(t => `<optgroup label="${t.name}">${t.people.map(p => `<option${p === me() ? ' selected' : ''}>${p}</option>`).join('')}</optgroup>`).join('')}</select></label></div>
-    <div class="tb41"><div class="seg" role="group" aria-label="Handovers">${tab('tq', 'My team queue', q)}${tab('tout', 'Handed out by me')}${tab('teams', 'All teams')}</div></div>`; }
+    <div class="tb41"><div class="seg" role="group" aria-label="Handovers">${tab('tq', 'Team queue', q)}${tab('tout', 'Handed out')}${tab('teams', 'All teams')}</div></div>`; }
 function back(){ return desk2() ? '' : `<button class="ln" style="font-size:14px;margin-bottom:6px" onclick="S.ib.view='needs';render()">Back</button>`; }
 function card(h, extra){ const late = h.state === 'waiting' && Date.now() - h.at > 3600e3;
   return `<button class="q41" onclick="ho41open('${h.id}')"><span class="r41"><b>${esc(h.person)}</b>${extra || ''}<span class="w41${late ? ' lt41' : ''}">${h.state === 'waiting' ? 'waiting ' + ago(h.at) : agoT(h.at)}</span></span>
@@ -388,23 +388,25 @@ window.view15 = (function(o){ return async function(...a){ const fa = document.a
   // left: the examples note, then the teams rows under Needs you
   if (S.ib?.ex && !keep && !m.querySelector('.ex41')){ const html = `<div class="ex41"><span><b>Example messages.</b> Made up chats so you can see how Messages works. Nothing here is real and nothing sends.</span><div><button class="sm" onclick="phoneSetup()">Connect my phone</button><button class="ln" onclick="ex41(0)">Hide</button></div></div>`;
     const ic0 = wrap.querySelector('.ic'); if (desk2() && ic0) ic0.insertAdjacentHTML('afterbegin', html); else left.insertAdjacentHTML('afterbegin', html); }
+  // two renders can finish on the same page, so each change is made once only
+  const done = left.dataset.t41 === '1'; left.dataset.t41 = '1';
   const needsBtn = [...left.querySelectorAll('.rw')].find(b => /Needs you/.test(b.textContent));
-  if (needsBtn){ const pair = document.createElement('div'); pair.className = 'two41'; needsBtn.replaceWith(pair); pair.append(needsBtn); pair.insertAdjacentHTML('beforeend', leftRows()); }
+  if (done){} else if (needsBtn){ const pair = document.createElement('div'); pair.className = 'two41'; needsBtn.replaceWith(pair); pair.append(needsBtn); pair.insertAdjacentHTML('beforeend', leftRows()); }
   else left.insertAdjacentHTML('beforeend', leftRows());
   // on a computer, Scheduled texts moves from the bottom of the list to the top bar, so the list fits short screens
-  if (desk2()){ const sch = [...left.querySelectorAll('.sec')].find(x => /Scheduled texts/.test(x.textContent)), hd = !keep && wrap.querySelector('.ic .hd');
+  if (!done && desk2()){ const sch = [...left.querySelectorAll('.sec')].find(x => /Scheduled texts/.test(x.textContent)), hd = !keep && wrap.querySelector('.ic .hd');
     if (sch && hd){ sch.remove(); const at = hd.querySelector(':scope > div:last-child:not(:first-child)');
       const btn = `<button class="ob" onclick="S.msgOld=1;render()">${ic2('clock', 16)}Scheduled texts</button>`;
       if (at) at.insertAdjacentHTML('beforeend', btn); else hd.insertAdjacentHTML('beforeend', btn); } }
   const nd = needs();
-  if (needsBtn){ if (keep) needsBtn.classList.remove('on');
+  if (needsBtn && !done){ if (keep) needsBtn.classList.remove('on');
     const bd = needsBtn.querySelector('.bd'), n = (bd ? +bd.textContent : 0) + nd.length;
     if (n && !focus15()){ if (bd) bd.textContent = n; else needsBtn.insertAdjacentHTML('beforeend', `<span class="bd">${n}</span>`); } }
   const ic = wrap.querySelector('.ic');
   if (!keep){
     // Needs you: handovers and mentions for this person sit on top of the messages
     const ms = ic?.querySelector('.ms'); if (ms && !S.ib.sel && S.ib.view === 'needs') ms.style.padding = '0';
-    if (ms && !S.ib.sel && S.ib.view === 'needs' && nd.length){
+    if (ms && !S.ib.sel && S.ib.view === 'needs' && nd.length && !ms.dataset.t41){ ms.dataset.t41 = '1';
       ms.querySelectorAll('.note').forEach(x => { if (/All caught up/.test(x.textContent)) x.remove(); });
       ms.insertAdjacentHTML('afterbegin', nd.map(x => `<button class="act" onclick="ho41open('${x.h.id}')"><span style="min-width:0;flex:1"><span><b>${esc(x.h.person)}</b><span class="w">${clock15(x.at)}</span><span class="k" style="margin-left:8px">${esc(x.k)}</span></span><span class="x">${esc(x.x)}</span></span></button>`).join('')); }
     return r; }
