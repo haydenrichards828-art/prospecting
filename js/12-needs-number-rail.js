@@ -27,7 +27,7 @@ function nnRow8(r){ const id=r.property_id, u=aerialUrl(r,PH_SMALL[0],PH_SMALL[1
    <div class="th3">${u?`<img src="${u}" alt="" loading="lazy" onerror="this.remove()">`:''}</div>
    <div class="nm3"><b>${esc(r.street_address||'Address unknown')}</b><span>${esc(r.suburb||'')}${' · '+esc(who||'Owner unknown')}</span></div>
    <div class="why3"><b class="wy4">${esc(short4(ws))}</b><span class="wb4">${esc(bought)}</span></div>
-   <div class="act8"><button class="b2 cp8" onclick="nnCopy8(${id})">Copy address</button><button class="b2 pri" onclick="nnAdd8(${id})">${ic2('phone',16,'#fff')}Add number</button><button class="b2 nnx8" onclick="nnNone8(${id})" title="Couldn't find a number: skip it for 6 months">No number</button></div></div>`; }
+   <div class="act8"><button class="b2 cp8" onclick="nnId8(${id})" title="Copy the address, open iD4me, then paste the number here">Find on iD4me</button><button class="b2 pri" onclick="nnAdd8(${id})">${ic2('phone',16,'#fff')}Add number</button><button class="b2 nnx8" onclick="nnNone8(${id})" title="Couldn't find a number: skip it for 6 months">No number</button></div></div>`; }
 function paintNN8(){
   const lh=document.querySelector('#main .lh2'), box=document.querySelector('#lrows2'); if(!box) return;
   if(lh) lh.querySelectorAll('button.on').forEach(x=>x.classList.remove('on'));
@@ -72,6 +72,11 @@ function nnNone8(id){ const r=(S.nn8rows||[]).find(x=>x.property_id===id); if(!r
 async function nnCopy8(id){ const r=(S.nn8rows||[]).find(x=>x.property_id===id); if(!r) return; const t=[r.street_address,r.suburb].filter(Boolean).join(', ');
   try{ await navigator.clipboard.writeText(t); }catch{ const ta=document.createElement('textarea'); ta.value=t; document.body.appendChild(ta); ta.select(); try{document.execCommand('copy')}catch{} ta.remove(); }
   toast('Copied: '+t); }
+
+// iD4me (5 Dec, HAY-7): copy the address, open iD4me search in a new tab, and open the number box ready to paste into.
+// One home at a time by hand; bulk checking through their website is not allowed.
+const ID4ME8='https://www.id4me.com.au/';
+async function nnId8(id){ window.open(ID4ME8,'id4me','noopener'); await nnCopy8(id); nnAdd8(id); toast('Address copied. Search it on iD4me, then paste the number here'); }
 
 // ---------- Quick notes live inside the note box (23 Nov) ----------
 // One box: what you type on top, the quick notes along its bottom edge, fading out at the right instead of being cut off
