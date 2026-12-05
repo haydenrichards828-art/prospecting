@@ -83,6 +83,8 @@
       case "restore_removed": { const x=D.removed.find(y=>y.ref===body.ref); D.removed=D.removed.filter(y=>y.ref!==body.ref);
         if(x&&/^c/.test(x.ref)) D.log=D.log.filter(c=>"c"+c.id!==x.ref);
         return {ok:true}; }
+      case "leads": (D.leads||[]).forEach(l=>(l.notes||[]).forEach(n=>{ if(n.id==null) n.id=++seq; })); return r;   // every note needs an id so it can be deleted
+      case "delete_lead_note": { const l=(D.leads||[]).find(x=>x.id===body.lead_id), n0=l?(l.notes||[]).length:0; if(l) l.notes=l.notes.filter(n=>n.id!==body.id); return {ok:true,deleted:l?n0-l.notes.length:0}; }
       case "change_password": case "logout": return {ok:true};
     }
     return r; }; })(window.demoApi);

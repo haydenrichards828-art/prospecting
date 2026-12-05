@@ -1393,6 +1393,17 @@ header.top2 .hc5{display:inline-grid;place-items:center;min-width:24px;height:24
 #sheet .nt7 p{margin:0;font-size:14px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
 #sheet .nmore7{align-self:flex-start;background:none;border:0;padding:0 0 10px;color:var(--accent);font:inherit;font-size:14px;cursor:pointer}
 #sheet .nl7[hidden]{display:none}
+/* delete a note (HAY-31): a quiet bin beside each note, shown on hover with a mouse, always there on a phone; the confirm sits on the note */
+#sheet .nt7{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:6px}
+#sheet .nt7>time,#sheet .nt7>p{grid-column:1}
+#sheet .nd46{grid-column:2;grid-row:1/span 2;align-self:start;width:32px;height:32px;margin:-6px -6px 0 0;display:grid;place-items:center;background:none;border:0;border-radius:0;padding:0;color:var(--t3,#6b7686);cursor:pointer}
+#sheet .nd46:hover,#sheet .nd46:focus-visible{color:var(--bad,#f87171);background:var(--bad-bg,#ef444422)}
+@media (hover:hover) and (pointer:fine){#sheet .nd46{opacity:0}#sheet .nt7:hover .nd46,#sheet .nd46:focus-visible,#sheet .nt7.q46 .nd46{opacity:1}}
+#sheet .nq46{grid-column:1/-1;display:flex;align-items:center;gap:6px;margin-top:6px;padding:6px 6px 6px 10px;background:var(--bad-bg,#ef444422);font-size:13px}
+#sheet .nq46 span{flex:1;font-weight:600}
+#sheet .nq46 button{height:32px;padding:0 12px;border:0;border-radius:0;font:600 13px/1 inherit;cursor:pointer}
+#sheet .nqn46{background:none;color:var(--t2,#9aa4b2)}
+#sheet .nqy46{background:#dc2626;color:#fff}#sheet .nqy46:hover{background:#b91c1c}
 .ini7{display:inline-grid;place-items:center;min-width:1.55em;height:1.55em;padding:0 .3em;margin-right:.5em;background:rgba(255,255,255,.22);color:inherit;font-weight:700;font-size:.82em;line-height:1;vertical-align:middle;font-style:normal}
 .num2 .ini7,.ph2nd .ini7{font-size:.58em}
 #sheet .bud7{display:grid;grid-template-columns:1fr 1fr;gap:8px}
