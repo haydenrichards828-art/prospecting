@@ -32,3 +32,4 @@ New work goes in a new numbered file (or the end of 14) rather than in the middl
 | 47-purchased.js | Purchased: a lead status for someone who has bought; they leave Leads and the call list and sit under a Purchased tab (HAY-24) |
 | 48-listing-agents.js | Properties: each home shows its listing agent, associate and days on the market; By agent groups them by agent then associate, Newest is one list (HAY-26) |
 | 49-popups.js | Pop ups, one layout: title bar with X on every pop up, no Cancel buttons, one full width main button that stays at the bottom (HAY-19) |
+| 50-id4me.js | iD4me, faster: one iD4me tab reused so you stay logged in, and a number copied there fills itself into the number box (HAY-7) |
