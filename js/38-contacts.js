@@ -19,7 +19,7 @@
       r.crm_appraisal_price ? `appraised ${money(+r.crm_appraisal_price)}${r.crm_appraisal_date ? ' in ' + String(r.crm_appraisal_date).slice(0, 4) : ''}` : '',
       r.owner_address && /Owner Absentee/i.test(r.crm_classes || '') ? 'lives elsewhere' : ''].filter(Boolean);
     const old = bits.length ? `<em class="ag38${age(r) > 2 ? ' st38' : ''}">${esc(bits.join(', ').replace(/^./, c => c.toUpperCase()))}</em>` : '';
-    return h + `<div class="wn38">${old}<button onclick="wrong38(${r.property_id},'wrong_number')">Wrong number</button><button onclick="wrong38(${r.property_id},'wrong_person')">Wrong person</button></div>`; }; })(window.numBtn);
+    return h + `<div class="wn38">${old}<button class="id38" onclick="id4me38(${r.property_id})" title="Copy the address, open iD4me, then paste the new number">iD4me</button><button onclick="wrong38(${r.property_id},'wrong_number')">Wrong number</button><button onclick="wrong38(${r.property_id},'wrong_person')">Wrong person</button></div>`; }; })(window.numBtn);
 
   window.wrong38 = function(pid, kind){
     const lists = [S.rows, S.rows22s, S.rows22l].filter((a, i, all) => a && all.indexOf(a) === i);
@@ -35,3 +35,14 @@
         S.pick = pid; drawList(); }); };
 })();
 // 4 Dec: Wrong number and Wrong person live only under the number on the call screen (no copies in More)
+// iD4me on the call card (5 Dec, HAY-7, Hayden: "where the id4me"): for an old number. Copies the address, opens iD4me
+// in a new tab and opens the number box with the number selected, so pasting replaces it. One home at a time by hand.
+window.id4me38 = async function(pid){ window.open(ID4ME8, 'id4me', 'noopener'); await copyAddr(pid);
+  S.ecFrom = null; S.ecFromSearch = false; editContact2(pid);
+  setTimeout(() => { const f = $('#ec_phone'); if (f){ f.focus(); f.select(); } }, 80);
+  toast('Address copied. Search it on iD4me, then paste the number here'); };
+// On the phone the call screen has no Wrong number row, so iD4me sits in More, next to Something is wrong
+window.moreSheet2 = (function(o){ return function(id){ o(id); try{ const r = queue().find(x => x.property_id === id);
+  const g = [...document.querySelectorAll('#sheet .g2')].find(x => /Something is wrong/.test(x.textContent));
+  if (g && r && r.street_address) g.insertAdjacentHTML('afterbegin', row2('#4b5565', 'search', 'Find a new number on iD4me', 'Copies the address, opens iD4me, then paste the number', '', `id4me38(${id})`));
+} catch (e){} }; })(window.moreSheet2);

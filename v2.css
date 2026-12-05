@@ -2493,6 +2493,7 @@ body.h-ls31 .pg2{padding:0 0 24px!important;max-width:none!important}
 .wn38 .ag38{font-style:normal;font-size:13px;color:#a3acb9;margin-right:auto}.wn38 .ag38.st38{color:#ffc864}
 .wn38 button{height:32px;min-height:32px!important;padding:0 12px;border-radius:4px;background:#1b2029;border:1px solid #363e4b;color:#f2f4f7;font-size:13px;font-weight:600}
 .wn38 button:hover{border-color:#5b6576;color:#fff}
+.wn38 .id38{color:#8fb4ff}
 /* Appraisal result (2 Dec): the top of an appraisal's sheet. Our price beside their hope, the gap, other agents, the next follow up */
 .ar39{display:flex!important;flex-direction:column;align-items:stretch;gap:8px;width:100%;margin:0 0 12px;padding:14px!important;text-align:left;background:var(--rowbg)!important;border:1px solid #262c35!important;border-radius:4px!important;color:var(--t1)!important;position:relative;font:inherit;cursor:pointer;min-height:0!important}
 .ar39:hover{background:#1d232b!important}
