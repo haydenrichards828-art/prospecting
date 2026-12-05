@@ -151,15 +151,21 @@ async function elSave(id){ const v=$('#el_open').value; try{ await api("elist_se
 async function elArchive(id,a){ try{ await api("elist_set",{id,archived:a}); }catch(e){ return toast(e.message); } closeOv(); viewEnquiry(); }
 
 // Import: a CSV or Excel export from the CRM, or rows copied straight off the screen. Columns are found by their names.
-function importSheet(listId){ const ts=(S.listings||[]).slice(); S.imp=null;
-  openSheet2(listId?'Add more enquiries':'Import enquiries',`${listId?'':`<label class="fl2">Property<select id="im_listing"><option value="">Pick a Dignam listing</option>${ts.map(t=>`<option value="${t.id}">${esc(t.address)}${t.suburb?', '+esc(t.suburb):''}</option>`).join('')}<option value="other">Something else</option></select></label>
-   <label class="fl2" id="im_titlew" hidden>Name for this list<input id="im_title" placeholder="12 Smith St, Bulli"></label>
+function importSheet(listId){ S.imp=null;
+  // (5 Dec, HAY-21) Property is typed, not picked from a dropdown. Dignam listings come up as she types; tapping one links it
+  openSheet2(listId?'Add more enquiries':'Import enquiries',`${listId?'':`<label class="fl2 aw16" id="im_addrw">Property<input id="im_addr" placeholder="Type the address" autocomplete="off" oninput="impAddr(this.value)" onkeydown="if(event.key==='Escape')$('#im_hits').innerHTML=''"><div id="im_hits" class="qhits2"></div></label>
    <label class="fl2">Open home day and time<input type="datetime-local" id="im_open"></label>`}
    <label class="fl2">Export from the CRM (CSV, Excel or PDF)<input type="file" id="im_file" accept=".csv,.xlsx,.xls,.pdf,text/csv,application/pdf" onchange="impFile(this.files[0])"></label>
    <label class="fl2">Or paste the rows<textarea id="im_paste" rows="3" placeholder="Copy the enquiry list in the CRM, including the headings, and paste it here" oninput="impParse(this.value)"></textarea></label>
    <p class="hint2" id="im_res" aria-live="polite"></p>
    <button class="b2 pri" id="im_go" onclick="impGo(${listId||'null'})" disabled>Import</button>`,listId?`elSettings(${listId})`:null);
-  const s=$('#im_listing'); if(s) s.onchange=()=>{ $('#im_titlew').hidden=s.value!=='other'; }; }
+  S.imL=null; }
+// listings whose address matches what she has typed; an exact match links itself
+function impAddr(v){ const q=v.trim().toLowerCase(), box=$('#im_hits'), full=t=>[t.address,t.suburb].filter(Boolean).join(', ');
+  S.imL=(S.listings||[]).find(t=>full(t).toLowerCase()===q||String(t.address||'').toLowerCase()===q)?.id||null; $('#im_addrw').classList.toggle('lk16',!!S.imL);
+  if(!q||S.imL){ box.innerHTML=''; return; }
+  box.innerHTML=(S.listings||[]).filter(t=>full(t).toLowerCase().includes(q)).slice(0,5).map(t=>`<button type="button" onclick="impPick(${+t.id})">${ic2('house',15)}<span><b>${esc(full(t))}</b><em>Dignam listing</em></span></button>`).join(''); }
+function impPick(id){ const t=(S.listings||[]).find(x=>+x.id===id); if(!t) return; $('#im_addr').value=[t.address,t.suburb].filter(Boolean).join(', '); S.imL=+t.id; $('#im_hits').innerHTML=''; $('#im_addrw').classList.add('lk16'); }
 async function impFile(f){ if(!f) return; $('#im_res').textContent='Reading…';
   try{ let rows;
     if(/\.pdf$/i.test(f.name)||f.type==='application/pdf') rows=await pdfRows(f);
@@ -206,12 +212,10 @@ function impRows(rows){
   S.imp=out; const wp=out.filter(x=>x.phone).length;
   $('#im_res').innerHTML=out.length?`<b>${out.length} people found</b>, ${wp} with a phone number.${out[0]?` First one reads as ${esc(out[0].name||'no name')}${out[0].phone?', '+esc(out[0].phone):''}.`:''}${iMob<0&&iPh<0?' <span style="color:var(--bad)">No phone column found.</span>':''}`:'No people found under the headings.';
   $('#im_go').disabled=!out.length; }
-async function impGo(listId){ if(!S.imp?.length) return; const s=$('#im_listing');
-  if(!listId&&(!s||!s.value)) return toast('Pick the property');
-  const other=s&&s.value==='other', title=other?$('#im_title').value.trim():'';
-  if(other&&!title) return toast('Name this list');
+async function impGo(listId){ if(!S.imp?.length) return; const a=$('#im_addr'), title=a?a.value.trim():'';
+  if(!listId&&!title){ a.focus(); return toast('Type the property address'); }
   const op=$('#im_open')?.value, b=$('#im_go'); b.disabled=true; b.textContent='Importing…';
-  try{ const r=await api("elist_import",{list_id:listId,listing_id:other||!s?null:+s.value,title:title||(s&&!other?s.options[s.selectedIndex].text:''),open_at:op?sydToISO(op):null,rows:S.imp});
+  try{ const r=await api("elist_import",{list_id:listId,listing_id:listId?null:S.imL||null,title,open_at:op?sydToISO(op):null,rows:S.imp});
     closeOv(); S.elid=r.list_id; toast(`${r.added} added${r.merged?`, ${r.merged} already there`:''}${r.skipped?`, ${r.skipped} with no phone or email left out`:''}`); viewEnquiry(); }
   catch(e){ b.disabled=false; b.textContent='Import'; toast(e.message); } }
 // Demo: one made up open home list

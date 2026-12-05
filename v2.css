@@ -2740,3 +2740,5 @@ body:not(.h-lsheet) .ltab3.l15:not(.pp44) .lt3{grid-template-columns:clamp(260px
 .s9 .pr9 b{font-size:20px;font-weight:700;color:#f2f4f7;line-height:1.15;font-variant-numeric:tabular-nums}
 .s9 .pr9 span{font-size:12px;color:#a3acb9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media (max-width:899px){.s9 .pr9>div{padding:8px 6px}.s9 .pr9 b{font-size:14px}.s9 .pr9 span{letter-spacing:-.01em}}
+/* HAY-21: typed Property on Import enquiries, suggestions line up left like the Add form */
+#im_hits button{justify-content:flex-start}
