@@ -161,13 +161,16 @@ function rasterStyle(){ return { version: 8, glyphs: location.origin + location.
   layers: [{ id: 'land', type: 'background', paint: { 'background-color': '#f2efe9' } },
     { id: 'osm-lo', type: 'raster', source: 'osmlo', paint: { 'raster-fade-duration': 0 } },
     { id: 'osm', type: 'raster', source: 'osm', paint: { 'raster-fade-duration': 0 } }] }; }
-// The map stays on the Illawarra (Helensburgh to Gerringong, the escarpment to the sea): no zooming out to the whole globe.
-const AREA16 = [[150.45, -34.85], [151.15, -34.05]];
+// The map stays on the Illawarra: no zooming out to the whole globe. (5 Dec, HAY-13) The edge used to sit right on the area,
+// so zoomed right out the view filled it and there was nowhere to drag. Now the furthest you can zoom out shows VIEW16
+// (Cronulla to Kiama; on a tall phone screen a little less, never past zoom 8.5), and the edge AREA16 sits well beyond it, so you can always drag every way.
+const VIEW16 = [[150.45, -34.9], [151.2, -33.95]];
+const AREA16 = [[150.0, -35.2], [151.65, -33.65]];
 window.AREA16 = AREA16;
 // The low detail squares for the whole area (about 40, a few hundred KB, kept by the browser) are fetched once when the map
 // first opens, so zooming out never waits on them.
 let warm16 = 0;
-function warmLo(){ if (warm16) return; warm16 = 1; const [[w, s], [e, n]] = AREA16, tx = (x, z) => Math.floor((x + 180) / 360 * 2 ** z),
+function warmLo(){ if (warm16) return; warm16 = 1; const [[w, s], [e, n]] = VIEW16, tx = (x, z) => Math.floor((x + 180) / 360 * 2 ** z),
   ty = (y, z) => { const r = y * Math.PI / 180; return Math.floor((1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * 2 ** z); };
   const urls = []; for (let z = 9; z <= 11; z++) for (let x = tx(w, z); x <= tx(e, z); x++) for (let y = ty(n, z); y <= ty(s, z); y++) urls.push(OSM[0].replace('{z}', z).replace('{x}', x).replace('{y}', y));
   let i = 0; const next = () => { if (i < urls.length) fetch(urls[i++]).catch(() => {}).finally(next); }; for (let k = 0; k < 4; k++) next(); }
@@ -178,8 +181,12 @@ function mount(){ const el = document.getElementById('dmap'); if (!el || S.tab !
   if (S.gl){ try { S.gl.remove(); } catch {} S.gl = null; }
   el.innerHTML = ''; el.classList.add('gl16');
   const pts = dropRows().filter(x => x.lat != null);
-  const m = new maplibregl.Map({ container: el, style: rasterStyle(), center: [150.91, -34.36], zoom: 11.5, maxZoom: 19, minZoom: 9, maxBounds: AREA16, maxTileCacheSize: 600, cancelPendingTileRequestsWhileZooming: false, attributionControl: { compact: false }, dragRotate: false, pitchWithRotate: false, touchPitch: false, fadeDuration: 0, renderWorldCopies: false });
+  // (5 Dec, HAY-13) Phones with 3x screens drew the map at 3x: over twice the pixels of 2x for the same blurry-at-3x map
+  // squares, so every frame of a zoom or drag cost more. Capped at 2x, pins and streets still look sharp.
+  const m = new maplibregl.Map({ container: el, style: rasterStyle(), center: [150.91, -34.36], zoom: 11.5, maxZoom: 19, minZoom: 7, maxBounds: AREA16, pixelRatio: Math.min(devicePixelRatio || 1, 2), dragPan: true, keyboard: true, maxTileCacheSize: 600, cancelPendingTileRequestsWhileZooming: false, attributionControl: { compact: false }, dragRotate: false, pitchWithRotate: false, touchPitch: false, fadeDuration: 0, renderWorldCopies: false });
   m.touchZoomRotate.disableRotation(); S.gl = m; wheel(m);
+  const floor = () => { try { const c = m.cameraForBounds(VIEW16, { padding: 0 }); if (c && isFinite(c.zoom)) m.setMinZoom(Math.max(8.5, c.zoom)); } catch {} };
+  floor(); m.on('resize', floor);
   if (pts.length){ const bb = pts.reduce((a, x) => [Math.min(a[0], x.lng), Math.min(a[1], x.lat), Math.max(a[2], x.lng), Math.max(a[3], x.lat)], [180, 90, -180, -90]); m.fitBounds([[bb[0], bb[1]], [bb[2], bb[3]]], { padding: 20, duration: 0 }); }
   new ResizeObserver(() => { try { m.resize(); } catch {} }).observe(el);
   m.on('load', () => { if (S.gl !== m) return;

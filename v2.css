@@ -2739,3 +2739,12 @@ body:not(.h-lsheet) .ltab3.l15:not(.pp44) .lt3{grid-template-columns:clamp(260px
 #im_hits button{justify-content:flex-start}
 /* HAY-22 (43-called.js): a lead called today, in the Leads list */
 .cl43,.ab42 i.cl43,.ltab3.l15 .ab15>.cl43{display:inline-flex;align-items:center;gap:4px;font-style:normal;font-size:12px;font-weight:600;line-height:18px;padding:1px 7px;border-radius:4px;background:#16a34a22;color:var(--ok);white-space:nowrap}
+/* Map speed meter (5 Dec, HAY-13): button under full screen, numbers in a panel at the bottom left of the map */
+.mtr44{position:absolute;top:58px;right:10px;z-index:5;width:40px;height:40px;min-height:0!important;padding:0!important;display:grid;place-items:center;border-radius:4px!important;background:#171b21!important;color:#f2f4f7!important;border:1px solid #363e4b!important;box-shadow:0 2px 8px rgba(0,0,0,.35);cursor:pointer}
+.mtr44:hover{background:#272d37!important}.mtr44.on{background:#162544!important;border-color:#2563eb!important;color:#93c0ff!important}
+.mtp44{position:absolute;left:10px;bottom:28px;z-index:6;width:260px;background:#171b21;border:1px solid #363e4b;border-radius:4px;box-shadow:0 8px 24px rgba(0,0,0,.45);color:#f2f4f7;font-size:13px}
+.mtp44 .h{display:flex;align-items:center;gap:8px;padding:9px 12px;border-bottom:1px solid #363e4b}.mtp44 .h b{font-size:14px}.mtp44 .h span{flex:1;color:#858e9c;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mtp44 .h button{height:26px;min-height:0!important;padding:0 8px!important;border-radius:4px!important;border:1px solid #363e4b!important;background:none!important;color:#f2f4f7!important;font:inherit;font-size:12px;cursor:pointer}
+.mtp44 .r{display:flex;justify-content:space-between;align-items:center;height:32px;padding:0 12px;border-bottom:1px solid #232831}.mtp44 .r:last-child{border-bottom:0}.mtp44 .r span{color:#a3acb9}
+.mtp44 .r b{display:flex;align-items:center;gap:7px;font-weight:600;font-variant-numeric:tabular-nums}.mtp44 .r i{width:8px;height:8px;border-radius:50%}
+@media (max-width:899px){.mtp44{right:10px;width:auto}}
