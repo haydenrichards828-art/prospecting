@@ -2841,3 +2841,6 @@ body:not(.h-lsheet) .ltab3.l15:not(.pp44) .lt3{grid-template-columns:clamp(260px
   body .pg2.oldin{padding-top:8px!important}
   .pph2{padding-left:0!important;padding-right:0!important}
 }
+/* Questions: the question in the bar, the rest as one muted line under it (HAY-19) */
+#sheet .q49{margin:0 0 16px;font-size:14px;line-height:1.45;color:var(--t2)}
+#sheet .ft49{flex-wrap:nowrap}
