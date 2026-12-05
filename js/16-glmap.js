@@ -83,12 +83,15 @@ function blds16(m){ if (m.getSource('bld')) return;
     'line-opacity': ['interpolate', ['linear'], ['zoom'], BLD_Z, 0, BLD_Z + .4, 1] } });
   m.addLayer({ id: 'bld-num', type: 'symbol', ...SB, minzoom: 16.4, layout: { 'text-field': ['coalesce', ['get', 'n'], ''], 'text-font': ['Noto Sans Medium'],
     'text-size': ['interpolate', ['linear'], ['zoom'], 16.4, 10, 18, 13, 19, 15], 'text-max-width': 6, 'text-padding': 1, 'symbol-placement': 'point' },
-    paint: { 'text-color': ['case', DROP, '#4b5563', '#1c2330'], 'text-halo-color': 'rgba(255,255,255,.65)', 'text-halo-width': .8 } });
+    paint: { 'text-color': ['case', DROP, '#4b5563', '#1c2330'], 'text-halo-color': 'rgba(255,255,255,.65)', 'text-halo-width': .8, 'text-opacity': ['interpolate', ['linear'], ['zoom'], 16.4, 0, 16.8, 1] } });
   m.addLayer({ id: 'bld-loose', type: 'circle', ...SH, minzoom: VT ? 15 : BLD_Z, paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], BLD_Z, 2, 18, 5],
-    'circle-color': ['case', DROP, '#a3acb9', '#f2f4f7'], 'circle-stroke-color': '#8a93a0', 'circle-stroke-width': .8 } });
+    'circle-color': ['case', DROP, '#a3acb9', '#f2f4f7'], 'circle-stroke-color': '#8a93a0', 'circle-stroke-width': .8,
+    'circle-opacity': ['interpolate', ['linear'], ['zoom'], VT ? 15 : BLD_Z, 0, (VT ? 15 : BLD_Z) + .4, 1], 'circle-stroke-opacity': ['interpolate', ['linear'], ['zoom'], VT ? 15 : BLD_Z, 0, (VT ? 15 : BLD_Z) + .4, 1] } });
   m.addLayer({ id: 'bld-lnum', type: 'symbol', ...SH, minzoom: 16.4, layout: { 'text-field': ['get', 'n'], 'text-font': ['Noto Sans Medium'], 'text-size': 11, 'text-offset': [0, 1], 'text-padding': 1 },
-    paint: { 'text-color': '#1c2330', 'text-halo-color': '#fff', 'text-halo-width': 1.2 } });
-  if (VT){ let t = 0; m.on('sourcedata', e => { if (e.sourceId === 'bld' && e.isSourceLoaded){ clearTimeout(t); t = setTimeout(() => bstate16(), 60); } }); m.on('moveend', () => { bstate16(); prefetch16(m); }); prefetch16(m); }
+    paint: { 'text-color': '#1c2330', 'text-halo-color': '#fff', 'text-halo-width': 1.2, 'text-opacity': ['interpolate', ['linear'], ['zoom'], 16.4, 0, 16.8, 1] } });
+  // (5 Dec, HAY-13) colouring the houses waits until the map stops moving, so it never costs a frame mid zoom
+  if (VT){ let t = 0; m.on('sourcedata', e => { if (e.sourceId === 'bld' && e.isSourceLoaded){ clearTimeout(t); t = setTimeout(() => { if (!m.isMoving()) bstate16(); }, 60); } });
+    let mt = 0; m.on('movestart', () => clearTimeout(mt)); m.on('moveend', () => { clearTimeout(mt); mt = setTimeout(() => { if (!m.isMoving()){ bstate16(); prefetch16(m); } }, 120); }); prefetch16(m); }
   else bldLoad16(); }
 function cellsInView(m){ const b = m.getBounds(), out = [];
   for (let y = Math.floor(b.getSouth() * 100); y <= Math.floor(b.getNorth() * 100); y++) for (let x = Math.floor(b.getWest() * 100); x <= Math.floor(b.getEast() * 100); x++) out.push(y + '_' + x);
@@ -172,23 +175,41 @@ window.AREA16 = AREA16;
 let warm16 = 0;
 function warmLo(){ if (warm16) return; warm16 = 1; const [[w, s], [e, n]] = VIEW16, tx = (x, z) => Math.floor((x + 180) / 360 * 2 ** z),
   ty = (y, z) => { const r = y * Math.PI / 180; return Math.floor((1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * 2 ** z); };
-  const urls = []; for (let z = 9; z <= 11; z++) for (let x = tx(w, z); x <= tx(e, z); x++) for (let y = ty(n, z); y <= ty(s, z); y++) urls.push(OSM[0].replace('{z}', z).replace('{x}', x).replace('{y}', y));
+  const urls = [], sq = (z, w, s, e, n) => { for (let x = tx(w, z); x <= tx(e, z); x++) for (let y = ty(n, z); y <= ty(s, z); y++) urls.push(OSM[0].replace('{z}', z).replace('{x}', x).replace('{y}', y)); };
+  for (let z = 9; z <= 11; z++) sq(z, w, s, e, n);
+  // (5 Dec, HAY-13) and zoom 12 over the homes on the list (about 20 squares), the level the low detail map uses from close in,
+  // so a fast zoom in or out over them always has a map under it
+  const pts = dropRows().filter(x => x.lat != null);
+  if (pts.length){ const b = pts.reduce((a, x) => [Math.min(a[0], x.lng), Math.min(a[1], x.lat), Math.max(a[2], x.lng), Math.max(a[3], x.lat)], [180, 90, -180, -90]);
+    if ((tx(b[2], 12) - tx(b[0], 12) + 1) * (ty(b[1], 12) - ty(b[3], 12) + 1) <= 120) sq(12, b[0] - .02, b[1] - .02, b[2] + .02, b[3] + .02); }
   let i = 0; const next = () => { if (i < urls.length) fetch(urls[i++]).catch(() => {}).finally(next); }; for (let k = 0; k < 4; k++) next(); }
 const zw = (k) => ['interpolate', ['linear'], ['zoom'], 11, ['*', ['get', 'w'], .55 * k], 14, ['*', ['get', 'w'], .9 * k], 16, ['*', ['get', 'w'], 1.25 * k], 18, ['*', ['get', 'w'], 2 * k]];
 const pinR = ['interpolate', ['linear'], ['zoom'], 11, ['max', 2.6, ['*', ['get', 'base'], .55 * 1.45]], 13, ['max', 3.5, ['*', ['get', 'base'], .7 * 1.45]], 15, ['*', ['get', 'base'], 1.45], 16, ['*', ['get', 'base'], 1.3 * 1.45], 18, ['*', ['get', 'base'], 1.9 * 1.45]];
 
+// (5 Dec, HAY-13) The map is made once and kept. Leaving Card drops parks it off screen at the same size (still drawn, not
+// rebuilt), and coming back moves it straight into the page with the same view, pins and map squares, so it shows at once.
+let host16 = null;
+function park16(){ const m = S.gl, h = host16; if (!m || !h) return;
+  let p = document.getElementById('glpark16'); if (!p){ p = Object.assign(document.createElement('div'), { id: 'glpark16' }); p.setAttribute('aria-hidden', 'true'); document.body.appendChild(p); }
+  if (h.parentNode === p) return; const r = h.getBoundingClientRect();
+  if (r.width > 0) p.style.cssText = `position:fixed;left:-20000px;top:0;width:${Math.round(r.width)}px;height:${Math.round(r.height)}px;visibility:hidden;pointer-events:none;contain:strict`;
+  S.gl16pop?.remove(); p.appendChild(h); }
+window.park16 = park16;
 function mount(){ const el = document.getElementById('dmap'); if (!el || S.tab !== 'drops') return;
+  el.classList.add('gl16');
+  if (S.gl && host16){ const m = S.gl; el.innerHTML = ''; el.appendChild(host16); controls(el);
+    try { m.resize(); } catch {} if (S.gl16walk) walkOff(); else { sync(); extras(); } return; }
   if (S.gl){ try { S.gl.remove(); } catch {} S.gl = null; }
-  el.innerHTML = ''; el.classList.add('gl16');
+  el.innerHTML = ''; host16 = Object.assign(document.createElement('div'), { className: 'glh16' }); host16.style.cssText = 'position:absolute;inset:0'; el.appendChild(host16);
   const pts = dropRows().filter(x => x.lat != null);
   // (5 Dec, HAY-13) Phones with 3x screens drew the map at 3x: over twice the pixels of 2x for the same blurry-at-3x map
   // squares, so every frame of a zoom or drag cost more. Capped at 2x, pins and streets still look sharp.
-  const m = new maplibregl.Map({ container: el, style: rasterStyle(), center: [150.91, -34.36], zoom: 11.5, maxZoom: 19, minZoom: 7, maxBounds: AREA16, pixelRatio: Math.min(devicePixelRatio || 1, 2), dragPan: true, keyboard: true, maxTileCacheSize: 600, cancelPendingTileRequestsWhileZooming: false, attributionControl: { compact: false }, dragRotate: false, pitchWithRotate: false, touchPitch: false, fadeDuration: 0, renderWorldCopies: false });
+  const m = new maplibregl.Map({ container: host16, style: rasterStyle(), center: [150.91, -34.36], zoom: 11.5, maxZoom: 19, minZoom: 7, maxBounds: AREA16, pixelRatio: Math.min(devicePixelRatio || 1, 2), dragPan: true, keyboard: true, maxTileCacheSize: 600, cancelPendingTileRequestsWhileZooming: false, attributionControl: { compact: false }, dragRotate: false, pitchWithRotate: false, touchPitch: false, fadeDuration: 0, renderWorldCopies: false });
   m.touchZoomRotate.disableRotation(); S.gl = m; wheel(m);
   const floor = () => { try { const c = m.cameraForBounds(VIEW16, { padding: 0 }); if (c && isFinite(c.zoom)) m.setMinZoom(Math.max(8.5, c.zoom)); } catch {} };
   floor(); m.on('resize', floor);
   if (pts.length){ const bb = pts.reduce((a, x) => [Math.min(a[0], x.lng), Math.min(a[1], x.lat), Math.max(a[2], x.lng), Math.max(a[3], x.lat)], [180, 90, -180, -90]); m.fitBounds([[bb[0], bb[1]], [bb[2], bb[3]]], { padding: 20, duration: 0 }); }
-  new ResizeObserver(() => { try { m.resize(); } catch {} }).observe(el);
+  new ResizeObserver(() => { try { if (host16 && host16.offsetWidth) m.resize(); } catch {} }).observe(host16);
   m.on('load', () => { if (S.gl !== m) return;
     setTimeout(warmLo, 1500);
     m.addSource('streets', { type: 'geojson', data: streetFeatures(), tolerance: .6, maxzoom: 15 });
@@ -209,9 +230,11 @@ function mount(){ const el = document.getElementById('dmap'); if (!el || S.tab !
     m.addLayer({ id: 'hi-casing', type: 'line', source: 'hi', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#fff', 'line-width': ['interpolate', ['linear'], ['zoom'], 12, 7, 16, 14, 18, 20] } });
     m.addLayer({ id: 'hi-line', type: 'line', source: 'hi', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#2563eb', 'line-width': ['interpolate', ['linear'], ['zoom'], 12, 4, 16, 8, 18, 12] } });
     blds16(m);
-    m.addLayer({ id: 'pins', type: 'circle', source: 'pins', maxzoom: 16.5, layout: { 'circle-sort-key': ['-', 1, ['get', 'd']] }, paint: {
-      'circle-radius': pinR, 'circle-color': ['case', ['==', ['get', 'd'], 1], DONE, PIN], 'circle-opacity': ['case', ['==', ['get', 'd'], 1], .75, 1],
-      'circle-stroke-color': '#fff', 'circle-stroke-width': ['case', ['==', ['get', 'many'], 1], 2, 1.4] } });
+    // (5 Dec, HAY-13) pins fade out over half a zoom step as the house shapes take over, instead of all vanishing at once
+    m.addLayer({ id: 'pins', type: 'circle', source: 'pins', maxzoom: 16.8, layout: { 'circle-sort-key': ['-', 1, ['get', 'd']] }, paint: {
+      'circle-radius': pinR, 'circle-color': ['case', ['==', ['get', 'd'], 1], DONE, PIN],
+      'circle-opacity': ['interpolate', ['linear'], ['zoom'], 16, ['case', ['==', ['get', 'd'], 1], .75, 1], 16.7, 0],
+      'circle-stroke-color': '#fff', 'circle-stroke-opacity': ['interpolate', ['linear'], ['zoom'], 16, 1, 16.7, 0], 'circle-stroke-width': ['case', ['==', ['get', 'many'], 1], 2, 1.4] } });
     m.addLayer({ id: 'walk-glow', type: 'line', source: 'walk', filter: ['==', ['get', 'k'], 'glow'], layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#f6c026', 'line-opacity': .5, 'line-width': ['interpolate', ['linear'], ['zoom'], 13, 9, 17, 18] } });
     m.addLayer({ id: 'walk-casing', type: 'line', source: 'walk', filter: ['==', ['get', 'k'], 'route'], layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#1a4fd6', 'line-width': ['interpolate', ['linear'], ['zoom'], 13, 6, 17, 10] } });
     m.addLayer({ id: 'walk-line', type: 'line', source: 'walk', filter: ['==', ['get', 'k'], 'route'], layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#5b9bff', 'line-width': ['interpolate', ['linear'], ['zoom'], 13, 3.5, 17, 6] } });
@@ -243,8 +266,11 @@ function streetHTML(st, tier){ const t = { most: STREET_TIERS[0], likely: STREET
     (left.length ? `<br><button class="gp16 pri" onclick="toggleDrop([${left}],false)">Mark street dropped (${left.length})</button>` : '<br><span style="color:#667">All dropped</span>'); }
 
 // layers on or off from Filters, street colours, and fresh data after a drop is marked
+// (5 Dec, HAY-13) new data is only sent when something changed: sending it rebuilds every pin and street
+const sig16 = fc => { let h = fc.features.length; for (const f of fc.features){ const q = f.properties, c = f.geometry.coordinates; h = (h * 31 + (q.d | 0) * 7 + Math.round((q.t || 0) * 1e3) + (q.rank | 0) * 13 + (q.i | 0) * 3 + Math.round((q.w || 0) * 10) * 17 + String(q.tier || '').length + Math.round(((c[0] && c[0][0]) || c[0]) * 1e5)) | 0; } return h; };
+function setIf16(m, id, fc){ const k = sig16(fc), src = m.getSource(id); if (src.__sig === k) return; src.__sig = k; src.setData(fc); }
 function sync(){ const m = S.gl; if (!m || !m.getSource('pins')) return;
-  m.getSource('pins').setData(pinFeatures()); m.getSource('streets').setData(streetFeatures());
+  setIf16(m, 'pins', pinFeatures()); setIf16(m, 'streets', streetFeatures());
   const L5 = lays5(), vis = (id, on) => m.getLayer(id) && m.setLayoutProperty(id, 'visibility', on && !S.gl16walk ? 'visible' : 'none');
   vis('pins', L5.has('pins')); vis('heat', L5.has('heat')); ['bld-fill', 'bld-line', 'bld-num', 'bld-loose', 'bld-lnum'].forEach(id => m.getLayer(id) && m.setLayoutProperty(id, 'visibility', 'visible')); hstate16(); bstate16();
   ['streets', 'streets-done', 'streets-hit'].forEach(id => vis(id, L5.has('streets')));
@@ -259,16 +285,20 @@ async function extras(){ const m = S.gl; if (!m || !m.getSource('ext')) return; 
   for (const x of MX.pipe ? (S.pipe || []) : []){ if (x.lat == null || !['appraisal', 'listed'].includes(x.stage)) continue;
     f.push({ type: 'Feature', properties: { r: 8, c: x.stage === 'listed' ? '#0d9488' : '#15803d', sc: '#fff', sw: 3, html: `<b>${x.stage === 'listed' ? 'Our listing' : 'Our appraisal'}</b><br>${esc([x.street_address, x.suburb].filter(Boolean).join(', '))}<br><span style="color:#667">Drop the neighbours</span>` }, geometry: { type: 'Point', coordinates: [x.lng, x.lat] } }); }
   for (const s of MX.sales ? (S.rsales || []) : []) f.push({ type: 'Feature', properties: { r: 4.5, c: '#f6c026', sc: '#111419', sw: 1.5, price: k(+s.price), html: `<b>Sold ${k(+s.price)}</b><br>${esc(s.addr)}, ${esc(s.suburb || '')}<br><span style="color:#667">${new Date(s.d).toLocaleDateString('en-AU', { day: 'numeric', month: 'short', year: 'numeric' })}</span>` }, geometry: { type: 'Point', coordinates: [+s.lng, +s.lat] } });
-  m.getSource('ext').setData({ type: 'FeatureCollection', features: f }); m.setLayoutProperty('ext-dot', 'visibility', S.gl16walk ? 'none' : 'visible'); labels(); }
+  const fc = { type: 'FeatureCollection', features: f }, js = JSON.stringify(f), src = m.getSource('ext'); if (src.__sig !== js){ src.__sig = js; src.setData(fc); } m.setLayoutProperty('ext-dot', 'visibility', S.gl16walk ? 'none' : 'visible'); labels(); }
 // close in (zoom 16 and up): sale prices and the date each finished street was dropped, only for what is on screen
-function labels(){ const m = S.gl; if (!m) return; (S.gl16lab || []).forEach(x => x.remove()); S.gl16lab = [];
-  if (m.getZoom() < 16 || S.gl16walk) return; const bb = m.getBounds(), MX = mx5(), add = (ll, cls, html) => S.gl16lab.push(new maplibregl.Marker({ element: Object.assign(document.createElement('div'), { className: cls, innerHTML: html }) }).setLngLat(ll).addTo(m));
+// (5 Dec, HAY-13) labels already on the map stay put; only new ones are added and ones off screen removed, so they never flash
+function labels(){ const m = S.gl; if (!m) return; const old = S.gl16labk || new Map(), next = new Map();
+  const fin = () => { old.forEach((k, key) => { if (!next.has(key)) k.remove(); }); S.gl16labk = next; S.gl16lab = [...next.values()]; };
+  if (m.getZoom() < 16 || S.gl16walk) return fin(); const bb = m.getBounds(), MX = mx5(),
+    add = (ll, cls, html) => { const key = ll[0] + ',' + ll[1] + cls + html; if (next.has(key)) return; next.set(key, old.get(key) || new maplibregl.Marker({ element: Object.assign(document.createElement('div'), { className: cls, innerHTML: html }) }).setLngLat(ll).addTo(m)); };
   const k = v => v >= 1e6 ? '$' + (v / 1e6).toFixed(2).replace(/0$/, '').replace(/\.0$/, '') + 'm' : '$' + Math.round(v / 1e3) + 'k';
   for (const s of MX.sales ? (S.rsales || []) : []) if (bb.contains([+s.lng, +s.lat])) add([+s.lng, +s.lat], 'sale3 gl16l', `<span>${k(+s.price)}</span>`);
   if (MX.dropped){ const byId = new Map((S.drops || []).map(x => [x.id, x]));
     for (const st of S.streets || []){ const p = (st.paths || [])[0]; if (!p || !p.length) continue; const mid = p[Math.floor(p.length / 2)]; if (!bb.contains(mid)) continue;
       const ds = (st.ids || []).map(id => byId.get(id)).filter(x => x && isDropped(x)); if (!ds.length || ds.length < (st.ids || []).length) continue;
-      const last = ds.map(x => x.dropped_at).sort().pop(); add(mid, 'dd3 gl16l', `<span>Dropped ${new Date(last).toLocaleDateString('en-AU', { day: 'numeric', month: 'short' })}</span>`); } } }
+      const last = ds.map(x => x.dropped_at).sort().pop(); add(mid, 'dd3 gl16l', `<span>Dropped ${new Date(last).toLocaleDateString('en-AU', { day: 'numeric', month: 'short' })}</span>`); } }
+  fin(); }
 
 // tapping a street or suburb in the list lights it up
 function clearHi(){ S.gl?.getSource('hi')?.setData({ type: 'FeatureCollection', features: [] }); document.querySelectorAll('.bs14.on').forEach(x => x.classList.remove('on')); }
@@ -335,7 +365,8 @@ function controls(el){ el.insertAdjacentHTML('beforeend', `<div class="mctl5"><b
 const realLoadLeaflet = window.loadLeaflet;
 window.loadLeaflet = function(...a){ if (S.__gl16skip) return new Promise(() => {}); return realLoadLeaflet.apply(this, a); };
 window.drawDrops = (function(o){ return function(...a){
-  if (!GL16.on || S.dview === 'list' || !(S.drops || []).length){ if (S.gl){ try { S.gl.remove(); } catch {} S.gl = null; } return o.apply(this, a); }
+  park16();
+  if (!GL16.on || S.dview === 'list' || !(S.drops || []).length) return o.apply(this, a);
   if (S.map){ try { S.map.remove(); } catch {} S.map = null; }
   S.__gl16skip = 1; let r; try { r = o.apply(this, a); } finally { S.__gl16skip = 0; }
   realLoadLeaflet().catch(() => {});                       // Leaflet still loads for the little helpers the panels use
@@ -350,6 +381,6 @@ window.walkClear3 = (function(o){ return function(...a){ if (S.gl){ walkOff(); r
 window.walkGo5 = (function(o){ return function(sub){ if (S.gl){ try { popClose5(); } catch {} S.walkSub = sub; return walk(); } return o.apply(this, arguments); }; })(window.walkGo5);
 window.toggleTier = (function(o){ return function(...a){ const r = o.apply(this, a); if (S.gl) sync(); return r; }; })(window.toggleTier);
 window.fitDrops5 = (function(o){ return function(...a){ const r = o.apply(this, a); try { S.gl?.resize(); } catch {} return r; }; })(window.fitDrops5);
-// leaving the page or switching to the list cleans up the GPU map
-window.render = (function(o){ return function(...a){ if (S.gl && S.tab !== 'drops'){ try { S.gl.remove(); } catch {} S.gl = null; } return o.apply(this, a); }; })(window.render);
+// leaving the page parks the map off screen (kept, not rebuilt)
+window.render = (function(o){ return function(...a){ park16(); return o.apply(this, a); }; })(window.render);
 })();
