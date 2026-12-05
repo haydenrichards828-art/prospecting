@@ -60,7 +60,7 @@ Both are proposals for approval. The app has not been changed to match them yet.
 
 ## Standard set (5 December, HAY-18)
 
-Every screen and pop up uses only these. `node tools/with_server.js node tools/design_check.js` opens all 71 screens and pop ups at desktop and phone width and scores how close the app is (add `-v` to see where any odd value is used). `python3 tools/tokens.py --write` snaps stray values back.
+Every screen and pop up uses only these. `node tools/with_server.js node tools/design_check.js` opens all 91 screens, pop ups and states (call results, toast, map panels, folded sidebar) at desktop and phone width and scores how close the app is (add `-v` to see where any odd value is used). `python3 tools/tokens.py --write` snaps stray values back.
 
 | Foundation | Standard |
 | --- | --- |
@@ -75,3 +75,5 @@ Every screen and pop up uses only these. `node tools/with_server.js node tools/d
 | Borders | #232831 #262c35 #2c333d #363e4b #636b79, accent #2563eb and #2a4a7a, result borders: colour 55% over #151a21 |
 | Fonts | Inter, JetBrains Mono only for keyboard keys |
 | Shadows | inset bottom hairline, inset 1px outline, lift 0 8px 24px, search focus ring |
+
+Fourth pass (5 December): the toast is dark like everything else (#2a303a, blue Undo); maps use Inter, not the map library's Helvetica; map panels use the lift shadow and hug their content on phones; a lone last option in a two column pop up spans both columns so it never wraps.

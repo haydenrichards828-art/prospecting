@@ -1,7 +1,7 @@
 // Design check: opens every screen and every pop up in demo mode on desktop and phone (whole page, below the fold too) and counts how many
 // different text sizes, colours, weights, corners, control heights, backgrounds, border colours, spacing steps, icon sizes, fonts and shadows they use.
 // Also lists contrast fails, tap targets under 24 pixels and cut off text, then gives a consistency score out of 10.
-//   node tools/with_server.js node tools/design_check.js            full run (about 90 screens and pop ups, 2 widths)
+//   node tools/with_server.js node tools/design_check.js            full run (about 100 screens and pop ups, 2 widths)
 //   node tools/with_server.js node tools/design_check.js -v         also show where each rare value is used (to find what to fix)
 //   ONLY=leads,settings node tools/with_server.js node tools/design_check.js   just some screens
 const {chromium}=require(process.env.PW||'playwright');const VERBOSE=process.argv.includes('-v');
@@ -16,6 +16,12 @@ const screens=[
  ['drops',`go('drops')`],['stats',`go('insights')`],['settings',`go('settings')`],
  ['messages',`go('messages')`],['chat',`go('messages');await w(600);const t=document.querySelector('.ib15 .il .rw:not(.b)');t&&t.click()`],
  ['handovers',`go('messages');await w(500);S.ib&&(S.ib.view='tq');render()`],['handedout',`go('messages');await w(500);S.ib&&(S.ib.view='tout');render()`],
+ ['dropslist',`go('drops');await w(600);[...document.querySelectorAll('#app button')].find(b=>b.textContent.trim()==='List')?.click()`],
+ ['dropfilters',`go('drops');await w(900);dfPanel5()`],['dropwalk',`go('drops');await w(900);walkPick5()`],
+ ['statsweek',`go('insights');await w(500);st9Per('week')`],['statsyear',`go('insights');await w(500);st9Per('year')`],
+ ['folded',`go('calls');setView('call');await w(300);sideFold()`],['findbox',`go('calls');setView('call');await w(300);togglePS()`],
+ ['callnoans',`go('calls');setView('call');await w(400);act2(id,'no_answer')`],['callnotsell',`go('calls');setView('call');await w(400);act2(id,'not_interested')`],
+ ['toast',`go('calls');setView('call');await w(300);toast2('Saved','Undo',()=>{})`],
  ['teams',`go('messages');await w(500);S.ib&&(S.ib.view='teams');render()`],['handover',`go('messages');await w(500);S.ib.view='tq';render();await w(300);document.querySelector('.ib15 .ic [onclick*="ho"]')?.click()`],
  // pop ups
  ...[['more','moreSheet2(id)'],['wrong','wrongSheet2(id)'],['dnc','dncSheet2(id)'],['pickday','pickSheet2(id)'],['later','laterSheet2(id)'],['names','editContact2(id)'],
@@ -27,6 +33,9 @@ const screens=[
   ['leadsheet','leadMenu6(lid)'],['apptpick','apptPick2(lid)'],['text',`sendInfo(S.leads[0])`],['refer',`referSheet(S.leads[0])`],['partner','partnerSheet()'],
   ['openhome',`go('enquiry');await w(500);elSettings((S.el[0]||{}).id)`],['importenq','importSheet()'],['listing','openListing(0)'],['editlisting',`openListing((S.listings[0]||{}).id)`],
   ['addpipe','openAddPipe()'],['ask',`uiAsk('Delete this template?',{ok:'Delete'})`],['handto','hand41(lid)'],
+  ['afterlead',`go('calls');setView('call');await w(400);act2(id,'lead')`],['apptwhen','apptSheet2(id)'],['cbwhen','callbackSheet2(id)'],
+  ['history','details2(id,"calls")'],['sales','details2(id,"history")'],['movecb',`upcomingCB();await w(300);moveCB(0)`],['msgwhen','set15When()'],
+  ['quicknotes','phrEdit8()'],['marklisted','markLeadListed(lid)'],['dellead','delLead23(lid)'],
   ['pipesheet',`${pipe('appraisal')}pipeSheet(pid)`],['worth',`${pipe('appraisal')}valueSet23(pid)`],['appttime',`${pipe('appraisal')}apptEdit2(pid)`],
   ['howdidit',`${pipe('appraisal')}apprEdit39(pid)`],['listedsheet',`${pipe('listed')}pipeSheet(pid)`],['solicitor',`${pipe('sold')}addSolicitor(pid)`],
  ].map(([n,f])=>['pop:'+n,f])];
@@ -35,7 +44,7 @@ const only=(process.env.ONLY||'').split(',').filter(Boolean);
 let contrast=[],small=[],cut=[],errs=[],ran=0;
 const jobs=[];for(const [w,h,dev] of [[1500,900,'desktop'],[390,844,'phone']]) for(const [n,f] of screens) if(!only.length||only.some(o=>n.includes(o))) jobs.push([w,h,dev,n,f]);
 async function one([w,h,dev,n,f]){const p=await b.newPage({viewport:{width:w,height:h}});p.on('pageerror',e=>errs.push(dev+' '+n+': '+e.message.slice(0,100)));
- await p.route(/unpkg|jsdelivr|tile|arcgis|nsw|google|openstreetmap|routing/,r=>r.fulfill({status:200,body:''}));
+ await p.route(/unpkg|jsdelivr|tile|arcgis|nsw|google|openstreetmap|routing/,r=>/unpkg\.com\/leaflet/.test(r.request().url())?r.continue().catch(()=>{}):r.fulfill({status:200,body:''}));
  await p.addInitScript(()=>{Date.now=(()=>()=>Date.parse('2026-11-21T10:00:00+11:00'))();});
  await p.goto('http://localhost:8765/index.html#demo');await p.waitForTimeout(1200);
  try{await p.evaluate(`(async()=>{${W}${f}})()`);}catch(e){errs.push(dev+' '+n+': '+e.message.slice(0,100))}
@@ -45,9 +54,9 @@ async function one([w,h,dev,n,f]){const p=await b.newPage({viewport:{width:w,hei
   const bg=e=>{while(e){const c=getComputedStyle(e).backgroundColor;const m=c.match(/[\d.]+/g);if(m&&(m.length<4||+m[3]>.9))return c;e=e.parentElement}return 'rgb(17,20,25)'};
   const tag=e=>e.tagName.toLowerCase()+(typeof e.className==='string'&&e.className?'.'+e.className.trim().split(/\s+/).slice(0,2).join('.'):'')+(e.id?'#'+e.id:'');
   const out={contrast:[],small:[],cut:[]};const add=(k,v,e)=>{(out[k]=out[k]||[]).push([v,tag(e)])};
-  const root=pop?document.querySelectorAll('#sheet *'):document.querySelectorAll('#app *');
+  const root=pop?document.querySelectorAll('#sheet *'):document.querySelectorAll('#app *, #toast, #toast *');
   if(pop&&!document.querySelector('#ov.show'))return {missing:1};
-  for(const e of root){const cs=getComputedStyle(e);const rc=e.getBoundingClientRect();if(!rc.width||!rc.height||cs.visibility==='hidden'||cs.display==='none'||e.closest('.leaflet-container,.maplibregl-map,.lb41'))continue;
+  for(const e of root){const cs=getComputedStyle(e);const rc=e.getBoundingClientRect();if(!rc.width||!rc.height||cs.visibility==='hidden'||cs.display==='none'||(e.closest('.leaflet-container,.maplibregl-map,.lb41')&&!e.closest('.dfp5,.wkp5,.mctl5')))continue;
    const txt=[...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim());
    if(txt&&parseFloat(cs.fontSize)>0){add('font',cs.fontSize,e);add('color',cs.color,e);add('weight',cs.fontWeight,e);add('family',cs.fontFamily.split(',')[0].replace(/"/g,''),e);
      const a=lum(cs.color),c=lum(bg(e));if(a!=null&&c!=null){const ratio=(Math.max(a,c)+.05)/(Math.min(a,c)+.05);const big=parseFloat(cs.fontSize)>=24||(parseFloat(cs.fontSize)>=18.5&&+cs.fontWeight>=700);if(ratio<(big?3:4.5)&&!e.closest('[disabled],.done'))out.contrast.push(e.textContent.trim().slice(0,30)+' '+ratio.toFixed(1)+' <'+tag(e)+'> '+cs.color+' on '+bg(e))}
@@ -71,7 +80,7 @@ const STD={font:['text sizes',7],color:['text colours',10],weight:['weights',3],
  space:['spacing steps',13],icon:['icon sizes',5],family:['fonts',2],shadow:['shadows',4]};
 console.log(`screens and pop ups checked: ${ran} (${jobs.length/2|0} at desktop and phone width)`);
 for(const k of K){const t=top(agg[k]);console.log(`distinct ${STD[k][0]}: ${t.length}  `+t.slice(0,16).map(x=>x[0]+'×'+x[1]).join(' '));
- if(VERBOSE)for(const [v,c] of t.slice(STD[k][1]))console.log(`    ${v}×${c}: `+[...where[k].get(v)].slice(0,6).join(' | '));}
+ if(VERBOSE)for(const [v,c] of t.slice(process.argv.includes('-a')?0:STD[k][1]))console.log(`    ${v}×${c}: `+[...where[k].get(v)].slice(0,6).join(' | '));}
 console.log('contrast fails:',u(contrast).length);console.log(u(contrast).slice(0,20).join('\n'));
 console.log('targets under 24px:',u(small).length);console.log(u(small).slice(0,20).join('\n'));
 console.log('text cut off (no ellipsis):',u(cut).length,u(cut).slice(0,8).join(' | '));

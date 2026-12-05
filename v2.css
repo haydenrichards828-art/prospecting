@@ -644,7 +644,7 @@ textarea[data-grow]{resize:none;min-height:42px;line-height:1.4;font:inherit;wid
   .side2.fold{width:64px;padding:14px 8px}
   .side2.fold .bn2,.side2.fold .sl,.side2.fold .car2{display:none}
   .side2.fold .sh2{flex-direction:column;padding:2px 0 12px;gap:8px}
-  .side2.fold .si2{justify-content:center;padding:10px 0!important}
+  .side2.fold .si2{justify-content:center;padding:8px 0!important}
   .side2.fold,.side2.fold .sg2{overflow:visible}
   .side2.fold .grp2{position:relative}
   .side2.fold .grp2 .kids2{display:none;position:absolute;left:54px;top:0;z-index:30;background:var(--panel);border:1px solid var(--line2);border-radius:8px;padding:6px;margin:0;min-width:160px;box-shadow:0 12px 30px rgba(0,0,0,.4)}
@@ -1017,7 +1017,7 @@ body.mfs5on #tb2{display:none}
 .dleg button i{width:10px!important;height:3px!important}
 /* Card drop filter panel */
 .dtb5{position:relative}
-.dfp5{position:absolute;right:0;top:calc(100% + 6px);z-index:1100;width:300px;background:#171b21;border:1px solid #363e4b;border-radius:8px;padding:14px;box-shadow:0 12px 32px rgba(0,0,0,.5);display:flex;flex-direction:column;gap:8px}
+.dfp5{position:absolute;right:0;top:calc(100% + 6px);z-index:1100;width:300px;background:#171b21;border:1px solid #363e4b;border-radius:8px;padding:14px;box-shadow:0 8px 24px rgba(0,0,0,.5);display:flex;flex-direction:column;gap:8px}
 .dfh5{font-size:13px;font-weight:700;color:#f2f4f7;margin-top:2px}
 .dft5{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:6px}
 .dft5 button{height:36px;min-height:0!important;padding:0!important;border-radius:8px!important;background:#1a1f26!important;border:1px solid #363e4b!important;color:#a3acb9!important;font-size:14px!important;font-weight:600}
@@ -1050,11 +1050,11 @@ header.top2 .hc5~.tsearch{margin-left:0}
 /* Card drop map: controls on the map, walk suburb only when asked */
 .dside .wk4{display:none!important}
 .mctl5{position:absolute;top:10px;left:10px;z-index:1000;display:flex;gap:6px}
-.mctl5 button{height:36px;min-height:0!important;padding:0 14px!important;display:flex;align-items:center;gap:6px;border-radius:8px!important;background:#171b21!important;color:#f2f4f7!important;border:1px solid #363e4b!important;font-size:14px!important;font-weight:600;box-shadow:0 2px 8px rgba(0,0,0,.4);cursor:pointer}
+.mctl5 button{height:36px;min-height:0!important;padding:0 14px!important;display:flex;align-items:center;gap:6px;border-radius:8px!important;background:#171b21!important;color:#f2f4f7!important;border:1px solid #363e4b!important;font-size:14px!important;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.35);cursor:pointer}
 .mctl5 button:hover{background:#2a303a!important}.mctl5 button.on{background:#162544!important;border-color:#2563eb!important;color:#93c0ff!important}
 .mctl5 .dfb5 i{width:7px;height:7px;border-radius:50%;background:#5b9bff}
 /* Filter panel, after the reference: title and Clear all, tiles, a bordered list of ticks with counts, two buttons */
-.dfp5,.wkp5{position:absolute!important;top:58px!important;left:10px!important;right:auto!important;z-index:1001;width:300px;max-height:calc(100% - 70px);overflow:auto;background:#171b21;border:1px solid #363e4b;border-radius:8px;padding:16px;box-shadow:0 12px 32px rgba(0,0,0,.5);display:flex;flex-direction:column;gap:10px;cursor:default}
+.dfp5,.wkp5{position:absolute!important;top:58px!important;left:10px!important;right:auto!important;z-index:1001;width:300px;max-height:calc(100% - 70px);overflow:auto;background:#171b21;border:1px solid #363e4b;border-radius:8px;padding:16px;box-shadow:0 8px 24px rgba(0,0,0,.5);display:flex;flex-direction:column;gap:10px;cursor:default}
 .dfh5{display:flex;align-items:center;justify-content:space-between}.dfh5 b{font-size:16px;font-weight:600;color:#f2f4f7}
 .dfx5{background:none!important;border:0!important;padding:0!important;min-height:0!important;color:#93c0ff!important;font-size:14px!important;font-weight:600;cursor:pointer}
 .dfs5{font-size:14px;font-weight:600;color:#f2f4f7;margin-top:4px}
@@ -1757,8 +1757,8 @@ body.typing .nbox8.nb8p{border-color:var(--acc)}
 .dfp5.dfc14{width:min(268px,calc(100% - 24px))!important;padding:10px 12px 12px!important;gap:0!important}
 .dfc14 .dfh5{display:flex;align-items:center;gap:6px;margin:0 0 8px!important}
 .dfc14 .dfh5 b{flex:1;font-size:14px}
-.dfc14 .dfx5{font-size:13px!important;min-height:30px!important;padding:0 6px!important}
-.dfc14 .dfq14{width:30px;height:30px;min-height:0!important;padding:0!important;display:grid;place-items:center;background:none!important;border:0!important;color:var(--t2)!important}
+.dfc14 .dfx5{font-size:13px!important;min-height:32px!important;padding:0 6px!important}
+.dfc14 .dfq14{width:32px;height:32px;min-height:0!important;padding:0!important;display:grid;place-items:center;background:none!important;border:0!important;color:var(--t2)!important}
 .dfc14 .dft5{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:0 0 8px!important}
 .dfc14 .dft5 button{min-height:32px!important;height:32px;font-size:14px!important;padding:0!important}
 .dfc14 .dtr5{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 8px!important}
@@ -1868,21 +1868,21 @@ body.h-ltab.h-lsheet .ltab3.l15 .lt3>:nth-child(2){display:none!important}
 .dsh16 b{font-size:14px;color:#f2f4f7}.dsh16 span{flex:1;font-size:13px;color:#858e9c}
 .dsh16 button{min-height:32px!important;height:32px;padding:0 10px!important;background:none!important;border:1px solid #2c333d!important;border-radius:4px!important;color:#f2f4f7!important;font-size:13px!important}
 .dsh16 button:hover{background:#262c35!important}
-.dr16{width:100%;display:flex;align-items:center;gap:12px;min-height:46px!important;padding:6px 14px!important;background:none!important;border:0!important;border-top:1px solid #20252d!important;border-radius:0!important;text-align:left;color:inherit!important}
+.dr16{width:100%;display:flex;align-items:center;gap:12px;min-height:46px!important;padding:6px 14px!important;background:none!important;border:0!important;border-top:1px solid #232831!important;border-radius:0!important;text-align:left;color:inherit!important}
 .dr16:first-of-type{border-top:0!important}
 .dr16:hover{background:#ffffff06!important}
-.dc16{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid #4b5565;display:grid;place-items:center;color:#fff}
+.dc16{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid #636b79;display:grid;place-items:center;color:#fff}
 .dr16 b{flex:none;min-width:58px;font-size:14px;color:#f2f4f7;font-variant-numeric:tabular-nums}
 .dx16{display:flex;align-items:center;gap:8px;min-width:0;flex-wrap:wrap}
 .dw16{font-size:14px;color:#a3acb9}
 .dg16{font-style:normal;font-size:12px;font-weight:600;padding:2px 6px;border-radius:4px;background:#13301f;color:#7ee2a8}
-.dr16.on .dc16{background:#16a34a;border-color:#16a34a}
+.dr16.on .dc16{background:#13301f;border-color:#7ee2a8;color:#7ee2a8}
 .dr16.on b{color:#858e9c;text-decoration:line-through}
 .dr16.on .dx16{opacity:.45}
 @media (max-width:899px){ .dl16{padding:0 0 100px} .dr16{min-height:50px!important} }
 @media print{ .ds16{break-inside:avoid;border-color:#ccc;background:#fff} .dr16 b,.dsh16 b{color:#000} }
 .dr16{justify-content:flex-start!important}
-.dl16{padding:4px clamp(16px,2vw,28px) 40px;margin:0}
+.dl16{padding:4px clamp(16px,2vw,24px) 40px;margin:0}
 .dsub16:first-child>h3{margin-top:12px}
 /* Call screen, new style (24 Nov) */
 .cl2 .nm2{font-size:28px!important;line-height:1.1!important;letter-spacing:-.01em}
@@ -2182,7 +2182,7 @@ button.xr2.v23t b.q23{color:#93c0ff}
 .dlw16 .dsub16{scroll-margin-top:12px}
 @media (max-width:1179px){
   .dlw16{display:block;padding-right:0}
-  .sf16{position:sticky;top:0;z-index:5;margin:0;padding:10px clamp(16px,2vw,28px) 8px;background:var(--base);border-bottom:1px solid #232831;max-height:none}
+  .sf16{position:sticky;top:0;z-index:5;margin:0;padding:10px clamp(16px,2vw,24px) 8px;background:var(--base);border-bottom:1px solid #232831;max-height:none}
   .sfl16{flex-direction:row;overflow-x:auto;overflow-y:hidden;padding-bottom:2px;scrollbar-width:none}
   .sfl16::-webkit-scrollbar{display:none}
   .sfc16{min-height:34px;padding:0 12px;border-radius:8px;background:#171b21;border:1px solid #262c35}
@@ -2841,3 +2841,12 @@ body:not(.h-lsheet) .ltab3.l15:not(.pp44) .lt3{grid-template-columns:clamp(260px
 #sheet .q49{margin:0 0 16px;font-size:14px;line-height:1.45;color:var(--t2)}
 #sheet .ft49{flex-wrap:nowrap}
 .wedit .ti{font-size:14px}
+
+/* HAY-18 fourth pass: pop ups and states the check had not opened yet */
+/* maps use the app font, not the map library's Helvetica */
+body .leaflet-container,body .maplibregl-map{font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+/* map filter and walk panels hug their content on phones (they stretched to the bottom bar) */
+.dfp5,.wkp5{bottom:auto!important}
+.toast{background:#2a303a!important;color:#f2f4f7!important;border:1px solid #363e4b;box-shadow:0 8px 24px rgba(0,0,0,.5)!important}
+.toast button{background:#2563eb!important;color:#fff!important;border-radius:4px!important}
+.swo19>button:last-child:nth-child(odd){grid-column:1/-1}
