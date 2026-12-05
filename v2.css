@@ -2742,3 +2742,5 @@ body:not(.h-lsheet) .ltab3.l15:not(.pp44) .lt3{grid-template-columns:clamp(260px
 @media (max-width:899px){.s9 .pr9>div{padding:8px 6px}.s9 .pr9 b{font-size:14px}.s9 .pr9 span{letter-spacing:-.01em}}
 /* HAY-21: typed Property on Import enquiries, suggestions line up left like the Add form */
 #im_hits button{justify-content:flex-start}
+/* HAY-22 (43-called.js): a lead called today, in the Leads list */
+.cl43,.ab42 i.cl43,.ltab3.l15 .ab15>.cl43{display:inline-flex;align-items:center;gap:4px;font-style:normal;font-size:12px;font-weight:600;line-height:18px;padding:1px 7px;border-radius:4px;background:#16a34a22;color:var(--ok);white-space:nowrap}
