@@ -7,6 +7,7 @@ on:
     types: [lane-screens, lane-database, lane-server, lane-followup]
 permissions:
   contents: write
+  id-token: write
 concurrency:
   group: issue-${{ github.event.client_payload.issue }}
   cancel-in-progress: false
