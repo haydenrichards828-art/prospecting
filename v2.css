@@ -2831,13 +2831,9 @@ body:not(.h-lsheet) .ltab3.l15:not(.pp44) .lt3{grid-template-columns:clamp(260px
 #sheet .ft49>button.dan49{background:var(--ns)!important;border-color:var(--ns)!important;color:#fff!important}
 /* iD4me: the number that filled itself in flashes green (HAY-7) */
 #ec_phone.id4fill50{background:rgba(46,163,90,.18);border-color:#2ea35a;transition:background .6s}
-/* HAY-14 visual pass (5 Dec): overdue leads say "2 days late" on a phone (no Overdue heading there to explain a red dot),
-   result button icons line up, Appraisals tabs line up with the page edge,
-   the Leads tabs stay put when you switch to Properties */
-.odt42{display:none}
-@media (max-width:899px){.lr42 .od42{display:none}.lr42 .odt42{display:inline}}
+/* HAY-14 visual pass (5 Dec): Appraisals tabs line up with the page edge, the Leads tabs stay put when you switch to Properties.
+   Hayden kept the red overdue dot and the old call result buttons (5 Dec) */
 @media (max-width:899px){
-  .pf2 .bar2x button{justify-content:flex-start!important;padding-top:6px!important;gap:3px!important}
   body .pg2.oldin{padding-top:8px!important}
   .pph2{padding-left:0!important;padding-right:0!important}
 }
