@@ -451,7 +451,10 @@ window.view15 = (function(o){ return async function(...a){ const fa = document.a
   if (!left){ m.innerHTML = `<div class="ib15 noside"><div class="il"><button class="rw" onclick="S.ib.view='needs';render()">${ic2('back', 16)}<span class="nm">Messages</span></button></div><section class="ic"></section></div>`; left = m.querySelector('.ib15 .il'); }
   const wrap = m.querySelector('.ib15');
   // left: the examples note, then the teams rows under Needs you
-  if (S.ib?.ex && !keep && !m.querySelector('.ex41')){ const html = `<div class="ex41"><span><b>Example messages.</b> Made up chats so you can see how Messages works. Nothing here is real and nothing sends.</span><div><button class="sm" onclick="phoneSetup()">Connect my phone</button><button class="ln" onclick="ex41(0)">Hide</button></div></div>`;
+  // examples hidden and no real chats yet: a way to bring them back, so the list is never just empty
+  if (!DEMO && S.ib && !S.ib.ex && Array.isArray(S.ib.th) && !S.ib.th.length && !left.querySelector('.ex41b'))
+    left.insertAdjacentHTML('beforeend', `<p class="sm19 ex41b" style="padding:12px 10px;margin:0">No texts yet. They show here once your phone is connected. <button class="lnk2" onclick="ex41(1)">Show example messages</button></p>`);
+  if (S.ib?.ex && !keep && !m.querySelector('.ex41')){ const html = `<div class="ex41"><span><b>Example messages.</b> Made up chats so you can see how Messages works. Nothing here is real and nothing sends.</span><div><button class="sm" onclick="phoneSetup()">Connect my phone</button><button class="ln" onclick="ex41(0)">Hide examples</button></div></div>`;
     const ic0 = wrap.querySelector('.ic'); if (desk2() && ic0) ic0.insertAdjacentHTML('afterbegin', html); else left.insertAdjacentHTML('afterbegin', html); }
   // two renders can finish on the same page, so each change is made once only
   const done = left.dataset.t41 === '1'; left.dataset.t41 = '1';
