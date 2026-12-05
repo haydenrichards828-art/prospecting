@@ -60,7 +60,7 @@ const cnt = n => n == null ? '' : `<span class="c22">${n}</span>`;
 window.campName = n => String(n || '').replace(/^(around|near)\s+/i, '');
 // why these people are on the list, shown under the list you are on (1 Dec)
 const WHY22 = { cb: 'Asked you to ring back', nn: 'Add a number to call them', sol: 'Deceased estates', ll: 'Owners who rent it out' };
-const why22 = (k, icon) => WHY22[k] || (k.startsWith('oh:') ? 'Enquired on this home' : k.startsWith('g:') ? (icon === 'pin' ? 'Homes near this one' : 'Likeliest sellers first') : '');
+const why22 = (k, icon) => WHY22[k] || (k.startsWith('oh:') ? 'Enquired on this home' : k.startsWith('g:') ? (icon === 'pin' ? 'Homes near this one' : '') : '');
 function row(k, label, n, icon, cls){ const on = active().key === k, w = on ? why22(k, icon) : '';
   return `<button class="i22${on ? ' on' : ''}${w ? ' w22' : ''}${cls ? ' ' + cls : ''}" data-k="${esc(k)}"${on ? ' aria-current="true"' : ''} title="${esc(label)}">${icon ? ic2(icon, 15) : ''}<em>${esc(label)}${w ? `<small>${esc(w)}</small>` : ''}</em>${cnt(n)}</button>`; }
 function sec(k, label, total, kids, empty){ const o = isOpen(k), on = active().sec === k;
