@@ -22,7 +22,14 @@ HEIGHTS = [24, 32, 36, 44, 56]
 COLOURS = {'#9ba4b2': '#a3acb9', '#34d399': '#7ee2a8', '#99f6e4': '#5eead4', '#9aa3ad': '#a3acb9', '#9ca3af': '#a3acb9',
            '#9aa4b1': '#a3acb9', '#9aa6b8': '#a3acb9', '#b8c0cc': '#a3acb9', '#8b94a1': '#858e9c', '#8b94a3': '#858e9c', '#6b7480': '#858e9c',
            '#e6e9ee': '#f2f4f7', '#e6eaf0': '#f2f4f7', '#dfe5ee': '#f2f4f7', '#e6edf3': '#f2f4f7', '#c9d1db': '#f2f4f7',
-           '#bfdbfe': '#93c0ff', '#cfe1ff': '#93c0ff', '#c9b6ff': '#d4c4fd', '#c4b5fd': '#d4c4fd', '#5ee08f': '#7ee2a8'}
+           '#bfdbfe': '#93c0ff', '#cfe1ff': '#93c0ff', '#c9b6ff': '#d4c4fd', '#c4b5fd': '#d4c4fd', '#5ee08f': '#7ee2a8',
+           # second pass (HAY-18 follow up): colours only seen in states the demo does not show
+           '#8b95a5': '#858e9c', '#7d8593': '#858e9c', '#6b7380': '#858e9c', '#8f98a6': '#858e9c',
+           '#c9cfd8': '#f2f4f7', '#d5dae1': '#f2f4f7', '#c9d1dd': '#f2f4f7', '#fde2b4': '#f2f4f7',
+           '#cfe0ff': '#93c0ff', '#c3dbff': '#93c0ff', '#b9d6ff': '#93c0ff', '#93b4f5': '#93c0ff', '#8fb8ff': '#93c0ff', '#8fb4ee': '#93c0ff',
+           '#7fb0ff': '#93c0ff', '#6ea8ff': '#93c0ff', '#6aa5ff': '#93c0ff',
+           '#ff8a8a': '#ff9aa6', '#f2a0aa': '#ff9aa6', '#fbbf6a': '#ffc864', '#fbbf24': '#ffc864', '#f5b453': '#ffc864',
+           '#b7f0d2': '#7ee2a8', '#6ee7a0': '#7ee2a8'}
 CONTROL = re.compile(r'button|\.b2\b|input|select|\.seg|\.vseg|\.ib[23]?\b|\.cl3?\b|\.tsearch|\.num2|\.ends2|\.fqb2|\.dfb|\.mctl5|\.vbk5|\.bs5|\.ad3|\.pri\b|\.ghost')
 
 changes = {'font-size': 0, 'font-weight': 0, 'border-radius': 0, 'height': 0, 'colour': 0}
@@ -79,8 +86,8 @@ def css_pass(css):
         return sel + '{' + body + '}'
     css = re.sub(r'([^{}@]+)\{([^{}]*)\}', rule, css)
     for a, b in COLOURS.items():
-        n = len(re.findall(re.escape(a), css, re.I)); changes['colour'] += n
-        css = re.sub(re.escape(a), b, css, flags=re.I)
+        n = len(re.findall(re.escape(a)+'(?![0-9a-fA-F])', css, re.I)); changes['colour'] += n
+        css = re.sub(re.escape(a)+'(?![0-9a-fA-F])', b, css, flags=re.I)
     return css
 
 
@@ -91,15 +98,15 @@ def inline_pass(src):
         s = re.sub(r'(font-size:\s*)(\d+(?:\.\d+)?)px', snap_fs, s)
         s = re.sub(r'(font-weight:\s*)(\d00)\b', snap_fw, s)
         s = re.sub(r'(border-radius:\s*)([^;"]+)', lambda mm: mm.group(1) + snap_radius_val(mm.group(2)), s)
-        for a, b in COLOURS.items(): s = re.sub(re.escape(a), b, s, flags=re.I)
+        for a, b in COLOURS.items(): s = re.sub(re.escape(a)+'(?![0-9a-fA-F])', b, s, flags=re.I)
         return m.group(1) + s + m.group(3)
     return re.sub(r'(style=["\'])([^"\']*)(["\'])', st, src)
 
 
 def colour_all(src):
     for a, b in COLOURS.items():
-        n = len(re.findall(re.escape(a), src, re.I)); changes['colour'] += n
-        src = re.sub(re.escape(a), b, src, flags=re.I)
+        n = len(re.findall(re.escape(a)+'(?![0-9a-fA-F])', src, re.I)); changes['colour'] += n
+        src = re.sub(re.escape(a)+'(?![0-9a-fA-F])', b, src, flags=re.I)
     return src
 
 

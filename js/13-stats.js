@@ -3,7 +3,7 @@
 // filled towards the period's goal. Phone time and best time to call underneath, appraisals by suburb beside them.
 const ST9={per:'week',off:0,cache:{}};
 const ST9_K=[['so','Sold','#f5b83d'],['ap','Appraisal','var(--ap)'],['ld','Lead','var(--ld)'],['an','Answered','#64748b'],['na','No answer','#7C3AED']];
-const ST9_T=[['talk','Talking','#e2e8f0'],['ring','Ringing','#8b95a5'],['between','Between calls','#3a4352']];
+const ST9_T=[['talk','Talking','#e2e8f0'],['ring','Ringing','#858e9c'],['between','Between calls','#3a4352']];
 function st9Today(){ const p=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:'Australia/Sydney',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date()).map(x=>[x.type,x.value])); return new Date(Date.UTC(+p.year,+p.month-1,+p.day)); }
 const st9Iso=d=>d.toISOString().slice(0,10);
 function st9Range(per,off){ const t=st9Today(); let a,b;
