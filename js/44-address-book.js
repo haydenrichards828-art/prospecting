@@ -74,7 +74,7 @@ if (DEMO) window.api = (function(o){ return async function(action, body = {}, ..
   const streets = sts.map(s => s[0]), suburbs = [...new Set(sts.map(s => s[1]))], rows = [];
   (S.rows || []).forEach(r => { const m = String(r.street_address || '').match(/^(\S+)\s+(.*)$/); if (!m) return; let si = streets.indexOf(m[2]); if (si < 0){ si = streets.length; streets.push(m[2]); } let bi = suburbs.indexOf(r.suburb); if (bi < 0){ bi = suburbs.length; suburbs.push(r.suburb); }
     rows.push([r.property_id, '', m[1], si, bi, r.owner_name || '', r.phone || '']); });
-  for (let i = 0; i < 4000; i++){ const s = i % sts.length, no = String(i % 160 + 1), unit = s === 10 && i % 3 ? String(i % 9 + 1) : '', nm = names[i % names.length];
+  for (let i = 0; i < 4000; i++){ const s = i % sts.length, no = String(i % 160 + 1), unit = s === 10 && i % 3 ? String(i % 9 + 1) : '', nm = names[(i + Math.floor(i / 1760) * 3) % names.length];
     rows.push([900000 + i, unit, no, s, suburbs.indexOf(sts[s][1]), nm, nm ? '04' + String(20000000 + i * 4793).slice(0, 8) : '']); }
   await new Promise(r => setTimeout(r, 150));
   return { version: 'demo' + rows.length, count: rows.length, streets, suburbs, rows }; }; })(window.api);

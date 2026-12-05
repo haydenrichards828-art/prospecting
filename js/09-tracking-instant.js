@@ -310,6 +310,9 @@ function addrRank7(q,res,calls){ const A=addrQ7(q); if(!A) return null;
   const props=rank(res.props||[],p=>p.street_address,p=>p.suburb), cl=rank(calls,r=>r.street_address,r=>r.suburb);
   const leads=(res.leads||[]).filter(l=>addrScore7(A,l.address,l.suburb)!==null);
   const exact=[...props,...cl].some(x=>addrScore7(A,x.street_address,x.suburb)===0)||leads.some(l=>addrScore7(A,l.address,l.suburb)===0);
+  // HAY-10 (5 Dec): a unit that is on file ("3/12 spinks") shows only that home, not the other units in the building
+  if(exact&&A.unit){ const only=(xs,ad,sb)=>xs.filter(x=>addrScore7(A,ad(x),sb(x))===0);
+    return {props:only(props,p=>p.street_address,p=>p.suburb),calls:only(cl,r=>r.street_address,r=>r.suburb),leads:only(leads,l=>l.address,l=>l.suburb),exact,label:'',suburb:''}; }
   const any=props[0]||cl[0]; const street=any?addrSplit7(any.street_address).street:'';
   const label=((A.unit?A.unit+'/':'')+A.no+' '+(street||A.words.join(' '))).replace(/\b[a-z]/g,c=>c.toUpperCase());
   return {props,calls:cl,leads,exact,label,suburb:any?any.suburb:''}; }

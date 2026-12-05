@@ -204,10 +204,10 @@ body.srch header nav{display:none}body.srch .hsearch{max-width:none;flex:1 1 aut
 @media (max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}}
 body.h-dialer .wrap{padding-bottom:16px!important}
 </style>
-<link rel="preload" href="js/01-base.js?v=408" as="script">
-<link rel="preload" href="js/02-calls.js?v=408" as="script">
-<link rel="preload" href="js/03-leads-pipeline-settings.js?v=408" as="script">
-<link rel="stylesheet" href="v2.css?v=408">
+<link rel="preload" href="js/01-base.js?v=410" as="script">
+<link rel="preload" href="js/02-calls.js?v=410" as="script">
+<link rel="preload" href="js/03-leads-pipeline-settings.js?v=410" as="script">
+<link rel="stylesheet" href="v2.css?v=410">
 </head>
 <body>
 <div id="app"></div>
@@ -371,14 +371,15 @@ async function runSearch(q, pre){
   const row=(title,sub,tap,phone,tag)=>`<div class="card lead srow" onclick="${tap}"><div style="display:flex;gap:10px;align-items:center"><div style="flex:1;min-width:0"><div class="lname" style="font-size:16px">${esc(title)}${tag?` <span class="stag">${tag}</span>`:""}</div><div class="addr" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(sub)}</div></div>${phone?`<a class="lcall" href="tel:${esc(telOf(phone))}" onclick="event.stopPropagation()" aria-label="Call"><i class="ti ti-phone"></i></a>`:""}</div></div>`;
   // One list (HAY-10, 5 Dec): whatever matched (address, name or number), the exact home first, no headings. Each home shows once.
   const topIds=new Set((AR&&AR.top||[]).map(({c,p})=>c?c.property_id:p.id)); calls=calls.filter(r=>!topIds.has(r.property_id));
-  const seen=new Set(topIds), once=pid=>!pid||(seen.has(pid)?false:(seen.add(pid),true));
+  const seen=new Set(topIds), seenA=new Set(), akey=(a,s)=>String(a||"").toLowerCase().replace(/[^a-z0-9\/]/g,"")+"|"+String(s||"").toLowerCase().trim(), onceA=(a,s)=>!a||(seenA.has(akey(a,s))?false:(seenA.add(akey(a,s)),true)), once=(pid,a,s)=>(!pid||(seen.has(pid)?false:(seen.add(pid),true)))&&onceA(a,s);
+  (AR&&AR.top||[]).forEach(({c,p})=>c?onceA(c.street_address,c.suburb):onceA(p.street_address,p.suburb));
   const callRow=r=>row(r.owner_name||"Owner unknown",[r.street_address,r.suburb,r.today_outcome?LABEL[r.today_outcome]:null].filter(Boolean).join(" · "),`openSearchProp(${r.property_id},true)`,r.phone,r.callback?"callback":"");
   const propRow=p=>row(p.owner_name||`${p.street_address}`,[p.owner_name?p.street_address:null,p.suburb,p.phone?fmtPh(p.phone):null].filter(Boolean).join(" · "),`openSearchProp(${p.id})`,p.phone,p.is_lead?"lead":"");
   const leadRow=l=>row(l.name||l.address||l.phone,[l.name?l.address:null,l.suburb,l.phone?fmtPh(l.phone):null].filter(Boolean).join(" · "),`openSearchLead(${l.id})`,l.phone,l.status&&l.status!=="Lead"?l.status.toLowerCase():"lead");
   const out=[...(AR&&AR.top||[]).map(({c,p})=>c?callRow(c):propRow(p))];
-  res.leads.forEach(l=>{ if(once(l.property_id)) out.push(leadRow(l)); });
-  calls.forEach(r=>{ if(once(r.property_id)) out.push(callRow(r)); });
-  res.props.filter(p=>!calls.some(c=>c.property_id===p.id)).forEach(p=>{ if(once(p.id)) out.push(propRow(p)); });
+  res.leads.forEach(l=>{ if(once(l.property_id,l.address,l.suburb)) out.push(leadRow(l)); });
+  calls.forEach(r=>{ if(once(r.property_id,r.street_address,r.suburb)) out.push(callRow(r)); });
+  res.props.filter(p=>!calls.some(c=>c.property_id===p.id)).forEach(p=>{ if(once(p.id,p.street_address,p.suburb)) out.push(propRow(p)); });
   res.listings.forEach(t=>out.push(row(t.address,[t.suburb,t.price_text].filter(Boolean).join(" · "),`openSearchListing(${t.id})`,null,"listing")));
   $("#main").innerHTML=`<div class="sres10">${out.length||miss?"":`<p class="muted" style="margin:12px 0 0;font-size:13px">Nothing found</p>`}${miss}${out.join("")}</div>`
    + (res.props.length>=30?`<p class="muted" style="text-align:center;font-size:12px">Type more to narrow it down</p>`:"");
@@ -1652,55 +1653,55 @@ window.__boot=()=>{ render(); };
 if (!DEMO && "serviceWorker" in navigator && location.protocol==="https:") navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script>
 <!-- The new design, in load order. Each file wraps functions from the ones before it, so the order matters. -->
-<script src="js/00-format.js?v=408"></script>
-<script src="js/01-base.js?v=408"></script>
-<script src="js/02-calls.js?v=408"></script>
-<script src="js/03-leads-pipeline-settings.js?v=408"></script>
-<script src="js/04-people-openhomes.js?v=408"></script>
-<script src="js/05-messages-sidebar.js?v=408"></script>
-<script src="js/06-fixes-20nov.js?v=408"></script>
-<script src="js/07-crm-callsheets.js?v=408"></script>
-<script src="js/08-card-drops.js?v=408"></script>
-<script src="js/09-tracking-instant.js?v=408"></script>
-<script src="js/10-feel.js?v=408"></script>
-<script src="js/11-tracking-review.js?v=408"></script>
-<script src="js/12-needs-number-rail.js?v=408"></script>
-<script src="js/13-stats.js?v=408"></script>
-<script src="js/14-latest.js?v=408"></script>
-<script src="js/15-inbox.js?v=408"></script>
-<script src="js/16-glmap.js?v=408"></script>
-<script src="js/17-photos.js?v=408"></script>
-<script src="js/18-add-person.js?v=408"></script>
-<script src="js/19-phone-link.js?v=408"></script>
-<script src="js/20-map-speed.js?v=408"></script>
-<script src="js/21-list-calls.js?v=408"></script>
-<script src="js/22-rail.js?v=408"></script>
-<script src="js/23-leads-pipeline.js?v=408"></script>
-<script src="js/24-houses.js?v=408"></script>
-<script src="js/25-board-peek.js?v=408"></script>
-<script src="js/26-board-drag.js?v=408"></script>
-<script src="js/27-drop-finder.js?v=408"></script>
-<script src="js/28-call-fit.js?v=408"></script>
-<script src="js/29-lead-fit.js?v=408"></script>
-<script src="js/31-listings.js?v=408"></script>
-<script src="js/32-templates.js?v=408"></script>
-<script src="js/33-health.js?v=408"></script>
-<script src="js/34-errors.js?v=408"></script>
-<script src="js/35-money.js?v=408"></script>
-<script src="js/36-undo.js?v=408"></script>
-<script src="js/37-weak-spots.js?v=408"></script>
-<script src="js/38-contacts.js?v=408"></script>
-<script src="js/39-appraisals.js?v=408"></script>
-<script src="js/40-facts.js?v=408"></script>
-<script src="js/41-teams.js?v=409"></script>
-<script src="js/42-standard.js?v=408"></script>
-<script src="js/43-called.js?v=408"></script>
-<script src="js/44-address-book.js?v=408"></script>
-<script src="js/45-map-meter.js?v=408"></script>
-<script src="js/46-delete-note.js?v=408"></script>
-<script src="js/47-purchased.js?v=408"></script>
-<script src="js/48-listing-agents.js?v=408"></script>
-<script src="js/49-popups.js?v=408"></script>
+<script src="js/00-format.js?v=410"></script>
+<script src="js/01-base.js?v=410"></script>
+<script src="js/02-calls.js?v=410"></script>
+<script src="js/03-leads-pipeline-settings.js?v=410"></script>
+<script src="js/04-people-openhomes.js?v=410"></script>
+<script src="js/05-messages-sidebar.js?v=410"></script>
+<script src="js/06-fixes-20nov.js?v=410"></script>
+<script src="js/07-crm-callsheets.js?v=410"></script>
+<script src="js/08-card-drops.js?v=410"></script>
+<script src="js/09-tracking-instant.js?v=410"></script>
+<script src="js/10-feel.js?v=410"></script>
+<script src="js/11-tracking-review.js?v=410"></script>
+<script src="js/12-needs-number-rail.js?v=410"></script>
+<script src="js/13-stats.js?v=410"></script>
+<script src="js/14-latest.js?v=410"></script>
+<script src="js/15-inbox.js?v=410"></script>
+<script src="js/16-glmap.js?v=410"></script>
+<script src="js/17-photos.js?v=410"></script>
+<script src="js/18-add-person.js?v=410"></script>
+<script src="js/19-phone-link.js?v=410"></script>
+<script src="js/20-map-speed.js?v=410"></script>
+<script src="js/21-list-calls.js?v=410"></script>
+<script src="js/22-rail.js?v=410"></script>
+<script src="js/23-leads-pipeline.js?v=410"></script>
+<script src="js/24-houses.js?v=410"></script>
+<script src="js/25-board-peek.js?v=410"></script>
+<script src="js/26-board-drag.js?v=410"></script>
+<script src="js/27-drop-finder.js?v=410"></script>
+<script src="js/28-call-fit.js?v=410"></script>
+<script src="js/29-lead-fit.js?v=410"></script>
+<script src="js/31-listings.js?v=410"></script>
+<script src="js/32-templates.js?v=410"></script>
+<script src="js/33-health.js?v=410"></script>
+<script src="js/34-errors.js?v=410"></script>
+<script src="js/35-money.js?v=410"></script>
+<script src="js/36-undo.js?v=410"></script>
+<script src="js/37-weak-spots.js?v=410"></script>
+<script src="js/38-contacts.js?v=410"></script>
+<script src="js/39-appraisals.js?v=410"></script>
+<script src="js/40-facts.js?v=410"></script>
+<script src="js/41-teams.js?v=410"></script>
+<script src="js/42-standard.js?v=410"></script>
+<script src="js/43-called.js?v=410"></script>
+<script src="js/44-address-book.js?v=410"></script>
+<script src="js/45-map-meter.js?v=410"></script>
+<script src="js/46-delete-note.js?v=410"></script>
+<script src="js/47-purchased.js?v=410"></script>
+<script src="js/48-listing-agents.js?v=410"></script>
+<script src="js/49-popups.js?v=410"></script>
 <script>
 // If one of the app's files failed to load (a dropped connection, or GitHub mid update), reload once instead of
 // showing a half working screen. A second failure in a row is left alone so it can't loop.
@@ -1708,7 +1709,7 @@ if (!DEMO && "serviceWorker" in navigator && location.protocol==="https:") navig
   try { if (ok) { sessionStorage.removeItem('dp_rl'); return; }
     if (!sessionStorage.getItem('dp_rl')) { sessionStorage.setItem('dp_rl', '1'); setTimeout(function(){ location.reload(); }, 800); } } catch (e) {} })();
 </script>
-<script>if (window.DEMO_ON) document.write('<script src="demo.js?v=408"><\/script>');</script>
+<script>if (window.DEMO_ON) document.write('<script src="demo.js?v=410"><\/script>');</script>
 <script>window.__boot();</script>
 </body>
 </html>
