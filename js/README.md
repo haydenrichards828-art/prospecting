@@ -24,5 +24,6 @@ way round, so keep the order. tools/PATCHES.md lists every wrapper and what it i
 | 41-teams.js | Handovers between teams (seller, buyer, sales, property management) inside Messages, Hand over on the lead menu, files the Linear way (drag, paste, /), and example messages while Messages is not connected. Preview: kept on this device until agents have logins |
 | 42-standard.js | How people are sorted: the six field standard as a reference in Settings (HAY-20) |
 | 43-called.js | Leads called today: tapping Call on a lead marks it, and the Leads list shows a green Called tag with the time (HAY-22) |
+| 44-address-book.js | Every address kept on the phone (names and numbers too), so search answers as you type with no wait on the server (HAY-10) |
 
 New work goes in a new numbered file (or the end of 14) rather than in the middle of an older one.
