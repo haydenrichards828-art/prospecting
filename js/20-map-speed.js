@@ -66,8 +66,9 @@ if (window.loadLeaflet) window.loadLeaflet = (function(o){ return function(...a)
 // session sat on a blank map. A few seconds after the app starts, once it is idle, both are fetched in the background.
 (function(){
   const warm = () => { if (document.hidden) return;
-    // (5 Dec) open the connection to the map square server early, so the first squares don't wait on it
-    try { if (!document.querySelector('link[href="https://tile.openstreetmap.org"]')){ const l = document.createElement('link'); l.rel = 'preconnect'; l.href = 'https://tile.openstreetmap.org'; l.crossOrigin = 'anonymous'; document.head.appendChild(l); } } catch {}
+    // (6 Dec) the base map is now OpenFreeMap: its style is fetched now, so opening the map only waits on the map squares
+    try { if (!document.querySelector('link[href="https://tiles.openfreemap.org"]')){ const l = document.createElement('link'); l.rel = 'preconnect'; l.href = 'https://tiles.openfreemap.org'; l.crossOrigin = 'anonymous'; document.head.appendChild(l); } } catch {}
+    try { if (window.GL16 && GL16.on && window.baseStyle16) baseStyle16(); } catch {}
     try { if (window.GL16 && GL16.on && !window.maplibregl){ const add = (tag, at) => { const e = document.createElement(tag); Object.assign(e, at); document.head.appendChild(e); };
         add('link', { rel: 'prefetch', href: 'https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js', as: 'script' });
         add('link', { rel: 'prefetch', href: 'https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css', as: 'style' }); }

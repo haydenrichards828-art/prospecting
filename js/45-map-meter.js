@@ -8,7 +8,7 @@
 //   Drawn by        graphics chip (fast) or processor (slower fallback)
 // The last 30 moves are kept on the device, so the numbers carry over between visits. Reset starts again.
 (function(){
-  const KEY = 'dp_meter44', TILE = /tile\.openstreetmap|basemaps|arcgis|nsw\.gov/;
+  const KEY = 'dp_meter44', TILE = /tile\.openstreetmap|openfreemap|basemaps|arcgis|nsw\.gov/;
   let D = { g: [], t: [] };
   try { D = Object.assign(D, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch {}
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(D)); } catch {} };

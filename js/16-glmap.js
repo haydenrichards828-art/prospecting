@@ -12,13 +12,19 @@ function loadGL(){ if (window.maplibregl) return Promise.resolve();
   const add = (tag, at) => new Promise((ok, no) => { const e = document.createElement(tag); Object.assign(e, at); e.onload = ok; e.onerror = () => no(new Error('Map could not load')); document.head.appendChild(e); });
   glLoad = add('link', { rel: 'stylesheet', href: `https://unpkg.com/maplibre-gl@${GLV}/dist/maplibre-gl.css` }).then(() => add('script', { src: `https://unpkg.com/maplibre-gl@${GLV}/dist/maplibre-gl.js` }));
   glLoad.catch(() => { glLoad = null; }); return glLoad; }
-// Only use it with a real graphics chip. Software WebGL (hardware acceleration off, remote desktop) would be slower than Leaflet.
+// (6 Dec, HAY-13) Without a graphics chip (hardware acceleration off, remote desktop) the map used to fall back to the old
+// Leaflet map. Now it stays on this map in light mode: drawn at 1x, no heat map, no road number signs or one way arrows, and street names
+// hidden while the map moves, so it stays smooth. With a graphics chip nothing changes. Only no WebGL at all uses Leaflet.
 function glOk(){ if (window.__glForce) return true; try { const f = localStorage.getItem('dp_gl'); if (f === 'off') return false; if (f === 'force') return true; } catch {}
   try { const c = document.createElement('canvas'), g = c.getContext('webgl2') || c.getContext('webgl'); if (!g) return false;
     const d = g.getExtension('WEBGL_debug_renderer_info'), r = String(d ? g.getParameter(d.UNMASKED_RENDERER_WEBGL) : g.getParameter(g.RENDERER) || '');
-    GL16_renderer = r; return !/swiftshader|llvmpipe|softpipe|software|basic render/i.test(r); } catch { return false; } }
-let GL16_renderer = '';
+    GL16_renderer = r; GL16_light = /swiftshader|llvmpipe|softpipe|software|basic render/i.test(r);
+    if (!GL16_light){ const c2 = document.createElement('canvas'); GL16_light = !(c2.getContext('webgl2', { failIfMajorPerformanceCaveat: true }) || c2.getContext('webgl', { failIfMajorPerformanceCaveat: true })); }
+    return true; } catch { return false; } }
+let GL16_renderer = '', GL16_light = false;
 window.GL16 = { on: glOk(), renderer: () => GL16_renderer };
+try { if (localStorage.getItem('dp_gl') === 'light') GL16_light = true; else if (window.__glForce || localStorage.getItem('dp_gl') === 'force') GL16_light = false; } catch {}
+GL16.light = GL16_light;
 
 // distance in metres between [lat,lng] points
 const dist = (p, q) => { const R = 6371e3, r = Math.PI / 180, a = Math.sin((q[0] - p[0]) * r / 2) ** 2 + Math.cos(p[0] * r) * Math.cos(q[0] * r) * Math.sin((q[1] - p[1]) * r / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(a)); };
@@ -73,7 +79,7 @@ S.bc = S.bc || {}; S.bgeo = S.bgeo || { type: 'FeatureCollection', features: [] 
 const VT = !DEMO || !!window.__vtForce, TILE_URL = API.replace(/\/functions\/v1\/api$/, '') + '/storage/v1/object/public/maptiles/b1/{z}/{x}/{y}.pbf';
 const SB = VT ? { source: 'bld', 'source-layer': 'b' } : { source: 'bld' }, SH = VT ? { source: 'bld', 'source-layer': 'h' } : { source: 'bldl' };
 function blds16(m){ if (m.getSource('bld')) return;
-  const ATT = 'Houses © Overture Maps Foundation, OpenStreetMap contributors';
+  const ATT = 'Houses © Overture Maps';
   if (VT) m.addSource('bld', { type: 'vector', tiles: [TILE_URL], minzoom: 14, maxzoom: 15, bounds: [150.70, -34.62, 150.98, -34.23], attribution: ATT });
   else { m.addSource('bld', { type: 'geojson', data: S.bgeo, maxzoom: 17, attribution: ATT }); m.addSource('bldl', { type: 'geojson', data: S.bloose, maxzoom: 17 }); }
   const DROP = ['boolean', ['feature-state', 'd'], false], BEST = ['boolean', ['feature-state', 'b'], false];
@@ -155,34 +161,34 @@ async function bldPop16(m, ll, id, vf){ const f = VT ? vf : S.bgeo.features[id],
     (left.length ? `<button class="gp16 pri" onclick="toggleDrop([${left}],false)">${pids.length > 1 ? 'Mark all dropped' : 'Mark dropped'}</button>` : `<button class="gp16" onclick="toggleDrop([${pids}],true)">Undo dropped</button>`)); }
 
 // ---- map ----
-// (5 Dec, HAY-13) A fast zoom used to leave grey squares where the sharp map hadn't arrived yet. Underneath it now sits a
-// low detail copy of the same map (whole Illawarra in a few dozen squares, kept once loaded), so a blurry map shows instead of
-// grey until the sharp squares land, and those appear at once instead of fading in. The land colour fills anything left.
+// (6 Dec, HAY-13) The base map is now a vector map from OpenFreeMap (free, no key, OpenStreetMap data): drawn by the
+// graphics chip from shapes, so it is sharp at every zoom (no more blurry stretched squares) and a whole suburb is a few small
+// downloads. The style is fetched once and trimmed: no 3D buildings, world shading, or shop and bus stop icons (they hid the pins). If OpenFreeMap can't be reached the old
+// OpenStreetMap squares are used instead (no bulk fetching from that server any more).
+const OFM = 'https://tiles.openfreemap.org/styles/liberty', LOCAL_FONTS = location.origin + location.pathname.replace(/[^/]*$/, '') + 'fonts/';
 const OSM = ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'];
-function rasterStyle(){ return { version: 8, glyphs: location.origin + location.pathname.replace(/[^/]*$/, '') + 'fonts/{fontstack}/{range}.pbf',
-  sources: { osm: { type: 'raster', tiles: OSM, tileSize: 256, maxzoom: 19, attribution: '© OpenStreetMap' }, osmlo: { type: 'raster', tiles: OSM, tileSize: 256, maxzoom: 12, bounds: AREA16.flat() } },
+function rasterStyle(){ return { version: 8, glyphs: LOCAL_FONTS + '{fontstack}/{range}.pbf',
+  sources: { osm: { type: 'raster', tiles: OSM, tileSize: 256, maxzoom: 19, attribution: '© OpenStreetMap' } },
   layers: [{ id: 'land', type: 'background', paint: { 'background-color': '#f2efe9' } },
-    { id: 'osm-lo', type: 'raster', source: 'osmlo', paint: { 'raster-fade-duration': 0 } },
     { id: 'osm', type: 'raster', source: 'osm', paint: { 'raster-fade-duration': 0 } }] }; }
+const NEVER16 = /^poi_/, LIGHT_DROP = /^(road_one_way|highway-shield|road_shield|airport$|road_area_pattern$|.*_hatching$)/, LIGHT_MOVE = /^(highway-name|waterway_line_label|water_name)/;
+let base16 = null;
+function baseStyle(){ if (base16) return base16;
+  base16 = fetch(OFM, { signal: AbortSignal.timeout(6000) }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(st => {
+    delete st.sources.ne2_shaded; st.layers = st.layers.filter(l => l.source !== 'ne2_shaded' && l.type !== 'fill-extrusion' && !NEVER16.test(l.id) && !(GL16.light && LIGHT_DROP.test(l.id)));
+    const om = st.sources.openmaptiles; if (om) om.attribution = '<a href="https://openfreemap.org" target="_blank">OpenFreeMap</a> © <a href="https://www.openmaptiles.org/" target="_blank">OpenMapTiles</a> © <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a>';
+    st.layers.forEach(l => { if (l.type === 'background') l.paint = { 'background-color': '#f2efe9' }; if (l.id === 'building') delete l.maxzoom; });   // flat buildings all the way in, in place of the 3D ones
+    return st; }).catch(e => { console.warn('vector map', e); base16 = null; return rasterStyle(); });
+  return base16; }
+window.baseStyle16 = baseStyle;
+// our own labels (house numbers) use the font kept with the app; everything else comes from OpenFreeMap
+const glyph16 = (url, kind) => kind === 'Glyphs' && /Noto(%20| )Sans(%20| )Medium/.test(url) ? { url: LOCAL_FONTS + 'Noto Sans Medium/' + url.split('/').pop() } : undefined;
 // The map stays on the Illawarra: no zooming out to the whole globe. (5 Dec, HAY-13) The edge used to sit right on the area,
 // so zoomed right out the view filled it and there was nowhere to drag. Now the furthest you can zoom out shows VIEW16
 // (Cronulla to Kiama; on a tall phone screen a little less, never past zoom 8.5), and the edge AREA16 sits well beyond it, so you can always drag every way.
 const VIEW16 = [[150.45, -34.9], [151.2, -33.95]];
 const AREA16 = [[150.0, -35.2], [151.65, -33.65]];
 window.AREA16 = AREA16;
-// The low detail squares for the whole area (about 40, a few hundred KB, kept by the browser) are fetched once when the map
-// first opens, so zooming out never waits on them.
-let warm16 = 0;
-function warmLo(){ if (warm16) return; warm16 = 1; const [[w, s], [e, n]] = VIEW16, tx = (x, z) => Math.floor((x + 180) / 360 * 2 ** z),
-  ty = (y, z) => { const r = y * Math.PI / 180; return Math.floor((1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * 2 ** z); };
-  const urls = [], sq = (z, w, s, e, n) => { for (let x = tx(w, z); x <= tx(e, z); x++) for (let y = ty(n, z); y <= ty(s, z); y++) urls.push(OSM[0].replace('{z}', z).replace('{x}', x).replace('{y}', y)); };
-  for (let z = 9; z <= 11; z++) sq(z, w, s, e, n);
-  // (5 Dec, HAY-13) and zoom 12 over the homes on the list (about 20 squares), the level the low detail map uses from close in,
-  // so a fast zoom in or out over them always has a map under it
-  const pts = dropRows().filter(x => x.lat != null);
-  if (pts.length){ const b = pts.reduce((a, x) => [Math.min(a[0], x.lng), Math.min(a[1], x.lat), Math.max(a[2], x.lng), Math.max(a[3], x.lat)], [180, 90, -180, -90]);
-    if ((tx(b[2], 12) - tx(b[0], 12) + 1) * (ty(b[1], 12) - ty(b[3], 12) + 1) <= 120) sq(12, b[0] - .02, b[1] - .02, b[2] + .02, b[3] + .02); }
-  let i = 0; const next = () => { if (i < urls.length) fetch(urls[i++]).catch(() => {}).finally(next); }; for (let k = 0; k < 4; k++) next(); }
 const zw = (k) => ['interpolate', ['linear'], ['zoom'], 11, ['*', ['get', 'w'], .55 * k], 14, ['*', ['get', 'w'], .9 * k], 16, ['*', ['get', 'w'], 1.25 * k], 18, ['*', ['get', 'w'], 2 * k]];
 const pinR = ['interpolate', ['linear'], ['zoom'], 11, ['max', 2.6, ['*', ['get', 'base'], .55 * 1.45]], 13, ['max', 3.5, ['*', ['get', 'base'], .7 * 1.45]], 15, ['*', ['get', 'base'], 1.45], 16, ['*', ['get', 'base'], 1.3 * 1.45], 18, ['*', ['get', 'base'], 1.9 * 1.45]];
 
@@ -195,7 +201,7 @@ function park16(){ const m = S.gl, h = host16; if (!m || !h) return;
   if (r.width > 0) p.style.cssText = `position:fixed;left:-20000px;top:0;width:${Math.round(r.width)}px;height:${Math.round(r.height)}px;visibility:hidden;pointer-events:none;contain:strict`;
   S.gl16pop?.remove(); p.appendChild(h); }
 window.park16 = park16;
-function mount(){ const el = document.getElementById('dmap'); if (!el || S.tab !== 'drops') return;
+function mount(style){ const el = document.getElementById('dmap'); if (!el || S.tab !== 'drops') return;
   el.classList.add('gl16');
   if (S.gl && host16){ const m = S.gl; el.innerHTML = ''; el.appendChild(host16); controls(el);
     try { m.resize(); } catch {} if (S.gl16walk) walkOff(); else { sync(); extras(); } return; }
@@ -204,14 +210,13 @@ function mount(){ const el = document.getElementById('dmap'); if (!el || S.tab !
   const pts = dropRows().filter(x => x.lat != null);
   // (5 Dec, HAY-13) Phones with 3x screens drew the map at 3x: over twice the pixels of 2x for the same blurry-at-3x map
   // squares, so every frame of a zoom or drag cost more. Capped at 2x, pins and streets still look sharp.
-  const m = new maplibregl.Map({ container: host16, style: rasterStyle(), center: [150.91, -34.36], zoom: 11.5, maxZoom: 19, minZoom: 7, maxBounds: AREA16, pixelRatio: Math.min(devicePixelRatio || 1, 2), dragPan: true, keyboard: true, maxTileCacheSize: 600, cancelPendingTileRequestsWhileZooming: false, attributionControl: { compact: false }, dragRotate: false, pitchWithRotate: false, touchPitch: false, fadeDuration: 0, renderWorldCopies: false });
-  m.touchZoomRotate.disableRotation(); S.gl = m; wheel(m);
+  const m = new maplibregl.Map({ container: host16, style: style || rasterStyle(), transformRequest: glyph16, center: [150.91, -34.36], zoom: 11.5, maxZoom: 18, minZoom: 7, maxBounds: AREA16, pixelRatio: GL16.light ? 1 : Math.min(devicePixelRatio || 1, 2), dragPan: true, keyboard: true, maxTileCacheSize: 600, cancelPendingTileRequestsWhileZooming: false, attributionControl: { compact: false }, dragRotate: false, pitchWithRotate: false, touchPitch: false, fadeDuration: 0, renderWorldCopies: false });
+  m.touchZoomRotate.disableRotation(); S.gl = m; wheel(m); if (GL16.light) lightMove16(m);
   const floor = () => { try { const c = m.cameraForBounds(VIEW16, { padding: 0 }); if (c && isFinite(c.zoom)) m.setMinZoom(Math.max(8.5, c.zoom)); } catch {} };
   floor(); m.on('resize', floor);
   if (pts.length){ const bb = pts.reduce((a, x) => [Math.min(a[0], x.lng), Math.min(a[1], x.lat), Math.max(a[2], x.lng), Math.max(a[3], x.lat)], [180, 90, -180, -90]); m.fitBounds([[bb[0], bb[1]], [bb[2], bb[3]]], { padding: 20, duration: 0 }); }
   new ResizeObserver(() => { try { if (host16 && host16.offsetWidth) m.resize(); } catch {} }).observe(host16);
   m.on('load', () => { if (S.gl !== m) return;
-    setTimeout(warmLo, 1500);
     m.addSource('streets', { type: 'geojson', data: streetFeatures(), tolerance: .6, maxzoom: 15 });
     m.addSource('pins', { type: 'geojson', data: pinFeatures(), maxzoom: 14 });
     m.addSource('hi', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
@@ -272,7 +277,7 @@ function setIf16(m, id, fc){ const k = sig16(fc), src = m.getSource(id); if (src
 function sync(){ const m = S.gl; if (!m || !m.getSource('pins')) return;
   setIf16(m, 'pins', pinFeatures()); setIf16(m, 'streets', streetFeatures());
   const L5 = lays5(), vis = (id, on) => m.getLayer(id) && m.setLayoutProperty(id, 'visibility', on && !S.gl16walk ? 'visible' : 'none');
-  vis('pins', L5.has('pins')); vis('heat', L5.has('heat')); ['bld-fill', 'bld-line', 'bld-num', 'bld-loose', 'bld-lnum'].forEach(id => m.getLayer(id) && m.setLayoutProperty(id, 'visibility', 'visible')); hstate16(); bstate16();
+  vis('pins', L5.has('pins')); vis('heat', L5.has('heat') && !GL16.light); ['bld-fill', 'bld-line', 'bld-num', 'bld-loose', 'bld-lnum'].forEach(id => m.getLayer(id) && m.setLayoutProperty(id, 'visibility', 'visible')); hstate16(); bstate16();
   ['streets', 'streets-done', 'streets-hit'].forEach(id => vis(id, L5.has('streets')));
   const shown = [...streetShown()]; m.setFilter('streets', ['in', ['get', 'tier'], ['literal', shown]]); m.setFilter('streets-hit', ['in', ['get', 'tier'], ['literal', shown]]);
   m.setFilter('streets-done', ['all', ['==', ['get', 'tier'], 'done'], ['in', 'done', ['literal', shown]]]);
@@ -351,10 +356,13 @@ function walkOff(keepPanel){ (S.gl16wk || []).forEach(k => k.remove()); S.gl16wk
   if (!keepPanel){ document.getElementById('wkp3')?.remove(); sync(); extras(); try { walkBtn14(); } catch {} } }
 GL16.fitStop = i => { const s = (S.gl16stops || [])[i]; if (!s || !S.gl) return; S.gl.fitBounds([[Math.min(s.a[1], s.b[1]), Math.min(s.a[0], s.b[0])], [Math.max(s.a[1], s.b[1]), Math.max(s.a[0], s.b[0])]], { padding: 60, maxZoom: 18, duration: 600 }); };
 
-// Scroll zoom with the same feel as before. MapLibre's own scroll zoom is used (it never redraws more than needed),
-// just made as sensitive as the old map: about one zoom level per mouse wheel notch, about 60px of trackpad scroll per level.
-function wheel(m){ try { m.scrollZoom.setWheelZoomRate(1 / 25); m.scrollZoom.setZoomRate(1 / 43); } catch {} }
-
+// (6 Dec, HAY-13) Scroll and pinch zoom use MapLibre's normal trackpad rate. The old rates were 18 times (mouse wheel) and about
+// 2 times (trackpad) faster, so one flick jumped from the whole coast to single houses. Now a flick moves about 2 to 3 levels.
+// The mouse wheel is a little quicker than MapLibre's own (1/200, theirs is 1/450), so 3 notches move about one level.
+function wheel(m){ try { m.scrollZoom.setWheelZoomRate(1 / 200); m.scrollZoom.setZoomRate(1 / 100); } catch {} }
+// Light mode: street and water names are hidden while the map moves and come back when it stops.
+function lightMove16(m){ const ids = () => m.getStyle().layers.filter(l => LIGHT_MOVE.test(l.id)).map(l => l.id), set = v => { try { ids().forEach(id => m.setLayoutProperty(id, 'visibility', v)); } catch {} };
+  m.on('movestart', () => set('none')); m.on('moveend', () => { if (!m.isMoving()) set('visible'); }); }
 // Filters and full screen buttons on the map
 function controls(el){ el.insertAdjacentHTML('beforeend', `<div class="mctl5"><button class="dfb5" onclick="event.stopPropagation();dfPanel5()"></button></div><button class="mfs5" aria-label="Full screen map" title="Full screen" onclick="event.stopPropagation();mapFs5('dmap')">${FS5_IN}</button>`);
   el._fsMap = () => ({ invalidateSize(){ try { S.gl?.resize(); } catch {} } });
@@ -370,7 +378,7 @@ window.drawDrops = (function(o){ return function(...a){
   if (S.map){ try { S.map.remove(); } catch {} S.map = null; }
   S.__gl16skip = 1; let r; try { r = o.apply(this, a); } finally { S.__gl16skip = 0; }
   realLoadLeaflet().catch(() => {});                       // Leaflet still loads for the little helpers the panels use
-  loadGL().then(() => { if (S.tab === 'drops' && document.getElementById('dmap')) mount(); })
+  Promise.all([loadGL(), baseStyle()]).then(([, st]) => { if (S.tab === 'drops' && document.getElementById('dmap')) mount(st); })
     .catch(() => { GL16.on = false; window.drawDrops(...a); });
   return r; }; })(window.drawDrops);
 window.drawDropLayer = (function(o){ return function(...a){ if (S.gl){ sync(); return; } return o.apply(this, a); }; })(window.drawDropLayer);
