@@ -2861,3 +2861,21 @@ body .leaflet-container,body .maplibregl-map{font-family:Inter,system-ui,-apple-
 @media (max-width:899px){.drops2 .dtb5>.seg{display:flex;flex:1 1 100%}.drops2 .dtb5>.seg button{flex:1 1 0;justify-content:center}}
 /* Appraisals, Listed and Sold on a phone: rows line up with their tabs, like the Calls list */
 @media (max-width:899px){.pp2 .lg4{padding-left:0!important;padding-right:0!important}}
+
+/* Call screen tidy (6 Dec, Hayden: "we are adding too many components and its getting messy").
+   Fewer boxes: the reasons are plain rows between two thin lines, their strength is quiet text instead of a chip,
+   the iD4me and wrong number row is plain text buttons, and sold on their street is one line a sale. */
+.cl2 .wl2{background:none!important;border:0!important;border-top:1px solid #232831!important;border-bottom:1px solid #232831!important;border-radius:0!important}
+.cl2 .wc2{padding:8px 0!important;min-height:40px}
+.cl2 .wc2 em{background:none!important;padding:0!important;color:#858e9c!important}
+.cl2 .wc2 em[data-s15=strong]{background:none!important;color:#7ee2a8!important}
+.cl2 .wc2 em[data-s15=some]{background:none!important;color:#93c0ff!important}
+.wn38{margin-top:6px;gap:2px}
+.wn38 button{background:none;border-color:transparent;color:#a3acb9;font-weight:600}
+.wn38 button:hover{background:#1a1f26;border-color:transparent;color:#f2f4f7}
+.wn38 .id38{color:#93c0ff}
+.str28{gap:2px}
+.str28>div{grid-template-columns:minmax(0,1fr) auto auto;align-items:baseline;padding:4px 0}
+.str28 small{grid-column:auto;order:2;text-align:right;white-space:nowrap}
+.str28 em{order:3;min-width:52px}
+.wide28 .str28{gap:2px 24px}
