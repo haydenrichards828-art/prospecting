@@ -21,5 +21,6 @@ way round, so keep the order. tools/PATCHES.md lists every wrapper and what it i
 | 13-stats.js | The Stats page |
 | 14-latest.js | No Save button on existing leads, typing without lag |
 | 15-inbox.js | Messages: one inbox through BlueBubbles on the Mac, read and sent through the inbox function on the server (supabase/functions/inbox), group chats filtered to what needs her, delivery times, focus sessions, and their Settings |
+| 41-teams.js | Handovers between teams (seller, buyer, sales, property management) inside Messages, Hand over on the lead menu, files the Linear way (drag, paste, /), and example messages while Messages is not connected. Preview: kept on this device until agents have logins |
 
 New work goes in a new numbered file (or the end of 14) rather than in the middle of an older one.
