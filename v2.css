@@ -2724,3 +2724,13 @@ body:not(.h-lsheet) .ltab3.l15:not(.pp44) .lt3{grid-template-columns:clamp(260px
   body.typing .nbox8 textarea.pnote2{min-height:0!important}
   body.typing.hastb2 #demobar ~ #shell,body.typing.hastb2 #demobar ~ #app #shell{height:calc(100dvh - 24px)!important}
 }
+/* How people are sorted, Settings reference (HAY-20) */
+.sd41{display:grid;grid-template-columns:1fr;gap:1px;background:var(--line2);margin:0 -16px}
+.sd41 section{background:var(--panel);padding:9px 16px 10px;display:flex;flex-direction:column;gap:4px}
+.sd41 small{font-size:11px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:var(--t3);margin-left:8px}
+.sd41 b{font-size:15px;color:var(--t1)}
+.sd41 div{display:flex;flex-wrap:wrap;gap:4px}
+.sd41 span{font-size:13px;line-height:24px;padding:0 8px;background:var(--rowbg);color:var(--t1);border:1px solid var(--line2)}
+.sd41 span.c{border-color:var(--c);background:color-mix(in srgb,var(--c) 18%,transparent)}
+.sd41 p{margin:0;font-size:12px;color:var(--t2)}
+@media (min-width:900px){.sd41{grid-template-columns:1fr 1fr}}
