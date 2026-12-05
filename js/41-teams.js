@@ -10,7 +10,7 @@ const TM = [
   { id: 'seller', name: 'Seller prospecting', short: 'seller team', c: '#2563eb', people: ['Marlowe', 'Hayden'], does: 'Finds owners who might sell and gets them to an appraisal.' },
   { id: 'buyer', name: 'Buyer prospecting', short: 'buyer team', c: '#0d9488', people: ['Kate', 'Ben'], does: 'Looks after buyers and matches them to listings and off market homes.' },
   { id: 'sales', name: 'Sales agents', short: 'sales agents', c: '#15803d', people: ['Adam', 'Josh'], does: 'Appraise, list and sell. Own the vendor once the appraisal is booked.' },
-  { id: 'pm', name: 'Property management', short: 'property management', c: '#db2777', people: ['Priya', 'Tom'], does: 'Rentals, landlords and tenants. Knows when leases end.' }];
+  { id: 'pm', name: 'Property management', short: 'property team', c: '#db2777', people: ['Priya', 'Tom'], does: 'Rentals, landlords and tenants. Knows when leases end.' }];
 const team = id => TM.find(t => t.id === id);
 const teamOf = p => (TM.find(t => t.people.includes(p)) || {}).id || null;
 const PEOPLE = TM.flatMap(t => t.people);
@@ -38,13 +38,30 @@ const ROUTES = [['seller', 'buyer', 'Wants to sell but must buy first', 'Suburbs
 
 // ---------- saved on this device ----------
 const KEY = 'dp_tm1', B = {}, CF = {};   // B: files picked this session (opened from memory), CF: files waiting in a note box
+// example photos and documents, drawn on the device so every example file opens
+function hash(t){ let x = 0; for (const c of String(t)) x = (x * 31 + c.charCodeAt(0)) >>> 0; return x; }
+function photo(id, w){ try { const c = document.createElement('canvas'), h = Math.round(w * 0.66), g = c.getContext('2d'), k = hash(id);
+  const pick = a => a[k % a.length], wall = pick(['#e8e1d3', '#d9d4cc', '#f1ece2', '#cfd8dc', '#e6d5c3']), roof = pick(['#7a4b3a', '#4a5560', '#8a5a44', '#5b4636']);
+  c.width = w; c.height = h; g.fillStyle = pick(['#9cc3e6', '#a9cbe8', '#8fb8de']); g.fillRect(0, 0, w, h * 0.62); g.fillStyle = pick(['#6f9a5b', '#7aa463', '#5f8c50']); g.fillRect(0, h * 0.62, w, h);
+  const x0 = w * 0.24, x1 = w * 0.76, top = h * 0.36, bot = h * 0.78; g.fillStyle = wall; g.fillRect(x0, top, x1 - x0, bot - top);
+  g.fillStyle = roof; g.beginPath(); g.moveTo(x0 - w * 0.04, top + 4); g.lineTo(w / 2, h * 0.12); g.lineTo(x1 + w * 0.04, top + 4); g.closePath(); g.fill();
+  g.fillStyle = '#4a5a6a'; g.fillRect(w * 0.46, h * 0.55, w * 0.08, bot - h * 0.55); g.fillStyle = '#bcd7ef'; g.fillRect(w * 0.3, h * 0.45, w * 0.1, h * 0.1); g.fillRect(w * 0.6, h * 0.45, w * 0.1, h * 0.1);
+  return c.toDataURL('image/jpeg', 0.78); } catch { return null; } }
+function pdf(title, lines){ const esc2 = t => String(t).replace(/[\\()]/g, m => '\\' + m);
+  let body = `BT /F1 20 Tf 60 770 Td (${esc2(title)}) Tj /F1 12 Tf`; lines.forEach(l => { body += ` 0 -24 Td (${esc2(l)}) Tj`; }); body += ' ET';
+  const objs = ['<</Type/Catalog/Pages 2 0 R>>', '<</Type/Pages/Kids[3 0 R]/Count 1>>', '<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]/Contents 4 0 R/Resources<</Font<</F1 5 0 R>>>>>>',
+    `<</Length ${body.length}>>\nstream\n${body}\nendstream`, '<</Type/Font/Subtype/Type1/BaseFont/Helvetica>>'];
+  let out = '%PDF-1.4\n', offs = []; objs.forEach((o, i) => { offs.push(out.length); out += `${i + 1} 0 obj\n${o}\nendobj\n`; });
+  const x = out.length; out += `xref\n0 ${objs.length + 1}\n0000000000 65535 f \n` + offs.map(o => String(o).padStart(10, '0') + ' 00000 n \n').join('') + `trailer\n<</Size ${objs.length + 1}/Root 1 0 R>>\nstartxref\n${x}\n%%EOF`;
+  return new Blob([out], { type: 'application/pdf' }); }
 function seed(){ const n = Date.now(), m = 60e3, h = 60 * m;
-  const f = (id, name, size, type) => ({ id, name, size, type, ex: 1 });
+  const f = (id, name, size, type) => { const o = { id, name, size, type, ex: 1 }; if (/^image\//.test(type)) o.thumb = photo(id, 360); return o; };
+  const PDF = 'application/pdf', JPG = 'image/jpeg';
   return [
     { id: 'hx1', person: 'Peter Walsh', addr: '12 Lachlan St, Bulli', phone: '0438 220 615', from: 'Marlowe', fromTeam: 'seller', toTeam: 'buyer', to: 'Kate', why: 'buy',
       brief: { where: 'Austinmer, Thirroul', size: '3 bed or more', budget: 'Up to $1.4m, pre approved', moving: 'By March' },
       note: "Won't list Lachlan St until they find something. Jo loves the Austinmer end, close to the school. Pre approval attached.",
-      files: [f('fx1', 'Pre approval, Westpac.pdf', 184e3, 'application/pdf'), f('fx2', 'Appraisal notes 1 Dec.pdf', 96e3, 'application/pdf')],
+      files: [f('fx1', 'Pre approval, Westpac.pdf', 184e3, PDF), f('fx2', 'Appraisal notes 1 Dec.pdf', 96e3, PDF)],
       keep: 'keeps selling 12 Lachlan St, appraised at $1.15m to $1.2m', at: n - 70 * m, state: 'waiting', thread: [] },
     { id: 'hx2', person: 'Chloe and Sam Park', addr: 'Renting in Woonona', phone: '0412 330 118', from: 'Adam', fromTeam: 'sales', toTeam: 'buyer', to: 'Ben', why: 'miss',
       brief: { offered: '$1.28m on 9 Point St', want: 'Similar, Thirroul or Austinmer', budget: 'Up to $1.3m' }, note: 'Lovely couple, missed out by $15k. Keen to move fast.',
@@ -54,16 +71,41 @@ function seed(){ const n = Date.now(), m = 60e3, h = 60 * m;
     { id: 'hx4', person: 'Helen Moore', addr: '5 Sea St, Austinmer', phone: '0421 554 090', from: 'Priya', fromTeam: 'pm', toTeam: 'seller', to: 'Marlowe', why: 'land',
       brief: { lease: 'Ends 14 March', tenant: 'Leaving at the end of the lease', rentnow: '$780 a week' },
       note: 'Helen asked what it might sell for now the tenants are going. She has two other rentals with us, so go gently.',
-      files: [f('fx3', 'Lease, 5 Sea St.pdf', 420e3, 'application/pdf')], keep: 'keeps managing 5 Sea St until the lease ends', at: n - 40 * m, state: 'waiting', thread: [] },
+      files: [f('fx3', 'Lease, 5 Sea St.pdf', 420e3, PDF), f('fx9', '5 Sea St front.jpg', 260e3, JPG)], keep: 'keeps managing 5 Sea St until the lease ends', at: n - 40 * m, state: 'waiting', thread: [] },
     { id: 'hx5', person: 'Janet Roberts', addr: '9 Point St, Thirroul', phone: '0418 702 551', from: 'Marlowe', fromTeam: 'seller', toTeam: 'sales', to: 'Adam', why: 'appr',
       brief: { when: 'Weekday mornings', why: 'Downsizing, the kids have left' }, note: 'Wants Adam to ring, she met him at an open home.', files: [],
       at: n - 26 * h, state: 'taken', by: 'Adam', takenAt: n - 25 * h,
-      thread: [{ who: 'Adam', text: 'Booked the appraisal for Tue 10am. @Marlowe thanks, she was lovely on the phone.', at: n - 3 * h, files: [f('fx4', 'Front of 9 Point St.jpg', 230e3, 'image/jpeg')] }] },
+      thread: [{ who: 'Adam', text: 'Booked the appraisal for Tue 10am. @Marlowe thanks, she was lovely on the phone.', at: n - 3 * h, files: [f('fx4', 'Front of 9 Point St.jpg', 230e3, JPG)] }] },
     { id: 'hx6', person: 'Graham Lee', addr: '31 Princes Hwy, Corrimal', phone: '0433 901 227', from: 'Marlowe', fromTeam: 'seller', toTeam: 'buyer', to: 'Ben', why: 'buy',
       brief: { where: 'Corrimal', size: '2 bed', budget: 'Up to $850k', moving: 'Not sure' }, note: 'Might want to buy before he sells.', files: [],
-      at: n - 50 * h, state: 'back', by: 'Ben', backAt: n - 5 * h, backWhy: "He's renting now and not buying yet. Back to you for the sale.", thread: [] }]; }
+      at: n - 50 * h, state: 'back', by: 'Ben', backAt: n - 5 * h, backWhy: "Not for our team. He's renting now and not buying yet. Back to you for the sale.", thread: [] },
+    { id: 'hx7', person: 'Rob and Lisa Chen', addr: 'Buying in Austinmer', phone: '0415 662 308', from: 'Kate', fromTeam: 'buyer', toTeam: 'seller', to: 'Hayden', why: 'sell',
+      brief: { addr: '7 Organ St, Thirroul', value: 'They hope $1.6m' }, note: 'They have made an offer on 8 Moore St subject to selling Organ St. Need an appraisal this week if we can.',
+      files: [f('fx5', 'Offer, 8 Moore St.pdf', 150e3, PDF)], keep: 'keeps their purchase of 8 Moore St', at: n - 15 * m, state: 'waiting', thread: [] },
+    { id: 'hx8', person: 'Nick Bauer', addr: '14 Hill View Cl, Tarrawanna', phone: '0427 190 664', from: 'Josh', fromTeam: 'sales', toTeam: 'pm', to: 'Priya', why: 'rent',
+      brief: { rent: 'About $800 a week', free: 'Mid January' }, note: 'Decided not to sell for now, wants it rented instead.', files: [],
+      at: n - 30 * h, state: 'taken', by: 'Priya', takenAt: n - 28 * h,
+      thread: [{ who: 'Priya', text: 'Rent appraisal done, $820 to $850 a week. @Josh he is happy and signing on Monday.', at: n - 4 * h, files: [f('fx6', '14 Hill View Cl.jpg', 280e3, JPG), f('fx7', 'Rental appraisal, Hill View Cl.pdf', 210e3, PDF)] },
+        { who: 'Josh', text: 'Legend, thanks Priya.', at: n - 3.5 * h, files: [] }] },
+    { id: 'hx9', person: 'Mary O\'Neill', addr: '3 Moore St, Austinmer', phone: '0402 118 744', from: 'Hayden', fromTeam: 'seller', toTeam: 'sales', to: 'Josh', why: 'appr',
+      brief: { when: 'After 3pm', why: 'Moving closer to her daughter in Sydney' }, note: 'Owned 27 years. Wants a straight answer on price.', files: [],
+      at: n - 74 * h, state: 'done', by: 'Josh', takenAt: n - 73 * h, thread: [{ who: 'Josh', text: 'Appraisal done Thursday, she is listing with us in February.', at: n - 26 * h, files: [] }] },
+    { id: 'hx10', person: 'Tom Fraser', addr: '22 Lawrence Hargrave Dr, Austinmer', phone: '0431 554 210', from: 'Marlowe', fromTeam: 'seller', toTeam: 'pm', to: 'Tom', why: 'rent',
+      brief: { rent: 'Not sure, wants a figure', free: 'February' }, note: 'Moving to Brisbane for work for two years, would rather rent than sell.', files: [],
+      keep: 'keeps their side and follows this', at: n - 3 * h, state: 'waiting', thread: [] },
+    { id: 'hx11', person: 'Ellie Watts', addr: '18 Farrell Rd, Bulli', phone: '0409 776 312', from: 'Marlowe', fromTeam: 'seller', toTeam: 'buyer', to: 'Kate', why: 'buy',
+      brief: { where: 'Thirroul or Bulli', size: '2 bed with a yard', budget: 'Up to $1m', moving: 'Before Easter' }, note: 'Downsizing from Farrell Rd. Has a dog, needs a yard.', files: [],
+      keep: 'keeps selling 18 Farrell Rd', at: n - 52 * h, state: 'taken', by: 'Kate', takenAt: n - 51 * h,
+      thread: [{ who: 'Kate', text: '@Marlowe does she need to sell Farrell Rd before she buys, or has she got finance sorted?', at: n - 2 * h, files: [] }] },
+    { id: 'hx12', person: 'Sue Patterson', addr: '40 Park Rd, Bulli', phone: '0420 334 981', from: 'Tom', fromTeam: 'pm', toTeam: 'seller', to: 'Hayden', why: 'land',
+      brief: { lease: 'Ends 30 April', tenant: 'Staying, would like to buy it', rentnow: '$690 a week' }, note: 'The tenant asked if Sue would sell to them. Worth a chat with both.',
+      files: [f('fx8', 'Lease, 40 Park Rd.pdf', 390e3, PDF)], keep: 'keeps managing 40 Park Rd', at: n - 20 * h, state: 'taken', by: 'Hayden', takenAt: n - 19 * h,
+      thread: [{ who: 'Hayden', text: 'Spoke to Sue, she is open to it. Meeting both on Wednesday. @Tom can you send me the bond details?', at: n - 6 * h, files: [] }] },
+    { id: 'hx13', person: 'Jack Liu', addr: '', phone: '0433 220 987', from: 'domain.com.au', fromTeam: null, toTeam: 'buyer', to: 'Ben', why: 'portal',
+      brief: { listing: '8 Moore St, Austinmer', said: 'Can I inspect before Saturday? Cash buyer.' }, note: '', files: [], at: n - 2 * m, state: 'waiting', thread: [] }]; }
 function st(){ if (S.teams41) return S.teams41; let o = null; try { o = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch {}
-  if (!o || o.v !== 1 || !Array.isArray(o.hos)) o = { v: 1, as: 'Marlowe', hos: seed(), seen: {} };
+  if (!o || !Array.isArray(o.hos)) o = { v: 2, as: 'Marlowe', hos: seed(), seen: {} };
+  else if (o.v !== 2) o = { v: 2, as: o.as || 'Marlowe', hos: o.hos.filter(h => !/^hx/.test(h.id)).concat(seed()), seen: {} };   // more examples (5 Dec), handovers you made stay
   o.seen = o.seen || {}; S.teams41 = o; return o; }
 function save(){ try { localStorage.setItem(KEY, JSON.stringify(S.teams41)); } catch { toast('This device is out of room. Remove some example files.'); } }
 const me = () => st().as, myTeam = () => teamOf(me());
@@ -188,10 +230,13 @@ function fileHTML(f, rm){ const img = /^image\//.test(f.type);
 function allFiles(){ const out = []; st().hos.forEach(h => { (h.files || []).forEach(f => out.push(f)); h.thread.forEach(n => (n.files || []).forEach(f => out.push(f))); });
   (S.tm41d?.files || []).forEach(f => out.push(f)); Object.values(CF).forEach(a => a.forEach(f => out.push(f))); return out; }
 window.file41 = id => { const f = allFiles().find(x => x.id === id); if (!f) return;
+  if (f.ex){ if (/^image\//.test(f.type)) return openSheet2(esc(f.name), `<img class="lb41" src="${esc(photo(f.id, 1200) || '')}" alt="${esc(f.name)}"><p class="hint2" style="margin-top:10px">An example photo.</p>`);
+    const u = URL.createObjectURL(pdf(f.name.replace(/\.pdf$/i, ''), ['An example document so you can see how files open in Prospect.', 'It is made up, nothing in it is real.', 'Real files open just like this once uploads are switched on.']));
+    return window.open(u, '_blank', 'noopener'); }
   if (B[id] && !/^image\//.test(f.type)) return window.open(B[id], '_blank', 'noopener');
   const src = B[id] || f.thumb;
   if (src && /^image\//.test(f.type)) return openSheet2(esc(f.name), `<img class="lb41" src="${esc(src)}" alt="${esc(f.name)}">${B[id] ? '' : '<p class="hint2" style="margin-top:10px">A small copy is kept on this device. The full photo opens here once uploads are switched on.</p>'}`);
-  toast(f.ex ? 'Example file, there is nothing inside it' : 'This file was added on another visit. Files open here once uploads are switched on'); };
+  toast('This file was added on another visit. Files open here once uploads are switched on'); };
 window.unfile41 = (where, id) => { const arr = where === 'sheet' ? S.tm41d.files : CF[where]; const i = arr.findIndex(f => f.id === id); if (i >= 0) arr.splice(i, 1);
   if (where === 'sheet') drawSheetFiles(); else drawComposerFiles(where); };
 function drawSheetFiles(){ const b = document.getElementById('hfl41'); if (b) b.innerHTML = S.tm41d.files.map(f => fileHTML(f, `unfile41('sheet','${f.id}')`)).join(''); }
@@ -342,7 +387,7 @@ window.post41 = id => { const h = ho(id), ta = document.getElementById('cn41'), 
   h.thread.push({ who: me(), text: txt, at: Date.now(), files: fs.slice() }); CF[id] = []; if (S.tm41c) S.tm41c[id] = ''; markSeen(h); save();
   const tags = PEOPLE.filter(p => p !== me() && new RegExp('@' + p + '\\b', 'i').test(txt)); toast(tags.length ? `Posted. ${tags.join(' and ')} will see it in Needs you` : 'Posted'); render(); };
 window.reset41 = async () => { if (!(await uiAsk('Put the example handovers back as they started? Handovers you made go too.', { ok: 'Reset' }))) return;
-  const as = st().as; S.teams41 = { v: 1, as, hos: seed(), seen: {} }; save(); toast('Examples reset'); render(); };
+  const as = st().as; S.teams41 = { v: 2, as, hos: seed(), seen: {} }; save(); toast('Examples reset'); render(); };
 // the note box: @ to tag someone, / to attach, Ctrl Shift U to attach
 window.cin41 = ta => { S.tm41c = S.tm41c || {}; S.tm41c[S.ib.ho] = ta.value; const mu = document.getElementById('mu41'); if (!mu) return;
   const v = ta.value.slice(0, ta.selectionStart), at = v.match(/(?:^|\s)@([A-Za-z]*)$/), sl = /^\/\w*$/.test(ta.value.trim()) && ta.value.trim() === v.trim();
@@ -365,7 +410,26 @@ window.load15 = (function(o){ return async function(...a){ const r = await o.app
   if (r && r === S.ib.exTh && ls15('dp_ibex') !== 'off') return r;   // the cached examples
   if (DEMO || r){ if (S.ib){ S.ib.ex = 0; S.ib.exTh = null; } return r; }
   if (ls15('dp_ibex') === 'off'){ S.ib.ex = 0; return r; }
-  S.ib.ex = 1; S.ib.exTh = S.ib.exTh || demo15(); S.ib.th = S.ib.exTh; return S.ib.th; }; })(window.load15);
+  S.ib.ex = 1; S.ib.exTh = S.ib.exTh || demo15().concat(moreChats()); S.ib.th = S.ib.exTh; return S.ib.th; }; })(window.load15);
+// more example chats while Messages is not connected: a team group, vendors, a portal buyer, an urgent text and a code
+function moreChats(){ const d = new Date(), at = (h, m, back = 0) => { const x = new Date(d); x.setDate(x.getDate() - back); x.setHours(h, m, 0, 0); return Math.min(x.getTime(), Date.now() - 60e3); };
+  const msg = (who, text, a, o) => Object.assign({ who, text, at: a, mine: who === 'me' }, o || {});
+  const lead = (name, address, stage, next, phone) => ({ name, address, stage, next, phone, ok: 'Yes, on the call' });
+  return [
+    { id: 'gx4', group: true, name: 'Seller team', members: '3 people', msgs: [
+      msg('Hayden', 'Morning, I will take the Thirroul streets today, you have Bulli?', at(7, 55)), msg('me', 'Yep Bulli and Woonona', at(8, 2)),
+      msg('Hayden', '@Marlowe Priya handed Helen Moore to our team, she is in your queue', at(9, 12)), msg('Hayden', 'Coffee?', at(9, 40))] },
+    { id: 'gx5', group: true, name: 'Buyer team', members: '4 people', msgs: [
+      msg('Kate', 'Peter Walsh loved 8 Moore St, likely offer Monday', at(9, 5)), msg('Ben', 'Nice. I have the Parks at 11', at(9, 9)),
+      msg('Kate', '@Marlowe heads up, if Peter buys Moore St you can list Lachlan St the same week', at(9, 14), { replyMine: '' })] },
+    { id: 'px6', name: 'Mark and Ann Doyle', kind: 'lead', via: 'iMessage', lead: lead('Mark and Ann Doyle', '9 Point St, Thirroul', 'Listed', 'Weekly update Fri', '0412 554 870'),
+      msgs: [msg('me', 'Hi Mark and Ann, 4 groups through on Saturday and one couple asked for a second look. Marlowe', at(16, 30, 2)), msg('Mark and Ann Doyle', 'Thanks Marlowe. Any feedback on price from the second look?', at(8, 40))] },
+    { id: 'px7', name: 'Ben Walsh', kind: 'lead', via: 'SMS', lead: lead('Ben Walsh', 'Buyer, enquired on 9 Point St', 'Lead', 'Ring back today', '0400 221 908'),
+      msgs: [msg('Ben Walsh', 'Hi, is 9 Point St still available? Could I have a look Saturday?', at(10, 2))] },
+    { id: 'px8', name: 'Janet Roberts', kind: 'lead', via: 'SMS', lead: lead('Janet Roberts', '9 Point St, Thirroul', 'Appraisal booked', 'Tue 10am with Adam', '0418 702 551'),
+      msgs: [msg('Janet Roberts', 'Running late, be there at 10:15 sorry', Date.now() - 4 * 60e3)] },
+    { id: 'px9', name: 'Adam', kind: 'agent', via: 'iMessage', msgs: [msg('Adam', 'Thanks for the Janet Roberts handover, booked her in for Tuesday', at(15, 5, 1)), msg('Adam', 'Can you send me your notes on her before 10?', at(9, 30))] },
+    { id: 'ax1', name: 'Westpac', kind: 'auto', via: 'SMS', msgs: [msg('Westpac', 'Your Westpac code is 482193. Never share it.', at(8, 15))] }]; }
 window.ib15 = (function(o){ return async function(action, body){ if (S.ib?.ex && ['send', 'done', 'sync', 'phone_sent'].includes(action)) return {}; return o(action, body); }; })(window.ib15);
 window.send15 = (function(o){ return async function(...a){ if (!S.ib?.ex) return o.apply(this, a);
   const txt = (S.ib.draft || '').trim(); if (!txt || (txt[0] === '/' && !txt.includes(' '))) return toast('Write a message first');
@@ -405,8 +469,8 @@ window.view15 = (function(o){ return async function(...a){ const fa = document.a
   const ic = wrap.querySelector('.ic');
   if (!keep){
     // Needs you: handovers and mentions for this person sit on top of the messages
-    const ms = ic?.querySelector('.ms'); if (ms && !S.ib.sel && S.ib.view === 'needs') ms.style.padding = '0';
-    if (ms && !S.ib.sel && S.ib.view === 'needs' && nd.length && !ms.dataset.t41){ ms.dataset.t41 = '1';
+    const ms = ic?.querySelector('.ms'); if (ms && S.ib.view === 'needs') ms.style.padding = '0';
+    if (ms && S.ib.view === 'needs' && nd.length && !ms.dataset.t41){ ms.dataset.t41 = '1';
       ms.querySelectorAll('.note').forEach(x => { if (/All caught up/.test(x.textContent)) x.remove(); });
       ms.insertAdjacentHTML('afterbegin', nd.map(x => `<button class="act" onclick="ho41open('${x.h.id}')"><span style="min-width:0;flex:1"><span><b>${esc(x.h.person)}</b><span class="w">${clock15(x.at)}</span><span class="k" style="margin-left:8px">${esc(x.k)}</span></span><span class="x">${esc(x.x)}</span></span></button>`).join('')); }
     return r; }
