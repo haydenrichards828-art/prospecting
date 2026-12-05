@@ -152,8 +152,25 @@ async function bldPop16(m, ll, id, vf){ const f = VT ? vf : S.bgeo.features[id],
     (left.length ? `<button class="gp16 pri" onclick="toggleDrop([${left}],false)">${pids.length > 1 ? 'Mark all dropped' : 'Mark dropped'}</button>` : `<button class="gp16" onclick="toggleDrop([${pids}],true)">Undo dropped</button>`)); }
 
 // ---- map ----
-function rasterStyle(){ return { version: 8, glyphs: location.origin + location.pathname.replace(/[^/]*$/, '') + 'fonts/{fontstack}/{range}.pbf', sources: { osm: { type: 'raster', tiles: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'], tileSize: 256, maxzoom: 19, attribution: '© OpenStreetMap' } },
-  layers: [{ id: 'osm', type: 'raster', source: 'osm', paint: { 'raster-fade-duration': 120 } }] }; }
+// (5 Dec, HAY-13) A fast zoom used to leave grey squares where the sharp map hadn't arrived yet. Underneath it now sits a
+// low detail copy of the same map (whole Illawarra in a few dozen squares, kept once loaded), so a blurry map shows instead of
+// grey until the sharp squares land, and those appear at once instead of fading in. The land colour fills anything left.
+const OSM = ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'];
+function rasterStyle(){ return { version: 8, glyphs: location.origin + location.pathname.replace(/[^/]*$/, '') + 'fonts/{fontstack}/{range}.pbf',
+  sources: { osm: { type: 'raster', tiles: OSM, tileSize: 256, maxzoom: 19, attribution: '© OpenStreetMap' }, osmlo: { type: 'raster', tiles: OSM, tileSize: 256, maxzoom: 12, bounds: AREA16.flat() } },
+  layers: [{ id: 'land', type: 'background', paint: { 'background-color': '#f2efe9' } },
+    { id: 'osm-lo', type: 'raster', source: 'osmlo', paint: { 'raster-fade-duration': 0 } },
+    { id: 'osm', type: 'raster', source: 'osm', paint: { 'raster-fade-duration': 0 } }] }; }
+// The map stays on the Illawarra (Helensburgh to Gerringong, the escarpment to the sea): no zooming out to the whole globe.
+const AREA16 = [[150.45, -34.85], [151.15, -34.05]];
+window.AREA16 = AREA16;
+// The low detail squares for the whole area (about 40, a few hundred KB, kept by the browser) are fetched once when the map
+// first opens, so zooming out never waits on them.
+let warm16 = 0;
+function warmLo(){ if (warm16) return; warm16 = 1; const [[w, s], [e, n]] = AREA16, tx = (x, z) => Math.floor((x + 180) / 360 * 2 ** z),
+  ty = (y, z) => { const r = y * Math.PI / 180; return Math.floor((1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * 2 ** z); };
+  const urls = []; for (let z = 9; z <= 11; z++) for (let x = tx(w, z); x <= tx(e, z); x++) for (let y = ty(n, z); y <= ty(s, z); y++) urls.push(OSM[0].replace('{z}', z).replace('{x}', x).replace('{y}', y));
+  let i = 0; const next = () => { if (i < urls.length) fetch(urls[i++]).catch(() => {}).finally(next); }; for (let k = 0; k < 4; k++) next(); }
 const zw = (k) => ['interpolate', ['linear'], ['zoom'], 11, ['*', ['get', 'w'], .55 * k], 14, ['*', ['get', 'w'], .9 * k], 16, ['*', ['get', 'w'], 1.25 * k], 18, ['*', ['get', 'w'], 2 * k]];
 const pinR = ['interpolate', ['linear'], ['zoom'], 11, ['max', 2.6, ['*', ['get', 'base'], .55 * 1.45]], 13, ['max', 3.5, ['*', ['get', 'base'], .7 * 1.45]], 15, ['*', ['get', 'base'], 1.45], 16, ['*', ['get', 'base'], 1.3 * 1.45], 18, ['*', ['get', 'base'], 1.9 * 1.45]];
 
@@ -161,11 +178,12 @@ function mount(){ const el = document.getElementById('dmap'); if (!el || S.tab !
   if (S.gl){ try { S.gl.remove(); } catch {} S.gl = null; }
   el.innerHTML = ''; el.classList.add('gl16');
   const pts = dropRows().filter(x => x.lat != null);
-  const m = new maplibregl.Map({ container: el, style: rasterStyle(), center: [150.91, -34.36], zoom: 11.5, maxZoom: 19, attributionControl: { compact: false }, dragRotate: false, pitchWithRotate: false, touchPitch: false, fadeDuration: 0, renderWorldCopies: false });
+  const m = new maplibregl.Map({ container: el, style: rasterStyle(), center: [150.91, -34.36], zoom: 11.5, maxZoom: 19, minZoom: 9, maxBounds: AREA16, maxTileCacheSize: 600, cancelPendingTileRequestsWhileZooming: false, attributionControl: { compact: false }, dragRotate: false, pitchWithRotate: false, touchPitch: false, fadeDuration: 0, renderWorldCopies: false });
   m.touchZoomRotate.disableRotation(); S.gl = m; wheel(m);
   if (pts.length){ const bb = pts.reduce((a, x) => [Math.min(a[0], x.lng), Math.min(a[1], x.lat), Math.max(a[2], x.lng), Math.max(a[3], x.lat)], [180, 90, -180, -90]); m.fitBounds([[bb[0], bb[1]], [bb[2], bb[3]]], { padding: 20, duration: 0 }); }
   new ResizeObserver(() => { try { m.resize(); } catch {} }).observe(el);
   m.on('load', () => { if (S.gl !== m) return;
+    setTimeout(warmLo, 1500);
     m.addSource('streets', { type: 'geojson', data: streetFeatures(), tolerance: .6, maxzoom: 15 });
     m.addSource('pins', { type: 'geojson', data: pinFeatures(), maxzoom: 14 });
     m.addSource('hi', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
