@@ -108,16 +108,18 @@ const queue = tid => st().hos.filter(h => h.toTeam === tid && h.state === 'waiti
 .as41 select{height:32px;min-height:0;border-radius:4px;background:#1c2129;border:1px solid #363e4b;color:var(--t1);font-size:13px;padding:0 6px}
 .ms41{flex:1;min-height:0;overflow-y:auto;padding:20px 24px;display:flex;flex-direction:column;gap:14px}
 .pv41{font-size:12px;line-height:16px;color:var(--t3)}
-.q41{width:100%;display:flex;flex-direction:column;align-items:stretch;gap:4px;padding:12px 14px;border-radius:8px;border:1px solid var(--line2);background:#1c2129;color:var(--t1);text-align:left;cursor:pointer}
-.q41:hover{border-color:#636d7e}.q41 .r41{display:flex;align-items:center;gap:8px}.q41 b{font-size:14px}.q41 .w41{margin-left:auto;font-size:12px;font-weight:600;color:var(--t3);white-space:nowrap}
+.q41{width:100%;display:flex;flex-direction:column;align-items:stretch;gap:4px;padding:14px 24px;border:0;border-bottom:1px solid var(--line2);border-radius:0;background:none;color:var(--t1);text-align:left;cursor:pointer}
+.q41:hover{background:var(--sub)}
+.ms41.ls41{padding:0;gap:0}.ls41>.pv41,.ls41>.note,.ls41>.ev41,.ls41>.lh41s{padding:14px 24px;margin:0}.ls41>.lh41s{font-size:13px;font-weight:600;color:var(--t2);border-bottom:1px solid var(--line2)}
+.ib15 .ms .act{margin:0;padding:14px 24px;border:0;border-bottom:1px solid var(--line2);border-radius:0;background:none}.ib15 .ms .act:hover{background:var(--sub)}.q41 .r41{display:flex;align-items:center;gap:8px}.q41 b{font-size:14px}.q41 .w41{margin-left:auto;font-size:12px;font-weight:600;color:var(--t3);white-space:nowrap}
 .q41 .w41.lt41{color:var(--warn)}.q41 .x41{font-size:13px;line-height:18px;color:var(--t2)}
 .chp41{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:4px;background:#272d37;font-size:12px;font-weight:600;color:var(--t2);white-space:nowrap}
 .chp41.ok41{color:var(--good)}.chp41.bk41{color:var(--bad)}
-.bf41{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
-.bf41 div{background:#1c2129;border-radius:8px;padding:10px 12px;min-width:0}.bf41 dt{font-size:12px;font-weight:600;color:var(--t3)}.bf41 dd{margin:2px 0 0;font-size:14px;overflow-wrap:anywhere}
+.bf41{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0;margin:0 -24px;border-top:1px solid var(--line2);border-bottom:1px solid var(--line2)}
+.bf41 div{padding:10px 24px;min-width:0;border-left:1px solid var(--line2)}.bf41 div:first-child{border-left:0}.bf41 dt{font-size:12px;font-weight:600;color:var(--t3)}.bf41 dd{margin:2px 0 0;font-size:14px;overflow-wrap:anywhere}
 .ev41{display:flex;gap:10px;font-size:13px;line-height:18px;color:var(--t2)}.ev41 .dt41{margin-top:5px}.ev41 .tm41{margin-left:auto;font-size:12px;color:var(--t3);white-space:nowrap;padding-left:12px}
 .nt41{display:flex;gap:10px}.nt41 .av41{flex:0 0 28px;height:28px;border-radius:999px;background:#323a46;color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center}
-.nt41 .bd41{flex:1;min-width:0;background:#1c2129;border:1px solid var(--line2);border-radius:8px;padding:10px 12px}
+.nt41 .bd41{flex:1;min-width:0;padding:2px 0 0}
 .nt41 .hd41{font-size:12px;font-weight:600;color:var(--t3);margin-bottom:2px}.nt41 .tx41{font-size:14px;line-height:20px;white-space:pre-wrap;overflow-wrap:anywhere}
 .mn41{color:var(--accT);font-weight:600}
 .fs41{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.fs41:empty{display:none}
@@ -138,14 +140,14 @@ const queue = tid => st().hos.filter(h => h.toTeam === tid && h.state === 'waiti
 .mu41 button:hover,.mu41 button.on{background:#162544}.mu41 small{margin-left:auto;font-size:12px;color:var(--t2)}
 .dz41{outline:2px dashed var(--accT);outline-offset:-8px}
 .dz41::after{content:attr(data-dz41);position:absolute;inset:8px;display:flex;align-items:center;justify-content:center;border-radius:8px;background:rgba(22,37,68,.92);color:#f2f4f7;font-size:20px;font-weight:700;z-index:20;pointer-events:none}
-.tc41{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
-.tc41 button{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:8px;padding:14px;border-radius:8px;border:1px solid var(--line2);background:#1c2129;color:var(--t1);text-align:left;cursor:pointer;min-width:0}
-.tc41 button:hover{border-color:#636d7e}.tc41 b{display:flex;align-items:center;gap:8px;font-size:14px}.tc41 p{margin:0;font-size:13px;line-height:18px;color:var(--t2)}.tc41 small{font-size:12px;font-weight:600;color:var(--t3)}
-.rt41{border:1px solid var(--line2);border-radius:8px;overflow:hidden}
-.rt41 div{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.1fr) minmax(0,1.4fr) minmax(0,2fr);gap:12px;align-items:center;padding:10px 14px;border-top:1px solid var(--line2);font-size:13px;line-height:18px}
+.tc41{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0;border-bottom:1px solid var(--line2)}
+.tc41 button{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:8px;padding:16px 24px;border:0;border-right:1px solid var(--line2);border-radius:0;background:none;color:var(--t1);text-align:left;cursor:pointer;min-width:0}
+.tc41 button:last-child{border-right:0}.tc41 button:hover{background:var(--sub)}.tc41 b{display:flex;align-items:center;gap:8px;font-size:14px}.tc41 p{margin:0;font-size:13px;line-height:18px;color:var(--t2)}.tc41 small{font-size:12px;font-weight:600;color:var(--t3)}
+.rt41{border-bottom:1px solid var(--line2)}
+.rt41 div{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.1fr) minmax(0,1.4fr) minmax(0,2fr);gap:12px;align-items:center;padding:10px 24px;border-top:1px solid var(--line2);font-size:13px;line-height:18px}
 .rt41 div:first-child{border-top:0;font-size:12px;font-weight:600;color:var(--t3)}.rt41 span{display:flex;align-items:center;gap:6px;min-width:0}.rt41 .g41{color:var(--t2)}
-.h41 h3{margin:0 0 8px;font-size:14px}
-.tl41{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:12px;padding:12px;border-radius:8px;background:#1c2129;font-size:14px;line-height:20px}
+.h41 h3{margin:0;padding:18px 24px 10px;font-size:14px}
+.tl41{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:12px;font-size:14px;line-height:20px}
 .tl41 b+select,.tl41 span+select+select{margin-left:auto}
 .tl41 select{height:36px;min-height:0;width:auto;max-width:100%;border-radius:8px;background:#272d37;border:1px solid #636d7e;color:var(--t1);font-size:13px;padding:0 8px}
 .ck41{display:flex!important;flex-direction:row!important;gap:10px;align-items:center;margin-top:12px;font-size:14px;line-height:20px;font-weight:400;color:var(--t1);cursor:pointer}.ck41 input{width:24px!important;height:24px!important;min-height:0!important;margin:1px 0 0!important;accent-color:var(--acc);flex:none}
@@ -153,12 +155,15 @@ const queue = tid => st().hos.filter(h => h.toTeam === tid && h.state === 'waiti
 .lh41{display:flex;align-items:center;gap:8px;width:100%;margin:8px 0 0;padding:8px 10px;border-radius:8px;border:1px solid var(--line2);background:#1c2129;color:var(--t1);font-size:13px;text-align:left;cursor:pointer}
 .lh41 em{margin-left:auto;font-style:normal;font-size:12px;font-weight:600;color:var(--accT);white-space:nowrap}
 .ib15 .ic{position:relative}
-@media (min-width:900px){.ib15.t41{grid-template-rows:minmax(0,1fr)}.ib15.t41 .ic{min-height:0}}
-.ib15 .bf41{display:grid;flex-direction:row;gap:8px}.ib15 .bf41 dd{margin:2px 0 0}
+@media (min-width:900px){.ib15 .il .sec{margin-top:10px}.ib15 .il .sec>button{height:24px}.ib15.t41{grid-template-rows:minmax(0,1fr)}.ib15.t41 .ic{min-height:0}}
+.ib15 .bf41{display:grid;flex-direction:row;gap:0}.ib15 .bf41 dd{margin:2px 0 0}
 .wc41{display:flex;flex-wrap:wrap;gap:8px}.wc41 button{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 8px 0 10px;font-size:13px!important;border-radius:8px;border:1px solid var(--line2);background:var(--rowbg);color:var(--t1);font-size:14px;font-weight:600;cursor:pointer}
 .wc41 button.on{border-color:var(--accT);background:var(--accent-bg)}.wc41 .kb2{min-width:20px;height:20px;font-size:12px;padding:0 4px}
+.hs41{position:relative;margin:12px 0;padding:14px 0 16px;border-top:1px solid #363e4b;border-bottom:1px solid #363e4b}
+.hh41b{display:flex;align-items:center;gap:12px}.hh41b b{font-size:16px;flex:1;min-width:0}
+.hb41{display:flex;gap:8px;margin-top:14px}.hb41 .b2{flex:1}
 .lb41{max-width:100%;max-height:70vh;display:block;margin:0 auto;border-radius:8px}
-@media (max-width:899px){.ms41{padding:16px}.cp41{padding:4px 16px 16px}.rt41 div{grid-template-columns:1fr 1fr}.rt41 div:first-child{display:none}.rt41 .w2x41{grid-column:1/-1}}
+@media (max-width:899px){.ms41{padding:16px}.bf41{margin:0 -16px}.bf41 div{padding:10px 16px}.q41,.ib15 .ms .act{padding:14px 16px}.tc41 button,.rt41 div,.h41 h3,.ls41>.pv41,.ls41>.note,.ls41>.ev41,.ls41>.lh41s{padding-left:16px;padding-right:16px}.cp41{padding:4px 16px 16px}.rt41 div{grid-template-columns:1fr 1fr}.rt41 div:first-child{display:none}.rt41 .w2x41{grid-column:1/-1}}
 `; document.head.appendChild(s); })();
 
 // ---------- files ----------
@@ -192,7 +197,7 @@ window.unfile41 = (where, id) => { const arr = where === 'sheet' ? S.tm41d.files
 function drawSheetFiles(){ const b = document.getElementById('hfl41'); if (b) b.innerHTML = S.tm41d.files.map(f => fileHTML(f, `unfile41('sheet','${f.id}')`)).join(''); }
 function drawComposerFiles(id){ const b = document.getElementById('cf41'); if (b) b.innerHTML = (CF[id] || []).map(f => fileHTML(f, `unfile41('${id}','${f.id}')`)).join(''); }
 // drag files onto the hand over sheet or an open handover
-function dropTarget(){ if ($('#ov').classList.contains('show') && document.getElementById('hs41')) return { el: $('#sheet'), where: 'sheet', what: S.tm41d?.person || 'this handover' };
+function dropTarget(){ const f = document.getElementById('hs41'); if (f && S.tm41d) return { el: f, where: 'sheet', what: S.tm41d.person || 'this handover' };
   if (S.tab === 'messages' && S.ib?.view === 'ho' && !$('#ov').classList.contains('show')){ const el = document.querySelector('#main .ib15 .ic'), h = ho(S.ib.ho); if (el && h) return { el, where: h.id, what: h.person }; }
   return null; }
 const hasFiles = e => [...(e.dataTransfer?.types || [])].includes('Files');
@@ -215,14 +220,25 @@ window.hand41 = (leadId, ex) => { const l = (S.leads || []).find(x => x.id === l
   S.tm41d = { leadId, person: leadTitle(l), addr, phone: l.phone || '', why, team: WHY[why].team, to: '', files: [], tell: true,
     pre: { where: (b.suburbs || []).join(', ') || l.suburb || '', size: b.beds ? b.beds + ' bed or more' : '', budget: b.max ? 'Up to ' + money(b.max) : b.min ? 'From ' + money(b.min) : '',
       why: lastNote.slice(0, 140), addr }, vals: {} };
-  drawSheet(); };
+  // the form opens inside the lead panel, on the same surface, not as a box over a dimmed page
+  const open = document.querySelector('#ov.show #sheet.lsheet') && S.ol && S.ol.id === leadId;
+  if (open) drawSheet(); else { openLead(leadId); setTimeout(drawSheet, 320); } };
+// where the form sits in the lead panel: top of the left column when it is split, else under the header
+function slot(){ const sh = document.querySelector('#sheet.lsheet'); if (!sh) return null; let s = document.getElementById('hs41'); if (s) return s;
+  s = document.createElement('section'); s.id = 'hs41'; s.className = 'hs41'; s.setAttribute('aria-label', 'Hand over');
+  const col = sh.querySelector('.lc29.l'); if (col) col.prepend(s);
+  else { const at = [...sh.querySelectorAll(':scope > .lh41')].pop() || sh.querySelector(':scope > .tg23') || sh.querySelector(':scope > .laddr') || sh.querySelector(':scope > .lhead'); at ? at.after(s) : sh.prepend(s); }
+  return s; }
+window.handX41 = () => { document.getElementById('hs41')?.remove(); S.tm41d = null; S.sheetKeys = S.tm41k || null; S.tm41k = null; };
 function drawSheet(){ const d = S.tm41d, w = WHY[d.why], tid = d.why === 'other' ? (d.team || TM.find(t => t.id !== myTeam()).id) : w.team; d.team = tid;
   const t = team(tid), nx = nextUp(tid), note = document.getElementById('hn41')?.value ?? d.note ?? '';
   const choices = PICK.map((k, i) => `<button class="${d.why === k ? 'on' : ''}" aria-pressed="${d.why === k}" onclick="why41('${k}')">${WHY[k].t}<span class="kb2 hide-phone">${i + 1}</span></button>`).join('');
   const fields = w.f.map(k => `<label><span>${LBL[k]}</span><input id="hv41_${k}" value="${esc(d.vals[k] ?? d.pre[k] ?? '')}" oninput="S.tm41d.vals['${k}']=this.value"></label>`).join('');
   const sameTeam = tid === myTeam();
-  openSheet2(`Hand over ${esc(d.person)}`, `<div id="hs41">
-    <div class="sth2" style="margin-top:0">Why${d.addr ? `<span style="font-weight:400;color:var(--t3)">, ${esc(d.addr)}</span>` : ''}</div><div class="wc41">${choices}</div>
+  const box = slot(); if (!box) return toast('Open the lead first');
+  const first = !box.innerHTML;
+  box.innerHTML = `<div class="hh41b"><b>Hand over ${esc(d.person)}</b></div>
+    <div class="sth2" style="margin-top:4px">Why</div><div class="wc41">${choices}</div>
     <div class="tl41">${dot(tid)}<span>Goes to</span>${d.why === 'other' ? `<select aria-label="Team" onchange="S.tm41d.team=this.value;S.tm41d.to='';drawSheet41()">${TM.map(x => `<option value="${x.id}"${x.id === tid ? ' selected' : ''}>${x.name}</option>`).join('')}</select>` : `<b>${t.name}</b>`}
       <select aria-label="Who in the team" onchange="S.tm41d.to=this.value;drawSheet41()"><option value="">${nx ? nx + ', next up' : 'Anyone'}</option>${t.people.filter(p => p !== nx).map(p => `<option${d.to === p ? ' selected' : ''}>${p}</option>`).join('')}<option value="*"${d.to === '*' ? ' selected' : ''}>Anyone in the team</option></select></div>
     ${sameTeam ? `<p class="hint2" style="margin-top:8px">That is your own team. It goes to their queue all the same.</p>` : ''}
@@ -232,9 +248,10 @@ function drawSheet(){ const d = S.tm41d, w = WHY[d.why], tid = d.why === 'other'
     <div class="af41"><button class="ib41" onclick="pick41('sheet')">${clip}Add files</button><span>or drop them here, or paste a screenshot into the note</span></div>
     <div class="fs41" id="hfl41"></div>
     <label class="ck41"><input type="checkbox" id="htl41" ${d.tell ? 'checked' : ''} onchange="S.tm41d.tell=this.checked"><span>Tell me when they take it. I keep my side and follow theirs.</span></label>
-    <button class="b2 pri wide2b" onclick="handGo41()">Hand to ${esc(t.short)}</button></div>`, d.leadId ? `openLead(${d.leadId})` : undefined);
+    <div class="hb41"><button class="b2" onclick="handX41()">Cancel</button><button class="b2 pri" onclick="handGo41()">Hand to ${esc(t.short)}</button></div>`;
   drawSheetFiles();
-  S.sheetKeys = Object.fromEntries(PICK.map((k, i) => [String(i + 1), () => why41(k)])); }
+  if (first){ S.tm41k = S.sheetKeys; box.scrollIntoView({ block: 'start', behavior: 'smooth' }); }
+  S.sheetKeys = Object.assign({}, S.tm41k || {}, Object.fromEntries(PICK.map((k, i) => [String(i + 1), () => why41(k)]))); }
 const clip = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.5l-8.5 8.5a5 5 0 0 1-7-7l9-9a3.5 3.5 0 0 1 5 5l-9 9a2 2 0 0 1-3-3l8.5-8.5"/></svg>`;
 window.drawSheet41 = drawSheet;
 window.why41 = k => { const d = S.tm41d; d.note = document.getElementById('hn41')?.value ?? d.note; d.why = k; d.to = ''; if (WHY[k].team) d.team = WHY[k].team; drawSheet(); };
@@ -245,7 +262,7 @@ window.handGo41 = () => { const d = S.tm41d, w = WHY[d.why], tid = d.team; if (!
   const nx = nextUp(tid), to = d.to === '*' ? null : (d.to || nx);
   const h = { id: 'h' + Date.now().toString(36), person: d.person, addr: d.addr, phone: d.phone, leadId: d.leadId, from: me(), fromTeam: myTeam(), toTeam: tid, to, why: d.why,
     brief, note, files: d.files.slice(), keep: d.tell ? 'keeps their side' + (d.addr ? ' of ' + d.addr : '') + ' and follows this' : '', at: Date.now(), state: 'waiting', thread: [], tell: d.tell };
-  st().hos.unshift(h); save(); S.tm41d = null; closeOv();
+  st().hos.unshift(h); save(); handX41(); if (d.leadId && document.querySelector('#ov.show #sheet.lsheet')) openLead(d.leadId);
   toast2(`Handed to the ${team(tid).short}${to ? '. ' + to + ' is next' : ''}`, 'View', () => ho41open(h.id)); };
 
 // ---------- inside Messages ----------
@@ -264,12 +281,12 @@ function stateChip(h){ return h.state === 'waiting' ? `<span class="chp41">Waiti
   : h.state === 'back' ? `<span class="chp41 bk41">Sent back</span>` : `<span class="chp41">Done</span>`; }
 function midQueue(){ const tid = S.ib.team || myTeam(), t = team(tid), q = queue(tid), taken = st().hos.filter(h => h.toTeam === tid && h.state === 'taken').slice(0, 5);
   return `${top(tid === myTeam() ? 'tq' : 'teams', `Leads passed to the ${esc(t.short)}. Oldest first, anyone in the team can take one.`)}
-    <div class="ms41">${tid !== myTeam() ? `<div class="ev41">${dot(tid)}<span>Looking at the ${esc(t.short)} queue.</span><button class="ln" style="margin-left:auto" onclick="tm41go('tq','${myTeam()}')">Back to my team</button></div>` : ''}${q.length ? q.map(h => card(h, h.to && h.to === me() ? '<span class="chp41">Suggested for you</span>' : '')).join('') : `<p class="note" style="margin-top:30px">Nothing waiting for ${esc(t.short)}.</p>`}
-    ${taken.length ? `<div class="hh41" style="margin-top:8px;padding:0;font-size:13px;font-weight:600;color:var(--t2)">Taken lately</div>${taken.map(h => card(h, stateChip(h))).join('')}` : ''}
+    <div class="ms41 ls41">${tid !== myTeam() ? `<div class="ev41">${dot(tid)}<span>Looking at the ${esc(t.short)} queue.</span><button class="ln" style="margin-left:auto" onclick="tm41go('tq','${myTeam()}')">Back to my team</button></div>` : ''}${q.length ? q.map(h => card(h, h.to && h.to === me() ? '<span class="chp41">Suggested for you</span>' : '')).join('') : `<p class="note" style="margin-top:30px">Nothing waiting for ${esc(t.short)}.</p>`}
+    ${taken.length ? `<div class="lh41s">Taken lately</div>${taken.map(h => card(h, stateChip(h))).join('')}` : ''}
     <p class="pv41">Preview with example people. To hand a lead over, open it, tap ⋯ and pick Hand over to another team.</p></div>`; }
 function midOut(){ const mine = st().hos.filter(h => h.from === me());
   return `${top('tout', 'Everything you have passed to another team and where it is up to.')}
-    <div class="ms41">${mine.length ? mine.map(h => card(h, stateChip(h))).join('') : `<p class="note" style="margin-top:30px">Nothing handed out yet. Open a lead, tap ⋯ and pick Hand over to another team.</p>`}</div>`; }
+    <div class="ms41 ls41">${mine.length ? mine.map(h => card(h, stateChip(h))).join('') : `<p class="note" style="margin-top:30px">Nothing handed out yet. Open a lead, tap ⋯ and pick Hand over to another team.</p>`}</div>`; }
 function midTeams(){ return `${top('teams', 'Each team has its own queue. Work moves between them with a reason, a short brief and the files.')}
     <div class="ms41"><div class="tc41">${TM.map(t => { const n = queue(t.id).length; return `<button onclick="tm41go('tq','${t.id}')"><b>${dot(t.id)}${t.name}</b><p>${t.does}</p><small>${t.people.join(', ')}</small><small style="${n && queue(t.id).some(h => Date.now() - h.at > 3600e3) ? 'color:var(--warn)' : ''}">${n ? n + ' waiting' : 'Nothing waiting'}</small></button>`; }).join('')}</div>
     <div class="h41"><h3>Usual handovers</h3><div class="rt41"><div><span>From</span><span>To</span><span>When</span><span>Goes with it, filled in for them</span></div>
@@ -312,6 +329,8 @@ window.take41 = id => { const h = ho(id); h.state = 'taken'; h.by = me(); h.take
 window.done41 = id => { const h = ho(id); h.state = 'done'; markSeen(h); save(); toast('Done'); S.ib.view = h.from === me() ? 'tout' : 'tq'; render(); };
 window.ask41 = id => { const h = ho(id), ta = document.getElementById('cn41'); if (!ta) return; ta.value = `@${h.from} `; S.tm41c = S.tm41c || {}; S.tm41c[id] = ta.value; ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); };
 window.again41 = id => { const h = ho(id); h.state = 'done'; save(); hand41(h.leadId); };
+// closing the lead panel drops a half filled hand over
+window.closeOv = (function(o){ return function(...a){ if (S.tm41d){ S.tm41d = null; S.tm41k = null; } return o.apply(this, a); }; })(window.closeOv);
 window.back41 = id => { const h = ho(id), R = ['Not for our team', 'Already working with them', "Couldn't reach them", 'Something else'];
   openSheet2(`Send ${esc(h.person)} back`, `<p class="hint2">It goes back to ${esc(h.from)} with your reason.</p><div class="later2" id="bk41">${R.map((r, i) => `<button class="${i === 0 ? 'on' : ''}" onclick="pickOne(this,'#bk41')"><b>${r}</b></button>`).join('')}</div>
     <label class="sth2" for="bkn41" style="display:block">A line for ${esc(h.from)}</label><textarea id="bkn41" class="ta41" placeholder="So they know what to do next"></textarea>
@@ -372,6 +391,11 @@ window.view15 = (function(o){ return async function(...a){ const fa = document.a
   const needsBtn = [...left.querySelectorAll('.rw')].find(b => /Needs you/.test(b.textContent));
   if (needsBtn){ const pair = document.createElement('div'); pair.className = 'two41'; needsBtn.replaceWith(pair); pair.append(needsBtn); pair.insertAdjacentHTML('beforeend', leftRows()); }
   else left.insertAdjacentHTML('beforeend', leftRows());
+  // on a computer, Scheduled texts moves from the bottom of the list to the top bar, so the list fits short screens
+  if (desk2()){ const sch = [...left.querySelectorAll('.sec')].find(x => /Scheduled texts/.test(x.textContent)), hd = !keep && wrap.querySelector('.ic .hd');
+    if (sch && hd){ sch.remove(); const at = hd.querySelector(':scope > div:last-child:not(:first-child)');
+      const btn = `<button class="ob" onclick="S.msgOld=1;render()">${ic2('clock', 16)}Scheduled texts</button>`;
+      if (at) at.insertAdjacentHTML('beforeend', btn); else hd.insertAdjacentHTML('beforeend', btn); } }
   const nd = needs();
   if (needsBtn){ if (keep) needsBtn.classList.remove('on');
     const bd = needsBtn.querySelector('.bd'), n = (bd ? +bd.textContent : 0) + nd.length;
@@ -379,7 +403,8 @@ window.view15 = (function(o){ return async function(...a){ const fa = document.a
   const ic = wrap.querySelector('.ic');
   if (!keep){
     // Needs you: handovers and mentions for this person sit on top of the messages
-    const ms = ic?.querySelector('.ms'); if (ms && !S.ib.sel && S.ib.view === 'needs' && nd.length){
+    const ms = ic?.querySelector('.ms'); if (ms && !S.ib.sel && S.ib.view === 'needs') ms.style.padding = '0';
+    if (ms && !S.ib.sel && S.ib.view === 'needs' && nd.length){
       ms.querySelectorAll('.note').forEach(x => { if (/All caught up/.test(x.textContent)) x.remove(); });
       ms.insertAdjacentHTML('afterbegin', nd.map(x => `<button class="act" onclick="ho41open('${x.h.id}')"><span style="min-width:0;flex:1"><span><b>${esc(x.h.person)}</b><span class="w">${clock15(x.at)}</span><span class="k" style="margin-left:8px">${esc(x.k)}</span></span><span class="x">${esc(x.x)}</span></span></button>`).join('')); }
     return r; }
