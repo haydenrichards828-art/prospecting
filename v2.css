@@ -2709,3 +2709,18 @@ body:not(.h-lsheet) .ltab3.l15:not(.pp44) .lt3{grid-template-columns:clamp(260px
 .r22 .sq22:focus{outline:2px solid #3b82f6;outline-offset:-1px}
 /* 5 Dec consistency audit: "Set a time" is a full 24px tap target, also inside the compact board card */
 .bt3 b.apt4{display:inline-flex;align-items:center;min-height:24px}
+/* Phone call screen, room for notes (5 Dec, HAY-14): the info rows are 44px, and while typing the header hides,
+   the name sits on one line and the note fills everything down to the result buttons above the keyboard */
+@media (max-width:899px){
+  .pcall2 .pgl2 .r2{min-height:44px!important;height:44px!important;padding-block:0!important}
+  body.typing .ptop2{display:none!important}
+  body.typing .pb2{padding-top:8px!important;gap:8px!important;padding-bottom:calc(var(--acc2h,124px) + 8px)!important;overflow:hidden!important}
+  body.typing .ptyp2{display:flex!important;align-items:baseline!important;gap:8px!important;padding:0!important;min-width:0}
+  body.typing .ptyp2 .photo2{display:none!important}
+  body.typing .ptyp2>div{display:flex;align-items:baseline;gap:8px;min-width:0;white-space:nowrap;overflow:hidden}
+  body.typing .ptyp2 b{display:inline!important;font-size:16px!important;flex:none}
+  body.typing .ptyp2 span{font-size:14px!important;overflow:hidden;text-overflow:ellipsis}
+  body.typing textarea.pnote2,body.typing .nbox8.nb8p{flex:1 1 0!important;min-height:96px!important;height:auto!important;max-height:none!important}
+  body.typing .nbox8 textarea.pnote2{min-height:0!important}
+  body.typing.hastb2 #demobar ~ #shell,body.typing.hastb2 #demobar ~ #app #shell{height:calc(100dvh - 24px)!important}
+}

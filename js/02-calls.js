@@ -114,7 +114,9 @@ function prefetchPhotos(curId){
 }
 matchMedia('(min-width:900px)').addEventListener('change',()=>{ if(S.tab==='calls'&&S.view!=='list'&&!S.searching&&!$("#ov").classList.contains("show")) drawList(); });
 function typing2(on){ if(desk2()) return; if(on){ document.body.classList.add('typing'); placeAcc2(); } else setTimeout(()=>{ if(document.activeElement?.id!=='pnote2') document.body.classList.remove('typing'); },120); }
-function placeAcc2(){ const v=window.visualViewport, a=$("#acc2"); if(!v||!a) return; const gap=window.innerHeight-(v.height+v.offsetTop); a.style.bottom=Math.max(0,gap)+'px'; }
+function placeAcc2(){ const v=window.visualViewport, a=$("#acc2"); if(!v||!a) return; const gap=Math.max(0,window.innerHeight-(v.height+v.offsetTop)); a.style.bottom=gap+'px';
+  // the note fills the space down to the keyboard bar (HAY-14): keyboard plus bar height, measured once the bar shows
+  requestAnimationFrame(()=>{ if(a.offsetHeight) document.body.style.setProperty('--acc2h',(gap+a.offsetHeight)+'px'); }); }
 window.visualViewport&&visualViewport.addEventListener('resize',placeAcc2);
 window.visualViewport&&visualViewport.addEventListener('scroll',placeAcc2);
 addEventListener('resize',()=>{ if(desk2()) document.body.classList.remove('typing'); });
