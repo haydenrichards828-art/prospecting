@@ -207,7 +207,7 @@ body.h-dialer .wrap{padding-bottom:16px!important}
 <link rel="preload" href="js/01-base.js?v=405" as="script">
 <link rel="preload" href="js/02-calls.js?v=405" as="script">
 <link rel="preload" href="js/03-leads-pipeline-settings.js?v=405" as="script">
-<link rel="stylesheet" href="v2.css?v=405">
+<link rel="stylesheet" href="v2.css?v=406">
 </head>
 <body>
 <div id="app"></div>
@@ -1146,7 +1146,13 @@ function demoLeads(D){ if(D.leads) return;
     {id:5,name:"Chris Lee",phone:"0400 555 777",address:"17 Bay St",suburb:"Austinmer",temperature:"Warm",status:"Purchased",last_contact:addDaysKey(-6),lead_type:"Buyer",buy:{suburbs:["Austinmer"]},notes:[{id:2,body:"Bought 17 Bay St.",at:new Date().toISOString()}]}];
   D.listings=[{id:11,address:"14 Hill View Cl",suburb:"Tarrawanna",price_text:"Guide $1.45M",price_min:1400000,price_max:1450000,beds:4,baths:2,cars:2,ptype:"House",land:620,description:"Family home with double lock up garage and level yard."},
     {id:12,address:"3 Ocean Pde",suburb:"Bulli",price_text:"$1.2M",price_min:1200000,price_max:1200000,beds:3,baths:2,cars:1,ptype:"Villa",description:"Single level villa, no stairs, close to the beach."},
-    {id:13,address:"22 Ridge St",suburb:"Corrimal",price_text:"$1.39M",price_min:1390000,price_max:1390000,beds:3,baths:1,cars:2,ptype:"House",description:"Renovated three bedroom home with a double garage."}]; }
+    {id:13,address:"22 Ridge St",suburb:"Corrimal",price_text:"$1.39M",price_min:1390000,price_max:1390000,beds:3,baths:1,cars:2,ptype:"House",description:"Renovated three bedroom home with a double garage."},
+    {id:14,address:"7 Lake Rd",suburb:"Woonona",price_text:"$980k",price_min:980000,price_max:980000,beds:3,baths:1,cars:1,ptype:"House",description:"Neat brick home near the shops."},
+    {id:15,address:"41 Shore St",suburb:"Thirroul",price_text:"Auction",beds:4,baths:3,cars:2,ptype:"House",description:"Ocean views over three levels."},
+    {id:16,address:"2/9 Park Ave",suburb:"Fairy Meadow",price_text:"$720k",price_min:720000,price_max:720000,beds:2,baths:1,cars:1,ptype:"Unit",description:"Two bedroom unit close to the beach."}];
+  // HAY-26: made up listing agents and associates, as the Dignam sync keeps them (src.agent, src.associate) and first_seen
+  [["Max Turner","Ruby Lane",3],["Adam Price","Noah Fox",21],["Max Turner","Ruby Lane",15],["Ethan Wells",null,0],["Adam Price","Noah Fox",8],["Ethan Wells","Ivy Hart",30]]
+    .forEach(([a,s,d],i)=>{ D.listings[i].src={agent:a,associate:s}; D.listings[i].first_seen=new Date(Date.now()-d*864e5).toISOString(); }); }
 async function loadLeads(){ const r=await api("leads"); S.leads=r.leads||[]; S.listings=r.listings||[]; S.leadsClosed=r.closed||0; S.leadsAt=Date.now(); updateLeadDot(); }
 // Matching Dignam homes this lead hasn't been shown yet (the nightly website import adds new ones)
 function newMatches(l){ const seen=new Set((l.seen_listings||[]).map(Number)); return matchesFor(l).filter(x=>x.m.tier===1&&!seen.has(+x.t.id)); }
@@ -1693,6 +1699,7 @@ if (!DEMO && "serviceWorker" in navigator && location.protocol==="https:") navig
 <script src="js/45-map-meter.js?v=405"></script>
 <script src="js/46-delete-note.js?v=405"></script>
 <script src="js/47-purchased.js?v=405"></script>
+<script src="js/48-listing-agents.js?v=406"></script>
 <script>
 // If one of the app's files failed to load (a dropped connection, or GitHub mid update), reload once instead of
 // showing a half working screen. A second failure in a row is left alone so it can't loop.
