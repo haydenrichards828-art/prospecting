@@ -158,7 +158,7 @@ function lrPick(id,field,val){ const l=(S.leads||[]).find(x=>x.id===id); if(!l) 
    .catch(e=>{ l[field]=prev; toast("Couldn't save that. "+e.message); }); }
 // 22 Nov: a status that moves someone (the database moves them along the pipeline) now shows the move:
 // the list reloads without them and says where they went. With no address to make a house from, the add form opens filled in.
-const MOVE6={'Appraisal':['appraisal','Moved to Appraisals'],'Listed':['listed','Moved to Listings'],'Sold':['sold','Moved to Sold'],'Listed Elsewhere':['listed_other','Marked as listed elsewhere'],'Do Not Contact':[null,'Marked do not contact. Taken off the call list too'],'Purchased':[null,'Marked purchased. Now under Purchased']};
+const MOVE6={'Appraisal':['appraisal','Moved to Appraisals'],'Listed':['listed','Moved to Listings'],'Sold':['sold','Moved to Sold'],'Listed Elsewhere':['listed_other','Marked as listed elsewhere'],'Do Not Contact':[null,'Marked do not contact. Taken off the call list too'],'Purchased':[null,'Marked purchased. Off Leads and the call list']};
 async function statusMoved6(id,val){ const [stage,msg]=MOVE6[val]; S.leads=null; await loadLeads().catch(()=>{}); const still=(S.leads||[]).find(x=>x.id===id);
   if(still&&stage){ if(!still.property_id) toast('Status saved. Add the address to move them'); return leadMove6(id,stage); }   // the database could not move them: do it here
   closeOv(); toast(msg); render(); }

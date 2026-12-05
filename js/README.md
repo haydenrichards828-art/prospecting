@@ -29,7 +29,7 @@ way round, so keep the order. tools/PATCHES.md lists every wrapper and what it i
 New work goes in a new numbered file (or the end of 14) rather than in the middle of an older one.
 | 45-map-meter.js | Card drop map speed meter: measures every zoom and drag on the device in use, shown by the speed button on the map (HAY-13) |
 | 46-delete-note.js | Delete a note on a lead: a bin on each note in the lead panel, a quick confirm on the note, then delete_lead_note on the server (HAY-31) |
-| 47-purchased.js | Purchased: a lead status for someone who has bought; they leave Leads and the call list and sit under a Purchased tab (HAY-24) |
+| 47-purchased.js | Purchased: a lead status for someone who has bought; they leave Leads and the call list; added again later, they come back as a Lead (HAY-24) |
 | 48-listing-agents.js | Properties: each home shows its listing agent, associate and days on the market; By agent groups them by agent then associate, Newest is one list (HAY-26) |
 | 49-popups.js | Pop ups, one layout: title bar with X on every pop up, no Cancel buttons, one full width main button that stays at the bottom (HAY-19) |
 | 50-id4me.js | iD4me, faster: one iD4me tab reused so you stay logged in, and a number copied there fills itself into the number box (HAY-7) |
