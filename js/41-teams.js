@@ -408,7 +408,8 @@ window.slash41 = photo => { const ta = document.getElementById('cn41'); ta.value
 // not connected: example chats, clearly marked, nothing sends
 window.load15 = (function(o){ return async function(...a){ const r = await o.apply(this, a);
   if (r && r === S.ib.exTh && ls15('dp_ibex') !== 'off') return r;   // the cached examples
-  if (DEMO || r){ if (S.ib){ S.ib.ex = 0; S.ib.exTh = null; } return r; }
+  // connected but no real chats yet (a phone half set up) counts as not connected: show the examples
+  if (DEMO || (r && r.length)){ if (S.ib){ S.ib.ex = 0; S.ib.exTh = null; } return r; }
   if (ls15('dp_ibex') === 'off'){ S.ib.ex = 0; return r; }
   S.ib.ex = 1; S.ib.exTh = S.ib.exTh || demo15().concat(moreChats()); S.ib.th = S.ib.exTh; return S.ib.th; }; })(window.load15);
 // more example chats while Messages is not connected: a team group, vendors, a portal buyer, an urgent text and a code
