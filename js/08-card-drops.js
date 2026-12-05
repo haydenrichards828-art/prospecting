@@ -68,7 +68,7 @@ function dfHTML5(){ const m=mx5();
    <div class="dfh5"><b>Filter</b><button class="dfx5" onclick="S.mx={...MX5_DEF};mxSave5();layReset5()">Clear all</button></div>
    <div class="dfs5">Map style</div>
    <div class="dft5">${[['pins','Pins'],['heat','Heat'],['streets','Streets']].map(([v,l])=>`<button class="${lays5().has(v)?'on':''}" aria-pressed="${lays5().has(v)}" onclick="layToggle5('${v}')">${l}</button>`).join('')}</div>
-   ${lays5().has('streets')?`<div class="dfs5">Streets most likely to sell</div><div class="dtr5">${STREET_KEYS.map(k=>`<button class="${streetShown().has(k)?'on':''}" onclick="toggleTier('${k}');dfRefresh5()"><i style="background:${{most:STREET_TIERS[0][2],likely:STREET_TIERS[1][2],some:STREET_TIERS[2][2],done:'#9aa3ad',rest:'#c9ced4'}[k]}"></i>${STREET_LABELS[k]}</button>`).join('')}</div>`:''}
+   ${lays5().has('streets')?`<div class="dfs5">Streets most likely to sell</div><div class="dtr5">${STREET_KEYS.map(k=>`<button class="${streetShown().has(k)?'on':''}" onclick="toggleTier('${k}');dfRefresh5()"><i style="background:${{most:STREET_TIERS[0][2],likely:STREET_TIERS[1][2],some:STREET_TIERS[2][2],done:'#a3acb9',rest:'#c9ced4'}[k]}"></i>${STREET_LABELS[k]}</button>`).join('')}</div>`:''}
    <div class="dfs5">Show on map</div>
    <div class="dfb5x">${row('pipe','Our appraisals and listings',nPipe)}${row('sales','Sold in the last 3 months',nSales)}</div>
    <div class="dff5"><button class="pri" onclick="popClose5()">Done</button><button class="pri" onclick="S.mx={...MX5_DEF};mxSave5();layReset5()">Reset</button></div></div>`; }

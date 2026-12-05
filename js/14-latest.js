@@ -135,7 +135,7 @@ window.dfHTML5 = function(){ const m = mx5();
   const byId = new Map((S.drops || []).map(d => [d.id, d]));
   const nDrop = (S.streets || []).filter(st => { const ids = st.ids || []; return ids.length && ids.every(id => { const x = byId.get(id); return x && isDropped(x); }); }).length;
   const row = (k, l, n) => `<label class="dfr5"><input type="checkbox" ${m[k] ? 'checked' : ''} onchange="mx5().${k}=this.checked;mxSave5();mapExtras3();dfRefresh5()"><span>${l}${n != null ? ` <em>${n}</em>` : ''}</span></label>`;
-  const col = { most: STREET_TIERS[0][2], likely: STREET_TIERS[1][2], some: STREET_TIERS[2][2], done: '#9aa3ad', rest: '#c9ced4' };
+  const col = { most: STREET_TIERS[0][2], likely: STREET_TIERS[1][2], some: STREET_TIERS[2][2], done: '#a3acb9', rest: '#c9ced4' };
   return `<div class="dfp5 dfc14" role="dialog" aria-label="Map filters">
    <div class="dfh5"><b>Map</b><button class="dfx5" onclick="S.mx={...MX5_DEF};mxSave5();layReset5()">Clear all</button><button class="dfq14" onclick="popClose5()" aria-label="Close">${ic2('x', 16)}</button></div>
    <div class="dft5">${[['pins', 'Pins'], ['heat', 'Heat'], ['streets', 'Streets']].map(([v, l]) => `<button class="${lays5().has(v) ? 'on' : ''}" aria-pressed="${lays5().has(v)}" onclick="layToggle5('${v}')">${l}</button>`).join('')}</div>
@@ -235,7 +235,7 @@ window.drawBest = (function(o){ return function(...a){ const r = o.apply(this, a
 window.pinR = function(base){ return Math.max(3.5, base * pinScale() * 1.45); };
 function pinStyle14(g){ try { g.eachLayer(function st(m){ if (m.eachLayer) return m.eachLayer(st); if (!m.setStyle || m.options.base == null) return;
   const dropped = m.options.fillColor === '#c9ced4' || m.options._d14 === 1; m.options._d14 = dropped ? 1 : 0;
-  m.setStyle(dropped ? { color: '#ffffff', weight: 1, fillColor: '#9aa3ad', fillOpacity: .75 } : { color: '#ffffff', weight: 1.5, fillColor: '#2563eb', fillOpacity: 1 }); m.setRadius(pinR(m.options.base)); }); } catch {} }
+  m.setStyle(dropped ? { color: '#ffffff', weight: 1, fillColor: '#a3acb9', fillOpacity: .75 } : { color: '#ffffff', weight: 1.5, fillColor: '#2563eb', fillOpacity: 1 }); m.setRadius(pinR(m.options.base)); }); } catch {} }
 // Pins grow as you zoom in: walk into the grouped layers too
 window.resizePins = function(){ if (!S.dlay || !S.dlay.eachLayer) return; S.dlay.eachLayer(function rz(m){ if (m.eachLayer) return m.eachLayer(rz); if (m.setRadius && m.options.base != null) m.setRadius(pinR(m.options.base)); }); };
 window.drawDropLayer = (function(o){ return function(...a){ const r = o.apply(this, a); if (S._c14 && S._c14.pins && !S._c14.pins._st14){ pinStyle14(S._c14.pins.l); S._c14.pins._st14 = 1; } return r; }; })(window.drawDropLayer);

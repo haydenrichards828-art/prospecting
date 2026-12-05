@@ -22,8 +22,8 @@ window.GL16 = { on: glOk(), renderer: () => GL16_renderer };
 
 // distance in metres between [lat,lng] points
 const dist = (p, q) => { const R = 6371e3, r = Math.PI / 180, a = Math.sin((q[0] - p[0]) * r / 2) ** 2 + Math.cos(p[0] * r) * Math.cos(q[0] * r) * Math.sin((q[1] - p[1]) * r / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(a)); };
-const PIN = '#2563eb', DONE = '#9aa3ad';
-const TCOL = () => ({ most: STREET_TIERS[0][2], likely: STREET_TIERS[1][2], some: STREET_TIERS[2][2], done: '#9aa3ad', rest: '#8a94a3' });
+const PIN = '#2563eb', DONE = '#a3acb9';
+const TCOL = () => ({ most: STREET_TIERS[0][2], likely: STREET_TIERS[1][2], some: STREET_TIERS[2][2], done: '#a3acb9', rest: '#8a94a3' });
 
 // ---- data ----
 function streetFeatures(){ const ranked = (S.streets || []).filter(x => x.n >= 3).sort((a, b) => sval(b) - sval(a)), byId = new Map((S.drops || []).map(x => [x.id, x])), f = [];
@@ -78,14 +78,14 @@ function blds16(m){ if (m.getSource('bld')) return;
   else { m.addSource('bld', { type: 'geojson', data: S.bgeo, maxzoom: 17, attribution: ATT }); m.addSource('bldl', { type: 'geojson', data: S.bloose, maxzoom: 17 }); }
   const DROP = ['boolean', ['feature-state', 'd'], false], BEST = ['boolean', ['feature-state', 'b'], false];
   m.addLayer({ id: 'bld-fill', type: 'fill', ...SB, minzoom: BLD_Z, paint: {
-    'fill-color': ['case', DROP, '#9aa3ad', BEST, '#9cc2ff', '#e6e9ee'], 'fill-opacity': ['interpolate', ['linear'], ['zoom'], BLD_Z, 0, BLD_Z + .4, .95] } });
+    'fill-color': ['case', DROP, '#a3acb9', BEST, '#9cc2ff', '#f2f4f7'], 'fill-opacity': ['interpolate', ['linear'], ['zoom'], BLD_Z, 0, BLD_Z + .4, .95] } });
   m.addLayer({ id: 'bld-line', type: 'line', ...SB, minzoom: BLD_Z, paint: { 'line-color': ['case', BEST, '#2563eb', '#8a93a0'], 'line-width': ['case', BEST, 1.6, .7],
     'line-opacity': ['interpolate', ['linear'], ['zoom'], BLD_Z, 0, BLD_Z + .4, 1] } });
   m.addLayer({ id: 'bld-num', type: 'symbol', ...SB, minzoom: 16.4, layout: { 'text-field': ['coalesce', ['get', 'n'], ''], 'text-font': ['Noto Sans Medium'],
     'text-size': ['interpolate', ['linear'], ['zoom'], 16.4, 10, 18, 13, 19, 15], 'text-max-width': 6, 'text-padding': 1, 'symbol-placement': 'point' },
     paint: { 'text-color': ['case', DROP, '#4b5563', '#1c2330'], 'text-halo-color': 'rgba(255,255,255,.65)', 'text-halo-width': .8 } });
   m.addLayer({ id: 'bld-loose', type: 'circle', ...SH, minzoom: VT ? 15 : BLD_Z, paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], BLD_Z, 2, 18, 5],
-    'circle-color': ['case', DROP, '#9aa3ad', '#e6e9ee'], 'circle-stroke-color': '#8a93a0', 'circle-stroke-width': .8 } });
+    'circle-color': ['case', DROP, '#a3acb9', '#f2f4f7'], 'circle-stroke-color': '#8a93a0', 'circle-stroke-width': .8 } });
   m.addLayer({ id: 'bld-lnum', type: 'symbol', ...SH, minzoom: 16.4, layout: { 'text-field': ['get', 'n'], 'text-font': ['Noto Sans Medium'], 'text-size': 11, 'text-offset': [0, 1], 'text-padding': 1 },
     paint: { 'text-color': '#1c2330', 'text-halo-color': '#fff', 'text-halo-width': 1.2 } });
   if (VT){ let t = 0; m.on('sourcedata', e => { if (e.sourceId === 'bld' && e.isSourceLoaded){ clearTimeout(t); t = setTimeout(() => bstate16(), 60); } }); m.on('moveend', () => { bstate16(); prefetch16(m); }); prefetch16(m); }

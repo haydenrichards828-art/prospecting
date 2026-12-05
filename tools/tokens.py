@@ -18,7 +18,11 @@ FS_MAP = {10: 12, 11: 12, 15: 14, 17: 16, 18: 20, 19: 20, 21: 20, 22: 20, 23: 20
           24: 28, 25: 28, 26: 28, 27: 28, 30: 28, 32: 28, 34: 28, 36: 44, 38: 44, 40: 44, 42: 44, 48: 44, 52: 44, 54: 44, 56: 44, 64: 44}
 FW_MAP = {'100': '400', '200': '400', '300': '400', '500': '600', '800': '700', '900': '700'}
 HEIGHTS = [24, 32, 36, 44, 56]
-COLOURS = {'#9ba4b2': '#a3acb9', '#34d399': '#7ee2a8', '#99f6e4': '#5eead4', '#9aa3ad': '#a3acb9', '#9ca3af': '#a3acb9'}
+# Text colours: t1 #f2f4f7, t2 #a3acb9, t3 #858e9c, accent #93c0ff, green #7ee2a8, amber #ffc864, red #ff9aa6, purple #d4c4fd, teal #5eead4
+COLOURS = {'#9ba4b2': '#a3acb9', '#34d399': '#7ee2a8', '#99f6e4': '#5eead4', '#9aa3ad': '#a3acb9', '#9ca3af': '#a3acb9',
+           '#9aa4b1': '#a3acb9', '#9aa6b8': '#a3acb9', '#b8c0cc': '#a3acb9', '#8b94a1': '#858e9c', '#8b94a3': '#858e9c', '#6b7480': '#858e9c',
+           '#e6e9ee': '#f2f4f7', '#e6eaf0': '#f2f4f7', '#dfe5ee': '#f2f4f7', '#e6edf3': '#f2f4f7', '#c9d1db': '#f2f4f7',
+           '#bfdbfe': '#93c0ff', '#cfe1ff': '#93c0ff', '#c9b6ff': '#d4c4fd', '#c4b5fd': '#d4c4fd', '#5ee08f': '#7ee2a8'}
 CONTROL = re.compile(r'button|\.b2\b|input|select|\.seg|\.vseg|\.ib[23]?\b|\.cl3?\b|\.tsearch|\.num2|\.ends2|\.fqb2|\.dfb|\.mctl5|\.vbk5|\.bs5|\.ad3|\.pri\b|\.ghost')
 
 changes = {'font-size': 0, 'font-weight': 0, 'border-radius': 0, 'height': 0, 'colour': 0}
@@ -92,13 +96,20 @@ def inline_pass(src):
     return re.sub(r'(style=["\'])([^"\']*)(["\'])', st, src)
 
 
+def colour_all(src):
+    for a, b in COLOURS.items():
+        n = len(re.findall(re.escape(a), src, re.I)); changes['colour'] += n
+        src = re.sub(re.escape(a), b, src, flags=re.I)
+    return src
+
+
 def main():
     write = '--write' in sys.argv
     css = open('v2.css').read(); new_css = css_pass(css)
     html = open('index.html').read()
     new_html = re.sub(r'(<style(?![^>]*id="icons")[^>]*>)(.*?)(</style>)', lambda m: m.group(1) + css_pass(m.group(2)) + m.group(3), html, flags=re.S)
-    new_html = inline_pass(new_html)
-    jsf = sorted(__import__('os').listdir('js')); js = {f: open('js/'+f).read() for f in jsf}; new_js = {f: inline_pass(t) for f, t in js.items()}
+    new_html = colour_all(inline_pass(new_html))
+    jsf = sorted(__import__('os').listdir('js')); js = {f: open('js/'+f).read() for f in jsf}; new_js = {f: colour_all(inline_pass(t)) for f, t in js.items()}
     print(changes)
     if write:
         open('v2.css', 'w').write(new_css); open('index.html', 'w').write(new_html); [open('js/'+f, 'w').write(t) for f, t in new_js.items()]

@@ -30,7 +30,7 @@ const OUT2=[
  {o:'call_back',lab:'Call back',bg:'var(--cb)',icon:'clock',key:'3'},
  {o:'lead',lab:'Lead',bg:'var(--ld)',icon:'lead',key:'4'},
  {o:'appraisal',lab:'Appraisal',bg:'var(--ap)',icon:'appr',key:'5'}];
-const OC2={no_answer:['#7C3AED','var(--naT)','phone'],not_interested:['var(--ns)','var(--nsT)','x'],call_back:['var(--cb)','var(--cbT)','clock'],lead:['var(--ld)','var(--accT)','lead'],appraisal:['var(--ap)','#5ee08f','appr'],listed:['var(--lst)','var(--lstT)','star'],do_not_call:['var(--ns)','var(--nsT)','ban']};
+const OC2={no_answer:['#7C3AED','var(--naT)','phone'],not_interested:['var(--ns)','var(--nsT)','x'],call_back:['var(--cb)','var(--cbT)','clock'],lead:['var(--ld)','var(--accT)','lead'],appraisal:['var(--ap)','#7ee2a8','appr'],listed:['var(--lst)','var(--lstT)','star'],do_not_call:['var(--ns)','var(--nsT)','ban']};
 const MONF=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const MONS=MONF.map(m=>m.slice(0,3));
 // One colour and icon per page, used in the menu and the side bar
@@ -104,8 +104,8 @@ function histRows(r){
       const span=yrs<1?Math.max(1,Math.round(yrs*12))+' months':(Math.round(yrs*10)/10)+' yrs';
       gain=df===0?`Same price, ${span} later`:`${df>0?'+':'−'}${price2(Math.abs(df))} (${df>0?'+':''}${pc}%) in ${span}`; }
     if(s.bulk) gain='';
-    ev.push({d:s.d,lab:i===0?'Bought':'Sold',val:s.bulk?'Sold with other homes':price2(s.price),col:'#9ba4b2',year:true,gain,agency:i===0&&ag?[r.last_agency,r.last_agent].filter(Boolean).join(', '):''}); });
-  if(!sales.length&&r.last_sale_date) ev.push({d:r.last_sale_date,lab:'Bought',val:price2(r.last_sale_price),col:'#9ba4b2',year:true});
+    ev.push({d:s.d,lab:i===0?'Bought':'Sold',val:s.bulk?'Sold with other homes':price2(s.price),col:'#a3acb9',year:true,gain,agency:i===0&&ag?[r.last_agency,r.last_agent].filter(Boolean).join(', '):''}); });
+  if(!sales.length&&r.last_sale_date) ev.push({d:r.last_sale_date,lab:'Bought',val:price2(r.last_sale_price),col:'#a3acb9',year:true});
   (r.withdrawn||[]).filter(w=>w.kind!=='rental_withdrawn').forEach(w=>ev.push({d:w.d,lab:/expir/.test(w.kind)?'Expired':'Withdrawn',val:'Not sold',col:'#f0a92b'}));
   ev.sort((a,b)=>String(a.d).localeCompare(String(b.d)));
   return ev.slice(-4).map(e=>({...e,when:e.year?String(e.d).slice(0,4):monYear(e.d)}));

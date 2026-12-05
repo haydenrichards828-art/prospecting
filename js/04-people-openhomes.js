@@ -93,7 +93,7 @@ window.setStage=async function(id,stage,notes){ const x=(S.pipe||[]).find(r=>r.p
   catch(e){ if(x) Object.assign(x,prev); if(S.tab==='pipeline') paintPipe(); toast("Couldn't move it. "+e.message); } };
 
 // ---------- Open home calls: buyer enquiry lists from the CRM, one per Dignam listing ----------
-const EOUT={coming:['Coming','var(--ap)','#5ee08f'],maybe:['Maybe','var(--cb)','var(--cbT)'],no_answer:['No answer','#7C3AED','var(--naT)'],not_coming:["Can't make it",'#4b5565','var(--t2)'],
+const EOUT={coming:['Coming','var(--ap)','#7ee2a8'],maybe:['Maybe','var(--cb)','var(--cbT)'],no_answer:['No answer','#7C3AED','var(--naT)'],not_coming:["Can't make it",'#4b5565','var(--t2)'],
   not_looking:['Not looking now','#4b5565','var(--t2)'],bought:['Bought elsewhere','#4b5565','var(--t2)'],wrong_number:['Wrong number','#4b5565','var(--t2)'],do_not_call:['Do not call','var(--ns)','var(--nsT)']};
 const ohWhen=iso=>iso?new Date(iso).toLocaleString('en-AU',{timeZone:'Australia/Sydney',weekday:'long',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}).replace(/:00/,'').replace(' am','am').replace(' pm','pm'):'';
 async function viewEnquiry(){
@@ -112,7 +112,7 @@ function paintEnquiry(){
   const rows=S.erows||[], left=rows.filter(c=>!c.outcome||c.outcome==='no_answer').length;
   const addr=L.address?`${L.address}${L.suburb?', '+L.suburb:''}`:L.title;
   $("#main").innerHTML=`<div class="list2">${rail}<div class="lm2">
-   <div class="lh2 oh2h"><div style="min-width:0;flex:1"><h1>${esc(addr)}</h1><div class="ohs">${L.open_at?`Open ${esc(ohWhen(L.open_at))}`:'<span style="color:var(--cbT)">No open home time set</span>'} · <b style="color:#5ee08f">${L.coming} coming</b> · ${L.maybe} maybe · ${left} to call</div></div>
+   <div class="lh2 oh2h"><div style="min-width:0;flex:1"><h1>${esc(addr)}</h1><div class="ohs">${L.open_at?`Open ${esc(ohWhen(L.open_at))}`:'<span style="color:var(--cbT)">No open home time set</span>'} · <b style="color:#7ee2a8">${L.coming} coming</b> · ${L.maybe} maybe · ${left} to call</div></div>
     <button class="b2" style="height:40px" onclick="elSettings(${L.id})">${ic2('gear',16)}<span class="hide-phone">Open time and more</span></button></div>
    <div class="lr2">${rows.length?rows.map(eRow).join(''):'<div class="empty2"><b>Nobody on this list</b></div>'}</div></div></div>`;
 }
