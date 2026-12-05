@@ -54,3 +54,6 @@ jobs:
             --model claude-opus-5-5
             --mcp-config /tmp/mcp.json
             --allowedTools "Bash,Read,Edit,Write,Glob,Grep,mcp__linear,mcp__supabase"
+      - name: Show the error line only
+        if: failure()
+        run: jq -r '[.[] | select(.type=="result")][0].result // "no result"' /home/runner/work/_temp/claude-execution-output.json | head -c 300
