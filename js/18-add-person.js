@@ -17,7 +17,7 @@ const IC = n => { try { const s = ic2(n, 16); return s && s.length > 20 ? s : ic
 const chips = (id, items, onKey, cur, extra = '') => `<div class="ch16 ${extra}" id="${id}">${items.map(([v, l]) => `<button type="button" class="${String(v) === String(cur) ? 'on' : ''}" onclick="AD16.pick('${id}',this,'${onKey}','${v}')">${l}</button>`).join('')}</div>`;
 
 function open(kind){ const side = kind === 'buyer' ? 'buyer' : 'seller'; if (kind === 'seller' || kind === 'buyer') kind = 'lead';
-  S.ad16 = { kind: kind || 'callback', side, when: null, fu: 3, temp: 'Warm', src: null, beds: null, subs: [], pid: null, suburb: null };
+  S.ad16 = { kind: kind || 'callback', side, when: null, fu: 3, temp: 'Warm', src: null, tf: null, tags: [], beds: null, subs: [], pid: null, suburb: null };
   openSheet2('Add a person', `<div class="ad16">
     <div class="kd16" role="tablist" aria-label="What are they">${KINDS.map(([k, l, ic]) => `<button role="tab" type="button" data-k="${k}" aria-selected="${k === S.ad16.kind}" class="${k === S.ad16.kind ? 'on' : ''}" onclick="AD16.kind('${k}')">${IC(ic)}<span>${l}</span></button>`).join('')}</div>
     <div id="ad_sideslot"></div>
@@ -39,23 +39,29 @@ function kind16(k){ const a = S.ad16; a.kind = k;
   document.querySelectorAll('.kd16 button').forEach(b => b.title = KINDS.find(x => x[0] === b.dataset.k)[3]);
   const note = ph => `<label class="fl2"><textarea id="ap_note" rows="1" data-grow placeholder="Notes (optional)" aria-label="Notes"></textarea></label>`;
   // where from is a short dropdown so the form fits on one screen
-  const src = () => `<label class="fl2"><span>Where from <em class="op16">optional</em></span><select id="ad_src" onchange="S.ad16.src=this.value||null"><option value="">Not sure</option>${SRC.map(s => `<option value="${s[0]}"${s[0] === a.src ? ' selected' : ''}>${esc(s[1])}</option>`).join('')}</select></label>`;
+  const src = () => `<label class="fl2"><span>Source</span><select id="ad_src" onchange="S.ad16.src=this.value||null"><option value="">Not sure</option>${SRC.map(s => `<option value="${s[0]}"${s[0] === a.src ? ' selected' : ''}>${esc(s[1])}</option>`).join('')}</select></label>`;
   const fu = () => `<div class="fl2">Follow up${chips('ad_fu', FU.map(([l, d]) => [d, l]), 'fu', a.fu, 'g4')}</div>`;
+  // (5 Dec, HAY-20) everything a lead is sorted by sits in the form: stage (the choices at the top), selling or
+  // buying, follow up, timeframe, source and tags. Timeframe and source are optional; tap again to clear.
+  const tf = () => `<label class="fl2"><span>Timeframe</span><select id="ad_tf" onchange="S.ad16.tf=this.value||null"><option value="">Not sure</option>${TF20.map(([v, l]) => `<option value="${v}"${v === a.tf ? ' selected' : ''}>${l}</option>`).join('')}</select></label>`;
+  const noteL = () => `<label class="fl2"><span>Notes</span><textarea id="ap_note" rows="1" data-grow placeholder="Optional"></textarea></label>`;
+  const tags = () => `<div class="fl2 aw16"><span>Tags</span><input id="ad_tag" list="ad_tl" maxlength="30" autocomplete="off" placeholder="Type, press Enter" onkeydown="AD16.tagKey(event)">
+      <datalist id="ad_tl">${tagList20().map(t => `<option value="${esc(t)}">`).join('')}</datalist><div class="ch16 wrap tg20" id="ad_tags"></div></div>`;
   const side = `<div class="ch16 sd16" id="ad_side">${[['seller', 'Selling'], ['buyer', 'Buying']].map(([v, l]) => `<button type="button" class="${a.side === v ? 'on' : ''}" onclick="AD16.side('${v}')">${l}</button>`).join('')}</div>`;
   let h = '';
   if (k === 'callback') h = `<div class="fl2">Call them back in${chips('ad_when', LATER.map(([l, m]) => [m, l]), 'when', a.whenM, 'g4')}
       <label class="pd16"><span>Or pick a date</span><input type="date" id="ad_date" onchange="AD16.date(this.value)"></label></div>${note('Sold 12 Smith St in November, wants a check in')}`;
-  if (k === 'lead' && a.side === 'seller') h = `<div class="gr16 fw16">${fu()}${src()}</div>${note('Might sell after Christmas, wants a price guide')}`;
+  if (k === 'lead' && a.side === 'seller') h = `<div class="gr16 ld20">${fu()}${tf()}${src()}</div><div class="gr16 nt16">${tags()}${noteL()}</div>`;
   // buyer: two fields per row so it fits on one screen
-  if (k === 'lead' && a.side === 'buyer') h = `<div class="gr16"><label class="fl2">Budget up to<input id="ad_max" inputmode="decimal" placeholder="Like 900k or 1.2m"></label>
-      <div class="fl2 aw16"><span>Suburbs they want</span><input id="ad_subq" placeholder="Start typing a suburb" autocomplete="off" oninput="AD16.subq(this.value)"><div id="ad_subhits" class="qhits2"></div><div class="ch16 wrap" id="ad_subs"></div></div></div>
+  if (k === 'lead' && a.side === 'buyer') h = `<div class="gr16 bd20"><label class="fl2">Budget up to<input id="ad_max" inputmode="decimal" placeholder="Like 900k"></label>
+      <div class="fl2 aw16"><span>Suburbs they want</span><input id="ad_subq" placeholder="Type a suburb" autocomplete="off" oninput="AD16.subq(this.value)"><div id="ad_subhits" class="qhits2"></div><div class="ch16 wrap" id="ad_subs"></div></div></div>
       <div class="gr16 bf16"><div class="fl2">Bedrooms${chips('ad_beds', [[1, '1+'], [2, '2+'], [3, '3+'], [4, '4+']], 'beds', a.beds, 'g4')}</div>${fu()}</div>
-      <div class="gr16 fw16 nt16">${src()}${note('Pre approved, wants a yard for the dog')}</div>`;
+      <div class="gr16 b20">${tf()}${src()}</div><div class="gr16 nt16">${tags()}${noteL()}</div>`;
   // selling or buying sits right under the choices, before the name
   const slot = $('#ad_sideslot'); if (slot) slot.innerHTML = k === 'lead' ? side : '';
   if (k === 'appraisal') h = when16() + src();
   if (k === 'listed' || k === 'sold') h = src();
-  $('#ad_more').innerHTML = h; subs16();
+  $('#ad_more').innerHTML = h; subs16(); tags20();
   $('#ap_go').textContent = { callback: 'Add to call backs', lead: a.side === 'buyer' ? 'Add buyer lead' : 'Add seller lead', appraisal: 'Add to Appraisals', listed: 'Add to Listings', sold: 'Add to Sold' }[k];
   const ao = $('#ap_aopt'); if (ao) ao.hidden = !(k === 'lead' && a.side === 'buyer'); }
 // Appraisal time without typing (1 Dec): the browser's date box wanted mm/dd/yyyy typed in and wouldn't let you
@@ -83,6 +89,13 @@ function apHr(h){ const a = S.ad16; a.apH = h; if (!a.apD) a.apD = $('#ad_days b
 function apMin(m){ S.ad16.apM = m; apSync(); }
 function side16(v){ S.ad16.side = v; kind16('lead'); }
 
+const TF20 = [['Now', 'Now'], ['0–1 month', 'Under 1 month'], ['1–3 months', '1 to 3 months'], ['3–6 months', '3 to 6 months'], ['6–12 months', '6 to 12 months'], ['12+ months', 'Over a year']];
+function tagList20(){ const n = new Map(); for (const l of [...(S.leads || []), ...(S.leadsMore || [])]) for (const t of l.tags || []) n.set(t, (n.get(t) || 0) + 1);
+  return [...n.entries()].sort((x, y) => y[1] - x[1]).map(x => x[0]).slice(0, 40); }
+function tags20(){ const b = $('#ad_tags'); if (b) b.innerHTML = (S.ad16.tags || []).map((t, i) => `<button type="button" class="on" aria-label="Remove tag ${esc(t)}" onclick="S.ad16.tags.splice(${i},1);AD16.tags()">${esc(t)} ×</button>`).join(''); }
+function tagAdd(){ const i = $('#ad_tag'), a = S.ad16; if (!i) return; const v = i.value.trim().replace(/\s+/g, ' ').slice(0, 30); i.value = '';
+  if (v && a.tags.length < 12 && !a.tags.some(t => t.toLowerCase() === v.toLowerCase())) a.tags.push(v); tags20(); }
+function tagKey(e){ if (e.key === 'Enter' || e.key === ','){ e.preventDefault(); tagAdd(); } else if (e.key === 'Backspace' && !e.target.value && S.ad16.tags.length){ S.ad16.tags.pop(); tags20(); } }
 function pick(id, btn, key, v){ const a = S.ad16, on = btn.classList.contains('on'), optional = ['src', 'beds'].includes(key);
   document.querySelectorAll('#' + id + ' button').forEach(b => b.classList.remove('on'));
   if (on && optional){ a[key] = null; return; } btn.classList.add('on');
@@ -137,8 +150,10 @@ async function save(){ const a = S.ad16, v = id => ($('#' + id)?.value || '').tr
     if (!name && !phone && !addr) return phoneBad($('#ap_name'), 'Add a name, phone or address.');
     const src = SRC.find(s => s[0] === a.src);
     const lead = { name: name || null, phone: phone ? phone.replace(/[^\d+]/g, '') : null, address: addr || null, suburb: sub || null, lead_type: kindL === 'buyer' ? 'Buyer' : 'Potential Vendor', source: src ? src[2] : null, temperature: 'Warm', follow_up: addDaysKey(a.fu) };
+    if (a.tf) lead.timeframe = a.tf; tagAdd();
     if (kindL === 'buyer'){ const buy = {}, mx = qaMoney(v('ad_max')); if (mx) buy.max = mx; if (a.beds) buy.beds = a.beds; if (a.subs.length) buy.suburbs = a.subs; if (Object.keys(buy).length) lead.buy = buy; }
     busy(true); try { const r = await api('save_lead', { lead, property_id: a.pid || undefined }); if (note) await api('lead_note', { id: r.id, body: note, follow_up: lead.follow_up });
+      if (a.tags.length) try { await api('set_tags', { id: r.id, tags: a.tags }); } catch {}
       await loadLeads(); closeOv(); if (S.tab === 'leads') drawLeads(); if (S.tab === 'pipeline') render(); toast2(r.existing ? 'Already a lead, updated' : `Added ${name || addr || 'lead'}`, 'Open', () => openLead(r.id)); }
     catch (e){ busy(false); toast(e.message); } return; }
   // appraisal, listing or sold (a sold home is added as a listing, then marked sold)
@@ -151,7 +166,7 @@ async function save(){ const a = S.ad16, v = id => ($('#' + id)?.value || '').tr
     closeOv(); toast({ listed: 'Added to Listings', sold: 'Added to Sold' }[a.kind] || 'Added to Appraisals'); S.leads = null; render(); }
   catch (e){ busy(false); toast(e.message); } }
 
-window.AD16 = { key, open, kind: kind16, side: side16, apDay, apHr, apMin, pick, date, find, link, dupe, subq, subs: subs16, save };
+window.AD16 = { key, open, tags: tags20, tagAdd, tagKey, kind: kind16, side: side16, apDay, apHr, apMin, pick, date, find, link, dupe, subq, subs: subs16, save };
 // Every Add button opens the one form, with the matching choice picked
 window.addPerson2 = () => open('callback');
 window.quickAdd2 = () => open('seller');
