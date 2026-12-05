@@ -62,7 +62,7 @@ window.campName = n => String(n || '').replace(/^(around|near)\s+/i, '');
 const WHY22 = { cb: 'Asked you to ring back', nn: 'Add a number to call them', sol: 'Deceased estates', ll: 'Owners who rent it out' };
 const why22 = (k, icon) => WHY22[k] || (k.startsWith('oh:') ? 'Enquired on this home' : k.startsWith('g:') ? (icon === 'pin' ? 'Homes near this one' : '') : '');
 function row(k, label, n, icon, cls){ const on = active().key === k, w = on ? why22(k, icon) : '';
-  return `<button class="i22${on ? ' on' : ''}${w ? ' w22' : ''}${cls ? ' ' + cls : ''}" data-k="${esc(k)}"${on ? ' aria-current="true"' : ''} title="${esc(label)}">${icon ? ic2(icon, 15) : ''}<em>${esc(label)}${w ? `<small>${esc(w)}</small>` : ''}</em>${cnt(n)}</button>`; }
+  return `<button class="i22${on ? ' on' : ''}${w ? ' w22' : ''}${cls ? ' ' + cls : ''}" data-k="${esc(k)}"${on ? ' aria-current="true"' : ''} title="${esc(label)}">${icon ? ic2(icon, 16) : ''}<em>${esc(label)}${w ? `<small>${esc(w)}</small>` : ''}</em>${cnt(n)}</button>`; }
 function sec(k, label, total, kids, empty){ const o = isOpen(k), on = active().sec === k;
   return `<button class="s22${o ? ' open' : ''}${on ? ' on' : ''}" data-t="${k}" aria-expanded="${o}"${on ? ' aria-current="true"' : ''}>${ic2('chev', 14)}<em>${label}</em>${cnt(total)}</button>` +
     (o ? `<div class="k22">${kids.length ? kids.join('') : `<p class="e22">${empty}</p>`}</div>` : ''); }
@@ -116,7 +116,7 @@ window.r22pick = sheet22;
 function paint22(){
   const rail = document.querySelector('#main .rail2'); if (!rail) return;
   rail.dataset.t14 = '1'; rail.classList.add('rail22');
-  const acts = `<div class="a22"><button class="ncs5" onclick="newSheet5()">${ic2('plus', 16)}<em class="rn5">New call sheet</em></button><button class="ad22" onclick="addPerson2()" aria-label="Add a person" title="Add a person">${ic2('lead', 18)}</button></div>`;
+  const acts = `<div class="a22"><button class="ncs5" onclick="newSheet5()">${ic2('plus', 16)}<em class="rn5">New call sheet</em></button><button class="ad22" onclick="addPerson2()" aria-label="Add a person" title="Add a person">${ic2('lead', 20)}</button></div>`;
   const [lab, n] = label22();
   rail.innerHTML = acts + `<button class="p22" onclick="r22pick()" aria-haspopup="dialog">${ic2('menu', 16)}<em>${esc(lab || 'Pick a list')}</em>${cnt(n)}${ic2('down', 16)}</button><div class="r22 r22d">${tree22()}</div>`;
   const t = rail.querySelector('.r22d'); if (t) wire(t);

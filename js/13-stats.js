@@ -38,7 +38,7 @@ function st9Paint(d){ const m=$("#main"); if(!m||S.tab!=='insights') return;
   const [a,b]=st9Range(ST9.per,ST9.off), N=d.calls||0, goal=Math.max(d.goal||0,1), mix=d.mix||{};
   const res=ST9_K.map(([k,l,c])=>`<div><u style="background:${c}"></u><span>${l}</span><b>${(mix[k]||0).toLocaleString('en-AU')}<small>${st9pc(mix[k]||0,N)}%</small></b></div>`).join('');
   const T=d.time||{}, act=T.active||0, hasT=act>0&&(T.timed||0)>0;
-  const tbar=hasT?ST9_T.map(([k,,c])=>`<i style="flex:${Math.max(T[k]||0,0)};background:${c}"></i>`).join(''):'<i style="flex:1;background:#1d222a"></i>';
+  const tbar=hasT?ST9_T.map(([k,,c])=>`<i style="flex:${Math.max(T[k]||0,0)};background:${c}"></i>`).join(''):'<i style="flex:1;background:#1a1f26"></i>';
   const tleg=ST9_T.map(([k,l,c])=>`<span><u style="background:${c}"></u><b>${hasT?st9pc(T[k]||0,act)+'%':'0%'}</b> ${l}</span>`).join('');
   // best time: days down the side, hours along the bottom; a slot needs 5 calls before it counts
   const H={}; (d.heat||[]).forEach(x=>{ H[x.d+'|'+x.h]=x; }); const hrs=[9,10,11,12,13,14,15,16,17,18], dn=['Mon','Tue','Wed','Thu','Fri','Sat'];
@@ -54,7 +54,7 @@ function st9Paint(d){ const m=$("#main"); if(!m||S.tab!=='insights') return;
   m.classList.add('st9main');
   m.innerHTML=`<div class="s9">
    <div class="tp9"><div class="h9">Call results</div>
-    <div class="nav9"><button class="ar9" onclick="st9Go(-1)" aria-label="Previous ${ST9.per}">${ic2('back',18)}</button><b>${st9Label(ST9.per,a,b)}</b><button class="ar9" onclick="st9Go(1)" aria-label="Next ${ST9.per}" ${ST9.off>=0?'disabled':''}>${ic2('chev',18)}</button>
+    <div class="nav9"><button class="ar9" onclick="st9Go(-1)" aria-label="Previous ${ST9.per}">${ic2('back',20)}</button><b>${st9Label(ST9.per,a,b)}</b><button class="ar9" onclick="st9Go(1)" aria-label="Next ${ST9.per}" ${ST9.off>=0?'disabled':''}>${ic2('chev',20)}</button>
      <div class="sg9" role="tablist">${['day','week','month','quarter','year'].map(p=>`<button role="tab" aria-selected="${p===ST9.per}" class="${p===ST9.per?'on':''}" onclick="st9Per('${p}')">${p[0].toUpperCase()+p.slice(1)}</button>`).join('')}</div></div></div>
    <div class="rs9">${res}<div class="tot9"><span>Calls</span><b>${N.toLocaleString('en-AU')}<small>of ${goal.toLocaleString('en-AU')}</small></b></div></div>
    <div class="dots9"><canvas id="dots9" aria-label="${N} calls of ${goal}" role="img"></canvas></div>
@@ -62,7 +62,7 @@ function st9Paint(d){ const m=$("#main"); if(!m||S.tab!=='insights') return;
     <div class="c9">
      <div class="h9">Phone time<small>${hasT?st9hm(act)+' total':''}</small></div>
      <div class="pb9">${tbar}</div><div class="pl9">${tleg}</div>
-     <div class="h9" style="margin-top:22px">Best time to call<small>${best?`Best ${best.d} ${hl(best.h)}, ${Math.round(best.r*100)}% pick up`:''}</small></div>
+     <div class="h9" style="margin-top:24px">Best time to call<small>${best?`Best ${best.d} ${hl(best.h)}, ${Math.round(best.r*100)}% pick up`:''}</small></div>
      ${enough?`<div class="hm9">${hm}</div>
      <div class="sc9"><span>Fewer answered</span><i></i><span>More</span></div>`:`<div class="bt9"><b>${(d.heat_calls||0)} of 100 calls</b><em><i style="width:${Math.min(100,d.heat_calls||0)}%"></i></em><span>Shows the hours people pick up once 100 calls are logged, ${Math.max(0,100-(d.heat_calls||0))} to go</span></div>`}
     </div>

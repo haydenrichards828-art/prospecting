@@ -121,7 +121,7 @@ function eRow(c){ const o=EOUT[c.outcome], tel=c.phone?c.phone:'', done=c.outcom
   const sub=[c.phone?fmtPh2(c.phone):'No phone',c.enquired_on?'Enquired '+new Date(c.enquired_on+'T00:00').toLocaleDateString('en-AU',{day:'numeric',month:'short'}):null,c.attempts>1?c.attempts+' tries':null].filter(Boolean).join(' · ');
   return `<div class="er2 ${done?'done':''}" id="er${c.id}"><div class="nm"><b>${esc(c.name||c.email||'Name unknown')}${c.lead_id?' <span class="stag">lead</span>':''}</b><span>${esc(sub)}</span>${c.crm_note||c.note?`<em>${esc(c.note||c.crm_note)}</em>`:''}</div>
    <div class="eo2">${o?`<span class="eob" style="color:${o[2]}">${esc(o[0])}</span>`:''}
-    ${c.dnc?'<span class="eob" style="color:var(--nsT)">Do not call list</span>':`${tel?`<a class="cl3" href="tel:${esc(tel)}" onclick="return hoursOk(event)" aria-label="Call ${esc(c.name||'')}">${ic2('phone',18,'#fff')}</a>`:''}
+    ${c.dnc?'<span class="eob" style="color:var(--nsT)">Do not call list</span>':`${tel?`<a class="cl3" href="tel:${esc(tel)}" onclick="return hoursOk(event)" aria-label="Call ${esc(c.name||'')}">${ic2('phone',20,'#fff')}</a>`:''}
     <button class="b2 go4" onclick="eSet(${c.id},'coming')">Coming</button><button class="b2" onclick="eSet(${c.id},'maybe')">Maybe</button><button class="b2" onclick="eSet(${c.id},'no_answer')">No answer</button>`}
     <button class="b2 ib" aria-label="More for ${esc(c.name||'')}" onclick="eMore(${c.id})">${ic2('chev',16)}</button></div></div>`; }
 async function openEList(id){ S.elid=id; S.erows=null; paintEnquiry(); try{ S.erows=(await api("elist",{id})).rows||[]; }catch(e){ return toast(e.message); } paintEnquiry(); }
@@ -137,7 +137,7 @@ function eMore(id){ const c=(S.erows||[]).find(x=>x.id===id); if(!c) return;
   openSheet2(esc(c.name||'Enquiry'),`${c.crm_note?`<p class="hint2">${esc(c.crm_note)}</p>`:''}
    <div class="g2">${c.phone&&!c.dnc?row2('var(--acc)','msg','Text an invite',esc(ohText(c)).slice(0,90)+'…',chev2(),`openUrl(smsLink('${esc(c.phone)}',ohText((S.erows||[]).find(x=>x.id===${id}))))`):''}
     ${row2('#6366f1','users',c.lead_id?'Open buyer lead':'Make a buyer lead','Keeps them for matching homes later',chev2(),`eLead(${id})`)}</div>
-   <div class="g2">${['not_coming','not_looking','bought','wrong_number'].map(k=>row2(EOUT[k][1],'x',EOUT[k][0],'',c.outcome===k?ic2('check',18,'var(--accT)'):'',`closeOv();eSet(${id},'${k}')`)).join('')}
+   <div class="g2">${['not_coming','not_looking','bought','wrong_number'].map(k=>row2(EOUT[k][1],'x',EOUT[k][0],'',c.outcome===k?ic2('check',20,'var(--accT)'):'',`closeOv();eSet(${id},'${k}')`)).join('')}
     ${c.outcome?row2('#4b5565','back','Clear the result','Back to the top of the list','',`closeOv();eSet(${id},null)`):''}</div>
    <label class="fl2"><textarea id="en_note" rows="1" data-grow placeholder="Notes" aria-label="Notes" onchange="eSet(${id},(S.erows.find(x=>x.id===${id})||{}).outcome||null,this.value)">${esc(c.note||'')}</textarea></label>
    <div class="g2">${row2('var(--ns)','ban','<span style="color:var(--nsT)">Do not call</span>','Never call this number again','',`closeOv();eSet(${id},'do_not_call')`)}</div>`); }
@@ -164,7 +164,7 @@ function importSheet(listId){ S.imp=null;
 function impAddr(v){ const q=v.trim().toLowerCase(), box=$('#im_hits'), full=t=>[t.address,t.suburb].filter(Boolean).join(', ');
   S.imL=(S.listings||[]).find(t=>full(t).toLowerCase()===q||String(t.address||'').toLowerCase()===q)?.id||null; $('#im_addrw').classList.toggle('lk16',!!S.imL);
   if(!q||S.imL){ box.innerHTML=''; return; }
-  box.innerHTML=(S.listings||[]).filter(t=>full(t).toLowerCase().includes(q)).slice(0,5).map(t=>`<button type="button" onclick="impPick(${+t.id})">${ic2('house',15)}<span><b>${esc(full(t))}</b><em>Dignam listing</em></span></button>`).join(''); }
+  box.innerHTML=(S.listings||[]).filter(t=>full(t).toLowerCase().includes(q)).slice(0,5).map(t=>`<button type="button" onclick="impPick(${+t.id})">${ic2('house',16)}<span><b>${esc(full(t))}</b><em>Dignam listing</em></span></button>`).join(''); }
 function impPick(id){ const t=(S.listings||[]).find(x=>+x.id===id); if(!t) return; $('#im_addr').value=[t.address,t.suburb].filter(Boolean).join(', '); S.imL=+t.id; $('#im_hits').innerHTML=''; $('#im_addrw').classList.add('lk16'); }
 async function impFile(f){ if(!f) return; $('#im_res').textContent='Reading…';
   try{ let rows;
@@ -310,7 +310,7 @@ async function checkReminders(){ if(DEMO&&!window.__remindTest) return; if(!S.to
   try{ if('Notification' in window&&Notification.permission==='granted'&&document.hidden){ const n=new Notification(items.length===1?items[0].title:`${items.length} follow ups due`,{body:items.slice(0,3).map(i=>i.title+': '+i.sub).join('\n'),tag:'prospect-remind'}); n.onclick=()=>{ window.focus(); n.close(); }; } }catch{} }
 function paintReminders(){ document.getElementById('rem2')?.remove(); const it=S.remind||[]; if(!it.length) return;
   const askN='Notification' in window&&Notification.permission==='default';
-  document.body.insertAdjacentHTML('beforeend',`<div id="rem2" role="alertdialog" aria-label="Follow ups due"><div class="rh"><b>${it.length===1?'Follow up due':it.length+' follow ups due'}</b><button class="x" aria-label="Close" onclick="remClose()">${ic2('x',18)}</button></div>
+  document.body.insertAdjacentHTML('beforeend',`<div id="rem2" role="alertdialog" aria-label="Follow ups due"><div class="rh"><b>${it.length===1?'Follow up due':it.length+' follow ups due'}</b><button class="x" aria-label="Close" onclick="remClose()">${ic2('x',20)}</button></div>
    <div class="rl">${it.slice(0,6).map((i,ix)=>`<button class="ri${i.over?' over':''}" onclick="remOpen(${ix})"><b>${esc(i.title)}</b><span>${esc(i.sub)}</span></button>`).join('')}${it.length>6?`<div class="rmore">and ${it.length-6} more on the Leads page</div>`:''}</div>
    <div class="rf"><button class="b2" onclick="remLater()">Remind me in an hour</button>${askN?`<button class="b2" onclick="remAsk()">Also notify me</button>`:''}</div></div>`); }
 function remOpen(ix){ const i=(S.remind||[])[ix]; if(!i) return; S.remind.splice(ix,1); paintReminders(); new Function(i.act)(); }

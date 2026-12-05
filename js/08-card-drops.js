@@ -34,8 +34,8 @@ function mapFsBtn5(id,getMap){ let n=0; const t=setInterval(()=>{ const el=docum
   if(!el.classList.contains('leaflet-container')) return; clearInterval(t); if(el.querySelector('.mfs5')) return;
   el.insertAdjacentHTML('beforeend',`<button class="mfs5" aria-label="Full screen map" title="Full screen" onclick="event.stopPropagation();mapFs5('${id}')">${FS5_IN}</button>`);
   L.DomEvent.disableClickPropagation(el.querySelector('.mfs5')); el._fsMap=getMap; },75); }
-const FS5_IN='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
-const FS5_OUT='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>';
+const FS5_IN='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
+const FS5_OUT='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>';
 function mapFs5(id){ const el=document.getElementById(id); if(!el) return; const on=!el.classList.contains('mfull5');
   el.classList.toggle('mfull5',on); document.body.classList.toggle('mfs5on',on); const b=el.querySelector('.mfs5'); if(b){ b.innerHTML=on?FS5_OUT:FS5_IN; b.setAttribute('aria-label',on?'Leave full screen':'Full screen map'); }
   [0,120,350].forEach(t=>setTimeout(()=>{ try{ el._fsMap&&el._fsMap()?.invalidateSize(); }catch{} },t)); }
@@ -141,7 +141,7 @@ function bqOpen5(k){ S.bqOpen5=S.bqOpen5||{}; S.bqOpen5[k]=true; bqHeads5(); set
 function bqClose5(k){ S.bqOpen5=S.bqOpen5||{}; S.bqOpen5[k]=false; const had=bqv5(k); S.bq5o=S.bq5o||{}; S.bq5o[k]=''; had?board3(true):bqHeads5(); }
 function bqHeads5(){ const PH={ld:'Find a lead',ap:'Find an appraisal',ls:'Find a listing'};
   document.querySelectorAll('.bd3 .bc3').forEach(c=>{ const k=c.classList.contains('ap')?'ap':c.classList.contains('ls')?'ls':'ld', h=c.querySelector('.bh3'); if(!h) return;
-    if(!h.querySelector('.bs5')){ const ad=h.querySelector('.ad3'); ad&&ad.insertAdjacentHTML('beforebegin',`<button class="bs5" aria-label="${PH[k]}" title="${PH[k]}" onclick="bqToggle5('${k}')">${ic2('search',15)}</button>`); }
+    if(!h.querySelector('.bs5')){ const ad=h.querySelector('.ad3'); ad&&ad.insertAdjacentHTML('beforebegin',`<button class="bs5" aria-label="${PH[k]}" title="${PH[k]}" onclick="bqToggle5('${k}')">${ic2('search',16)}</button>`); }
     const open=!!((S.bqOpen5||{})[k]||bqv5(k)); h.querySelector('.bs5')?.classList.toggle('on',open);
     let row=c.querySelector('.bq5');
     if(open&&!row){ h.insertAdjacentHTML('afterend',`<label class="bq5">${ic2('search',14)}<input id="bq5_${k}" type="search" placeholder="${PH[k]}" value="${esc((S.bq5o||{})[k]||'')}" oninput="bq5('${k}',this.value)" onkeydown="if(event.key==='Escape')bqClose5('${k}')" autocomplete="off" aria-label="${PH[k]}"><button class="bx5" aria-label="Close search" onclick="event.preventDefault();bqClose5('${k}')">${ic2('x',14)}</button></label>`); }

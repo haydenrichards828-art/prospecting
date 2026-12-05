@@ -32,7 +32,7 @@ function fqSkip(){ if(!S.fq) return; const nx=S.fq.ids[S.fq.i+1]; if(nx==null){ 
 // Leads page: the Call N follow ups button
 window.drawLeads=(function(orig){ return function(){ orig(); if(S.lview==='listings') return; const n=dueLeads2().length; if(!n) return;
   const ph=document.querySelector('#main .ph2'); if(!ph) return; ph.querySelector('.flag2')?.remove();
-  ph.querySelector('h1')?.insertAdjacentHTML('afterend',`<button class="fqb2" data-n="${n}" onclick="fqStart()" title="Call ${n} follow up${n===1?'':'s'}, one after another" aria-label="Call ${n} follow up${n===1?'':'s'}">${ic2('phone',15)}<span>Call ${n} due</span></button>`); }; })(window.drawLeads);
+  ph.querySelector('h1')?.insertAdjacentHTML('afterend',`<button class="fqb2" data-n="${n}" onclick="fqStart()" title="Call ${n} follow up${n===1?'':'s'}, one after another" aria-label="Call ${n} follow up${n===1?'':'s'}">${ic2('phone',16)}<span>Call ${n} due</span></button>`); }; })(window.drawLeads);
 
 // Send info goes back to the lead it came from
 window.swSend=(function(orig){ return async function(ch){ const w=S.sw; await orig(ch); if(ch!=='copy'&&w&&w.lead_id&&S.swBack){ S.swBack=false; setTimeout(()=>openLead(w.lead_id),120); } }; })(window.swSend);
@@ -53,7 +53,7 @@ function apptSheet2(id){ const r=queue().find(x=>x.property_id===id)||(S.rows||[
    <div class="g2">${row2('#4b5565','cal','Pick a day and time','',chev2(),`apptPick2(${id})`)}</div>
    <div class="g2">${row2('#4b5565','skip','Time not set yet','Book it, add the time later',chev2(),`apptGo2(${id},'')`)}</div>`);
   S.sheetKeys=Object.fromEntries(picks.map(([d,h],i)=>[String(i+1),()=>apptGo2(id,apptISO2(d,h))])); }
-function apptPick2(id){ openSheet2('Pick a day and time',`<input type="datetime-local" id="apt2" value="${sydInput(new Date(Date.now()+864e5)).slice(0,11)}10:00" step="900" style="height:52px;border-radius:8px;padding:0 14px">
+function apptPick2(id){ openSheet2('Pick a day and time',`<input type="datetime-local" id="apt2" value="${sydInput(new Date(Date.now()+864e5)).slice(0,11)}10:00" step="900" style="height:44px;border-radius:8px;padding:0 14px">
    <button class="b2 pri" onclick="const v=$('#apt2').value;if(!v)return toast('Pick a date and time');apptGo2(${id},sydToISO(v))">Book appraisal</button>`,`apptSheet2(${id})`); }
 async function apptGo2(id,iso){ closeOv(); S.appt=S.appt||{}; S.appt[id]=iso||null; await outcome(id,'appraisal'); setTimeout(()=>{ if(S.appt) delete S.appt[id]; },3000); }
 const apptTxt2=iso=>iso?new Date(iso).toLocaleString('en-AU',{timeZone:'Australia/Sydney',weekday:'short',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}).replace(':00','').replace(/\s?([ap]m)/i,'$1'):'';
@@ -68,7 +68,7 @@ window.viewPipeline=(function(orig){ return async function(local){ const r=await
     if(pst!=='appraisal'&&(ex.length||pst!=='listed')){ document.querySelector('#main .pp2')?.insertAdjacentHTML('beforeend',`<div class="pex2">${pst!=='listed'?`<button onclick="S.pst='listed';viewPipeline(true)">Back to listings</button>`:''}${ex.filter(k=>k!==pst).map(k=>`<button onclick="S.pst='${k}';viewPipeline(true)">${n(k)} ${PST[k][0].toLowerCase()}</button>`).join('')}</div>`); } }
   document.querySelectorAll('.tabbtn').forEach(t=>t.textContent=tabName());
   }catch(e){} return r; }; })(window.viewPipeline);
-function apptEdit2(id){ const x=(S.pipe||[]).find(p=>p.property_id===id)||{}; openSheet2('Appraisal time',`<input type="datetime-local" id="apt3" value="${x.appt_at?sydInput(new Date(x.appt_at)):sydInput(new Date(Date.now()+864e5)).slice(0,11)+'10:00'}" step="900" style="height:52px;border-radius:8px;padding:0 14px">
+function apptEdit2(id){ const x=(S.pipe||[]).find(p=>p.property_id===id)||{}; openSheet2('Appraisal time',`<input type="datetime-local" id="apt3" value="${x.appt_at?sydInput(new Date(x.appt_at)):sydInput(new Date(Date.now()+864e5)).slice(0,11)+'10:00'}" step="900" style="height:44px;border-radius:8px;padding:0 14px">
    <button class="b2 pri" onclick="apptSave2(${id})">Save time</button>`); }
 async function apptSave2(id){ const v=$('#apt3').value; if(!v) return toast('Pick a date and time'); const iso=sydToISO(v), x=(S.pipe||[]).find(p=>p.property_id===id), prev=x&&x.appt_at; if(x) x.appt_at=iso; closeOv(); viewPipeline(true);
   try{ await api('set_appt',{property_id:id,appt_at:iso}); toast('Appraisal time saved'); }catch(e){ if(x) x.appt_at=prev; viewPipeline(true); toast("Couldn't save that. "+e.message); } }
@@ -108,17 +108,17 @@ let qaT=null;
 function qaFind(v){ clearTimeout(qaT); S.qa.pid=null; $('#qa_link').innerHTML=''; const q=v.trim(); if(q.length<4){ $('#qa_hits').innerHTML=''; return; }
   qaT=setTimeout(async()=>{ let r; try{ r=await api('search',{q}); }catch{ return; } if($('#qa_addr')?.value.trim()!==q) return;
     const props=(r.props||[]).slice(0,6), leads=(r.leads||[]).slice(0,2);
-    $('#qa_hits').innerHTML=leads.map(l=>`<button class="dup" onclick="closeOv();openLead(${l.id})">${ic2('lead',15)}<span><b>Already a lead: ${esc(leadTitle(l))}</b><em>${esc([l.address,l.suburb].filter(Boolean).join(', '))}. Open them</em></span></button>`).join('')
-      +props.map((p,i)=>`<button onclick="qaPick(${i})">${ic2('house',15)}<span><b>${esc(String(p.street_address||'').trim())}, ${esc(p.suburb||'')}</b><em>${esc(p.owner_name||'Owner not known')}${p.is_lead?' · already a lead':''}</em></span></button>`).join('');
+    $('#qa_hits').innerHTML=leads.map(l=>`<button class="dup" onclick="closeOv();openLead(${l.id})">${ic2('lead',16)}<span><b>Already a lead: ${esc(leadTitle(l))}</b><em>${esc([l.address,l.suburb].filter(Boolean).join(', '))}. Open them</em></span></button>`).join('')
+      +props.map((p,i)=>`<button onclick="qaPick(${i})">${ic2('house',16)}<span><b>${esc(String(p.street_address||'').trim())}, ${esc(p.suburb||'')}</b><em>${esc(p.owner_name||'Owner not known')}${p.is_lead?' · already a lead':''}</em></span></button>`).join('');
     S.qa.hits=props; },250); }
 function qaPick(i){ const p=S.qa.hits[i]; if(!p) return; S.qa.pid=p.id; $('#qa_addr').value=String(p.street_address||'').trim(); S.qa.suburb=p.suburb||''; $('#qa_hits').innerHTML='';
   if(!$('#qa_name').value.trim()&&p.owner_name) $('#qa_name').value=people(p.owner_name)[0]||p.owner_name;
   if(!$('#qa_phone').value.trim()&&p.phone) $('#qa_phone').value=fmtPh2(p.phone);
-  $('#qa_link').innerHTML=`<div class="qlink2">${ic2('check',15)} Linked to ${esc($('#qa_addr').value)}, ${esc(S.qa.suburb)}${p.is_lead?'. They are already a lead, this will update them':''}</div>`; }
+  $('#qa_link').innerHTML=`<div class="qlink2">${ic2('check',16)} Linked to ${esc($('#qa_addr').value)}, ${esc(S.qa.suburb)}${p.is_lead?'. They are already a lead, this will update them':''}</div>`; }
 async function qaDupe(){ const v=($('#qa_phone')?.value||'').replace(/\D/g,''); const box=$('#qa_dupe'); if(!box) return; if(v.length<8){ if(!box.querySelector('.err')) box.innerHTML=''; return; }
   let r; try{ r=await api('search',{q:v}); }catch{ return; } const l=(r.leads||[])[0], pr=(r.props||[])[0];
-  if(l){ box.innerHTML=`<button class="qdup2" onclick="closeOv();openLead(${l.id})">${ic2('warn',15)} ${esc(leadTitle(l))} already has this number. Open them instead</button>`; return; }
-  if(pr&&!S.qa.pid){ S.qa.hits=[pr]; box.innerHTML=`<button class="qdup2 info" onclick="qaPick(0);this.remove()">${ic2('house',15)} This number is the owner of ${esc(String(pr.street_address||'').trim())}, ${esc(pr.suburb||'')}. Link the house</button>`; return; }
+  if(l){ box.innerHTML=`<button class="qdup2" onclick="closeOv();openLead(${l.id})">${ic2('warn',16)} ${esc(leadTitle(l))} already has this number. Open them instead</button>`; return; }
+  if(pr&&!S.qa.pid){ S.qa.hits=[pr]; box.innerHTML=`<button class="qdup2 info" onclick="qaPick(0);this.remove()">${ic2('house',16)} This number is the owner of ${esc(String(pr.street_address||'').trim())}, ${esc(pr.suburb||'')}. Link the house</button>`; return; }
   box.innerHTML=''; }
 function qaMoney(v){ const m=String(v||'').toLowerCase().replace(/[$,\s]/g,'').match(/^([\d.]+)(k|m)?$/); if(!m) return null; return Math.round(+m[1]*(m[2]==='m'?1e6:m[2]==='k'?1e3:(+m[1]<10?1e6:1))); }
 async function qaSave(){ const q=S.qa, name=$('#qa_name').value.trim(), phone=$('#qa_phone').value.trim(), addr=$('#qa_addr').value.trim(), note=$('#qa_note').value.trim();
@@ -155,7 +155,7 @@ window.drawDrops=(function(orig){ return function(...a){ const r=orig(...a); try
 function weightsPlain2(v){ const m=String(v.notes||'').match(/current weights ([\d.]+) per 100.*?proposed ([\d.]+)/i); return m?`Tested on past calls, the new order finds about ${m[2]} appraisals per 100 answered calls, against ${m[1]} now.`:'Tested on past calls, the new order should find more appraisals.'; }
 // Settings: shows a waiting list version to approve
 window.viewSettings=(function(orig){ return async function(...a){ const r=await orig(...a); try{ const ov=S.ovFull||await api('overview'); const pend=(ov.versions||[]).filter(v=>!v.approved);
-  if(pend.length){ const v=pend[0]; document.querySelector('#main .setw2 .ph2')?.insertAdjacentHTML('afterend',`<div class="warn2" style="color:var(--accT);margin-bottom:14px">${ic2('trend',18)}<div style="flex:1"><b>A better call order is ready.</b> <span style="color:var(--t2)">${esc(weightsPlain2(v))}</span>
+  if(pend.length){ const v=pend[0]; document.querySelector('#main .setw2 .ph2')?.insertAdjacentHTML('afterend',`<div class="warn2" style="color:var(--accT);margin-bottom:14px">${ic2('trend',20)}<div style="flex:1"><b>A better call order is ready.</b> <span style="color:var(--t2)">${esc(weightsPlain2(v))}</span>
      <div style="display:flex;gap:8px;margin-top:10px"><button class="b2 pri" style="height:40px" onclick="approve(${v.version})">Use it</button><button class="b2" style="height:40px" onclick="reject(${v.version})">Not now</button></div></div></div>`); } }catch(e){} return r; }; })(window.viewSettings);
 
 // Search: results from the first letter, shown straight away from what is already on the phone, then filled in from the server.

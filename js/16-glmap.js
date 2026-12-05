@@ -341,11 +341,11 @@ async function walk(){ const m = S.gl; const sub = S.walkSub || walkSubs3()[0]?.
     if (mm.type === 'roundabout' || mm.type === 'rotary') return `At the roundabout, take ${n}`; return null; };
   const fm = x => x < 1000 ? `${Math.round(x / 10) * 10} m` : `${(x / 1000).toFixed(1)} km`, rows = [];
   S.gl16stops = stops;
-  stops.forEach((s, i) => { if (i && legs.length){ const lg = legs[2 * i - 1]; for (const st of (lg?.steps || [])){ const t = turn(st); if (t && st.distance > 5) rows.push(`<li class="go"><i>${ic2('chev', 12)}</i><span>${esc(t)}</span><em>${fm(st.distance)}</em></li>`); } }
+  stops.forEach((s, i) => { if (i && legs.length){ const lg = legs[2 * i - 1]; for (const st of (lg?.steps || [])){ const t = turn(st); if (t && st.distance > 5) rows.push(`<li class="go"><i>${ic2('chev', 14)}</i><span>${esc(t)}</span><em>${fm(st.distance)}</em></li>`); } }
     rows.push(`<li onclick="GL16.fitStop(${i})"><i>${i ? i + 1 : 'S'}</i><span><b>Drop along ${esc(s.g.k.split(', ')[0])}</b></span><em>${s.g.ids.length} letterboxes</em></li>`); });
   const b = document.getElementById('best'); document.getElementById('wkp3')?.remove();
   b?.insertAdjacentHTML('afterbegin', `<div id="wkp3"><div class="wkh3"><b>Walk in ${esc(sub)}</b><span>${km.toFixed(1)} km, about ${Math.round(mins / 5) * 5 || 5} min</span><button onclick="walkClear3()">Clear</button></div>
-    <ol>${rows.join('')}<li class="end"><i>${ic2('check', 12)}</i><span>Finish</span></li></ol>${line ? '' : '<p>Walking directions weren\'t available, so this shows the order only.</p>'}</div>`);
+    <ol>${rows.join('')}<li class="end"><i>${ic2('check', 14)}</i><span>Finish</span></li></ol>${line ? '' : '<p>Walking directions weren\'t available, so this shows the order only.</p>'}</div>`);
   toast(`${stops.length} streets in ${sub}. Start at the green pin.`); try { walkBtn14(); } catch {} }
 function walkOff(keepPanel){ (S.gl16wk || []).forEach(k => k.remove()); S.gl16wk = []; S.gl16walk = 0; S.gl?.getSource('walk')?.setData({ type: 'FeatureCollection', features: [] });
   if (!keepPanel){ document.getElementById('wkp3')?.remove(); sync(); extras(); try { walkBtn14(); } catch {} } }

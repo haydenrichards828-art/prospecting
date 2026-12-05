@@ -116,7 +116,7 @@ const ago = t => { const m = Math.max(0, Math.round((Date.now() - t) / 60e3)); i
 const size = b => !b ? '' : b < 1e3 ? b + ' B' : b < 1e6 ? Math.round(b / 1e3) + ' KB' : (Math.round(b / 1e5) / 10) + ' MB';
 const kind = f => { const x = (String(f.name).split('.').pop() || '').toUpperCase(); return /^image\//.test(f.type) ? (x === 'JPEG' ? 'JPG' : x.slice(0, 4) || 'IMG') : x.slice(0, 4) || 'FILE'; };
 const ini = n => String(n || '?').split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
-const dot = id => `<i class="dt41" style="background:${(team(id) || {}).c || '#636d7e'}"></i>`;
+const dot = id => `<i class="dt41" style="background:${(team(id) || {}).c || '#636b79'}"></i>`;
 const fromTxt = h => h.fromTeam ? `${h.from}, ${team(h.fromTeam).short}` : `From ${h.from}`;
 // what each person in a team already has waiting, so the next one goes to whoever has fewest
 function nextUp(tid){ const t = team(tid); if (!t) return null; const c = p => st().hos.filter(h => h.state === 'waiting' && h.to === p).length;
@@ -140,14 +140,14 @@ const queue = tid => st().hos.filter(h => h.toTeam === tid && h.state === 'waiti
 // ---------- styles ----------
 (function css(){ if (document.getElementById('css41')) return; const s = document.createElement('style'); s.id = 'css41'; s.textContent = `
 .dt41{display:inline-block;width:8px;height:8px;border-radius:999px;flex:none}
-.ex41{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;padding:8px 24px;background:#1c2129;border-bottom:1px solid #363e4b;font-size:13px;line-height:18px;color:var(--t2)}
+.ex41{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;padding:8px 24px;background:#1a1f26;border-bottom:1px solid #363e4b;font-size:13px;line-height:18px;color:var(--t2)}
 .ex41 b{color:var(--t1)}.ex41 div{display:flex;gap:12px;align-items:center}
 .il>.ex41{margin:0 2px 10px;padding:10px 12px;border:1px solid #363e4b;border-radius:8px}
 .two41{display:flex;gap:4px}.two41 .rw{flex:1 1 0;min-width:0;padding:0 8px;gap:8px}.two41 .rw .nm{overflow:visible}
 @media (min-width:900px){.two41 .rw svg{display:none}.two41 .rw{font-size:13px}}
 .as41{display:flex;align-items:center;gap:8px;white-space:nowrap;font-size:12px;font-weight:600;color:var(--t3)}
 .tb41{padding:10px 24px;border-bottom:1px solid var(--line2);background:var(--panel)}.tb41 .seg{display:inline-flex;max-width:100%;overflow-x:auto}
-.as41 select{height:32px;min-height:0;border-radius:4px;background:#1c2129;border:1px solid #363e4b;color:var(--t1);font-size:13px;padding:0 6px}
+.as41 select{height:32px;min-height:0;border-radius:4px;background:#1a1f26;border:1px solid #363e4b;color:var(--t1);font-size:13px;padding:0 6px}
 .ms41{flex:1;min-height:0;overflow-y:auto;padding:20px 24px;display:flex;flex-direction:column;gap:14px}
 .pv41{font-size:12px;line-height:16px;color:var(--t3)}
 .q41{width:100%;display:flex;flex-direction:column;align-items:stretch;gap:4px;padding:14px 24px;border:0;border-bottom:1px solid var(--line2);border-radius:0;background:none;color:var(--t1);text-align:left;cursor:pointer}
@@ -155,29 +155,29 @@ const queue = tid => st().hos.filter(h => h.toTeam === tid && h.state === 'waiti
 .ms41.ls41{padding:0;gap:0}.ls41>.pv41,.ls41>.note,.ls41>.ev41,.ls41>.lh41s{padding:14px 24px;margin:0}.ls41>.lh41s{font-size:13px;font-weight:600;color:var(--t2);border-bottom:1px solid var(--line2)}
 .ib15 .ms .act{margin:0;padding:14px 24px;border:0;border-bottom:1px solid var(--line2);border-radius:0;background:none}.ib15 .ms .act:hover{background:var(--sub)}.q41 .r41{display:flex;align-items:center;gap:8px}.q41 b{font-size:14px}.q41 .w41{margin-left:auto;font-size:12px;font-weight:600;color:var(--t3);white-space:nowrap}
 .q41 .w41.lt41{color:var(--warn)}.q41 .x41{font-size:13px;line-height:18px;color:var(--t2)}
-.chp41{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:4px;background:#272d37;font-size:12px;font-weight:600;color:var(--t2);white-space:nowrap}
+.chp41{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:4px;background:#2a303a;font-size:12px;font-weight:600;color:var(--t2);white-space:nowrap}
 .chp41.ok41{color:var(--good)}.chp41.bk41{color:var(--bad)}
 .bf41{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0;margin:0 -24px;border-top:1px solid var(--line2);border-bottom:1px solid var(--line2)}
 .bf41 div{padding:10px 24px;min-width:0;border-left:1px solid var(--line2)}.bf41 div:first-child{border-left:0}.bf41 dt{font-size:12px;font-weight:600;color:var(--t3)}.bf41 dd{margin:2px 0 0;font-size:14px;overflow-wrap:anywhere}
-.ev41{display:flex;gap:10px;font-size:13px;line-height:18px;color:var(--t2)}.ev41 .dt41{margin-top:5px}.ev41 .tm41{margin-left:auto;font-size:12px;color:var(--t3);white-space:nowrap;padding-left:12px}
-.nt41{display:flex;gap:10px}.nt41 .av41{flex:0 0 28px;height:28px;border-radius:999px;background:#323a46;color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.ev41{display:flex;gap:10px;font-size:13px;line-height:18px;color:var(--t2)}.ev41 .dt41{margin-top:4px}.ev41 .tm41{margin-left:auto;font-size:12px;color:var(--t3);white-space:nowrap;padding-left:12px}
+.nt41{display:flex;gap:10px}.nt41 .av41{flex:0 0 28px;height:28px;border-radius:999px;background:#363e4b;color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center}
 .nt41 .bd41{flex:1;min-width:0;padding:2px 0 0}
 .nt41 .hd41{font-size:12px;font-weight:600;color:var(--t3);margin-bottom:2px}.nt41 .tx41{font-size:14px;line-height:20px;white-space:pre-wrap;overflow-wrap:anywhere}
 .mn41{color:var(--accT);font-weight:600}
 .fs41{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.fs41:empty{display:none}
-.fl41{display:inline-flex;align-items:center;gap:8px;height:32px;max-width:100%;padding:0 10px;border-radius:4px;border:1px solid #363e4b;background:#272d37;color:var(--t1);font-size:13px;cursor:pointer}
-.fl41 .k41{flex:none;min-width:28px;height:20px;padding:0 4px;border-radius:4px;background:#1c2129;color:var(--t2);font-size:12px;font-weight:600;line-height:20px;text-align:center}
+.fl41{display:inline-flex;align-items:center;gap:8px;height:32px;max-width:100%;padding:0 10px;border-radius:4px;border:1px solid #363e4b;background:#2a303a;color:var(--t1);font-size:13px;cursor:pointer}
+.fl41 .k41{flex:none;min-width:28px;height:20px;padding:0 4px;border-radius:4px;background:#1a1f26;color:var(--t2);font-size:12px;font-weight:600;line-height:20px;text-align:center}
 .fl41 .n41{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fl41 .z41{font-size:12px;color:var(--t2);flex:none}
 .fl41 .rm41{flex:none;width:24px;height:24px;margin-right:-6px;border:0;border-radius:4px;background:none;color:var(--t2);cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center}
-.im41{position:relative;width:132px;height:92px;border-radius:8px;overflow:hidden;border:1px solid #363e4b;background:#2a3340;cursor:pointer;padding:0}
-.im41 img{width:100%;height:100%;object-fit:cover;display:block}.im41 span{position:absolute;left:0;right:0;bottom:0;padding:4px 6px;background:rgba(0,0,0,.55);color:#fff;font-size:12px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cp41{position:relative;padding:4px 24px 18px}.cp41 .bx41{border:1px solid #636d7e;border-radius:8px;background:#1c2129}
+.im41{position:relative;width:132px;height:92px;border-radius:8px;overflow:hidden;border:1px solid #363e4b;background:#2a303a;cursor:pointer;padding:0}
+.im41 img{width:100%;height:100%;object-fit:cover;display:block}.im41 span{position:absolute;left:0;right:0;bottom:0;padding:4px 6px;background:color-mix(in srgb,var(--base) 88%,transparent);color:#fff;font-size:12px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cp41{position:relative;padding:4px 24px 18px}.cp41 .bx41{border:1px solid #636b79;border-radius:8px;background:#1a1f26}
 .cp41 textarea,.ta41{display:block;width:100%;box-sizing:border-box;resize:none;padding:12px 14px;border:0;background:transparent;color:var(--t1);font:inherit;font-size:14px;min-height:60px;outline:none}
-.ta41{border:1px solid #636d7e;border-radius:8px;background:#1c2129;min-height:64px}
+.ta41{border:1px solid #636b79;border-radius:8px;background:#1a1f26;min-height:64px}
 .cp41 .fs41{margin:0;padding:0 10px 8px}
 .cb41{display:flex;gap:8px;align-items:center;padding:6px 8px 6px 10px;border-top:1px solid var(--line2)}.cb41 span{font-size:12px;color:var(--t3);flex:1;min-width:0}
-.ib41{height:32px;padding:0 10px;border-radius:8px;border:1px solid #636d7e;background:transparent;color:var(--t1);font-size:13px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
-.mu41{position:absolute;left:24px;bottom:100%;margin-bottom:4px;width:260px;padding:6px;border-radius:8px;background:#1c2129;border:1px solid #363e4b;box-shadow:0 8px 24px rgba(0,0,0,.45);z-index:3}
+.ib41{height:32px;padding:0 10px;border-radius:8px;border:1px solid #636b79;background:transparent;color:var(--t1);font-size:13px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.mu41{position:absolute;left:24px;bottom:100%;margin-bottom:4px;width:260px;padding:6px;border-radius:8px;background:#1a1f26;border:1px solid #363e4b;box-shadow:0 8px 24px rgba(0,0,0,.45);z-index:3}
 .mu41 button{display:flex;align-items:center;gap:10px;width:100%;padding:8px;border:0;border-radius:4px;background:none;color:var(--t1);font-size:14px;text-align:left;cursor:pointer}
 .mu41 button:hover,.mu41 button.on{background:#162544}.mu41 small{margin-left:auto;font-size:12px;color:var(--t2)}
 .dz41{outline:2px dashed var(--accT);outline-offset:-8px}
@@ -191,16 +191,16 @@ const queue = tid => st().hos.filter(h => h.toTeam === tid && h.state === 'waiti
 .h41 h3{margin:0;padding:18px 24px 10px;font-size:14px}
 .tl41{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:12px;font-size:14px;line-height:20px}
 .tl41 b+select,.tl41 span+select+select{margin-left:auto}
-.tl41 select{height:36px;min-height:0;width:auto;max-width:100%;border-radius:8px;background:#272d37;border:1px solid #636d7e;color:var(--t1);font-size:13px;padding:0 8px}
-.ck41{display:flex!important;flex-direction:row!important;gap:10px;align-items:center;margin-top:12px;font-size:14px;line-height:20px;font-weight:400;color:var(--t1);cursor:pointer}.ck41 input{width:24px!important;height:24px!important;min-height:0!important;margin:1px 0 0!important;accent-color:var(--acc);flex:none}
+.tl41 select{height:36px;min-height:0;width:auto;max-width:100%;border-radius:8px;background:#2a303a;border:1px solid #636b79;color:var(--t1);font-size:13px;padding:0 8px}
+.ck41{display:flex!important;flex-direction:row!important;gap:10px;align-items:center;margin-top:12px;font-size:14px;line-height:20px;font-weight:400;color:var(--t1);cursor:pointer}.ck41 input{width:24px!important;height:24px!important;min-height:0!important;margin:2px 0 0!important;accent-color:var(--acc);flex:none}
 .af41{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px}.af41 span{font-size:12px;color:var(--t3)}
-.lh41{display:flex;align-items:center;gap:8px;width:100%;margin:8px 0 0;padding:8px 10px;border-radius:8px;border:1px solid var(--line2);background:#1c2129;color:var(--t1);font-size:13px;text-align:left;cursor:pointer}
+.lh41{display:flex;align-items:center;gap:8px;width:100%;margin:8px 0 0;padding:8px 10px;border-radius:8px;border:1px solid var(--line2);background:#1a1f26;color:var(--t1);font-size:13px;text-align:left;cursor:pointer}
 .lh41 em{margin-left:auto;font-style:normal;font-size:12px;font-weight:600;color:var(--accT);white-space:nowrap}
 .ib15 .ic{position:relative}
 @media (min-width:900px){.ib15 .il .sec{margin-top:10px}.ib15 .il .sec>button{height:24px}.ib15.t41{grid-template-rows:minmax(0,1fr)}.ib15.t41 .ic{min-height:0}}
 .ib15 .bf41{display:grid;flex-direction:row;gap:0}.ib15 .bf41 dd{margin:2px 0 0}
 .wc41{display:flex;flex-wrap:wrap;gap:8px}.wc41 button{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 8px 0 10px;font-size:13px!important;border-radius:8px;border:1px solid var(--line2);background:var(--rowbg);color:var(--t1);font-size:14px;font-weight:600;cursor:pointer}
-.wc41 button.on{border-color:var(--accT);background:var(--accent-bg)}.wc41 .kb2{min-width:20px;height:20px;font-size:12px;padding:0 4px}
+.wc41 button.on{border-color:#2563eb;background:#162544}.wc41 .kb2{min-width:20px;height:20px;font-size:12px;padding:0 4px}
 .hs41{scroll-margin-top:96px;position:relative;margin:12px 0;padding:14px 0 16px;border-top:1px solid #363e4b;border-bottom:1px solid #363e4b}
 .hh41b{display:flex;align-items:center;gap:12px}.hh41b b{font-size:16px;flex:1;min-width:0}
 .hb41{display:flex;gap:8px;margin-top:14px}.hb41 .b2{flex:1}
@@ -326,12 +326,12 @@ function stateChip(h){ return h.state === 'waiting' ? `<span class="chp41">Waiti
   : h.state === 'back' ? `<span class="chp41 bk41">Sent back</span>` : `<span class="chp41">Done</span>`; }
 function midQueue(){ const tid = S.ib.team || myTeam(), t = team(tid), q = queue(tid), taken = st().hos.filter(h => h.toTeam === tid && h.state === 'taken').slice(0, 5);
   return `${top(tid === myTeam() ? 'tq' : 'teams', `Leads passed to the ${esc(t.short)}. Oldest first, anyone in the team can take one.`)}
-    <div class="ms41 ls41">${tid !== myTeam() ? `<div class="ev41">${dot(tid)}<span>Looking at the ${esc(t.short)} queue.</span><button class="ln" style="margin-left:auto" onclick="tm41go('tq','${myTeam()}')">Back to my team</button></div>` : ''}${q.length ? q.map(h => card(h, h.to && h.to === me() ? '<span class="chp41">Suggested for you</span>' : '')).join('') : `<p class="note" style="margin-top:30px">Nothing waiting for ${esc(t.short)}.</p>`}
+    <div class="ms41 ls41">${tid !== myTeam() ? `<div class="ev41">${dot(tid)}<span>Looking at the ${esc(t.short)} queue.</span><button class="ln" style="margin-left:auto" onclick="tm41go('tq','${myTeam()}')">Back to my team</button></div>` : ''}${q.length ? q.map(h => card(h, h.to && h.to === me() ? '<span class="chp41">Suggested for you</span>' : '')).join('') : `<p class="note" style="margin-top:32px">Nothing waiting for ${esc(t.short)}.</p>`}
     ${taken.length ? `<div class="lh41s">Taken lately</div>${taken.map(h => card(h, stateChip(h))).join('')}` : ''}
     <p class="pv41">Preview with example people. To hand a lead over, open it, tap ⋯ and pick Hand over to another team.</p></div>`; }
 function midOut(){ const mine = st().hos.filter(h => h.from === me());
   return `${top('tout', 'Everything you have passed to another team and where it is up to.')}
-    <div class="ms41 ls41">${mine.length ? mine.map(h => card(h, stateChip(h))).join('') : `<p class="note" style="margin-top:30px">Nothing handed out yet. Open a lead, tap ⋯ and pick Hand over to another team.</p>`}</div>`; }
+    <div class="ms41 ls41">${mine.length ? mine.map(h => card(h, stateChip(h))).join('') : `<p class="note" style="margin-top:32px">Nothing handed out yet. Open a lead, tap ⋯ and pick Hand over to another team.</p>`}</div>`; }
 function midTeams(){ return `${top('teams', 'Each team has its own queue. Work moves between them with a reason, a short brief and the files.')}
     <div class="ms41"><div class="tc41">${TM.map(t => { const n = queue(t.id).length; return `<button onclick="tm41go('tq','${t.id}')"><b>${dot(t.id)}${t.name}</b><p>${t.does}</p><small>${t.people.join(', ')}</small><small style="${n && queue(t.id).some(h => Date.now() - h.at > 3600e3) ? 'color:var(--warn)' : ''}">${n ? n + ' waiting' : 'Nothing waiting'}</small></button>`; }).join('')}</div>
     <div class="h41"><h3>Usual handovers</h3><div class="rt41"><div><span>From</span><span>To</span><span>When</span><span>Goes with it, filled in for them</span></div>
@@ -489,7 +489,7 @@ window.view15 = (function(o){ return async function(...a){ const fa = document.a
 // ---------- on the lead ----------
 window.openLead = (function(o){ return function(id, ...a){ const r = o.call(this, id, ...a); const sh = document.getElementById('sheet'); if (!sh || !id) return r;
   const menu = sh.querySelector('#lmenu2'); if (menu && !menu.querySelector('.lm41')){
-    const btn = `<button class="lm41" onclick="document.getElementById('lmenu2').hidden=true;hand41(${+id})">${ic2('users', 17)}<span>Hand over to another team</span></button>`;
+    const btn = `<button class="lm41" onclick="document.getElementById('lmenu2').hidden=true;hand41(${+id})">${ic2('users', 16)}<span>Hand over to another team</span></button>`;
     const del = menu.querySelector('.lm23d'); if (del) (del.previousElementSibling?.tagName === 'HR' ? del.previousElementSibling : del).insertAdjacentHTML('beforebegin', btn); else menu.insertAdjacentHTML('beforeend', btn); }
   const hs = st().hos.filter(h => h.leadId === id && h.state !== 'done');
   if (hs.length && !sh.querySelector('.lh41')){ const at = sh.querySelector('.tg23') || sh.querySelector('.lhead');

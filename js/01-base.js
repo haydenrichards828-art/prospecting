@@ -41,7 +41,7 @@ const LVW6={Strong:'Strong sign',Medium:'Some sign',Light:'Weak sign',Note:'Note
 const LVL2={Strong:['var(--acc)','#93c0ff'],Medium:['#6366f1','#a5b4fc'],Light:['#475063','var(--t2)'],Note:['#b45309','#ffc864']};
 
 // ---------- small helpers ----------
-const row2=(tile,icon,title,sub='',right='',on='')=>`<${on?'button':'div'} class="r2" ${on?`onclick="${on}"`:''}><span class="tile" style="--c:${tile}">${ic2(icon,17,'#fff')}</span><span class="rt2"><b>${title}</b>${sub?`<span>${sub}</span>`:''}</span>${right||'<span></span>'}</${on?'button':'div'}>`;
+const row2=(tile,icon,title,sub='',right='',on='')=>`<${on?'button':'div'} class="r2" ${on?`onclick="${on}"`:''}><span class="tile" style="--c:${tile}">${ic2(icon,16,'#fff')}</span><span class="rt2"><b>${title}</b>${sub?`<span>${sub}</span>`:''}</span>${right||'<span></span>'}</${on?'button':'div'}>`;
 const chev2=()=>ic2('chev',16,'var(--t3)');
 // A phone field can hold more than one number ("0491 570 156 (M) 0491 570 157"). Keep them apart.
 const phList=p=>{ const t=String(p||''); const m=t.match(/(?:\+?61[\s-]?\(?0?\)?|\(?0)[2-578]\)?(?:[\s-]?\d){8}/g); if(m&&m.length) return m.map(x=>{ let d=x.replace(/\D/g,''); if(d.startsWith('61')) d='0'+d.slice(2).replace(/^0/,''); return d; }).filter((d,i,a)=>a.indexOf(d)===i); const d=t.replace(/[^\d]/g,''); return d?[d]:[]; };
@@ -123,7 +123,7 @@ function dignamLast(r){ const ns=r.crm_notes||[]; if(!ns.length) return null;
 // The office line under the name is gone: Dignam's contacts and notes show in the history instead
 function dignamLine(r){ return ''; const x=dignamLast(r); if(!x) return '';
   const t=x.when?`Last Dignam contact ${x.when}${x.by?', '+x.by:''}`:'In the Dignam CRM, no contact date';
-  return `<div class="dl2" style="color:${x.recent?'var(--cbT)':'var(--t2)'}">${ic2('users',15)}<span>${esc(t)}${x.owner&&x.owner!==x.by?`<span class="pa"> · Primary agent ${esc(x.owner)}</span>`:''}</span></div>`; }
+  return `<div class="dl2" style="color:${x.recent?'var(--cbT)':'var(--t2)'}">${ic2('users',16)}<span>${esc(t)}${x.owner&&x.owner!==x.by?`<span class="pa"> · Primary agent ${esc(x.owner)}</span>`:''}</span></div>`; }
 // One timeline: your calls and everything Dignam has logged with them, newest first
 const MON3={jan:0,feb:1,mar:2,apr:3,may:4,jun:5,jul:6,aug:7,sep:8,oct:9,nov:10,dec:11};
 function officeEntries(r){ const out=[];
@@ -160,8 +160,8 @@ const svUrl=r=>r.lat!=null?`https://www.google.com/maps/@?api=1&map_action=pano&
 // Sized to where it shows: a small square on the phone, a wide photo on a computer. Only the one on screen loads.
 const PH_SMALL=[240,240], PH_BIG=[640,440];
 function photo2(r,style,big,on=true){ const sz=big?PH_BIG:PH_SMALL, u=aerialUrl(r,sz[0],sz[1]);
-  return `<div class="photo2" style="${style||''}" role="group" aria-label="Photo of ${esc(r.street_address||'the house')}">${u?`${on?`<img src="${u}" alt="" fetchpriority="high" decoding="async" onerror="this.remove()">`:''}<span class="pinm"></span>`:`<span style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--t3)">${ic2('house',big?28:18)}</span>`}
-   ${big?`${u?'<span class="credit">Imagery © NSW Spatial Services</span>':''}<a class="sv" href="${svUrl(r)}" target="_blank" rel="noopener">${ic2('eye',15)}Street View</a>`:''}</div>`; }
+  return `<div class="photo2" style="${style||''}" role="group" aria-label="Photo of ${esc(r.street_address||'the house')}">${u?`${on?`<img src="${u}" alt="" fetchpriority="high" decoding="async" onerror="this.remove()">`:''}<span class="pinm"></span>`:`<span style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--t3)">${ic2('house',big?32:20)}</span>`}
+   ${big?`${u?'<span class="credit">Imagery © NSW Spatial Services</span>':''}<a class="sv" href="${svUrl(r)}" target="_blank" rel="noopener">${ic2('eye',16)}Street View</a>`:''}</div>`; }
 
 // ---------- shell ----------
 function ensureExtras(){

@@ -15,19 +15,19 @@ function drawList(){ if(S.tab!=='calls'||S.searching||!$("#main")) return; $("#m
 function hoursStrip(){ return ''; // outside hours is now a warning when you tap call, not a banner
   if(callingAllowed()) return ''; return `<div class="hline2">${ic2('clock',16)}Outside legal calling hours. Next window ${nextWindowText()}. Only call if they asked you to call at this time.</div>`; }
 function failStrip(){ return ''; }   // the overnight job warning is not shown
-function barHTML2(id,small){ return `<div class="bar2x">${OUT2.map(o=>`<button style="--c:${o.bg}" onclick="act2(${id},'${o.o}')" ${small?`onmousedown="event.preventDefault()" aria-label="${o.lab}"`:''}>${ic2(o.icon,small?18:20)}${small?`<span class="sl3">${o.lab}</span>`:`<span>${o.lab}</span><span class="k">${o.key}</span>`}</button>`).join('')}</div>`; }
+function barHTML2(id,small){ return `<div class="bar2x">${OUT2.map(o=>`<button style="--c:${o.bg}" onclick="act2(${id},'${o.o}')" ${small?`onmousedown="event.preventDefault()" aria-label="${o.lab}"`:''}>${ic2(o.icon,small?16:20)}${small?`<span class="sl3">${o.lab}</span>`:`<span>${o.lab}</span><span class="k">${o.key}</span>`}</button>`).join('')}</div>`; }
 function setNote(id,v){ if(v.trim()) notes[id]=v; else delete notes[id]; document.querySelectorAll('.nsaved').forEach(x=>x.textContent=v.trim()?'Saved':''); document.querySelectorAll('textarea[data-note]').forEach(t=>{ if(t!==document.activeElement) t.value=v; }); }
 function numBtn(r,cls){
   const id=r.property_id, probate=(r.signals||[]).includes('probate');
   if(probate&&!(r.solicitor&&r.phone)) return `<button class="${cls} sol" onclick="addSolicitor(${id})">${ic2('plus',24,'#fff')}<span style="flex:1;font-size:.7em">Add solicitor's number</span></button>`;
   if(!r.phone) return `<div class="${cls} sol" style="opacity:.6;font-size:.7em">No phone number yet</div>`;
-  return `<a class="${cls}${probate?' sol':''}" href="tel:${esc(telOf(r.phone))}" onclick="if(!hoursOk(event))return false;markDial(${id})">${ic2('phone',cls==='num2'?30:24,'#fff')}<span style="${cls==='num2'?'flex:1':''}">${probate?'Solicitor ':''}${esc(fmtPh2(r.phone))}</span>${cls==='num2'?'<span class="key2">C</span>':''}</a>`;
+  return `<a class="${cls}${probate?' sol':''}" href="tel:${esc(telOf(r.phone))}" onclick="if(!hoursOk(event))return false;markDial(${id})">${ic2('phone',24,'#fff')}<span style="${cls==='num2'?'flex:1':''}">${probate?'Solicitor ':''}${esc(fmtPh2(r.phone))}</span>${cls==='num2'?'<span class="key2">C</span>':''}</a>`;
 }
 function warnBox(r,ph){
   const probate=(r.signals||[]).includes('probate'), sol=(r.reasons||[]).find(x=>x.startsWith('Probate notice ('));
   let w='';
   if(r.today_outcome){ const tc=(r.history||[]).find(h=>h.id&&h.outcome===r.today_outcome);
-    w+=`<div class="warn2" style="color:#7ee2a8;background:#16a34a1a;border-color:#16a34a55;align-items:center">${ic2('check',18)}<div style="flex:1"><b>Called today:</b> ${esc(LABEL[r.today_outcome]||r.today_outcome)}</div>${tc?`<button class="b2" style="height:36px" onclick="undoToday(${r.property_id},${tc.id})">Change result</button>`:''}</div>`; }
+    w+=`<div class="warn2" style="color:#7ee2a8;background:#16a34a1a;border-color:#16a34a55;align-items:center">${ic2('check',20)}<div style="flex:1"><b>Called today:</b> ${esc(LABEL[r.today_outcome]||r.today_outcome)}</div>${tc?`<button class="b2" style="height:36px" onclick="undoToday(${r.property_id},${tc.id})">Change result</button>`:''}</div>`; }
   return w;
 }
 // Extra facts from NSW government data (land values, planning maps, certificates, rental bonds)
@@ -45,9 +45,9 @@ function extraRows(r){
 }
 function drawCall2(){
   const all=callQ();
-  if(!S.rows.length&&!all.length){ $("#main").innerHTML=`<div class="empty2">${ic2('search',30)}<b>No list yet for today</b>It builds itself at 4:30am. To build it now, go to Settings.</div>`; return; }
+  if(!S.rows.length&&!all.length){ $("#main").innerHTML=`<div class="empty2">${ic2('search',32)}<b>No list yet for today</b>It builds itself at 4:30am. To build it now, go to Settings.</div>`; return; }
   const r=curCall();
-  if(!r){ $("#main").innerHTML=hoursStrip()+`<div class="empty2">${ic2('check',30,'var(--ok)')}<b>${(()=>{ const f=S.lsub||S.focusSub; return f&&(f===S.focusSub||queue().some(x=>grpOf(x)===f))?`That's everyone in ${esc(typeof campName==='function'?campName(f):f)}`:"That's everyone for today"; })()}</b>${S.skipped.size?`<button class="b2" onclick="S.skipped.clear();drawList()">Go back to ${S.skipped.size} skipped</button>`:''}<button class="b2" onclick="setView('list')">Open the list</button></div>`; return; }
+  if(!r){ $("#main").innerHTML=hoursStrip()+`<div class="empty2">${ic2('check',32,'var(--ok)')}<b>${(()=>{ const f=S.lsub||S.focusSub; return f&&(f===S.focusSub||queue().some(x=>grpOf(x)===f))?`That's everyone in ${esc(typeof campName==='function'?campName(f):f)}`:"That's everyone for today"; })()}</b>${S.skipped.size?`<button class="b2" onclick="S.skipped.clear();drawList()">Go back to ${S.skipped.size} skipped</button>`:''}<button class="b2" onclick="setView('list')">Open the list</button></div>`; return; }
   const id=r.property_id, R=reasonOf(r), note=notes[id]||'', ppl=people(r.owner_name), nm=ppl[0]||'Owner unknown';
   const addr=`${esc(r.street_address||'')}${r.suburb?', '+esc(r.suburb):''}`, rpu=r.street_address||r.suburb?rpUrl(r.street_address,r.suburb,r.rp_link,r.postcode):null;
   const yrs=yrsSince(r.last_sale_date), why=whyRows(r), hist=histRows(r), g=callGroups(r);
@@ -56,7 +56,7 @@ function drawCall2(){
   const attrs=[['bed',r.bedrooms>0?r.bedrooms:'?','Bedrooms'],['bath',r.baths>0?r.baths:'?','Bathrooms'],['car',r.cars>0?r.cars:(r.cars===0?0:'?'),'Car spaces'],yrs!=null?['clock',yrs+' years','Owned']:['tag',r.last_sale_price?price2(r.last_sale_price):'?','Last bought']];
   // A plain long hold isn't shown here: the years owned already sit beside the photo
   // No reason tags on the call screen: the reasons are listed in "Why they are on the list"
-  const tag=true?'':`<div class="tag2" style="border-color:${R.c}77"><div class="s" style="background:${R.c}">${ic2(R.icon,26,'#fff')}${R.side}</div><div class="m" style="background:${R.c}1a"><b>${esc(R.head)}</b>${R.sub?`<span style="color:${R.t}">${esc(R.sub)}</span>`:''}</div></div>`;
+  const tag=true?'':`<div class="tag2" style="border-color:${R.c}77"><div class="s" style="background:${R.c}">${ic2(R.icon,24,'#fff')}${R.side}</div><div class="m" style="background:${R.c}1a"><b>${esc(R.head)}</b>${R.sub?`<span style="color:${R.t}">${esc(R.sub)}</span>`:''}</div></div>`;
   const tl=timeline(r), t0=tl[0], lastRow=t0?(t0.mine?(()=>{ const k=OC2[t0.o]||OC2.no_answer; return row2(k[0],k[2],`${LABEL[t0.o]||t0.o}${t0.n>1?' ×'+t0.n:''}, ${dayMonLong(t0.at)}`,`${tl.length} interaction${tl.length>1?'s':''} with Dignam`,chev2(),`details2(${id},'calls')`); })()
     :row2('#6366f1','msg',`${esc(t0.who||'Dignam')}, ${t0.at?monYear(t0.at.slice(0,10)):'no date'}`,`${tl.length} interaction${tl.length>1?'s':''} with Dignam`,chev2(),`details2(${id},'calls')`))
     :row2('#4b5565','phone',r.callback&&r.notes?'Call back note':'No calls yet','',chev2(),`details2(${id},'calls')`);
@@ -67,10 +67,10 @@ function drawCall2(){
   $("#main").innerHTML=failStrip()+hoursStrip()+`
   <div class="call2">
    <section class="cl2">
-    <div><h1 class="nm2">${esc(nm)}</h1>${ppl.length>1?`<div class="also2">Also on file: ${ppl.slice(1).map(esc).join(', ')}</div>`:''}<button class="ad2 cp2" onclick="copyAddr(${id})" title="Copy address for RP Data">${ic2('pin',21)}<span>${addr}</span><span class="cpl" title="Copy address" aria-label="Copy address">${COPYIC5}</span></button>${dignamLine(r)}</div>
+    <div><h1 class="nm2">${esc(nm)}</h1>${ppl.length>1?`<div class="also2">Also on file: ${ppl.slice(1).map(esc).join(', ')}</div>`:''}<button class="ad2 cp2" onclick="copyAddr(${id})" title="Copy address for RP Data">${ic2('pin',24)}<span>${addr}</span><span class="cpl" title="Copy address" aria-label="Copy address">${COPYIC5}</span></button>${dignamLine(r)}</div>
     ${tag}${warnBox(r)}
     ${numBtn(r,'num2')}
-    ${why.length?`<div class="whyl2"><div class="wl2" style="grid-template-columns:repeat(${Math.min(why.length,4)},minmax(0,1fr))">${why.slice(0,4).map(([i,t,l])=>`<div class="wc2" style="--c:${RC2[i]||LVL2[l][0]};--t:${LVL2[l][1]}"><span class="ti2">${ic2(i,18,'#fff')}</span><span><b>${esc(t)}</b><em>${LVW6[l]||l}</em></span></div>`).join('')}</div></div>`:''}
+    ${why.length?`<div class="whyl2"><div class="wl2" style="grid-template-columns:repeat(${Math.min(why.length,4)},minmax(0,1fr))">${why.slice(0,4).map(([i,t,l])=>`<div class="wc2" style="--c:${RC2[i]||LVL2[l][0]};--t:${LVL2[l][1]}"><span class="ti2">${ic2(i,20,'#fff')}</span><span><b>${esc(t)}</b><em>${LVW6[l]||l}</em></span></div>`).join('')}</div></div>`:''}
     <label class="nw2"><span class="nsaved ns23" aria-live="polite">${note?'Saved':''}</span>
      <textarea class="note2" id="note2" data-note placeholder="Notes" aria-label="Notes" oninput="setNote(${id},this.value)">${esc(note)}</textarea></label>
     ${barHTML2(id)}
@@ -80,14 +80,14 @@ function drawCall2(){
     <div class="prop2"><div class="pcol2">${photo2(r,(r.extra&&Object.keys(r.extra).length?'height:clamp(140px,22vh,280px)':'height:clamp(170px,30vh,320px)')+';cursor:zoom-in',true,desk2()).replace('class="photo2"',`class="photo2" onclick="if(!event.target.closest('.sv'))bigPhoto(${id})"`)}${extraRows(r)}</div>
      <div class="sales2"><span class="lab2">Sales history</span>${hist.length?hist.map((h,j)=>`<div class="tl2"><div class="d"><i style="background:${h.col};box-shadow:0 0 0 3px ${h.col}33"></i>${j<hist.length-1?'<u></u>':''}</div><div><div class="tlh2"><b>${h.lab}</b>${h.val?`<em style="color:${h.col==='#a3acb9'?'var(--t1)':h.col}">${h.val}</em>`:''}</div><small>${esc(h.when)}${h.gain?` <span class="gain2 ${h.gain[0]==='+'?'up':h.gain[0]==='−'?'dn':''}">${esc(h.gain)}</span>`:''}</small>${h.agency?`<small class="agy2">Sold through ${esc(h.agency)}</small>`:''}</div></div>`).join(''):'<p class="emptyline" style="margin:0">No sales on record</p>'}</div></div>
     <div class="calls2"><span class="lab2">Calls and Dignam history</span>${callCards2(r)}</div>
-    <div class="facts2">${attrs.map(([i,v,l])=>`<div class="attr2">${ic2(i,22,'var(--t2)')}<div><b>${esc(v)}</b><span>${l}</span></div></div>`).join('')}</div>
+    <div class="facts2">${attrs.map(([i,v,l])=>`<div class="attr2">${ic2(i,24,'var(--t2)')}<div><b>${esc(v)}</b><span>${l}</span></div></div>`).join('')}</div>
    </section>
   </div>
   <div class="pcall2">
    <div class="pb2">
     <div class="ptyp2" style="align-items:center;gap:12px;flex:none;padding-bottom:4px">${photo2(r,'width:44px;height:44px;border-radius:11px',false,!desk2())}<div style="min-width:0"><b style="font-size:20px;display:block">${esc(nm)}</b><span style="font-size:14px;color:var(--t2)">${addr}</span></div></div>
     <div class="pid2"><div class="pidr2">${photo2(r,'',false,!desk2()).replace('class="photo2"',`class="photo2" onclick="bigPhoto(${id})"`)}<div style="min-width:0"><h1>${esc(nm)}</h1><button class="a cp2" onclick="copyAddr(${id})">${addr}<span class="cpl" title="Copy address" aria-label="Copy address">${COPYIC5}</span></button>${dignamLine(r)}</div></div>
-     ${icons.length?`<div class="icons2">${icons.map(([i,v])=>`<span>${ic2(i,18,'var(--t2)')}${esc(v)}</span>`).join('')}</div>`:''}</div>
+     ${icons.length?`<div class="icons2">${icons.map(([i,v])=>`<span>${ic2(i,20,'var(--t2)')}${esc(v)}</span>`).join('')}</div>`:''}</div>
     ${warnBox(r,true)}
     ${numBtn(r,'pnum2')}
     <div class="g2 pgl2" style="flex:none">
@@ -168,7 +168,7 @@ function callbackSheet2(id){
   S.sheetKeys=Object.fromEntries(picks.map(([d,h],i)=>[String(i+1),()=>{ closeOv(); quickCallback(id,d,h); }]));
 }
 function pickSheet2(id){
-  openSheet2('Pick a day and time',`<input type="datetime-local" id="pcb2" value="${sydInput(new Date(Date.now()+2*864e5)).slice(0,11)}10:00" style="height:52px;border-radius:8px;padding:0 14px">
+  openSheet2('Pick a day and time',`<input type="datetime-local" id="pcb2" value="${sydInput(new Date(Date.now()+2*864e5)).slice(0,11)}10:00" style="height:44px;border-radius:8px;padding:0 14px">
    <button class="b2 pri" onclick="const v=$('#pcb2').value;if(!v)return toast('Pick a date and time');closeOv();record(${id},'call_back',sydToISO(v))">Save call back</button>`,`callbackSheet2(${id})`);
 }
 
@@ -200,7 +200,7 @@ function drawList2(){
       <div class="nm3"><b>${esc(/^probate/i.test(r.owner_name||'')?'Deceased estate':(people(r.owner_name)[0]||'Owner unknown'))}</b><span>${esc(r.street_address||'')}${S.lsub===SOL_GROUP&&r.suburb?', '+esc(r.suburb):''}</span></div>
       <div class="why3"><b class="wy4">${esc(short4(ws))}</b><span class="wb4">${r.last_sale_date?'Bought '+String(r.last_sale_date).slice(0,4)+(r.last_sale_price?' for '+esc(price2(r.last_sale_price)):''):'No sale on record'}</span></div>
       <div class="lc3">${lastC(r)}</div>
-      <div class="ac3">${ph&&!r.today_outcome?`<button class="cl3" aria-label="Call ${esc(people(r.owner_name)[0]||'')}" onclick="event.stopPropagation();listCall21(${id},'${esc(String(ph).replace(/[^0-9+]/g,''))}')">${ic2('phone',18,'#fff')}</button>`:r.today_outcome?'':'<span class="nn42">No number</span>'}<span class="ch3">${chev2()}</span></div></div>`; }).join(''):'<p class="emptyline" style="padding:28px">Nobody left here today.</p>'}</div>
+      <div class="ac3">${ph&&!r.today_outcome?`<button class="cl3" aria-label="Call ${esc(people(r.owner_name)[0]||'')}" onclick="event.stopPropagation();listCall21(${id},'${esc(String(ph).replace(/[^0-9+]/g,''))}')">${ic2('phone',20,'#fff')}</button>`:r.today_outcome?'':'<span class="nn42">No number</span>'}<span class="ch3">${chev2()}</span></div></div>`; }).join(''):'<p class="emptyline" style="padding:24px">Nobody left here today.</p>'}</div>
    </div></div>`;
 }
 async function copyAddr(id){ const r=queue().find(x=>x.property_id===id); if(!r) return; const t=[r.street_address,r.suburb].filter(Boolean).join(', ');
@@ -208,7 +208,7 @@ async function copyAddr(id){ const r=queue().find(x=>x.property_id===id); if(!r)
   toast('Copied: '+t); }
 function bigPhoto(id){ const r=queue().find(x=>x.property_id===id); if(!r) return; const u=aerialUrl(r,1200,900);
   openSheet2(esc(r.street_address||'House'),`<div class="photo2" style="aspect-ratio:4/3;width:100%">${u?`<img src="${u}" alt="" onerror="this.remove()"><span class="pinm"></span><span class="credit">Imagery © NSW Spatial Services</span>`:''}</div>
-   <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><a class="b2 pri" href="${svUrl(r)}" target="_blank" rel="noopener">${ic2('eye',18)}Street View</a><button class="b2" onclick="copyAddr(${id})">Copy address</button></div>`);
+   <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><a class="b2 pri" href="${svUrl(r)}" target="_blank" rel="noopener">${ic2('eye',20)}Street View</a><button class="b2" onclick="copyAddr(${id})">Copy address</button></div>`);
   $("#sheet").classList.add('wide2'); }
 function open2(id){ const r=queue().find(x=>x.property_id===id); if(r){ S.focusSub=(S.lsub==='Call backs'&&r.callback)?'Call backs':grpOf(r); S.lsub=S.focusSub; S.focusType=S.type; } S.pick=id; S.view='call'; S.dialer=true; try{localStorage.setItem("dp_view","call")}catch{} render(); }
 function startSub(){ S.focusSub=S.lsub; S.focusType=S.type; S.pick=null; S.skipped.clear(); setView('call'); }

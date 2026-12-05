@@ -26,7 +26,7 @@
   document.addEventListener('DOMContentLoaded', () => { const O = window.openUrl; window.openUrl = function(u, ...r){ if (/^tel:/i.test(String(u))) mark(String(u).slice(4)); return O.call(this, u, ...r); }; });
   function calledText(l){ if (!l || String(l.last_contact || '').slice(0, 10) !== today()) return null;
     const t = read()[l.id]; return t && syd(new Date(t)) === today() ? 'Called ' + new Date(t).toLocaleTimeString('en-AU', { timeZone: 'Australia/Sydney', hour: 'numeric', minute: '2-digit' }).replace(/\s/g, '').toLowerCase() : 'Called today'; }
-  const tag = s => `<i class="cl43">${ic2('check', 13)}${esc(s)}</i>`;
+  const tag = s => `<i class="cl43">${ic2('check', 14)}${esc(s)}</i>`;
   window.drawLeads = (function(o){ return function(...a){ const r = o.apply(this, a); if (S.lview === 'listings') return r;
     const byId = id => (S.leads || []).find(x => x.id === id);
     document.querySelectorAll('#main .lt3[data-id]').forEach(row => { const s = calledText(byId(+row.dataset.id)); if (!s) return;

@@ -7,7 +7,7 @@ function nwm3(l){ const n=newMatches(l).length; return n?`<em class="nwm3">${n} 
 function leadsTable3(ls){
   const G=[['Overdue','od',n=>n!==null&&n<0],['Today','td',n=>n===0],['Next 7 days','',n=>n>0&&n<=7],['Later','',n=>n>7],['No follow up date','',n=>n===null]];
   const sub=l=>[l.address,l.suburb].filter(Boolean).join(', ');
-  const btns=l=>l.phone?`<a href="${smsLink(l.phone,'')}" onclick="event.stopPropagation()" aria-label="Text">${ic2('msg',17)}</a><a class="call" href="tel:${esc(telOf(l.phone))}" onclick="event.stopPropagation()" aria-label="Call">${ic2('phone',17)}</a>`:'';
+  const btns=l=>l.phone?`<a href="${smsLink(l.phone,'')}" onclick="event.stopPropagation()" aria-label="Text">${ic2('msg',16)}</a><a class="call" href="tel:${esc(telOf(l.phone))}" onclick="event.stopPropagation()" aria-label="Call">${ic2('phone',16)}</a>`:'';
   return `<div class="ltab3"><div class="lt3 h"><span>Lead</span><span>Type</span><span>Due</span><span class="c3">Address</span><span class="c3">Last spoke</span><span class="c3"></span></div>${G.map(([g,c,f])=>{ const xs=ls.filter(l=>f(dueIn(l.follow_up))); if(!xs.length) return '';
     return `<div class="lgb3 ${c}"><i></i><b>${g}</b><span>${xs.length}</span></div>`+xs.map(l=>`<div class="lt3${S.ol&&S.ol.id===l.id&&$('#ov').classList.contains('show')?' sel':''}" data-id="${l.id}" onclick="openLead(${l.id})" data-lq="${esc([l.name,l.address,l.suburb,l.phone].join(' ').toLowerCase())}">
       <span class="n3"><b>${esc(leadTitle(l))}</b>${nwm3(l)}</span><span>${ltype3(l)}</span><span>${dueTxt3(l)}</span><span class="c3">${esc(sub(l))}</span><span class="c3">${l.last_contact?esc(dayMon(l.last_contact)):'<i>Never</i>'}</span><span class="c3 b3">${btns(l)}</span></div>`).join(''); }).join('')}</div>`; }
@@ -21,7 +21,7 @@ window.closeOv=(function(orig){ return function(...a){ const r=orig(...a); docum
 
 // Pipeline board: one column per stage. Click a column name to open that full page, a name to open the person.
 function when3(x,k){ const d=x[k]||x.updated_at; return d?new Date(d).toLocaleDateString('en-AU',{timeZone:'Australia/Sydney',weekday:'short',day:'numeric',month:'short'}):''; }
-function card3(o){ const ph=o.buyer?`<span class="ph3 b">${ic2('search',18)}</span>`:`<span class="ph3">${ic2('house',20)}${o.photo?`<img src="${o.photo}" alt="" loading="lazy" onerror="this.remove()">`:''}</span>`;
+function card3(o){ const ph=o.buyer?`<span class="ph3 b">${ic2('search',20)}</span>`:`<span class="ph3">${ic2('house',20)}${o.photo?`<img src="${o.photo}" alt="" loading="lazy" onerror="this.remove()">`:''}</span>`;
   return `<div class="cd3" onclick="if(!event.target.closest('.cb3,.cn3'))${esc(o.open)}">${ph}<div class="cx3"><button class="cn3" onclick="${o.open}">${esc(o.name)}</button><span class="ck3"><b class="${o.cls||''}">${esc(o.key)}</b>${o.sub?`&nbsp;&nbsp;${esc(o.sub)}`:''}</span><span class="ca3">${esc(o.addr)}</span></div><div class="cb3">${o.acts}</div></div>`; }
 function telBtn3(p){ return p?`<button aria-label="Call" class="call" onclick="if(hoursOk())openUrl('tel:${esc(String(p).replace(/[^0-9+]/g,''))}')">${ic2('phone',16)}</button>`:''; }
 async function board3(local){
@@ -96,12 +96,12 @@ function pipeTable3(local){
   const GN=[['Overdue','#ef4444'],['Today','#3b82f6'],['Next 7 days',''],['Later',''],['No date','']];
   const grouped=S.pst==='sold'?null:GN.map((g,i)=>[g,list.filter(x=>bucket(x)===i).sort((a,b)=>(dueOf(a)||0)-(dueOf(b)||0))]).filter(g=>g[1].length);
   const row=x=>{ const u=aerialUrl(x,PH_SMALL[0],PH_SMALL[1]), id=x.property_id, ph=x.lead_phone||x.phone;
-    return `<div class="lt3" onclick="pipeSheet(${id})"><span class="n3"><span class="th42">${ic2('house',18)}${u?`<img src="${u}" alt="" loading="lazy" onerror="this.remove()">`:''}</span><span class="nt42"><span class="nn14"><b>${esc(pName(x)||'Owner unknown')}</b></span><em class="na14">${esc([x.street_address,x.suburb].filter(Boolean).join(', '))}</em></span></span>
+    return `<div class="lt3" onclick="pipeSheet(${id})"><span class="n3"><span class="th42">${ic2('house',20)}${u?`<img src="${u}" alt="" loading="lazy" onerror="this.remove()">`:''}</span><span class="nt42"><span class="nn14"><b>${esc(pName(x)||'Owner unknown')}</b></span><em class="na14">${esc([x.street_address,x.suburb].filter(Boolean).join(', '))}</em></span></span>
      ${about(x)}
      <span class="ac44">${PNEXT[x.stage].map(([s2,l],i)=>`<button class="${i===0&&!pBad(s2)?'go':''}" onclick="event.stopPropagation();setStage(${id},'${s2}')">${l}</button>`).join('')}${bucket(x)===0&&S.pst!=='sold'?'<i class="od44" title="Overdue"></i>':''}${ph?`<button class="cl" aria-label="Call" onclick="event.stopPropagation();if(hoursOk())openUrl('tel:${esc(String(ph).replace(/[^0-9+]/g,''))}')">${ic2('phone',16)}</button>`:''}</span></div>`; };
   const body=grouped?grouped.map(([g,xs])=>`<div class="lt3 gh44"><span><i style="${g[1]?'background:'+g[1]:'display:none'}"></i><b>${g[0]}</b><em>${xs.length}</em></span></div>`+xs.map(row).join('')).join(''):list.map(row).join('');
   $("#main").className='v2main';
-  $("#main").innerHTML=`<div class="pg2 pl3"><div class="ph2"><button class="b2 pri" onclick="openAddPipe()" aria-label="Add">${ic2('plus',18)}<span>Add</span></button></div>
+  $("#main").innerHTML=`<div class="pg2 pl3"><div class="ph2"><button class="b2 pri" onclick="openAddPipe()" aria-label="Add">${ic2('plus',20)}<span>Add</span></button></div>
    ${list.length?`<div class="ltab3 l15 pp44" style="--ac44:${{appraisal:'430px',listed:'280px',sold:'80px'}[S.pst]||'300px'}">${head}${body}</div>`:`<div class="empty2"><b>${S.pst==='sold'?'Nothing sold yet':`No ${P[0].toLowerCase()} yet`}</b>${S.pst==='appraisal'?'Book one from the call list and it shows up here.':''}</div>`}</div>`;
 }
 // Pipeline page: Appraisals and Listings tables on desktop
@@ -189,11 +189,11 @@ async function walk3(){ const sub=document.getElementById('wksub')?.value||S.wal
     if(m.type==='roundabout'||m.type==='rotary') return `At the roundabout, take ${n}`; return null; };
   const fm=m=>m<1000?`${Math.round(m/10)*10} m`:`${(m/1000).toFixed(1)} km`;
   const rows=[]; stops.forEach((s,i)=>{
-    if(i&&legs.length){ const lg=legs[2*i-1]; for(const st of (lg?.steps||[])){ const t=turn(st); if(t&&st.distance>5) rows.push(`<li class="go"><i>${ic2('chev',12)}</i><span>${esc(t)}</span><em>${fm(st.distance)}</em></li>`); } }
+    if(i&&legs.length){ const lg=legs[2*i-1]; for(const st of (lg?.steps||[])){ const t=turn(st); if(t&&st.distance>5) rows.push(`<li class="go"><i>${ic2('chev',14)}</i><span>${esc(t)}</span><em>${fm(st.distance)}</em></li>`); } }
     rows.push(`<li onclick="S.map.fitBounds(${JSON.stringify([s.a,s.b])},{padding:[60,60],maxZoom:18})"><i>${i?i+1:'S'}</i><span><b>Drop along ${esc(s.g.k.split(', ')[0])}</b></span><em>${s.g.ids.length} letterboxes</em></li>`); });
   const b=document.getElementById('best'); document.getElementById('wkp3')?.remove();
   b?.insertAdjacentHTML('afterbegin',`<div id="wkp3"><div class="wkh3"><b>Walk in ${esc(sub)}</b><span>${km.toFixed(1)} km, about ${Math.round(mins/5)*5||5} min</span><button onclick="walkClear3()">Clear</button></div>
-    <ol>${rows.join('')}<li class="end"><i>${ic2('check',12)}</i><span>Finish</span></li></ol>${line?'':'<p>Walking directions weren\'t available, so this shows the order only.</p>'}</div>`);
+    <ol>${rows.join('')}<li class="end"><i>${ic2('check',14)}</i><span>Finish</span></li></ol>${line?'':'<p>Walking directions weren\'t available, so this shows the order only.</p>'}</div>`);
   toast(`${stops.length} streets in ${sub}. Start at the green pin.`);
 }
 function walkClear3(){ if(S.walk) S.map.removeLayer(S.walk); S.walk=null; document.getElementById('wkp3')?.remove(); if(S.dext) S.dext.addTo(S.map); if(S.dlay) S.dlay.addTo(S.map); }
@@ -207,7 +207,7 @@ const blocks3=m=>Math.max(1,Math.round(m/80));
 // Search result: Call sheet around here
 window.openSearchProp=(function(orig){ return function(pid,inList){ orig(pid,inList);
   const sh=$('#sheet'); if(!sh) return;
-  sh.insertAdjacentHTML('beforeend',`<button class="ghost ar3b" onclick="areaSheet(${pid})">${ic2('pin',18)}Call sheet around here</button>`); }; })(window.openSearchProp);
+  sh.insertAdjacentHTML('beforeend',`<button class="ghost ar3b" onclick="areaSheet(${pid})">${ic2('pin',20)}Call sheet around here</button>`); }; })(window.openSearchProp);
 async function areaSheet(pid){
   openSheet2('Call sheet around here',`<div class="ar3"><div class="ar3h" id="ar3a">Finding everyone nearby</div><div id="ar3m" class="ar3m"></div>
     <div class="ar3c"><div class="ar3n"><b id="ar3n">0</b><span>people to call</span></div><div class="ar3d" id="ar3d"></div></div>
@@ -236,7 +236,7 @@ function areaDraw3(){
   const n=A.d.pts.filter(p=>p[2]<=r).length;
   $('#ar3n').textContent=n.toLocaleString(); $('#ar3d').innerHTML=`<b>${r>=1000?'1 km':r+' m'}</b><span>about ${blocks3(r)} block${blocks3(r)>1?'s':''} each way</span>`;
   $('#ar3go').textContent=n?`Make call sheet of ${n.toLocaleString()}`:'Nobody to call in that area'; $('#ar3go').disabled=!n;
-  if(A.circle){ A.circle.setRadius(r); A.dots.forEach((m,i)=>{ const inn=A.d.pts[i][2]<=r; m.setStyle({fillColor:inn?'#ffc864':'#636d7e',fillOpacity:inn?.95:.5,radius:inn?4.5:3}); }); }
+  if(A.circle){ A.circle.setRadius(r); A.dots.forEach((m,i)=>{ const inn=A.d.pts[i][2]<=r; m.setStyle({fillColor:inn?'#ffc864':'#636b79',fillOpacity:inn?.95:.5,radius:inn?4.5:3}); }); }
 }
 function areaFit3(){ const A=S.area3; if(A&&A.map&&A.circle) A.map.fitBounds(A.circle.getBounds(),{padding:[16,16]}); }
 async function areaMake3(pid){

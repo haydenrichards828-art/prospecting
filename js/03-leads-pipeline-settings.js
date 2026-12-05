@@ -7,20 +7,20 @@ function drawLeads(){
   const over=ls.filter(l=>dueIn(l.follow_up)!==null&&dueIn(l.follow_up)<0).length, D=desk2();
   const head=`<div class="ph2"><h1>Leads</h1>${over&&S.lview==='leads'?`<span class="flag2">${over} overdue</span>`:''}
     <div class="seg2" style="min-width:250px">${[['leads','Leads '+ls.length],['listings','Properties '+(S.listings||[]).length]].map(([k,l])=>`<button class="${S.lview===k?'on':''}" onclick="S.lview='${k}';drawLeads()">${l}</button>`).join('')}</div>
-    <button class="b2 pri" style="height:44px" onclick="${S.lview==='listings'?'openListing()':'openLead(null)'}" aria-label="Add">${ic2('plus',18)}<span class="hide-phone">Add</span></button></div>`;
+    <button class="b2 pri" style="height:44px" onclick="${S.lview==='listings'?'openListing()':'openLead(null)'}" aria-label="Add">${ic2('plus',20)}<span class="hide-phone">Add</span></button></div>`;
   const m=$("#main"); m.className='v2main';
   if(S.lview==='listings'){ m.innerHTML=`<div class="pg2 oldin">${head}${listingsHTML()}</div>`; return; }
   if(!ls.length){ m.innerHTML=`<div class="pg2">${head}<div class="empty2"><b>No leads yet</b>Tap Lead on a call, or Add above.</div></div>`; return; }
   const sub=l=>[l.name?l.address:null,l.suburb].filter(Boolean).join(', ')||l.motivation||'';
   const latest=l=>(l.notes||[])[0]?.body||l.motivation||'';
   // a photo of the house, like the board (2 Dec)
-  const tile=l=>{ const u=aerialUrl(l,PH_SMALL[0],PH_SMALL[1]); return `<span class="th42">${ic2('house',18)}${u?`<img src="${u}" alt="" loading="lazy" onerror="this.remove()">`:''}</span>`; };
+  const tile=l=>{ const u=aerialUrl(l,PH_SMALL[0],PH_SMALL[1]); return `<span class="th42">${ic2('house',20)}${u?`<img src="${u}" alt="" loading="lazy" onerror="this.remove()">`:''}</span>`; };
   const nw=l=>{ const n=newMatches(l).length; return n?`<em class="nw4">${n} new match${n>1?'es':''}</em>`:''; };
   const table=`<div class="ltab2"><div class="lt2 h"><span>Lead</span><span>Status</span><span>Due</span><span class="c4">Notes</span><span class="c5">Last spoke</span><span></span></div>${ls.map(l=>`<div class="lt2" onclick="openLead(${l.id})" data-lq="${esc([l.name,l.address,l.suburb,l.phone].join(' ').toLowerCase())}">
      <div class="ltn">${tile(l)}<div><b>${esc(leadTitle(l))}${nw(l)}</b><span>${esc(sub(l))}</span></div></div>
      <span class="ltnote" style="color:var(--t1)">${l.status&&l.status!=='Lead'?`<b style="color:${/^(Listed|Sold)$/.test(l.status)?'#7ee2a8':/Appraisal/.test(l.status)?'#93c0ff':'var(--t2)'};margin-right:6px">${esc(l.status)}</b>`:''}</span>
      <b style="color:${dueCol(l.follow_up)};font-size:14px">${esc(dueLabel(l.follow_up))}</b><span class="ltnote c4">${esc(latest(l))}</span><span class="c5" style="font-size:14px;color:var(--t2)">${l.last_contact?esc(dayMon(l.last_contact)):''}</span>
-     <div class="lbtns">${l.phone?`<a class="ib2" href="${smsLink(l.phone,'')}" onclick="event.stopPropagation()" aria-label="Text">${ic2('msg',17,'#fff')}</a><a class="ib2 call" href="tel:${esc(telOf(l.phone))}" onclick="event.stopPropagation()" aria-label="Call">${ic2('phone',17,'#fff')}</a>`:''}</div></div>`).join('')}</div>`;
+     <div class="lbtns">${l.phone?`<a class="ib2" href="${smsLink(l.phone,'')}" onclick="event.stopPropagation()" aria-label="Text">${ic2('msg',16,'#fff')}</a><a class="ib2 call" href="tel:${esc(telOf(l.phone))}" onclick="event.stopPropagation()" aria-label="Call">${ic2('phone',16,'#fff')}</a>`:''}</div></div>`).join('')}</div>`;
   const list=`<div class="g2">${ls.map(l=>`<button class="r2 lr42" onclick="openLead(${l.id})">${tile(l)}<span class="rt2"><b>${esc(leadTitle(l))}</b><span>${esc(sub(l))}</span></span><span style="display:flex;align-items:center;gap:4px;font-size:13px;font-weight:700;color:${dueCol(l.follow_up)};white-space:nowrap">${(dueIn(l.follow_up)??0)<0?`<i class="od42" role="img" aria-label="${esc(dueLabel(l.follow_up))}" title="${esc(dueLabel(l.follow_up))}"></i>`:esc(dueLabel(l.follow_up).replace('Follow up today','Today').replace('No follow up set','No date'))}${chev2()}</span></button>`).join('')}</div>`;
   m.innerHTML=`<div class="pg2">${head}${D?table:list}</div>`;
 }
@@ -63,12 +63,12 @@ async function upcomingCB(){
   openSheet2('Booked call backs','<p class="emptyline">Loading</p>');
   let rows=[]; try{ rows=(await api("upcoming_callbacks")).rows||[]; }catch(e){ openSheet2('Booked call backs',`<p class="emptyline">${esc(e.message)}</p>`); return; }
   S._ucb=rows;
-  openSheet2('Booked call backs',rows.length?`<div class="g2">${rows.map((c,i)=>`<div class="r2" style="grid-template-columns:32px minmax(0,1fr) auto"><span class="tile" style="--c:var(--cb)">${ic2('clock',17,'#fff')}</span><span class="rt2"><b>${esc(people(c.owner_name)[0]||'Owner unknown')}</b><span>${esc(fmt(c.callback_at))} · ${esc(c.street_address||'')}${c.notes?' · '+esc(c.notes):''}</span></span>
+  openSheet2('Booked call backs',rows.length?`<div class="g2">${rows.map((c,i)=>`<div class="r2" style="grid-template-columns:32px minmax(0,1fr) auto"><span class="tile" style="--c:var(--cb)">${ic2('clock',16,'#fff')}</span><span class="rt2"><b>${esc(people(c.owner_name)[0]||'Owner unknown')}</b><span>${esc(fmt(c.callback_at))} · ${esc(c.street_address||'')}${c.notes?' · '+esc(c.notes):''}</span></span>
      <span style="display:flex;gap:6px"><button class="b2" style="height:36px;padding:0 12px!important" onclick="moveCB(${i})">Change</button><button class="b2" style="height:36px;padding:0 12px!important" onclick="cancelCB(${i})">Cancel</button></span></div>`).join('')}</div>`
    :'<p class="emptyline">No call backs booked.</p>');
 }
 function moveCB(i){ const c=S._ucb[i]; if(!c) return; S._cbBack=true;
-  openSheet2('New time for '+esc(people(c.owner_name)[0]||'them'),`<input type="datetime-local" id="mcb2" value="${sydInput(new Date(c.callback_at))}" style="height:52px;border-radius:8px;padding:0 14px">
+  openSheet2('New time for '+esc(people(c.owner_name)[0]||'them'),`<input type="datetime-local" id="mcb2" value="${sydInput(new Date(c.callback_at))}" style="height:44px;border-radius:8px;padding:0 14px">
    <button class="b2 pri" onclick="saveMoveCB(${i})">Save new time</button>`,'upcomingCB()'); }
 async function saveMoveCB(i){ const c=S._ucb[i], v=$('#mcb2').value; if(!v) return toast('Pick a date and time');
   try{ await api("outcome",{property_id:c.property_id,outcome:'call_back',callback_at:sydToISO(v),notes:c.notes||null,list_type:S.type,mode:'list'}); await api("undo_outcome",{call_id:c.call_id}); }catch(e){ return toast(e.message); }
@@ -103,7 +103,7 @@ window.viewPipeline=async function(local){
   $("#main").innerHTML=`<div class="pp2">
    <div class="lh2 pph2"><h1>${PTITLE2[S.pst||'appraisal']||'Appraisals'}</h1>
     <div class="seg2 mini">${PTABS.map(k=>[k,PST[k]]).map(([k,v])=>`<button class="${S.pst===k?'on':''}" onclick="S.pst='${k}';viewPipeline(true)">${v[0]}</button>`).join('')}</div>
-    <button class="b2 pri" style="height:40px;margin-left:auto" onclick="openAddPipe()" aria-label="Add appraisal or listing">${ic2('plus',18)}<span class="addt">Add</span></button></div>
+    <button class="b2 pri" style="height:40px;margin-left:auto" onclick="openAddPipe()" aria-label="Add appraisal or listing">${ic2('plus',20)}<span class="addt">Add</span></button></div>
    <div class="lg4 h"><span></span><span>Owner</span><span>${PST[S.pst][1]}</span><span>Last bought</span><span></span></div>
    ${list.length?list.map(x=>{ const u=aerialUrl(x,PH_SMALL[0],PH_SMALL[1]), id=x.property_id;
      return `<div class="lg4" onclick="pipeSheet(${id})">
@@ -111,7 +111,7 @@ window.viewPipeline=async function(local){
       <div class="nm3"><b>${esc(pName(x)||'Owner unknown')}</b><span>${esc(x.street_address||'')}${x.suburb?', '+esc(x.suburb):''}</span>${x.notes?`<em class="pn4">${esc(x.notes)}</em>`:''}</div>
       <div class="bt3"><b>${esc(x.stage==='listed'&&(x[PST[x.stage][2]]||x.updated_at)?(n=>n<1?'Listed today':n+' day'+(n===1?'':'s')+' on market')(Math.floor((Date.now()-new Date(x[PST[x.stage][2]]||x.updated_at))/864e5)):when(x))}</b>${x.stage==='listed_other'?'<span>Another agency listed</span>':''}</div>
       <div class="bt3 pb4">${x.last_sale_date?`<b>${x.last_sale_price?esc(price2(x.last_sale_price)):'Price n/a'}</b><span>${String(x.last_sale_date).slice(0,4)}</span>`:'<span>No sale on record</span>'}</div>
-      <div class="ac4">${PNEXT[x.stage].map(([s2,l],i)=>`<button class="b2 ${i===0&&!pBad(s2)?'go4':''}" onclick="event.stopPropagation();setStage(${id},'${s2}')">${l}</button>`).join('')}${(x.lead_phone||x.phone)?`<button class="cl3" aria-label="Call" onclick="event.stopPropagation();if(hoursOk())openUrl('tel:${esc(String(x.lead_phone||x.phone).replace(/[^0-9+]/g,''))}')">${ic2('phone',18,'#fff')}</button>`:''}</div></div>`; }).join('')
+      <div class="ac4">${PNEXT[x.stage].map(([s2,l],i)=>`<button class="b2 ${i===0&&!pBad(s2)?'go4':''}" onclick="event.stopPropagation();setStage(${id},'${s2}')">${l}</button>`).join('')}${(x.lead_phone||x.phone)?`<button class="cl3" aria-label="Call" onclick="event.stopPropagation();if(hoursOk())openUrl('tel:${esc(String(x.lead_phone||x.phone).replace(/[^0-9+]/g,''))}')">${ic2('phone',20,'#fff')}</button>`:''}</div></div>`; }).join('')
    :`<div class="empty2"><b>No ${PST[S.pst][0].toLowerCase()} yet</b>${S.pst==='appraisal'?'Book one from the call list and it shows up here.':''}</div>`}
   </div>`;
 };
@@ -201,7 +201,7 @@ function setReturn(){ const s=S.setv||{};
 function setHealth(){ openSheet2('List health',`<div id="health"><p class="hint2">Checking…</p></div>`); loadHealth(); }
 async function loadHealth(){ const el=$("#health"); if(!el) return;
   try{ const h=(await api("list_health")).rows||{}; const c=(h.checks||[])[0], rep=h.reports||[], bad=h.rule_breakers_on_list||0, stops=(h.data_checks||[]).filter(x=>x.level==='stop'&&x.n>0).length;
-    el.innerHTML=`<div class="hb2 ${bad||stops?'bad':''}">${ic2(bad||stops?'warn':'check',22)}<div><b>${bad?`${bad} rule breaker${bad>1?'s':''} on today's list`:stops?`${stops} problem${stops>1?'s':''} with today's list, see the data check`:'Today\'s list passes every check'}</b><span>${[h.list_size!=null?h.list_size+' people on the list':'',c?c.removed+' taken off this morning':''].filter(Boolean).join(' · ')}</span></div></div>
+    el.innerHTML=`<div class="hb2 ${bad||stops?'bad':''}">${ic2(bad||stops?'warn':'check',24)}<div><b>${bad?`${bad} rule breaker${bad>1?'s':''} on today's list`:stops?`${stops} problem${stops>1?'s':''} with today's list, see the data check`:'Today\'s list passes every check'}</b><span>${[h.list_size!=null?h.list_size+' people on the list':'',c?c.removed+' taken off this morning':''].filter(Boolean).join(' · ')}</span></div></div>
      ${(h.safeguards||[]).length?`<div class="sth2">Safeguards</div><div class="g2">${h.safeguards.map(g=>`<div class="r2"><span class="tile" style="--c:${g.ok?'#16a34a':'#d97706'}">${ic2(g.ok?'check':'warn',16,'#fff')}</span><span class="rt2"><b>${esc(g.name)}</b></span><span class="sv2">${Number(g.n).toLocaleString()}</span></div>`).join('')}</div>`:''}
      ${accuracy6(h)}
      ${dataChecks6(h)}
@@ -229,10 +229,10 @@ function setTemplates(){
 function setImport(){
   openSheet2('Import a file',`<div class="fg2 one"><label><span>What is it?</span><select id="ik" onchange="S.pending=null;previewCSV()"><option value="properties">RP Data or Pricefinder export</option><option value="crm">Dignam CRM contacts</option><option value="probate">Probate notices</option><option value="withdrawn">Withdrawn or expired listings</option><option value="on_market">Currently for sale</option><option value="dncr">DNCR wash results</option><option value="crm_notes">Office notes (file from Claude)</option></select></label>
    <label><span>Files</span><input type="file" id="if" multiple accept=".csv,.json,.pdf,.txt,.xlsx,.xls,application/pdf" onchange="S.impDir=null;S.pending=null;previewCSV()"></label><button type="button" class="b2 ghost dir6" onclick="$('#ifd').click()">Choose a whole folder</button><input type="file" id="ifd" webkitdirectory multiple hidden onchange="S.impDir=[...this.files];S.pending=null;previewCSV()"></div><div id="ir" class="hint2"></div>
-   <button class="b2 pri wide2b" onclick="importCSV()">${ic2('plus',18)}Import</button>`); }
+   <button class="b2 pri wide2b" onclick="importCSV()">${ic2('plus',20)}Import</button>`); }
 function setSheets(){
   openSheet2('Import leads from Google Sheets',`<p class="hint2">Share the sheet as "Anyone with the link can view", then paste the link.</p><div class="fg2 one"><label><span>Sheet link</span><input id="gs_url" placeholder="https://docs.google.com/spreadsheets/d/…"></label></div><div id="gs_r" class="hint2"></div>
-   <button class="b2 pri wide2b" id="gs_go" onclick="importLeadsSheet()">${ic2('plus',18)}Import leads</button>`); }
+   <button class="b2 pri wide2b" id="gs_go" onclick="importLeadsSheet()">${ic2('plus',20)}Import leads</button>`); }
 function setPw(){
   openSheet2('Change password',`<div class="fg2 one"><label><span>Current password</span><input type="password" id="p0" autocomplete="current-password"></label><label><span>New password, 10 or more characters</span><input type="password" id="p1" autocomplete="new-password"></label></div>
    <button class="b2 pri wide2b" onclick="changePw()">Change password</button>`); }

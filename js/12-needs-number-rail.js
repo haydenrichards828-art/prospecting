@@ -32,7 +32,7 @@ function paintNN8(){
   const lh=document.querySelector('#main .lh2'), box=document.querySelector('#lrows2'); if(!box) return;
   if(lh) lh.querySelectorAll('button.on').forEach(x=>x.classList.remove('on'));
   const rows=S.nn8rows||[];
-  box.innerHTML=rows.length?`<div class="nnh8"><b>${NN8}</b><span>Find their number and add it. They go into today's calls.</span></div>`+rows.map(nnRow8).join(''):`<div class="empty2">${ic2('check',30,'var(--ok)')}<b>All looked up</b>A fresh 50 arrive with tomorrow's list.</div>`;
+  box.innerHTML=rows.length?`<div class="nnh8"><b>${NN8}</b><span>Find their number and add it. They go into today's calls.</span></div>`+rows.map(nnRow8).join(''):`<div class="empty2">${ic2('check',32,'var(--ok)')}<b>All looked up</b>A fresh 50 arrive with tomorrow's list.</div>`;
 }
 window.drawList2=(function(orig){ return function(...a){ const r=orig.apply(this,a); try{
   const rail=document.querySelector('#main .rail2'); if(!rail) return r;

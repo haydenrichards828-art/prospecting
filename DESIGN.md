@@ -57,3 +57,21 @@ Static HTML, CSS and vanilla JavaScript on GitHub Pages, Supabase backend. No fr
 The tokens, brand book and twelve components live in the Prospect design system: https://claude.ai/artifact/BKsy6wTh6ryg6mxrrmSQY7
 Mockups of the call screen, Leads list and lead panel, desktop and phone: https://claude.ai/artifact/YMTPfxcFYqWLVgfmQvA5KS
 Both are proposals for approval. The app has not been changed to match them yet.
+
+## Standard set (5 December, HAY-18)
+
+Every screen and pop up uses only these. `node tools/with_server.js node tools/design_check.js` opens all 71 screens and pop ups at desktop and phone width and scores how close the app is (add `-v` to see where any odd value is used). `python3 tools/tokens.py --write` snaps stray values back.
+
+| Foundation | Standard |
+| --- | --- |
+| Text sizes | 12 13 14 16 20 28 (44 for big numbers) |
+| Text colours | #f2f4f7 #a3acb9 #858e9c white, accent #93c0ff, green #7ee2a8, amber #ffc864, red #ff9aa6, purple #d4c4fd, teal #5eead4 |
+| Weights | 400 600 700 |
+| Corners | 4px controls and cards, 8px sheets and panels, round for dots and pills |
+| Control heights | 24 32 36 44 56 |
+| Spacing | 2 4 6 8 10 12 14 16 18 20 24 32 40 |
+| Icon sizes | 14 16 20 24 32 |
+| Surfaces | #0a0c0f #111419 #171b21 #1a1f26 #262c35 #2a303a #363e4b #3a4250, accent #2563eb, accent tints #162544 and #1e3a8a, scrim (base at 88%), result tints: colour 20% over #151a21 |
+| Borders | #232831 #262c35 #2c333d #363e4b #636b79, accent #2563eb and #2a4a7a, result borders: colour 55% over #151a21 |
+| Fonts | Inter, JetBrains Mono only for keyboard keys |
+| Shadows | inset bottom hairline, inset 1px outline, lift 0 8px 24px, search focus ring |

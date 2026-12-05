@@ -85,7 +85,7 @@ window.render = (function(o){ return function(...a){ const x = o.apply(this, a);
 window.paintReminders = function(){ document.getElementById('rem2')?.remove(); const it = S.remind || []; if (!it.length || S.tab === 'leads') return;
   if (S.tab === 'calls' && !desk2()) return;   // 4 Dec: on a phone it sat over Skip and More on the call screen. Due follow ups are on Pipeline, Leads
   const n = it.length;
-  document.body.insertAdjacentHTML('beforeend', `<button id="rem2" class="rem14" onclick="remGo14()" aria-label="${n} follow up${n === 1 ? '' : 's'} due, call them" title="${n} follow up${n === 1 ? '' : 's'} due. Tap to call them one after another">${ic2('phone', 18)}<span>${n}</span></button>`); };
+  document.body.insertAdjacentHTML('beforeend', `<button id="rem2" class="rem14" onclick="remGo14()" aria-label="${n} follow up${n === 1 ? '' : 's'} due, call them" title="${n} follow up${n === 1 ? '' : 's'} due. Tap to call them one after another">${ic2('phone', 20)}<span>${n}</span></button>`); };
 function remGo14(){ document.getElementById('rem2')?.remove(); go('leads'); setTimeout(() => { try { fqStart(); } catch {} }, 250); }
 window.go = (function(o){ return function(...a){ const x = o.apply(this, a); try { paintReminders(); } catch {} return x; }; })(window.go);
 
@@ -175,7 +175,7 @@ window.leadsTable3 = function(ls){
   const addr = l => [l.address, l.suburb].filter(Boolean).join(', ');
   const due = l => { const n = dueIn(l.follow_up); const t = n === null ? 'No date' : n < 0 ? `${-n} day${n === -1 ? '' : 's'} late` : n === 0 ? 'Today' : n === 1 ? 'Tomorrow' : dayK3(l.follow_up);
     return `<b class="due3 ${n === null ? 'q' : n < 0 ? 'od' : n === 0 ? 'td' : ''}">${esc(t)}</b>`; };
-  const btns = l => l.phone ? `<a href="${smsLink(l.phone, '')}" onclick="event.stopPropagation()" aria-label="Text ${esc(leadTitle(l))}">${ic2('msg', 17)}</a><a class="call" href="tel:${esc(telOf(l.phone))}" onclick="event.stopPropagation()" aria-label="Call ${esc(leadTitle(l))}">${ic2('phone', 17)}</a>` : '<i class="np14">No number</i>';
+  const btns = l => l.phone ? `<a href="${smsLink(l.phone, '')}" onclick="event.stopPropagation()" aria-label="Text ${esc(leadTitle(l))}">${ic2('msg', 16)}</a><a class="call" href="tel:${esc(telOf(l.phone))}" onclick="event.stopPropagation()" aria-label="Call ${esc(leadTitle(l))}">${ic2('phone', 16)}</a>` : '<i class="np14">No number</i>';
   return `<div class="ltab3 l14"><div class="lt3 h"><span>Lead</span><span class="t14">Type</span><span>Follow up</span><span class="c3">Last spoke</span><span class="c3"></span></div>${G.map(([g, c, f]) => { const xs = ls.filter(l => f(dueIn(l.follow_up))); if (!xs.length) return '';
     return `<div class="lgb3 ${c}"><i></i><b>${g}</b><span>${xs.length}</span></div>` + xs.map(l => { const t = ltype3(l), a = addr(l);
       return `<div class="lt3${S.ol && S.ol.id === l.id && $('#ov').classList.contains('show') ? ' sel' : ''}" data-id="${l.id}" onclick="openLead(${l.id})" data-lq="${esc([l.name, l.address, l.suburb, l.phone].join(' ').toLowerCase())}">
@@ -214,7 +214,7 @@ window.leadsTable3 = function(ls){
   const addr = l => [l.address, l.suburb].filter(Boolean).join(', ');
   const due = l => { const n = dueIn(l.follow_up); const t = n === null ? 'No date' : n < 0 ? `${-n} day${n === -1 ? '' : 's'} late` : n === 0 ? 'Today' : n === 1 ? 'Tomorrow' : dayK3(l.follow_up);
     return `<b class="due3 ${n === null ? 'q' : n < 0 ? 'od' : n === 0 ? 'td' : ''}">${esc(t)}</b>`; };
-  const btns = l => l.phone ? `<a href="${smsLink(l.phone, '')}" onclick="event.stopPropagation()" aria-label="Text ${esc(leadTitle(l))}" title="Text">${ic2('msg', 17)}</a><a class="call" href="tel:${esc(telOf(l.phone))}" onclick="event.stopPropagation()" aria-label="Call ${esc(leadTitle(l))}" title="Call">${ic2('phone', 17)}</a>` : '<i class="np14">No number</i>';
+  const btns = l => l.phone ? `<a href="${smsLink(l.phone, '')}" onclick="event.stopPropagation()" aria-label="Text ${esc(leadTitle(l))}" title="Text">${ic2('msg', 16)}</a><a class="call" href="tel:${esc(telOf(l.phone))}" onclick="event.stopPropagation()" aria-label="Call ${esc(leadTitle(l))}" title="Call">${ic2('phone', 16)}</a>` : '<i class="np14">No number</i>';
   const ord = (a, b) => (TORD14[a.temperature] ?? 1.5) - (TORD14[b.temperature] ?? 1.5) || (a.follow_up || '9999').localeCompare(b.follow_up || '9999');
   return `<div class="ltab3 l14 l15"><div class="lt3 h"><span>Lead</span><span>About them</span><span>Follow up</span><span class="c3">Last spoke</span><span class="c3"></span></div>${G.map(([g, c, f]) => { const xs = ls.filter(l => f(dueIn(l.follow_up))).sort(ord); if (!xs.length) return '';
     return `<div class="lgb3 ${c}"><i></i><b>${g}</b><span>${xs.length}</span></div>` + xs.map(l => { const a = addr(l), ab = about14(l), hot = l.temperature === 'Hot';
@@ -245,7 +245,7 @@ window.drawDropLayer = (function(o){ return function(...a){ const r = o.apply(th
 function walkBtn14(){ const top = document.querySelector('.dside > .dsh5') || document.querySelector('.dside > .top'); if (!top) return;
   let b = top.querySelector('.wk14'); if (!b){ top.insertAdjacentHTML('beforeend', `<button class="wk14" onclick="walkTap14()"></button>`); b = top.querySelector('.wk14'); }
   const open = !!document.querySelector('.wkl14');
-  b.innerHTML = (S.walk || S.gl16walk) ? `${ic2('x', 15)}<span>Clear walk</span>` : `${ic2('pin', 15)}<span>Plan a walk</span>`;
+  b.innerHTML = (S.walk || S.gl16walk) ? `${ic2('x', 16)}<span>Clear walk</span>` : `${ic2('pin', 16)}<span>Plan a walk</span>`;
   b.classList.toggle('on', open || !!S.walk || !!S.gl16walk); b.setAttribute('aria-expanded', open); }
 function walkTap14(){ if (S.walk || S.gl16walk){ walkClear3(); walkBtn14(); return; } const box = document.getElementById('best'); if (!box) return;
   if (document.querySelector('.wkl14')){ drawBest(); return; }
@@ -344,6 +344,6 @@ new MutationObserver(() => { if (window.__ct15) return; window.__ct15 = 1; reque
 // "32 days overdue" becomes a red "32 days late" tag; weekdays come off dates so nothing gets cut off.
 window.card3 = function(o){
   const short = t => String(t || '').replace(/\b(Mon|Tue|Wed|Thu|Fri|Sat|Sun),\s*/g, '').replace(/ overdue\b/, ' late');
-  const ph = o.buyer && !o.photo ? `<span class="ph3 b">${ic2('search', 18)}</span>` : `<span class="ph3">${ic2('house', 20)}${o.photo ? `<img src="${o.photo}" alt="" decoding="async" onerror="this.remove()">` : ''}</span>`;
+  const ph = o.buyer && !o.photo ? `<span class="ph3 b">${ic2('search', 20)}</span>` : `<span class="ph3">${ic2('house', 20)}${o.photo ? `<img src="${o.photo}" alt="" decoding="async" onerror="this.remove()">` : ''}</span>`;
   const key = short(o.key), sub = short(o.sub).replace(/^(Booked [^,]+),\s*from .*$/, '$1');
   return `<div class="cd3 c16" onclick="if(!event.target.closest('.cb3,.cn3'))${esc(o.open)}">${ph}<div class="cx3"><button class="cn3" onclick="${o.open}">${esc(o.name)}</button><span class="ca3">${esc(o.addr)}</span><span class="ck3"><em class="tg16 ${o.cls || ''}">${esc(key)}</em>${sub ? `<span>${esc(sub)}</span>` : ''}</span></div><div class="cb3">${o.acts}</div></div>`; };

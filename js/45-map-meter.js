@@ -41,7 +41,7 @@
   ['pointerdown', 'wheel', 'touchstart', 'touchmove', 'pointermove', 'keydown'].forEach(t => document.addEventListener(t, e => { if (t === 'keydown' && !(S.gl && document.activeElement && map()?.contains(document.activeElement))) return; poke(e); }, { capture: true, passive: true }));
 
   // ---- the speed button and its panel ----
-  const ICON = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 14l4-5"/><path d="M3.5 18a10 10 0 1 1 17 0"/></svg>';
+  const ICON = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 14l4-5"/><path d="M3.5 18a10 10 0 1 1 17 0"/></svg>';
   const open = () => !!document.querySelector('#dmap .mtp44');
   const dot = (v, ok, so) => v == null ? '' : `<i style="background:${v <= ok ? '#22c55e' : v <= so ? '#f59e0b' : '#ef4444'}"></i>`;
   const sec = ms => ms < 50 ? 'At once' : `${(ms / 1000).toFixed(1)} s`;

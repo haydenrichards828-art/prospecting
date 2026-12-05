@@ -15,8 +15,8 @@ async function copy(t){ try { await navigator.clipboard.writeText(t); return tru
 window.phoneSetup = async function(kind){
   if (!kind) return openSheet2('Connect your phone', `<p class="hint2">Replies to your texts come into Prospect by themselves. Pick your phone. It takes about two minutes, once.</p>
     <div class="ph19">
-      <button onclick="phoneSetup('iphone')">${ic2('phone', 22)}<b>iPhone</b><span>Texts and iMessages</span></button>
-      <button onclick="phoneSetup('android')">${ic2('phone', 22)}<b>Android</b><span>Texts and WhatsApp</span></button></div>
+      <button onclick="phoneSetup('iphone')">${ic2('phone', 24)}<b>iPhone</b><span>Texts and iMessages</span></button>
+      <button onclick="phoneSetup('android')">${ic2('phone', 24)}<b>Android</b><span>Texts and WhatsApp</span></button></div>
     <p class="hint2 sm19">Use Prospect on a computer? Still connect your phone: texts arrive on your phone's number, and Prospect shows them on your computer too.</p>
     <p class="hint2 sm19">Only messages from people in Prospect are kept. Messages from family and friends are thrown away the moment they arrive.</p>
     <p class="hint2 sm19"><button class="lnk2" onclick="set15Mac()">Use a Mac instead</button></p>`);
@@ -59,8 +59,8 @@ window.view15 = (function(o){ return async function(...a){ const r = await o.app
   const e = document.querySelector('#main .empty15'); if (e && !S.ib?.err && !S.ib?.th){
     e.innerHTML = `<h2>Get replies to your texts right here</h2><p>Connect your phone once and replies from your leads and owners show up in Prospect by themselves. About two minutes, nothing to leave switched on.</p>
       <div class="ph19 wide">
-        <button onclick="phoneSetup('iphone')">${ic2('phone', 22)}<b>I have an iPhone</b><span>Texts and iMessages</span></button>
-        <button onclick="phoneSetup('android')">${ic2('phone', 22)}<b>I have an Android</b><span>Texts and WhatsApp</span></button></div>
+        <button onclick="phoneSetup('iphone')">${ic2('phone', 24)}<b>I have an iPhone</b><span>Texts and iMessages</span></button>
+        <button onclick="phoneSetup('android')">${ic2('phone', 24)}<b>I have an Android</b><span>Texts and WhatsApp</span></button></div>
       <p class="sm19">On a computer? Connect your phone all the same: texts arrive on your phone's number, and they show up here on your computer too.</p>
       <p class="sm19">Only messages from people in Prospect are kept. Family and friends are never saved.</p>
       <p class="sm19"><button class="lnk2" onclick="set15Mac()">Use a Mac instead</button> · <button class="lnk2" onclick="S.msgOld=1;go('messages')">Scheduled texts</button></p>`; }
@@ -69,7 +69,7 @@ window.view15 = (function(o){ return async function(...a){ const r = await o.app
   if (p && !p.last && S.ib?.srv?.mode === 'phone' && ic && !S.ib.sel && !document.getElementById('fin19')){
     const nm = p.kind === 'android' ? 'Android' : 'iPhone';
     const at = ic.offsetParent ? (ic.querySelector('.hd') || ic.firstElementChild) : document.querySelector('#main .ib15 > :first-child > :first-child');
-    at?.insertAdjacentHTML('afterend', `<div class="fin19" id="fin19">${ic2('phone', 22)}<div><b>Finish connecting your ${nm}</b><p>Replies show up here once it's set up. It picks up where you left off.</p></div>
+    at?.insertAdjacentHTML('afterend', `<div class="fin19" id="fin19">${ic2('phone', 24)}<div><b>Finish connecting your ${nm}</b><p>Replies show up here once it's set up. It picks up where you left off.</p></div>
       <div class="fb19"><button class="b2 pri" onclick="phoneSetup('${p.kind === 'android' ? 'android' : 'iphone'}')">Carry on</button><button class="b2" onclick="phoneSetup()">Different phone</button></div></div>`); }
   return r; }; })(window.view15);
 

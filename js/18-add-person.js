@@ -112,8 +112,8 @@ function find(v){ clearTimeout(ft); const a = S.ad16; a.pid = null; a.hi = -1; $
   ft = setTimeout(async () => { let r; try { r = await api('search', { q: q.length >= 3 ? q : q0 }); } catch { return; } if ($('#ap_addr')?.value.trim() !== q0) return;
     const same = p => !sub || String(p.suburb || '').toLowerCase() === sub.toLowerCase();
     const props = (r.props || []).filter(same).slice(0, 6), leads = (r.leads || []).slice(0, 2); a.hits = props; $('#ap_addr').setAttribute('aria-expanded', String(!!(props.length || leads.length)));
-    $('#ad_hits').innerHTML = leads.map(l => `<button type="button" class="dup" onclick="closeOv();openLead(${l.id})">${ic2('lead', 15)}<span><b>Already a lead: ${esc(leadTitle(l))}</b><em>${esc([l.address, l.suburb].filter(Boolean).join(', '))}. Open them</em></span></button>`).join('')
-      + props.map((p, i) => `<button type="button" role="option" data-i="${i}" onclick="AD16.link(${i})">${ic2('house', 15)}<span><b>${esc(String(p.street_address || '').trim())}, ${esc(nice16(p.suburb || ''))}</b><em>${esc(p.owner_name || 'Owner not known')}${p.is_lead ? ', already a lead' : ''}</em></span></button>`).join(''); }, 250); }
+    $('#ad_hits').innerHTML = leads.map(l => `<button type="button" class="dup" onclick="closeOv();openLead(${l.id})">${ic2('lead', 16)}<span><b>Already a lead: ${esc(leadTitle(l))}</b><em>${esc([l.address, l.suburb].filter(Boolean).join(', '))}. Open them</em></span></button>`).join('')
+      + props.map((p, i) => `<button type="button" role="option" data-i="${i}" onclick="AD16.link(${i})">${ic2('house', 16)}<span><b>${esc(String(p.street_address || '').trim())}, ${esc(nice16(p.suburb || ''))}</b><em>${esc(p.owner_name || 'Owner not known')}${p.is_lead ? ', already a lead' : ''}</em></span></button>`).join(''); }, 250); }
 function link(i){ const a = S.ad16, p = (a.hits || [])[i]; if (!p) return; a.pid = p.id; a.suburb = p.suburb || '';
   $('#ap_addr').value = String(p.street_address || '').trim() + (a.suburb ? ', ' + nice16(a.suburb) : ''); $('#ap_sub').value = a.suburb; $('#ad_hits').innerHTML = ''; $('#ap_addr').setAttribute('aria-expanded', 'false');
   if (!$('#ap_name').value.trim() && p.owner_name) $('#ap_name').value = people(p.owner_name)[0] || p.owner_name;
@@ -127,7 +127,7 @@ function key(e){ const bs = [...document.querySelectorAll('#ad_hits button')]; i
   else if (e.key === 'Escape'){ $('#ad_hits').innerHTML = ''; } }
 async function dupe(){ const v = ($('#ap_phone')?.value || '').replace(/\D/g, ''), box = $('#ad_dupe'); if (!box) return; if (v.length < 8){ box.innerHTML = ''; return; }
   let r; try { r = await api('search', { q: v }); } catch { return; } const l = (r.leads || [])[0];
-  box.innerHTML = l ? `<button type="button" class="qdup2" onclick="closeOv();openLead(${l.id})">${ic2('warn', 15)} ${esc(leadTitle(l))} already has this number. Open them instead</button>` : ''; }
+  box.innerHTML = l ? `<button type="button" class="qdup2" onclick="closeOv();openLead(${l.id})">${ic2('warn', 16)} ${esc(leadTitle(l))} already has this number. Open them instead</button>` : ''; }
 function subq(v){ const q = v.trim().toLowerCase(), box = $('#ad_subhits'); if (!q){ box.innerHTML = ''; return; }
   box.innerHTML = SUBURBS.filter(x => x.toLowerCase().includes(q) && !S.ad16.subs.includes(x)).slice(0, 5).map(x => `<button type="button" onclick="S.ad16.subs.push('${esc(x)}');$('#ad_subq').value='';$('#ad_subhits').innerHTML='';AD16.subs()">${esc(x)}</button>`).join(''); }
 function subs16(){ const b = $('#ad_subs'); if (b) b.innerHTML = S.ad16.subs.map((x, i) => `<button type="button" class="on" onclick="S.ad16.subs.splice(${i},1);AD16.subs()">${esc(x)} ×</button>`).join(''); }
@@ -187,7 +187,7 @@ window.leadMove6 = (function(o){ return async function(id, stage){ const l = (S.
 const intl = p => { let d = String(p || '').replace(/[^\d+]/g, ''); if (d.startsWith('+')) return d.slice(1); if (d.startsWith('0')) return '61' + d.slice(1); return d; };
 window.waLink = (phone, body) => `https://wa.me/${intl(phone)}?text=${encodeURIComponent(body)}`;
 window.sendInfo = (function(o){ return async function(...a){ const r = await o.apply(this, a); const w = S.sw, row = document.querySelector('#sheet .sw2');
-  if (w && w.phone && row && !row.querySelector('.wa18')){ const b = document.createElement('button'); b.className = 'b2 wa18'; b.innerHTML = `${ic2('msg', 18)}WhatsApp`; b.onclick = () => swSend('whatsapp');
+  if (w && w.phone && row && !row.querySelector('.wa18')){ const b = document.createElement('button'); b.className = 'b2 wa18'; b.innerHTML = `${ic2('msg', 20)}WhatsApp`; b.onclick = () => swSend('whatsapp');
     const copy = [...row.children].find(x => /Copy/.test(x.textContent)); row.insertBefore(b, copy || null); }
   return r; }; })(window.sendInfo);
 window.swSend = (function(o){ return async function(ch){ if (ch !== 'whatsapp') return o.apply(this, arguments);

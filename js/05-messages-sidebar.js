@@ -24,7 +24,7 @@ async function sendInfo(who){ S.sw=who; if(!S.templates&&!DEMO) api('templates')
   openSheet2(`Text ${esc(who.name||'them')}`,`<div class="later2" style="grid-template-columns:repeat(2,minmax(0,1fr))">${opts.map((o,i)=>`<button onclick="swPick(${i},this)"><b>${esc(o[1])}</b></button>`).join('')}</div>
     <div id="sw_list"></div>
     <label class="fl2">Message<textarea id="sw_body" rows="4" data-grow placeholder="Pick one above or write your own"></textarea></label>
-    <div class="sw2">${who.phone&&canText6()?`<button class="b2 pri" onclick="swSend('text')">${ic2('msg',18)}Text</button>`:''}${who.email?`<button class="b2" onclick="swSend('email')">${ic2('mail',18)}Email</button>`:''}<button class="b2${who.phone&&canText6()?'':' pri'}" onclick="swSend('copy')">Copy</button></div>
+    <div class="sw2">${who.phone&&canText6()?`<button class="b2 pri" onclick="swSend('text')">${ic2('msg',20)}Text</button>`:''}${who.email?`<button class="b2" onclick="swSend('email')">${ic2('mail',20)}Email</button>`:''}<button class="b2${who.phone&&canText6()?'':' pri'}" onclick="swSend('copy')">Copy</button></div>
 
     ${who.phone?'':'<p class="hint2">No phone number on file, so copy it and paste where you need it.</p>'}
     <div class="g2" style="margin-top:12px">${who.call?row2('var(--acc)','clock','Send a template later','Tomorrow, next week or a set time',chev2(),`closeOv();openMessage(${who.property_id})`):''}${row2('#6366f1','users','Refer them','To a broker, conveyancer or agent you work with',chev2(),`referSheet(S.sw)`)}</div>`,who.call?`moreSheet2(${who.property_id})`:undefined); }
@@ -52,7 +52,7 @@ async function referSheet(who){ S.rw=who; let d; try{ d=await api2('referrals');
     <label class="fl2">Note for them<textarea id="rf_note" rows="2" data-grow placeholder="Looking to buy in Thirroul, needs pre approval"></textarea></label>
     <label class="ck2"><input type="checkbox" id="rf_ok"> ${esc(firstName(who.name||'')!=='them'?firstName(who.name):'They')} agreed to be passed on</label>
     <button class="b2 pri" id="rf_go" onclick="saveRef()">Save referral</button>`); S.rfp=null; }
-function tile2(i){ return `<span class="tl2i">${ic2(i,18,'var(--t1)')}</span>`; }
+function tile2(i){ return `<span class="tl2i">${ic2(i,20,'var(--t1)')}</span>`; }
 function partnerSheet(p={}){ openSheet2(p.id?'Edit contact':'Someone you refer to',`<div class="ap2"><label class="fl2">Name<input id="pp_name" value="${esc(p.name||'')}"></label><label class="fl2">Business<input id="pp_biz" value="${esc(p.business||'')}"></label>
    <label class="fl2">Phone<input id="pp_phone" inputmode="tel" value="${esc(fmtPh2(p.phone||''))}"></label><label class="fl2">Email<input id="pp_email" inputmode="email" value="${esc(p.email||'')}"></label></div>
    <label class="fl2">What they do<select id="pp_kind">${RKINDS.map(k=>`<option value="${k[0]}"${p.kind===k[0]?' selected':''}>${k[1]}</option>`).join('')}</select></label>
@@ -70,7 +70,7 @@ async function saveRef(){ const w=S.rw; if(!S.rfp) return toast('Pick who you’
 
 // Entry points: lead sheet, call screen More, pipeline sheet, open home list
 window.openLead=(function(orig){ return function(id,opts){ orig(id,opts); const l=(S.leads||[]).find(x=>x.id===id); const c=document.querySelector('#sheet .lcta'); if(!l||!c||c.querySelector('.snd2')) return;
-  c.insertAdjacentHTML('afterend',`<div class="lcta snd2"><button class="ghost" onclick="sendInfo({name:${esc(JSON.stringify(leadTitle(l)))},phone:${esc(JSON.stringify(l.phone||''))},lead_id:${l.id},property_id:${l.property_id||'null'},lead:(S.leads||[]).find(x=>x.id===${l.id})})">${ic2('msg',18)} Send info</button><button class="ghost" onclick="referSheet({name:${esc(JSON.stringify(leadTitle(l)))},phone:${esc(JSON.stringify(l.phone||''))},lead_id:${l.id},property_id:${l.property_id||'null'}})">${ic2('users',18)} Refer</button></div>`); }; })(window.openLead);
+  c.insertAdjacentHTML('afterend',`<div class="lcta snd2"><button class="ghost" onclick="sendInfo({name:${esc(JSON.stringify(leadTitle(l)))},phone:${esc(JSON.stringify(l.phone||''))},lead_id:${l.id},property_id:${l.property_id||'null'},lead:(S.leads||[]).find(x=>x.id===${l.id})})">${ic2('msg',20)} Send info</button><button class="ghost" onclick="referSheet({name:${esc(JSON.stringify(leadTitle(l)))},phone:${esc(JSON.stringify(l.phone||''))},lead_id:${l.id},property_id:${l.property_id||'null'}})">${ic2('users',20)} Refer</button></div>`); }; })(window.openLead);
 // Call screen Text them (1 Dec): one place for every text. Info to send now, a template now or later, or a referral.
 window.textSheet2=function(id){ const r=findRow(id)||{};
   sendInfo({name:people(r.owner_name)[0]||'',phone:r.owner_phone||r.phone||'',property_id:id,call:true}); };
@@ -120,11 +120,11 @@ function sideDrag(e){ const n=document.querySelector('.side2'); if(!n) return; e
 function sideGo(k){ closePop2(); closeOv(); if(k==='appraisal'||k==='listed'||k==='sold'){ S.pst=k; go('pipeline'); } else go(k); }
 function sideOn(k){ if(S.searching) return false; if(k==='appraisal'||k==='listed'||k==='sold') return S.tab==='pipeline'&&(S.pst||'appraisal')===k; return S.tab===k; }
 function sideHTML(){ const nl=(S.leads||[]).filter(l=>newMatches(l).length).length;
-  const item=(k,l,ic,sub)=>`<button class="si2${sideOn(k)?' on':''}${sub?' sub':''}" onclick="sideGo('${k}')" title="${esc(l)}"${sideOn(k)?' aria-current="page"':''}>${ic2(ic,sub?16:19)}<span class="sl">${esc(l)}</span>${k==='leads'&&nl?'<i class="dot"></i>':''}</button>`;
+  const item=(k,l,ic,sub)=>`<button class="si2${sideOn(k)?' on':''}${sub?' sub':''}" onclick="sideGo('${k}')" title="${esc(l)}"${sideOn(k)?' aria-current="page"':''}>${ic2(ic,sub?16:20)}<span class="sl">${esc(l)}</span>${k==='leads'&&nl?'<i class="dot"></i>':''}</button>`;
   const inPipe=(S.tab==='pipeline'||S.tab==='leads')&&!S.searching;
   return `<nav class="side2${sideFolded()?' fold':''}" aria-label="Pages"${sideFolded()?'':` style="width:${sideW()}px"`}><div class="rz2" onpointerdown="sideDrag(event)" title="Drag to resize, double click to reset" role="separator" aria-orientation="vertical" aria-label="Resize sidebar"></div>
-   <div class="sh2"><span class="brand2">${LOGO2}</span><span class="bn2">Prospect</span><button class="fold2" onclick="sideFold()" aria-label="Show icons only or icons and names">${ic2('menu',18)}</button></div>
-   <div class="sg2">${SIDE.map(([k,l,ic,kids])=>kids?`<div class="grp2${inPipe?' open':''}"><button class="si2${inPipe?' on':''}" onclick="if(S.tab==='pipeline'&&S.pst==='board'){this.parentElement.classList.toggle('open')}else{sideGo('board')}" aria-expanded="${inPipe}" title="${l}">${ic2(ic,19)}<span class="sl">${l}</span><span class="car2">${ic2('down',14)}</span></button><div class="kids2">${kids.map(([k2,l2,i2])=>item(k2,l2,i2,true)).join('')}</div></div>`:item(k,l,ic)).join('')}</div>
+   <div class="sh2"><span class="brand2">${LOGO2}</span><span class="bn2">Prospect</span><button class="fold2" onclick="sideFold()" aria-label="Show icons only or icons and names">${ic2('menu',20)}</button></div>
+   <div class="sg2">${SIDE.map(([k,l,ic,kids])=>kids?`<div class="grp2${inPipe?' open':''}"><button class="si2${inPipe?' on':''}" onclick="if(S.tab==='pipeline'&&S.pst==='board'){this.parentElement.classList.toggle('open')}else{sideGo('board')}" aria-expanded="${inPipe}" title="${l}">${ic2(ic,20)}<span class="sl">${l}</span><span class="car2">${ic2('down',14)}</span></button><div class="kids2">${kids.map(([k2,l2,i2])=>item(k2,l2,i2,true)).join('')}</div></div>`:item(k,l,ic)).join('')}</div>
    <div class="sf2">${item('settings','Settings','gear')}</div></nav>`; }
 // Every render: puts the side bar in
 window.render=(function(orig){ return async function(){ const p=orig(); const sh=document.getElementById('shell');
@@ -146,7 +146,7 @@ document.addEventListener('visibilitychange',()=>{ if(document.hidden||!S.tm||!S
 
 // Lead panel bottom: one clean list. Each row shows its current value; tap to change it right there. Status and next step save straight away.
 const LST2=[['Lead','Lead'],['Appraisal Booked','Appraisal booked'],['Appraisal','Appraisal'],['Listed','Listed'],['Sold','Sold'],['Purchased','Purchased'],['Listed Elsewhere','Listed elsewhere'],['Not Ready','Not ready'],['Do Not Contact','Do not contact']];
-function lrowHTML(k,ic,label,val,on){ return `<button class="ldr4" data-k="${k}" onclick="${on}"><span class="lri2">${ic2(ic,17)}</span><span class="lrt2"><span>${esc(label)}</span><b class="${val?'':'none'}">${esc(val||'Not set')}</b></span>${chev2()}</button><div class="lrx2" id="lrx_${k}" hidden></div>`; }
+function lrowHTML(k,ic,label,val,on){ return `<button class="ldr4" data-k="${k}" onclick="${on}"><span class="lri2">${ic2(ic,16)}</span><span class="lrt2"><span>${esc(label)}</span><b class="${val?'':'none'}">${esc(val||'Not set')}</b></span>${chev2()}</button><div class="lrx2" id="lrx_${k}" hidden></div>`; }
 function lrToggle(k,html){ const x=document.getElementById('lrx_'+k); if(!x) return; const open=x.hidden; document.querySelectorAll('.lrx2').forEach(e=>{ e.hidden=true; e.innerHTML=''; }); document.querySelectorAll('.ldr4').forEach(e=>e.classList.remove('open')); if(!open) return; x.innerHTML=html; x.hidden=false; x.previousElementSibling.classList.add('open'); }
 function lrPick(id,field,val){ const l=(S.leads||[]).find(x=>x.id===id); if(!l) return;
   const sel=document.getElementById(field==='status'?'ln_status':'ln_next'); if(sel) sel.value=val;
@@ -205,7 +205,7 @@ window.openLead=(function(orig){ return function(id,opts){ orig(id,opts); const 
     ['deditor','weditor'].forEach(i=>{ const e=document.getElementById(i); if(e) rows.after(e); }); }
   sh.querySelector('.snd2')?.setAttribute('hidden','');
   const st=(LST2.find(s=>s[0]===(l.status||'Lead'))||[0,l.status])[1];
-  const it=(k,ic,t,v='')=>`<button onclick="lmenuGo('${k}')">${ic2(ic,17)}<span>${t}</span>${v?`<em>${esc(v)}</em>`:''}</button>`;
+  const it=(k,ic,t,v='')=>`<button onclick="lmenuGo('${k}')">${ic2(ic,16)}<span>${t}</span>${v?`<em>${esc(v)}</em>`:''}</button>`;
   const x=sh.querySelector('.lhead .lact');
   if(x) x.insertAdjacentHTML('beforebegin',`<div class="ldw2"><button class="ldots2" onclick="lmenuOpen(this)" aria-label="More options" aria-haspopup="menu">${ic2('more',20)}</button>
    <div id="lmenu2" class="lmenu2" role="menu" hidden>${it('status','flag','Status',st)}${it('who','user','Edit')}${it('buy','search','What they want to buy')}<hr>${it('send','msg','Message')}${it('refer','users','Refer')}</div></div>`);

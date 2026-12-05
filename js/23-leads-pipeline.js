@@ -43,14 +43,14 @@ function decorate(id){
   const after = sh.querySelector('.laddr') || sh.querySelector('.pm23') || head;
   if (!sh.querySelector('.tg23')) after.insertAdjacentHTML('afterend', `<div class="tg23" aria-label="Tags">${tagChips(l)}</div>`);
   const menu = sh.querySelector('#lmenu2');
-  if (menu && !menu.querySelector('.lm23d')) menu.insertAdjacentHTML('beforeend', `<hr><button class="lm23d" onclick="document.getElementById('lmenu2').hidden=true;delLead23(${id})">${ic2('x', 17)}<span>Delete lead</span></button>`);
+  if (menu && !menu.querySelector('.lm23d')) menu.insertAdjacentHTML('beforeend', `<hr><button class="lm23d" onclick="document.getElementById('lmenu2').hidden=true;delLead23(${id})">${ic2('x', 16)}<span>Delete lead</span></button>`);
   const more = menu ? null : sh.querySelector('details.lmore');
   if (more && !more.querySelector('.dl23')) more.insertAdjacentHTML('beforeend', `<button class="dl23" onclick="delLead23(${id})">${ic2('x', 16)}Delete this lead</button>`);
 }
 function allTags(){ const n = new Map(); for (const l of [...(S.leads || []), ...(S.leadsMore || [])]) for (const t of l.tags || []) n.set(t, (n.get(t) || 0) + 1);
   return [...n.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])); }
 function tagChips(l){ const ts = l.tags || [];
-  return ts.map(t => `<button class="tc23" onclick="tagDel23(${l.id},this.dataset.t)" data-t="${esc(t)}" aria-label="Remove tag ${esc(t)}">${esc(t)}${ic2('x', 12)}</button>`).join('') +
+  return ts.map(t => `<button class="tc23" onclick="tagDel23(${l.id},this.dataset.t)" data-t="${esc(t)}" aria-label="Remove tag ${esc(t)}">${esc(t)}${ic2('x', 14)}</button>`).join('') +
     `<button class="ta23" onclick="tagAdd23(${l.id})">${ic2('plus', 14)}${ts.length ? 'Tag' : 'Add a tag'}</button>`; }
 window.tagAdd23 = function(id){ const box = document.querySelector('#sheet .tg23'); if (!box) return;
   const have = new Set(((S.leads || []).find(x => x.id === id) || {}).tags || []);
@@ -113,7 +113,7 @@ function parseV(s){ s = String(s || '').toLowerCase().replace(/[$,\s]/g, ''); if
 function rowsFor(pid){ return [...(S.rows || []), ...(S.rows22s || []), ...(S.rows22l || []), ...(S.pipe || []), ...(S.callbacks || [])].filter(r => r.property_id === pid); }
 window.valueSet23 = function(pid, back){ const r = rowsFor(pid)[0] || {};
   openSheet2('What is it worth?', `<p class="v23h">${esc([r.street_address, r.suburb].filter(Boolean).join(', '))}</p>
-    <input id="v23i" inputmode="decimal" autocomplete="off" placeholder="Like 1.25m or 950k" value="${r.value_est ? fmtV(r.value_est) : ''}" aria-label="Value" style="height:52px;font-size:20px">
+    <input id="v23i" inputmode="decimal" autocomplete="off" placeholder="Like 1.25m or 950k" value="${r.value_est ? fmtV(r.value_est) : ''}" aria-label="Value" style="height:56px;font-size:20px">
     <p class="v23p" id="v23p" aria-live="polite"></p>
     <button class="b2 pri" id="v23go" onclick="valueSave23(${pid},${back ? `'${back}'` : 'null'})">Save value</button>
     ${r.value_est ? `<button class="b2" onclick="$('#v23i').value='';valueSave23(${pid},${back ? `'${back}'` : 'null'})">Clear the value</button>` : ''}`, back === 'pipe' ? `pipeSheet(${pid})` : null);

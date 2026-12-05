@@ -19,7 +19,7 @@
     openSheet2(id ? 'Edit template' : 'New template', `<div class="te32">
       <label class="fl2">Name<input id="tn${t.id}" value="${esc(t.name)}" placeholder="Appraisal booked" autocomplete="off"></label>
       <label class="fl2">Message<textarea id="tb${t.id}" placeholder="Hi {first_name}, it's Marlowe from Dignam." oninput="tplFit32(this)">${esc(t.body)}</textarea></label>
-      <div class="fi32" aria-label="Add a fill in">${FILL.map(([k, l]) => `<button type="button" onmousedown="event.preventDefault()" onclick="tplIns32(${t.id},'{${k}}')">${ic2('plus', 12)}${l}</button>`).join('')}</div>
+      <div class="fi32" aria-label="Add a fill in">${FILL.map(([k, l]) => `<button type="button" onmousedown="event.preventDefault()" onclick="tplIns32(${t.id},'{${k}}')">${ic2('plus', 14)}${l}</button>`).join('')}</div>
       <div id="ts32" class="st32"${/stop/i.test(t.body) ? ' hidden' : ''}>${ic2('warn', 14)}<span>Needs a STOP opt out</span><button type="button" onclick="tplIns32(${t.id},' Reply STOP to opt out.',1)">Add it</button></div>
       <div class="fl2">Sends<div class="sg32" role="radiogroup">${WHEN.map(([k, l]) => `<button type="button" role="radio" aria-checked="${k === t.default_delay}" class="${k === t.default_delay ? 'on' : ''}" onclick="tplWhen32(${t.id},'${k}',this)">${l}</button>`).join('')}</div><input type="hidden" id="td${t.id}" value="${esc(t.default_delay || 'now')}"></div>
       <div class="ab32">${id ? `<button class="b2 dl32" onclick="delTpl(${id})">Delete</button>` : ''}<button class="b2 ghost" onclick="setTemplates()">Back</button><button class="b2 pri" onclick="saveTpl(${t.id})">${id ? 'Save' : 'Add template'}</button></div></div>`);
