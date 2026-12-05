@@ -2825,3 +2825,22 @@ body:not(.h-lsheet) .ltab3.l15:not(.pp44) .lt3{grid-template-columns:clamp(260px
   .bd3 .bh3 button.ad3,.bd3 .bh3 .bs5{width:44px!important;height:44px!important;min-height:44px!important}
   .pf2 .bar2x button{padding:0 2px!important}.pf2 .bar2x button span{white-space:normal!important;text-align:center;line-height:13px}
 }
+/* ---------- Pop ups, one layout (HAY-19, 49-popups.js) ----------
+   Same frame on every pop up: square corners, a title bar with a line under it that stays at the top,
+   choice rows running edge to edge, and one main button full width at the bottom that stays in view. */
+#sheet.v2s:not(.lsheet){border-radius:0!important;padding:0 18px!important}
+#sheet.v2s:not(.lsheet)>.sh2{position:sticky;top:0;z-index:3;min-height:52px;box-sizing:border-box;margin:0 -18px 16px!important;padding:0 6px 0 10px!important;background:var(--panel);border-bottom:1px solid var(--line2)}
+#sheet.v2s:not(.lsheet)>.sh2>b{font-size:16px!important;font-weight:600}
+#sheet.v2s:not(.lsheet)>.sb2{padding-bottom:18px}
+#sheet.v2s:not(.lsheet) .sb2>.g2{margin:0 -18px!important;border-radius:0!important;border:0!important;border-top:1px solid var(--line2)!important;border-bottom:1px solid var(--line2)!important;background:none!important}
+#sheet.v2s:not(.lsheet) .sb2>.g2>.r2{padding-left:18px!important;padding-right:18px!important;border-radius:0!important}
+#sheet.v2s:not(.lsheet) .sb2>.g2>.r2+.r2{border-top:1px solid #232831!important}
+#sheet.v2s:not(.lsheet) .sb2>.mm6s{margin:0 -18px}
+#sheet.v2s:not(.lsheet) .sb2>.mm6s>.mm6{padding:8px 18px!important}
+#sheet.v2s:not(.lsheet) .sb2>.g2:first-child,#sheet.v2s:not(.lsheet) .sb2>.mm6s:first-child{margin-top:-16px!important;border-top:0!important}
+#sheet .cx49{display:none!important}
+#sheet .ft49{position:sticky;bottom:0;z-index:3;display:flex!important;gap:8px;margin:auto -18px -18px!important;padding:12px 18px 18px!important;background:var(--panel);border-top:1px solid var(--line2)}
+#sheet .ft49>button{flex:1 1 0!important;width:auto!important;height:44px!important;min-height:44px!important;margin:0!important;border-radius:4px!important;font-size:15px!important;font-weight:600!important}
+#sheet .ft49>button:not(.cx49)~button:not(.cx49){flex:0 1 auto!important}
+@media (max-width:899px){#sheet .ft49{padding-bottom:max(18px,env(safe-area-inset-bottom))!important}#sheet.v2s:not(.lsheet){padding-bottom:0!important}}
+#sheet .ft49>button.dan49{background:var(--ns)!important;border-color:var(--ns)!important;color:#fff!important}
