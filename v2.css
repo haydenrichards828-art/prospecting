@@ -2801,3 +2801,27 @@ body:not(.h-lsheet) .ltab3.l15:not(.pp44) .lt3{grid-template-columns:clamp(260px
 @media (max-width:699px){.lb48{padding:0 16px 8px}.lb48 .seg2{width:100%}.gh48{padding:12px 16px 6px}}
 .gh48 span.no{color:#5f6876}
 @media (max-width:699px){.lr31 .tx i.ag48{white-space:normal}}
+/* Phone thumb sizes (HAY-14): every control on a phone is at least 44px on its short side (Apple's minimum for a thumb).
+   Where a row has no room to grow, the control grows into its own padding with a negative margin so nothing else moves. */
+@media (max-width:899px){
+  .ptop2 .ib3{width:44px!important;height:44px!important}
+  .ptop2 .vbk5{height:44px!important;margin:-6px 0!important;border:0!important;background:none!important;padding:0 10px 0 4px!important}
+  .pidr2 .cp2{min-height:44px!important;margin:-10px 0 -10px!important}
+  .fh6{padding:0 0 0 12px}.fh6 ol{padding:8px 0}.fh6 button{height:auto;align-self:stretch;min-height:44px!important;border:0!important;border-left:1px solid #2a4a7a!important}
+  .seg2 button,.seg2.mini button,.drops2 .seg button,.s9 .sg9 button{height:44px!important}
+  .seg2,.seg2.mini,.s9 .sg9{padding:0!important;gap:0!important}
+  .drops2 .seg{padding:0!important}
+  .s9 .ar9{width:44px!important;height:44px!important}
+  .ldots2,#sheet .lhead .lact{width:44px!important;height:44px!important}
+  .tg23 .ta23,.tg23 .tc23{height:44px!important}
+  #sheet .nd46{width:44px;height:44px;margin:-10px -12px -6px 0}
+  #sheet textarea#ln_body{min-height:44px!important}
+  #sheet .fu4 button,.ch16 button{height:44px!important;min-height:44px!important}
+  .wedit{min-height:44px!important;margin:-6px 0!important}
+  .bsd14{height:44px!important}
+  .ib15 .dbox .sm{height:44px!important;margin:-10px 0!important}
+  .bd3 .bh3{padding:0 8px 0 12px!important;min-height:52px}
+  .bd3 .bh3 button:not(.bs5):not(.ad3){min-height:44px!important;line-height:44px!important}
+  .bd3 .bh3 button.ad3,.bd3 .bh3 .bs5{width:44px!important;height:44px!important;min-height:44px!important}
+  .pf2 .bar2x button{padding:0 2px!important}.pf2 .bar2x button span{white-space:normal!important;text-align:center;line-height:13px}
+}
