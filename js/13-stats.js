@@ -61,14 +61,14 @@ function st9Paint(d){ const m=$("#main"); if(!m||S.tab!=='insights') return;
    <div class="st9">
     <div class="c9">
      <div class="h9">Phone time<small>${hasT?st9hm(act)+' total':''}</small></div>
-     <div class="pb9">${tbar}</div><div class="pl9">${tleg}</div>
+     <div class="pb9">${tbar}</div><div class="pl9">${tleg}</div><div id="pz9" class="pz9">${st9PzHTML()}</div>
      <div class="h9" style="margin-top:22px">Best time to call<small>${best?`Best ${best.d} ${hl(best.h)}, ${Math.round(best.r*100)}% pick up`:''}</small></div>
      ${enough?`<div class="hm9">${hm}</div>
      <div class="sc9"><span>Fewer answered</span><i></i><span>More</span></div>`:`<div class="bt9"><b>${(d.heat_calls||0)} of 100 calls</b><em><i style="width:${Math.min(100,d.heat_calls||0)}%"></i></em><span>Shows the hours people pick up once 100 calls are logged, ${Math.max(0,100-(d.heat_calls||0))} to go</span></div>`}
     </div>
     <div class="c9"><div class="h9">Appraisals by suburb<small>per 100</small></div><div class="sb9${subs.length>=4?' full':''}">${sub}</div></div>
    </div></div>`;
-  st9Dots(d); }
+  st9Dots(d); st9Pauses(); }
 function st9Dots(d){ const c=$('#dots9'); if(!c) return; const box=c.parentElement, W=box.clientWidth, Hh=box.clientHeight; if(!W||!Hh) return;
   const N=d.calls||0, n=Math.max(d.goal||0,N,1), dpr=devicePixelRatio||1; c.width=Math.round(W*dpr); c.height=Math.round(Hh*dpr); c.style.width=W+'px'; c.style.height=Hh+'px';
   const x=c.getContext('2d'); x.scale(dpr,dpr); const cs=getComputedStyle(document.documentElement);
@@ -77,6 +77,16 @@ function st9Dots(d){ const c=$('#dots9'); if(!c) return; const box=c.parentEleme
   const seq=[]; ST9_K.forEach(([k])=>{ for(let i=0;i<(d.mix||{})[k];i++) seq.push(col[k]); });
   for(let i=0;i<n;i++){ const rr=Math.floor(i/cols), k=i%cols; x.fillStyle=seq[i]||'#1a1f26'; const px=k*cw, py=rr*ch, w=Math.max(.8,cw-g), h=Math.max(.8,ch-g);
     if(r&&x.roundRect){ x.beginPath(); x.roundRect(px,py,w,h,r); x.fill(); } else x.fillRect(px,py,w,h); } }
+// Longest pauses today (HAY-9): the 2 to 10 minute gaps between calls, from work_stats, longest first
+const PZ9={t:0,d:null};
+function st9PzHTML(){ const all=PZ9.d||[], p=all.slice(0,5); if(!p.length) return '';
+  const tot=all.reduce((a,x)=>a+(+x.secs||0),0), tm=v=>esc(String(v||'').replace(/\s+/g,'').toLowerCase());
+  return `<div class="h9">Longest pauses today<small>${st9hm(tot)} in pauses</small></div><div class="pr9">${p.map(x=>`<div title="${tm(x.from_at)} to ${tm(x.to_at)}"><b>${st9hm(x.secs)}</b><span>${tm(x.from_at)}</span></div>`).join('')}</div>`; }
+async function st9Pauses(){ if(PZ9.d&&Date.now()-PZ9.t<60000) return;
+  const old=st9PzHTML(); try{ PZ9.d=(await api('work_stats',{days:1})).pauses_today||[]; PZ9.t=Date.now(); }catch{ return; }
+  const el=$('#pz9'), h=st9PzHTML(); if(!el||h===old) return; el.innerHTML=h;
+  // the dots chart takes whatever height is left, so draw it again at its new size
+  const [a]=st9Range(ST9.per,ST9.off), d=ST9.cache[ST9.per+'|'+st9Iso(a)]; if(d) st9Dots(d); }
 async function st9Show(){ const m=$("#main"); if(!m) return; const [a]=st9Range(ST9.per,ST9.off), key=ST9.per+'|'+st9Iso(a);
   if(ST9.cache[key]) return st9Paint(ST9.cache[key]);
   if(!m.querySelector('.s9')) m.innerHTML='<div class="s9"><p class="no9" style="padding:24px 0">Loading stats</p></div>';
