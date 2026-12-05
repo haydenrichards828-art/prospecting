@@ -2752,7 +2752,7 @@ body:not(.h-lsheet) .ltab3.l15:not(.pp44) .lt3{grid-template-columns:clamp(260px
 .gf42{padding:8px 0;border-top:1px solid var(--line2);gap:6px!important}
 .gf42:first-child{border-top:0;padding-top:0}
 .gc42{display:flex;flex-wrap:wrap;gap:4px}
-.gc42 i{font-style:normal;display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 10px;border-radius:4px;background:#1a1f26;border:1px solid #2c333d;color:#f2f4f7;font-size:13px;font-weight:600;white-space:nowrap}
+.gc42 i{font-style:normal;display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 8px;border-radius:4px;background:#1a1f26;border:1px solid #2c333d;color:#f2f4f7;font-size:13px;font-weight:600;white-space:nowrap}
 .gc42 i[style]::before{content:"";width:8px;height:8px;border-radius:2px;background:var(--c)}
 .gf42 p{margin:0;font-size:12px;font-weight:400;color:var(--t3)}
 .gw42{border-top:1px solid var(--line2);margin:0 -16px;padding:0 16px}
