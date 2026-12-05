@@ -2,6 +2,8 @@
 // The price reads plainly ("$650k to $700k", "Off market") instead of the raw website text or "$ — no price", which
 // also tidies the text message a home is pitched with. The match count moves to its own column on the right, so a
 // wide screen is not one long empty row and the homes with the most interested leads stand out at a glance.
+// HAY-29 (5 Dec): the matches are one small green tag, "2 to call". Buyers in other areas only show (grey, "3 nearby")
+// when nobody in the home's own area matches. Tapping the home still opens the full buyer list.
 (function(){
   window.priceShown = function(t){
     const lo = t.price_min, hi = t.price_max;
@@ -19,6 +21,6 @@
     return `<div class="ls31">` + ts.map(t => { const by = buyersFor(t), top = by.filter(x => x.m.tier === 1).length;
       return `<button class="lr31" onclick="openListingMatches(${t.id})">${thumb(t, 64)}
         <span class="tx"><b>${esc(t.address)}${t.suburb ? `, ${esc(t.suburb)}` : ''}</b><em>${esc(listingLine(t))}</em></span>
-        <span class="mt${top ? '' : ' no'}">${top ? `<b>${top}</b><span><em>${top === 1 ? 'buyer to call' : 'buyers to call'}</em>${by.length > top ? `<i>${by.length - top} more in other areas</i>` : ''}</span>` : by.length ? `<em>${by.length} in other areas</em>` : '<em>No buyers match yet</em>'}</span>${ic2('chev', 16)}</button>`; }).join('') + '</div>';
+        <span class="mt${top ? '' : ' no'}">${top ? `${top} to call` : by.length ? `${by.length} nearby` : 'None yet'}</span>${ic2('chev', 16)}</button>`; }).join('') + '</div>';
   };
 })();

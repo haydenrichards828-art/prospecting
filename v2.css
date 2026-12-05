@@ -2748,3 +2748,8 @@ body:not(.h-lsheet) .ltab3.l15:not(.pp44) .lt3{grid-template-columns:clamp(260px
 .mtp44 .r{display:flex;justify-content:space-between;align-items:center;height:32px;padding:0 12px;border-bottom:1px solid #232831}.mtp44 .r:last-child{border-bottom:0}.mtp44 .r span{color:#a3acb9}
 .mtp44 .r b{display:flex;align-items:center;gap:7px;font-weight:600;font-variant-numeric:tabular-nums}.mtp44 .r i{width:8px;height:8px;border-radius:50%}
 @media (max-width:899px){.mtp44{right:10px;width:auto}}
+/* HAY-29: matches are one small tag at the right, same on phone and computer. Green = buyers in the area to call,
+   grey = only nearby buyers or none. Sharp corners, fixed width so the tags line up down the list. */
+.lr31 .mt,.lr31 .mt.no{display:inline-flex!important;align-items:center;justify-content:center;grid-column:auto!important;grid-row:auto!important;min-width:84px!important;height:28px;margin:0!important;padding:0 10px;gap:0;border:1px solid #2f6b4a;border-radius:0;background:#16261e;color:#7ee2a8;font-size:13px;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.lr31 .mt.no{border-color:#363e4b;background:none;color:#858e9c;font-weight:500}
+@media (max-width:699px){.lr31{grid-template-columns:auto minmax(0,1fr) auto!important}.lr31>svg{display:none}.lr31 .mt,.lr31 .mt.no{min-width:76px!important;padding:0 8px}}
