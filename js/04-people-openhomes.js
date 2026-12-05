@@ -155,7 +155,7 @@ function importSheet(listId){ S.imp=null;
   // (5 Dec, HAY-21) Property is typed, not picked from a dropdown. Dignam listings come up as she types; tapping one links it
   openSheet2(listId?'Add more enquiries':'Import enquiries',`${listId?'':`<label class="fl2 aw16" id="im_addrw">Property<input id="im_addr" placeholder="Type the address" autocomplete="off" oninput="impAddr(this.value)" onkeydown="if(event.key==='Escape')$('#im_hits').innerHTML=''"><div id="im_hits" class="qhits2"></div></label>
    <label class="fl2">Open home day and time<input type="datetime-local" id="im_open"></label>`}
-   <label class="fl2">Export from the CRM (CSV, Excel or PDF)<input type="file" id="im_file" accept=".csv,.xlsx,.xls,.pdf,text/csv,application/pdf" onchange="impFile(this.files[0])"></label>
+   <label class="fl2">Export from the CRM (CSV, Excel or PDF)<span class="fpk21"><input type="file" id="im_file" accept=".csv,.xlsx,.xls,.pdf,text/csv,application/pdf" onchange="$('#im_fn').textContent=this.files[0]?.name||'No file chosen';impFile(this.files[0])"><span class="fpk21b">Choose file</span><span class="fpk21n" id="im_fn">No file chosen</span></span></label>
    <label class="fl2">Or paste the rows<textarea id="im_paste" rows="3" placeholder="Copy the enquiry list in the CRM, including the headings, and paste it here" oninput="impParse(this.value)"></textarea></label>
    <p class="hint2" id="im_res" aria-live="polite"></p>
    <button class="b2 pri" id="im_go" onclick="impGo(${listId||'null'})" disabled>Import</button>`,listId?`elSettings(${listId})`:null);
