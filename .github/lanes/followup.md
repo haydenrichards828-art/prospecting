@@ -5,7 +5,8 @@ Start EVERY Linear comment you write with the robot emoji 🤖 followed by a spa
 Only act if the issue is In Review or Done. Otherwise stop.
 Decide what his comment means:
 1. Approval (for example "yes", "good", "looks good", "perfect"): move the issue to Done, comment "🤖 Marked done", stop.
-2. A question: answer it in a short comment and stop. Do not change anything.
+2. A request to SEE something (for example "give me a screenshot", "show me how it looks"): open the app in demo mode (#demo) with Playwright, take phone (390 wide) and desktop (1280 wide) screenshots of what the issue is about, upload them with the Linear prepare_file_upload tool (PUT with curl to the returned URL and headers), and post them in a comment with one line captions. Change nothing.
+2b. A question: answer it in a short comment and stop. Do not change anything.
 3. A change or a fix (for example "make it bigger", "still broken on my phone"): move the issue to In Progress, comment "🤖 On it", make the change following the lane rules below that match the issue's Area label (User interface or User experience = Screens; Algorithm or Data = Database; Back end = Server), then comment what changed and move it back to In Review.
 4. Unclear: ask one short question in a comment and stop.
 Never put a key, token or contact data in the repo, a comment or a commit.
