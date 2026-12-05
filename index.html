@@ -204,10 +204,10 @@ body.srch header nav{display:none}body.srch .hsearch{max-width:none;flex:1 1 aut
 @media (max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}}
 body.h-dialer .wrap{padding-bottom:16px!important}
 </style>
-<link rel="preload" href="js/01-base.js?v=396" as="script">
-<link rel="preload" href="js/02-calls.js?v=396" as="script">
-<link rel="preload" href="js/03-leads-pipeline-settings.js?v=396" as="script">
-<link rel="stylesheet" href="v2.css?v=396">
+<link rel="preload" href="js/01-base.js?v=397" as="script">
+<link rel="preload" href="js/02-calls.js?v=397" as="script">
+<link rel="preload" href="js/03-leads-pipeline-settings.js?v=397" as="script">
+<link rel="stylesheet" href="v2.css?v=397">
 </head>
 <body>
 <div id="app"></div>
@@ -279,7 +279,6 @@ function demoApi(action, body){
       return {days_back:d,totals:{calls:62*k,answered:21*k,appraisals:Math.round(0.9*k),active_s:Math.round(2.4*3600*k),breaks:2*k,break_s:1700*k,days:k,timed:58*k,prep_s:19,ring_s:34,talk_s:96,wrap_s:11,cycle_s:139},
         wrap_by_outcome:[{outcome:"no_answer",n:41*k,wrap_s:8},{outcome:"not_interested",n:12*k,wrap_s:6},{outcome:"call_back",n:6*k,wrap_s:31},{outcome:"lead",n:2*k,wrap_s:44},{outcome:"appraisal",n:1*k,wrap_s:52}],
         by_hour:[[9,14,4],[10,16,5],[11,12,3],[16,9,4],[17,11,5]].map(([h,c,a])=>({h,calls:c*k,answered:a*k,appraisals:0,days:k})),
-        pauses_today:[["10:12 am","10:21 am",522],["11:40 am","11:48 am",468],["9:31 am","9:38 am",410],["2:05 pm","2:11 pm",352],["3:47 pm","3:52 pm",301],["9:58 am","10:02 am",236],["1:14 pm","1:17 pm",181]].map(([from_at,to_at,secs])=>({from_at,to_at,secs,mins:Math.round(secs/6)/10})),
         long_gaps:[{from_at:"Thu 12 Nov 10:42am",mins:24},{from_at:"Wed 11 Nov 11:15am",mins:16}],skips:{n:4*k,med_s:9}}; }
     case "seen_matches": { demoLeads(D); const l=D.leads.find(x=>x.id===body.id); if(l) l.seen_listings=[...(l.seen_listings||[]),...body.ids]; return {ok:true}; }
     case "make_lead": { demoLeads(D); const id=Date.now(); D.leads.unshift({id,name:"New lead",status:"Lead",temperature:"Warm",follow_up:addDaysKey(3),buy:{},notes:[]}); return {lead_id:id}; }
@@ -1645,50 +1644,50 @@ window.__boot=()=>{ render(); };
 if (!DEMO && "serviceWorker" in navigator && location.protocol==="https:") navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script>
 <!-- The new design, in load order. Each file wraps functions from the ones before it, so the order matters. -->
-<script src="js/00-format.js?v=396"></script>
-<script src="js/01-base.js?v=396"></script>
-<script src="js/02-calls.js?v=396"></script>
-<script src="js/03-leads-pipeline-settings.js?v=396"></script>
-<script src="js/04-people-openhomes.js?v=396"></script>
-<script src="js/05-messages-sidebar.js?v=396"></script>
-<script src="js/06-fixes-20nov.js?v=396"></script>
-<script src="js/07-crm-callsheets.js?v=396"></script>
-<script src="js/08-card-drops.js?v=396"></script>
-<script src="js/09-tracking-instant.js?v=396"></script>
-<script src="js/10-feel.js?v=396"></script>
-<script src="js/11-tracking-review.js?v=396"></script>
-<script src="js/12-needs-number-rail.js?v=396"></script>
-<script src="js/13-stats.js?v=396"></script>
-<script src="js/14-latest.js?v=396"></script>
-<script src="js/15-inbox.js?v=396"></script>
-<script src="js/16-glmap.js?v=396"></script>
-<script src="js/17-photos.js?v=396"></script>
-<script src="js/18-add-person.js?v=396"></script>
-<script src="js/19-phone-link.js?v=396"></script>
-<script src="js/20-map-speed.js?v=396"></script>
-<script src="js/21-list-calls.js?v=396"></script>
-<script src="js/22-rail.js?v=396"></script>
-<script src="js/23-leads-pipeline.js?v=396"></script>
-<script src="js/24-houses.js?v=396"></script>
-<script src="js/25-board-peek.js?v=396"></script>
-<script src="js/26-board-drag.js?v=396"></script>
-<script src="js/27-drop-finder.js?v=396"></script>
-<script src="js/28-call-fit.js?v=396"></script>
-<script src="js/29-lead-fit.js?v=396"></script>
-<script src="js/31-listings.js?v=396"></script>
-<script src="js/32-templates.js?v=396"></script>
-<script src="js/33-health.js?v=396"></script>
-<script src="js/34-errors.js?v=396"></script>
-<script src="js/35-money.js?v=396"></script>
-<script src="js/36-undo.js?v=396"></script>
-<script src="js/37-weak-spots.js?v=396"></script>
-<script src="js/38-contacts.js?v=396"></script>
-<script src="js/39-appraisals.js?v=396"></script>
-<script src="js/40-facts.js?v=396"></script>
-<script src="js/41-teams.js?v=396"></script>
-<script src="js/42-standard.js?v=396"></script>
-<script src="js/43-called.js?v=396"></script>
-<script src="js/44-address-book.js?v=396"></script>
+<script src="js/00-format.js?v=397"></script>
+<script src="js/01-base.js?v=397"></script>
+<script src="js/02-calls.js?v=397"></script>
+<script src="js/03-leads-pipeline-settings.js?v=397"></script>
+<script src="js/04-people-openhomes.js?v=397"></script>
+<script src="js/05-messages-sidebar.js?v=397"></script>
+<script src="js/06-fixes-20nov.js?v=397"></script>
+<script src="js/07-crm-callsheets.js?v=397"></script>
+<script src="js/08-card-drops.js?v=397"></script>
+<script src="js/09-tracking-instant.js?v=397"></script>
+<script src="js/10-feel.js?v=397"></script>
+<script src="js/11-tracking-review.js?v=397"></script>
+<script src="js/12-needs-number-rail.js?v=397"></script>
+<script src="js/13-stats.js?v=397"></script>
+<script src="js/14-latest.js?v=397"></script>
+<script src="js/15-inbox.js?v=397"></script>
+<script src="js/16-glmap.js?v=397"></script>
+<script src="js/17-photos.js?v=397"></script>
+<script src="js/18-add-person.js?v=397"></script>
+<script src="js/19-phone-link.js?v=397"></script>
+<script src="js/20-map-speed.js?v=397"></script>
+<script src="js/21-list-calls.js?v=397"></script>
+<script src="js/22-rail.js?v=397"></script>
+<script src="js/23-leads-pipeline.js?v=397"></script>
+<script src="js/24-houses.js?v=397"></script>
+<script src="js/25-board-peek.js?v=397"></script>
+<script src="js/26-board-drag.js?v=397"></script>
+<script src="js/27-drop-finder.js?v=397"></script>
+<script src="js/28-call-fit.js?v=397"></script>
+<script src="js/29-lead-fit.js?v=397"></script>
+<script src="js/31-listings.js?v=397"></script>
+<script src="js/32-templates.js?v=397"></script>
+<script src="js/33-health.js?v=397"></script>
+<script src="js/34-errors.js?v=397"></script>
+<script src="js/35-money.js?v=397"></script>
+<script src="js/36-undo.js?v=397"></script>
+<script src="js/37-weak-spots.js?v=397"></script>
+<script src="js/38-contacts.js?v=397"></script>
+<script src="js/39-appraisals.js?v=397"></script>
+<script src="js/40-facts.js?v=397"></script>
+<script src="js/41-teams.js?v=397"></script>
+<script src="js/42-standard.js?v=397"></script>
+<script src="js/43-called.js?v=397"></script>
+<script src="js/44-address-book.js?v=397"></script>
 <script>
 // If one of the app's files failed to load (a dropped connection, or GitHub mid update), reload once instead of
 // showing a half working screen. A second failure in a row is left alone so it can't loop.
@@ -1696,7 +1695,7 @@ if (!DEMO && "serviceWorker" in navigator && location.protocol==="https:") navig
   try { if (ok) { sessionStorage.removeItem('dp_rl'); return; }
     if (!sessionStorage.getItem('dp_rl')) { sessionStorage.setItem('dp_rl', '1'); setTimeout(function(){ location.reload(); }, 800); } } catch (e) {} })();
 </script>
-<script>if (window.DEMO_ON) document.write('<script src="demo.js?v=396"><\/script>');</script>
+<script>if (window.DEMO_ON) document.write('<script src="demo.js?v=397"><\/script>');</script>
 <script>window.__boot();</script>
 </body>
 </html>
