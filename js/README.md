@@ -27,4 +27,4 @@ way round, so keep the order. tools/PATCHES.md lists every wrapper and what it i
 | 44-address-book.js | Every address kept on the phone (names and numbers too), so search answers as you type with no wait on the server (HAY-10) |
 
 New work goes in a new numbered file (or the end of 14) rather than in the middle of an older one.
-| 44-map-meter.js | Card drop map speed meter: measures every zoom and drag on the device in use, shown by the speed button on the map (HAY-13) |
+| 45-map-meter.js | Card drop map speed meter: measures every zoom and drag on the device in use, shown by the speed button on the map (HAY-13) |
