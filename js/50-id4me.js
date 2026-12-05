@@ -6,7 +6,7 @@
 // Still one home at a time by hand: no bulk checking through their website. Logging in stays on iD4me (we never hold the password).
 let id4trip50 = null;   // { addr, at } while a lookup is under way
 function id4open50(){
-  let w = null; try { w = window.open('', 'id4me'); } catch {}
+  let w = null; try { w = window.open('', 'id4me2'); } catch {}   // new name: a tab left on the old wrong address (id4me.com.au) is not reused
   if (!w) { window.open(ID4ME8, '_blank'); return; }
   try { if (!w.location.href || w.location.href === 'about:blank') w.location.href = ID4ME8; } catch { /* already on iD4me */ }
   try { w.focus(); } catch {}

@@ -76,7 +76,7 @@ async function nnCopy8(id){ const r=(S.nn8rows||[]).find(x=>x.property_id===id);
 // iD4me (5 Dec, HAY-7): copy the address, open iD4me search in a new tab, and open the number box ready to paste into.
 // One home at a time by hand; bulk checking through their website is not allowed.
 const ID4ME8='https://id4me.me/';   // iD4me's own login (id4me.biz links here); id4me.com.au is not theirs
-async function nnId8(id){ window.open(ID4ME8,'id4me','noopener'); await nnCopy8(id); nnAdd8(id); toast('Address copied. Search it on iD4me, then paste the number here'); }
+async function nnId8(id){ window.open(ID4ME8,'id4me2','noopener'); await nnCopy8(id); nnAdd8(id); toast('Address copied. Search it on iD4me, then paste the number here'); }
 
 // ---------- Quick notes live inside the note box (23 Nov) ----------
 // One box: what you type on top, the quick notes along its bottom edge, fading out at the right instead of being cut off
