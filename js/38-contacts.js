@@ -15,10 +15,10 @@
   window.numBtn = (function(o){ return function(r, cls){ const h = o(r, cls);
     if (cls !== 'num2' || !r || !r.phone || r.callback || (r.signals || []).includes('probate')) return h;
     // what the CRM report says about them, on one quiet line: details age, prospective vendor, past appraisal (2 Dec)
-    const bits = [age(r) > 2 ? `Details from ${yr(r)}` : '', r.crm_vendor ? 'CRM prospective vendor' : '',
+    const bits = [age(r) > 2 ? `Details from ${yr(r)}` : '', r.crm_vendor ? 'CRM vendor' : '',
       r.crm_appraisal_price ? `appraised ${money(+r.crm_appraisal_price)}${r.crm_appraisal_date ? ' in ' + String(r.crm_appraisal_date).slice(0, 4) : ''}` : '',
       r.owner_address && /Owner Absentee/i.test(r.crm_classes || '') ? 'lives elsewhere' : ''].filter(Boolean);
-    const old = bits.length ? `<em class="ag38${age(r) > 2 ? ' st38' : ''}">${esc(bits.join(', ').replace(/^./, c => c.toUpperCase()))}</em>` : '';
+    const old = bits.length ? `<em class="ag38${age(r) > 2 ? ' st38' : ''}" title="${esc(bits.join(', ').replace('CRM vendor', 'prospective vendor in the CRM'))}">${esc(bits.join(', ').replace(/^./, c => c.toUpperCase()))}</em>` : '';
     return h + `<div class="wn38">${old}<button class="id38" onclick="id4me38(${r.property_id})" title="Copy the address, open iD4me, then paste the new number">iD4me</button><button onclick="wrong38(${r.property_id},'wrong_number')">Wrong number</button><button onclick="wrong38(${r.property_id},'wrong_person')">Wrong person</button></div>`; }; })(window.numBtn);
 
   window.wrong38 = function(pid, kind){

@@ -2500,9 +2500,9 @@ body.h-ls31 .pg2{padding:0 0 24px!important;max-width:none!important}
 .r22 button.w22{padding-top:6px!important;padding-bottom:6px!important}
 
 /* Wrong number and Wrong person under the number on the call screen (2 Dec) */
-.wn38{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin-top:8px;flex-wrap:wrap}
-.wn38 .ag38{font-style:normal;font-size:13px;color:#a3acb9;margin-right:auto}.wn38 .ag38.st38{color:#ffc864}
-.wn38 button{height:32px;min-height:32px!important;padding:0 12px;border-radius:4px;background:#1b2029;border:1px solid #363e4b;color:#f2f4f7;font-size:13px;font-weight:600}
+.wn38{display:flex;align-items:center;justify-content:flex-end;gap:6px;margin-top:8px;flex-wrap:nowrap;min-width:0}
+.wn38 .ag38{font-style:normal;font-size:13px;color:#a3acb9;margin-right:auto;flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.wn38 .ag38.st38{color:#ffc864}
+.wn38 button{flex:none;white-space:nowrap;height:32px;min-height:32px!important;padding:0 8px;border-radius:4px;background:#1b2029;border:1px solid #363e4b;color:#f2f4f7;font-size:13px;font-weight:600}
 .wn38 button:hover{border-color:#5b6576;color:#fff}
 .wn38 .id38{color:#8fb4ff}
 /* Appraisal result (2 Dec): the top of an appraisal's sheet. Our price beside their hope, the gap, other agents, the next follow up */
