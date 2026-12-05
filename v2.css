@@ -2782,3 +2782,11 @@ body:not(.h-lsheet) .ltab3.l15:not(.pp44) .lt3{grid-template-columns:clamp(260px
   .gt42 svg{display:none}
   .gw42>.gd42{display:flex;padding-bottom:0}
 }
+/* Purchased tab (HAY-24): date and arrow on the right of each row */
+.pu46 .pd46{display:flex;align-items:center;gap:4px;font-size:13px;font-weight:700;color:var(--t2);white-space:nowrap}
+.pe46{margin-top:12px}.pe46 .pi46{display:grid;place-items:center;width:32px;height:32px;background:var(--sub);color:#7ee2a8}
+.pg2.pu46p .ph2 .seg2 button{min-width:0}
+@media (max-width:899px){.pg2.pu46p{padding-left:0!important;padding-right:0!important}.pg2.pu46p>.ph2{padding-left:16px!important;padding-right:16px!important}.pg2.pu46p .ph2 .seg2 button{flex:1 1 auto;padding:0 6px!important;font-size:13px!important}.pg2.pu46p .pu46{margin-left:0!important;margin-right:0!important}}
+@media (min-width:900px){.pg2.pu46p{padding:0 0 24px!important;max-width:none!important}.pg2.pu46p>.ph2{margin:0;padding:10px 20px;min-height:60px;box-sizing:border-box;border-bottom:1px solid #363e4b}.pg2.pu46p>.ph2 h1{font-size:20px}.pg2.pu46p .pu46{margin:0}}
+/* with a lead open beside the list on a laptop, the three tabs leave Add as just its plus so nothing is cut off */
+@media (min-width:900px) and (max-width:1399px){body.h-lsheet header.top2 .b2.pri .hide-phone{display:none}body.h-lsheet header.top2 .seg2 button{padding:0 10px!important}}

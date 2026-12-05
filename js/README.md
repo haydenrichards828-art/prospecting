@@ -29,3 +29,4 @@ way round, so keep the order. tools/PATCHES.md lists every wrapper and what it i
 New work goes in a new numbered file (or the end of 14) rather than in the middle of an older one.
 | 45-map-meter.js | Card drop map speed meter: measures every zoom and drag on the device in use, shown by the speed button on the map (HAY-13) |
 | 46-delete-note.js | Delete a note on a lead: a bin on each note in the lead panel, a quick confirm on the note, then delete_lead_note on the server (HAY-31) |
+| 47-purchased.js | Purchased: a lead status for someone who has bought; they leave Leads and the call list and sit under a Purchased tab (HAY-24) |
