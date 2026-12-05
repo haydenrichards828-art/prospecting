@@ -135,15 +135,15 @@ const MODES15 = { needs: 'Only when it needs me', every: 'Every message', never:
 .ib15 .ip{width:280px;background:var(--panel);border-left:1px solid var(--line2);overflow-y:auto;padding:22px 20px}
 .ib15 .dbox{margin:0 0 4px;padding:0 4px 0 10px;min-height:34px;border-radius:6px;background:none;border:0;display:flex;flex-direction:column;gap:6px}
 .ib15 .dbox.fo{background:none}
-.ib15 .dbox b{font-size:13px;line-height:18px;font-weight:500;color:var(--t2);min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ib15 .dbox.fo b{color:#cfe0ff}.ib15 .dbox span{font-size:12px;line-height:16px;color:var(--t2)}
-.ib15 .dbox .sm{height:26px;min-height:0;min-width:0;padding:0 8px;flex:none;border-color:#363e4b;font-weight:500}.ib15 .dbox.fo .sm{border-color:#2f5fbf}
+.ib15 .dbox b{font-size:13px;line-height:18px;font-weight:400;color:var(--t2);min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ib15 .dbox.fo b{color:#cfe0ff}.ib15 .dbox span{font-size:12px;line-height:16px;color:var(--t2)}
+.ib15 .dbox .sm{height:24px;min-height:0;min-width:0;padding:0 8px;flex:none;border-color:#363e4b;font-weight:600}.ib15 .dbox.fo .sm{border-color:#2f5fbf}
 .ib15 .dbox div{display:flex;gap:10px;align-items:center}
 .ib15 .sm{height:30px;padding:0 10px;border-radius:6px;border:1px solid #636d7e;background:transparent;color:var(--t1);font-size:12px;font-weight:600;cursor:pointer}
 .ib15 .ln{font-size:12px;font-weight:600;color:var(--accT);background:none;border:0;padding:0;cursor:pointer}
-.ib15 .rw{width:100%;display:flex;align-items:center;gap:10px;min-height:34px;padding:0 10px;border:0;border-radius:6px;background:transparent;color:var(--t2);font-size:14px;text-align:left;cursor:pointer}
+.ib15 .rw{width:100%;display:flex;align-items:center;gap:10px;min-height:32px;padding:0 10px;border:0;border-radius:4px;background:transparent;color:var(--t2);font-size:14px;text-align:left;cursor:pointer}
 .ib15 .rw:hover{background:var(--sub)}.ib15 .rw.on{background:#162544;color:var(--t1)}.ib15 .rw.b{color:var(--t1);font-weight:700}.ib15 .rw.mu{color:var(--t3)}
 .ib15 .rw .nm{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ib15 .av{flex:0 0 20px;height:20px;border-radius:5px;background:#323a46;color:#fff;font-size:10px;line-height:20px;font-weight:600;text-align:center}
+.ib15 .av{flex:0 0 20px;height:20px;border-radius:4px;background:#323a46;color:#fff;font-size:12px;line-height:20px;font-weight:600;text-align:center}
 .ib15 .av.ag{background:#1d4ed8}.ib15 .av.big{flex-basis:36px;height:36px;border-radius:8px;font-size:13px;line-height:36px}
 .ib15 .bd{min-width:20px;height:20px;padding:0 6px;box-sizing:border-box;border-radius:999px;background:var(--acc);color:#fff;font-size:12px;line-height:20px;font-weight:600;text-align:center}
 .ib15 .sec{margin-top:14px}.ib15 .sec>button{display:flex;align-items:center;gap:6px;height:28px;padding:0 6px;border:0;background:none;color:var(--t2);font-size:13px;font-weight:600;cursor:pointer}
@@ -227,7 +227,7 @@ async function view15(){
      <div class="ms" id="ms15">${out.join('')}</div>
      <div class="cp">${menu ? `<div class="menu"><b style="display:block;padding:4px 8px;font-size:12px;color:var(--t2)">Templates</b>${hits.length ? hits.map((x, i) => `<button onclick="tp15(${i})"><b>${esc(x.n)}</b><small>${esc(x.b)}</small></button>`).join('') : '<p style="margin:6px 8px;color:var(--t2)">No template called that.</p>'}</div>` : ''}
       <div class="box"><label for="ib15d" class="sr15" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Message to ${esc(t.name)}</label><textarea id="ib15d" placeholder="Message ${esc(t.name)}" oninput="draft15(this.value)" onkeydown="if(event.key==='Enter'&&(event.metaKey||event.ctrlKey)){event.preventDefault();send15()}">${esc(d)}</textarea>
-      <div class="cb15"><span>/ for templates</span><button class="b2 pri" style="height:34px" onclick="send15()">${ic2('send', 16)}Send</button></div></div></div>`;
+      <div class="cb15"><span>/ for templates</span><button class="b2 pri" style="height:36px" onclick="send15()">${ic2('send', 16)}Send</button></div></div></div>`;
     if (t.kind === 'lead' && t.lead){ const l = t.lead;
       side = `<aside class="ip" aria-label="Lead details"><div style="display:flex;gap:12px;align-items:center;margin-bottom:20px"><span class="av big" aria-hidden="true" style="flex-basis:48px;height:48px;line-height:48px;font-size:16px">${ini15(l.name || t.name)}</span><div><b style="font-size:16px">${esc(l.name || t.name)}</b><div style="font-size:13px;color:var(--t2)">${esc(l.stage)}</div></div></div>
        <dl>${[['Address', l.address], ['Next step', l.next], ['Phone', l.phone], ['OK to message', l.ok]].filter(x => x[1]).map(x => `<div><dt>${x[0]}</dt><dd>${esc(x[1])}</dd></div>`).join('')}</dl>
