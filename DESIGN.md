@@ -77,3 +77,5 @@ Every screen and pop up uses only these. `node tools/with_server.js node tools/d
 | Shadows | inset bottom hairline, inset 1px outline, lift 0 8px 24px, search focus ring |
 
 Fourth pass (5 December): the toast is dark like everything else (#2a303a, blue Undo); maps use Inter, not the map library's Helvetica; map panels use the lift shadow and hug their content on phones; a lone last option in a two column pop up spans both columns so it never wraps.
+
+Fifth pass (5 December): a home photo that has not loaded shows the grey house placeholder everywhere; a home with no number keeps the call button's square (dashed, phone with a slash) instead of loose text; the map error sits in the middle of the map with its icon; Card drops Map and List fill the width on phones; Appraisals, Listed and Sold rows line up with their tabs on phones.

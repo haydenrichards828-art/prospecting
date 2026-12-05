@@ -2555,7 +2555,7 @@ body.h-ls31 .pg2{padding:0 0 24px!important;max-width:none!important}
 .tb23{display:none!important}
 .bd3 .cd3{cursor:pointer}
 .bm3.sd42{color:#a3acb9!important}
-.nn42{font-size:13px;color:#858e9c;white-space:nowrap}
+.nn42{width:40px;height:36px;flex:none;display:grid;place-items:center;border-radius:4px;border:1px dashed #363e4b;color:#636b79}
 
 /* 2 Dec: no follow up column. The groups already say when; an overdue row keeps only a red dot beside the call button */
 .ltab3.l15 .lt3{grid-template-columns:minmax(220px,1.2fr) minmax(220px,2.4fr) 24px 64px!important}
@@ -2850,3 +2850,14 @@ body .leaflet-container,body .maplibregl-map{font-family:Inter,system-ui,-apple-
 .toast{background:#2a303a!important;color:#f2f4f7!important;border:1px solid #363e4b;box-shadow:0 8px 24px rgba(0,0,0,.5)!important}
 .toast button{background:#2563eb!important;color:#fff!important;border-radius:4px!important}
 .swo19>button:last-child:nth-child(odd){grid-column:1/-1}
+
+/* HAY-18 fifth pass: odd spots found by looking at every screen again */
+/* a home photo that has not loaded shows the same grey house as Leads and the board, not a blank box */
+.th3{background:#2a303a url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%23858e9c' stroke-width='2.2' stroke-linejoin='round'%3E%3Cpath d='M3 11l9-7 9 7v9H3z'/%3E%3C/svg%3E") center/20px no-repeat!important}
+/* map could not load: icon and words sit together in the middle of the map */
+.dmap>.empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:16px!important;margin:0}
+.dmap>.empty i{margin:0}
+/* Card drops on a phone: Map and List fill the width like every other tab pair */
+@media (max-width:899px){.drops2 .dtb5>.seg{display:flex;flex:1 1 100%}.drops2 .dtb5>.seg button{flex:1 1 0;justify-content:center}}
+/* Appraisals, Listed and Sold on a phone: rows line up with their tabs, like the Calls list */
+@media (max-width:899px){.pp2 .lg4{padding-left:0!important;padding-right:0!important}}

@@ -200,7 +200,7 @@ function drawList2(){
       <div class="nm3"><b>${esc(/^probate/i.test(r.owner_name||'')?'Deceased estate':(people(r.owner_name)[0]||'Owner unknown'))}</b><span>${esc(r.street_address||'')}${S.lsub===SOL_GROUP&&r.suburb?', '+esc(r.suburb):''}</span></div>
       <div class="why3"><b class="wy4">${esc(short4(ws))}</b><span class="wb4">${r.last_sale_date?'Bought '+String(r.last_sale_date).slice(0,4)+(r.last_sale_price?' for '+esc(price2(r.last_sale_price)):''):'No sale on record'}</span></div>
       <div class="lc3">${lastC(r)}</div>
-      <div class="ac3">${ph&&!r.today_outcome?`<button class="cl3" aria-label="Call ${esc(people(r.owner_name)[0]||'')}" onclick="event.stopPropagation();listCall21(${id},'${esc(String(ph).replace(/[^0-9+]/g,''))}')">${ic2('phone',20,'#fff')}</button>`:r.today_outcome?'':'<span class="nn42">No number</span>'}<span class="ch3">${chev2()}</span></div></div>`; }).join(''):'<p class="emptyline" style="padding:24px">Nobody left here today.</p>'}</div>
+      <div class="ac3">${ph&&!r.today_outcome?`<button class="cl3" aria-label="Call ${esc(people(r.owner_name)[0]||'')}" onclick="event.stopPropagation();listCall21(${id},'${esc(String(ph).replace(/[^0-9+]/g,''))}')">${ic2('phone',20,'#fff')}</button>`:r.today_outcome?'':`<span class="nn42" role="img" title="No number" aria-label="No number">${ic2('phone',20).replace('"/></svg>','M3 3l18 18"/></svg>')}</span>`}<span class="ch3">${chev2()}</span></div></div>`; }).join(''):'<p class="emptyline" style="padding:24px">Nobody left here today.</p>'}</div>
    </div></div>`;
 }
 async function copyAddr(id){ const r=queue().find(x=>x.property_id===id); if(!r) return; const t=[r.street_address,r.suburb].filter(Boolean).join(', ');
