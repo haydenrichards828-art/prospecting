@@ -43,12 +43,20 @@ jobs:
           }}
           JSON
           { echo 'PROMPT<<EOP'; cat /tmp/prompt.md; echo 'EOP'; } >> "$GITHUB_ENV"
+      - name: Clean the Claude token (copying from Terminal can add a line break)
+        id: tok
+        env:
+          RAW: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+        run: |
+          T=$(printf '%s' "$RAW" | tr -d '\r\n\t ')
+          echo "::add-mask::$T"
+          echo "t=$T" >> "$GITHUB_OUTPUT"
       - uses: anthropics/claude-code-action@v1
         env:
           LINEAR_API_KEY: ${{ secrets.LINEAR_API_KEY }}
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
         with:
-          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          claude_code_oauth_token: ${{ steps.tok.outputs.t }}
           prompt: ${{ env.PROMPT }}
           claude_args: >-
             --model claude-opus-5-5
