@@ -31,10 +31,10 @@ jobs:
           NAME=$(echo "$L" | sed 's/./\U&/')
           if [ "$L" = followup ]; then
             sed -e "s/ISSUE_ID/$ISSUE/g" .github/lanes/followup.md > /tmp/prompt.md
-            cat .github/lanes/teamwork.md >> /tmp/prompt.md
+            cat .github/lanes/teamwork.md .github/lanes/taste.md >> /tmp/prompt.md
           else
             sed -e "s/ISSUE_ID/$ISSUE/g" -e "s/LANE_NAME/$NAME/g" .github/lanes/common.md > /tmp/prompt.md
-            echo >> /tmp/prompt.md; cat .github/lanes/$L.md .github/lanes/teamwork.md >> /tmp/prompt.md
+            echo >> /tmp/prompt.md; cat .github/lanes/$L.md .github/lanes/teamwork.md >> /tmp/prompt.md; [ "$L" = screens ] && cat .github/lanes/taste.md >> /tmp/prompt.md || true
           fi
           git config user.name "Prospect agent"; git config user.email "agent@users.noreply.github.com"
           cat > /tmp/mcp.json <<'JSON'
