@@ -33,3 +33,4 @@ New work goes in a new numbered file (or the end of 14) rather than in the middl
 | 48-listing-agents.js | Properties: each home shows its listing agent, associate and days on the market; By agent groups them by agent then associate, Newest is one list (HAY-26) |
 | 49-popups.js | Pop ups, one layout: title bar with X on every pop up, questions split into a short title and one line under it, no Cancel or Back buttons (Back becomes the arrow in the bar), one full width main button that stays at the bottom, solicitor form instead of browser prompts (HAY-19) |
 | 50-id4me.js | iD4me, faster: one iD4me tab reused so you stay logged in, and a number copied there fills itself into the number box (HAY-7) |
+| 51-support.js | Support tab: report a problem with a screenshot (support function, table support_reports, Linear if LINEAR_API_KEY is set), how to guides, what's new (add a line to NEWS43 for every change people will notice), quick fixes and shortcuts |

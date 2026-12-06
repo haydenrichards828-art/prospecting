@@ -191,7 +191,7 @@ async function render(){
   ensureExtras(); document.body.classList.remove('typing');
   if (!S.leadsAt || Date.now()-S.leadsAt>10*60e3) { S.leadsAt=Date.now(); loadLeads().then(()=>{ document.querySelectorAll('.tabbtn').forEach(b=>{ if(hasDot()&&!b.querySelector('.dot')) b.insertAdjacentHTML('beforeend','<span class="dot"></span>'); }); }).catch(()=>{ S.leadsAt=0; }); }
   if (S.searching && (S.sq||'').trim().length>=2) { runSearch(S.sq); return; }
-  try { await ({enquiry:viewEnquiry,calls:viewCalls,leads:viewLeads,pipeline:viewPipeline,drops:viewDrops,messages:viewMessages,insights:viewInsights,settings:viewSettings})[S.tab](); }
+  try { await ({enquiry:viewEnquiry,calls:viewCalls,leads:viewLeads,pipeline:viewPipeline,drops:viewDrops,messages:viewMessages,insights:viewInsights,settings:viewSettings,support:()=>viewSupport()})[S.tab](); }
   catch(e){ if (S.token&&$("#main")) $("#main").innerHTML = `<div class="empty2"><b>${esc(e.message)}</b><button class="b2 pri" onclick="render()">Try again</button></div>`; }
 }
 function updateLeadDot(){}

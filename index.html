@@ -204,7 +204,7 @@ body.srch header nav{display:none}body.srch .hsearch{max-width:none;flex:1 1 aut
 @media (max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}}
 body.h-dialer .wrap{padding-bottom:16px!important}
 </style>
-<link rel="preload" href="js/01-base.js?v=422" as="script">
+<link rel="preload" href="js/01-base.js?v=427" as="script">
 <link rel="preload" href="js/02-calls.js?v=423" as="script">
 <link rel="preload" href="js/03-leads-pipeline-settings.js?v=422" as="script">
 <link rel="stylesheet" href="v2.css?v=425">
@@ -341,7 +341,7 @@ async function render() {
   <header><div class="bar"><div class="brand"><span class="brand2 bsm">${typeof LOGO2!=="undefined"?LOGO2:""}</span><span class="bname">Prospect</span></div><input id="hq" class="hsearch" type="search" placeholder="" value="${esc(S.sq||"")}" oninput="hSearch(this.value)" autocomplete="off" onfocus="document.body.classList.add('srch')" onblur="if(!this.value.trim())document.body.classList.remove('srch')" aria-label="Search name, street or suburb"><nav>${[["calls","Calls"],["leads","Leads"],["drops","Card drops"],["insights","Stats"],["settings",'<i class="ti ti-settings"></i>']].map(([k,l])=>`<button id="nav_${k}" class="${S.tab===k||(k==="settings"&&S.tab==="messages")?"on":""}" onclick="go('${k}')"${k==="settings"?' aria-label="Settings" title="Settings"':""}>${l}</button>`).join("")}</nav></div></header>
   <div class="wrap" id="main"><div class="empty"><i class="ti ti-loader-2"></i>Loading</div></div>`;
   updateLeadDot(); if (!S.leadsAt || Date.now()-S.leadsAt>10*60e3) { S.leadsAt=Date.now(); loadLeads().catch(()=>{ S.leadsAt=0; }); }
-  try { await ({calls:viewCalls,leads:viewLeads,pipeline:viewPipeline,drops:viewDrops,messages:viewMessages,insights:viewInsights,settings:viewSettings})[S.tab](); }
+  try { await ({calls:viewCalls,leads:viewLeads,pipeline:viewPipeline,drops:viewDrops,messages:viewMessages,insights:viewInsights,settings:viewSettings,support:()=>viewSupport()})[S.tab](); }
   catch(e){ if (S.token) $("#main").innerHTML = `<div class="empty"><i class="ti ti-wifi-off"></i>${esc(e.message)}<br><button class="primary" style="margin-top:14px" onclick="render()"><i class="ti ti-refresh"></i>Try again</button></div>`; }
 }
 // ---------- Search everything: names, phone numbers (any spacing) and addresses ----------
@@ -1654,7 +1654,7 @@ if (!DEMO && "serviceWorker" in navigator && location.protocol==="https:") navig
 </script>
 <!-- The new design, in load order. Each file wraps functions from the ones before it, so the order matters. -->
 <script src="js/00-format.js?v=422"></script>
-<script src="js/01-base.js?v=422"></script>
+<script src="js/01-base.js?v=427"></script>
 <script src="js/02-calls.js?v=423"></script>
 <script src="js/03-leads-pipeline-settings.js?v=422"></script>
 <script src="js/04-people-openhomes.js?v=422"></script>
@@ -1704,6 +1704,7 @@ if (!DEMO && "serviceWorker" in navigator && location.protocol==="https:") navig
 <script src="js/48-listing-agents.js?v=422"></script>
 <script src="js/49-popups.js?v=422"></script>
 <script src="js/50-id4me.js?v=422"></script>
+<script src="js/51-support.js?v=427"></script>
 <script>
 // If one of the app's files failed to load (a dropped connection, or GitHub mid update), reload once instead of
 // showing a half working screen. A second failure in a row is left alone so it can't loop.
