@@ -27,7 +27,6 @@ way round, so keep the order. tools/PATCHES.md lists every wrapper and what it i
 | 44-address-book.js | Every address kept on the phone (names and numbers too), so search answers as you type with no wait on the server (HAY-10) |
 
 New work goes in a new numbered file (or the end of 14) rather than in the middle of an older one.
-| 45-map-meter.js | Card drop map speed meter: measures every zoom and drag on the device in use, shown by the speed button on the map (HAY-13) |
 | 46-delete-note.js | Delete a note on a lead: a bin on each note in the lead panel, a quick confirm on the note, then delete_lead_note on the server (HAY-31) |
 | 47-purchased.js | Purchased: a lead status for someone who has bought; they leave Leads and the call list; added again later, they come back as a Lead (HAY-24) |
 | 48-listing-agents.js | Properties: each home shows its listing agent, associate and days on the market; By agent groups them by agent then associate, Newest is one list (HAY-26) |
