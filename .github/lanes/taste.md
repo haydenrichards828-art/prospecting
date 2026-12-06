@@ -21,3 +21,10 @@ Dislikes
 - Anything that adds taps or reading to the call loop.
 Process
 - Before you hand back, compare your screenshots against this list item by item and fix any miss.
+Quiz picks (7 Dec, three options each)
+- Main buttons: filled, 8px rounded corners, bold label (not a pill, not fully square).
+- Selected sidebar item: soft blue background with blue text and icon (not a left bar, not a solid blue fill).
+- Tabs: joined buttons with a thin gap, selected one filled blue, rounded only on the outer ends (not a pill switch, not an underline).
+- Empty screen: short bold line saying what is happening plus one blue action button (not text only, not an icon with text).
+- Rejected all three: number tiles (a thin bordered strip with small labels; separate grey cards; big bare numbers), status tags (solid fills; soft tinted pills; dot plus coloured text), section headings (small grey label; bold title with underline; title with a count badge). For these, do not use any of those styles as-is; try something different and show Hayden.
+- Call list row: undecided.
