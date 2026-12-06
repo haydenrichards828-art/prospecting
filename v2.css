@@ -2879,3 +2879,56 @@ body .leaflet-container,body .maplibregl-map{font-family:Inter,system-ui,-apple-
 .str28 small{grid-column:auto;order:2;text-align:right;white-space:nowrap}
 .str28 em{order:3;min-width:52px}
 .wide28 .str28{gap:2px 24px}
+
+/* Call screen board (6 Dec, HAY-34): computer layout from Hayden's picture. Notes fill the space down to the result
+   buttons, number and Find in iD4me side by side, reasons as tiles with dots, solid result buttons, full width photo,
+   one strip of facts. Sharp 4px corners. Phones keep their own layout. */
+@media (min-width:900px){
+#main .call2.cb52 .cl2{gap:12px!important;overflow:hidden!important}
+#main .call2.cb52 .cl2>*{flex:none}
+#main .call2.cb52 .cl2 .nw2{flex:1 1 0!important;min-height:88px!important;display:flex!important;flex-direction:column}
+#main .call2.cb52 .cl2 textarea.note2{flex:1 1 0!important;height:auto!important;min-height:0!important;max-height:none!important;border-radius:4px!important;font-size:16px;line-height:24px;padding:10px 12px!important}
+#main .call2.cb52 .nr52{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch}
+#main .call2.cb52 .nr52 .fh6{flex:1 0 100%;margin:0 0 4px}
+#main .call2.cb52 .nr52 .num2{flex:1 1 0!important;min-width:0;border-radius:4px!important}
+#main .call2.cb52 .nr52 .id52{flex:none;width:88px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:4px!important;height:auto!important;min-height:0!important;border:1px solid #2c333d!important;border-radius:4px!important;background:#171b21!important;color:#93c0ff!important;font-size:12px;font-weight:600;line-height:14px;text-align:center;white-space:normal}
+#main .call2.cb52 .nr52 .id52 svg{stroke:#93c0ff}
+#main .call2.cb52 .nr52 .num2{overflow:hidden}
+#main .call2.cb52 .nr52 .num2>span:not(.key2){font-size:clamp(24px,2.6vw,34px)!important;white-space:nowrap}
+@media (max-width:1180px){#main .call2.cb52 .bar2x button span{font-size:12px!important;letter-spacing:-.2px}#main .call2.cb52 .nr52 .id52{width:72px}#main .call2.cb52 .cr2 .xr2{padding:10px 8px!important}}
+#main .call2.cb52 .nr52 .id52:hover{border-color:#5b6576!important;background:#1a1f26!important}
+#main .call2.cb52 .wn38{margin-top:-6px!important}
+#main .call2.cb52 .whyl2{padding:0!important}
+#main .call2.cb52 .wl2{display:grid!important;gap:0!important;border-top:1px solid #232831!important;border-bottom:1px solid #232831!important}
+#main .call2.cb52 .wc2{position:relative;display:flex!important;flex-direction:column;align-items:flex-start!important;gap:8px!important;padding:10px 12px!important;min-height:0;background:none!important;border:0!important;border-left:1px solid #232831!important;border-radius:0!important}
+#main .call2.cb52 .wc2:first-child{border-left:0!important;padding-left:0!important}
+#main .call2.cb52 .wc2 .ti2{width:24px!important;height:24px!important;border-radius:4px!important;background:var(--c)!important}
+#main .call2.cb52 .wc2 .ti2 svg{stroke:#fff!important;width:16px;height:16px}
+#main .call2.cb52 .wc2>span:last-child{display:block!important;width:100%}
+#main .call2.cb52 .wc2 b{display:block;font-size:14px!important;line-height:20px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#main .call2.cb52 .wc2 em{display:none!important}
+#main .call2.cb52 .dt52{position:absolute;top:16px;right:12px;display:flex;gap:3px}
+#main .call2.cb52 .dt52 i{width:8px;height:4px;background:#2c333d}
+#main .call2.cb52 .dt52 i.on{background:#7ee2a8}
+#main .call2.cb52 .dt52.nt52{top:14px;font-size:12px;line-height:14px;color:#858e9c}
+#main .call2.cb52 .bar2x{gap:2px!important;border-radius:0!important}
+#main .call2.cb52 .bar2x button{background:var(--c)!important;color:#fff!important;border-radius:4px!important;height:52px!important}
+#main .call2.cb52 .bar2x button svg{stroke:#fff!important}
+#main .call2.cb52 .bar2x button span{color:#fff!important}
+#main .call2.cb52 .bar2x .k{opacity:.6}
+#main .call2.cb52 .ends2 button{border-radius:4px!important}
+#main .call2.cb52 .cr2{display:flex!important;flex-direction:column!important;gap:0!important;padding:0!important;overflow-y:auto!important;min-height:0}
+#main .call2.cb52 .cr2 .prop2,#main .call2.cb52 .cr2 .pcol2{display:contents!important}
+#main .call2.cb52 .cr2 .prop2 .pcol2 .photo2{order:1;flex:none!important;width:100%!important;height:clamp(160px,30vh,300px)!important;min-height:0!important;max-height:none!important;border-radius:0!important;margin:0!important}
+#main .call2.cb52 .cr2 .photo2 .sv{right:auto;left:8px;border-radius:4px}
+#main .call2.cb52 .cr2 .xg2{order:2;display:grid!important;grid-template-columns:repeat(auto-fit,minmax(76px,1fr));gap:0!important;margin:0!important;border-bottom:1px solid #232831}
+#main .call2.cb52 .cr2 .xr2{padding:10px 12px!important;margin:0!important;border-left:1px solid #232831;border-radius:0!important;min-width:0}
+#main .call2.cb52 .cr2 .xr2:first-child{border-left:0}
+#main .call2.cb52 .cr2 .xr2>span{font-size:12px;color:#a3acb9}
+#main .call2.cb52 .cr2 .xr2 em{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#main .call2.cb52 .cr2 .calls2{order:3;flex:none;min-height:0!important;padding:14px 16px!important;border:0!important}
+#main .call2.cb52 .cr2 .sales2{order:4;flex:none!important;height:auto!important;max-height:none!important;overflow:visible!important;padding:14px 16px!important;border-top:1px solid #232831}
+#main .call2.cb52 .cr2 .sales2 .sls28{flex:none!important;height:auto!important;max-height:220px!important;overflow-y:auto}
+#main .call2.cb52 .cr2 .sales2.ns52>.lab2,#main .call2.cb52 .cr2 .sales2.ns52>.hint28{display:none}
+#main .call2.cb52 .cr2 .sales2.ns52:empty,#main .call2.cb52 .cr2 .sales2.ns52.e52{display:none!important}
+}
