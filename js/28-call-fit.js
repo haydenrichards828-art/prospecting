@@ -27,7 +27,7 @@
     (r.withdrawn || []).filter(w => w.kind !== 'rental_withdrawn').forEach(w => ev.push({ d: w.d, lab: /expir/.test(w.kind) ? 'Expired' : 'Withdrawn', val: 'Not sold', col: '#f0a92b', when: mon(w.d) }));
     return ev.sort((a, b) => String(b.d).localeCompare(String(a.d))); }
 
-  const tl = (h, last) => `<div class="tl2"><div class="d"><i style="background:${h.col};box-shadow:0 0 0 3px ${h.col}33"></i>${last ? '' : '<u></u>'}</div><div><div class="tlh2"><b>${h.lab}</b>${h.val ? `<em style="color:${h.col === '#a3acb9' ? 'var(--t1)' : h.col}">${esc(h.val)}</em>` : ''}</div><small>${esc(h.when)}${h.gain ? ` <span class="gain2 ${h.gain[0] === '+' ? 'up' : h.gain[0] === '−' ? 'dn' : ''}">${esc(h.gain)}</span>` : ''}</small>${h.agency ? `<small class="agy2">Sold through ${esc(h.agency)}</small>` : ''}</div></div>`;
+  const tl = (h, last) => `<div class="tl2"><div class="d"><i style="background:${h.col}"></i>${last ? '' : '<u></u>'}</div><div><div class="tlh2"><b>${h.lab}</b>${h.val ? `<em style="color:${h.col === '#a3acb9' ? 'var(--t1)' : h.col}">${esc(h.val)}</em>` : ''}</div><small>${esc(h.when)}${h.gain ? ` <span class="gain2 ${h.gain[0] === '+' ? 'up' : h.gain[0] === '−' ? 'dn' : ''}">${esc(h.gain)}</span>` : ''}</small>${h.agency ? `<small class="agy2">Sold through ${esc(h.agency)}</small>` : ''}</div></div>`;
 
   function sales(r, cr, quiet){
     const box = cr.querySelector('.sales2'); if (!box) return;
