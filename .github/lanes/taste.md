@@ -66,3 +66,19 @@ Quiz round 3 picks (7 Dec; best of three, still open to better)
 - Icons: coloured icon tiles.
 - Bar chart: undecided.
 Overall direction: solid fills, joined segmented bars, square edges, colour coded icon tiles, coloured left edges for status, as few words as possible.
+Quiz round 4 picks (7 Dec; best of three, still open to better)
+- Bar charts: horizontal bars with a short label on the left (Mon, Tue).
+- Top bar: one dark filled strip with the page name, search as an icon tile at the right end.
+- Outcome buttons: icon only, joined, full colour (no words) was preferred over words. Keep accessible labels; consider showing the word on hover or for new users.
+- Group labels in a list: a solid coloured bar with the group name and count, joined to the rows under it.
+- Lead card: dark filled block with a coloured left edge, name bold, one small line under.
+- Background: mid dark (#171b21 range), not near black and not light grey.
+- Key fact strip: joined dark cells, each with a small coloured icon tile and the bold value, no labels.
+- Reason to call: stacked dark rows with a coloured left edge and a coloured icon.
+- Notes box: small to start, grows as she types.
+- Skip and More: joined grey buttons with icon and word.
+- Messages: blue filled chat bubbles for her own messages.
+- Do not call: hold to confirm on a solid red button.
+- Accent blue: #2563eb.
+- Rejected: pipeline column headers (solid blue bar, icon plus count, top border). Try something else.
+- Undecided: menu position, filters, tags on a person, big name style, overall text weight, panel separation, stats layout, settings rows, photo treatment, undo, number font.
