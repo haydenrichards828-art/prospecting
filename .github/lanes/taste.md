@@ -37,3 +37,32 @@ Quiz round 2 picks (7 Dec)
 - Small buttons: icon only on a solid grey square (with an accessible label), no text.
 - Separating rows: each row is its own dark filled block with a small gap between rows, not lines or zebra stripes.
 - Undecided: number tiles, list spacing, person marker. Pick from the rest of the profile and show Hayden.
+Quiz round 3 picks (7 Dec; best of three, still open to better)
+- Number tiles: coloured icon tile, big number, small "/100", thick bar under it.
+- Text boxes: dark fill with a blue left edge.
+- After an action: the button turns solid green with a tick and the result in a few words ("Booked Sat 10am").
+- Small buttons: coloured icon tiles (each its own colour), no text.
+- Rows: dark filled blocks, 2px apart, with a coloured left edge for status.
+- Page title: joined tab bar instead of a title (current page filled blue).
+- Search: dark filled box with a search icon, no border.
+- Choosing one option: joined segmented bar, chosen one filled blue.
+- On or off: a button that fills blue with an icon when on (not a switch, not a tick box).
+- Dates: a small calendar tile (coloured month strip on top, big day number).
+- Prices: short and bold ("$1.43m").
+- Progress: a row of small square blocks filling in (segmented), not a smooth bar or a percent.
+- Pop ups: centred box.
+- More menu: a grid of icon tiles.
+- Map markers: coloured icon tiles with a white outline.
+- House photo in a list: small square thumbnail, flush.
+- Count on menu items: red number pill.
+- Phone number: inside the blue filled button with a phone icon.
+- Past notes: dark filled blocks with a coloured left edge, date small beside.
+- Loading: grey placeholder blocks in the shape of the content.
+- Errors: solid red filled bar with an icon and two or three words.
+- Map or list: joined icon only toggle.
+- Main colour: blue.
+- Corners: square (0 radius) overall; tiny rounding only where already chosen above.
+- Fills not lines: separate things with dark filled areas, not outlines.
+- Icons: coloured icon tiles.
+- Bar chart: undecided.
+Overall direction: solid fills, joined segmented bars, square edges, colour coded icon tiles, coloured left edges for status, as few words as possible.
