@@ -100,25 +100,11 @@ async function sup(action, body){
 (function css(){ if (document.getElementById('css43')) return; const s = document.createElement('style'); s.id = 'css43'; s.textContent = `
 .su43{height:100%;min-height:0;overflow-y:auto}
 .su43 .vh43{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.su43 .hr43{padding:40px 24px 32px;text-align:center}
-.su43 .hr43 h1{margin:0;font-size:28px;line-height:36px;font-weight:700;color:var(--t1)}
-.su43 .hr43 p{margin:8px auto 20px;max-width:460px;font-size:15px;line-height:22px;color:var(--t2)}
 .su43 .sb43{display:flex;gap:8px;max-width:480px;margin:0 auto}
 .su43 .sb43 input,.su43 .q43{flex:1;min-width:0;height:44px;padding:0 14px;border:1px solid var(--line2);border-radius:8px;background:var(--rowbg);color:var(--t1);font:inherit;font-size:16px;box-sizing:border-box}
 .su43 .q43{width:100%;margin:0 0 12px}
 .su43 .sb43 .b2{height:44px;padding:0 20px;gap:8px}
-.su43 .cd43{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;max-width:1080px;margin:0 auto;padding:0 24px}
-.su43 .cd43 button{display:flex;flex-direction:column;align-items:flex-start;padding:20px;border:1px solid var(--line2);border-radius:8px;background:var(--panel);color:var(--t1);text-align:left;cursor:pointer;font:inherit}
-.su43 .cd43 button:hover{border-color:var(--t3)}.su43 .cd43 button.on{border-color:var(--accT);box-shadow:inset 0 0 0 1px var(--accT)}
-.su43 .it43{flex:none;width:40px;height:40px;border-radius:8px;background:color-mix(in srgb,var(--acc) 22%,#151a21);color:var(--accT);display:flex;align-items:center;justify-content:center}
-.su43 .cd43 b{margin:16px 0 4px;font-size:16px;line-height:22px;font-weight:600}
-.su43 .cd43 span.tx{font-size:14px;line-height:20px;color:var(--t2);flex:1}
-.su43 .cd43 u{margin-top:16px;font-size:14px;font-weight:600;color:var(--t1);text-underline-offset:3px}
-.su43 .pn43{display:grid;grid-template-columns:260px minmax(0,1fr);gap:48px;max-width:1080px;margin:24px auto 40px;padding:0 24px;box-sizing:border-box}
-.su43 .pn43>div{min-width:0}
-.su43 .pw43{max-width:1080px;margin:24px auto 40px;padding:0 24px;box-sizing:border-box}
-.su43 .pw43>.pn43{margin:0;padding:24px;border:1px solid var(--line2);border-radius:8px;background:var(--panel)}
-.su43 h2{margin:0 0 8px;font-size:20px;line-height:28px;font-weight:700}
+.su43 .it43{flex:none;width:40px;height:40px;border-radius:8px;background:color-mix(in srgb,var(--acc) 22%,#151a21);color:var(--accT);display:flex;align-items:center;justify-content:center}#main .su43 h2{margin:0 0 8px;font-size:20px;line-height:28px;font-weight:700}
 .su43 .sp43{margin:0 0 16px;font-size:14px;line-height:20px;color:var(--t2)}
 .su43 .lk43{display:inline;min-height:0;background:none;border:0;padding:0;color:var(--accT);font:inherit;font-size:14px;font-weight:600;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .su43 details{border-bottom:1px solid var(--line2)}.su43 details:last-child{border-bottom:0}
@@ -151,7 +137,7 @@ async function sup(action, body){
 .su43 .dy43{margin:20px 0 8px;font-size:14px;font-weight:700;color:var(--t1)}.su43 .dy43:first-child{margin-top:0}
 .su43 ul.nw{margin:0;padding-left:20px;font-size:14px;line-height:22px;color:var(--t2)}.su43 ul.nw li+li{margin-top:6px}
 .su43 .kb43{display:grid;grid-template-columns:auto 1fr;gap:10px 16px;align-items:center;font-size:14px;color:var(--t2)}
-.su43 kbd{justify-self:start;padding:0 8px;border:1px solid var(--line2);border-radius:4px;background:var(--rowbg);font:inherit;font-size:13px;line-height:24px;font-weight:600;color:var(--t1)}
+.su43 kbd{display:inline-block;justify-self:start;padding:0 8px;border:1px solid var(--line2);border-radius:4px;background:var(--rowbg);font:inherit;font-size:13px;line-height:24px;font-weight:600;color:var(--t1)}
 /* phone */
 .su43 .ph43{padding:16px 16px 32px}
 .su43 .sg43{display:flex;gap:4px;padding:4px;border-radius:12px;background:var(--rowbg);margin-bottom:20px}
@@ -160,14 +146,83 @@ async function sup(action, body){
 .su43 .in43{margin:0 8px 16px;text-align:center;font-size:15px;line-height:22px;color:var(--t2)}
 .su43 .ph43 summary{min-height:56px;font-size:16px;font-weight:500}
 .su43 .ph43 details ol{padding-left:74px}
-.su43 .ti43{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:20px 0}
-.su43 .ti43 button{display:flex;flex-direction:column;align-items:center;gap:10px;padding:18px 8px;border:1px solid var(--line2);border-radius:8px;background:var(--panel);color:var(--t1);font:inherit;font-size:15px;font-weight:600;cursor:pointer}
 .su43 .ft43{text-align:center;font-size:14px;color:var(--t2)}
 .su43 .bk43{display:inline-flex;align-items:center;gap:6px;height:40px;min-height:0;margin:0 0 12px -4px;padding:0 8px;border:0;border-radius:8px;background:none;color:var(--t2);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
 .su43 .ph43 .go43 .b2{width:100%}
 .su43 .ph43 .sh43{flex-direction:column;align-items:stretch;text-align:center}
 .su43 .ph43 details[open] summary>svg:last-child{transform:rotate(90deg)}.su43 .ph43 summary>svg:last-child{flex:none;color:var(--t3)}
-@media (min-width:900px) and (max-width:1199px){.su43 .hr43{padding:28px 24px 24px}.su43 .cd43{gap:12px}.su43 .cd43 button{padding:16px}.su43 .cd43 b{margin:12px 0 0;font-size:15px}.su43 .cd43 span.tx,.su43 .cd43 u{display:none}.su43 .pn43{grid-template-columns:1fr;gap:20px}}
+
+/* 7 Dec tidy: one compact tab row instead of four big cards, equal width option buttons, Screenshot and Send on one line */
+.su43 .sb43 input{height:40px}.su43 .sb43 .b2{height:40px;min-height:0;padding:0 16px;gap:8px}
+#main .su43 .sb43h{margin:24px 0 4px;font-size:16px;line-height:22px}
+.su43 .lb43{margin:16px 0 8px}
+.su43 .fr43{display:grid;grid-template-columns:1fr;gap:0 16px}.su43 .fr43 .lb43{margin-top:16px}.su43 .fr43>div:first-child .lb43{margin-top:0}
+.su43 .sgm43{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.su43 .sgm43 button{height:40px;min-height:0;padding:0 8px;border:1px solid var(--line2);background:none;color:var(--t1);font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.su43 .sgm43 button:hover{border-color:var(--t3)}
+.su43 .sgm43 button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.su43 textarea{min-height:104px}
+.su43 .hn43{margin:8px 0 0;font-size:13px;line-height:18px;color:var(--t3)}
+.su43 .ac43{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+.su43 .ac43 .b2{height:44px;min-height:0;padding:0 16px;gap:8px;display:inline-flex;align-items:center;justify-content:center}
+#main .su43 .mh43{margin:24px 0 4px;font-size:14px;line-height:20px;color:var(--t2);font-weight:600}
+.su43 .mr43{width:100%;display:flex;align-items:center;gap:14px;min-height:56px;padding:4px 0;border:0;border-bottom:1px solid var(--line2);background:none;color:var(--t1);font:inherit;font-size:16px;font-weight:500;text-align:left;cursor:pointer}
+.su43 .mr43:last-of-type{border-bottom:0}.su43 .mr43 .t{flex:1}.su43 .mr43>svg:last-child{color:var(--t3)}
+.su43 .ph43 .sg43{margin-bottom:16px}
+.su43 .ph43 .ac43{display:grid;grid-template-columns:1fr 1.6fr}
+
+/* 7 Dec computer layout: fills the screen like an app */
+.su43 .dk43{height:100%;min-height:0;display:flex;flex-direction:column}
+.su43 .tp43{flex:none;display:flex;align-items:center;gap:32px;padding:20px 24px;border-bottom:1px solid var(--line2);background:linear-gradient(90deg,color-mix(in srgb,var(--acc) 14%,var(--panel)),var(--panel) 60%)}
+.su43 .tp43>div{flex:1;min-width:0}.su43 .tp43 h1{margin:0;font-size:24px;line-height:32px;font-weight:700}.su43 .tp43 p{margin:4px 0 0;font-size:14px;line-height:20px;color:var(--t2)}
+.su43 .tp43 .sb43{flex:0 1 520px;margin:0}
+.su43 .gr43{flex:1;min-height:0;display:grid;grid-template-columns:260px minmax(0,1fr) 340px}
+.su43 .nv43,.su43 .mn43,.su43 .rr43{min-height:0;overflow-y:auto}
+.su43 .nv43{display:flex;flex-direction:column;gap:4px;padding:16px 12px;border-right:1px solid var(--line2)}
+.su43 .nv43>button{flex:none;display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 12px;border:0;background:none;color:var(--t1);font:inherit;text-align:left;cursor:pointer}
+.su43 .nv43>button:hover{background:var(--sub)}.su43 .nv43>button.on{background:var(--btn)}
+.su43 .nv43 .t,.su43 .gl43 .t{flex:1;min-width:0;display:flex;flex-direction:column}
+.su43 .nv43 b,.su43 .gl43 b{font-size:14px;line-height:20px;font-weight:600}.su43 .nv43 small,.su43 .gl43 small{font-size:12px;line-height:18px;color:var(--t3)}
+.su43 .nv43 .it43{width:36px;height:36px}
+.su43 .cc43{margin-top:auto;padding:16px;border-radius:8px;border:1px solid var(--line2);background:var(--panel)}
+.su43 .cc43 b{display:block;font-size:14px;line-height:20px}.su43 .cc43 p{margin:4px 0 12px;font-size:13px;line-height:18px;color:var(--t2)}
+.su43 .cc43 .b2{width:100%;height:40px;min-height:0;gap:8px;display:flex;align-items:center;justify-content:center}
+.su43 .mn43{padding:20px 24px 24px;display:flex;flex-direction:column}
+.su43 .mh43d{flex:none;margin-bottom:16px}#main .su43 .mh43d h2{margin:0}.su43 .mh43d .sp43{margin:4px 0 0}
+.su43 .fill43{flex:1;min-height:0;display:flex;flex-direction:column}
+.su43 .md43{flex:1;min-height:0;display:grid;grid-template-columns:minmax(220px,280px) minmax(0,1fr);border:1px solid var(--line2);border-radius:8px;background:var(--panel);overflow:hidden}
+.su43 .gl43{min-height:0;overflow-y:auto;padding:8px;border-right:1px solid var(--line2);display:flex;flex-direction:column;gap:2px}
+.su43 .gl43 button{flex:none;display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 10px;border:0;background:none;color:var(--t1);font:inherit;text-align:left;cursor:pointer}
+.su43 .gl43 button:hover{background:var(--sub)}.su43 .gl43 button.on{background:var(--btn)}
+.su43 .gl43 .ic43{width:32px;height:32px}
+.su43 .gd43{min-height:0;overflow-y:auto;padding:24px 28px;display:flex;flex-direction:column}
+.su43 .gh43{display:flex;align-items:center;gap:16px;margin-bottom:20px}#main .su43 .gh43 h2{margin:0}.su43 .gh43 .sp43{margin:2px 0 0}
+.su43 .it43.lg{width:52px;height:52px;border-radius:12px}
+.su43 .sl43{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.su43 .sl43 li{display:flex;align-items:flex-start;gap:14px;padding:14px 16px;border-radius:8px;background:var(--rowbg);font-size:15px;line-height:22px;color:var(--t1)}
+.su43 .n43{flex:none;width:24px;height:24px;border-radius:999px;background:var(--acc);color:#fff;font-size:13px;line-height:24px;font-weight:700;text-align:center}
+.su43 .gf43{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:auto;padding-top:20px;font-size:14px;color:var(--t2)}
+.su43 .gf43 .b2{height:40px;min-height:0;gap:8px;display:inline-flex;align-items:center}
+.su43 .em43{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px;border:1px dashed var(--line2);border-radius:8px}#main .su43 .em43 h2{margin:16px 0 4px}
+.su43 .rg43{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,340px);gap:16px;align-items:start}.su43 .sv43{max-height:100%;overflow-y:auto}
+.su43 .fm43{padding:24px;border:1px solid var(--line2);border-radius:8px;background:var(--panel);max-width:860px}
+.su43 .fg43{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.su43 .fc43{display:flex;gap:14px;padding:16px;border:1px solid var(--line2);border-radius:8px;background:var(--panel)}
+.su43 .fc43 b{display:block;font-size:15px;line-height:22px}.su43 .fc43 p{margin:4px 0 0;font-size:14px;line-height:20px;color:var(--t2)}
+.su43 .kc43{margin-top:16px;padding:20px;border:1px solid var(--line2);border-radius:8px;background:var(--panel)}#main .su43 .kc43 h2{font-size:16px;margin:0}.su43 .kc43 .sp43{margin:4px 0 16px}
+.su43 .kc43 .kb43{grid-template-columns:auto 1fr auto 1fr}
+.su43 .tl43{display:flex;flex-direction:column}
+.su43 .tn43{display:flex;gap:16px;position:relative;padding-bottom:16px}
+.su43 .tn43::before{content:"";position:absolute;left:5px;top:16px;bottom:0;width:2px;background:var(--line2)}.su43 .tn43:last-child::before{display:none}
+.su43 .dt43{flex:none;width:12px;height:12px;margin-top:16px;border-radius:999px;background:var(--line2)}.su43 .dt43.on{background:var(--acc)}
+.su43 .tc43{flex:1;padding:14px 18px;border:1px solid var(--line2);border-radius:8px;background:var(--panel)}
+.su43 .tc43 b{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:15px}.su43 .tc43 i{font-style:normal;padding:0 8px;border-radius:999px;background:color-mix(in srgb,var(--acc) 22%,#151a21);color:var(--accT);font-size:12px;line-height:20px}
+.su43 .rr43{padding:16px;border-left:1px solid var(--line2);display:flex;flex-direction:column;gap:16px}
+.su43 .rc43{padding:16px;border:1px solid var(--line2);border-radius:8px;background:var(--panel)}#main .su43 .rc43 h2{font-size:16px;line-height:22px;margin:0 0 8px}
+.su43 .rr43 .rw43{padding:10px 0}.su43 .rr43 .rw43 p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+@media (min-width:900px) and (max-width:1499px){.su43 .gr43{grid-template-columns:240px minmax(0,1fr)}}
+@media (min-width:900px) and (max-width:1279px){.su43 .gr43{grid-template-columns:220px minmax(0,1fr)}.su43 .fg43{grid-template-columns:1fr}.su43 .kc43 .kb43{grid-template-columns:auto 1fr}.su43 .tp43 p{display:none}}
+@media (min-width:900px) and (max-width:1100px){.su43 .md43{grid-template-columns:200px minmax(0,1fr)}.su43 .nv43 small{display:none}}
 `; document.head.appendChild(s); })();
 
 const st = () => (S.sup43 = S.sup43 || { tab: 'how', kind: 'problem', bad: 'annoying', screen: '', what: '', shot: null, q: '' });
@@ -178,10 +233,6 @@ const ago = iso => { const d = new Date(iso); return d.toLocaleDateString('en-AU
 
 const GI43 = ['phone', 'clock', 'warn', 'house', 'users', 'msg', 'drop', 'search', 'back', 'ban'];
 const pm43 = `<span class="pm43" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M2 6h8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path class="v" d="M6 2v8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>`;
-const CARDS43 = [['how', 'help', 'How to', 'Short steps for calls, the pipeline, Messages and card drops.', 'Read the guides'],
-  ['report', 'send', 'Report a problem', 'Something wrong, confusing or missing? It goes straight to Hayden.', 'Tell Hayden'],
-  ['fix', 'check', 'Quick fixes', 'The common hiccups and how to sort them yourself.', 'See the fixes'],
-  ['news', 'star', 'What\'s new', 'What changed this week, in plain words.', 'See what\'s new']];
 // guides, plus matching quick fixes when searching
 function hits43(q){ q = (q || '').toLowerCase().trim();
   const g = HOW43.map(([t, , steps], i) => ({ t, steps, ic: GI43[i] || 'help' })).filter(x => !q || (x.t + ' ' + x.steps.join(' ')).toLowerCase().includes(q));
@@ -193,49 +244,64 @@ function howBody(s, phone){ const q = (s.q || '').trim(), l = hits43(q);
 function fixBody(phone){ return acc43(FIX43.map(([t, x]) => ({ t, steps: [x], ic: 'check' })), phone)
   + (desk2() ? `<h2 style="margin-top:32px">Keyboard shortcuts on the call screen</h2><p class="sp43">They work when you are not typing in a box.</p><div class="kb43">${KEYS43.map(([k, w]) => `<kbd>${esc(k)}</kbd><span>${esc(w)}</span>`).join('')}</div>` : ''); }
 function newsBody(){ return NEWS43.map(([d, items]) => `<div class="dy43">${d}</div><ul class="nw">${items.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`).join(''); }
-function formBody(s){ const k = (v, l) => `<button class="${s.kind === v ? 'on' : ''}" aria-pressed="${s.kind === v}" onclick="su43set('kind','${v}')">${l}</button>`;
-  const b = (v, l) => `<button class="${s.bad === v ? 'on' : ''}" aria-pressed="${s.bad === v}" onclick="su43set('bad','${v}')">${l}</button>`;
-  if (!s.screen) s.screen = fromScreen();
-  return `<div id="rf43"><span class="lb43" style="margin-top:0">What is it</span><div class="ch43">${k('problem', 'Something is wrong')}${k('idea', 'An idea')}${k('question', 'A question')}</div>
-    ${s.kind === 'problem' ? `<span class="lb43">How bad</span><div class="ch43">${b('stuck', 'I can\'t carry on')}${b('annoying', 'It slows me down')}${b('small', 'Small thing')}</div>` : ''}
+function formBody(s, side){ const opt = (key, v, l) => `<button class="${s[key] === v ? 'on' : ''}" aria-pressed="${s[key] === v}" onclick="su43set('${key}','${v}')">${l}</button>`;
+  if (!s.screen) s.screen = fromScreen(); const ph = !desk2();
+  const sent = `<h2 class="sb43h">Sent before</h2><div id="ls43"><p class="sp43">Loading…</p></div>`;
+  return `<div id="rf43"><div class="fr43"><div><span class="lb43">What is it</span><div class="sgm43" role="group" aria-label="What is it">${opt('kind', 'problem', 'Problem')}${opt('kind', 'idea', 'Idea')}${opt('kind', 'question', 'Question')}</div></div>
+    ${s.kind === 'problem' ? `<div><span class="lb43">How bad</span><div class="sgm43" role="group" aria-label="How bad">${opt('bad', 'stuck', 'Blocking me')}${opt('bad', 'annoying', 'Slows me down')}${opt('bad', 'small', 'Small thing')}</div></div>` : ''}</div>
     <label class="lb43" for="sc43">Which screen</label><select id="sc43" onchange="S.sup43.screen=this.value"><option value="">Pick one</option>${SCREENS.map(x => `<option${s.screen === x ? ' selected' : ''}>${x}</option>`).join('')}</select>
     <label class="lb43" for="wh43">${s.kind === 'idea' ? 'Your idea' : s.kind === 'question' ? 'Your question' : 'Explain the problem'}</label>
     <textarea id="wh43" oninput="S.sup43.what=this.value" placeholder="${s.kind === 'problem' ? 'What happened, and what you expected' : ''}">${esc(s.what)}</textarea>
-    <div class="sh43"><button class="b2" onclick="document.getElementById('fi43').click()">${s.shot ? 'Change the screenshot' : 'Add a screenshot'}</button>
-      <span>${desk2() ? 'Or paste one into the box. Cmd Shift 4 on a Mac, Windows Shift S on Windows.' : 'Take a screenshot first, then tap Add a screenshot.'}</span>
-      <input type="file" id="fi43" accept="image/*" hidden onchange="su43file(this.files[0]);this.value=''"></div>
+    <p class="hn43">${ph ? 'Screenshot the problem first, then add it here.' : 'Paste a screenshot into the box, or add one. Cmd Shift 4 on a Mac, Windows Shift S on Windows.'}</p>
     ${s.shot ? `<div class="im43"><img src="${s.shot}" alt="Your screenshot"><button class="b2" onclick="S.sup43.shot=null;su43draw()" aria-label="Remove the screenshot">Remove</button></div>` : ''}
-    <div class="go43"><button class="b2 pri" id="sd43" onclick="su43send()">Send to Hayden</button></div>
-    <h2 style="margin-top:32px;font-size:16px">Sent before</h2><div id="ls43"><p class="sp43">Loading…</p></div></div>`; }
-const INFO43 = { how: ['How to', 'Short steps for the everyday jobs. Open one to see the steps.'], report: ['Tell Hayden', 'Anything wrong, confusing or missing. Add a screenshot if you can. His answer shows under Sent before.'],
+    <div class="ac43"><button class="b2" onclick="document.getElementById('fi43').click()">${ic2('plus', 16)}${s.shot ? 'Change screenshot' : 'Screenshot'}</button><button class="b2 pri" id="sd43" onclick="su43send()">${ic2('send', 16)}Send to Hayden</button>
+      <input type="file" id="fi43" accept="image/*" hidden onchange="su43file(this.files[0]);this.value=''"></div>
+    ${side ? '' : sent}</div>`; }
+const INFO43 = { how: ['How to', 'Short steps for the everyday jobs. Open one to see the steps.'], report: ['Tell Hayden', 'Anything wrong, confusing or missing goes straight to him. His answer shows under Sent before.'],
   fix: ['Quick fixes', 'Try these first. If it is still wrong, tell Hayden.'], news: ['What\'s new', 'Recent changes, newest first.'] };
-function deskHTML(s){ const [h, d] = INFO43[s.tab];
-  const body = s.tab === 'report' ? formBody(s) : s.tab === 'fix' ? fixBody(0) : s.tab === 'news' ? newsBody() : `<div id="hw43">${howBody(s, 0)}</div>`;
-  return `<div class="hr43"><h1>How can we help?</h1><p>Search the guides, or tell Hayden what's wrong and he'll sort it.</p>
-    <form class="sb43" role="search" onsubmit="event.preventDefault();su43find(this.q.value,1)"><label class="vh43" for="q43">Search the guides</label><input id="q43" name="q" type="search" placeholder="For example call back" value="${esc(s.q || '')}" oninput="su43find(this.value)" autocomplete="off"><button class="b2 pri">${ic2('search', 18)}Search</button></form></div>
-    <div class="cd43">${CARDS43.map(([v, ic, t, x, l]) => `<button class="${s.tab === v ? 'on' : ''}" onclick="su43set('tab','${v}')"${s.tab === v ? ' aria-current="true"' : ''}><span class="it43">${ic2(ic, 20)}</span><b>${t}</b><span class="tx">${x}</span><u>${l}</u></button>`).join('')}</div>
-    <div class="pw43" id="pn43"><div class="pn43"><div><h2>${h}</h2><p class="sp43">${d}</p>${s.tab !== 'report' ? `<p class="sp43">Still stuck? <button class="lk43" onclick="su43ask()">Tell Hayden</button></p>` : ''}</div><div>${body}</div></div></div>`; }
+const TABS43 = [['how', 'help', 'How to', `${HOW43.length} short guides`], ['report', 'send', 'Report a problem', 'Straight to Hayden'], ['fix', 'check', 'Quick fixes', `${FIX43.length} common hiccups`], ['news', 'star', 'What\'s new', `Updated ${NEWS43[0][0]}`]];
+// computer: header band with search, sections down the left, the work in the middle, your reports and what's new on the right
+function guideDetail(x, n){ return `<div class="gd43"><div class="gh43"><span class="it43 lg">${ic2(x.ic, 24)}</span><div><h2>${esc(x.t)}</h2><p class="sp43">${x.steps.length === 1 ? 'Quick fix' : x.steps.length + ' steps'}</p></div></div>
+  <ol class="sl43">${x.steps.map((y, i) => `<li><span class="n43">${i + 1}</span><span>${esc(y)}</span></li>`).join('')}</ol>
+  <div class="gf43"><span>Still stuck after this?</span><button class="b2" onclick="su43ask()">${ic2('send', 16)}Tell Hayden</button></div></div>`; }
+function howDesk(s){ const l = hits43(s.q); if (!l.length) return `<div class="em43"><span class="it43 lg">${ic2('search', 24)}</span><h2>No guide for that yet</h2><p class="sp43">Tell Hayden what you were trying to do and he'll write one.</p><button class="b2 pri" onclick="su43ask()">Tell Hayden</button></div>`;
+  const sel = l.find(x => x.t === s.gt) || l[0];
+  return `<div class="md43"><div class="gl43" role="list">${l.map(x => `<button role="listitem" class="${x === sel ? 'on' : ''}" onclick="S.sup43.gt=${esc(JSON.stringify(x.t))};su43draw()"${x === sel ? ' aria-current="true"' : ''}><span class="ic43">${ic2(x.ic, 18)}</span><span class="t"><b>${esc(x.t)}</b><small>${x.steps.length === 1 ? 'Quick fix' : x.steps.length + ' steps'}</small></span></button>`).join('')}</div>${guideDetail(sel)}</div>`; }
+function fixDesk(){ return `<div class="fg43">${FIX43.map(([t, x]) => `<div class="fc43"><span class="it43">${ic2('warn', 18)}</span><div><b>${esc(t)}</b><p>${esc(x)}</p></div></div>`).join('')}</div>
+  <div class="kc43"><h2>Keyboard shortcuts on the call screen</h2><p class="sp43">They work when you are not typing in a box.</p><div class="kb43">${KEYS43.map(([k, w]) => `<kbd>${esc(k)}</kbd><span>${esc(w)}</span>`).join('')}</div></div>`; }
+function newsDesk(){ return `<div class="tl43">${NEWS43.map(([d, items], i) => `<div class="tn43"><span class="dt43${i === 0 ? ' on' : ''}"></span><div class="tc43"><b>${d}${i === 0 ? ' <i>Latest</i>' : ''}</b><ul class="nw">${items.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div></div>`).join('')}</div>`; }
+function deskHTML(s){ const [h, d] = INFO43[s.tab], rep = s.tab === 'report', rail = innerWidth >= 1500;
+  const two = !rail && innerWidth >= 1200;
+  const body = rep ? (two ? `<div class="rg43"><div class="fm43">${formBody(s, 1)}</div><div class="rc43 sv43"><h2>Sent before</h2><div id="ls43"><p class="sp43">Loading…</p></div></div></div>` : `<div class="fm43">${formBody(s, rail)}</div>`) : s.tab === 'fix' ? fixDesk() : s.tab === 'news' ? newsDesk() : `<div id="hw43" class="fill43">${howDesk(s)}</div>`;
+  const latest = NEWS43[0];
+  return `<div class="dk43"><header class="tp43"><div><h1>How can we help?</h1><p>Guides, quick fixes and a straight line to Hayden.</p></div>
+    <form class="sb43" role="search" onsubmit="event.preventDefault();su43find(this.q.value,1)"><label class="vh43" for="q43">Search the guides</label><input id="q43" name="q" type="search" placeholder="Search the guides, for example call back" value="${esc(s.q || '')}" oninput="su43find(this.value)" autocomplete="off"><button class="b2 pri">${ic2('search', 16)}Search</button></form></header>
+    <div class="gr43"><nav class="nv43" aria-label="Support">${TABS43.map(([v, ic, t, sub]) => `<button class="${s.tab === v ? 'on' : ''}" onclick="su43set('tab','${v}')"${s.tab === v ? ' aria-current="page"' : ''}><span class="it43">${ic2(ic, 18)}</span><span class="t"><b>${t}</b><small>${sub}</small></span></button>`).join('')}
+      <div class="cc43"><b>Something not right?</b><p>Tell Hayden in a minute. Add a screenshot if you can.</p><button class="b2 pri" onclick="su43ask()">${ic2('send', 16)}Report a problem</button></div></nav>
+     <section class="mn43" id="pn43"><div class="mh43d"><h2>${h}</h2><p class="sp43">${d}</p></div>${body}</section>
+     ${rail ? `<aside class="rr43" aria-label="Your reports and what's new"><div class="rc43"><h2>Your reports</h2><div id="ls43"><p class="sp43">Loading…</p></div></div>
+      <div class="rc43"><h2>What's new</h2><p class="sp43" style="margin-bottom:8px">${latest[0]}</p><ul class="nw">${latest[1].slice(0, 4).map(x => `<li>${esc(x)}</li>`).join('')}</ul>${s.tab !== 'news' ? `<button class="lk43" style="margin-top:12px" onclick="su43set('tab','news')">See everything new</button>` : ''}</div></aside>` : ''}</div></div>`; }
 function phoneHTML(s){ const con = s.tab === 'report';
   let body;
-  if (con) body = `<p class="in43">Something wrong, confusing or missing? Tell Hayden and he'll sort it. His answer shows under Sent before.</p>${formBody(s)}`;
+  if (con) body = `<p class="in43">Something wrong, confusing or missing? Tell Hayden. His answer shows under Sent before.</p>${formBody(s, 0)}`;
   else if (s.tab === 'fix' || s.tab === 'news') body = `<button class="bk43" onclick="su43set('tab','how')">${ic2('back', 18)}Get started</button><h2>${INFO43[s.tab][0]}</h2><p class="sp43">${INFO43[s.tab][1]}</p>${s.tab === 'fix' ? fixBody(1) : newsBody()}`;
-  else body = `<p class="in43">New to Prospect? These cover the everyday jobs. Tap one to see the steps.</p>
-    <label class="vh43" for="q43">Search the guides</label><input id="q43" class="q43" type="search" placeholder="Search the guides" value="${esc(s.q || '')}" oninput="su43find(this.value)" autocomplete="off">
+  else body = `<label class="vh43" for="q43">Search the guides</label><input id="q43" class="q43" type="search" placeholder="Search the guides" value="${esc(s.q || '')}" oninput="su43find(this.value)" autocomplete="off">
     <div id="hw43">${howBody(s, 1)}</div>
-    <div class="ti43"><button onclick="su43set('tab','fix')"><span class="ic43">${ic2('check', 18)}</span>Quick fixes</button><button onclick="su43set('tab','news')"><span class="ic43">${ic2('star', 18)}</span>What's new</button></div>
+    <h2 class="mh43">More help</h2>
+    <button class="mr43" onclick="su43set('tab','fix')"><span class="ic43">${ic2('check', 18)}</span><span class="t">Quick fixes</span>${ic2('chev', 18)}</button>
+    <button class="mr43" onclick="su43set('tab','news')"><span class="ic43">${ic2('star', 18)}</span><span class="t">What's new</span>${ic2('chev', 18)}</button>
     <p class="ft43">Still stuck? <button class="lk43" onclick="su43ask()">Contact Hayden</button></p>`;
   return `<div class="ph43"><div class="sg43" role="group" aria-label="Support"><button class="${con ? '' : 'on'}" aria-pressed="${!con}" onclick="su43set('tab','how')">Get started</button><button class="${con ? 'on' : ''}" aria-pressed="${con}" onclick="su43set('tab','report')">Contact Hayden</button></div>${body}</div>`; }
-
 window.viewSupport = async function(){ const s = st(), m = $('#main'); if (!m) return; if (!INFO43[s.tab]) s.tab = 'how';
   m.innerHTML = `<div class="su43">${desk2() ? deskHTML(s) : phoneHTML(s)}</div>`;
   try { localStorage.setItem('dp_news43', NEWS43[0][0]); } catch {}
-  if (s.tab === 'report') listReports(); };
+  if (s.tab === 'report' || (desk2() && innerWidth >= 1500)) listReports(); };
 // search: the guide list updates in place so typing keeps its place; from another card it switches to the guides
 window.su43find = (v, jump) => { const s = st(); s.q = v;
   if (s.tab !== 'how'){ s.tab = 'how'; su43draw(); const i = document.getElementById('q43'); if (i){ i.focus(); i.setSelectionRange(v.length, v.length); } }
-  else { const box = document.getElementById('hw43'); if (box) box.innerHTML = howBody(s, !desk2()); }
-  if (jump) document.getElementById('pn43')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
-window.su43ask = () => { const s = st(); s.tab = 'report'; if (s.kind === 'problem' && !s.what) s.kind = 'question'; su43draw(); (desk2() ? document.getElementById('pn43') : null)?.scrollIntoView({ block: 'start' }); };
+  else { const box = document.getElementById('hw43'); if (box) box.innerHTML = desk2() ? howDesk(s) : howBody(s, 1); }
+  if (jump && !desk2()) document.getElementById('hw43')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+window.su43ask = () => { const s = st(); s.tab = 'report'; if (s.kind === 'problem' && !s.what) s.kind = 'question'; su43draw(); document.getElementById('wh43')?.focus(); };
 window.su43draw = () => { if (S.tab === 'support') viewSupport(); };
 window.su43set = (k, v) => { const s = st(); s.what = document.getElementById('wh43')?.value ?? s.what; s[k] = v; su43draw(); };
 async function listReports(){ const box = document.getElementById('ls43'); if (!box) return;
