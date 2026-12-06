@@ -476,7 +476,7 @@ window.view15 = (function(o){ return async function(...a){ const fa = document.a
     const ms = ic?.querySelector('.ms'); if (ms && S.ib.view === 'needs') ms.style.padding = '0';
     if (ms && S.ib.view === 'needs' && nd.length && !ms.dataset.t41){ ms.dataset.t41 = '1';
       ms.querySelectorAll('.note').forEach(x => { if (/All caught up/.test(x.textContent)) x.remove(); });
-      ms.insertAdjacentHTML('afterbegin', nd.map(x => `<button class="act" onclick="ho41open('${x.h.id}')"><span style="min-width:0;flex:1"><span><b>${esc(x.h.person)}</b><span class="w">${clock15(x.at)}</span><span class="k" style="margin-left:8px">${esc(x.k)}</span></span><span class="x">${esc(x.x)}</span></span></button>`).join('')); }
+      ms.insertAdjacentHTML('afterbegin', nd.map(x => `<button class="act" onclick="ho41open('${x.h.id}')">${avw15(x.h.person)}<span style="min-width:0;flex:1"><span><b>${esc(x.h.person)}</b><span class="w">${clock15(x.at)}</span><span class="k" style="margin-left:8px">${esc(x.k)}</span></span><span class="x">${esc(x.x)}</span></span></button>`).join('')); }
     return r; }
   wrap.classList.add('chat', 't41');
   wrap.querySelector('aside.ip')?.remove();

@@ -14,7 +14,7 @@ const screens=[
  ['leadmenu',`sideGo('leads');await w(400);document.querySelector('.lt3:not(.h), .lead2')?.click();await w(400);document.querySelector('.ldots2')?.click()`],
  ['search',`sideGo('leads');hSearch('Sam')`],['board',`sideGo('board')`],['appraisal',`sideGo('appraisal')`],['listed',`sideGo('listed')`],['sold',`sideGo('sold')`],
  ['drops',`go('drops')`],['stats',`go('insights')`],['settings',`go('settings')`],
- ['messages',`go('messages')`],['chat',`go('messages');await w(600);const t=document.querySelector('.ib15 .il .rw:not(.b)');t&&t.click()`],
+ ['messages',`go('messages')`],['chat',`go('messages');await w(600);const t=document.querySelector('.ib15 .il .wr15');t&&t.click()`],
  ['handovers',`go('messages');await w(500);S.ib&&(S.ib.view='tq');render()`],['handedout',`go('messages');await w(500);S.ib&&(S.ib.view='tout');render()`],
  ['dropslist',`go('drops');await w(600);[...document.querySelectorAll('#app button')].find(b=>b.textContent.trim()==='List')?.click()`],
  ['dropfilters',`go('drops');await w(900);dfPanel5()`],['dropwalk',`go('drops');await w(900);walkPick5()`],

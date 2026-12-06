@@ -122,9 +122,32 @@ function info15(th){ const seen = +(S.ib.done[th.id] || 0);
 // ---------- the page ----------
 const IC15 = { at: 'M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-4 8', moon: 'M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z',
   bell: 'M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 0 0 3.4 0', grp: 'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6.5 6.5 0 0 1 3.5 6',
-  mute: 'M8.7 3.6A6 6 0 0 1 18 8c0 3 .6 5 1.3 6.5M17 17H3s3-2 3-9M10.3 21a1.9 1.9 0 0 0 3.4 0M2 2l20 20' };
+  mute: 'M8.7 3.6A6 6 0 0 1 18 8c0 3 .6 5 1.3 6.5M17 17H3s3-2 3-9M10.3 21a1.9 1.9 0 0 0 3.4 0M2 2l20 20',
+  plus: 'M12 5v14M5 12h14', srch: 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14M20 20l-4-4', back: 'M19 12H5M11 18l-6-6 6-6',
+  send: 'M4 12l16-8-6 16-2.5-6.5L4 12', call: 'M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z',
+  chk: 'M20 6L9 17l-5-5' };
 const i15 = (n, s = 16) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${IC15[n]}"/></svg>`;
 const ini15 = n => String(n || '?').split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
+// WhatsApp look (6 Dec): round avatars, last message under the name, green unread counts, bubbles, day chips
+const WAC15 = ['#53bdeb', '#fc9775', '#a5b337', '#ff72a1', '#a28cff', '#06cf9c', '#ffbc38', '#e26ab6', '#35cd96', '#fd85d4'];
+const hue15 = n => { let h = 0; for (const c of String(n || '')) h = (h * 31 + c.charCodeAt(0)) >>> 0; return WAC15[h % WAC15.length]; };
+const av15 = (t, cls = '') => t.group ? `<span class="wa15 g ${cls}" aria-hidden="true">${i15('grp', 20)}</span>` : `<span class="wa15 ${cls}" style="--c:${hue15(t.name)}" aria-hidden="true">${ini15(t.name)}</span>`;
+const avw15 = (who, cls = '') => `<span class="wa15 ${cls}" style="--c:${hue15(who)}" aria-hidden="true">${ini15(who)}</span>`;
+const days15 = ms => { const d = new Date(ms), n = new Date(); return Math.round((new Date(n.getFullYear(), n.getMonth(), n.getDate()) - new Date(d.getFullYear(), d.getMonth(), d.getDate())) / 864e5); };
+const hhmm15 = ms => { const d = new Date(ms); return t15(`${d.getHours()}:${d.getMinutes()}`); };
+// list time: 9:58am, Yesterday, Wednesday, 2/12/2026
+const wt15 = ms => { const n = days15(ms), d = new Date(ms); return n <= 0 ? hhmm15(ms) : n === 1 ? 'Yesterday' : n < 7 ? d.toLocaleDateString('en-AU', { weekday: 'long' }) : d.toLocaleDateString('en-AU', { day: 'numeric', month: 'numeric', year: 'numeric' }); };
+// the chip between days in a chat
+const day15 = ms => { const n = days15(ms), d = new Date(ms); return n <= 0 ? 'Today' : n === 1 ? 'Yesterday' : n < 7 ? d.toLocaleDateString('en-AU', { weekday: 'long' }) : d.toLocaleDateString('en-AU', { day: 'numeric', month: 'long', year: 'numeric' }); };
+const tick15 = '<svg class="tk15" width="16" height="12" viewBox="0 0 16 12" aria-label="Sent"><path d="M2 6.5l3.5 3.5L14 1.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const KIND15 = { all: 'All', unread: 'Unread', groups: 'Groups', leads: 'Leads' };
+function kindOk15(x, f){ const t = x.t; return f === 'unread' ? x.badge > 0 : f === 'groups' ? t.group : f === 'leads' ? t.kind === 'lead' : f === 'team' ? t.kind === 'agent' : true; }
+// search the list without redrawing it, so typing never loses its place
+function q15(v){ S.ib.q = v; const q = v.trim().toLowerCase(); let n = 0;
+  document.querySelectorAll('.ib15 .wr15').forEach(b => { const on = !q || b.dataset.s.includes(q); b.hidden = !on; if (on) n++; });
+  const e = document.getElementById('nq15'); if (e) e.hidden = !q || n > 0; }
+function key15d(e){ if (e.key === 'Enter' && !e.shiftKey && (desk2() || e.metaKey || e.ctrlKey)){ e.preventDefault(); send15(); } }
+function grow15(ta){ ta.style.height = 'auto'; ta.style.height = Math.min(ta.scrollHeight, 132) + 'px'; }
 const MODES15 = { needs: 'Only when it needs me', every: 'Every message', never: 'Never' };
 
 (function css15(){ if (document.getElementById('css15')) return; const st = document.createElement('style'); st.id = 'css15'; st.textContent = `
@@ -176,6 +199,89 @@ const MODES15 = { needs: 'Only when it needs me', every: 'Every message', never:
 .ib15 .empty15 h2{color:var(--t1);font-size:20px;margin:0 0 8px}.ib15 .empty15 ol{padding-left:20px;line-height:22px}
 @media (max-width:899px){.ib15,.ib15.noside{grid-template-columns:1fr;height:auto;margin:0}.ib15 .il,.ib15 .ic,.ib15 .ip{width:auto;border:0}
  .ib15.chat .il{display:none}.ib15:not(.chat) .ic,.ib15:not(.chat) .ip{display:none}.ib15 .ms{min-height:50vh}}
+
+/* WhatsApp look (6 Dec): familiar for anyone who uses WhatsApp */
+@media (min-width:900px){.ib15{grid-template-rows:minmax(0,1fr);min-height:0}.ib15 .il,.ib15 .ic,.ib15 .ms,.ib15 .ip{min-height:0}}
+@media (max-width:899px){.ib15:not(.chat) .il{overflow:visible}}
+@media (min-width:900px) and (max-width:1199px){.ib15{grid-template-columns:300px minmax(0,1fr) auto}.ib15.noside{grid-template-columns:300px minmax(0,1fr)}.ib15 .ch15{gap:6px}.ib15 .ch15 button{padding:0 10px}.ib15 aside.ip[aria-label="Lead details"]{display:none}}
+@media (min-width:1200px){.ib15{grid-template-columns:340px minmax(0,1fr) auto}.ib15.noside{grid-template-columns:340px minmax(0,1fr)}}
+.ib15{--wg:#00a884;--wout:#005c4b;--win:#1f252e;--wtx:#e9edef}
+.ib15 .vh15{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.ib15 .wl15{padding:12px 0 16px;display:flex;flex-direction:column}
+.ib15 .wl15>.dbox{margin:0 12px 8px;padding:0 4px}
+.ib15 .sr15b{display:flex;align-items:center;gap:10px;height:36px;margin:0 12px 10px;padding:0 14px;border-radius:999px;background:var(--rowbg);color:var(--t3);cursor:text;flex:none}
+.ib15 .sr15b input{flex:1;min-width:0;height:36px;min-height:0;padding:0;border:0;background:transparent;color:var(--t1);font:inherit;font-size:14px;outline:none}
+.ib15 .ch15{display:flex;gap:8px;margin:0 12px 8px;flex:none}
+.ib15 .ch15 button{height:32px;min-height:0;padding:0 12px;white-space:nowrap;border-radius:999px;border:1px solid var(--line2);background:transparent;color:var(--t2);font-size:13px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.ib15 .ch15 button:hover{background:var(--sub)}.ib15 .ch15 button.on{background:#0a332c;border-color:#0a332c;color:#d9fdd3}
+.ib15 .ch15 i{font-style:normal;font-size:12px;color:inherit;opacity:.8}
+.ib15 .wl15>.rw,.ib15 .wl15>.two41{margin:0 8px}
+.ib15 .wl15 .two41{flex-direction:column;gap:0}
+.ib15 .wl15>.rw,.ib15 .wl15 .two41 .rw{min-height:48px;padding:0 12px 0 10px;gap:14px;border-radius:8px;font-size:15px;color:var(--t1)}
+.ib15 .wl15>.rw svg,.ib15 .wl15 .two41 .rw svg{display:block;flex:none;width:36px;height:36px;padding:9px;box-sizing:border-box;border-radius:999px;background:#0a332c;color:var(--wg)}
+.ib15 .wl15 .two41 .rw .nm{flex:1}.ib15 .wl15>.rw.on,.ib15 .wl15 .two41 .rw.on{background:var(--btn)}.ib15 .wl15 .rw .bd{background:var(--wg);color:#0a0c0f}
+.ib15 .wls15{flex:none;margin-top:4px;border-top:1px solid var(--line2)}
+.ib15 .wr15{width:100%;display:flex;align-items:center;gap:12px;padding:0 0 0 12px;border:0;border-radius:0;background:transparent;color:var(--t1);text-align:left;cursor:pointer}
+.ib15 .wr15[hidden]{display:none}
+.ib15 .wr15:hover{background:var(--sub)}.ib15 .wr15.on{background:var(--btn)}
+.ib15 .wb15{flex:1;min-width:0;padding:12px 12px 12px 0;border-bottom:1px solid var(--line2);display:flex;flex-direction:column;gap:2px}
+.ib15 .wt15,.ib15 .wp15{display:flex;align-items:center;gap:8px;min-width:0}
+.ib15 .wt15 b{flex:1;min-width:0;font-size:15px;line-height:21px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ib15 .wt15 time{flex:none;font-size:12px;color:var(--t3)}.ib15 .wr15.un .wt15 time{color:var(--wg);font-weight:600}.ib15 .wr15.on.un .wt15 time{color:#06cf9c}
+.ib15 .pv15{flex:1;min-width:0;font-size:13px;line-height:20px;color:var(--t2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ib15 .pv15 .tk15{vertical-align:-1px;margin-right:2px;color:var(--t3)}
+.ib15 .bd15{flex:none;min-width:20px;height:20px;padding:0 6px;box-sizing:border-box;border-radius:999px;background:var(--wg);color:#0a0c0f;font-size:12px;line-height:20px;font-weight:700;text-align:center}
+.ib15 .mi15{flex:none;color:var(--t3);display:flex}
+.ib15 .wa15{flex:none;width:48px;height:48px;border-radius:999px;background:color-mix(in srgb,var(--c,#8696a0) 22%,#1a1f26);color:var(--c,#8696a0);font-size:16px;font-weight:700;display:flex;align-items:center;justify-content:center;letter-spacing:.02em}
+.ib15 .wa15.g{--c:#8696a0;background:#2a303a;color:#c3cad3}
+.ib15 .wa15.md{width:40px;height:40px;font-size:14px}.ib15 .wa15.sm{width:28px;height:28px;font-size:12px}.ib15 .wa15.sm svg,.ib15 .wa15.md svg{width:18px;height:18px}
+.ib15 .wl15 .sec{margin:8px 8px 0}
+.ib15 .ms .act{align-items:center}.ib15 .ms .act .wa15{width:40px;height:40px;font-size:14px}
+/* chat header */
+.ib15 .hd15{flex-wrap:nowrap;gap:8px;padding:8px 16px;min-height:60px;box-sizing:border-box}
+.ib15 .hw15{flex:1;min-width:0;display:flex;align-items:center;gap:12px;padding:0;border:0;background:none;color:inherit;text-align:left;font:inherit}
+.ib15 button.hw15{cursor:pointer}
+.ib15 .hn15{min-width:0;display:flex;flex-direction:column}
+.ib15 .hd15 h2{font-size:16px;line-height:22px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ib15 .hd15 p{margin:0;font-size:13px;line-height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ib15 .ha15{display:flex;align-items:center;gap:4px;flex:none}.ib15 .ha15 .ob{border:0;border-radius:8px;color:var(--t2)}.ib15 .ha15 .ob:hover{background:var(--sub);color:var(--t1)}
+.ib15 .ic15{width:40px;height:40px;flex:none;border-radius:999px;border:0;background:none;color:var(--t2);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;text-decoration:none}
+.ib15 .ic15:hover{background:var(--sub);color:var(--t1)}
+/* messages */
+.ib15 .wm15{background:var(--base) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240' fill='none' stroke='%23ffffff' stroke-opacity='.045' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M22 44l18-15 18 15v20H22z M34 64V52h12v12'/%3E%3Cpath d='M150 20a9 9 0 1 1 0 18 9 9 0 0 1 0-18m6 15l18 18m-6-6l5-5m-1 11l5-5'/%3E%3Cpath d='M196 96h28v20h-16l-8 7v-7h-4z'/%3E%3Cpath d='M92 120v42m0-42h34v20H92'/%3E%3Cpath d='M30 150a14 14 0 0 1 28 0c0 10-14 24-14 24s-14-14-14-24m14 0v.1'/%3E%3Cpath d='M180 176c2 9 9 16 18 18l4-4 7 3v7c-17 0-31-14-31-31h7l3 7z'/%3E%3Cpath d='M92 24h22v28H92zm5 7h12m-12 6h12m-12 6h7'/%3E%3Cpath d='M118 200l6 6 12-12'/%3E%3Cpath d='M20 214h30v14H20zm6-4v4m18-4v4'/%3E%3C/svg%3E") repeat;padding:12px 6% 16px;display:flex;flex-direction:column}
+.ib15 .dy15{display:flex;justify-content:center;margin:10px 0 6px}
+.ib15 .dy15 span,.ib15 .dy15 button{padding:4px 12px;border-radius:8px;background:#1a1f26;color:var(--t2);font-size:12px;line-height:18px;font-weight:600;box-shadow:0 1px 1px rgba(0,0,0,.3);border:0}
+.ib15 .dy15 button{cursor:pointer;color:var(--t1)}.ib15 .dy15 button:hover{background:var(--btn)}
+.ib15 .bu15{display:flex;align-items:flex-start;gap:8px;margin-top:2px}.ib15 .bu15.f{margin-top:10px}
+.ib15 .bu15.me{justify-content:flex-end}
+.ib15 .sp15a{flex:none;width:28px}
+.ib15 .bb15{position:relative;max-width:min(65%,560px);padding:6px 10px 8px;border-radius:8px;background:var(--win);color:var(--wtx);font-size:14px;line-height:20px;box-shadow:0 1px 1px rgba(0,0,0,.25);overflow-wrap:anywhere}
+.ib15 .bu15.me .bb15{background:var(--wout)}
+.ib15 .bu15.f.th .bb15{border-top-left-radius:0}.ib15 .bu15.f.me .bb15{border-top-right-radius:0}
+.ib15 .bu15.f.th .bb15::before,.ib15 .bu15.f.me .bb15::before{content:"";position:absolute;top:0;width:8px;height:12px;background:inherit}
+.ib15 .bu15.f.th .bb15::before{left:-8px;clip-path:polygon(0 0,100% 0,100% 100%)}.ib15 .bu15.f.me .bb15::before{right:-8px;clip-path:polygon(0 0,100% 0,0 100%)}
+.ib15 .bu15.gp .bb15{max-width:min(calc(65% - 36px),560px)}
+.ib15 .nm15{display:block;font-size:13px;line-height:18px;font-weight:600;margin-bottom:2px}
+.ib15 .tg15{display:inline-block;margin:0 0 4px;padding:0 6px;border-radius:4px;background:#0a332c;color:#7ae3c3;font-size:12px;line-height:18px;font-weight:600}
+.ib15 .bu15.tg .bb15{box-shadow:inset 0 0 0 1px #0f5c4d,0 1px 1px rgba(0,0,0,.25)}
+.ib15 .tx15{white-space:pre-wrap}
+.ib15 .bb15 .men{background:none;padding:0;color:#53bdeb;font-weight:600}
+.ib15 .sp15{display:inline-block;width:52px;height:1px}.ib15 .sp15.k{width:72px}
+.ib15 .tm15{position:absolute;right:8px;bottom:4px;display:flex;align-items:center;gap:3px;font-size:12px;line-height:16px;color:rgba(233,237,239,.62);white-space:nowrap}
+.ib15 .rq15{margin:2px 0 6px;padding:4px 8px 4px 10px;border-radius:6px;background:rgba(0,0,0,.22);border-left:4px solid #06cf9c;display:flex;flex-direction:column;font-size:13px;line-height:18px}
+.ib15 .rq15 b{color:#06cf9c;font-weight:600}.ib15 .rq15 span{color:var(--t2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* composer */
+.ib15 .cp15{display:flex;align-items:flex-end;gap:8px;padding:10px 16px;background:var(--panel);border-top:1px solid var(--line2)}
+.ib15 .cp15 .menu{left:16px;right:16px}
+.ib15 .pl15,.ib15 .sd15{flex:none;width:44px;height:44px;border-radius:999px;border:0;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.ib15 .pl15{background:none;color:var(--t2)}.ib15 .pl15:hover{background:var(--sub);color:var(--t1)}
+.ib15 .sd15{background:var(--wg);color:#0a0c0f}.ib15 .sd15:hover{background:#06cf9c}
+.ib15 .in15{flex:1;min-width:0;border-radius:22px;background:var(--rowbg);padding:0 16px}
+.ib15 .in15 textarea{display:block;width:100%;box-sizing:border-box;resize:none;height:44px;min-height:44px;max-height:132px;padding:12px 0;border:0;background:transparent;color:var(--t1);font:inherit;font-size:15px;line-height:20px;outline:none}
+.ib15 .in15:focus-within,.ib15 .sr15b:focus-within{box-shadow:inset 0 0 0 2px var(--wg)}
+.ib15 .in15 textarea:focus-visible,.ib15 .sr15b input:focus-visible{outline:none!important}
+@media (max-width:899px){.ib15 .hide15{display:none}.ib15 .ha15 .ob{width:40px;padding:0;justify-content:center;border-radius:999px;border:0}
+ .ib15.chat{height:var(--wh15,calc(100dvh - 120px));min-height:0}.ib15.chat .ic{min-height:0;height:100%}.ib15.chat .ms{min-height:0;flex:1}.ib15.chat .ip{display:none}
+ .ib15 .wm15{padding:8px 12px 12px}.ib15 .bb15{max-width:82%}.ib15 .bu15.gp .bb15{max-width:calc(82% - 36px)}.ib15 .hd15{padding:6px 8px 6px 4px}.ib15 .cp15{padding:8px}}
 `; document.head.appendChild(st); })();
 
 function parts15(t){ return esc(t).replace(/@(\w+)/g, (x, n) => (/^(all|everyone)$/i.test(n) || (ms15().names || []).some(k => k.toLowerCase() === n.toLowerCase())) ? `<span class="men">${x}</span>` : x); }
@@ -200,43 +306,59 @@ async function view15(){
   const dTitle = f ? `Focus until ${clock15(f)}` : waiting ? `${waiting} waiting${nxt ? ', next ' + nxt : ''}` : (nxt ? `Next delivery ${nxt}` : 'Live');
   const dBtn = f ? `<button class="sm" onclick="focusEnd15();render()">End</button>` : waiting ? `<button class="sm" onclick="ls15('dp_deliv',Date.now());render()">Show</button>` : `<button class="sm" onclick="focusPick15()">Focus</button>`;
   const sel = ib.view === 'chat' ? byId[ib.sel] : null;
-  const row = x => { const t = x.t, mode = t.group ? (s.groups[t.id] || 'needs') : '', mu = mode === 'never', on = sel && sel.t.id === t.id, b = !f && x.badge > 0;
-    return `<button class="rw${on ? ' on' : ''}${b ? ' b' : ''}${mu ? ' mu' : ''}" onclick="open15('${esc(t.id)}')"${on ? ' aria-current="true"' : ''}>${t.group ? i15('grp') : `<span class="av${t.kind === 'agent' ? ' ag' : ''}" aria-hidden="true">${ini15(t.name)}</span>`}<span class="nm">${esc(t.name)}</span>${mu ? `<span role="img" aria-label="Muted">${i15('mute', 14)}</span>` : ''}${b ? `<span class="bd">${x.badge}</span>` : ''}</button>`; };
-  const sec = (k, title, list) => list.length ? `<div class="sec"><button onclick="S.ib.open.${k}=!S.ib.open.${k};render()" aria-expanded="${!ib.open[k]}">${ic2(ib.open[k] ? 'chev' : 'down', 14)}${title}</button>${ib.open[k] ? '' : list.map(row).join('')}</div>` : '';
-  const left = `<div class="il"><div class="dbox${f ? ' fo' : ''}" style="flex-direction:row;align-items:center;justify-content:space-between"><b>${dTitle}</b>${dBtn}</div>
+  const fk = KIND15[ib.f] ? ib.f : 'all', unread = all.filter(x => !f && x.badge > 0).length;
+  const last = x => x.vis[x.vis.length - 1] || x.t.msgs[x.t.msgs.length - 1];
+  const row = x => { const t = x.t, mode = t.group ? (s.groups[t.id] || 'needs') : '', mu = mode === 'never', on = sel && sel.t.id === t.id, b = !f && x.badge > 0, lm = last(x);
+    const pv = lm ? `${lm.mine ? tick15 + 'You: ' : t.group ? esc(String(lm.who).split(' ')[0]) + ': ' : ''}${esc(lm.text)}` : esc(t.members || t.via || '');
+    const srch = esc((t.name + ' ' + (t.lead?.address || '') + ' ' + x.vis.map(m => m.text).join(' ')).toLowerCase().slice(0, 3000));
+    return `<button class="wr15${on ? ' on' : ''}${b ? ' un' : ''}${mu ? ' mu' : ''}" data-s="${srch}" onclick="open15('${esc(t.id)}')"${on ? ' aria-current="true"' : ''}>${av15(t)}
+      <span class="wb15"><span class="wt15"><b>${esc(t.name)}</b>${lm ? `<time>${wt15(lm.at)}</time>` : ''}</span>
+      <span class="wp15"><span class="pv15">${pv}</span>${mu ? `<span class="mi15" role="img" aria-label="Muted">${i15('mute', 16)}</span>` : ''}${b ? `<span class="bd15" aria-label="${x.badge} for you">${x.badge}</span>` : ''}</span></span></button>`; };
+  const list = all.filter(x => kindOk15(x, fk)).sort((a, b) => ((last(b) || {}).at || 0) - ((last(a) || {}).at || 0));
+  const chip = k => (k === 'all' || k === 'unread' || all.some(x => kindOk15(x, k))) ? `<button class="${fk === k ? 'on' : ''}" aria-pressed="${fk === k}" onclick="S.ib.f='${k}';render()">${KIND15[k]}${k === 'unread' && unread ? ` <i>${unread}</i>` : ''}</button>` : '';
+  const left = `<div class="il wl15"><div class="dbox${f ? ' fo' : ''}" style="flex-direction:row;align-items:center;justify-content:space-between"><b>${dTitle}</b>${dBtn}</div>
+   <label class="sr15b">${i15('srch', 18)}<span class="vh15">Search chats</span><input type="search" placeholder="Search or find a chat" value="${esc(ib.q || '')}" oninput="q15(this.value)" autocomplete="off"></label>
+   <div class="ch15" role="group" aria-label="Show">${Object.keys(KIND15).map(chip).join('')}</div>
    <button class="rw${ib.view === 'needs' ? ' on' : ''} b" onclick="S.ib.view='needs';render()">${i15('at')}<span class="nm">Needs you</span>${!f && acts.length ? `<span class="bd">${acts.length}</span>` : ''}</button>
-   ${sec('g', 'Group chats', all.filter(x => x.t.group))}${sec('a', 'Agents', all.filter(x => x.t.kind === 'agent'))}${sec('l', 'Leads', all.filter(x => x.t.kind === 'lead'))}${sec('p', 'People', all.filter(x => x.t.kind === 'person'))}${sec('c', 'Codes and alerts', all.filter(x => x.t.kind === 'auto'))}<div class="sec"><button onclick="S.msgOld=1;render()">${ic2('clock', 14)}Scheduled texts</button></div></div>`;
+   <div class="wls15">${list.map(row).join('') || `<p class="note" style="margin:24px 0">${fk === 'unread' ? 'Nothing unread' : 'No chats here yet'}</p>`}<p class="note" id="nq15" hidden style="margin:24px 0">No chats match that</p></div><div class="sec"><button onclick="S.msgOld=1;render()">${ic2('clock', 14)}Scheduled texts</button></div></div>`;
   let mid = '', side = '';
   if (!sel){
     mid = `<div class="hd"><h2>Needs you</h2></div>
-     <div class="ms" style="padding:20px 24px">${f ? `<p class="note">${acts.length} waiting until focus ends</p>` : acts.length ? acts.map(a => `<button class="act" onclick="open15('${esc(a.th.id)}')"><span style="min-width:0;flex:1"><span><b>${esc(a.m.who)}</b><span class="w">${a.th.group ? esc(a.th.name) + ', ' : ''}${clock15(a.m.at)}</span>${a.th.group ? `<span class="k" style="margin-left:8px">${esc(a.why)}</span>` : ''}</span><span class="x">${esc(a.m.text)}</span></span></button>`).join('') : `<p class="note" style="margin-top:40px">All caught up</p>`}
+     <div class="ms" style="padding:20px 24px">${f ? `<p class="note">${acts.length} waiting until focus ends</p>` : acts.length ? acts.map(a => `<button class="act" onclick="open15('${esc(a.th.id)}')">${a.th.group ? avw15(a.m.who) : av15(a.th)}<span style="min-width:0;flex:1"><span><b>${esc(a.m.who)}</b><span class="w">${a.th.group ? esc(a.th.name) + ', ' : ''}${clock15(a.m.at)}</span>${a.th.group ? `<span class="k" style="margin-left:8px">${esc(a.why)}</span>` : ''}</span><span class="x">${esc(a.m.text)}</span></span></button>`).join('') : `<p class="note" style="margin-top:40px">All caught up</p>`}
      ${quiet ? '' : '<!--'}<p class="note" style="margin-top:12px">${quiet} group message${quiet === 1 ? '' : 's'} kept quiet</p>${quiet ? '' : '-->'}</div>`;
   } else {
     const t = sel.t, mode = t.group ? (s.groups[t.id] || 'needs') : '', filt = t.group && !ib.all && mode !== 'every';
-    let out = [], hid = 0; const flush = () => { if (hid){ out.push(`<div class="fold"><i></i><button onclick="S.ib.all=true;render()">${hid} hidden</button><i></i></div>`); hid = 0; } };
+    let out = [], hid = 0, prev = null, pday = null; const flush = () => { if (hid){ out.push(`<div class="dy15"><button onclick="S.ib.all=true;render()">${hid} message${hid === 1 ? '' : 's'} hidden, show</button></div>`); hid = 0; prev = null; } };
     sel.vis.forEach(mm => { const why = t.group ? forMe15(mm, t) : false; if (filt && !mm.mine && !why){ hid++; return; } flush();
-      out.push(`<div class="m${why ? ' me4' : ''}"><span class="av big${mm.mine ? ' ag' : ''}" aria-hidden="true">${mm.mine ? 'M' : ini15(mm.who)}</span><div style="min-width:0;flex:1"><div><span class="who">${mm.mine ? 'You' : esc(mm.who)}</span><span class="tm">${clock15(mm.at)}</span>${why ? `<span class="tg">${esc(why)}</span>` : ''}</div>${mm.replyMine ? `<div class="rp">Replying to your message: “${esc(mm.replyMine)}”</div>` : ''}<div class="tx">${parts15(mm.text)}</div></div></div>`); });
+      const dk = new Date(mm.at).toDateString(); if (dk !== pday){ out.push(`<div class="dy15"><span>${day15(mm.at)}</span></div>`); pday = dk; prev = null; }
+      const first = !prev || prev.mine !== mm.mine || prev.who !== mm.who || mm.at - prev.at > 6e5; prev = mm;
+      const nm = t.group && !mm.mine && first ? `<b class="nm15" style="color:${hue15(mm.who)}">${esc(mm.who)}</b>` : '';
+      out.push(`<div class="bu15 ${mm.mine ? 'me' : 'th'}${first ? ' f' : ''}${why ? ' tg' : ''}${t.group && !mm.mine ? ' gp' : ''}">${t.group && !mm.mine ? (first ? avw15(mm.who, 'sm') : '<span class="sp15a"></span>') : ''}<div class="bb15">${nm}${why ? `<span class="tg15">${esc(why)}</span>` : ''}${mm.replyMine ? `<div class="rq15"><b>You</b><span>${esc(mm.replyMine)}</span></div>` : ''}<span class="tx15">${parts15(mm.text)}</span><span class="sp15${mm.mine ? ' k' : ''}"></span><span class="tm15">${hhmm15(mm.at)}${mm.mine ? tick15 : ''}</span></div></div>`); });
     flush();
     if (sel.waiting) out.push(`<p class="note" style="margin-top:12px">${sel.waiting} more at the next delivery</p>`);
     const tps = (S.templates || []).map(x => ({ n: x.name, b: x.body })).concat([{ n: 'Running late', b: 'Sorry, running about 10 minutes late. Marlowe' }, { n: 'On it', b: 'On it, I will let you know by lunch.' }]);
     const d = ib.draft || '', menu = d[0] === '/' && !d.includes(' '), q = d.slice(1).toLowerCase(), hits = menu ? tps.filter(x => !q || x.n.toLowerCase().includes(q)) : [];
     S.ib.tps = hits;
-    mid = `<div class="hd"><div>${desk2() ? '' : `<button class="ln" style="font-size:14px;margin-bottom:6px" onclick="S.ib.view='needs';render()">Back</button>`}<h2>${esc(t.name)}</h2><p>${t.group ? esc(t.members) : esc(t.via)}</p></div>
-     <div style="display:flex;gap:8px;flex-wrap:wrap">${t.group ? `<button class="ob" onclick="mode15('${esc(t.id)}')" aria-label="Notifications for this group: ${MODES15[mode]}. Click to change.">${i15('bell')}${MODES15[mode]}</button>` : ''}
-     ${sel.badge ? `<button class="ob" onclick="done15('${esc(t.id)}')">Mark done</button>` : ''}</div></div>
-     <div class="ms" id="ms15">${out.join('')}</div>
-     <div class="cp">${menu ? `<div class="menu"><b style="display:block;padding:4px 8px;font-size:12px;color:var(--t2)">Templates</b>${hits.length ? hits.map((x, i) => `<button onclick="tp15(${i})"><b>${esc(x.n)}</b><small>${esc(x.b)}</small></button>`).join('') : '<p style="margin:6px 8px;color:var(--t2)">No template called that.</p>'}</div>` : ''}
-      <div class="box"><label for="ib15d" class="sr15" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Message to ${esc(t.name)}</label><textarea id="ib15d" placeholder="Message ${esc(t.name)}" oninput="draft15(this.value)" onkeydown="if(event.key==='Enter'&&(event.metaKey||event.ctrlKey)){event.preventDefault();send15()}">${esc(d)}</textarea>
-      <div class="cb15"><span>/ for templates</span><button class="b2 pri" style="height:36px" onclick="send15()">${ic2('send', 16)}Send</button></div></div></div>`;
+    const sub = t.group ? esc(t.members) : t.kind === 'lead' && t.lead ? esc([t.lead.stage, t.via].filter(Boolean).join(', ')) : esc(t.via), ph = t.kind === 'lead' && t.lead && t.lead.phone;
+    const who = `${av15(t, 'md')}<span class="hn15"><h2>${esc(t.name)}</h2><p>${sub}</p></span>`;
+    mid = `<div class="hd hd15">${desk2() ? '' : `<button class="ic15" aria-label="Back to chats" onclick="S.ib.view='needs';S.ib.sel=null;render()">${i15('back', 22)}</button>`}${t.kind === 'lead' && t.lead?.id ? `<button class="hw15" onclick="openLead(${+t.lead.id})" aria-label="Open ${esc(t.name)}">${who}</button>` : `<div class="hw15">${who}</div>`}
+     <div class="ha15">${ph ? `<a class="ic15" href="tel:${esc(digits15(ph))}" aria-label="Call ${esc(t.name)}" title="Call">${i15('call', 20)}</a>` : ''}${t.group ? `<button class="ob" onclick="mode15('${esc(t.id)}')" title="Notifications for this group" aria-label="Notifications for this group: ${MODES15[mode]}. Click to change.">${i15(mode === 'never' ? 'mute' : 'bell')}<span class="hide15">${MODES15[mode]}</span></button>` : ''}
+     ${sel.badge ? `<button class="ob" onclick="done15('${esc(t.id)}')" title="Mark done">${i15('chk')}<span class="hide15">Mark done</span></button>` : ''}</div></div>
+     <div class="ms wm15" id="ms15">${out.join('')}</div>
+     <div class="cp cp15">${menu ? `<div class="menu"><b style="display:block;padding:4px 8px;font-size:12px;color:var(--t2)">Templates</b>${hits.length ? hits.map((x, i) => `<button onclick="tp15(${i})"><b>${esc(x.n)}</b><small>${esc(x.b)}</small></button>`).join('') : '<p style="margin:6px 8px;color:var(--t2)">No template called that.</p>'}</div>` : ''}
+      <button class="pl15" aria-label="Templates" title="Templates" onclick="draft15(menu15() ? '' : '/', 1)">${i15('plus', 24)}</button>
+      <div class="in15"><label for="ib15d" class="vh15">Message to ${esc(t.name)}</label><textarea id="ib15d" rows="1" placeholder="Type a message" oninput="grow15(this);draft15(this.value)" onkeydown="key15d(event)">${esc(d)}</textarea></div>
+      <button class="sd15" aria-label="Send" title="Send" onclick="send15()">${i15('send', 22)}</button></div>`;
     if (t.kind === 'lead' && t.lead){ const l = t.lead;
-      side = `<aside class="ip" aria-label="Lead details"><div style="display:flex;gap:12px;align-items:center;margin-bottom:20px"><span class="av big" aria-hidden="true" style="flex-basis:48px;height:48px;line-height:48px;font-size:16px">${ini15(l.name || t.name)}</span><div><b style="font-size:16px">${esc(l.name || t.name)}</b><div style="font-size:13px;color:var(--t2)">${esc(l.stage)}</div></div></div>
+      side = `<aside class="ip" aria-label="Lead details"><div style="display:flex;gap:12px;align-items:center;margin-bottom:20px">${av15(t)}<div><b style="font-size:16px">${esc(l.name || t.name)}</b><div style="font-size:13px;color:var(--t2)">${esc(l.stage)}</div></div></div>
        <dl>${[['Address', l.address], ['Next step', l.next], ['Phone', l.phone], ['OK to message', l.ok]].filter(x => x[1]).map(x => `<div><dt>${x[0]}</dt><dd>${esc(x[1])}</dd></div>`).join('')}</dl>
        <div style="display:flex;flex-direction:column;gap:8px;margin-top:20px">${l.phone ? `<a class="b2 pri" href="tel:${esc(digits15(l.phone))}">${ic2('phone', 16)}Call</a>` : ''}${l.id ? `<button class="b2" onclick="openLead(${+l.id})">Open lead</button>` : ''}</div></aside>`; }
   }
   m.innerHTML = `<div class="ib15${sel ? ' chat' : ''}${side ? '' : ' noside'}">${left}<section class="ic" aria-label="${sel ? 'Conversation' : 'Needs you'}">${mid}</section>${side}</div>`;
   const ms = $('#ms15'); if (ms) ms.scrollTop = ms.scrollHeight;
-  if (sel){ const ta = $('#ib15d'); if (ta && ib.focusDraft){ ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); ib.focusDraft = 0; } }
+  if (sel){ const ta = $('#ib15d'); if (ta) grow15(ta); if (ta && ib.focusDraft){ ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); ib.focusDraft = 0; } }
 }
+const menu15 = () => { const d = S.ib.draft || ''; return d[0] === '/' && !d.includes(' '); };
 function open15(id){ S.ib.view = 'chat'; S.ib.sel = id; S.ib.all = false; S.ib.draft = ''; render(); }
 function draft15(v, refocus){ const was = (S.ib.draft || '')[0] === '/' && !(S.ib.draft || '').includes(' '); S.ib.draft = v; const now = v[0] === '/' && !v.includes(' ');
   if (refocus || was || now){ S.ib.focusDraft = 1; view15(); } }
