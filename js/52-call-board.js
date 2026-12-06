@@ -4,6 +4,9 @@
 // result buttons, Skip and More. Right: the photo across the full width, one strip of facts (Value, Bought, Land value,
 // Block, Rent guide), then calls and Dignam history, sales history and what sold on their street.
 // Phones keep their own layout. Only the look and order change here; every button still calls the same thing.
+// 6 Dec, Hayden: result buttons use the phone colours (tinted, not solid), beds, baths and cars sit right under the photo
+// (left is the person, right is the home), and the phone looks more like the computer: photo with beds, baths and cars
+// on the right of the name, a square Find in iD4me beside the number, and the rows as one row of tiles.
 (function(){
   const DOTS = { strong: 3, some: 2, weak: 1 };
   function board(){
@@ -33,6 +36,10 @@
     const sl = cr.querySelector('.sales2');
     if (sl){ const none = !sl.querySelector('.sls28'); sl.classList.toggle('ns52', none); sl.classList.toggle('e52', none && !sl.querySelector('.st28')); }
 
+    // beds, baths and cars: right under the photo, on the home's side
+    const rm = cl.querySelector('.rm28'), pc = cr.querySelector('.pcol2');
+    if (rm && pc){ rm.classList.add('rm52'); const ph = pc.querySelector('.photo2'); ph ? ph.after(rm) : pc.prepend(rm); }
+
     // facts strip: add Bought beside Value when there is a sale on record
     const r = typeof curCall === 'function' && curCall();
     if (r && !cr.querySelector('.b52')){
@@ -47,7 +54,25 @@
       }
     }
   }
-  window.drawCall2 = (function(o){ return function(...a){ const res = o.apply(this, a); try { board(); } catch (e) { console.error(e); } return res; }; })(window.drawCall2);
+  function phone(){
+    const c = document.querySelector('#main .pcall2'); if (!c || desk2()) return;
+    c.classList.add('cb52p');
+    // photo with beds, baths and cars under it, on the right of the name
+    const row = c.querySelector('.pidr2'), ph = row && row.querySelector(':scope > .photo2'), ic = c.querySelector('.pid2 > .icons2');
+    if (row && ph && !row.querySelector('.ph52')){
+      const box = document.createElement('div'); box.className = 'ph52'; row.append(box); box.append(ph); if (ic) box.append(ic);
+    }
+    // a square Find in iD4me beside the number
+    const num = c.querySelector('a.pnum2'), r = typeof curCall === 'function' && curCall();
+    if (num && r && !num.closest('.nr52p')){
+      const w = document.createElement('div'); w.className = 'nr52p'; num.before(w); w.append(num);
+      w.insertAdjacentHTML('beforeend', `<button class="id52p" onclick="id4me38(${r.property_id})" title="Copy the address, open iD4me, then paste the new number">${ic2('search', 20)}<span>iD4me</span></button>`);
+    }
+    // the rows (last call, sales, value) as one row of tiles
+    const g = c.querySelector('.pgl2'); if (g) g.classList.add('tl52');
+  }
+  const both = () => { board(); phone(); };
+  window.drawCall2 = (function(o){ return function(...a){ const res = o.apply(this, a); try { both(); } catch (e) { console.error(e); } return res; }; })(window.drawCall2);
   // moving from a phone sized window to a computer one redraws nothing, so tidy then too
-  addEventListener('resize', () => { try { board(); } catch {} });
+  addEventListener('resize', () => { try { both(); } catch {} });
 })();

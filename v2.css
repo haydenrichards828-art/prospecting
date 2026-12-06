@@ -2903,23 +2903,53 @@ body .leaflet-container,body .maplibregl-map{font-family:Inter,system-ui,-apple-
 #main .call2.cb52 .dt52 i.on{background:#7ee2a8}
 #main .call2.cb52 .dt52.nt52{top:14px;font-size:12px;line-height:14px;color:#858e9c}
 #main .call2.cb52 .bar2x{gap:2px!important;border-radius:0!important}
-#main .call2.cb52 .bar2x button{background:var(--c)!important;color:#fff!important;border-radius:4px!important;height:52px!important}
-#main .call2.cb52 .bar2x button svg{stroke:#fff!important}
-#main .call2.cb52 .bar2x button span{color:#fff!important}
+#main .call2.cb52 .bar2x button{border-radius:4px!important;height:52px!important}
 #main .call2.cb52 .bar2x .k{opacity:.6}
 #main .call2.cb52 .ends2 button{border-radius:4px!important}
 #main .call2.cb52 .cr2{display:flex!important;flex-direction:column!important;gap:0!important;padding:0!important;overflow-y:auto!important;min-height:0}
 #main .call2.cb52 .cr2 .prop2,#main .call2.cb52 .cr2 .pcol2{display:contents!important}
-#main .call2.cb52 .cr2 .prop2 .pcol2 .photo2{order:1;flex:none!important;width:100%!important;height:clamp(160px,30vh,300px)!important;min-height:0!important;max-height:none!important;border-radius:0!important;margin:0!important}
+#main .call2.cb52 .cr2 .prop2 .pcol2 .photo2{order:1;flex:none!important;width:100%!important;height:clamp(136px,calc(30vh - 28px),280px)!important;min-height:0!important;max-height:none!important;border-radius:0!important;margin:0!important}
 #main .call2.cb52 .cr2 .photo2 .sv{right:auto;left:8px;border-radius:4px}
-#main .call2.cb52 .cr2 .xg2{order:2;display:grid!important;grid-template-columns:repeat(auto-fit,minmax(76px,1fr));gap:0!important;margin:0!important;border-bottom:1px solid #232831}
+#main .call2.cb52 .cr2 .rm52{order:2;display:flex;gap:0;margin:0;border-bottom:1px solid #232831;font-size:14px;color:var(--t1)}
+#main .call2.cb52 .cr2 .rm52 span{flex:1 1 0;justify-content:center;gap:8px;padding:6px 12px;border-left:1px solid #232831;font-weight:600}
+#main .call2.cb52 .cr2 .rm52 span:first-child{border-left:0}
+#main .call2.cb52 .cr2 .xg2{order:3;display:grid!important;grid-template-columns:repeat(auto-fit,minmax(76px,1fr));gap:0!important;margin:0!important;border-bottom:1px solid #232831}
 #main .call2.cb52 .cr2 .xr2{padding:10px 12px!important;margin:0!important;border-left:1px solid #232831;border-radius:0!important;min-width:0}
 #main .call2.cb52 .cr2 .xr2:first-child{border-left:0}
 #main .call2.cb52 .cr2 .xr2>span{font-size:12px;color:#a3acb9}
 #main .call2.cb52 .cr2 .xr2 em{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#main .call2.cb52 .cr2 .calls2{order:3;flex:none;min-height:0!important;padding:14px 16px!important;border:0!important}
-#main .call2.cb52 .cr2 .sales2{order:4;flex:none!important;height:auto!important;max-height:none!important;overflow:visible!important;padding:14px 16px!important;border-top:1px solid #232831}
+#main .call2.cb52 .cr2 .calls2{order:4;flex:none;min-height:0!important;padding:14px 16px!important;border:0!important}
+#main .call2.cb52 .cr2 .sales2{order:5;flex:none!important;height:auto!important;max-height:none!important;overflow:visible!important;padding:14px 16px!important;border-top:1px solid #232831}
 #main .call2.cb52 .cr2 .sales2 .sls28{flex:none!important;height:auto!important;max-height:220px!important;overflow-y:auto}
 #main .call2.cb52 .cr2 .sales2.ns52>.lab2,#main .call2.cb52 .cr2 .sales2.ns52>.hint28{display:none}
 #main .call2.cb52 .cr2 .sales2.ns52:empty,#main .call2.cb52 .cr2 .sales2.ns52.e52{display:none!important}
+}
+
+/* Call screen on a phone, like the computer board (6 Dec, HAY-34): name and address on the left, the photo with beds,
+   baths and cars under it on the right, a square iD4me beside the number, the rows as one row of tiles, 4px corners. */
+@media (max-width:899px){
+.pcall2.cb52p .pidr2{align-items:flex-start;gap:12px}
+.pcall2.cb52p .pidr2>div:not(.ph52){flex:1 1 0;min-width:0}
+.pcall2.cb52p .ph52{order:2;flex:none;display:flex;flex-direction:column;gap:6px;width:108px}
+.pcall2.cb52p .ph52 .photo2{width:108px!important;height:72px!important;border-radius:4px!important}
+.pcall2.cb52p .ph52 .icons2{display:grid!important;grid-template-columns:repeat(3,auto);justify-content:space-between!important;gap:4px 6px!important;padding:0!important}
+.pcall2.cb52p .ph52 .icons2 span{gap:2px;font-size:14px}
+.pcall2.cb52p .ph52 .icons2 svg{width:14px;height:14px;flex:none}
+.pcall2.cb52p .nr52p{display:flex;flex-wrap:wrap;gap:8px;flex:none}
+.pcall2.cb52p .nr52p>:not(.pnum2):not(.id52p){flex:1 0 100%;margin:0}
+.pcall2.cb52p .nr52p .pnum2 span{white-space:nowrap}
+.pcall2.cb52p .nr52p .pnum2{flex:1 1 0;gap:10px!important;min-width:0;border-radius:4px!important}
+.pcall2.cb52p .id52p{flex:none;width:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px!important;min-height:0!important;border:1px solid #2c333d!important;border-radius:4px!important;background:#171b21!important;color:#93c0ff!important;font-size:12px;font-weight:600;line-height:14px}
+.pcall2.cb52p .id52p svg{stroke:#93c0ff}
+.pcall2.cb52p .pgl2.tl52{display:grid!important;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:0!important;padding:0!important;background:none!important;border:0!important;border-top:1px solid #232831!important;border-bottom:1px solid #232831!important;border-radius:0!important}
+.pcall2.cb52p .pgl2.tl52 .r2{display:flex!important;flex-direction:column;align-items:flex-start!important;justify-content:flex-start;gap:6px!important;height:auto!important;min-height:0!important;padding:10px 8px!important;background:none!important;border:0!important;border-left:1px solid #232831!important;border-radius:0!important;text-align:left}
+.pcall2.cb52p .pgl2.tl52 .r2:first-child{border-left:0!important;padding-left:0!important}
+.pcall2.cb52p .pgl2.tl52 .r2::after{display:none!important}
+.pcall2.cb52p .pgl2.tl52 .tile{width:24px!important;height:24px!important;border-radius:4px!important;background:var(--c)!important;border:0!important}
+.pcall2.cb52p .pgl2.tl52 .tile svg{stroke:#fff!important;width:14px;height:14px}
+.pcall2.cb52p .pgl2.tl52 .rt2{width:100%;min-width:0}
+.pcall2.cb52p .pgl2.tl52 .rt2 b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:13px!important;line-height:16px!important;white-space:normal!important}
+.pcall2.cb52p .pgl2.tl52 .rt2>span{display:none}
+.pcall2.cb52p .pgl2.tl52 .r2>:last-child:not(.rt2){display:none}
+.pcall2.cb52p textarea.pnote2{border-radius:4px!important}
 }

@@ -11,6 +11,7 @@ NAVI.support = ['#0891b2', 'help'];
 // ---------- what's new, newest first (Sydney dates) ----------
 const NEWS43 = [
   ['6 Dec', [
+    'Call screen: left is the person, right is the home. Beds, baths and cars sit under the photo, result buttons share the phone colours, and phones get iD4me beside the number.',
     'A Support tab: report a problem with a screenshot, how to guides, what is new and quick fixes.',
     'The call screen is tidier: reasons are plain rows, iD4me and Wrong number are plain text buttons, and each sale on the street is one line.',
     'Prospect now updates itself a few seconds after opening, so changes show without a hard refresh.',
