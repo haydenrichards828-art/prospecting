@@ -1,5 +1,5 @@
 
-HAYDEN'S TASTE PROFILE (follow it for every visual decision; when unsure, pick what this says, not your own default):
+HAYDEN'S TASTE PROFILE. This is a picture of what Hayden tends to like, not a set of laws. A quiz pick only means it was the best of the options shown, not the final answer; most picks still need improving. Use it to point your choices in his direction, then aim to do better than the examples. If a better idea goes against it, try it and show him.
 Likes
 - Maximum use of space. No wasted padding, gutters or empty areas. Things fill the screen.
 - Connected pieces: flush edges, shared borders, thin straight dividers. A photo touches the panel edges; the strip under it joins it with no gap. Groups of buttons are joined into one bar with thin sharp gaps, rounded only on the outer ends.
