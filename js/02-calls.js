@@ -173,6 +173,11 @@ function pickSheet2(id){
 }
 
 // ---------- the list: pick who to call ----------
+// HAY-38: a coloured tile where the empty house box was: last result (icon, ×2 for repeats), Dignam spoke to them, or New
+function tile3(r){ let o=r.today_outcome, n=1; if(!o){ const g=callGroups(r); if(g.length){ o=g[0].o; n=g[0].n; } else if(r.callback) o='call_back'; }
+  if(o){ const k=OC2[o]||OC2.no_answer, t=(LABEL[o]||o)+(n>1?' ×'+n:''); return `<div class="st3" style="--c:${k[0]}" title="${esc(t)}" role="img" aria-label="${esc(t)}">${ic2(k[2],20,'#fff')}${n>1?`<i>×${n}</i>`:''}</div>`; }
+  const d=dignamLast(r); if(d&&d.when) return `<div class="st3 dg" title="Dignam spoke to them" role="img" aria-label="Dignam spoke to them">${ic2('users',20,'#fff')}</div>`;
+  return `<div class="st3 nw" title="Not called yet">New</div>`; }
 function drawList2(){
   const all=queue(), cbs=all.filter(r=>r.callback), rest=all.filter(r=>!r.callback);
   const subs=[]; rest.forEach(r=>{ const k=grp(r)||'Suburb unknown'; let s=subs.find(x=>x[0]===k); if(!s) subs.push(s=[k,0,0]); s[2]++; if(!r.today_outcome) s[1]++; });
@@ -192,11 +197,11 @@ function drawList2(){
    <div class="lm2">
     <div class="lh2 lh4"><div class="seg2 mini lt4"><button class="${S.type==='seller'&&S.lsub!==SOL_GROUP?'on':''}" onclick="S.type='seller';S.lsub=null;render()">Sellers</button><button class="${S.type==='landlord'&&S.lsub!==SOL_GROUP?'on':''}" onclick="S.type='landlord';S.lsub=null;render()">Landlords</button><button class="${S.lsub===SOL_GROUP?'on':''}" onclick="solGo6()">Solicitors${solN6(subs)?` <span style="opacity:.7">${solN6(subs)}</span>`:''}</button></div></div>
     <div class="lr2" id="lrows2">${rows.length?rows.map((r,ix)=>{ const div=r.today_outcome&&(ix===0||!rows[ix-1].today_outcome)?'<div class="div3">Called today</div>':''; const y=yrsSince(r.last_sale_date), id=r.property_id, ws=r.callback?[['cal','Call back '+dayMon(r.callback_at),'Note']]:whyRows(r).slice(0,3);
-      const ph=(r.signals||[]).includes('probate')&&!(r.solicitor&&r.phone)?null:r.phone, u=aerialUrl(r,PH_SMALL[0],PH_SMALL[1]);
+      const ph=(r.signals||[]).includes('probate')&&!(r.solicitor&&r.phone)?null:r.phone;
       const rooms=[r.bedrooms>0?r.bedrooms+' bd':'',r.baths>0?r.baths+' ba':'',r.cars>0?r.cars+' car':''].filter(Boolean).join(' · ');
       const bought=r.last_sale_date?`<b>${r.last_sale_price?esc(price2(r.last_sale_price)):'Price n/a'}</b><span>${String(r.last_sale_date).slice(0,4)}${y!=null?' · '+y+' yrs ago':''}</span>`:'<span>No sale on record</span>';
       return div+`<div class="lg3${r.today_outcome?' done':''}" onclick="open2(${id})">
-      <div class="th3">${u?`<img src="${u}" alt="" loading="lazy" onerror="this.remove()">`:''}</div>
+      ${tile3(r)}
       <div class="nm3"><b>${esc(/^probate/i.test(r.owner_name||'')?'Deceased estate':(people(r.owner_name)[0]||'Owner unknown'))}</b><span>${esc(r.street_address||'')}${S.lsub===SOL_GROUP&&r.suburb?', '+esc(r.suburb):''}</span></div>
       <div class="why3"><b class="wy4">${esc(short4(ws))}</b><span class="wb4">${r.last_sale_date?'Bought '+String(r.last_sale_date).slice(0,4)+(r.last_sale_price?' for '+esc(price2(r.last_sale_price)):''):'No sale on record'}</span></div>
       <div class="lc3">${lastC(r)}</div>

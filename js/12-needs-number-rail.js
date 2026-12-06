@@ -21,10 +21,9 @@ window.findRow=(function(o){ return function(id){ return o(id)||(S.nn8rows||[]).
 window.api=(function(o){ return async function(action,body,...a){ const r=await o(action,body,...a); if(action==='save_contact'&&body) S.nnSaved8=body.property_id; return r; }; })(window.api);
 
 function nnGo8(){ S.nn8=true; S.ohSel=null; if(S.view!=='list') return setView('list'); drawList(); }
-function nnRow8(r){ const id=r.property_id, u=aerialUrl(r,PH_SMALL[0],PH_SMALL[1]), who=people(r.owner_name)[0], ws=whyRows(r).slice(0,3);
+function nnRow8(r){ const id=r.property_id, who=people(r.owner_name)[0], ws=whyRows(r).slice(0,3);
   const bought=r.last_sale_date?'Bought '+String(r.last_sale_date).slice(0,4)+(r.last_sale_price?' for '+price2(r.last_sale_price):''):'No sale on record';
   return `<div class="nn8" data-id="${id}">
-   <div class="th3">${u?`<img src="${u}" alt="" loading="lazy" onerror="this.remove()">`:''}</div>
    <div class="nm3"><b>${esc(r.street_address||'Address unknown')}</b><span>${esc(r.suburb||'')}${' · '+esc(who||'Owner unknown')}</span></div>
    <div class="why3"><b class="wy4">${esc(short4(ws))}</b><span class="wb4">${esc(bought)}</span></div>
    <div class="act8"><button class="b2 cp8" onclick="nnId8(${id})" title="Copy the address, open iD4me, then paste the number here">Find on iD4me</button><button class="b2 pri" onclick="nnAdd8(${id})">${ic2('phone',16,'#fff')}Add number</button><button class="b2 nnx8" onclick="nnNone8(${id})" title="Couldn't find a number: skip it for 6 months">No number</button></div></div>`; }

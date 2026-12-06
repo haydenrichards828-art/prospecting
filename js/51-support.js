@@ -12,6 +12,7 @@ NAVI.support = ['#0891b2', 'help'];
 const NEWS43 = [
   ['6 Dec', [
     'Call screen: left is the person, right is the home. Beds, baths and cars sit under the photo, result buttons share the phone colours, and phones get iD4me beside the number.',
+    'The Calls list shows a coloured tile with each person\'s last result (or New) instead of the empty house box, and the call button is solid green.',
     'A Support tab: report a problem with a screenshot, how to guides, what is new and quick fixes.',
     'The call screen is tidier: reasons are plain rows, iD4me and Wrong number are plain text buttons, and each sale on the street is one line.',
     'Prospect now updates itself a few seconds after opening, so changes show without a hard refresh.',

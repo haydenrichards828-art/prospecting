@@ -2953,3 +2953,37 @@ body .leaflet-container,body .maplibregl-map{font-family:Inter,system-ui,-apple-
 .pcall2.cb52p .pgl2.tl52 .r2>:last-child:not(.rt2){display:none}
 .pcall2.cb52p textarea.pnote2{border-radius:4px!important}
 }
+/* Calls list (HAY-38): result tile instead of the empty house box, solid green call button, easy to read lines,
+   and on a computer the list menu is one panel with the side bar */
+#lrows2 .st3{width:48px;height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;background:var(--c);color:#fff;border-radius:4px;font-size:12px;font-weight:700;line-height:12px}
+#lrows2 .st3 i{font-style:normal;font-size:12px;line-height:12px}
+#lrows2 .st3.dg{background:var(--lst)}
+#lrows2 .st3.nw{background:var(--btn);color:var(--accT)}
+#lrows2 .lg3{grid-template-columns:48px minmax(0,1.2fr) minmax(0,1.4fr) minmax(0,1.1fr) auto;gap:20px;padding:10px 24px}
+#lrows2 .nm3 b{font-size:16px;line-height:20px}
+#lrows2 .nm3 span,#lrows2 .wb4,#lrows2 .lc3 span{color:#c3cad4;font-size:14px;line-height:20px;margin-top:1px}
+#lrows2 .wy4,#lrows2 .lc3 b{font-size:15px;line-height:20px}
+#lrows2 .ac3{gap:8px}
+#main .cl3{background:var(--ap)!important;border:0!important;border-radius:4px!important}
+#main .cl3:hover{background:#16a34a!important;filter:none}
+#main .cl3 svg{color:#fff;stroke:#fff}
+#lrows2 .cl3{width:48px;height:44px}
+#lrows2 .nn42{width:48px;height:44px;border-radius:4px}
+@media (max-width:1250px){#lrows2 .lg3{grid-template-columns:48px minmax(0,1fr) minmax(0,1.3fr) minmax(0,1fr) auto;gap:14px;padding:10px 20px}}
+@media (max-width:899px){
+  #lrows2 .lg3{grid-template-columns:44px minmax(0,1fr) 52px;grid-template-areas:"th nm ac" "th why ac" "th lc ac";gap:2px 12px;padding:12px 0}
+  #lrows2 .st3{grid-area:th;width:44px;height:44px;align-self:start}
+  #lrows2 .nm3 span,#lrows2 .wb4,#lrows2 .lc3 span{font-size:13px;line-height:18px}
+  #lrows2 .wy4,#lrows2 .lc3 b{font-size:14px}
+  #lrows2 .cl3,#lrows2 .nn42{width:52px;height:48px}
+}
+.nn8{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) auto}
+@media (max-width:1250px){.nn8{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto}}
+@media (max-width:899px){.nn8{grid-template-columns:minmax(0,1fr);grid-template-areas:"nm" "why" "ac"}.nn8 .act8 .b2{flex:1 1 0;min-width:0;font-size:13px!important;padding:0 4px!important}.nn8 .act8 .b2 svg{display:none}}
+@media (min-width:900px){
+  body.cl38{--rw38:260px}
+  body.cl38 #main .rail22{background:var(--panel);border-right:1px solid var(--line2)}
+  body.cl38 .top2{background:linear-gradient(90deg,var(--panel) 0 calc(var(--rw38) - 1px),var(--line2) calc(var(--rw38) - 1px) var(--rw38),transparent var(--rw38)),var(--base)!important}
+  body.cl38 nav.side2{border-right-color:var(--line2)!important}
+}
+@media (min-width:900px) and (max-width:1279px){body.cl38{--rw38:236px}}
