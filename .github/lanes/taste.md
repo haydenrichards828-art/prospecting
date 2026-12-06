@@ -28,3 +28,4 @@ Quiz picks (7 Dec, three options each)
 - Empty screen: short bold line saying what is happening plus one blue action button (not text only, not an icon with text).
 - Rejected all three: number tiles (a thin bordered strip with small labels; separate grey cards; big bare numbers), status tags (solid fills; soft tinted pills; dot plus coloured text), section headings (small grey label; bold title with underline; title with a count badge). For these, do not use any of those styles as-is; try something different and show Hayden.
 - Call list row: undecided.
+- Hates lots of text. Say it with an icon, a colour or a number wherever possible; keep any words to two or three. Never add explanatory sentences to a screen.
