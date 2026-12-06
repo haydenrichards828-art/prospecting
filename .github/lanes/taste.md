@@ -38,7 +38,7 @@ Quiz round 2 picks (7 Dec)
 - Separating rows: each row is its own dark filled block with a small gap between rows, not lines or zebra stripes.
 - Undecided: number tiles, list spacing, person marker. Pick from the rest of the profile and show Hayden.
 Quiz round 3 picks (7 Dec; best of three, still open to better)
-- Number tiles: coloured icon tile, big number, small "/100", thick bar under it.
+- Number tiles: coloured icon tile, big number with the total ("42/100") at the SAME size as the number, thick bar under it.
 - Text boxes: dark fill with a blue left edge.
 - After an action: the button turns solid green with a tick and the result in a few words ("Booked Sat 10am").
 - Small buttons: coloured icon tiles (each its own colour), no text.
