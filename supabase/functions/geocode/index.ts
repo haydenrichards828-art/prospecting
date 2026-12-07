@@ -47,7 +47,7 @@ async function roads(sub: string) {
   const { data: bb } = await db.rpc("suburb_bbox", { sub });
   if (!bb || !bb.n) return 0;
   const { error: ce } = await db.rpc("clear_roads", { sub }); if (ce) throw new Error(ce.message);
-  let off = 0, kept = 0;
+  let off = 0, kept = 0, fetched = 0;
   while (true) {
     const u = new URL(ROADS);
     u.search = new URLSearchParams({
@@ -59,6 +59,7 @@ async function roads(sub: string) {
     for (let t = 0; t < 3 && !j; t++) { const r = await fetch(u, { signal: AbortSignal.timeout(25_000) }).catch(() => null); if (r?.ok) j = await r.json().catch(() => null); if (!j) await new Promise((s) => setTimeout(s, 1500 * (t + 1))); }
     if (!j) throw new Error(`NSW road service did not respond for ${sub}`);
     if (j.error) throw new Error(`NSW road service: ${j.error.message}`);
+    fetched += (j.features ?? []).length;
     const feats = (j.features ?? []).filter((f: any) => f.geometry?.paths?.length)
       .map((f: any) => ({ n: [f.attributes.roadnamebase, f.attributes.roadnametype, f.attributes.roadnamesuffix].filter(Boolean).join(" "), p: f.geometry.paths }));
     for (let i = 0; i < feats.length; i += 400) {
@@ -67,7 +68,9 @@ async function roads(sub: string) {
     if (!j.exceededTransferLimit && (j.features ?? []).length < 2000) break;
     off += 2000;
   }
-  await db.from("geo_suburbs").update({ roads_done_at: new Date().toISOString() }).eq("suburb", sub);
+  // HAY-40: a suburb with homes that kept no road lines is not marked done (so it is tried again), and the counts are logged
+  if (kept > 0 || fetched === 0) await db.from("geo_suburbs").update({ roads_done_at: new Date().toISOString() }).eq("suburb", sub);
+  await log(kept > 0, `roads for ${sub}: ${fetched} road pieces read, ${kept} kept`);
   return kept;
 }
 
@@ -113,7 +116,6 @@ Deno.serve(async (req) => {
     for (const r of needRoads ?? []) {
       if (Date.now() - t0 > BUDGET_MS) break;
       segs += await roads(r.suburb); roadSubs.push(r.suburb);
-      await log(true, `roads done for ${r.suburb}`);
     }
     // Every address, units included, becomes a house. Suburbs are claimed so two runs never do the same one.
     let units = 0; const unitSubs: string[] = [];
