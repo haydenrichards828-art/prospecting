@@ -85,7 +85,7 @@
 
     return `<div class="lp58"><div class="tb58"><button class="bk58" onclick="closeListing58()" aria-label="Back to properties">${ic2('back', 16)}<span>Properties</span></button>
       <div class="ti58"><h1>${esc(t.address)}</h1>${t.suburb ? `<span>${esc(t.suburb)}</span>` : ''}</div>
-      <div class="hb58">${t.url ? `<a class="b58 pri" href="${esc(t.url)}" target="_blank" rel="noopener">Dignam listing</a>` : ''}<button class="b58" onclick="openListing(${t.id})">Edit</button><button class="b58 rmv" onclick="removeListing(${t.id})" title="Remove this home">Remove</button></div></div>
+</div>
       <div class="bd58">${left}${right}</div></div>`;
   }
 
