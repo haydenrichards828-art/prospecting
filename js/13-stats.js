@@ -1,6 +1,6 @@
 // ---------- Stats, one screen (23 Nov) ----------
 // Call results across the top double as the key to the dots: one dot per call, coloured by how far it got,
-// filled towards the period's goal. Phone time and best time to call underneath, appraisals by suburb beside them.
+// filled towards the period's goal. Phone time and best time to call (all calls ever) underneath, appraisals by suburb beside them.
 const ST9={per:'week',off:0,cache:{}};
 const ST9_K=[['so','Sold','#f5b83d'],['ap','Appraisal','var(--ap)'],['ld','Lead','var(--ld)'],['an','Answered','#64748b'],['na','No answer','#7C3AED']];
 const ST9_T=[['talk','Talking','#e2e8f0'],['ring','Ringing','#858e9c'],['between','Between calls','#3a4352']];
@@ -32,6 +32,11 @@ async function st9Load(){ const [a,b]=st9Range(ST9.per,ST9.off), key=ST9.per+'|'
   let d; if(DEMO) d=st9Demo(ST9.per,a,b);
   else { const r=await fetch(BOOT,{method:'POST',headers:{'Content-Type':'application/json','x-session':S.token},body:JSON.stringify({action:'stats',from:st9Iso(a),to:st9Iso(b)})}); d=await r.json(); if(!r.ok) throw new Error(d.error||'Could not load stats'); }
   ST9.cache[key]=d; return d; }
+// Best time to call (HAY-51, 7 Dec) always uses every call ever made, whatever period is picked, so it keeps learning
+async function st9All(){ if(ST9.all) return ST9.all; const b=st9Today(), a=new Date(Date.UTC(2020,0,1)); let d;
+  if(DEMO){ d=st9Demo('year',new Date(Date.UTC(b.getUTCFullYear()-1,0,1)),new Date(b.getTime()-864e5)); }
+  else { const r=await fetch(BOOT,{method:'POST',headers:{'Content-Type':'application/json','x-session':S.token},body:JSON.stringify({action:'stats',from:st9Iso(a),to:st9Iso(b)})}); d=await r.json(); if(!r.ok) throw new Error(d.error||'Could not load stats'); }
+  return ST9.all={heat:d.heat||[],heat_calls:d.heat_calls||0}; }
 const st9hm=s=>{ const m=Math.round((+s||0)/60); return m>=600?Math.round(m/60)+'h':m>=60?Math.floor(m/60)+'h '+(m%60?m%60+'m':''):m+'m'; };
 const st9pc=(a,b)=>b?Math.round(a/b*100):0;
 function st9Paint(d){ const m=$("#main"); if(!m||S.tab!=='insights') return;
@@ -41,6 +46,7 @@ function st9Paint(d){ const m=$("#main"); if(!m||S.tab!=='insights') return;
   const tbar=hasT?ST9_T.map(([k,,c])=>`<i style="flex:${Math.max(T[k]||0,0)};background:${c}"></i>`).join(''):'<i style="flex:1;background:#1a1f26"></i>';
   const tleg=ST9_T.map(([k,l,c])=>`<span><u style="background:${c}"></u><b>${hasT?st9pc(T[k]||0,act)+'%':'0%'}</b> ${l}</span>`).join('');
   // best time: days down the side, hours along the bottom; a slot needs 5 calls before it counts
+  const A=ST9.all||{heat:[],heat_calls:0}; d={...d,heat:A.heat,heat_calls:A.heat_calls};
   const H={}; (d.heat||[]).forEach(x=>{ H[x.d+'|'+x.h]=x; }); const hrs=[9,10,11,12,13,14,15,16,17,18], dn=['Mon','Tue','Wed','Thu','Fri','Sat'];
   const enough=(d.heat_calls||0)>=100; let best=null; const rates=[];
   if(enough) for(let i=1;i<=6;i++) for(const h of hrs){ const x=H[i+'|'+h]; if(x&&x.n>=5){ const r=x.a/x.n; rates.push(r); if(!best||r>best.r) best={r,d:dn[i-1],h}; } }
@@ -62,7 +68,7 @@ function st9Paint(d){ const m=$("#main"); if(!m||S.tab!=='insights') return;
     <div class="c9">
      <div class="h9">Phone time<small>${hasT?st9hm(act)+' total':''}</small></div>
      <div class="pb9">${tbar}</div><div class="pl9">${tleg}</div>
-     <div class="h9" style="margin-top:24px">Best time to call<small>${best?`Best ${best.d} ${hl(best.h)}, ${Math.round(best.r*100)}% pick up`:''}</small></div>
+     <div class="h9" style="margin-top:24px">Best time to call<small>${best?`${best.d} ${hl(best.h)} ${Math.round(best.r*100)}%, ${d.heat_calls.toLocaleString('en-AU')} calls`:''}</small></div>
      ${enough?`<div class="hm9">${hm}</div>
      <div class="sc9"><span>Fewer answered</span><i></i><span>More</span></div>`:`<div class="bt9"><b>${(d.heat_calls||0)} of 100 calls</b><em><i style="width:${Math.min(100,d.heat_calls||0)}%"></i></em><span>Shows the hours people pick up once 100 calls are logged, ${Math.max(0,100-(d.heat_calls||0))} to go</span></div>`}
     </div>
@@ -78,14 +84,14 @@ function st9Dots(d){ const c=$('#dots9'); if(!c) return; const box=c.parentEleme
   for(let i=0;i<n;i++){ const rr=Math.floor(i/cols), k=i%cols; x.fillStyle=seq[i]||'#1a1f26'; const px=k*cw, py=rr*ch, w=Math.max(.8,cw-g), h=Math.max(.8,ch-g);
     if(r&&x.roundRect){ x.beginPath(); x.roundRect(px,py,w,h,r); x.fill(); } else x.fillRect(px,py,w,h); } }
 async function st9Show(){ const m=$("#main"); if(!m) return; const [a]=st9Range(ST9.per,ST9.off), key=ST9.per+'|'+st9Iso(a);
-  if(ST9.cache[key]) return st9Paint(ST9.cache[key]);
+  if(ST9.cache[key]&&ST9.all) return st9Paint(ST9.cache[key]);
   if(!m.querySelector('.s9')) m.innerHTML='<div class="s9"><p class="no9" style="padding:24px 0">Loading stats</p></div>';
   else m.querySelector('.s9').classList.add('ld9');
-  try{ const d=await st9Load(); if(S.tab==='insights') st9Paint(d); }catch(e){ m.querySelector('.s9')?.classList.remove('ld9'); toast(e.message||'Could not load stats'); } }
+  try{ const [d]=await Promise.all([st9Load(),st9All().catch(()=>null)]); if(S.tab==='insights') st9Paint(d); }catch(e){ m.querySelector('.s9')?.classList.remove('ld9'); toast(e.message||'Could not load stats'); } }
 function st9Go(n){ if(ST9.off+n>0) return; ST9.off+=n; st9Show(); }
 function st9Per(p){ ST9.per=p; ST9.off=0; try{ localStorage.setItem('dp_st9',p); }catch{} st9Show(); }
 try{ const p=localStorage.getItem('dp_st9'); if(['day','week','month','quarter','year'].includes(p)) ST9.per=p; }catch{}
-window.viewInsights=async function(){ ST9.cache={}; return st9Show(); };
+window.viewInsights=async function(){ ST9.cache={}; ST9.all=null; return st9Show(); };
 window.paintInsights=function(){ if(S.tab==='insights') st9Show(); };
 window.render=(function(o){ return function(...a){ const m=$("#main"); if(m&&S.tab!=='insights') m.classList.remove('st9main'); return o.apply(this,a); }; })(window.render);
 let st9rz; addEventListener('resize',()=>{ clearTimeout(st9rz); st9rz=setTimeout(()=>{ if(S.tab==='insights'){ const [a]=st9Range(ST9.per,ST9.off), d=ST9.cache[ST9.per+'|'+st9Iso(a)]; if(d) st9Dots(d); } },120); });
