@@ -9,7 +9,7 @@ Hayden is not a designer. He describes problems in plain words and expects you t
 - Solid filled blocks, not outlines. Separate things with dark filled areas, not borders or lines.
 - Joined, segmented bars: groups of buttons, tabs, choices and strips sit side by side with thin 2px gaps, like one connected control.
 - Square edges. Very little rounding; only the outer ends of a joined group may round slightly.
-- Colour coded icon tiles (small coloured square with a white icon) to carry meaning instead of words.
+- Colour coded icon tiles to carry meaning instead of words, in two levels by priority: important or main actions get a FULL colour tile with a white icon; everyday or secondary ones get a DARK tile with the icon in colour (like the Settings list: dark square, orange/red/green icon). Use the priority to decide which.
 - A thick coloured left edge on a row to show status.
 - Bold, saturated colour where colour means something. He rejected a muted, "tasteful" version outright.
 - As few words as possible. An icon, a colour or a number beats a label. Never explanatory sentences on screen.
