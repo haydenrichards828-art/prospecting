@@ -28,13 +28,17 @@
     const p = `geometry=${(+r.lng).toFixed(6)},${(+r.lat).toFixed(6)}&geometryType=esriGeometryPoint&inSR=4326&spatialRel=esriSpatialRelIntersects&f=json`;
     const one = id => q(`${EPI}/${id}/query?${p}&returnGeometry=false&outFields=LAY_CLASS,SYM_CODE`).then(j => (j.features || [])[0]?.attributes || null).catch(() => null);
     const [lot, zone, minLot, height, fsr] = await Promise.all([
-      q(`${CAD}/9/query?${p}&returnGeometry=true&outSR=4326&outFields=lotidstring,lotnumber,planlabel`).then(j => (j.features || [])[0] || null).catch(() => null),
+      // the lot under the pin; if the pin sits on a boundary or the road, the smallest lot within 12 m
+      q(`${CAD}/9/query?${p}&returnGeometry=true&outSR=4326&outFields=lotidstring,lotnumber,planlabel`).then(j => (j.features || [])[0] || null).catch(() => null)
+        .then(f => f || q(`${CAD}/9/query?${p}&distance=12&units=esriSRUnit_Meter&returnGeometry=true&outSR=4326&outFields=lotidstring,lotnumber,planlabel`)
+          .then(j => (j.features || []).filter(x => x.geometry).sort((a, b) => area(a.geometry.rings) - area(b.geometry.rings))[0] || null).catch(() => null)),
       one(2), one(4), one(5), one(1)]);
     const d = { lot, zone, minLot, height, fsr, m2: lot && lot.geometry ? Math.round(area(lot.geometry.rings)) : null };
     return (cache[k] = d); }
 
   const lotTxt = l => l && l.attributes ? `Lot ${l.attributes.lotnumber || '?'} ${l.attributes.planlabel || ''}`.trim() : '';
-  const num = s => { const m = String(s || '').match(/[\d.]+/); return m ? +m[0] : null; };
+  // "400-449" is the class the council's minimum sits in; use the top of it so the guide errs on the safe side
+  const num = s => { const m = String(s || '').match(/[\d.]+/g); return m ? +m[m.length - 1] : null; };
   function split(d){ const min = num(d.minLot && d.minLot.LAY_CLASS); if (!d.m2 || !min || min < 100 || min > 5000) return null;
     const n = Math.floor(d.m2 / min); return n >= 2 ? { ok: true, txt: `Big enough for ${n} lots of ${min} m²` } : { ok: false, txt: `Under ${min * 2} m², too small to split` }; }
 
