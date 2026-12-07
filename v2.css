@@ -3061,19 +3061,12 @@ body .leaflet-container,body .maplibregl-map{font-family:Inter,system-ui,-apple-
 .f45.shut45 .cv45{transform:none}
 .f45:focus-visible{outline:2px solid #fff;outline-offset:-2px}
 .ltab3 .hid45{display:none!important}
-/* Calls list (HAY-43): house photo back in the row tile, last result as a coloured strip along its bottom */
-#lrows2 .st3{position:relative;overflow:hidden;width:56px;height:56px}
+/* Calls list (HAY-43, 7 Dec): the tile is only the house photo, no colour, no icons; no photo leaves a plain dark square */
+#lrows2 .st3{position:relative;overflow:hidden;width:56px;height:56px;background:var(--btn)!important;color:transparent}
 #lrows2 .st3>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
-#lrows2 .st3 .sb3{display:none}
-#lrows2 .st3.p3 .sb3{position:absolute;left:0;right:0;bottom:0;height:18px;display:flex;align-items:center;justify-content:center;gap:2px;background:var(--c)}
-#lrows2 .st3.dg .sb3{background:var(--lst)}
-#lrows2 .st3 .sb3 i{font-size:11px;line-height:11px}
-#lrows2 .st3.p3.nw{background:var(--btn)}
 #lrows2 .lg3{grid-template-columns:56px minmax(0,1.2fr) minmax(0,1.4fr) minmax(0,1.1fr) auto}
 @media (max-width:1250px){#lrows2 .lg3{grid-template-columns:56px minmax(0,1fr) minmax(0,1.3fr) minmax(0,1fr) auto}}
 @media (max-width:899px){#lrows2 .lg3{grid-template-columns:52px minmax(0,1fr) 20px}#lrows2 .st3{width:52px;height:52px}}
-#lrows2 .st3.p3{background:var(--btn)}
-#lrows2 .st3.p3>svg,#lrows2 .st3.p3>i{display:none}
 /* Properties filters (HAY-44): one joined bar, blue chips, and a centred filter box (a full screen sheet on a phone) */
 .lf44{padding:0 20px 10px;display:flex;flex-direction:column;gap:2px}
 .lf44b{display:flex;gap:2px;align-items:stretch;height:40px}

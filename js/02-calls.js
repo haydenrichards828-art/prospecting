@@ -171,15 +171,12 @@ function pickSheet2(id){
 }
 
 // ---------- the list: pick who to call ----------
-// HAY-38: a coloured tile with the last result (icon, ×2 for repeats), Dignam spoke to them, or New.
-// HAY-43: the house photo fills the tile again, the result sits in a coloured strip along its bottom; no photo shows the plain tile
-// HAY-38 (7 Dec): with a photo the tile holds only the photo and the strip (no New word or icon underneath to show through)
+// HAY-43 (7 Dec, Hayden: "get rid of the colour and the icons"): the tile is just the house photo; no photo leaves a plain dark square.
+// The last result is still in words in the Last contact column, and in the tile's label for screen readers.
 function tile3(r){ let o=r.today_outcome, n=1; if(!o){ const g=callGroups(r); if(g.length){ o=g[0].o; n=g[0].n; } else if(r.callback) o='call_back'; }
-  const d=!o&&dignamLast(r), dg=!!(d&&d.when), k=o?(OC2[o]||OC2.no_answer):null, u=aerialUrl(r,PH_SMALL[0],PH_SMALL[1]);
-  const t=o?(LABEL[o]||o)+(n>1?' ×'+n:''):dg?'Dignam spoke to them':'Not called yet', cls=o?'':dg?' dg':' nw', bg=o?` style="--c:${k[0]}"`:'', ico=o?k[2]:'users', x=n>1?`<i>×${n}</i>`:'';
-  const plain=o||dg?`${ic2(ico,20,'#fff')}${x}`:'New';
-  if(u) return `<div class="st3 p3${cls}"${bg} title="${esc(t)}" role="img" aria-label="${esc(t)}" data-plain="${esc(plain)}"><img src="${u}" alt="" loading="lazy" onerror="const p=this.parentNode;p.classList.remove('p3');p.innerHTML=p.dataset.plain">${o||dg?`<span class="sb3">${ic2(ico,14,'#fff')}${x}</span>`:''}</div>`;
-  return `<div class="st3${cls}"${bg} title="${esc(t)}" role="img" aria-label="${esc(t)}">${plain}</div>`; }
+  const d=!o&&dignamLast(r), dg=!!(d&&d.when), u=aerialUrl(r,PH_SMALL[0],PH_SMALL[1]);
+  const t=o?(LABEL[o]||o)+(n>1?' ×'+n:''):dg?'Dignam spoke to them':'Not called yet';
+  return `<div class="st3" role="img" aria-label="${esc(t)}">${u?`<img src="${u}" alt="" loading="lazy" onerror="this.remove()">`:''}</div>`; }
 function drawList2(){
   const all=queue(), cbs=all.filter(r=>r.callback), rest=all.filter(r=>!r.callback);
   const subs=[]; rest.forEach(r=>{ const k=grp(r)||'Suburb unknown'; let s=subs.find(x=>x[0]===k); if(!s) subs.push(s=[k,0,0]); s[2]++; if(!r.today_outcome) s[1]++; });
@@ -189,7 +186,7 @@ function drawList2(){
   const rows=(S.lsub==='Call backs'?cbs:rest.filter(r=>(grp(r)||'Suburb unknown')===S.lsub)).slice().sort((a,b)=>(!!a.today_outcome-!!b.today_outcome));
   const left=rows.filter(r=>!r.today_outcome).length;
   // Last contact reads like Last bought: what happened on top, when underneath
-  const two=(top,col,sub)=>`<b style="color:${col}">${esc(top)}</b><span>${esc(sub)}</span>`;
+  const two=(top,col,sub)=>`<b>${esc(top)}</b><span>${esc(sub)}</span>`;
   const lastC=r=>{ if(r.today_outcome){ const k=OC2[r.today_outcome]||OC2.no_answer; return two(LABEL[r.today_outcome]||r.today_outcome,k[1],'Today'); }
     const g=callGroups(r); if(g.length){ const k=OC2[g[0].o]||OC2.no_answer; return two((LABEL[g[0].o]||g[0].o)+(g[0].n>1?' ×'+g[0].n:''),k[1],'You · '+dayMon(g[0].at)); }
     const d=dignamLast(r); if(d&&d.when) return two('Dignam','#5eead4',d.when+(d.by?' · '+d.by:''));
