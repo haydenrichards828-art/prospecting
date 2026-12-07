@@ -103,133 +103,93 @@ async function sup(action, body){
 
 // ---------- styles (6 Dec redesign: search header, option cards and a two column panel; Get started and Contact Hayden on the phone) ----------
 (function css(){ if (document.getElementById('css43')) return; const s = document.createElement('style'); s.id = 'css43'; s.textContent = `
-.su43{height:100%;min-height:0;overflow-y:auto}
+/* Support, 7 Dec: joined tab bar, solid filled rows 2px apart, coloured icon tiles, square edges, few words */
+#main .su43{height:100%;min-height:0;display:flex;flex-direction:column;gap:2px}
+#main .su43 button{border-radius:0!important;min-height:0;font:inherit}
 .su43 .vh43{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.su43 .sb43{display:flex;gap:8px;max-width:480px;margin:0 auto}
-.su43 .sb43 input,.su43 .q43{flex:1;min-width:0;height:44px;padding:0 14px;border:1px solid var(--line2);border-radius:8px;background:var(--rowbg);color:var(--t1);font:inherit;font-size:16px;box-sizing:border-box}
-.su43 .q43{width:100%;margin:0 0 12px}
-.su43 .sb43 .b2{height:44px;padding:0 20px;gap:8px}
-.su43 .it43{flex:none;width:40px;height:40px;border-radius:8px;background:color-mix(in srgb,var(--acc) 22%,#151a21);color:var(--accT);display:flex;align-items:center;justify-content:center}#main .su43 h2{margin:0 0 8px;font-size:20px;line-height:28px;font-weight:700}
-.su43 .sp43{margin:0 0 16px;font-size:14px;line-height:20px;color:var(--t2)}
-.su43 .lk43{display:inline;min-height:0;background:none;border:0;padding:0;color:var(--accT);font:inherit;font-size:14px;font-weight:600;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
-.su43 details{border-bottom:1px solid var(--line2)}.su43 details:last-child{border-bottom:0}
-.su43 summary{display:flex;align-items:center;gap:14px;min-height:52px;padding:4px 0;font-size:15px;line-height:22px;font-weight:600;cursor:pointer;list-style:none}
-.su43 summary::-webkit-details-marker{display:none}
-.su43 summary .t{flex:1;min-width:0}
-.su43 .pm43{flex:none;width:24px;height:24px;border-radius:999px;border:1px solid var(--line2);color:var(--t2);display:flex;align-items:center;justify-content:center}
-.su43 details[open] .pm43{background:var(--acc);border-color:var(--acc);color:#fff}
-.su43 details[open] .pm43 .v{display:none}
-.su43 details ol,.su43 details ul.st{margin:0 0 16px;padding-left:20px;font-size:14px;line-height:22px;color:var(--t2)}
-.su43 details li+li{margin-top:6px}
-.su43 .ic43{flex:none;width:40px;height:40px;border-radius:999px;background:color-mix(in srgb,var(--acc) 22%,#151a21);color:var(--accT);display:flex;align-items:center;justify-content:center}
-.su43 .lb43{display:block;margin:20px 0 8px;font-size:14px;font-weight:600;color:var(--t1)}
-.su43 .ch43{display:flex;flex-wrap:wrap;gap:8px}
-.su43 .ch43 button{height:36px;min-height:0;padding:0 14px;border:1px solid var(--line2);background:none;color:var(--t1);font-size:14px;font-weight:600;cursor:pointer}
-.su43 .ch43 button.on{background:var(--acc);border-color:var(--acc);color:#fff}
-.su43 select,.su43 textarea{width:100%;box-sizing:border-box;border:1px solid var(--line2);border-radius:8px;background:var(--rowbg);color:var(--t1);font:inherit;font-size:16px}
-.su43 select{height:44px;padding:0 12px}
-.su43 textarea{min-height:120px;padding:12px;resize:vertical;line-height:22px}
-.su43 .sh43{display:flex;align-items:center;gap:12px;margin-top:12px;font-size:13px;line-height:18px;color:var(--t2)}
-.su43 .sh43 .b2{flex:none}
-.su43 .im43{display:flex;align-items:flex-start;gap:12px;margin-top:12px}.su43 .im43 img{max-width:240px;max-height:160px;border-radius:8px;border:1px solid var(--line2)}
-.su43 .go43{margin-top:20px}.su43 .go43 .b2{min-width:180px;height:44px}
-.su43 .dz43{outline:2px dashed var(--accT);outline-offset:8px;border-radius:8px}
-.su43 .rw43{padding:14px 0;border-bottom:1px solid var(--line2)}.su43 .rw43:last-child{border-bottom:0}
-.su43 .t43{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px}.su43 .t43 small{color:var(--t3);font-size:13px}
-.su43 .st43{margin-left:auto;padding:0 8px;border-radius:999px;background:var(--btn);font-size:12px;line-height:22px;font-weight:600;color:var(--t2)}
-.su43 .st43.fx43{background:color-mix(in srgb,var(--ap) 20%,#151a21);color:var(--ok)}
-.su43 .rw43 p{margin:6px 0 0;font-size:14px;line-height:20px;color:var(--t2)}.su43 .rw43 .rp43{color:var(--t1)}
-.su43 .dy43{margin:20px 0 8px;font-size:14px;font-weight:700;color:var(--t1)}.su43 .dy43:first-child{margin-top:0}
-.su43 ul.nw{margin:0;padding-left:20px;font-size:14px;line-height:22px;color:var(--t2)}.su43 ul.nw li+li{margin-top:6px}
-.su43 .kb43{display:grid;grid-template-columns:auto 1fr;gap:10px 16px;align-items:center;font-size:14px;color:var(--t2)}
-.su43 kbd{display:inline-block;justify-self:start;padding:0 8px;border:1px solid var(--line2);border-radius:4px;background:var(--rowbg);font:inherit;font-size:13px;line-height:24px;font-weight:600;color:var(--t1)}
-/* phone */
-.su43 .ph43{padding:16px 16px 32px}
-.su43 .sg43{display:flex;gap:4px;padding:4px;border-radius:12px;background:var(--rowbg);margin-bottom:20px}
-.su43 .sg43 button{flex:1;height:40px;min-height:0;padding:0 8px;border:0;background:none;color:var(--t2);font-size:15px;font-weight:600;cursor:pointer}
-.su43 .sg43 button.on{background:var(--acc);color:#fff}
-.su43 .in43{margin:0 8px 16px;text-align:center;font-size:15px;line-height:22px;color:var(--t2)}
-.su43 .ph43 summary{min-height:56px;font-size:16px;font-weight:500}
-.su43 .ph43 details ol{padding-left:74px}
-.su43 .ft43{text-align:center;font-size:14px;color:var(--t2)}
-.su43 .bk43{display:inline-flex;align-items:center;gap:6px;height:40px;min-height:0;margin:0 0 12px -4px;padding:0 8px;border:0;border-radius:8px;background:none;color:var(--t2);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
-.su43 .ph43 .go43 .b2{width:100%}
-.su43 .ph43 .sh43{flex-direction:column;align-items:stretch;text-align:center}
-.su43 .ph43 details[open] summary>svg:last-child{transform:rotate(90deg)}.su43 .ph43 summary>svg:last-child{flex:none;color:var(--t3)}
-
-/* 7 Dec tidy: one compact tab row instead of four big cards, equal width option buttons, Screenshot and Send on one line */
-.su43 .sb43 input{height:40px}.su43 .sb43 .b2{height:40px;min-height:0;padding:0 16px;gap:8px}
-#main .su43 .sb43h{margin:24px 0 4px;font-size:16px;line-height:22px}
-.su43 .lb43{margin:16px 0 8px}
-.su43 .fr43{display:grid;grid-template-columns:1fr;gap:0 16px}.su43 .fr43 .lb43{margin-top:16px}.su43 .fr43>div:first-child .lb43{margin-top:0}
-.su43 .sgm43{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.su43 .sgm43 button{height:40px;min-height:0;padding:0 8px;border:1px solid var(--line2);background:none;color:var(--t1);font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.su43 .sgm43 button:hover{border-color:var(--t3)}
-.su43 .sgm43 button.on{background:var(--acc);border-color:var(--acc);color:#fff}
-.su43 textarea{min-height:104px}
-.su43 .hn43{margin:8px 0 0;font-size:13px;line-height:18px;color:var(--t3)}
-.su43 .ac43{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
-.su43 .ac43 .b2{height:44px;min-height:0;padding:0 16px;gap:8px;display:inline-flex;align-items:center;justify-content:center}
-#main .su43 .mh43{margin:24px 0 4px;font-size:14px;line-height:20px;color:var(--t2);font-weight:600}
-.su43 .mr43{width:100%;display:flex;align-items:center;gap:14px;min-height:56px;padding:4px 0;border:0;border-bottom:1px solid var(--line2);background:none;color:var(--t1);font:inherit;font-size:16px;font-weight:500;text-align:left;cursor:pointer}
-.su43 .mr43:last-of-type{border-bottom:0}.su43 .mr43 .t{flex:1}.su43 .mr43>svg:last-child{color:var(--t3)}
-.su43 .ph43 .sg43{margin-bottom:16px}
-.su43 .ph43 .ac43{display:grid;grid-template-columns:1fr 1.6fr}
-
-/* 7 Dec computer layout: fills the screen like an app */
-.su43 .dk43{height:100%;min-height:0;display:flex;flex-direction:column}
-.su43 .tp43{flex:none;display:flex;align-items:center;gap:32px;padding:20px 24px;border-bottom:1px solid var(--line2);background:linear-gradient(90deg,color-mix(in srgb,var(--acc) 14%,var(--panel)),var(--panel) 60%)}
-.su43 .tp43>div{flex:1;min-width:0}.su43 .tp43 h1{margin:0;font-size:24px;line-height:32px;font-weight:700}.su43 .tp43 p{margin:4px 0 0;font-size:14px;line-height:20px;color:var(--t2)}
-.su43 .tp43 .sb43{flex:0 1 520px;margin:0}
-.su43 .gr43{flex:1;min-height:0;display:grid;grid-template-columns:260px minmax(0,1fr) 340px}
-.su43 .nv43,.su43 .mn43,.su43 .rr43{min-height:0;overflow-y:auto}
-.su43 .nv43{display:flex;flex-direction:column;gap:4px;padding:16px 12px;border-right:1px solid var(--line2)}
-.su43 .nv43>button{flex:none;display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 12px;border:0;background:none;color:var(--t1);font:inherit;text-align:left;cursor:pointer}
-.su43 .nv43>button:hover{background:var(--sub)}.su43 .nv43>button.on{background:var(--btn)}
-.su43 .nv43 .t,.su43 .gl43 .t{flex:1;min-width:0;display:flex;flex-direction:column}
-.su43 .nv43 b,.su43 .gl43 b{font-size:14px;line-height:20px;font-weight:600}.su43 .nv43 small,.su43 .gl43 small{font-size:12px;line-height:18px;color:var(--t3)}
-.su43 .nv43 .it43{width:36px;height:36px}
-.su43 .cc43{margin-top:auto;padding:16px;border-radius:8px;border:1px solid var(--line2);background:var(--panel)}
-.su43 .cc43 b{display:block;font-size:14px;line-height:20px}.su43 .cc43 p{margin:4px 0 12px;font-size:13px;line-height:18px;color:var(--t2)}
-.su43 .cc43 .b2{width:100%;height:40px;min-height:0;gap:8px;display:flex;align-items:center;justify-content:center}
-.su43 .mn43{padding:20px 24px 24px;display:flex;flex-direction:column}
-.su43 .mh43d{flex:none;margin-bottom:16px}#main .su43 .mh43d h2{margin:0}.su43 .mh43d .sp43{margin:4px 0 0}
-.su43 .fill43{flex:1;min-height:0;display:flex;flex-direction:column}
-.su43 .md43{flex:1;min-height:0;display:grid;grid-template-columns:minmax(220px,280px) minmax(0,1fr);border:1px solid var(--line2);border-radius:8px;background:var(--panel);overflow:hidden}
-.su43 .gl43{min-height:0;overflow-y:auto;padding:8px;border-right:1px solid var(--line2);display:flex;flex-direction:column;gap:2px}
-.su43 .gl43 button{flex:none;display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 10px;border:0;background:none;color:var(--t1);font:inherit;text-align:left;cursor:pointer}
-.su43 .gl43 button:hover{background:var(--sub)}.su43 .gl43 button.on{background:var(--btn)}
-.su43 .gl43 .ic43{width:32px;height:32px}
-.su43 .gd43{min-height:0;overflow-y:auto;padding:24px 28px;display:flex;flex-direction:column}
-.su43 .gh43{display:flex;align-items:center;gap:16px;margin-bottom:20px}#main .su43 .gh43 h2{margin:0}.su43 .gh43 .sp43{margin:2px 0 0}
-.su43 .it43.lg{width:52px;height:52px;border-radius:12px}
-.su43 .sl43{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
-.su43 .sl43 li{display:flex;align-items:flex-start;gap:14px;padding:14px 16px;border-radius:8px;background:var(--rowbg);font-size:15px;line-height:22px;color:var(--t1)}
-.su43 .n43{flex:none;width:24px;height:24px;border-radius:999px;background:var(--acc);color:#fff;font-size:13px;line-height:24px;font-weight:700;text-align:center}
-.su43 .gf43{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:auto;padding-top:20px;font-size:14px;color:var(--t2)}
-.su43 .gf43 .b2{height:40px;min-height:0;gap:8px;display:inline-flex;align-items:center}
-.su43 .em43{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px;border:1px dashed var(--line2);border-radius:8px}#main .su43 .em43 h2{margin:16px 0 4px}
-.su43 .rg43{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,340px);gap:16px;align-items:start}.su43 .sv43{max-height:100%;overflow-y:auto}
-.su43 .fm43{padding:24px;border:1px solid var(--line2);border-radius:8px;background:var(--panel);max-width:860px}
-.su43 .fg43{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.su43 .fc43{display:flex;gap:14px;padding:16px;border:1px solid var(--line2);border-radius:8px;background:var(--panel)}
-.su43 .fc43 b{display:block;font-size:15px;line-height:22px}.su43 .fc43 p{margin:4px 0 0;font-size:14px;line-height:20px;color:var(--t2)}
-.su43 .kc43{margin-top:16px;padding:20px;border:1px solid var(--line2);border-radius:8px;background:var(--panel)}#main .su43 .kc43 h2{font-size:16px;margin:0}.su43 .kc43 .sp43{margin:4px 0 16px}
-.su43 .kc43 .kb43{grid-template-columns:auto 1fr auto 1fr}
-.su43 .tl43{display:flex;flex-direction:column}
-.su43 .tn43{display:flex;gap:16px;position:relative;padding-bottom:16px}
-.su43 .tn43::before{content:"";position:absolute;left:5px;top:16px;bottom:0;width:2px;background:var(--line2)}.su43 .tn43:last-child::before{display:none}
-.su43 .dt43{flex:none;width:12px;height:12px;margin-top:16px;border-radius:999px;background:var(--line2)}.su43 .dt43.on{background:var(--acc)}
-.su43 .tc43{flex:1;padding:14px 18px;border:1px solid var(--line2);border-radius:8px;background:var(--panel)}
-.su43 .tc43 b{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:15px}.su43 .tc43 i{font-style:normal;padding:0 8px;border-radius:999px;background:color-mix(in srgb,var(--acc) 22%,#151a21);color:var(--accT);font-size:12px;line-height:20px}
-.su43 .rr43{padding:16px;border-left:1px solid var(--line2);display:flex;flex-direction:column;gap:16px}
-.su43 .rc43{padding:16px;border:1px solid var(--line2);border-radius:8px;background:var(--panel)}#main .su43 .rc43 h2{font-size:16px;line-height:22px;margin:0 0 8px}
-.su43 .rr43 .rw43{padding:10px 0}.su43 .rr43 .rw43 p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-@media (min-width:900px) and (max-width:1499px){.su43 .gr43{grid-template-columns:240px minmax(0,1fr)}}
-@media (min-width:900px) and (max-width:1279px){.su43 .gr43{grid-template-columns:220px minmax(0,1fr)}.su43 .fg43{grid-template-columns:1fr}.su43 .kc43 .kb43{grid-template-columns:auto 1fr}.su43 .tp43 p{display:none}}
-@media (min-width:900px) and (max-width:1100px){.su43 .md43{grid-template-columns:200px minmax(0,1fr)}.su43 .nv43 small{display:none}}
+.su43 .ti43{flex:none;width:36px;height:36px;display:flex;align-items:center;justify-content:center;background:var(--c,#2563eb);color:#fff}
+.su43 .ti43.s{width:28px;height:28px}.su43 .ti43.l{width:52px;height:52px}
+/* tab bar */
+.su43 .tb43{flex:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px}
+.su43 .tb43 button{height:52px;display:flex;align-items:center;justify-content:center;gap:10px;padding:0 8px;border:0;background:var(--rowbg);color:var(--t1);font-size:15px;font-weight:700;cursor:pointer;white-space:nowrap}
+.su43 .tb43 button:hover{background:var(--btn)}
+.su43 .tb43 button.on{background:#2563eb;color:#fff}.su43 .tb43 button.on .ti43{background:rgba(255,255,255,.18)}
+#main .su43 .tb43 button:first-child{border-radius:4px 0 0 4px!important}#main .su43 .tb43 button:last-child{border-radius:0 4px 4px 0!important}
+.su43 .bd43{flex:1;min-height:0;overflow-y:auto}
+/* search */
+.su43 .sr43{flex:none;display:flex;align-items:center;gap:10px;height:48px;padding:0 14px;background:var(--rowbg);border-left:3px solid #2563eb;color:var(--t2);cursor:text}
+.su43 .sr43 input{flex:1;min-width:0;height:46px;border:0;background:none;color:var(--t1);font:inherit;font-size:16px;outline:none;padding:0}
+.su43 .sr43:focus-within{box-shadow:inset 0 0 0 2px #93c0ff}
+/* how to */
+.su43 .hw43{height:100%;min-height:0;display:grid;grid-template-columns:minmax(280px,380px) minmax(0,1fr);gap:2px}
+.su43 .gc43{min-height:0;display:flex;flex-direction:column;gap:2px}
+.su43 .gl43{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:2px}
+.su43 .gr43{flex:none;width:100%;display:flex;align-items:center;gap:12px;min-height:60px;padding:8px 12px 8px 9px;border:0;border-left:3px solid transparent;background:var(--rowbg);color:var(--t1);text-align:left;cursor:pointer}
+.su43 .gr43:hover{background:var(--btn)}.su43 .gr43.on{background:var(--btn);border-left-color:var(--c)}
+.su43 .gr43 .t{flex:1;min-width:0;display:flex;flex-direction:column}
+.su43 .gr43 b{font-size:15px;line-height:21px;font-weight:700}.su43 .gr43 small{font-size:13px;line-height:18px;color:var(--t2)}
+.su43 .gr43>svg:last-child{flex:none;color:var(--t2);transition:transform .15s}
+.su43 .gd43{min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:2px}
+.su43 .gh43{flex:none;display:flex;align-items:center;gap:16px;padding:16px 20px;background:var(--rowbg)}
+#main .su43 .gh43 h2{margin:0;font-size:22px;line-height:28px;font-weight:800}
+.su43 .sp43s{flex:none;display:flex;align-items:flex-start;gap:16px;padding:16px 20px;background:var(--rowbg);font-size:16px;line-height:24px;color:var(--t1)}
+.su43 .sp43s .n{flex:none;width:28px;height:28px;display:flex;align-items:center;justify-content:center;background:var(--c);color:#fff;font-size:14px;font-weight:800}
+.su43 .gd43 .fl{flex:1;min-height:2px;background:var(--rowbg);opacity:.5}
+.su43 .st43b{flex:none;display:flex;align-items:center;gap:12px;width:100%;height:56px;padding:0 20px;border:0;background:var(--btn);color:var(--t1);font-size:15px;font-weight:700;text-align:left;cursor:pointer}
+.su43 .st43b:hover{background:#343b47}
+.su43 .no43{padding:24px 20px;background:var(--rowbg);font-size:16px;font-weight:700}
+.su43 .ex43{display:flex;flex-direction:column;gap:2px;padding-left:24px}
+.su43 .ex43 .sp43s{padding:12px 14px;font-size:15px;line-height:22px}
+/* report */
+.su43 .rp43{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:2px;align-items:start}
+.su43 .fm43,.su43 .rl43{display:flex;flex-direction:column;gap:2px}
+.su43 .sg43{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px}
+.su43 .sg43 button{height:48px;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 6px;border:0;background:var(--rowbg);color:var(--t1);font-size:15px;font-weight:700;cursor:pointer;white-space:nowrap}
+.su43 .sg43 button:hover{background:var(--btn)}.su43 .sg43 button.on{background:var(--k,#2563eb);color:#fff}
+.su43 .fd43{width:100%;box-sizing:border-box;border:0;border-left:3px solid #2563eb;background:var(--rowbg);color:var(--t1);font:inherit;font-size:16px;outline:none}
+.su43 select.fd43{height:48px;padding:0 12px;border-radius:0}
+.su43 textarea.fd43{min-height:168px;padding:14px;resize:none;line-height:24px;display:block}
+.su43 .fd43:focus{box-shadow:inset 0 0 0 2px #93c0ff}
+.su43 .im43{display:flex;align-items:stretch;gap:2px;background:var(--rowbg)}
+.su43 .im43 img{flex:1;min-width:0;max-height:180px;object-fit:contain;object-position:left;background:#000}
+.su43 .im43 button{width:52px;border:0;background:#dc2626;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.su43 .ac43{display:grid;grid-template-columns:1fr 1fr;gap:2px}
+.su43 .ac43 button{height:52px;display:flex;align-items:center;justify-content:center;gap:10px;border:0;font-size:16px;font-weight:700;cursor:pointer}
+.su43 .ac43 .g{background:var(--btn);color:var(--t1)}.su43 .ac43 .g:hover{background:#343b47}
+.su43 .ac43 .p{background:#2563eb;color:#fff}.su43 .ac43 .p:hover{background:#3b75f0}.su43 .ac43 .p.ok{background:#16a34a}
+#main .su43 .ac43 button:first-child{border-radius:0 0 0 4px!important}#main .su43 .ac43 button:last-child{border-radius:0 0 4px 0!important}
+.su43 .dz43 textarea.fd43{box-shadow:inset 0 0 0 2px #93c0ff}
+.su43 .hd43{flex:none;display:flex;align-items:center;gap:12px;padding:12px 16px;background:var(--rowbg)}
+#main .su43 .hd43 h2{flex:1;margin:0;font-size:17px;line-height:24px;font-weight:800}.su43 .hd43 i{font-style:normal;font-size:15px;font-weight:700;color:var(--t2)}
+.su43 .rr43{padding:12px 16px 12px 13px;background:var(--rowbg);border-left:3px solid var(--k)}
+.su43 .rr43 b{display:block;font-size:15px;line-height:22px;font-weight:700}
+.su43 .rr43 .m{display:flex;gap:10px;margin-top:2px;font-size:13px;line-height:18px;color:var(--t2)}.su43 .rr43 .m em{font-style:normal;font-weight:700;color:var(--k)}
+.su43 .rr43 .y{margin-top:8px;padding:8px 10px;background:var(--btn);font-size:14px;line-height:20px;color:var(--t1)}
+.su43 .rr43 .y b{display:inline;color:#93c0ff;font-size:14px}
+/* quick fixes and shortcuts */
+.su43 .fx43{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px}
+.su43 .fr43{display:flex;gap:14px;align-items:flex-start;padding:16px;background:var(--rowbg);border-left:3px solid #d97706}
+.su43 .fr43 b{display:block;font-size:15px;line-height:22px;font-weight:700}.su43 .fr43 p{margin:4px 0 0;font-size:14px;line-height:21px;color:var(--t2)}
+.su43 .ks43{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px}
+.su43 .kr43{display:flex;align-items:center;gap:12px;min-height:52px;padding:8px 12px;background:var(--rowbg);font-size:14px;line-height:20px;color:var(--t1)}
+.su43 .kr43 kbd{display:flex;flex:none;min-width:36px;height:36px;padding:0 8px;box-sizing:border-box;align-items:center;justify-content:center;background:#2563eb;color:#fff;font:inherit;font-size:13px;font-weight:800;white-space:nowrap}
+.su43 .sct43{margin-top:16px}
+/* what's new */
+.su43 .nw43{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 2px;align-items:start}
+.su43 .ng43{display:flex;flex-direction:column;gap:2px}
+.su43 .nl43{display:flex;align-items:center;gap:10px;height:40px;padding:0 14px;background:var(--btn);font-size:15px;font-weight:800}.su43 .nl43.on{background:#16a34a;color:#fff}
+.su43 .nl43 i{margin-left:auto;font-style:normal;font-weight:700;opacity:.85}
+.su43 .ni43{padding:12px 14px;background:var(--rowbg);font-size:15px;line-height:22px;color:var(--t1)}
+@media (min-width:900px){.su43 .rp43{height:100%;align-items:stretch}.su43 .fm43{min-height:0}.su43 .fm43 textarea.fd43{flex:1;height:auto!important;min-height:120px}.su43 .rp43>.rl43{min-height:0;overflow-y:auto}}
+@media (prefers-reduced-motion:reduce){.su43 .gr43>svg:last-child{transition:none}}
+@media (max-width:899px){
+ .su43 .tb43 button{flex-direction:column;gap:2px;height:56px;font-size:12px}.su43 .tb43 .ti43{width:24px;height:24px;background:none}
+ .su43 .hw43,.su43 .rp43{display:flex;flex-direction:column;gap:2px;height:auto}.su43 .rp43{gap:16px}
+ .su43 .fx43,.su43 .nw43{grid-template-columns:1fr}
+ .su43 .gr43.on>svg:last-child{transform:rotate(90deg)}.su43 .sg43 button{font-size:14px;gap:6px}.su43 .sg43[aria-label='How bad'] svg{display:none}.su43 textarea.fd43{min-height:132px}
+ .su43 .bd43{overflow:visible;flex:none}#main .su43{height:auto}
+}
 `; document.head.appendChild(s); })();
-
 const st = () => (S.sup43 = S.sup43 || { tab: 'how', kind: 'problem', bad: 'annoying', screen: '', what: '', shot: null, q: '' });
 const SCREENS = ['Calls', 'Leads', 'Appraisals', 'Listings', 'Sold', 'Card drops', 'Messages', 'Stats', 'Settings', 'Something else'];
 function fromScreen(){ const t = S.sup43from || ''; return ({ calls: 'Calls', leads: 'Leads', drops: 'Card drops', messages: 'Messages', insights: 'Stats', settings: 'Settings' })[t]
@@ -237,88 +197,69 @@ function fromScreen(){ const t = S.sup43from || ''; return ({ calls: 'Calls', le
 const ago = iso => { const d = new Date(iso); return d.toLocaleDateString('en-AU', { day: 'numeric', month: 'short', timeZone: 'Australia/Sydney' }) + ', ' + d.toLocaleTimeString('en-AU', { hour: 'numeric', minute: '2-digit', timeZone: 'Australia/Sydney' }).replace(' ', '').toLowerCase(); };
 
 const GI43 = ['phone', 'clock', 'warn', 'house', 'users', 'msg', 'drop', 'search', 'back', 'ban'];
-const pm43 = `<span class="pm43" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M2 6h8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path class="v" d="M6 2v8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>`;
+const GC43 = ['#2563eb', '#d97706', '#dc2626', '#16a34a', '#7c3aed', '#0891b2', '#db2777', '#4f46e5', '#64748b', '#b91c1c'];
 // guides, plus matching quick fixes when searching
 function hits43(q){ q = (q || '').toLowerCase().trim();
-  const g = HOW43.map(([t, , steps], i) => ({ t, steps, ic: GI43[i] || 'help' })).filter(x => !q || (x.t + ' ' + x.steps.join(' ')).toLowerCase().includes(q));
-  const f = q ? FIX43.filter(([t, x]) => (t + ' ' + x).toLowerCase().includes(q)).map(([t, x]) => ({ t, steps: [x], ic: 'check' })) : [];
+  const g = HOW43.map(([t, , steps], i) => ({ t, steps, ic: GI43[i] || 'help', c: GC43[i] || '#2563eb' })).filter(x => !q || (x.t + ' ' + x.steps.join(' ')).toLowerCase().includes(q));
+  const f = q ? FIX43.filter(([t, x]) => (t + ' ' + x).toLowerCase().includes(q)).map(([t, x]) => ({ t, steps: [x], ic: 'warn', c: '#d97706' })) : [];
   return g.concat(f); }
-function acc43(list, phone, openFirst){ return list.map((x, i) => `<details${openFirst && i === 0 ? ' open' : ''}><summary>${phone ? `<span class="ic43">${ic2(x.ic, 18)}</span>` : ''}<span class="t">${esc(x.t)}</span>${phone ? ic2('chev', 18) : pm43}</summary><ol>${x.steps.map(y => `<li>${esc(y)}</li>`).join('')}</ol></details>`).join(''); }
-function howBody(s, phone){ const q = (s.q || '').trim(), l = hits43(q);
-  return l.length ? acc43(l, phone, !!q) : `<p class="sp43">No guide for that yet. <button class="lk43" onclick="su43ask()">Ask Hayden</button></p>`; }
-function fixBody(phone){ return acc43(FIX43.map(([t, x]) => ({ t, steps: [x], ic: 'check' })), phone)
-  + (desk2() ? `<h2 style="margin-top:32px">Keyboard shortcuts on the call screen</h2><p class="sp43">They work when you are not typing in a box.</p><div class="kb43">${KEYS43.map(([k, w]) => `<kbd>${esc(k)}</kbd><span>${esc(w)}</span>`).join('')}</div>` : ''); }
-function newsBody(){ return NEWS43.map(([d, items]) => `<div class="dy43">${d}</div><ul class="nw">${items.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`).join(''); }
-function formBody(s, side){ const opt = (key, v, l) => `<button class="${s[key] === v ? 'on' : ''}" aria-pressed="${s[key] === v}" onclick="su43set('${key}','${v}')">${l}</button>`;
-  if (!s.screen) s.screen = fromScreen(); const ph = !desk2();
-  const sent = `<h2 class="sb43h">Sent before</h2><div id="ls43"><p class="sp43">Loading…</p></div>`;
-  return `<div id="rf43"><div class="fr43"><div><span class="lb43">What is it</span><div class="sgm43" role="group" aria-label="What is it">${opt('kind', 'problem', 'Problem')}${opt('kind', 'idea', 'Idea')}${opt('kind', 'question', 'Question')}</div></div>
-    ${s.kind === 'problem' ? `<div><span class="lb43">How bad</span><div class="sgm43" role="group" aria-label="How bad">${opt('bad', 'stuck', 'Blocking me')}${opt('bad', 'annoying', 'Slows me down')}${opt('bad', 'small', 'Small thing')}</div></div>` : ''}</div>
-    <label class="lb43" for="sc43">Which screen</label><select id="sc43" onchange="S.sup43.screen=this.value"><option value="">Pick one</option>${SCREENS.map(x => `<option${s.screen === x ? ' selected' : ''}>${x}</option>`).join('')}</select>
-    <label class="lb43" for="wh43">${s.kind === 'idea' ? 'Your idea' : s.kind === 'question' ? 'Your question' : 'Explain the problem'}</label>
-    <textarea id="wh43" oninput="S.sup43.what=this.value" placeholder="${s.kind === 'problem' ? 'What happened, and what you expected' : ''}">${esc(s.what)}</textarea>
-    <p class="hn43">${ph ? 'Screenshot the problem first, then add it here.' : 'Paste a screenshot into the box, or add one. Cmd Shift 4 on a Mac, Windows Shift S on Windows.'}</p>
-    ${s.shot ? `<div class="im43"><img src="${s.shot}" alt="Your screenshot"><button class="b2" onclick="S.sup43.shot=null;su43draw()" aria-label="Remove the screenshot">Remove</button></div>` : ''}
-    <div class="ac43"><button class="b2" onclick="document.getElementById('fi43').click()">${ic2('plus', 16)}${s.shot ? 'Change screenshot' : 'Screenshot'}</button><button class="b2 pri" id="sd43" onclick="su43send()">${ic2('send', 16)}Send to Hayden</button>
-      <input type="file" id="fi43" accept="image/*" hidden onchange="su43file(this.files[0]);this.value=''"></div>
-    ${side ? '' : sent}</div>`; }
-const INFO43 = { how: ['How to', 'Short steps for the everyday jobs. Open one to see the steps.'], report: ['Tell Hayden', 'Anything wrong, confusing or missing goes straight to him. His answer shows under Sent before.'],
-  fix: ['Quick fixes', 'Try these first. If it is still wrong, tell Hayden.'], news: ['What\'s new', 'Recent changes, newest first.'] };
-const TABS43 = [['how', 'help', 'How to', `${HOW43.length} short guides`], ['report', 'send', 'Report a problem', 'Straight to Hayden'], ['fix', 'check', 'Quick fixes', `${FIX43.length} common hiccups`], ['news', 'star', 'What\'s new', `Updated ${NEWS43[0][0]}`]];
-// computer: header band with search, sections down the left, the work in the middle, your reports and what's new on the right
-function guideDetail(x, n){ return `<div class="gd43"><div class="gh43"><span class="it43 lg">${ic2(x.ic, 24)}</span><div><h2>${esc(x.t)}</h2><p class="sp43">${x.steps.length === 1 ? 'Quick fix' : x.steps.length + ' steps'}</p></div></div>
-  <ol class="sl43">${x.steps.map((y, i) => `<li><span class="n43">${i + 1}</span><span>${esc(y)}</span></li>`).join('')}</ol>
-  <div class="gf43"><span>Still stuck after this?</span><button class="b2" onclick="su43ask()">${ic2('send', 16)}Tell Hayden</button></div></div>`; }
-function howDesk(s){ const l = hits43(s.q); if (!l.length) return `<div class="em43"><span class="it43 lg">${ic2('search', 24)}</span><h2>No guide for that yet</h2><p class="sp43">Tell Hayden what you were trying to do and he'll write one.</p><button class="b2 pri" onclick="su43ask()">Tell Hayden</button></div>`;
-  const sel = l.find(x => x.t === s.gt) || l[0];
-  return `<div class="md43"><div class="gl43" role="list">${l.map(x => `<button role="listitem" class="${x === sel ? 'on' : ''}" onclick="S.sup43.gt=${esc(JSON.stringify(x.t))};su43draw()"${x === sel ? ' aria-current="true"' : ''}><span class="ic43">${ic2(x.ic, 18)}</span><span class="t"><b>${esc(x.t)}</b><small>${x.steps.length === 1 ? 'Quick fix' : x.steps.length + ' steps'}</small></span></button>`).join('')}</div>${guideDetail(sel)}</div>`; }
-function fixDesk(){ return `<div class="fg43">${FIX43.map(([t, x]) => `<div class="fc43"><span class="it43">${ic2('warn', 18)}</span><div><b>${esc(t)}</b><p>${esc(x)}</p></div></div>`).join('')}</div>
-  <div class="kc43"><h2>Keyboard shortcuts on the call screen</h2><p class="sp43">They work when you are not typing in a box.</p><div class="kb43">${KEYS43.map(([k, w]) => `<kbd>${esc(k)}</kbd><span>${esc(w)}</span>`).join('')}</div></div>`; }
-function newsDesk(){ return `<div class="tl43">${NEWS43.map(([d, items], i) => `<div class="tn43"><span class="dt43${i === 0 ? ' on' : ''}"></span><div class="tc43"><b>${d}${i === 0 ? ' <i>Latest</i>' : ''}</b><ul class="nw">${items.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div></div>`).join('')}</div>`; }
-function deskHTML(s){ const [h, d] = INFO43[s.tab], rep = s.tab === 'report', rail = innerWidth >= 1500;
-  const two = !rail && innerWidth >= 1200;
-  const body = rep ? (two ? `<div class="rg43"><div class="fm43">${formBody(s, 1)}</div><div class="rc43 sv43"><h2>Sent before</h2><div id="ls43"><p class="sp43">Loading…</p></div></div></div>` : `<div class="fm43">${formBody(s, rail)}</div>`) : s.tab === 'fix' ? fixDesk() : s.tab === 'news' ? newsDesk() : `<div id="hw43" class="fill43">${howDesk(s)}</div>`;
-  const latest = NEWS43[0];
-  return `<div class="dk43"><header class="tp43"><div><h1>How can we help?</h1><p>Guides, quick fixes and a straight line to Hayden.</p></div>
-    <form class="sb43" role="search" onsubmit="event.preventDefault();su43find(this.q.value,1)"><label class="vh43" for="q43">Search the guides</label><input id="q43" name="q" type="search" placeholder="Search the guides, for example call back" value="${esc(s.q || '')}" oninput="su43find(this.value)" autocomplete="off"><button class="b2 pri">${ic2('search', 16)}Search</button></form></header>
-    <div class="gr43"><nav class="nv43" aria-label="Support">${TABS43.map(([v, ic, t, sub]) => `<button class="${s.tab === v ? 'on' : ''}" onclick="su43set('tab','${v}')"${s.tab === v ? ' aria-current="page"' : ''}><span class="it43">${ic2(ic, 18)}</span><span class="t"><b>${t}</b><small>${sub}</small></span></button>`).join('')}
-      <div class="cc43"><b>Something not right?</b><p>Tell Hayden in a minute. Add a screenshot if you can.</p><button class="b2 pri" onclick="su43ask()">${ic2('send', 16)}Report a problem</button></div></nav>
-     <section class="mn43" id="pn43"><div class="mh43d"><h2>${h}</h2><p class="sp43">${d}</p></div>${body}</section>
-     ${rail ? `<aside class="rr43" aria-label="Your reports and what's new"><div class="rc43"><h2>Your reports</h2><div id="ls43"><p class="sp43">Loading…</p></div></div>
-      <div class="rc43"><h2>What's new</h2><p class="sp43" style="margin-bottom:8px">${latest[0]}</p><ul class="nw">${latest[1].slice(0, 4).map(x => `<li>${esc(x)}</li>`).join('')}</ul>${s.tab !== 'news' ? `<button class="lk43" style="margin-top:12px" onclick="su43set('tab','news')">See everything new</button>` : ''}</div></aside>` : ''}</div></div>`; }
-function phoneHTML(s){ const con = s.tab === 'report';
-  let body;
-  if (con) body = `<p class="in43">Something wrong, confusing or missing? Tell Hayden. His answer shows under Sent before.</p>${formBody(s, 0)}`;
-  else if (s.tab === 'fix' || s.tab === 'news') body = `<button class="bk43" onclick="su43set('tab','how')">${ic2('back', 18)}Get started</button><h2>${INFO43[s.tab][0]}</h2><p class="sp43">${INFO43[s.tab][1]}</p>${s.tab === 'fix' ? fixBody(1) : newsBody()}`;
-  else body = `<label class="vh43" for="q43">Search the guides</label><input id="q43" class="q43" type="search" placeholder="Search the guides" value="${esc(s.q || '')}" oninput="su43find(this.value)" autocomplete="off">
-    <div id="hw43">${howBody(s, 1)}</div>
-    <h2 class="mh43">More help</h2>
-    <button class="mr43" onclick="su43set('tab','fix')"><span class="ic43">${ic2('check', 18)}</span><span class="t">Quick fixes</span>${ic2('chev', 18)}</button>
-    <button class="mr43" onclick="su43set('tab','news')"><span class="ic43">${ic2('star', 18)}</span><span class="t">What's new</span>${ic2('chev', 18)}</button>
-    <p class="ft43">Still stuck? <button class="lk43" onclick="su43ask()">Contact Hayden</button></p>`;
-  return `<div class="ph43"><div class="sg43" role="group" aria-label="Support"><button class="${con ? '' : 'on'}" aria-pressed="${!con}" onclick="su43set('tab','how')">Get started</button><button class="${con ? 'on' : ''}" aria-pressed="${con}" onclick="su43set('tab','report')">Contact Hayden</button></div>${body}</div>`; }
-window.viewSupport = async function(){ const s = st(), m = $('#main'); if (!m) return; if (!INFO43[s.tab]) s.tab = 'how';
-  m.innerHTML = `<div class="su43">${desk2() ? deskHTML(s) : phoneHTML(s)}</div>`;
+const tile = (ic, c, cls = '', n = 18) => `<span class="ti43 ${cls}" style="--c:${c}" aria-hidden="true">${ic2(ic, n)}</span>`;
+const TABS43 = [['how', 'help', 'How to', 'How to'], ['report', 'send', 'Report a problem', 'Report'], ['fix', 'warn', 'Quick fixes', 'Fixes'], ['news', 'star', 'What\'s new', 'New']];
+const steps43 = x => x.steps.map((y, i) => `<div class="sp43s" style="--c:${x.c}"><span class="n">${i + 1}</span><span>${esc(y)}</span></div>`).join('');
+const sub43 = x => x.steps.length === 1 ? 'Quick fix' : x.steps.length + ' steps';
+const stuck43 = `<button class="st43b" onclick="su43ask()">${tile('send', '#dc2626', 's', 16)}Still stuck? Report it</button>`;
+// the list of guides; on a phone the open one shows its steps under it
+function list43(s){ const l = hits43(s.q), ph = !desk2(); if (!l.length) return `<div class="no43">No guide for that</div>${stuck43}`;
+  const sel = ph ? l.find(x => x.t === s.gt) : (l.find(x => x.t === s.gt) || l[0]);
+  return l.map(x => { const on = x === sel; return `<button class="gr43${on ? ' on' : ''}" style="--c:${x.c}" onclick="su43guide(${esc(JSON.stringify(x.t))})"${on ? ' aria-expanded="true"' : ph ? ' aria-expanded="false"' : ''}>${tile(x.ic, x.c)}<span class="t"><b>${esc(x.t)}</b><small>${sub43(x)}</small></span>${ic2('chev', 18)}</button>${ph && on ? `<div class="ex43">${steps43(x)}</div>` : ''}`; }).join(''); }
+function detail43(s){ const l = hits43(s.q); if (!l.length) return ''; const x = l.find(y => y.t === s.gt) || l[0];
+  return `<div class="gh43">${tile(x.ic, x.c, 'l', 26)}<h2>${esc(x.t)}</h2></div>${steps43(x)}<div class="fl"></div>${stuck43}`; }
+function howHTML(s){ const ph = !desk2();
+  const search = `<label class="sr43">${ic2('search', 18)}<span class="vh43">Search the guides</span><input id="q43" type="search" placeholder="Search guides" value="${esc(s.q || '')}" oninput="su43find(this.value)" autocomplete="off"></label>`;
+  return ph ? `<div class="hw43">${search}<div class="gl43" id="gl43">${list43(s)}</div>${stuck43}</div>`
+    : `<div class="hw43"><div class="gc43">${search}<div class="gl43" id="gl43">${list43(s)}</div></div><div class="gd43" id="gd43">${detail43(s)}</div></div>`; }
+function reportHTML(s){ if (!s.screen) s.screen = fromScreen();
+  const seg = (key, v, l, ic, k) => `<button class="${s[key] === v ? 'on' : ''}" style="--k:${k}" aria-pressed="${s[key] === v}" onclick="su43set('${key}','${v}')">${ic2(ic, 16)}${l}</button>`;
+  const ph = s.kind === 'idea' ? 'Your idea' : s.kind === 'question' ? 'Your question' : (desk2() ? 'What happened? You can paste a screenshot here' : 'What happened?');
+  return `<div class="rp43"><div class="fm43" id="rf43">
+    <div class="sg43" role="group" aria-label="What is it">${seg('kind', 'problem', 'Problem', 'warn', '#2563eb')}${seg('kind', 'idea', 'Idea', 'star', '#2563eb')}${seg('kind', 'question', 'Question', 'help', '#2563eb')}</div>
+    ${s.kind === 'problem' ? `<div class="sg43" role="group" aria-label="How bad">${seg('bad', 'stuck', 'Blocking me', 'ban', '#dc2626')}${seg('bad', 'annoying', 'Slows me down', 'clock', '#d97706')}${seg('bad', 'small', 'Small thing', 'check', '#475569')}</div>` : ''}
+    <label class="vh43" for="sc43">Which screen</label><select class="fd43" id="sc43" onchange="S.sup43.screen=this.value"><option value="">Which screen?</option>${SCREENS.map(x => `<option${s.screen === x ? ' selected' : ''}>${x}</option>`).join('')}</select>
+    <label class="vh43" for="wh43">${ph}</label><textarea class="fd43" id="wh43" placeholder="${ph}" oninput="S.sup43.what=this.value;su43grow(this)">${esc(s.what)}</textarea>
+    ${s.shot ? `<div class="im43"><img src="${s.shot}" alt="Your screenshot"><button onclick="S.sup43.shot=null;su43draw()" aria-label="Remove the screenshot" title="Remove">${ic2('x', 18)}</button></div>` : ''}
+    <div class="ac43"><button class="g" onclick="document.getElementById('fi43').click()">${ic2('plus', 18)}${s.shot ? 'New screenshot' : 'Screenshot'}</button><button class="p" id="sd43" onclick="su43send()">${ic2('send', 18)}Send to Hayden</button></div>
+    <input type="file" id="fi43" accept="image/*" hidden onchange="su43file(this.files[0]);this.value=''"></div>
+    <div class="rl43"><div class="hd43">${tile('msg', '#2563eb', 's', 16)}<h2>Your reports</h2><i id="rc43"></i></div><div class="rl43" id="ls43"><div class="ni43">Loading…</div></div></div></div>`; }
+function fixHTML(){ return `<div class="fx43">${FIX43.map(([t, x]) => `<div class="fr43">${tile('warn', '#d97706')}<div><b>${esc(t)}</b><p>${esc(x)}</p></div></div>`).join('')}</div>
+  ${desk2() ? `<div class="sct43"><div class="hd43">${tile('star', '#2563eb', 's', 16)}<h2>Call screen keys</h2></div><div class="ks43" style="margin-top:2px">${KEYS43.map(([k, w]) => `<div class="kr43"><kbd>${esc(k)}</kbd><span>${esc(w)}</span></div>`).join('')}</div></div>` : ''}`; }
+function newsHTML(){ return `<div class="nw43">${NEWS43.map(([d, items], i) => `<div class="ng43"><div class="nl43${i === 0 ? ' on' : ''}">${ic2('star', 16)}${d}<i>${items.length}</i></div>${items.map(x => `<div class="ni43">${esc(x)}</div>`).join('')}</div>`).join('')}</div>`; }
+
+window.viewSupport = async function(){ const s = st(), m = $('#main'); if (!m) return; if (!TABS43.some(t => t[0] === s.tab)) s.tab = 'how'; const ph = !desk2();
+  const body = s.tab === 'report' ? reportHTML(s) : s.tab === 'fix' ? fixHTML() : s.tab === 'news' ? newsHTML() : howHTML(s);
+  m.innerHTML = `<div class="su43"><div class="tb43" role="tablist" aria-label="Support">${TABS43.map(([v, ic, l, sh]) => `<button role="tab" aria-selected="${s.tab === v}" class="${s.tab === v ? 'on' : ''}" onclick="su43set('tab','${v}')">${tile(ic, 'transparent', 's', 18)}<span>${ph ? sh : l}</span></button>`).join('')}</div><div class="bd43">${body}</div></div>`;
   try { localStorage.setItem('dp_news43', NEWS43[0][0]); } catch {}
-  if (s.tab === 'report' || (desk2() && innerWidth >= 1500)) listReports(); };
-// search: the guide list updates in place so typing keeps its place; from another card it switches to the guides
-window.su43find = (v, jump) => { const s = st(); s.q = v;
-  if (s.tab !== 'how'){ s.tab = 'how'; su43draw(); const i = document.getElementById('q43'); if (i){ i.focus(); i.setSelectionRange(v.length, v.length); } }
-  else { const box = document.getElementById('hw43'); if (box) box.innerHTML = desk2() ? howDesk(s) : howBody(s, 1); }
-  if (jump && !desk2()) document.getElementById('hw43')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
-window.su43ask = () => { const s = st(); s.tab = 'report'; if (s.kind === 'problem' && !s.what) s.kind = 'question'; su43draw(); document.getElementById('wh43')?.focus(); };
+  const ta = document.getElementById('wh43'); if (ta) su43grow(ta);
+  if (s.tab === 'report') listReports(); };
+window.su43grow = ta => { if (desk2()) return; const min = desk2() ? 168 : 132; ta.style.height = 'auto'; ta.style.height = Math.max(min, Math.min(ta.scrollHeight, 420)) + 'px'; };
+window.su43guide = t => { const s = st(); s.gt = !desk2() && s.gt === t ? null : t; const l = document.getElementById('gl43'), d = document.getElementById('gd43'), y = l ? l.scrollTop : 0;
+  if (l) l.innerHTML = list43(s); if (d){ d.innerHTML = detail43(s); d.scrollTop = 0; } if (l) l.scrollTop = y; };
+// search: the list updates in place so typing keeps its place
+window.su43find = v => { const s = st(); s.q = v; if (s.tab !== 'how'){ s.tab = 'how'; su43draw(); const i = document.getElementById('q43'); if (i){ i.focus(); i.setSelectionRange(v.length, v.length); } return; }
+  const l = hits43(v); if (l.length && !l.some(x => x.t === s.gt) && desk2()) s.gt = l[0].t;
+  const g = document.getElementById('gl43'), d = document.getElementById('gd43'); if (g) g.innerHTML = list43(s); if (d) d.innerHTML = detail43(s); };
+window.su43ask = () => { const s = st(); s.tab = 'report'; su43draw(); document.getElementById('wh43')?.focus(); };
 window.su43draw = () => { if (S.tab === 'support') viewSupport(); };
 window.su43set = (k, v) => { const s = st(); s.what = document.getElementById('wh43')?.value ?? s.what; s[k] = v; su43draw(); };
+const STAT43 = { fixed: ['Fixed', '#16a34a'], seen: ['Seen', '#d97706'], new: ['Sent', '#2563eb'] };
 async function listReports(){ const box = document.getElementById('ls43'); if (!box) return;
-  try { const { rows } = await sup('list'); if (!document.getElementById('ls43')) return;
-    box.innerHTML = rows.length ? rows.map(r => `<div class="rw43"><div class="t43"><b>${esc(r.kind === 'idea' ? 'Idea' : r.kind === 'question' ? 'Question' : 'Problem')}${r.screen ? ', ' + esc(r.screen) : ''}</b><small>${ago(r.at)}</small>
-        <span class="st43 ${r.status === 'fixed' ? 'fx43' : r.status === 'new' ? 'nw43' : ''}">${r.status === 'fixed' ? 'Fixed' : r.status === 'seen' ? 'Hayden has seen it' : 'Sent'}</span></div>
-        <p>${esc(r.what)}</p>${r.reply ? `<p class="rp43">Hayden: ${esc(r.reply)}</p>` : ''}</div>`).join('') : '<p class="sp43">Nothing sent yet.</p>'; }
-  catch (e) { box.innerHTML = `<p class="sp43">${esc(e.message)}</p>`; } }
+  try { const { rows } = await sup('list'); if (!document.getElementById('ls43')) return; const c = document.getElementById('rc43'); if (c) c.textContent = rows.length || '';
+    box.innerHTML = rows.length ? rows.map(r => { const [w, k] = STAT43[r.status] || STAT43.new;
+      return `<div class="rr43" style="--k:${k}"><b>${esc(r.what)}</b><div class="m"><em>${w}</em><span>${esc(r.screen || (r.kind === 'idea' ? 'Idea' : r.kind === 'question' ? 'Question' : 'Problem'))}</span><span>${ago(r.at)}</span></div>${r.reply ? `<div class="y"><b>Hayden</b> ${esc(r.reply)}</div>` : ''}</div>`; }).join('') : '<div class="ni43">Nothing sent yet</div>'; }
+  catch (e) { box.innerHTML = `<div class="ni43">${esc(e.message)}</div>`; } }
 // a screenshot: shrunk to at most 1600 wide so it sends quickly
 window.su43file = f => { if (!f || !/^image\//.test(f.type)) return toast('That is not a picture'); const u = URL.createObjectURL(f), img = new Image();
   img.onload = () => { const k = Math.min(1, 1600 / Math.max(img.width, img.height)), c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
-    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(u); const s = st(); s.what = document.getElementById('wh43')?.value ?? s.what; s.shot = c.toDataURL('image/jpeg', 0.8); su43draw(); toast('Screenshot added'); };
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(u); const s = st(); s.what = document.getElementById('wh43')?.value ?? s.what; s.shot = c.toDataURL('image/jpeg', 0.8); su43draw(); };
   img.onerror = () => { URL.revokeObjectURL(u); toast('That picture could not be opened'); }; img.src = u; };
 window.su43send = async () => { const s = st(); s.what = (document.getElementById('wh43')?.value || '').trim(); s.screen = document.getElementById('sc43')?.value || s.screen;
   if (s.what.length < 3) { document.getElementById('wh43')?.focus(); return toast(s.kind === 'problem' ? 'Write a line about what happened first' : 'Write a line first'); }
@@ -326,8 +267,9 @@ window.su43send = async () => { const s = st(); s.what = (document.getElementByI
   const ver = Math.max(0, ...[...document.querySelectorAll('script[src],link[href]')].map(e => +(((e.getAttribute('src') || e.getAttribute('href') || '').match(/\?v=(\d+)/) || [])[1] || 0)));
   try { await sup('report', { kind: s.kind, how_bad: s.kind === 'problem' ? s.bad : null, screen: s.screen, what: s.what, shot: s.shot,
       device: `${desk2() ? 'Computer' : 'Phone'}, ${innerWidth}x${innerHeight}, ${navigator.userAgent.slice(0, 120)}`, app_version: String(ver) });
-    S.sup43 = { tab: 'report', kind: 'problem', bad: 'annoying', screen: '', what: '', shot: null, q: s.q }; su43draw(); toast('Sent to Hayden. Thank you'); }
-  catch (e) { if (btn){ btn.disabled = false; btn.textContent = 'Send to Hayden'; } toast(e.message + '. Your words are kept, try again.'); } };
+    S.sup43 = { tab: 'report', kind: 'problem', bad: 'annoying', screen: '', what: '', shot: null, q: s.q }; su43draw();
+    const ok = document.getElementById('sd43'); if (ok){ ok.classList.add('ok'); ok.innerHTML = ic2('check', 18) + 'Sent'; setTimeout(() => { if (ok.isConnected){ ok.classList.remove('ok'); ok.innerHTML = ic2('send', 18) + 'Send to Hayden'; } }, 2500); } }
+  catch (e) { if (btn){ btn.disabled = false; btn.innerHTML = ic2('send', 18) + 'Send to Hayden'; } toast(e.message + '. Your words are kept, try again.'); } };
 // paste or drop a screenshot onto the form
 document.addEventListener('paste', e => { if (S.tab !== 'support' || st().tab !== 'report') return; const f = [...(e.clipboardData?.files || [])].find(x => /^image\//.test(x.type)); if (!f) return; e.preventDefault(); su43file(f); });
 document.addEventListener('dragover', e => { if (S.tab === 'support' && document.getElementById('rf43') && [...(e.dataTransfer?.types || [])].includes('Files')){ e.preventDefault(); document.getElementById('rf43').classList.add('dz43'); } });
