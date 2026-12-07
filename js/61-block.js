@@ -26,14 +26,17 @@
   async function q(url){ const r = await fetch(url, { signal: AbortSignal.timeout(12000) }); if (!r.ok) throw new Error(r.status); return r.json(); }
   async function look(r){ const k = r.property_id; if (cache[k]) return cache[k];
     const p = `geometry=${(+r.lng).toFixed(6)},${(+r.lat).toFixed(6)}&geometryType=esriGeometryPoint&inSR=4326&spatialRel=esriSpatialRelIntersects&f=json`;
-    const one = id => q(`${EPI}/${id}/query?${p}&returnGeometry=false&outFields=LAY_CLASS,SYM_CODE`).then(j => (j.features || [])[0]?.attributes || null).catch(() => null);
-    const [lot, zone, minLot, height, fsr] = await Promise.all([
-      // the lot under the pin; if the pin sits on a boundary or the road, the smallest lot within 12 m
-      q(`${CAD}/9/query?${p}&returnGeometry=true&outSR=4326&outFields=lotidstring,lotnumber,planlabel`).then(j => (j.features || [])[0] || null).catch(() => null)
-        .then(f => f || q(`${CAD}/9/query?${p}&distance=12&units=esriSRUnit_Meter&returnGeometry=true&outSR=4326&outFields=lotidstring,lotnumber,planlabel`)
-          .then(j => (j.features || []).filter(x => x.geometry).sort((a, b) => area(a.geometry.rings) - area(b.geometry.rings))[0] || null).catch(() => null)),
-      one(2), one(4), one(5), one(1)]);
+    const lot = await q(`${CAD}/9/query?${p}&returnGeometry=true&outSR=4326&outFields=lotidstring,lotnumber,planlabel`).then(j => (j.features || [])[0] || null).catch(() => null)
+      // if the pin sits on a boundary or the road, the smallest lot within 12 m
+      .then(f => f || q(`${CAD}/9/query?${p}&distance=12&units=esriSRUnit_Meter&returnGeometry=true&outSR=4326&outFields=lotidstring,lotnumber,planlabel`)
+        .then(j => (j.features || []).filter(x => x.geometry).sort((a, b) => area(a.geometry.rings) - area(b.geometry.rings))[0] || null).catch(() => null));
+    // planning layers are read at the middle of the lot (the pin can sit on the road), each tried twice
+    let c = [+r.lng, +r.lat]; if (lot && lot.geometry){ const ring = lot.geometry.rings[0]; c = [ring.reduce((s2, v) => s2 + v[0], 0) / ring.length, ring.reduce((s2, v) => s2 + v[1], 0) / ring.length]; }
+    const pc = `geometry=${c[0].toFixed(6)},${c[1].toFixed(6)}&geometryType=esriGeometryPoint&inSR=4326&spatialRel=esriSpatialRelIntersects&f=json`;
+    const one = async id => { for (let i = 0; i < 2; i++){ try { const j = await q(`${EPI}/${id}/query?${pc}&returnGeometry=false&outFields=LAY_CLASS,SYM_CODE`); if (j && !j.error) return (j.features || [])[0]?.attributes || null; } catch {} } return undefined; };
+    const zone = await one(2), [minLot, height, fsr] = await Promise.all([one(4), one(5), one(1)]);
     const d = { lot, zone, minLot, height, fsr, m2: lot && lot.geometry ? Math.round(area(lot.geometry.rings)) : null };
+    if (zone === undefined || !lot) return d;   // something did not answer: show what came back, ask again next time
     return (cache[k] = d); }
 
   const lotTxt = l => l && l.attributes ? `Lot ${l.attributes.lotnumber || '?'} ${l.attributes.planlabel || ''}`.trim() : '';
