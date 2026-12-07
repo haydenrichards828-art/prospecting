@@ -3259,3 +3259,12 @@ body.h-ltab.h-lsheet .ltab3.l15.l54 .lt3>:nth-child(3){display:flex!important}
 #main .call2.cb52 .cr2 .sales2.ns52{padding-top:14px!important}
 #main .call2.cb52 .cr2 .st28>.lab2.h52{position:sticky;top:0;z-index:1;background:var(--panel);padding:8px 0 4px;margin:0 0 6px!important}
 #main .call2.cb52 .cl2 .nw2{min-height:52px!important}
+/* 7 Dec (Hayden): no small scroll boxes inside the right side of the call screen. History, their street and Sales sit
+   at their full height one after another, and if they don't fit, the right side scrolls as one column (the left side,
+   with the number, notes and buttons, stays put). Headings are no longer pinned, so nothing slides under them. */
+#main .call2.cb52 .cr2{overflow-y:auto!important;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#3a414d transparent}
+#main .call2.cb52 .cr2 .calls2,#main .call2.cb52 .cr2 .sales2{flex:none!important;min-height:0!important;max-height:none!important;overflow:visible!important}
+#main .call2.cb52 .cr2 .calls2>.lab2.h52,#main .call2.cb52 .cr2 .sales2>.lab2.h52,#main .call2.cb52 .cr2 .st28>.lab2.h52{position:static!important}
+/* empty sections disappear: no "No calls or Dignam notes yet" History block when there is nothing in it */
+#main .cr2 .calls2:not(:has(.cc2))>.lab2:first-child,#main .cr2 .calls2>.emptyline{display:none!important}
+#main .cr2 .calls2:not(:has(.cc2)):not(:has(.st28)){display:none!important}
