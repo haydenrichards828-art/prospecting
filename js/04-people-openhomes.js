@@ -117,9 +117,16 @@ function paintEnquiry(){
    <div class="lr2">${rows.length?rows.map(eRow).join(''):'<div class="empty2"><b>Nobody on this list</b></div>'}</div></div></div>`;
 }
 const shortAddr=a=>String(a||'').replace(/\s+(Street|Road|Avenue|Drive|Place|Crescent|Parade|Close|Court|Lane|Circuit|Terrace|Way)\b/i,m=>' '+({street:'St',road:'Rd',avenue:'Ave',drive:'Dr',place:'Pl',crescent:'Cres',parade:'Pde',close:'Cl',court:'Ct',lane:'La',circuit:'Cct',terrace:'Tce',way:'Way'}[m.trim().toLowerCase()]));
+/* (7 Dec) CRM exports glue status junk onto names ("Brooke Frater Status: Active, [E]: For Sale: Primary").
+   Show just the person; the full text stays in the hover title. "(Davina) Person [E]: Waterloo St..." rows show "Davina" plus the place. */
+function eName(c){ let n=String(c.name||c.email||'Name unknown').trim(), extra='';
+  const m=n.match(/^\((.+?)\)\s*Person\s*\[\w+\]:\s*(.*)$/i); if(m){ n=m[1]; extra=m[2].split(/\s+(Residential|Currently|Owner|\d{1,2}\s\w{3}\s\d{4})/)[0].trim(); }
+  n=n.replace(/\s+Status:.*$/i,'').replace(/\s*\[\w+\]:.*$/,'').trim()||'Name unknown';
+  return {name:n,extra:extra.slice(0,40)}; }
 function eRow(c){ const o=EOUT[c.outcome], tel=c.phone?c.phone:'', done=c.outcome&&c.outcome!=='no_answer';
   const sub=[c.phone?fmtPh2(c.phone):'No phone',c.enquired_on?'Enquired '+new Date(c.enquired_on+'T00:00').toLocaleDateString('en-AU',{day:'numeric',month:'short'}):null,c.attempts>1?c.attempts+' tries':null].filter(Boolean).join(' · ');
-  return `<div class="er2 ${done?'done':''}" id="er${c.id}"><div class="nm"><b>${esc(c.name||c.email||'Name unknown')}${c.lead_id?' <span class="stag">lead</span>':''}</b><span>${esc(sub)}</span>${c.crm_note||c.note?`<em>${esc(c.note||c.crm_note)}</em>`:''}</div>
+  const nm=eName(c);
+  return `<div class="er2 ${done?'done':''}" id="er${c.id}"><div class="nm" title="${esc(c.name||'')}"><b>${esc(nm.name)}${c.lead_id?' <span class="stag">lead</span>':''}</b><span>${esc(nm.extra?nm.extra+' · '+sub:sub)}</span>${c.crm_note||c.note?`<em>${esc(c.note||c.crm_note)}</em>`:''}</div>
    <div class="eo2">${o?`<span class="eob" style="color:${o[2]}">${esc(o[0])}</span>`:''}
     ${c.dnc?'<span class="eob" style="color:var(--nsT)">Do not call list</span>':`${tel?`<a class="cl3" href="tel:${esc(tel)}" onclick="return hoursOk(event)" aria-label="Call ${esc(c.name||'')}">${ic2('phone',20,'#fff')}</a>`:''}
     <button class="b2 go4" onclick="eSet(${c.id},'coming')">Coming</button><button class="b2" onclick="eSet(${c.id},'maybe')">Maybe</button><button class="b2" onclick="eSet(${c.id},'no_answer')">No answer</button>`}

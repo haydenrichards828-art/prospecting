@@ -63,3 +63,56 @@ html.nl .dw16{color:#c3cad4}
 html.nl .sfi16{border:0!important;border-radius:2px!important;background:var(--sub)!important;border-left:3px solid transparent!important}
 html.nl .sfi16:focus-within{border-left-color:var(--acc)!important}
 html.nl .sfc16{border-radius:0!important}
+
+/* ===== App wide pass (7 Dec) ===== */
+/* Icon tiles, two levels by priority:
+   main actions = full colour tile, white icon; everyday ones = dark tile, coloured icon (the Settings style) */
+html.nl .tile{border:0!important;border-radius:2px!important;background:var(--base)!important}
+/* Call buttons in lists, the board and lead rows are a main action: full green tile */
+html.nl .lt3 .call,html.nl .lt3 .cl,html.nl .cb3 .call,html.nl .lg3 .call{background:#16a34a!important;color:#fff!important;border-radius:2px!important;width:32px;height:32px;display:inline-grid;place-items:center}
+html.nl .lt3 .call svg,html.nl .lt3 .cl svg,html.nl .cb3 .call svg,html.nl .lg3 .call svg{stroke:#fff!important;color:#fff!important}
+html.nl .cb3>*:not(.call){background:var(--base)!important;border-radius:2px!important}
+/* Empty house placeholders: quiet dark tile instead of a grey box */
+html.nl .th42,html.nl .ph3{background:var(--base)!important;border:0!important;border-radius:2px!important}
+
+/* Small switches everywhere (Day Week Month, list tabs): joined, chosen one blue */
+html.nl .vseg{gap:2px!important;padding:0!important;background:none!important}
+html.nl .vseg button{background:var(--btn)!important;color:#f2f4f7!important;border-radius:0!important}
+html.nl .vseg button.on{background:var(--acc)!important;color:#fff!important}
+
+/* Pipeline board: no outlines, cards are filled blocks 2px apart with a coloured left edge per column */
+html.nl .bc3{background:none!important;border-right:2px solid var(--base)!important;gap:0!important}
+html.nl .bh3{background:var(--btn)!important;border-bottom:0!important}
+html.nl .bh3 span{color:#c3cad4!important}
+html.nl .bh3 .ad3{border:0!important;background:var(--base)!important;border-radius:2px!important}
+html.nl .cd3{border:0!important;border-radius:0!important;background:var(--sub)!important;border-left:4px solid #2563eb!important;border-bottom:1px solid var(--base)!important}
+html.nl .bc3.ap .cd3{border-left-color:#15803d!important}html.nl .bc3.ls .cd3{border-left-color:#0d9488!important}
+html.nl .cd3:hover{background:var(--rowbg)!important}
+html.nl .bm3{border:0!important;border-radius:2px!important;background:var(--btn)!important;color:#f2f4f7!important}
+
+/* Lead, appraisal, listing and sold tables: rows as filled blocks */
+html.nl .ltab3{border:0!important;border-radius:0!important;background:none!important}
+html.nl .ltab3 .pt3:not(.h){background:var(--sub);border-bottom:2px solid var(--base)!important}
+html.nl .ltab3 .pt3:not(.h):hover{background:var(--rowbg)}
+
+/* Settings and other grouped lists: each row its own filled block */
+html.nl .g2{background:none!important;display:flex;flex-direction:column;gap:2px}
+html.nl .r2{background:var(--sub)!important;border:0!important}
+html.nl .r2:hover{background:var(--rowbg)!important}
+
+/* Messages list */
+html.nl .wr15{background:var(--sub)!important;border:0!important;border-radius:0!important;margin-bottom:2px}
+html.nl .wr15:hover{background:var(--rowbg)!important}
+/* Appraisal outcome buttons: solid fills, joined, the win in green */
+html.nl .ac44{gap:2px!important}
+html.nl .ac44>button:not(.cl){border:0!important;border-radius:0!important;background:var(--btn)!important;color:#f2f4f7!important}
+html.nl .ac44>button.go{background:#15803d!important;color:#fff!important}
+/* Open home call sheet: same as the regular call lists. Filled rows 2px apart, joined solid buttons, green call tile */
+html.nl .er2{background:var(--sub);border-bottom:2px solid var(--base)!important;padding:10px 16px 10px 20px!important}
+html.nl .er2:hover{background:var(--rowbg)}
+html.nl .eo2{gap:2px!important}
+html.nl .eo2 .b2{border:0!important;border-radius:0!important;background:var(--btn)!important;color:#f2f4f7!important}
+html.nl .eo2 .cl3{border-radius:0!important;background:#16a34a!important;margin-right:6px}
+html.nl .eo2 .b2.ib{margin-left:6px;background:var(--base)!important}
+html.nl .oh2h .b2{border:0!important;border-radius:2px!important}
+html.nl .eo2 .b2.go4{background:#15803d!important;color:#fff!important}
