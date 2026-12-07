@@ -102,7 +102,7 @@ function pipeTable3(local){
   const body=grouped?grouped.map(([g,xs])=>`<div class="lt3 gh44"><span><i style="${g[1]?'background:'+g[1]:'display:none'}"></i><b>${g[0]}</b><em>${xs.length}</em></span></div>`+xs.map(row).join('')).join(''):list.map(row).join('');
   $("#main").className='v2main';
   $("#main").innerHTML=`<div class="pg2 pl3"><div class="ph2"><button class="b2 pri" onclick="openAddPipe()" aria-label="Add">${ic2('plus',20)}<span>Add</span></button></div>
-   ${list.length?`<div class="ltab3 l15 pp44" style="--ac44:${{appraisal:'430px',listed:'280px',sold:'80px'}[S.pst]||'300px'}">${head}${body}</div>`:`<div class="empty2"><b>${S.pst==='sold'?'Nothing sold yet':`No ${P[0].toLowerCase()} yet`}</b>${S.pst==='appraisal'?'Book one from the call list and it shows up here.':''}</div>`}</div>`;
+   ${list.length?`<div class="ltab3 l15 pp44" style="--ac44:${{appraisal:'430px',listed:'280px',sold:'80px'}[S.pst]||'300px'}">${head}${body}</div>`:`<div class="empty2">${ic2('house',32)}<b>${S.pst==='sold'?'Nothing sold yet':`No ${P[0].toLowerCase()} yet`}</b>${S.pst==='appraisal'?`<button class="b2 pri" onclick="go('calls')">${ic2('phone',20)}Start calling</button>`:`<button class="b2 pri" onclick="openAddPipe()">${ic2('plus',20)}Add</button>`}</div>`}</div>`;
 }
 // Pipeline page: Appraisals and Listings tables on desktop
 window.viewPipeline=(function(orig){ return async function(local){ const r=await orig(local); if(S.pst!=='board'&&desk2()&&PST[S.pst]) pipeTable3(); return r; }; })(window.viewPipeline);

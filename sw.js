@@ -8,7 +8,7 @@ self.addEventListener("fetch", e => {
   if (req.method !== "GET") return;
   if (url.hostname === "maps.six.nsw.gov.au" && (url.pathname.includes("/export") || url.pathname.includes("/NSW_Imagery/MapServer/tile/"))) { e.respondWith(photo(req)); return; }   // aerial photos and photo tiles: kept on the device
   if (url.origin !== location.origin) return;                                  // data and everything else go straight to the network
-  if (/\.(js|css|png|webmanifest)$/.test(url.pathname)) {                      // versioned files: use the saved copy, refresh it quietly
+  if (/\.(js|css|png|webmanifest|woff2)$/.test(url.pathname)) {                      // versioned files: use the saved copy, refresh it quietly
     e.respondWith(caches.open(C).then(async c => { const hit = await c.match(req); const net = fetch(req).then(r => { if (r.ok) c.put(req, r.clone()); return r; }).catch(() => hit);
       return hit || net; }));
     return;

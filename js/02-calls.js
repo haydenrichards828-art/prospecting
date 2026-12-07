@@ -45,7 +45,7 @@ function extraRows(r){
 }
 function drawCall2(){
   const all=callQ();
-  if(!S.rows.length&&!all.length){ $("#main").innerHTML=`<div class="empty2">${ic2('search',32)}<b>No list yet for today</b>It builds itself at 4:30am. To build it now, go to Settings.</div>`; return; }
+  if(!S.rows.length&&!all.length){ $("#main").innerHTML=`<div class="empty2">${ic2('search',32)}<b>No list yet for today</b><small>It builds itself at 4:30am</small><button class="b2 pri" onclick="go('settings')">${ic2('gear',20)}Build it now</button></div>`; return; }
   const r=curCall();
   if(!r){ $("#main").innerHTML=hoursStrip()+`<div class="empty2">${ic2('check',32,'var(--ok)')}<b>${(()=>{ const f=S.lsub||S.focusSub; return f&&(f===S.focusSub||queue().some(x=>grpOf(x)===f))?`That's everyone in ${esc(typeof campName==='function'?campName(f):f)}`:"That's everyone for today"; })()}</b>${S.skipped.size?`<button class="b2" onclick="S.skipped.clear();drawList()">Go back to ${S.skipped.size} skipped</button>`:''}<button class="b2" onclick="setView('list')">Open the list</button></div>`; return; }
   const id=r.property_id, R=reasonOf(r), note=notes[id]||'', ppl=people(r.owner_name), nm=ppl[0]||'Owner unknown';
@@ -185,7 +185,7 @@ function tile3(r){ let o=r.today_outcome, n=1; if(!o){ const g=callGroups(r); if
 function drawList2(){
   const all=queue(), cbs=all.filter(r=>r.callback), rest=all.filter(r=>!r.callback);
   const subs=[]; rest.forEach(r=>{ const k=grp(r)||'Suburb unknown'; let s=subs.find(x=>x[0]===k); if(!s) subs.push(s=[k,0,0]); s[2]++; if(!r.today_outcome) s[1]++; });
-  if(!all.length){ $("#main").innerHTML=`<div class="empty2"><b>No list yet for today</b>It builds itself at 4:30am. To build it now, go to Settings.</div>`; return; }
+  if(!all.length){ $("#main").innerHTML=`<div class="empty2">${ic2('search',32)}<b>No list yet for today</b><small>It builds itself at 4:30am</small><button class="b2 pri" onclick="go('settings')">${ic2('gear',20)}Build it now</button></div>`; return; }
   const names=[...(cbs.length?['Call backs']:[]),...subs.map(s=>s[0])];
   if(!names.includes(S.lsub)) S.lsub=(S.focusSub&&names.includes(S.focusSub))?S.focusSub:(names.find(n=>n!==SOL_GROUP)||names[0]);
   const rows=(S.lsub==='Call backs'?cbs:rest.filter(r=>(grp(r)||'Suburb unknown')===S.lsub)).slice().sort((a,b)=>(!!a.today_outcome-!!b.today_outcome));

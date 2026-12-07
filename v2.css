@@ -3126,3 +3126,40 @@ body .leaflet-container,body .maplibregl-map{font-family:Inter,system-ui,-apple-
   .lf44t{grid-template-columns:repeat(4,1fr)}
   .lf44ft{padding-bottom:env(safe-area-inset-bottom,0px)}
 }
+
+/* ================= Polish (HAY-18, Dec 2026): font, numbers, hover, page changes, loading, empty ================= */
+/* Inter is part of the app now (fonts/inter.woff2), so it shows from the first frame with no Google wait and works offline.
+   Optical sizing: big names and numbers automatically get Inter's tighter Display shapes. Numbers are all one width, so prices,
+   phone numbers, times and counts line up in columns and do not jiggle when they change. */
+@font-face{font-family:Inter;font-style:normal;font-weight:400 700;font-display:swap;src:url(fonts/inter.woff2?v=1) format("woff2")}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{font-optical-sizing:auto;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;-webkit-tap-highlight-color:transparent}
+::selection{background:#2563eb;color:#fff}
+/* Computer: everything you can click lifts a touch under the mouse (pressing still sinks it) */
+:where(button:not(:disabled),a.b2,a.num2,a.pnum2,a.call,a.lcall,[role=button],summary){cursor:pointer}
+@media (hover:hover) and (pointer:fine){
+ :where(button:not(:disabled),a.b2,a.num2,a.pnum2,a.call,a.lcall,[role=button]):hover{filter:brightness(1.14)}
+ :where(button:not(:disabled),a.b2,a.num2,a.pnum2,a.call,a.lcall,[role=button]):hover:active{filter:brightness(.88)}
+ *{scrollbar-width:thin;scrollbar-color:#2c333e transparent}
+ ::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-track{background:transparent}
+ ::-webkit-scrollbar-thumb{background:#2c333e;border:2px solid transparent;background-clip:padding-box}
+ ::-webkit-scrollbar-thumb:hover{background-color:#3a4250}
+}
+/* Moving between pages: the new page fades in instead of snapping (js/56-polish.js adds the class only when the page changes) */
+#main.pg54{animation:pg54 .18s ease-out}
+@keyframes pg54{from{opacity:0}}
+/* Loading: grey blocks in the shape of a list row (square photo, name, one line), 2px apart, with a soft light sweep */
+.sk6{gap:2px}
+.sk6 i{position:relative;overflow:hidden;height:64px;border:0!important;animation:none!important;
+ background:linear-gradient(#262c36,#262c36) 16px 10px/44px 44px no-repeat,linear-gradient(#2c333e,#2c333e) 76px 16px/min(38%,260px) 14px no-repeat,linear-gradient(#232933,#232933) 76px 38px/min(24%,170px) 10px no-repeat;background-color:#1a1f26}
+.sk6 i:nth-child(3n+2){background-size:44px 44px,min(30%,210px) 14px,min(32%,220px) 10px}
+.sk6 i:nth-child(3n){background-size:44px 44px,min(44%,300px) 14px,min(18%,130px) 10px}
+.sk6 i::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 0,rgba(255,255,255,.05) 50%,transparent 100%);transform:translateX(-100%)}
+@media (prefers-reduced-motion:no-preference){.sk6 i::after{animation:sh54 1.4s ease-in-out infinite}.sk6 i:nth-child(2n)::after{animation-delay:.12s}}
+@keyframes sh54{to{transform:translateX(100%)}}
+/* Empty pages: icon in a dark tile, one bold line, then one blue button */
+.empty2{gap:10px}
+.empty2>svg:first-child{outline:12px solid #232933;background:#232933;color:var(--accT);margin:12px 0}
+.empty2 b{font-size:20px;line-height:26px;font-weight:700}
+.empty2 small{font-size:14px;color:var(--t2);max-width:320px}
+.empty2 .b2.pri{margin-top:6px;height:44px;padding:0 20px!important;gap:8px}

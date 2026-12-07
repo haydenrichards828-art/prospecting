@@ -10,7 +10,7 @@ function drawLeads(){
     <button class="b2 pri" style="height:44px" onclick="${S.lview==='listings'?'openListing()':'openLead(null)'}" aria-label="Add">${ic2('plus',20)}<span class="hide-phone">Add</span></button></div>`;
   const m=$("#main"); m.className='v2main';
   if(S.lview==='listings'){ m.innerHTML=`<div class="pg2 oldin">${head}${listingsHTML()}</div>`; return; }
-  if(!ls.length){ m.innerHTML=`<div class="pg2">${head}<div class="empty2"><b>No leads yet</b>Tap Lead on a call, or Add above.</div></div>`; return; }
+  if(!ls.length){ m.innerHTML=`<div class="pg2">${head}<div class="empty2">${ic2('users',32)}<b>No leads yet</b><button class="b2 pri" onclick="openLead(null)">${ic2('plus',20)}Add a lead</button></div></div>`; return; }
   const sub=l=>[l.name?l.address:null,l.suburb].filter(Boolean).join(', ')||l.motivation||'';
   const latest=l=>(l.notes||[])[0]?.body||l.motivation||'';
   // a photo of the house, like the board (2 Dec)
@@ -112,7 +112,7 @@ window.viewPipeline=async function(local){
       <div class="bt3"><b>${esc(x.stage==='listed'&&(x[PST[x.stage][2]]||x.updated_at)?(n=>n<1?'Listed today':n+' day'+(n===1?'':'s')+' on market')(Math.floor((Date.now()-new Date(x[PST[x.stage][2]]||x.updated_at))/864e5)):when(x))}</b>${x.stage==='listed_other'?'<span>Another agency listed</span>':''}</div>
       <div class="bt3 pb4">${x.last_sale_date?`<b>${x.last_sale_price?esc(price2(x.last_sale_price)):'Price n/a'}</b><span>${String(x.last_sale_date).slice(0,4)}</span>`:'<span>No sale on record</span>'}</div>
       <div class="ac4">${PNEXT[x.stage].map(([s2,l],i)=>`<button class="b2 ${i===0&&!pBad(s2)?'go4':''}" onclick="event.stopPropagation();setStage(${id},'${s2}')">${l}</button>`).join('')}${(x.lead_phone||x.phone)?`<button class="cl3" aria-label="Call" onclick="event.stopPropagation();if(hoursOk())openUrl('tel:${esc(String(x.lead_phone||x.phone).replace(/[^0-9+]/g,''))}')">${ic2('phone',20,'#fff')}</button>`:''}</div></div>`; }).join('')
-   :`<div class="empty2"><b>No ${PST[S.pst][0].toLowerCase()} yet</b>${S.pst==='appraisal'?'Book one from the call list and it shows up here.':''}</div>`}
+   :`<div class="empty2">${ic2('house',32)}<b>No ${PST[S.pst][0].toLowerCase()} yet</b>${S.pst==='appraisal'?`<button class="b2 pri" onclick="go('calls')">${ic2('phone',20)}Start calling</button>`:''}</div>`}
   </div>`;
 };
 function pipeSheet(id){ const x=(S.pipe||[]).find(r=>r.property_id===id); if(!x) return;

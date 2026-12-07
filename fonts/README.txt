@@ -1,1 +1,2 @@
 Noto Sans Medium glyphs (0-255) for the card drop map house numbers, from protomaps/basemaps-assets. Noto Sans is under the SIL Open Font License 1.1.
+inter.woff2: Inter 4.1 by Rasmus Andersson (rsms.me/inter), Latin letters only, weights 400 to 700, with its optical size axis and all number and letter options kept. Under the SIL Open Font License 1.1 (INTER-LICENSE.txt). Hosted here so the app never waits on Google Fonts or flashes a system font first.
