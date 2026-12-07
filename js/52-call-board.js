@@ -48,7 +48,7 @@
     if (num && !num.closest('.nr52')){
       const row = document.createElement('div'); row.className = 'nr52'; num.before(row); row.append(num);
       const id = cl.querySelector('.wn38 .id38');
-      if (id){ id.classList.add('id52'); id.innerHTML = `${ic2('search', 20)}<span>Find in iD4me</span>`; row.append(id); }
+      if (id){ id.classList.add('id52'); id.innerHTML = `${ic2('search', 20)}<span>iD4me</span>`; row.append(id); }
     }
 
     // reasons: tiles with strength dots (a Note keeps its word)

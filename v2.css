@@ -2885,6 +2885,8 @@ body .leaflet-container,body .maplibregl-map{font-family:Inter,system-ui,-apple-
 #main .call2.cb52 .nr52 .id52{flex:none;width:88px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:4px!important;height:auto!important;min-height:0!important;border:1px solid #2c333d!important;border-radius:4px!important;background:#171b21!important;color:#93c0ff!important;font-size:12px;font-weight:600;line-height:14px;text-align:center;white-space:normal}
 #main .call2.cb52 .nr52 .id52 svg{stroke:#93c0ff}
 #main .call2.cb52 .nr52 .num2{overflow:hidden}
+/* HAY-52: Find in iD4me is exactly as tall as the number: it stretches to the number's height and its icon and one word never push it taller */
+#main .call2.cb52 .nr52 .id52{align-self:stretch;padding:0 4px!important;gap:2px;max-height:none!important;overflow:hidden}
 #main .call2.cb52 .nr52 .num2>span:not(.key2){font-size:clamp(24px,2.6vw,34px)!important;white-space:nowrap}
 @media (max-width:1180px){#main .call2.cb52 .bar2x button span{font-size:12px!important;letter-spacing:-.2px}#main .call2.cb52 .nr52 .id52{width:72px}#main .call2.cb52 .cr2 .xr2{padding:10px 8px!important}}
 #main .call2.cb52 .nr52 .id52:hover{border-color:#5b6576!important;background:#1a1f26!important}
