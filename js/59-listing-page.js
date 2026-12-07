@@ -83,7 +83,7 @@
       ${by.length ? sw + `<div class="ml58" id="ml58">${list.map(x => person(x, t)).join('')}</div>
       <details class="tx58"><summary>${ic2('msg', 14)}What the text says</summary><p>${esc(pitch(ex, t))}</p></details>` : `<p class="no58">Nobody matches this home yet. Leads show here when what they want to buy fits it.</p>`}</div>`;
 
-    return `<div class="lp58"><div class="tb58"><button class="bk58" onclick="closeListing58()" aria-label="Back to properties">${ic2('back', 16)}<span>Properties</span></button>
+    return `<div class="lp58"><div class="tb58"><button class="bk58" onclick="closeListing58()" aria-label="Back to properties">${ic2('back', 16)}</button>
       <div class="ti58"><h1>${esc(t.address)}</h1>${t.suburb ? `<span>${esc(t.suburb)}</span>` : ''}</div>
 </div>
       <div class="bd58">${left}${right}</div></div>`;
@@ -107,7 +107,7 @@
   const st = document.createElement('style'); st.id = 'css59'; st.textContent = `
 #main .lp58{display:flex;flex-direction:column;min-height:100%;padding:14px 24px 0;box-sizing:border-box}
 .lp58 .tb58{display:flex;align-items:center;gap:14px;padding-bottom:14px;border-bottom:1px solid var(--line2,#232831)}
-.lp58 .bk58{flex:none;display:flex;align-items:center;gap:6px;height:36px;min-height:0!important;padding:0 12px 0 8px!important;border:0!important;border-radius:2px!important;background:var(--sub,#1e232b)!important;color:var(--t2)!important;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.lp58 .bk58{flex:none;display:flex;align-items:center;gap:6px;height:36px;min-height:0!important;width:36px;justify-content:center;padding:0!important;border:0!important;border-radius:2px!important;background:var(--sub,#1e232b)!important;color:var(--t2)!important;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
 .lp58 .bk58:hover{color:#f2f4f7!important}
 .lp58 .ti58{flex:1;min-width:0;display:flex;align-items:baseline;gap:10px}
 #main .lp58 .ti58 h1{margin:0;font-size:21px;line-height:28px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
