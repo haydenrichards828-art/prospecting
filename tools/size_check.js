@@ -6,7 +6,8 @@ const { chromium } = require(process.env.PW || 'playwright');
 const SIZES = [[1280, 550], [1280, 600], [1366, 620], [1440, 700], [1536, 730], [1024, 600], [1920, 1080], [390, 844]];
 const SCREENS = [['call', "go('calls');S.view='call';render()"], ['list', "go('calls');S.view='list';render()"], ['leads', "go('leads')"], ['board', "S.pview='board';sideGo('board')"], ['msgs', "go('messages')"], ['stats', "go('stats')"]];  // Settings is a long list and scrolls by design
 // the chat list and the messages in a chat scroll by design, like WhatsApp (6 Dec)
-const MEANT = /^(\.dside|\.ls30|\.sl28|\.tl32|\.il |\.ms |\.ms41 |#ms15 |#ms41 )/;
+// on the call screen History and Sales (with their street) scroll inside themselves; the screen itself never does (HAY-57)
+const MEANT = /^(\.calls2|\.sales2|\.dside|\.ls30|\.sl28|\.tl32|\.il |\.ms |\.ms41 |#ms15 |#ms41 )/;
 (async () => { const b = await chromium.launch(); let bad = 0;
   for (const [w, h] of SIZES){ const m = w < 900; const p = await b.newPage({ viewport: { width: w, height: h }, isMobile: m, hasTouch: m });
     await p.goto('http://localhost:8765/index.html#demo'); await p.waitForTimeout(2000);

@@ -3247,3 +3247,15 @@ body.h-ltab.h-lsheet .ltab3.l15.l54 .lt3>:nth-child(3){display:flex!important}
 /* 7 Dec (HAY-53): CRM vendor, Wrong number and Wrong person are gone from under the number; the row only shows when it
    still has something (old details note, or iD4me on the phone), so the number sits right on the reasons */
 .wn38:empty{display:none!important}
+/* HAY-57 (7 Dec): the call screen never scrolls as a whole on a computer. Photo, beds strip and facts stay put; History
+   and Sales (with their street) share what is left, each scrolls inside itself with its heading pinned at the top.
+   On a short laptop the notes box shrinks further so Skip and More are never cut off. */
+#main .call2.cb52 .cr2{overflow:hidden!important}
+#main .call2.cb52 .cr2 .calls2,#main .call2.cb52 .cr2 .sales2{min-height:0!important;overflow-y:auto!important;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#3a414d transparent;contain:none!important;padding-top:0!important}
+#main .call2.cb52 .cr2 .calls2{flex:1 1 auto!important;min-height:min(96px,30%)!important}
+#main .call2.cb52 .cr2 .sales2{flex:0 1 auto!important;min-height:min(96px,30%)!important}
+#main .call2.cb52 .cr2 .sales2 .sls28{max-height:none!important;overflow:visible!important;-webkit-mask-image:none;mask-image:none}
+#main .call2.cb52 .cr2 .calls2>.lab2.h52,#main .call2.cb52 .cr2 .sales2>.lab2.h52{position:sticky;top:0;z-index:2;margin:0 0 6px!important;padding:14px 0 4px;background:var(--panel)}
+#main .call2.cb52 .cr2 .sales2.ns52{padding-top:14px!important}
+#main .call2.cb52 .cr2 .st28>.lab2.h52{position:sticky;top:0;z-index:1;background:var(--panel);padding:8px 0 4px;margin:0 0 6px!important}
+#main .call2.cb52 .cl2 .nw2{min-height:52px!important}
