@@ -150,7 +150,7 @@ function bqHeads5(){ const PH={ld:'Find a lead',ap:'Find an appraisal',ls:'Find 
     if(bqv5(k)&&!c.querySelector('.cd3')){ const e=c.querySelector('.be3'); if(e) e.textContent='Nothing matches that'; } }); }
 function boardFit5(){ try{ const col=document.querySelector('.bd3 .bc3.ld'); if(!col||innerWidth<900) return false;
   const first=col.querySelector('.cd3'), more=col.querySelector('.bm3'); if(!first||!more) return false;
-  const avail=innerHeight-first.getBoundingClientRect().top-more.offsetHeight; const n=Math.max(3,Math.floor(avail/96));
+  const avail=innerHeight-first.getBoundingClientRect().top-more.offsetHeight; const n=Math.max(3,Math.floor(avail/68));
   document.querySelector('.bd3').style.setProperty('--cdh',Math.floor(avail/n)+'px');
   if(n!==S.bfit5){ S.bfit5=n; return true; } return false; }catch{ return false; } }
 // Pipeline board: column search and screen fitting
