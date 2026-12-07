@@ -8,7 +8,6 @@
 (function(){
   const CAD = 'https://maps.six.nsw.gov.au/arcgis/rest/services/public/NSW_Cadastre/MapServer';
   const EPI = 'https://mapprod3.environment.nsw.gov.au/arcgis/rest/services/Planning/EPI_Primary_Planning_Layers/MapServer';
-  const ZOOMS = [['Close', 0.00032], ['Street', 0.00055], ['Area', 0.0013]];
   const cache = {};
   const W = 1200, H = 800;
 
@@ -60,37 +59,70 @@
       ${r.flood_zone ? row('drop', 'Flood', 'Flood planning area', 'wn') : ''}
       ${!d.lot && !d.zone ? `<p class="no61">The NSW map services did not answer. Try again in a minute.</p>` : ''}`; }
 
-  function photo(r, d){ const z = S.z61 ?? 1, b = box(r, ZOOMS[z][1]);
-    let outline = '';
-    if (d && d.lot && d.lot.geometry) outline = d.lot.geometry.rings.map(ring => `<polygon points="${ring.map(([lo, la]) => pt(b, lo, la).map(v => v.toFixed(1)).join(',')).join(' ')}"/>`).join('');
-    return `<div class="ph61"><img src="${img(b)}" alt="" onerror="this.remove()">${S.ln61 !== false ? `<img class="ln61" src="${lines(b)}" alt="" onerror="this.remove()">` : ''}
-      <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">${outline}</svg>${outline ? '' : '<span class="pinm"></span>'}
-      <div class="zm61">${ZOOMS.map(([l], i) => `<button class="${i === z ? 'on' : ''}" onclick="S.z61=${i};paint61()">${l}</button>`).join('')}<button class="${S.ln61 !== false ? 'on' : ''}" onclick="S.ln61=${S.ln61 === false};paint61()" title="Show or hide the lot lines">Lot lines</button></div>
-      <span class="credit">Imagery and lots © NSW Spatial Services · Planning © NSW DPHI</span></div>`; }
+  // ---- the map: scroll or pinch to zoom, drag to move, double click to zoom in. Lot lines always on. ----
+  // Built from plain images (the NSW photo and lot lines for exactly what is on screen) moved with CSS while you zoom,
+  // then fetched sharp for the new view when you stop, so it stays smooth on computers without a graphics chip.
+  const R = 20037508.342789244, mx = lo => lo * R / 180, my = la => Math.log(Math.tan((90 + la) * Math.PI / 360)) * R / Math.PI;
+  const ux = x => x / R * 180, uy = y => Math.atan(Math.exp(y / R * Math.PI)) * 360 / Math.PI - 90;
+  let mp = null;   // { el, w, h, v:{x,y,res}, shown:{x,y,res}, timer }
+  const urls = (v, w, h) => { const d = Math.min(2, devicePixelRatio || 1), W2 = Math.round(w * d), H2 = Math.round(h * d);
+    const b = `${(v.x - v.res * w / 2).toFixed(1)},${(v.y - v.res * h / 2).toFixed(1)},${(v.x + v.res * w / 2).toFixed(1)},${(v.y + v.res * h / 2).toFixed(1)}`;
+    return [`https://maps.six.nsw.gov.au/arcgis/rest/services/public/NSW_Imagery/MapServer/export?bbox=${b}&bboxSR=3857&imageSR=3857&size=${W2},${H2}&format=jpg&f=image`,
+      `${CAD}/export?bbox=${b}&bboxSR=3857&imageSR=3857&size=${W2},${H2}&layers=show:9&format=png32&transparent=true&f=image`]; };
+  function outline(v, w, h){ const d = cur && cache[cur.property_id]; if (!d || !d.lot || !d.lot.geometry) return '';
+    return d.lot.geometry.rings.map(ring => `<polygon points="${ring.map(([lo, la]) => ((mx(lo) - v.x) / v.res + w / 2).toFixed(1) + ',' + ((v.y - my(la)) / v.res + h / 2).toFixed(1)).join(' ')}"/>`).join(''); }
+  function layer(v){ const { w, h } = mp, [a1, a2] = urls(v, w, h), L = document.createElement('div'); L.className = 'ly61';
+    L.innerHTML = `<img src="${a1}" alt="" onerror="this.style.visibility='hidden'"><img class="ln61" src="${a2}" alt="" onerror="this.style.visibility='hidden'"><svg viewBox="0 0 ${w} ${h}" aria-hidden="true">${outline(v, w, h)}</svg>`;
+    L._v = { ...v }; return L; }
+  function place(){ if (!mp) return; const v = mp.v; mp.el.querySelectorAll('.ly61').forEach(L => { const s2 = L._v.res / v.res, tx = (L._v.x - v.x) / v.res, ty = (v.y - L._v.y) / v.res;
+    L.style.transform = `translate(${tx}px,${ty}px) scale(${s2})`; }); }
+  function refresh(){ if (!mp) return; clearTimeout(mp.timer); mp.timer = setTimeout(() => { const L = layer(mp.v), im = L.querySelector('img');
+    L.style.opacity = 0; mp.el.querySelector('.st61').append(L); place();
+    const done = () => { L.style.opacity = 1; const all = mp.el.querySelectorAll('.ly61'); all.forEach(x => { if (x !== L) x.remove(); }); };
+    im.addEventListener('load', done); im.addEventListener('error', done); }, 220); }
+  function zoomAt(px, py, f){ const v = mp.v, nr = Math.min(6, Math.max(0.04, v.res / f)), ox = px - mp.w / 2, oy = py - mp.h / 2;
+    const gx = v.x + ox * v.res, gy = v.y - oy * v.res; v.res = nr; v.x = gx - ox * nr; v.y = gy + oy * nr; place(); refresh(); }
+  function fitLot(){ const d = cur && cache[cur.property_id]; if (!mp || !d || !d.lot || !d.lot.geometry) return;
+    const pts = d.lot.geometry.rings.flat(), xs = pts.map(p2 => mx(p2[0])), ys = pts.map(p2 => my(p2[1]));
+    const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+    mp.v = { x: (x0 + x1) / 2, y: (y0 + y1) / 2, res: Math.min(6, Math.max(0.06, Math.max((x1 - x0) / (mp.w * 0.42), (y1 - y0) / (mp.h * 0.42)))) };
+    mp.el.querySelectorAll('.ly61').forEach(x => x.remove()); const L = layer(mp.v); mp.el.querySelector('.st61').append(L); place(); }
+  function mapInit(r){ const el = document.getElementById('mp61'); if (!el) return; const bx = el.getBoundingClientRect();
+    mp = { el, w: Math.round(bx.width), h: Math.round(bx.height), v: { x: mx(+r.lng), y: my(+r.lat), res: 90 / Math.max(300, bx.width) } };
+    el.querySelector('.st61').append(layer(mp.v)); place();
+    el.addEventListener('wheel', e => { e.preventDefault(); const b2 = el.getBoundingClientRect(); zoomAt(e.clientX - b2.left, e.clientY - b2.top, Math.exp(-e.deltaY * (e.deltaMode ? 0.05 : 0.0022))); }, { passive: false });
+    el.addEventListener('dblclick', e => { const b2 = el.getBoundingClientRect(); zoomAt(e.clientX - b2.left, e.clientY - b2.top, 2); });
+    const pts = new Map(); let pinch = 0;
+    el.addEventListener('pointerdown', e => { el.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); el.classList.add('drag'); });
+    el.addEventListener('pointermove', e => { if (!pts.has(e.pointerId)) return; const [px, py] = pts.get(e.pointerId), b2 = el.getBoundingClientRect();
+      if (pts.size === 1){ mp.v.x -= (e.clientX - px) * mp.v.res; mp.v.y += (e.clientY - py) * mp.v.res; pts.set(e.pointerId, [e.clientX, e.clientY]); place(); refresh(); return; }
+      pts.set(e.pointerId, [e.clientX, e.clientY]); const [a3, b3] = [...pts.values()], dd = Math.hypot(a3[0] - b3[0], a3[1] - b3[1]);
+      if (pinch) zoomAt((a3[0] + b3[0]) / 2 - b2.left, (a3[1] + b3[1]) / 2 - b2.top, dd / pinch); pinch = dd; });
+    const up = e => { pts.delete(e.pointerId); pinch = 0; if (!pts.size) el.classList.remove('drag'); };
+    el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+    if (cache[r.property_id]) fitLot(); }
 
   let cur = null;
-  window.paint61 = function(){ const r = cur; if (!r) return; const el = document.getElementById('bl61'); if (!el) return; const d = cache[r.property_id];
-    el.innerHTML = `${photo(r, d)}<div class="fc61">${facts(r, d)}<a class="b2 pri sv61" href="${svUrl(r)}" target="_blank" rel="noopener">${ic2('eye', 18)}Street View</a></div>`; };
+  window.paint61 = function(){ const r = cur; if (!r) return; const fc = document.getElementById('fc61'); if (!fc) return; const d = cache[r.property_id] || (r._d61);
+    fc.innerHTML = `${facts(r, d)}<a class="b2 pri sv61" href="${svUrl(r)}" target="_blank" rel="noopener">${ic2('eye', 18)}Street View</a>`; };
 
-  window.bigPhoto = function(id){ const r = queue().find(x => x.property_id === id); if (!r) return; cur = r;
+  window.bigPhoto = function(id){ const r = queue().find(x => x.property_id === id); if (!r) return; cur = r; mp = null;
     if (r.lat == null || r.lng == null){ openSheet2(esc(r.street_address || 'House'), `<p class="note">No map position for this home yet.</p><a class="b2 pri" href="${svUrl(r)}" target="_blank" rel="noopener">${ic2('eye', 18)}Street View</a>`); return; }
-    openSheet2(esc([r.street_address, r.suburb].filter(Boolean).join(', ') || 'House'), `<div class="bl61" id="bl61"></div>`);
-    $('#sheet').classList.add('wide2', 'wide61'); paint61();
-    look(r).then(() => { if (cur === r) paint61(); }).catch(() => {}); };
+    openSheet2(esc([r.street_address, r.suburb].filter(Boolean).join(', ') || 'House'), `<div class="bl61" id="bl61"><div class="ph61" id="mp61" role="img" aria-label="Aerial photo with lot lines. Scroll or pinch to zoom, drag to move."><div class="st61"></div><span class="credit">Imagery and lots © NSW Spatial Services · Planning © NSW DPHI</span></div><div class="fc61" id="fc61"></div></div>`);
+    $('#sheet').classList.add('wide2', 'wide61'); paint61(); requestAnimationFrame(() => mapInit(r));
+    look(r).then(d => { if (cur !== r) return; r._d61 = d; paint61(); if (d.lot) { cache[r.property_id] = cache[r.property_id] || d; fitLot(); } }).catch(() => {}); };
 
   if (document.getElementById('css61')) return;
   const st = document.createElement('style'); st.id = 'css61'; st.textContent = `
-#sheet.wide61 .sheet-body,#sheet.wide61>div{max-width:min(1280px,96vw)!important}
-.bl61{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px;align-items:start}
-.ph61{position:relative;aspect-ratio:3/2;background:var(--sub,#1e232b);overflow:hidden;border-radius:2px}
-.ph61>img,.ph61 svg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.ph61 .ln61{opacity:.55;mix-blend-mode:screen}
-.ph61 svg polygon{fill:rgba(37,99,235,.18);stroke:#93c0ff;stroke-width:4;vector-effect:non-scaling-stroke;stroke-linejoin:round}
-.ph61 .pinm{z-index:2}
-.zm61{position:absolute;left:10px;top:10px;display:flex;gap:2px;z-index:3}
-.zm61 button{height:30px;min-height:0!important;padding:0 10px!important;border:0!important;border-radius:0!important;background:rgba(17,20,25,.88)!important;color:#c3cad4!important;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
-.zm61 button:first-child{border-radius:2px 0 0 2px!important}.zm61 button:nth-child(3){border-radius:0 2px 2px 0!important;margin-right:8px}.zm61 button:last-child{border-radius:2px!important}
-.zm61 button.on{background:#1e3a5f!important;color:#fff!important}
+#sheet.wide61{width:min(1440px,96vw)!important;max-width:none!important;max-height:94vh!important}
+#sheet.wide61 .sb2{max-height:none!important}
+.bl61{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:20px;align-items:stretch}
+.ph61{position:relative;min-height:460px;height:calc(94vh - 120px);background:var(--sub,#1e232b);overflow:hidden;border-radius:2px;touch-action:none;cursor:grab;user-select:none}
+.ph61.drag{cursor:grabbing}.st61{position:absolute;inset:0}
+.ly61{position:absolute;inset:0;transform-origin:50% 50%;transition:opacity .15s}
+.ly61 img,.ly61 svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;-webkit-user-drag:none}
+.ly61 .ln61{opacity:.6}
+.ly61 svg polygon{fill:rgba(37,99,235,.18);stroke:#93c0ff;stroke-width:4;vector-effect:non-scaling-stroke;stroke-linejoin:round}
 .ph61 .credit{position:absolute;right:6px;bottom:4px;z-index:3;font-size:10px;color:rgba(255,255,255,.75);text-shadow:0 1px 2px #000}
 .fc61{display:flex;flex-direction:column}
 .f61{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line2,#232831)}
@@ -100,7 +132,8 @@
 .sv61{margin-top:16px;justify-content:center}
 .no61{margin:12px 0 0;font-size:13px;color:var(--t3)}
 .ld61{display:flex;flex-direction:column;gap:8px}.sk61{height:46px;background:var(--sub,#1e232b);border-radius:2px;animation:sk61 1.2s ease-in-out infinite alternate}
+@media (prefers-reduced-motion:reduce){.ly61{transition:none}}
 @keyframes sk61{from{opacity:.5}to{opacity:1}}@media (prefers-reduced-motion:reduce){.sk61{animation:none}}
-@media (max-width:899px){.bl61{grid-template-columns:1fr}.ph61{aspect-ratio:4/3}}
+@media (max-width:899px){.bl61{grid-template-columns:1fr}.ph61{height:auto;min-height:0;aspect-ratio:4/3}}
 `; document.head.appendChild(st);
 })();
