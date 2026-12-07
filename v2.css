@@ -3019,8 +3019,10 @@ body .leaflet-container,body .maplibregl-map{font-family:Inter,system-ui,-apple-
 #main .call2.cb52 .cr2 .v23t em{display:none}
 /* phone: room between name and address; beds, baths and cars as one joined strip under the photo */
 .pcall2.cb52p .pidr2 h1{line-height:1.1!important;margin:0!important}
-.pcall2.cb52p .pidr2 .cp2{display:block!important;margin:8px 0 0!important;min-height:0!important;font-size:15px;line-height:22px;color:var(--t1)!important}
-.pcall2.cb52p .pidr2 .cp2 .cpl{margin-left:6px;vertical-align:-5px}
+.pcall2.cb52p .pidr2 .cp2{display:flex!important;flex-wrap:nowrap!important;align-items:center;gap:8px!important;width:100%;margin:8px 0 0!important;min-height:0!important;font-size:15px;line-height:22px;color:var(--t1)!important}
+.pcall2.cb52p .pidr2 .cp2 .at52{flex:0 1 auto;min-width:0;white-space:nowrap;overflow:hidden}
+.pcall2.cb52p .pidr2 .cp2.w52 .at52{white-space:normal}
+.pcall2.cb52p .pidr2 .cp2 .cpl{flex:none;margin:0}
 .pcall2.cb52p .ph52{gap:0!important}
 .pcall2.cb52p .ph52 .photo2{border-radius:4px 4px 0 0!important}
 .pcall2.cb52p .ph52 .icons2{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:1px!important;justify-content:stretch!important;background:#232831;border-radius:0 0 4px 4px;overflow:hidden}

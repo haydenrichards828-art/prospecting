@@ -11,6 +11,8 @@
 // computer the home side is tidier: short headings with a coloured icon tile, sales and street sales as one row each in
 // dark blocks; on a phone the name and address have room between them and beds, baths and cars are one joined strip
 // under the photo.
+// 7 Dec, Hayden: on a phone the copy button sits right of the address, and the address stays on one line (the text
+// shrinks a little to fit a long address; one that still will not fit goes onto two lines, copy button still on the right).
 (function(){
   // no first call tip
   window.hint6 = function(){};
@@ -99,6 +101,16 @@
     }
     // the rows (last call, sales, value) as one row of tiles
     const g = c.querySelector('.pgl2'); if (g) g.classList.add('tl52');
+    // the address on one line with the copy button right of it
+    const a = c.querySelector('.pidr2 .cp2');
+    if (a){
+      let t = a.querySelector('.at52');
+      if (!t){ t = document.createElement('span'); t.className = 'at52';
+        [...a.childNodes].filter(n => n.nodeType === 3).forEach(n => t.append(n)); a.prepend(t); }
+      a.classList.remove('w52'); t.style.fontSize = '';
+      for (let f = 15; f > 13 && t.scrollWidth > t.clientWidth; f--) t.style.fontSize = (f - 1) + 'px';
+      if (t.scrollWidth > t.clientWidth){ t.style.fontSize = ''; a.classList.add('w52'); }
+    }
   }
   const both = () => { board(); phone(); };
   window.drawCall2 = (function(o){ return function(...a){ const res = o.apply(this, a); try { both(); } catch (e) { console.error(e); } return res; }; })(window.drawCall2);
