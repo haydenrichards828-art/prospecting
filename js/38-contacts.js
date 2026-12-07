@@ -41,8 +41,4 @@ window.id4me38 = async function(pid){ window.open(ID4ME8, 'id4me2', 'noopener');
   S.ecFrom = null; S.ecFromSearch = false; editContact2(pid);
   setTimeout(() => { const f = $('#ec_phone'); if (f){ f.focus(); f.select(); } }, 80);
   toast('Address copied. Search it on iD4me, then paste the number here'); };
-// On the phone the call screen has no Wrong number row, so iD4me sits in More, next to Something is wrong
-window.moreSheet2 = (function(o){ return function(id){ o(id); try{ const r = queue().find(x => x.property_id === id);
-  const g = [...document.querySelectorAll('#sheet .g2')].find(x => /Something is wrong/.test(x.textContent));
-  if (g && r && r.street_address) g.insertAdjacentHTML('afterbegin', row2('#4b5565', 'search', 'Find a new number on iD4me', 'Copies the address, opens iD4me, then paste the number', '', `id4me38(${id})`));
-} catch (e){} }; })(window.moreSheet2);
+// 7 Dec, HAY-56: iD4me is no longer in More; it lives beside the number on the call card
