@@ -26,7 +26,12 @@ const dist = (la1: number, lo1: number, la2: number, lo2: number) => {
 const msg = (s: number, t: string) => new Response(JSON.stringify({ error: t }), { status: s, headers: { ...cors, "Content-Type": "application/json" } });
 type Meta = { status?: string; pano_id?: string; location?: { lat: number; lng: number }; date?: string; copyright?: string };
 
+// HAY-40: any error (Google or the database not answering) comes back as a normal message the app can read,
+// instead of a crash the browser reports as a blocked request
 Deno.serve(async (req) => {
+  try { return await photo(req); } catch (e) { return msg(502, "Street View didn't answer: " + ((e as Error).message ?? "").slice(0, 120)); }
+});
+async function photo(req: Request): Promise<Response> {
   if (req.method === "OPTIONS") return new Response(null, { headers: cors });
   const key = Deno.env.get("GOOGLE_MAPS_KEY");
   if (!key) return msg(503, "Street View is not set up yet");
@@ -70,4 +75,4 @@ Deno.serve(async (req) => {
   if (!img.ok) return msg(404, "No street photo here");
   return new Response(img.body, { headers: { ...cors, "Content-Type": img.headers.get("content-type") ?? "image/jpeg", "Cache-Control": "private, max-age=86400",
     "X-Pano-Date": m.pano_date ?? "", "Access-Control-Expose-Headers": "X-Pano-Date" } });
-});
+}

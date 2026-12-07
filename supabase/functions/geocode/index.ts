@@ -10,10 +10,14 @@ const SRC = "https://portal.spatial.nsw.gov.au/server/rest/services/NSW_Geocoded
 const BUDGET_MS = 90_000;
 const PAGE = 1000; // the NSW address server times out on bigger pages
 
+// The cron key is remembered, but read again when it doesn't match (it changes every quarter) (HAY-40)
 let cronKey: string | null = null;
 async function cronOk(req: Request) {
-  if (!cronKey) { const { data } = await db.from("app_secrets").select("value").eq("name", "cron_key").maybeSingle(); cronKey = data?.value ?? null; }
-  return !!cronKey && req.headers.get("x-cron-key") === cronKey;
+  const got = req.headers.get("x-cron-key") ?? "";
+  if (!got) return false;
+  if (cronKey && got === cronKey) return true;
+  const { data } = await db.from("app_secrets").select("value").eq("name", "cron_key").maybeSingle(); cronKey = data?.value ?? null;
+  return !!cronKey && got === cronKey;
 }
 const log = (ok: boolean, detail: string) => db.from("run_log").insert({ job: "geocode", ok, detail });
 
@@ -102,7 +106,10 @@ Deno.serve(async (req) => {
       points += n; finished.push(sub);
     }
     let segs = 0; const roadSubs: string[] = [];
-    const { data: needRoads } = await db.from("geo_suburbs").select("suburb").is("roads_done_at", null);
+    // HAY-40: only suburbs that have address points (a suburb with none has no area to fetch roads for), biggest first.
+    // About 100 far away suburbs with no points came first every hour, each took 2.5 s, and the 16 real ones
+    // (Shell Cove, Shellharbour, Lake Illawarra, Windang...) were never reached.
+    const { data: needRoads } = await db.from("geo_suburbs").select("suburb").is("roads_done_at", null).gt("points", 0).order("points", { ascending: false });
     for (const r of needRoads ?? []) {
       if (Date.now() - t0 > BUDGET_MS) break;
       segs += await roads(r.suburb); roadSubs.push(r.suburb);
