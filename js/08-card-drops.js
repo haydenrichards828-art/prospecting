@@ -139,17 +139,18 @@ function bq5(k,v){ S.bq5o=S.bq5o||{}; S.bq5o[k]=v; clearTimeout(bq5t); bq5t=setT
 function bqToggle5(k){ const open=!!((S.bqOpen5||{})[k]||bqv5(k)); return open?bqClose5(k):bqOpen5(k); }
 function bqOpen5(k){ S.bqOpen5=S.bqOpen5||{}; S.bqOpen5[k]=true; bqHeads5(); setTimeout(()=>document.getElementById('bq5_'+k)?.focus(),0); }
 function bqClose5(k){ S.bqOpen5=S.bqOpen5||{}; S.bqOpen5[k]=false; const had=bqv5(k); S.bq5o=S.bq5o||{}; S.bq5o[k]=''; had?board3(true):bqHeads5(); }
+// (7 Dec) The search box is always showing in each column header, so it is obvious you can search.
+// Every column shows the same number of cards (as many as fit the screen); while searching a column its cards go compact.
+function fit5(k){ const n=S.bfit5||5; return bqv5(k)?Math.floor(n*1.4):n; }
 function bqHeads5(){ const PH={ld:'Find a lead',ap:'Find an appraisal',ls:'Find a listing'};
   document.querySelectorAll('.bd3 .bc3').forEach(c=>{ const k=c.classList.contains('ap')?'ap':c.classList.contains('ls')?'ls':'ld', h=c.querySelector('.bh3'); if(!h) return;
-    if(!h.querySelector('.bs5')){ const ad=h.querySelector('.ad3'); ad&&ad.insertAdjacentHTML('beforebegin',`<button class="bs5" aria-label="${PH[k]}" title="${PH[k]}" onclick="bqToggle5('${k}')">${ic2('search',16)}</button>`); }
-    const open=!!((S.bqOpen5||{})[k]||bqv5(k)); h.querySelector('.bs5')?.classList.toggle('on',open);
-    let row=c.querySelector('.bq5');
-    if(open&&!row){ h.insertAdjacentHTML('afterend',`<label class="bq5">${ic2('search',14)}<input id="bq5_${k}" type="search" placeholder="${PH[k]}" value="${esc((S.bq5o||{})[k]||'')}" oninput="bq5('${k}',this.value)" onkeydown="if(event.key==='Escape')bqClose5('${k}')" autocomplete="off" aria-label="${PH[k]}"><button class="bx5" aria-label="Close search" onclick="event.preventDefault();bqClose5('${k}')">${ic2('x',14)}</button></label>`); }
-    if(!open&&row) row.remove();
+    h.querySelector('.bs5')?.remove(); c.querySelectorAll(':scope>.bq5').forEach(x=>x.remove());
+    if(!h.querySelector('.bq5')){ const ad=h.querySelector('.ad3'); ad&&ad.insertAdjacentHTML('beforebegin',`<label class="bq5 in5">${ic2('search',14)}<input id="bq5_${k}" type="search" placeholder="${PH[k]}" value="${esc((S.bq5o||{})[k]||'')}" oninput="bq5('${k}',this.value)" onkeydown="if(event.key==='Escape')bqClose5('${k}')" autocomplete="off" aria-label="${PH[k]}">${bqv5(k)?`<button class="bx5" aria-label="Clear search" onclick="event.preventDefault();bqClose5('${k}')">${ic2('x',14)}</button>`:''}</label>`); }
+    c.classList.toggle('q5',!!bqv5(k));
     if(bqv5(k)&&!c.querySelector('.cd3')){ const e=c.querySelector('.be3'); if(e) e.textContent='Nothing matches that'; } }); }
 function boardFit5(){ try{ const col=document.querySelector('.bd3 .bc3.ld'); if(!col||innerWidth<900) return false;
   const first=col.querySelector('.cd3'), more=col.querySelector('.bm3'); if(!first||!more) return false;
-  const avail=innerHeight-first.getBoundingClientRect().top-more.offsetHeight; const n=Math.max(3,Math.floor(avail/84));
+  const avail=innerHeight-first.getBoundingClientRect().top-more.offsetHeight; const n=Math.max(3,Math.floor(avail/96));
   document.querySelector('.bd3').style.setProperty('--cdh',Math.floor(avail/n)+'px');
   if(n!==S.bfit5){ S.bfit5=n; return true; } return false; }catch{ return false; } }
 // Pipeline board: column search and screen fitting

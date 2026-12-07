@@ -30,7 +30,7 @@ async function board3(local){
   const ls=(S.leads||[]).slice().sort((a,b)=>(a.follow_up||'9999').localeCompare(b.follow_up||'9999'));
   const apA=rows.filter(x=>x.stage==='appraisal'), liA=rows.filter(x=>x.stage==='listed'), soA=rows.filter(x=>x.stage==='sold').sort((a,b)=>String(b.sold_at||'').localeCompare(String(a.sold_at||''))), ap=apA.filter(x=>pm5(x,'ap')), li=liA.filter(x=>pm5(x,'ls'));
   const n=d=>dueIn(d);
-  const lsf=lsFilter5(ls); const lc=lsf.slice(0,S.bfit5||5).map(l=>{ const d=n(l.follow_up); return card3({buyer:hasCriteria(l.buy),photo:aerialUrl(l,PH_SMALL[0],PH_SMALL[1]),name:leadTitle(l),
+  const lsf=lsFilter5(ls); const fit=k=>window.fit5?fit5(k):(S.bfit5||5); const lc=lsf.slice(0,fit('ld')).map(l=>{ const d=n(l.follow_up); return card3({buyer:hasCriteria(l.buy),photo:aerialUrl(l,PH_SMALL[0],PH_SMALL[1]),name:leadTitle(l),
     key:d===null?'No date':d<0?`${-d} day${d===-1?'':'s'} overdue`:d===0?'Today':dayK3(l.follow_up),cls:d!==null&&d<0?'od':d===0?'td':'',sub:ltype3(l),
     addr:[l.address,l.suburb].filter(Boolean).join(', ')||(l.phone?fmtPh2(l.phone):''),open:`openLead(${l.id})`,
     acts:l.phone?`<a class="call" href="tel:${esc(telOf(l.phone))}" aria-label="Call">${ic2('phone',16)}</a>`:''}); });
@@ -44,12 +44,12 @@ async function board3(local){
     return g<0?['Was '+day,'od']:g===0?['Today '+tm(x.appt_at),'td']:g===1?['Tomorrow '+tm(x.appt_at),'']:g<7?[new Date(x.appt_at).toLocaleDateString('en-AU',{timeZone:'Australia/Sydney',weekday:'short'})+' '+tm(x.appt_at),'']:[day+' '+tm(x.appt_at),'']; };
   // once an appraisal has a result, its card says what to do next and the price gap (js/39)
   // each appraisal card says the next job: when it is, that it needs a result, or the next follow up (js/39)
-  const apc=ap.map(x=>{ const r=window.apprCard39&&apprCard39(x); if(r) return pc(x,r.key,r.cls,r.sub);
+  const apc=ap.slice(0,fit('ap')).map(x=>{ const r=window.apprCard39&&apprCard39(x); if(r) return pc(x,r.key,r.cls,r.sub);
     if(window.apprNoResult39&&apprNoResult39(x)) return pc(x,'Needs a result','od','');
     if(!x.appt_at) return pc(x,'Book a time','td',''); const [k,c]=apK(x); return pc(x,'Appraisal '+k,c,''); });
   // listings read as how long they have been on the market
   const dom=x=>{ const at=x.listed_at||x.updated_at, d=at?dd(Date.now(),at):null; return d===null?'Listed':d<=0?'Listed today':d===1?'1 day on market':d+' days on market'; };
-  const lic=li.map(x=>pc(x,dom(x),'',''));
+  const lic=li.slice(0,fit('ls')).map(x=>pc(x,dom(x),'',''));
   const col=(k,title,count,cards,go,add,more)=>`<section class="bc3 ${k}"><div class="bh3"><button onclick="${go}">${title}</button><span>${count}</span><button class="ad3" aria-label="Add to ${String(title).replace(/<[^>]+>/g,'')}" onclick="${add}">${ic2('plus',16)}</button></div>${cards.join('')||'<p class="be3">Nothing here yet</p>'}<button class="bm3" onclick="${go}">${more}${ic2('chev',14)}</button></section>`;
   $("#main").className='v2main';
   $("#main").innerHTML=`<div class="pg2 bp3"><div class="bd3">

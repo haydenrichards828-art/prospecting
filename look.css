@@ -80,15 +80,27 @@ html.nl .vseg{gap:2px!important;padding:0!important;background:none!important}
 html.nl .vseg button{background:var(--btn)!important;color:#f2f4f7!important;border-radius:0!important}
 html.nl .vseg button.on{background:var(--acc)!important;color:#fff!important}
 
-/* Pipeline board: no outlines, cards are filled blocks 2px apart with a coloured left edge per column */
-html.nl .bc3{background:none!important;border-right:2px solid var(--base)!important;gap:0!important}
-html.nl .bh3{background:var(--btn)!important;border-bottom:0!important}
-html.nl .bh3 span{color:#c3cad4!important}
-html.nl .bh3 .ad3{border:0!important;background:var(--base)!important;border-radius:2px!important}
-html.nl .cd3{border:0!important;border-radius:0!important;background:var(--sub)!important;border-left:4px solid #2563eb!important;border-bottom:1px solid var(--base)!important}
-html.nl .bc3.ap .cd3{border-left-color:#15803d!important}html.nl .bc3.ls .cd3{border-left-color:#0d9488!important}
-html.nl .cd3:hover{background:var(--rowbg)!important}
-html.nl .bm3{border:0!important;border-radius:2px!important;background:var(--btn)!important;color:#f2f4f7!important}
+/* Pipeline board (7 Dec, 2): flat and calm. One colour scheme for all three columns, cards sit on the page with thin lines,
+   a grip on every card so dragging is obvious, a search box always in each header, the Open link pinned to the bottom */
+html.nl .bd3{border-top:0!important}
+html.nl .bc3{background:none!important;border:0!important;border-right:1px solid var(--line2,#232831)!important;border-radius:0!important;padding:0!important;display:flex!important;flex-direction:column!important;gap:0!important}
+html.nl .bc3:last-child{border-right:0!important}
+html.nl .bh3{background:none!important;border:0!important;border-bottom:1px solid var(--line2,#232831)!important;border-radius:0!important;padding:8px 12px!important;gap:10px!important}
+html.nl .bh3>button:first-child{font-size:15px!important;font-weight:700!important;color:#f2f4f7!important}
+html.nl .bh3>span{flex:0 0 auto!important;color:var(--t3)!important;font-size:13px!important}
+html.nl .bq5.in5{flex:1;min-width:0;height:32px;margin:0!important;padding:0 8px 0 10px!important;border:0!important;border-radius:2px;background:var(--sub)!important;color:var(--t3)}
+html.nl .bq5.in5 input{font-size:13px!important}
+html.nl .bh3 .ad3{width:32px!important;height:32px!important;border:0!important;border-radius:2px!important;background:var(--sub)!important;color:#f2f4f7!important}
+html.nl .cd3{position:relative;background:none!important;border:0!important;border-bottom:1px solid var(--line2,#232831)!important;border-radius:0!important;padding:8px 10px 8px 24px!important;cursor:grab}
+html.nl .cd3::before{content:'';position:absolute;left:8px;top:50%;width:8px;height:14px;margin-top:-7px;background:radial-gradient(circle,#9aa3b0 1.1px,transparent 1.4px) 0 0/4px 4.67px;opacity:.5}
+html.nl .cd3:hover{background:var(--sub)!important}html.nl .cd3:hover::before{opacity:1}
+html.nl .cd3 .cn3{cursor:pointer}
+html.nl .cd3 .ph3{background:var(--sub)!important;border:0!important;border-radius:2px!important;color:var(--t3)}
+html.nl .cd3:hover .ph3{background:var(--rowbg)!important}
+html.nl .bc3.q5 .cd3{height:auto!important;min-height:64px}
+html.nl .bm3{margin-top:auto!important;height:40px!important;border:0!important;border-top:1px solid var(--line2,#232831)!important;border-radius:0!important;background:none!important;color:var(--t2)!important;justify-content:flex-start!important;padding:0 12px!important;font-size:13px!important}
+html.nl .bm3:hover{color:#f2f4f7!important;background:var(--sub)!important}
+html.nl .be3{padding:16px 12px;color:var(--t3);font-size:13px}
 
 /* Lead, appraisal, listing and sold tables: rows as filled blocks */
 html.nl .ltab3{border:0!important;border-radius:0!important;background:none!important}
@@ -112,3 +124,5 @@ html.nl .eo2 .cl3{border-radius:0!important;background:#16a34a!important;margin-
 html.nl .eo2 .b2.ib{margin-left:6px;background:var(--base)!important}
 html.nl .oh2h .b2{border:0!important;border-radius:2px!important}
 html.nl .eo2 .b2.go4{background:#15803d!important;color:#fff!important}
+/* a column with fewer cards stretches them (up to a third taller) so the column fills instead of leaving a gap; searching packs them tight */
+@media (min-width:900px){html.nl .bc3:not(.q5) .cd3{flex:1 1 0;height:auto!important;min-height:var(--cdh,92px);max-height:calc(var(--cdh,92px)*1.34)}}
