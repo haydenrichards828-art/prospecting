@@ -51,15 +51,15 @@ const HOW43 = [
   ['Book a call back', 'calls', [
     'Tap Call back (3) and pick a time.',
     'They come back on your list at that time, and under follow ups until then.']],
-  ['Wrong number, wrong person or no number', 'calls', [
+  ['Wrong number or person', 'calls', [
     'Tap their name on the call screen to change or clear a wrong number.',
     'iD4me copies the address and opens iD4me in the same tab each time. Copy the number there and it fills itself in when you come back.',
     'If iD4me ever shows a holding page, close that tab and tap iD4me again.']],
-  ['Leads, Appraisals, Listings and Sold', 'pipeline', [
+  ['Pipeline', 'pipeline', [
     'They all live under Pipeline. Overdue people are at the top with a red dot.',
     'Tap a row to open the lead panel. The phone button rings them.',
     'The ⋯ menu has the rarer things: Status, Next step, Edit, What they want to buy, Send info, Refer and Hand over to another team.']],
-  ['Hand a lead to another team', 'messages', [
+  ['Hand over a lead', 'messages', [
     'Open the lead, tap ⋯ and pick Hand over to another team.',
     'Pick why (for example Needs to buy first). The right team is chosen and the brief is filled in from the lead. Check it.',
     'Add a note and any files (drag them on or paste a screenshot), then tap Hand to.',
@@ -196,6 +196,11 @@ async function sup(action, body){
 .su43 .nl43 i{margin-left:auto;font-style:normal;font-weight:600;opacity:.85}
 .su43 .ni43{padding:10px 12px;background:none;border-bottom:1px solid var(--line2,#232831);font-size:14px;line-height:20px;color:var(--t1)}
 @media (min-width:900px){.su43 .rp43{height:100%;align-items:stretch}.su43 .fm43{min-height:0}.su43 .fm43 textarea.fd43{flex:1;height:auto!important;min-height:120px}.su43 .rp43>.rl43{min-height:0;overflow-y:auto}}
+/* 7 Dec, minimal: one line per guide, plain icons (no tiles), no icon next to the guide title */
+.su43 .gr43{min-height:44px!important;padding:6px 10px!important;gap:12px!important}
+.su43 .gr43 small{display:none}.su43 .gr43 b{font-weight:500}.su43 .gr43.on b{font-weight:600}
+.su43 .gr43 .ti43,.su43 .st43b .ti43{width:20px!important;height:20px!important;background:none!important}
+.su43 .gh43 .ti43{display:none}.su43 .gh43{padding-top:0}
 @media (prefers-reduced-motion:reduce){.su43 .gr43>svg:last-child{transition:none}}
 @media (max-width:899px){
  #main .su43{gap:8px}.su43 .tb43{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-self:stretch}

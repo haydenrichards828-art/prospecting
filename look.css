@@ -107,9 +107,7 @@ html.nl .ltab3 .pt3:not(.h){background:var(--sub);border-bottom:2px solid var(--
 html.nl .ltab3 .pt3:not(.h):hover{background:var(--rowbg)}
 
 
-/* Messages list */
-html.nl .wr15{background:var(--sub)!important;border:0!important;border-radius:0!important;margin-bottom:2px}
-html.nl .wr15:hover{background:var(--rowbg)!important}
+
 /* Appraisal outcome buttons: solid fills, joined, the win in green */
 html.nl .ac44{gap:2px!important}
 html.nl .ac44>button:not(.cl){border:0!important;border-radius:0!important;background:var(--btn)!important;color:#f2f4f7!important}
@@ -135,3 +133,21 @@ html.nl .bd3 .cd3.c16 .ca3{font-size:13px!important;line-height:17px!important}
 html.nl .bd3 .cd3.c16 .ck3{margin-top:1px!important;line-height:18px!important}
 html.nl .bd3 .cd3 .cb3 .call{width:32px!important;height:32px!important}
 }
+
+/* ===== Messages, minimal (7 Dec) =====
+   Chat rows flat on the page with thin lines and smaller avatars, the filters a small joined switch, no patterned
+   chat background, no "Next delivery" text in the header, quiet buttons */
+html.nl .wl15 .lh15 b{display:none!important}
+html.nl .wl15 .lh15 button.sm{height:30px!important;min-height:0!important;padding:0 10px!important;border:0!important;border-radius:2px!important;background:var(--sub)!important;color:var(--t2)!important;font-size:13px!important}
+html.nl .wl15 .ch15{gap:2px!important}
+html.nl .wl15 .ch15 button{height:30px!important;min-height:0!important;padding:0 12px!important;border:0!important;border-radius:0!important;background:var(--btn)!important;color:var(--t2)!important;font-size:13px!important;font-weight:600!important}
+html.nl .wl15 .ch15 button:first-child{border-radius:2px 0 0 2px!important}html.nl .wl15 .ch15 button:last-child{border-radius:0 2px 2px 0!important}
+html.nl .wl15 .ch15 button.on{background:#1e3a5f!important;color:#fff!important}
+html.nl .wl15 .two41 .rw{min-height:44px!important;border-radius:0!important;background:none!important;border-bottom:1px solid var(--line2,#232831)!important}
+html.nl .wl15 .two41 .rw:hover,html.nl .wl15 .two41 .rw.on{background:var(--sub)!important}
+html.nl .wr15{background:none!important;border:0!important;border-bottom:1px solid var(--line2,#232831)!important;border-radius:0!important;margin:0!important;min-height:60px!important;padding-top:8px!important;padding-bottom:8px!important}
+html.nl .wr15:hover{background:var(--sub)!important}html.nl .wr15.on{background:var(--sub)!important}
+html.nl .wr15 .wa15{width:36px!important;height:36px!important;min-width:36px!important;font-size:13px!important}
+html.nl .wr15 b,html.nl .wr15 .wn15{font-size:14px!important}
+html.nl .ib15 .ic{background-image:none!important}html.nl .ib15 .ic::before,html.nl .ib15 .ic::after{background-image:none!important;display:none!important}
+html.nl .ib15 button.b2:not(.pri){border:0!important;border-radius:2px!important;background:var(--sub)!important;color:var(--t2)!important;height:32px!important;min-height:0!important;font-size:13px!important}
