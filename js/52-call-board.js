@@ -56,9 +56,10 @@
       if (w.querySelector('.dt52')) return;
       const em = w.querySelector('em'); if (!em) return;
       const word = em.textContent.trim(), n = DOTS[em.dataset.s15 || ''] || 1;
-      const top = /^note$/i.test(word) ? `<span class="dt52 nt52">Note</span>`
+      // a Note (bushfire, flood) is a fact, not a sign of selling: no strength dots and no word, the tile just says what it is
+      const top = /^note$/i.test(word) ? `<span class="dt52 nt52" hidden></span>`
         : `<span class="dt52" title="${esc(word)}" aria-label="${esc(word)}">${[1, 2, 3].map(i => `<i class="${i <= n ? 'on' : ''}"></i>`).join('')}</span>`;
-      w.insertAdjacentHTML('afterbegin', top);
+      w.insertAdjacentHTML('afterbegin', top); const lb = [...w.querySelectorAll('b,span:not(.dt52)')].map(x => x.textContent.trim()).find(Boolean); if (lb && !w.title) w.title = lb;
     });
 
     // no sales on record: no heading or empty line, just what sold on their street (or nothing)
