@@ -59,7 +59,13 @@
     const op = opens(t);
     const fact = (ic, v, l) => v == null || v === '' ? '' : `<span class="f58" title="${l}">${ic2(ic, 18)}<b>${esc(String(v))}</b></span>`;
     const ags = (Array.isArray(s.agents) && s.agents.length ? s.agents : [s.agent && { name: s.agent, role: 'Listing agent' }, s.associate && { name: s.associate, role: 'Associate' }]).filter(Boolean);
-    const spec = [['Property type', ltype(t.ptype)], ['Land area', t.land ? Math.round(t.land) + ' m²' : ''], ['Bedrooms', t.beds], ['Bathrooms', t.baths], ['Parking', t.cars], ['Price guide', priceShown(t)], ['On the market', dom.replace(' on market', '')], ['First seen', t.first_seen ? new Date(t.first_seen).toLocaleDateString('en-AU', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Australia/Sydney' }) : '']].filter(x => x[1] != null && x[1] !== '');
+    // Specifications: only what the price row above does not already say, each with its own icon tile
+    const mid = t.price_min != null && t.price_max != null ? (t.price_min + t.price_max) / 2 : t.price_min ?? t.price_max;
+    const spec = [['house', 'Property type', ltype(t.ptype)], ['land', 'Land area', t.land ? Math.round(t.land).toLocaleString('en-AU') + ' m²' : ''],
+      ['chart', 'Price per m² of land', mid && t.land ? '$' + Math.round(mid / t.land).toLocaleString('en-AU') : ''],
+      ['clock', 'On the market', dom.replace(' on market', '')],
+      ['cal', 'First listed', t.first_seen ? new Date(t.first_seen).toLocaleDateString('en-AU', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Australia/Sydney' }) : ''],
+      ['users', 'Leads who match', String(by.length)]].filter(x => x[2] != null && x[2] !== '');
 
     const left = `<div class="h58">
       ${gallery(t)}
@@ -68,7 +74,7 @@
         <div class="ty58">${[ltype(t.ptype), dom].filter(Boolean).map(esc).join(' · ')}</div>
         ${op.length ? `<div class="oh58">${ic2('cal', 16)}<b>Open home</b>${op.map(o => `<span>${esc(o.txt)}</span>`).join('')}</div>` : ''}</div>
       ${head || body ? `<div class="ab58">${head ? `<h3>${esc(head)}</h3>` : ''}${body ? `<p class="ds58${body.length > 420 ? ' cl' : ''}" id="ds58">${esc(body)}</p>${body.length > 420 ? `<button class="rm58" onclick="const p=document.getElementById('ds58');p.classList.toggle('cl');this.textContent=p.classList.contains('cl')?'Read more':'Show less'">Read more</button>` : ''}` : ''}</div>` : ''}
-      ${spec.length ? `<div class="sc58"><h4>Specifications</h4><div class="sg58">${spec.map(([k, v]) => `<div><em>${esc(k)}</em><b>${esc(String(v))}</b></div>`).join('')}</div></div>` : ''}
+      ${spec.length ? `<div class="sc58"><h4>Specifications</h4><div class="sg58">${spec.map(([ic, k, v]) => `<div><span>${ic2(ic, 16)}</span><em>${esc(k)}</em><b>${esc(String(v))}</b></div>`).join('')}</div></div>` : ''}
       ${ags.length ? `<div class="sc58"><h4>Agents</h4><div class="ag58">${ags.map(a => `<div><span>${a.photo ? `<img src="${esc(a.photo)}" alt="" loading="lazy" onerror="this.remove()">` : ''}${esc(ini(a.name))}</span><b>${esc(a.name)}</b><em>${esc(a.role || a.position || '')}</em></div>`).join('')}</div></div>` : ''}</div>`;
 
     const sw = `<div class="sw58">${[['near', 'In their area', near.length], ['far', 'Other areas', far.length]].map(([k, l, n]) => `<button class="${tab === k ? 'on' : ''}" onclick="S.lt58='${k}';openListingMatches(${t.id})"${n ? '' : ' disabled'}>${l}<em>${n}</em></button>`).join('')}</div>`;
@@ -144,15 +150,17 @@
 .lp58 .rm58{align-self:flex-start;min-height:0!important;padding:0!important;border:0!important;background:none!important;color:#93c0ff!important;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
 .lp58 .sc58{padding-top:20px;border-top:1px solid var(--line2,#232831)}
 #main .lp58 .sc58 h4{margin:0 0 8px;font-size:15px;font-weight:700;color:#f2f4f7}
-.lp58 .sg58{display:grid;grid-template-columns:1fr 1fr;column-gap:32px}
-.lp58 .sg58 div{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line2,#232831);font-size:14px}
-.lp58 .sg58 em{font-style:normal;color:var(--t3)}.lp58 .sg58 b{font-weight:600;color:#f2f4f7;text-align:right}
+.lp58 .sg58{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 24px;margin-top:4px}
+.lp58 .sg58>div{display:grid;grid-template-columns:32px minmax(0,1fr);grid-template-rows:auto auto;column-gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line2,#232831)}
+.lp58 .sg58 span{grid-row:1/3;width:32px;height:32px;display:grid;place-items:center;background:var(--sub,#1e232b);color:#93c0ff;border-radius:2px}
+.lp58 .sg58 em{align-self:end;font-style:normal;font-size:12px;line-height:16px;color:var(--t3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lp58 .sg58 b{align-self:start;font-size:15px;line-height:20px;font-weight:600;color:#f2f4f7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lp58 .ag58{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px 32px;margin-top:4px}
 .lp58 .ag58 div{display:grid;grid-template-columns:40px 1fr;column-gap:12px;align-items:center}
 .lp58 .ag58 div{grid-template-columns:56px 1fr!important}
 .lp58 .ag58 span{position:relative;grid-row:1/3;width:56px;height:56px;display:grid;place-items:center;overflow:hidden;background:var(--sub,#1e232b);color:#93c0ff;font-size:15px;font-weight:700;border-radius:2px}
 .lp58 .ag58 span img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 15%}
-.lp58 .ag58 b{font-size:14px;font-weight:600;color:#f2f4f7}.lp58 .ag58 em{font-style:normal;font-size:13px;color:var(--t3)}
+.lp58 .ag58 b{align-self:end;font-size:14px;line-height:19px;font-weight:600;color:#f2f4f7}.lp58 .ag58 em{align-self:start;margin-top:2px;font-style:normal;font-size:13px;line-height:17px;color:var(--t3)}
 .lp58 .m58{min-width:0;display:flex;flex-direction:column;border-left:1px solid var(--line2,#232831);padding:18px 0 16px 28px}
 .lp58 .mh58{display:flex;align-items:baseline;gap:10px;margin-bottom:12px}
 #main .lp58 .mh58 h2{margin:0;font-size:17px;font-weight:700}.lp58 .mh58 em{font-style:normal;font-size:14px;color:var(--t3)}
@@ -179,6 +187,6 @@
 @media (min-width:900px){#main .lp58{height:100%}.lp58 .bd58{overflow:hidden}.lp58 .h58,.lp58 .m58{overflow-y:auto}}
 @media (max-width:899px){#main .lp58{padding:8px 12px 24px}.lp58 .tb58{flex-wrap:wrap}.lp58 .ti58{flex-basis:calc(100% - 60px)}.lp58 .hb58{width:100%}.lp58 .hb58 .b58{flex:1}
  .lp58 .bd58{display:flex;flex-direction:column}.lp58 .m58{border-left:0;padding-left:0;border-top:1px solid var(--line2,#232831)}#main .lp58 .ti58 h1{font-size:18px}.lp58 .bk58 span{display:none}
- .lp58 .pr58{grid-template-columns:1fr}.lp58 .fr58{justify-self:start}.lp58 .sg58{grid-template-columns:1fr}}
+ .lp58 .pr58{grid-template-columns:1fr}.lp58 .fr58{justify-self:start}.lp58 .sg58{grid-template-columns:1fr 1fr}}
 `; document.head.appendChild(st);
 })();
