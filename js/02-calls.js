@@ -144,9 +144,7 @@ function moreSheet2(id){
   S.sheetKeys={t:()=>textSheet2(id)};
 }
 function wrongSheet2(id){
-  const r=queue().find(x=>x.property_id===id)||{};
-  openSheet2('What is wrong?',`<p style="margin:0 4px;font-size:14px;line-height:21px;color:var(--t2)">Tap one and ${esc(firstName(r.owner_name))} is skipped straight away. Anything in the note box is sent with it.</p>
-   <div class="g2">${WRONG.map(([k,l])=>`<button class="r2" style="grid-template-columns:1fr" onclick="wrong2(${id},'${k}')"><span class="rt2"><b>${esc(l)}</b><span>${ISSUE_RULE[k]||''}</span></span></button>`).join('')}</div>`,`moreSheet2(${id})`);
+  openSheet2('What is wrong?',`<div class="g2">${WRONG.map(([k,l])=>`<button class="r2" style="grid-template-columns:1fr" onclick="wrong2(${id},'${k}')"><span class="rt2"><b>${esc(l)}</b><span>${ISSUE_RULE[k]||''}</span></span></button>`).join('')}</div>`,`moreSheet2(${id})`);
 }
 const ISSUE_RULE={sold:'Off the list for 2 years',on_market:'Off until it sells, then 2 years from the sale',dignam_listed:'Never called again',
   rented:'Off the seller list for good, moves to the landlord list',rented_dignam:'Never called again, on either list',
