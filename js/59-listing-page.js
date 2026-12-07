@@ -19,24 +19,57 @@
       <div class="pa58">${l.phone ? `<a class="c58" href="tel:${esc(telOf(l.phone))}" onclick="return hoursOk(event)" aria-label="Call ${esc(leadTitle(l))}" title="Call">${ic2('phone', 16)}</a><a class="t58" href="${smsLink(l.phone, pitch(l, t))}" aria-label="Text ${esc(leadTitle(l))}" title="Text them this home">${ic2('msg', 16)}</a>` : ''}
       <button class="x58" onclick="rejectMatch(${l.id},${+t.id},'listing')" aria-label="Remove ${esc(leadTitle(l))} from this home" title="Not a match for them">${ic2('x', 16)}</button></div></div>`; }
 
+  // every photo from the Dignam listing (links to Dignam's own image host, nothing copied)
+  const photos = t => { const s = t.src || {}, a = Array.isArray(s.photos) ? s.photos.filter(Boolean) : []; return a.length ? a : t.photo ? [t.photo] : []; };
+  function gallery(t){ const ps = photos(t), img = (u, i) => `<button class="gi58" onclick="viewer58(${t.id},${i})" aria-label="Photo ${i + 1} of ${ps.length}"><img src="${esc(u)}" alt="" decoding="async" ${i ? 'loading="lazy"' : ''} onerror="this.remove()"></button>`;
+    if (!ps.length) return `<div class="ga58 one"><div class="gi58 none">${ic2('house', 36)}</div></div>`;
+    return `<div class="ga58${ps.length < 3 ? ' one' : ''}">${img(ps[0], 0)}${ps.length >= 3 ? img(ps[1], 1) + img(ps[2], 2) : ''}${ps.length > 1 ? `<button class="all58" onclick="viewer58(${t.id},0)">${ic2('eye', 14)}All ${ps.length} photos</button>` : ''}</div>`; }
+  // full screen photo viewer: arrows, keys, swipe, Escape to close
+  window.viewer58 = function(id, i){ const t = (S.listings || []).find(x => x.id === id); if (!t) return; const ps = photos(t); if (!ps.length) return;
+    let k = i; document.getElementById('vw58')?.remove();
+    const v = document.createElement('div'); v.id = 'vw58'; v.setAttribute('role', 'dialog'); v.setAttribute('aria-label', 'Photos');
+    const draw = () => { v.innerHTML = `<div class="vt58"><span>${k + 1} / ${ps.length}</span><button onclick="document.getElementById('vw58').remove()" aria-label="Close">${ic2('x', 20)}</button></div>
+      <button class="vp58 l" aria-label="Previous photo">${ic2('back', 22)}</button><img src="${esc(ps[k])}" alt=""><button class="vp58 r" aria-label="Next photo">${ic2('chev', 22)}</button>
+      <div class="vs58">${ps.map((u, j) => `<button class="${j === k ? 'on' : ''}" data-j="${j}"><img src="${esc(u)}" alt="" loading="lazy"></button>`).join('')}</div>`;
+      v.querySelector('.l').onclick = () => go1(-1); v.querySelector('.r').onclick = () => go1(1);
+      v.querySelectorAll('.vs58 button').forEach(b => b.onclick = () => { k = +b.dataset.j; draw(); });
+      v.querySelector('.vs58 .on')?.scrollIntoView({ block: 'nearest', inline: 'center' }); };
+    const go1 = d => { k = (k + d + ps.length) % ps.length; draw(); };
+    const key = e => { if (!document.body.contains(v)) return removeEventListener('keydown', key, true);
+      if (e.key === 'Escape'){ e.stopPropagation(); v.remove(); } else if (e.key === 'ArrowLeft') go1(-1); else if (e.key === 'ArrowRight') go1(1); };
+    addEventListener('keydown', key, true);
+    let x0 = null; v.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; }, { passive: true });
+    v.addEventListener('touchend', e => { if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 40) go1(dx < 0 ? 1 : -1); x0 = null; });
+    v.addEventListener('click', e => { if (e.target === v) v.remove(); });
+    draw(); document.body.appendChild(v); };
+
+  // open homes from the Dignam listing, "Tue 9 Dec, 5:15pm to 5:45pm"
+  const tm = x => { const m = String(x || '').match(/(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/); if (!m) return null;
+    const d = new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]); return { d, t: d.toLocaleTimeString('en-AU', { hour: 'numeric', minute: '2-digit' }).replace(/\s/g, '').toLowerCase() }; };
+  const opens = t => ((t.src || {}).opens || []).map(o => { const a = tm(o.from), b = tm(o.to); if (!a) return null;
+    return { past: a.d < new Date(Date.now() - 3 * 36e5), txt: a.d.toLocaleDateString('en-AU', { weekday: 'short', day: 'numeric', month: 'short' }) + ', ' + a.t + (b ? ' to ' + b.t : '') }; }).filter(o => o && !o.past);
+
   function page(t){
     const by = buyersFor(t), near = by.filter(x => x.m.tier === 1), far = by.filter(x => x.m.tier !== 1), s = t.src || {}, d = days(t);
     const tab = S.lt58 && (S.lt58 === 'far' ? far.length : near.length) ? S.lt58 : near.length ? 'near' : 'far';
     const list = tab === 'far' ? far : near;
     const dom = d == null ? '' : d === 0 ? 'Listed today' : d + ' day' + (d === 1 ? '' : 's') + ' on market';
-    const ds = String(t.description || '').trim(), ln = ds.split(/\n+/), head = ln.length > 1 && ln[0].length <= 90 ? ln[0] : '', body = head ? ln.slice(1).join('\n') : ds;
+    const ds = String(t.description || '').trim(), ln = ds.split(/\n+/), fh = String((t.src || {}).heading || '').trim();
+    const head = fh || (ln.length > 1 && ln[0].length <= 90 ? ln[0] : ''), body = !fh && head ? ln.slice(1).join('\n') : fh && ln[0].trim().toLowerCase() === fh.toLowerCase() ? ln.slice(1).join('\n') : ds;
+    const op = opens(t);
     const fact = (ic, v, l) => v == null || v === '' ? '' : `<span class="f58" title="${l}">${ic2(ic, 18)}<b>${esc(String(v))}</b></span>`;
     const ags = (Array.isArray(s.agents) && s.agents.length ? s.agents : [s.agent && { name: s.agent, role: 'Listing agent' }, s.associate && { name: s.associate, role: 'Associate' }]).filter(Boolean);
     const spec = [['Property type', ltype(t.ptype)], ['Land area', t.land ? Math.round(t.land) + ' m²' : ''], ['Bedrooms', t.beds], ['Bathrooms', t.baths], ['Parking', t.cars], ['Price guide', priceShown(t)], ['On the market', dom.replace(' on market', '')], ['First seen', t.first_seen ? new Date(t.first_seen).toLocaleDateString('en-AU', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Australia/Sydney' }) : '']].filter(x => x[1] != null && x[1] !== '');
 
     const left = `<div class="h58">
-      <div class="ph58">${t.photo ? `<img src="${esc(t.photo)}" alt="" decoding="async" onerror="this.remove()">` : ''}<span>${ic2('house', 36)}</span></div>
+      ${gallery(t)}
       <div class="pr58"><div class="pv58">${esc(priceShown(t))}</div>
         <div class="fr58">${fact('bed', t.beds, 'Bedrooms')}${fact('bath', t.baths, 'Bathrooms')}${fact('car', t.cars, 'Parking')}${fact('land', t.land ? Math.round(t.land) + ' m²' : null, 'Land')}</div>
-        <div class="ty58">${[ltype(t.ptype), dom].filter(Boolean).map(esc).join(' · ')}</div></div>
+        <div class="ty58">${[ltype(t.ptype), dom].filter(Boolean).map(esc).join(' · ')}</div>
+        ${op.length ? `<div class="oh58">${ic2('cal', 16)}<b>Open home</b>${op.map(o => `<span>${esc(o.txt)}</span>`).join('')}</div>` : ''}</div>
       ${head || body ? `<div class="ab58">${head ? `<h3>${esc(head)}</h3>` : ''}${body ? `<p class="ds58${body.length > 420 ? ' cl' : ''}" id="ds58">${esc(body)}</p>${body.length > 420 ? `<button class="rm58" onclick="const p=document.getElementById('ds58');p.classList.toggle('cl');this.textContent=p.classList.contains('cl')?'Read more':'Show less'">Read more</button>` : ''}` : ''}</div>` : ''}
       ${spec.length ? `<div class="sc58"><h4>Specifications</h4><div class="sg58">${spec.map(([k, v]) => `<div><em>${esc(k)}</em><b>${esc(String(v))}</b></div>`).join('')}</div></div>` : ''}
-      ${ags.length ? `<div class="sc58"><h4>Agents</h4><div class="ag58">${ags.map(a => `<div><span>${esc(ini(a.name))}</span><b>${esc(a.name)}</b><em>${esc(a.role || a.position || '')}</em></div>`).join('')}</div></div>` : ''}</div>`;
+      ${ags.length ? `<div class="sc58"><h4>Agents</h4><div class="ag58">${ags.map(a => `<div><span>${a.photo ? `<img src="${esc(a.photo)}" alt="" loading="lazy" onerror="this.remove()">` : ''}${esc(ini(a.name))}</span><b>${esc(a.name)}</b><em>${esc(a.role || a.position || '')}</em></div>`).join('')}</div></div>` : ''}</div>`;
 
     const sw = `<div class="sw58">${[['near', 'In their area', near.length], ['far', 'Other areas', far.length]].map(([k, l, n]) => `<button class="${tab === k ? 'on' : ''}" onclick="S.lt58='${k}';openListingMatches(${t.id})"${n ? '' : ' disabled'}>${l}<em>${n}</em></button>`).join('')}</div>`;
     const ex = by[0] ? by[0].l : { name: '' };
@@ -79,8 +112,26 @@
 .lp58 .hb58>:first-child{border-radius:2px 0 0 2px!important}.lp58 .hb58>:last-child{border-radius:0 2px 2px 0!important}
 .lp58 .bd58{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(330px,1fr);gap:0 32px}
 .lp58 .h58{display:flex;flex-direction:column;gap:22px;min-width:0;padding:18px 4px 32px 0}
-.lp58 .ph58{position:relative;flex:none;aspect-ratio:16/9;max-height:440px;background:var(--sub,#1e232b);border-radius:2px;overflow:hidden;display:grid;place-items:center;color:var(--t3)}
-.lp58 .ph58 img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1}
+.lp58 .ga58{position:relative;flex:none;display:grid;grid-template-columns:2fr 1fr;grid-template-rows:1fr 1fr;gap:4px;aspect-ratio:16/8;max-height:460px}
+.lp58 .ga58.one{grid-template-columns:1fr;grid-template-rows:1fr;aspect-ratio:16/9}
+.lp58 .gi58{position:relative;min-height:0!important;padding:0!important;border:0!important;border-radius:0!important;background:var(--sub,#1e232b)!important;overflow:hidden;cursor:zoom-in;display:grid;place-items:center;color:var(--t3)}
+.lp58 .gi58:first-child{grid-row:1/3}.lp58 .ga58.one .gi58{grid-row:auto}.lp58 .gi58.none{cursor:default}
+.lp58 .gi58 img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:filter .15s}.lp58 .gi58:hover img{filter:brightness(1.08)}
+.lp58 .ga58>:first-child{border-radius:2px 0 0 2px!important}.lp58 .ga58.one>:first-child{border-radius:2px!important}
+.lp58 .all58{position:absolute;right:10px;bottom:10px;display:flex;align-items:center;gap:6px;height:32px;min-height:0!important;padding:0 12px!important;border:0!important;border-radius:2px!important;background:rgba(17,20,25,.88)!important;color:#f2f4f7!important;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.lp58 .oh58{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin-top:6px;padding:10px 12px;background:var(--sub,#1e232b);border-left:2px solid #16a34a;font-size:14px;color:#c3cad4}
+.lp58 .oh58 svg{color:#86efac}.lp58 .oh58 b{color:#f2f4f7}
+#vw58{position:fixed!important;inset:0!important;z-index:2147483000!important;background:#0a0c10!important;opacity:1!important;display:grid;grid-template-columns:64px 1fr 64px;grid-template-rows:52px 1fr 84px;align-items:center}
+#vw58>img{grid-column:2;grid-row:2;max-width:100%;max-height:100%;margin:auto;object-fit:contain;min-height:0}
+#vw58 .vt58{grid-column:1/-1;grid-row:1;display:flex;align-items:center;justify-content:space-between;padding:0 12px 0 20px;color:#c3cad4;font-size:14px}
+#vw58 button{border:0;background:none;color:#f2f4f7;cursor:pointer;min-height:0;padding:0}
+#vw58 .vt58 button{width:40px;height:40px;display:grid;place-items:center}
+#vw58 .vp58{grid-row:2;width:48px;height:48px;display:grid;place-items:center;justify-self:center;background:rgba(255,255,255,.08);border-radius:2px}
+#vw58 .vp58.l{grid-column:1}#vw58 .vp58.r{grid-column:3}#vw58 .vp58:hover{background:rgba(255,255,255,.16)}
+#vw58 .vs58{grid-column:1/-1;grid-row:3;display:flex;gap:4px;overflow-x:auto;padding:8px 20px;scrollbar-width:thin}
+#vw58 .vs58 button{flex:none;width:96px;height:64px;opacity:.5;outline-offset:-2px}#vw58 .vs58 button.on{opacity:1;outline:2px solid #2563eb}
+#vw58 .vs58 img{width:100%;height:100%;object-fit:cover;display:block}
+@media (max-width:899px){#vw58{grid-template-columns:0 1fr 0}#vw58 .vp58{display:none}}
 .lp58 .pr58{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 20px}
 .lp58 .pv58{font-size:24px;line-height:30px;font-weight:700;color:#f2f4f7}
 .lp58 .fr58{display:flex;gap:20px;justify-self:end}
@@ -98,7 +149,9 @@
 .lp58 .sg58 em{font-style:normal;color:var(--t3)}.lp58 .sg58 b{font-weight:600;color:#f2f4f7;text-align:right}
 .lp58 .ag58{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px 32px;margin-top:4px}
 .lp58 .ag58 div{display:grid;grid-template-columns:40px 1fr;column-gap:12px;align-items:center}
-.lp58 .ag58 span{grid-row:1/3;width:40px;height:40px;display:grid;place-items:center;background:var(--sub,#1e232b);color:#93c0ff;font-size:14px;font-weight:700;border-radius:2px}
+.lp58 .ag58 div{grid-template-columns:56px 1fr!important}
+.lp58 .ag58 span{position:relative;grid-row:1/3;width:56px;height:56px;display:grid;place-items:center;overflow:hidden;background:var(--sub,#1e232b);color:#93c0ff;font-size:15px;font-weight:700;border-radius:2px}
+.lp58 .ag58 span img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 15%}
 .lp58 .ag58 b{font-size:14px;font-weight:600;color:#f2f4f7}.lp58 .ag58 em{font-style:normal;font-size:13px;color:var(--t3)}
 .lp58 .m58{min-width:0;display:flex;flex-direction:column;border-left:1px solid var(--line2,#232831);padding:18px 0 16px 28px}
 .lp58 .mh58{display:flex;align-items:baseline;gap:10px;margin-bottom:12px}

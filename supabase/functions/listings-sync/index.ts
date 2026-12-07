@@ -3,6 +3,8 @@
 // description of any new or week old listing so must haves (pool, flat block, granny flat) can be matched.
 // Homes the site shows as Under Offer, Under Contract or Sold are left out, so they drop off Properties (HAY-25).
 // The listing agent and associate names from the site are kept in src (no phones or emails, no photos copied).
+// (7 Dec) src also keeps the links to every listing photo and each agent's staff photo on Dignam's own image hosts
+// (the app shows them straight from there, nothing is copied), the listing's heading and its open home times.
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
@@ -41,6 +43,8 @@ const UNAVAILABLE = /under\s*offer|under\s*contract|\bsold\b|deposit\s*taken|\bl
 function people(x: Record<string, unknown>) {
   const list = (Array.isArray(x.agents) ? x.agents : []).map((a: Record<string, unknown>) => ({
     name: String(a?.name ?? "").trim(), role: String(a?.position ?? "").trim(),
+    // the agent's staff photo on Dignam's own site (linked, not copied)
+    photo: String(a?.thumbnail ?? a?.avatar ?? "").trim() || null,
   })).filter((a: { name: string }) => a.name);
   const isAssoc = (a: { role: string }) => /associate/i.test(a.role);
   return {
@@ -71,6 +75,7 @@ Deno.serve(async (req) => {
 
     const out: Record<string, unknown>[] = [];
     const who = new Map<string, ReturnType<typeof people>>();
+    const more = new Map<string, Record<string, unknown>>();
     let total = Infinity, seen = 0, underOffer = 0;
     for (let page = 1; seen < total && page <= 10; page++) {
       const r = await fetch(`${SITE}/wp-json/api/listings/all?status=current&type=property&paged=${page}&limit=100`, { headers: UA, signal: AbortSignal.timeout(30_000) });
@@ -88,6 +93,11 @@ Deno.serve(async (req) => {
         const land = Number(x.landDetails?.value) || null;
         const ext = String(x.uniqueID || x.ID);
         who.set(ext, people(x));
+        const imgs = (Array.isArray(x.images?.list) ? x.images.list : Array.isArray(x.propertyImage?.list) ? x.propertyImage.list : []).filter((u: unknown) => typeof u === "string" && /^https:\/\//.test(u as string)).slice(0, 40);
+        const opens = (Array.isArray(x.inspectionTime) ? x.inspectionTime.flat() : []).filter((o: Record<string, unknown>) => o && o.dateTimeFrom)
+          .map((o: Record<string, unknown>) => ({ from: String(o.dateTimeFrom), to: String(o.dateTimeTo ?? "") })).slice(0, 6);
+        const c = a.coordinates ?? {};
+        more.set(ext, { photos: imgs, heading: String(x.heading ?? "").trim() || null, opens, lat: Number(c.lat) || null, lng: Number(c.lng) || null });
         out.push({
           ext_id: ext, address: [a.unit ? `${a.unit}/` : "", a.streetAddress || x.title || ""].join("").trim(),
           suburb: a.suburb ?? null, price_text: priceText || null, price_min: p.min, price_max: p.max,
@@ -107,7 +117,7 @@ Deno.serve(async (req) => {
     const { data: cur } = await db.from("listings").select("id, ext_id, src").eq("manual", false).in("ext_id", [...who.keys()]);
     for (const l of cur ?? []) {
       const p = who.get(l.ext_id); if (!p) continue;
-      const src = { ...(l.src ?? {}), agent: p.agent, associate: p.associate, agents: p.agents };
+      const src = { ...(l.src ?? {}), agent: p.agent, associate: p.associate, agents: p.agents, ...(more.get(l.ext_id) ?? {}) };
       const { error: e2 } = await db.from("listings").update({ src }).eq("id", l.id);
       if (!e2) tagged++;
     }
