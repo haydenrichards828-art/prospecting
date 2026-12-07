@@ -11,7 +11,7 @@ NAVI.support = ['#0891b2', 'help'];
 // ---------- what's new, newest first (Sydney dates) ----------
 const NEWS43 = [
   ['7 Dec', [
-    'Properties: a Filters button for type, price, beds, baths, cars, land, features and words, with By agent and Newest beside it.',
+    'Properties: a Filters button for type, price, beds, baths, cars, land, features and words; sort sits inside it.',
     'Leads: each row shows what to do next and the last note, a green call button, and no empty house boxes.',
     'Call screen: no first call tip, Skip has no Undo, and the home side is tidier with one row per sale.',
   ]],

@@ -3238,3 +3238,7 @@ body.h-ltab.h-lsheet .ltab3.l15.l54 .lt3>:nth-child(3){display:flex!important}
 .ltab3.l54 .nn14{flex-wrap:wrap;row-gap:2px;column-gap:8px;min-width:0;max-width:100%}
 .ltab3.l54 .nn14 b{min-width:0;max-width:100%}
 .ltab3.l54 .nn14 .nwm3{flex:none}
+/* HAY-44 round 2: bar is only Filters (with its count) and Clear */
+.lf44b .clr{flex:none!important;padding:0 16px!important}
+@media (max-width:699px){.lf44b .lf44f{flex:1 1 auto}}
+@media (min-width:700px){.lf44{padding-top:10px}}

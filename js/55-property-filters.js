@@ -1,8 +1,8 @@
 // ---------- Properties: filters (7 Dec, HAY-44) ----------
-// One Filters button next to By agent and Newest. It opens a box with the filters a buyer site has
+// One Filters button (sort lives inside the box). It opens a box with the filters a buyer site has
 // (type, price, bedrooms, bathrooms, parking, land size, features, keywords) and the two sorts.
 // The list behind updates as you tap; the box's blue button shows how many homes are left.
-// Chosen filters show as blue chips under the bar, each with an x. Kept on this device (lf44).
+// The button shows how many filters are on, with Clear beside it. Kept on this device (lf44).
 // Features are read from each home's description, as the website sync keeps no separate list.
 (function(){
   P2.filter = P2.filter || 'M4 4h16v2.172a2 2 0 0 1 -.586 1.414l-4.414 4.414v7l-6 2v-8.5l-4.48 -4.928a2 2 0 0 1 -.52 -1.345v-2.227z';
@@ -36,7 +36,7 @@
     return true; };
   const shown = () => (S.listings || []).filter(keep);
 
-  // chips: one per chosen filter, each removes itself
+  // one entry per chosen filter; the count goes on the Filters button
   const chips = () => { const c = [];
     F.type.forEach(k => c.push([k, () => { F.type = F.type.filter(x => x !== k); }]));
     if (F.pmin || F.pmax) c.push([F.pmin && F.pmax ? `${money2(F.pmin)} to ${money2(F.pmax)}` : F.pmin ? `${money2(F.pmin)}+` : `Up to ${money2(F.pmax)}`, () => { F.pmin = 0; F.pmax = 0; }]);
@@ -45,22 +45,20 @@
     F.feat.forEach(k => c.push([k, () => { F.feat = F.feat.filter(x => x !== k); }]));
     if (F.kw.trim()) c.push([`“${F.kw.trim()}”`, () => { F.kw = ''; }]);
     return c; };
-  window.lf44x = i => { const c = chips()[i]; if (!c) return; c[1](); save(); drawLeads(); };
   const count = () => chips().length;
 
-  const bar = n => { const k = count();
+  // The bar is only the Filters button (with how many are on) and Clear (7 Dec: Hayden asked for no sort buttons, chips or count here).
+  const bar = () => { const k = count();
     return `<div class="lf44"><div class="lf44b">
       <button class="lf44f${k ? ' on' : ''}" onclick="lf44open()" aria-label="Filters">${ic2('filter', 18)}<span>Filters</span>${k ? `<i>${k}</i>` : ''}</button>
-      ${[['agent', 'By agent', 'users'], ['new', 'Newest', 'clock']].map(([v, l, ic]) => `<button class="lf44s${S.lgrp === v ? ' on' : ''}" onclick="lgrp48('${v}')">${ic2(ic, 16)}<span>${l}</span></button>`).join('')}
-      <b class="lf44n">${n}<small>/${(S.listings || []).length}</small></b></div>
-      ${k ? `<div class="lf44c">${chips().map(([l], i) => `<button onclick="lf44x(${i})" aria-label="Remove ${esc(l)}">${esc(l)}${ic2('x', 14)}</button>`).join('')}<button class="clr" onclick="lf44clear()">Clear</button></div>` : ''}</div>`; };
+      ${k ? `<button class="clr" onclick="lf44clear()">Clear</button>` : ''}</div></div>`; };
 
   window.listingsHTML = (function(orig){ return function(){
     const all = S.listings || []; if (!all.length) return orig();
     const ts = shown();
-    if (!ts.length) return bar(0) + `<div class="lf44e"><b>No homes match</b><button class="b2 pri" onclick="lf44clear()">Clear filters</button></div>`;
+    if (!ts.length) return bar() + `<div class="lf44e"><b>No homes match</b><button class="b2 pri" onclick="lf44clear()">Clear filters</button></div>`;
     S.listings = ts; let h; try { h = orig(); } finally { S.listings = all; }
-    return bar(ts.length) + h.replace(/^<div class="lb48">[\s\S]*?<\/div><\/div>/, ''); };
+    return bar() + h.replace(/^<div class="lb48">[\s\S]*?<\/div><\/div>/, ''); };
   })(window.listingsHTML);
 
   // ---- the filter box ----
