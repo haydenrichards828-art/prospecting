@@ -3028,3 +3028,15 @@ body .leaflet-container,body .maplibregl-map{font-family:Inter,system-ui,-apple-
 .pcall2.cb52p .ph52 .icons2{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:1px!important;justify-content:stretch!important;background:#232831;border-radius:0 0 4px 4px;overflow:hidden}
 .pcall2.cb52p .ph52 .icons2 span{justify-content:center;gap:3px!important;padding:5px 0;background:var(--sub);font-size:14px;font-weight:700;color:var(--t1)}
 .pcall2.cb52p .ph52 .icons2 span:nth-child(n+4){display:none!important}
+/* Calls list (HAY-38, round 2): the list is an overview, no call button per row. One blue Start calling bar opens the calling page for this list; tapping a row opens it at that person */
+.go38{display:flex;align-items:center;gap:10px;flex:none;width:100%;height:52px;min-height:0!important;padding:0 24px!important;border:0!important;border-radius:0!important;background:var(--acc,#2563eb)!important;color:#fff!important;font:inherit;font-size:16px;cursor:pointer;text-align:left}
+.go38 b{flex:1;font-weight:700}
+.go38 span{font-size:15px;font-weight:700;opacity:.9}
+.go38:hover{filter:brightness(1.08)}
+#lrows2 .lg3{cursor:pointer}
+#lrows2 .ac3 .ch3{color:#a3acb9}
+@media (max-width:899px){
+  .go38{width:auto;margin:8px 16px 0;padding:0 16px!important;border-radius:4px!important}
+  #lrows2 .lg3{grid-template-columns:44px minmax(0,1fr) 20px}
+  #lrows2 .ac3 .ch3{display:block}
+}
