@@ -164,6 +164,15 @@ async function sup(action, body){
 .su43 .ac43 .g{background:var(--btn);color:var(--t1)}.su43 .ac43 .g:hover{background:#343b47}
 .su43 .ac43 .p{background:#2563eb;color:#fff}.su43 .ac43 .p:hover{background:#3b75f0}.su43 .ac43 .p.ok{background:#16a34a}
 .su43 .dz43 textarea.fd43{box-shadow:inset 0 0 0 2px #93c0ff}
+/* HAY-50 (7 Dec): the board fills the page. No 60px band at the bottom, thin even sides, no width cap, the video grows with the space */
+@media (min-width:900px){#main.old.sup43{padding:12px 16px 0;overflow:hidden}.su43 .bd43{padding-bottom:12px}}
+#main .su43{max-width:none}
+.su43 .gd43{padding-left:16px}
+.su43 .sw43{display:flex;flex-direction:column}
+.su43 .vd43{max-width:none;width:min(100%,calc((100dvh - 330px) * 1.6))}
+@media (min-width:1500px){.su43 .hw43{grid-template-columns:minmax(280px,360px) minmax(0,1fr)}
+ .su43 .gd43{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,360px);grid-template-rows:auto 1fr;column-gap:16px;align-content:start}
+ .su43 .gh43{grid-column:1/-1}.su43 .vd43{width:min(100%,calc((100dvh - 230px) * 1.6));margin:0}.su43 .sw43{min-height:0}.su43 .sw43 .sp43s:first-child{padding-top:4px}}
 .su43 .hd43{flex:none;display:flex;align-items:center;gap:10px;padding:0 0 4px}
 #main .su43 .hd43 h2{flex:1;margin:0;font-size:13px;line-height:20px;font-weight:600;color:var(--t2)}.su43 .hd43 i{font-style:normal;font-size:13px;font-weight:600;color:var(--t3)}
 .su43 .rr43{padding:10px 12px 10px 10px;background:none;border-bottom:1px solid var(--line2,#232831);border-left:2px solid color-mix(in srgb,var(--k) 70%,#1e232b)}
@@ -222,7 +231,7 @@ function list43(s){ const l = hits43(s.q), ph = !desk2(); if (!l.length) return 
   const sel = ph ? l.find(x => x.t === s.gt) : (l.find(x => x.t === s.gt) || l[0]);
   return l.map(x => { const on = x === sel; return `<button class="gr43${on ? ' on' : ''}" style="--c:${x.c}" onclick="su43guide(${esc(JSON.stringify(x.t))})"${on ? ' aria-expanded="true"' : ph ? ' aria-expanded="false"' : ''}>${tile(x.ic, x.c)}<span class="t"><b>${esc(x.t)}</b><small>${sub43(x)}</small></span>${ic2('chev', 18)}</button>${ph && on ? `<div class="ex43">${vid43(x)}${steps43(x)}</div>` : ''}`; }).join(''); }
 function detail43(s){ const l = hits43(s.q); if (!l.length) return ''; const x = l.find(y => y.t === s.gt) || l[0];
-  return `<div class="gh43">${tile(x.ic, x.c, 'l', 26)}<h2>${esc(x.t)}</h2></div>${vid43(x)}${steps43(x)}<div class="fl"></div>${stuck43}`; }
+  return `<div class="gh43">${tile(x.ic, x.c, 'l', 26)}<h2>${esc(x.t)}</h2></div>${vid43(x)}<div class="sw43">${steps43(x)}<div class="fl"></div>${stuck43}</div>`; }
 function howHTML(s){ const ph = !desk2();
   const search = `<label class="sr43">${ic2('search', 18)}<span class="vh43">Search the guides</span><input id="q43" type="search" placeholder="Search guides" value="${esc(s.q || '')}" oninput="su43find(this.value)" autocomplete="off"></label>`;
   return ph ? `<div class="hw43">${search}<div class="gl43" id="gl43">${list43(s)}</div>${stuck43}</div>`
@@ -245,7 +254,7 @@ function newsHTML(){ return `<div class="nw43">${NEWS43.map(([d, items], i) => `
 
 window.viewSupport = async function(){ const s = st(), m = $('#main'); if (!m) return; if (!TABS43.some(t => t[0] === s.tab)) s.tab = 'how'; const ph = !desk2();
   const body = s.tab === 'report' ? reportHTML(s) : s.tab === 'fix' ? fixHTML() : s.tab === 'news' ? newsHTML() : howHTML(s);
-  m.innerHTML = `<div class="su43"><div class="tb43" role="tablist" aria-label="Support">${TABS43.map(([v, ic, l, sh]) => `<button role="tab" aria-selected="${s.tab === v}" class="${s.tab === v ? 'on' : ''}" onclick="su43set('tab','${v}')">${tile(ic, 'transparent', 's', 18)}<span>${ph ? sh : l}</span></button>`).join('')}</div><div class="bd43">${body}</div></div>`;
+  m.classList.add('sup43'); m.innerHTML = `<div class="su43"><div class="tb43" role="tablist" aria-label="Support">${TABS43.map(([v, ic, l, sh]) => `<button role="tab" aria-selected="${s.tab === v}" class="${s.tab === v ? 'on' : ''}" onclick="su43set('tab','${v}')">${tile(ic, 'transparent', 's', 18)}<span>${ph ? sh : l}</span></button>`).join('')}</div><div class="bd43">${body}</div></div>`;
   try { localStorage.setItem('dp_news43', NEWS43[0][0]); } catch {}
   const ta = document.getElementById('wh43'); if (ta) su43grow(ta);
   if (s.tab === 'report') listReports(); };
