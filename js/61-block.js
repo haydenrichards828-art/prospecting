@@ -109,7 +109,7 @@
   window.bigPhoto = function(id){ const r = queue().find(x => x.property_id === id); if (!r) return; cur = r; mp = null;
     if (r.lat == null || r.lng == null){ openSheet2(esc(r.street_address || 'House'), `<p class="note">No map position for this home yet.</p><a class="b2 pri" href="${svUrl(r)}" target="_blank" rel="noopener">${ic2('eye', 18)}Street View</a>`); return; }
     openSheet2(esc([r.street_address, r.suburb].filter(Boolean).join(', ') || 'House'), `<div class="bl61" id="bl61"><div class="ph61" id="mp61" role="img" aria-label="Aerial photo with lot lines. Scroll or pinch to zoom, drag to move."><div class="st61"></div><span class="credit">Imagery and lots © NSW Spatial Services · Planning © NSW DPHI</span></div><div class="fc61" id="fc61"></div></div>`);
-    $('#sheet').classList.add('wide2', 'wide61'); paint61(); requestAnimationFrame(() => mapInit(r));
+    $('#sheet').classList.add('wide2', 'wide61'); paint61(); setTimeout(() => mapInit(r), 0);
     look(r).then(d => { if (cur !== r) return; r._d61 = d; paint61(); if (d.lot) { cache[r.property_id] = cache[r.property_id] || d; fitLot(); } }).catch(() => {}); };
 
   if (document.getElementById('css61')) return;
