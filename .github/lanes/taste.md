@@ -81,3 +81,4 @@ Menu position, filters, tags on a person, big name style, overall text weight, p
 - Full colour fills are for the ONE main action on a screen (Send, Call). Not for tabs, not for list icons, not for step numbers.
 - Tabs are a small joined switch (about 36px tall), sized to their words, not a full width banner. Chosen tab is soft blue (#1e3a5f), not bright blue.
 - Keep pages narrow enough to read (about 1100px max) instead of stretching everything edge to edge.
+- No "background and foreground": rows sit flat on the page, split by thin 1px lines, instead of lighter boxes sitting on a darker page. Only inputs (search, notes) get a fill. The chosen row gets a soft fill.

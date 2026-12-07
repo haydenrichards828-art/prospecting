@@ -95,10 +95,6 @@ html.nl .ltab3{border:0!important;border-radius:0!important;background:none!impo
 html.nl .ltab3 .pt3:not(.h){background:var(--sub);border-bottom:2px solid var(--base)!important}
 html.nl .ltab3 .pt3:not(.h):hover{background:var(--rowbg)}
 
-/* Settings and other grouped lists: each row its own filled block */
-html.nl .g2{background:none!important;display:flex;flex-direction:column;gap:2px}
-html.nl .r2{background:var(--sub)!important;border:0!important}
-html.nl .r2:hover{background:var(--rowbg)!important}
 
 /* Messages list */
 html.nl .wr15{background:var(--sub)!important;border:0!important;border-radius:0!important;margin-bottom:2px}

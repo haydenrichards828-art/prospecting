@@ -124,22 +124,23 @@ async function sup(action, body){
 /* how to */
 .su43 .hw43{height:100%;min-height:0;display:grid;grid-template-columns:minmax(240px,320px) minmax(0,1fr);gap:12px}
 .su43 .gc43{min-height:0;display:flex;flex-direction:column;gap:8px}
-.su43 .gl43{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:2px}
-.su43 .gr43{flex:none;width:100%;display:flex;align-items:center;gap:12px;min-height:50px;padding:8px 12px;border:0;border-radius:0!important;background:var(--sub,#1e232b);color:var(--t1);text-align:left;cursor:pointer}
-.su43 .gr43:hover,.su43 .gr43.on{background:var(--rowbg,#232933)}.su43 .gr43.on b{color:#fff}
+.su43 .gl43{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:0;border-top:1px solid var(--line2,#232831)}
+.su43 .gr43{flex:none;width:100%;display:flex;align-items:center;gap:12px;min-height:50px;padding:8px 12px;border:0;border-radius:0!important;background:none;border-bottom:1px solid var(--line2,#232831);color:var(--t1);text-align:left;cursor:pointer}
+.su43 .gr43:hover,.su43 .gr43.on{background:var(--sub,#1e232b)}.su43 .gr43.on b{color:#fff}
 .su43 .gr43 .t{flex:1;min-width:0;display:flex;flex-direction:column}
 .su43 .gr43 b{font-size:14px;line-height:19px;font-weight:600}.su43 .gr43 small{font-size:12px;line-height:16px;color:var(--t3)}
 .su43 .gr43>svg:last-child{flex:none;width:16px;height:16px;color:var(--t3);transition:transform .15s}
-.su43 .gd43{min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:2px}
+.su43 .gd43{min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:0;padding-left:20px;border-left:1px solid var(--line2,#232831)}
 .su43 .gh43{flex:none;display:flex;align-items:center;gap:12px;padding:4px 0 10px}
 #main .su43 .gh43 h2{margin:0;font-size:17px;line-height:24px;font-weight:700}
-.su43 .sp43s{flex:none;display:flex;align-items:flex-start;gap:12px;padding:12px 14px;background:var(--sub,#1e232b);font-size:14px;line-height:21px;color:var(--t1)}
+.su43 .sp43s{flex:none;display:flex;align-items:flex-start;gap:12px;padding:12px 4px;background:none;border-bottom:1px solid var(--line2,#232831);font-size:14px;line-height:21px;color:var(--t1)}
 .su43 .sp43s .n{flex:none;width:22px;height:22px;display:flex;align-items:center;justify-content:center;background:var(--base,#14181e);color:color-mix(in srgb,var(--c) 70%,#fff);font-size:12px;font-weight:700;border-radius:2px}
 .su43 .gd43 .fl{display:none}
-.su43 .st43b{flex:none;display:flex;align-items:center;gap:10px;width:100%;height:44px;margin-top:10px;padding:0 12px;border:0;border-radius:0!important;background:var(--sub,#1e232b);color:var(--t2);font-size:14px;font-weight:600;text-align:left;cursor:pointer}
-.su43 .st43b:hover{background:var(--rowbg,#232933);color:var(--t1)}
-.su43 .no43{padding:16px 14px;background:var(--sub,#1e232b);font-size:14px;font-weight:600;color:var(--t2)}
-.su43 .ex43{display:flex;flex-direction:column;gap:2px;padding-left:16px}
+.su43 .vd43{display:block;width:100%;max-width:720px;aspect-ratio:1024/640;margin:0 0 8px;background:#000;border-radius:2px}
+.su43 .st43b{flex:none;display:flex;align-items:center;gap:10px;width:100%;height:44px;margin-top:10px;padding:0 4px;border:0;border-radius:0!important;background:none;color:var(--t2);font-size:14px;font-weight:600;text-align:left;cursor:pointer}
+.su43 .st43b:hover{color:var(--t1)}
+.su43 .no43{padding:16px 14px;background:none;border-bottom:1px solid var(--line2,#232831);font-size:14px;font-weight:600;color:var(--t2)}
+.su43 .ex43{display:flex;flex-direction:column;gap:0;padding-left:16px}
 .su43 .ex43 .sp43s{padding:10px 12px}
 /* report */
 .su43 .rp43{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:12px;align-items:start}
@@ -162,25 +163,25 @@ async function sup(action, body){
 .su43 .dz43 textarea.fd43{box-shadow:inset 0 0 0 2px #93c0ff}
 .su43 .hd43{flex:none;display:flex;align-items:center;gap:10px;padding:0 0 4px}
 #main .su43 .hd43 h2{flex:1;margin:0;font-size:13px;line-height:20px;font-weight:600;color:var(--t2)}.su43 .hd43 i{font-style:normal;font-size:13px;font-weight:600;color:var(--t3)}
-.su43 .rr43{padding:10px 12px 10px 10px;background:var(--sub,#1e232b);border-left:2px solid color-mix(in srgb,var(--k) 70%,#1e232b)}
+.su43 .rr43{padding:10px 12px 10px 10px;background:none;border-bottom:1px solid var(--line2,#232831);border-left:2px solid color-mix(in srgb,var(--k) 70%,#1e232b)}
 .su43 .rr43 b{display:block;font-size:14px;line-height:20px;font-weight:600}
 .su43 .rr43 .m{display:flex;gap:10px;margin-top:2px;font-size:12px;line-height:16px;color:var(--t3)}.su43 .rr43 .m em{font-style:normal;font-weight:600;color:color-mix(in srgb,var(--k) 70%,#fff)}
 .su43 .rr43 .y{margin-top:8px;padding:8px 10px;background:var(--base,#14181e);font-size:13px;line-height:19px;color:var(--t1)}
 .su43 .rr43 .y b{display:inline;color:#93c0ff;font-size:13px}
 /* quick fixes and shortcuts */
-.su43 .fx43{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px}
-.su43 .fr43{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;background:var(--sub,#1e232b)}
+.su43 .fx43{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 24px}
+.su43 .fr43{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;background:none;border-bottom:1px solid var(--line2,#232831)}
 .su43 .fr43 b{display:block;font-size:14px;line-height:20px;font-weight:600}.su43 .fr43 p{margin:2px 0 0;font-size:13px;line-height:19px;color:var(--t2)}
-.su43 .ks43{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px}
-.su43 .kr43{display:flex;align-items:center;gap:10px;min-height:44px;padding:6px 12px;background:var(--sub,#1e232b);font-size:13px;line-height:19px;color:var(--t1)}
+.su43 .ks43{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 24px}
+.su43 .kr43{display:flex;align-items:center;gap:10px;min-height:44px;padding:6px 12px;background:none;border-bottom:1px solid var(--line2,#232831);font-size:13px;line-height:19px;color:var(--t1)}
 .su43 .kr43 kbd{display:flex;flex:none;min-width:28px;height:28px;padding:0 6px;box-sizing:border-box;align-items:center;justify-content:center;background:var(--base,#14181e);color:#93c0ff;font:inherit;font-size:12px;font-weight:700;white-space:nowrap;border-radius:2px}
 .su43 .sct43{margin-top:16px}
 /* what's new */
 .su43 .nw43{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 12px;align-items:start}
-.su43 .ng43{display:flex;flex-direction:column;gap:2px}
+.su43 .ng43{display:flex;flex-direction:column;gap:0}
 .su43 .nl43{display:flex;align-items:center;gap:10px;height:32px;padding:0 2px;background:none;font-size:13px;font-weight:600;color:var(--t2)}.su43 .nl43.on{color:#86efac}
 .su43 .nl43 i{margin-left:auto;font-style:normal;font-weight:600;opacity:.85}
-.su43 .ni43{padding:10px 12px;background:var(--sub,#1e232b);font-size:14px;line-height:20px;color:var(--t1)}
+.su43 .ni43{padding:10px 12px;background:none;border-bottom:1px solid var(--line2,#232831);font-size:14px;line-height:20px;color:var(--t1)}
 @media (min-width:900px){.su43 .rp43{height:100%;align-items:stretch}.su43 .fm43{min-height:0}.su43 .fm43 textarea.fd43{flex:1;height:auto!important;min-height:120px}.su43 .rp43>.rl43{min-height:0;overflow-y:auto}}
 @media (prefers-reduced-motion:reduce){.su43 .gr43>svg:last-child{transition:none}}
 @media (max-width:899px){
@@ -198,24 +199,27 @@ function fromScreen(){ const t = S.sup43from || ''; return ({ calls: 'Calls', le
   || (t === 'pipeline' ? ({ appraisal: 'Appraisals', listed: 'Listings', sold: 'Sold' })[S.pst] || 'Leads' : ''); }
 const ago = iso => { const d = new Date(iso); return d.toLocaleDateString('en-AU', { day: 'numeric', month: 'short', timeZone: 'Australia/Sydney' }) + ', ' + d.toLocaleTimeString('en-AU', { hour: 'numeric', minute: '2-digit', timeZone: 'Australia/Sydney' }).replace(' ', '').toLowerCase(); };
 
+// short screen recordings made in demo mode (made up people), one per guide, same order as HOW43
+const GV43 = ['make-calls', 'call-back', 'wrong-number', 'pipeline', 'hand-over', 'messages', 'card-drops', 'find-anyone', 'undo', 'do-not-call'];
 const GI43 = ['phone', 'clock', 'warn', 'house', 'users', 'msg', 'drop', 'search', 'back', 'ban'];
 const GC43 = ['#2563eb', '#d97706', '#dc2626', '#16a34a', '#7c3aed', '#0891b2', '#db2777', '#4f46e5', '#64748b', '#b91c1c'];
 // guides, plus matching quick fixes when searching
 function hits43(q){ q = (q || '').toLowerCase().trim();
-  const g = HOW43.map(([t, , steps], i) => ({ t, steps, ic: GI43[i] || 'help', c: GC43[i] || '#2563eb' })).filter(x => !q || (x.t + ' ' + x.steps.join(' ')).toLowerCase().includes(q));
+  const g = HOW43.map(([t, , steps], i) => ({ t, steps, ic: GI43[i] || 'help', c: GC43[i] || '#2563eb', v: GV43[i] })).filter(x => !q || (x.t + ' ' + x.steps.join(' ')).toLowerCase().includes(q));
   const f = q ? FIX43.filter(([t, x]) => (t + ' ' + x).toLowerCase().includes(q)).map(([t, x]) => ({ t, steps: [x], ic: 'warn', c: '#d97706' })) : [];
   return g.concat(f); }
 const tile = (ic, c, cls = '', n = 18) => `<span class="ti43 ${cls}" style="--c:${c}" aria-hidden="true">${ic2(ic, n)}</span>`;
 const TABS43 = [['how', 'help', 'How to', 'How to'], ['report', 'send', 'Report a problem', 'Report'], ['fix', 'warn', 'Quick fixes', 'Fixes'], ['news', 'star', 'What\'s new', 'New']];
+const vid43 = x => x.v ? `<video class="vd43" src="media/howto/${x.v}.mp4" controls muted playsinline loop preload="metadata" aria-label="Video: ${esc(x.t)}"></video>` : '';
 const steps43 = x => x.steps.map((y, i) => `<div class="sp43s" style="--c:${x.c}"><span class="n">${i + 1}</span><span>${esc(y)}</span></div>`).join('');
 const sub43 = x => x.steps.length === 1 ? 'Quick fix' : x.steps.length + ' steps';
 const stuck43 = `<button class="st43b" onclick="su43ask()">${tile('send', '#dc2626', 's', 16)}Still stuck? Report it</button>`;
 // the list of guides; on a phone the open one shows its steps under it
 function list43(s){ const l = hits43(s.q), ph = !desk2(); if (!l.length) return `<div class="no43">No guide for that</div>${stuck43}`;
   const sel = ph ? l.find(x => x.t === s.gt) : (l.find(x => x.t === s.gt) || l[0]);
-  return l.map(x => { const on = x === sel; return `<button class="gr43${on ? ' on' : ''}" style="--c:${x.c}" onclick="su43guide(${esc(JSON.stringify(x.t))})"${on ? ' aria-expanded="true"' : ph ? ' aria-expanded="false"' : ''}>${tile(x.ic, x.c)}<span class="t"><b>${esc(x.t)}</b><small>${sub43(x)}</small></span>${ic2('chev', 18)}</button>${ph && on ? `<div class="ex43">${steps43(x)}</div>` : ''}`; }).join(''); }
+  return l.map(x => { const on = x === sel; return `<button class="gr43${on ? ' on' : ''}" style="--c:${x.c}" onclick="su43guide(${esc(JSON.stringify(x.t))})"${on ? ' aria-expanded="true"' : ph ? ' aria-expanded="false"' : ''}>${tile(x.ic, x.c)}<span class="t"><b>${esc(x.t)}</b><small>${sub43(x)}</small></span>${ic2('chev', 18)}</button>${ph && on ? `<div class="ex43">${vid43(x)}${steps43(x)}</div>` : ''}`; }).join(''); }
 function detail43(s){ const l = hits43(s.q); if (!l.length) return ''; const x = l.find(y => y.t === s.gt) || l[0];
-  return `<div class="gh43">${tile(x.ic, x.c, 'l', 26)}<h2>${esc(x.t)}</h2></div>${steps43(x)}<div class="fl"></div>${stuck43}`; }
+  return `<div class="gh43">${tile(x.ic, x.c, 'l', 26)}<h2>${esc(x.t)}</h2></div>${vid43(x)}${steps43(x)}<div class="fl"></div>${stuck43}`; }
 function howHTML(s){ const ph = !desk2();
   const search = `<label class="sr43">${ic2('search', 18)}<span class="vh43">Search the guides</span><input id="q43" type="search" placeholder="Search guides" value="${esc(s.q || '')}" oninput="su43find(this.value)" autocomplete="off"></label>`;
   return ph ? `<div class="hw43">${search}<div class="gl43" id="gl43">${list43(s)}</div>${stuck43}</div>`
