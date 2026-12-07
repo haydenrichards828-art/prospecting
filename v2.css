@@ -3268,3 +3268,7 @@ body.h-ltab.h-lsheet .ltab3.l15.l54 .lt3>:nth-child(3){display:flex!important}
 /* empty sections disappear: no "No calls or Dignam notes yet" History block when there is nothing in it */
 #main .cr2 .calls2:not(:has(.cc2))>.lab2:first-child,#main .cr2 .calls2>.emptyline{display:none!important}
 #main .cr2 .calls2:not(:has(.cc2)):not(:has(.st28)){display:none!important}
+/* HAY-54: More and What is wrong pop ups are one flush block: no gap between groups, nothing under the last row */
+#sheet.fl58>.sb2{gap:0!important;padding-bottom:0!important}
+#sheet.fl58 .sb2>.g2+.g2{border-top:0!important}
+#sheet.fl58 .sb2>.g2:last-child{border-bottom:0!important}
