@@ -97,7 +97,6 @@ html.nl .cd3:hover{background:var(--sub)!important}html.nl .cd3:hover::before{op
 html.nl .cd3 .cn3{cursor:pointer}
 html.nl .cd3 .ph3{background:var(--sub)!important;border:0!important;border-radius:2px!important;color:var(--t3)}
 html.nl .cd3:hover .ph3{background:var(--rowbg)!important}
-html.nl .bc3.q5 .cd3{height:auto!important;min-height:64px}
 html.nl .bm3{margin-top:auto!important;height:40px!important;border:0!important;border-top:1px solid var(--line2,#232831)!important;border-radius:0!important;background:none!important;color:var(--t2)!important;justify-content:flex-start!important;padding:0 12px!important;font-size:13px!important}
 html.nl .bm3:hover{color:#f2f4f7!important;background:var(--sub)!important}
 html.nl .be3{padding:16px 12px;color:var(--t3);font-size:13px}
@@ -124,8 +123,8 @@ html.nl .eo2 .cl3{border-radius:0!important;background:#16a34a!important;margin-
 html.nl .eo2 .b2.ib{margin-left:6px;background:var(--base)!important}
 html.nl .oh2h .b2{border:0!important;border-radius:2px!important}
 html.nl .eo2 .b2.go4{background:#15803d!important;color:#fff!important}
-/* a column with fewer cards stretches them (up to a third taller) so the column fills instead of leaving a gap; searching packs them tight */
-@media (min-width:900px){html.nl .bc3:not(.q5) .cd3{flex:1 1 0;height:auto!important;min-height:var(--cdh,92px);max-height:calc(var(--cdh,92px)*1.34)}}
+/* (7 Dec) every card is the same height in every column, always (no stretching, no packing while searching) */
+@media (min-width:900px){html.nl .bd3 .cd3,html.nl .bc3.q5 .cd3{flex:none!important;height:var(--cdh,72px)!important;min-height:0!important;max-height:none!important}}
 /* (7 Dec) tighter cards so about 7 fit on a laptop: 48px photo, three short lines, 6px padding */
 @media (min-width:900px){
 html.nl .bd3 .cd3{padding:6px 10px 6px 24px!important;align-items:center!important;gap:10px!important}
