@@ -22,7 +22,8 @@
   function area(rings){ let t = 0; for (const ring of rings){ const la0 = ring[0][1] * Math.PI / 180, kx = 111320 * Math.cos(la0), ky = 110574; let s = 0;
     for (let i = 0; i < ring.length - 1; i++){ s += ring[i][0] * kx * ring[i + 1][1] * ky - ring[i + 1][0] * kx * ring[i][1] * ky; } t += s / 2; } return Math.abs(t); }
 
-  async function q(url){ const r = await fetch(url, { signal: AbortSignal.timeout(12000) }); if (!r.ok) throw new Error(r.status); return r.json(); }
+  // each lookup is tried twice: the government servers sometimes drop a request
+  async function q(url){ for (let i = 0; ; i++){ try { const r = await fetch(url, { signal: AbortSignal.timeout(12000) }); if (!r.ok) throw new Error(r.status); const j = await r.json(); if (j && j.error) throw new Error('service'); return j; } catch (e) { if (i) throw e; } } }
   async function look(r, early){ const k = r.property_id; if (cache[k]) return cache[k];
     const p = `geometry=${(+r.lng).toFixed(6)},${(+r.lat).toFixed(6)}&geometryType=esriGeometryPoint&inSR=4326&spatialRel=esriSpatialRelIntersects&f=json`;
     const lot = await q(`${CAD}/9/query?${p}&returnGeometry=true&outSR=4326&outFields=lotidstring,lotnumber,planlabel`).then(j => (j.features || [])[0] || null).catch(() => null)
