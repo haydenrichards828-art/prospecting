@@ -3244,3 +3244,6 @@ body.h-ltab.h-lsheet .ltab3.l15.l54 .lt3>:nth-child(3){display:flex!important}
 .wr58 .r2{min-height:52px!important}
 .wr58 .rt2 b{white-space:normal;font-size:15px;line-height:20px}
 .wt58{justify-self:end;font-size:13px;font-weight:700;line-height:24px;padding:0 8px;border-radius:2px;white-space:nowrap;background:color-mix(in srgb,var(--c) 18%,transparent);color:color-mix(in srgb,var(--c) 75%,#fff)}
+/* 7 Dec (HAY-53): CRM vendor, Wrong number and Wrong person are gone from under the number; the row only shows when it
+   still has something (old details note, or iD4me on the phone), so the number sits right on the reasons */
+.wn38:empty{display:none!important}

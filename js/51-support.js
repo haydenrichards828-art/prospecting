@@ -14,6 +14,7 @@ const NEWS43 = [
     'Properties: a Filters button for type, price, beds, baths, cars, land, features and words; sort sits inside it.',
     'Leads: each row shows what to do next and the last note, a green call button, and no empty house boxes.',
     'Call screen: no first call tip, Skip has no Undo, and the home side is tidier with one row per sale.',
+    'Call screen: CRM vendor, Wrong number and Wrong person are gone from under the number.',
   ]],
   ['6 Dec', [
     'Call screen: left is the person, right is the home. Beds, baths and cars sit under the photo, result buttons share the phone colours, and phones get iD4me beside the number.',
@@ -51,7 +52,7 @@ const HOW43 = [
     'Tap Call back (3) and pick a time.',
     'They come back on your list at that time, and under follow ups until then.']],
   ['Wrong number, wrong person or no number', 'calls', [
-    'Under the number: Wrong number (no such number) or Wrong person (someone else answers). Either takes that number off the home, and a second number moves up if there is one. Undo shows for a few seconds.',
+    'Tap their name on the call screen to change or clear a wrong number.',
     'iD4me copies the address and opens iD4me in the same tab each time. Copy the number there and it fills itself in when you come back.',
     'If iD4me ever shows a holding page, close that tab and tap iD4me again.']],
   ['Leads, Appraisals, Listings and Sold', 'pipeline', [
