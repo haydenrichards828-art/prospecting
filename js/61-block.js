@@ -23,17 +23,19 @@
     for (let i = 0; i < ring.length - 1; i++){ s += ring[i][0] * kx * ring[i + 1][1] * ky - ring[i + 1][0] * kx * ring[i][1] * ky; } t += s / 2; } return Math.abs(t); }
 
   async function q(url){ const r = await fetch(url, { signal: AbortSignal.timeout(12000) }); if (!r.ok) throw new Error(r.status); return r.json(); }
-  async function look(r){ const k = r.property_id; if (cache[k]) return cache[k];
+  async function look(r, early){ const k = r.property_id; if (cache[k]) return cache[k];
     const p = `geometry=${(+r.lng).toFixed(6)},${(+r.lat).toFixed(6)}&geometryType=esriGeometryPoint&inSR=4326&spatialRel=esriSpatialRelIntersects&f=json`;
     const lot = await q(`${CAD}/9/query?${p}&returnGeometry=true&outSR=4326&outFields=lotidstring,lotnumber,planlabel`).then(j => (j.features || [])[0] || null).catch(() => null)
       // if the pin sits on a boundary or the road, the smallest lot within 12 m
       .then(f => f || q(`${CAD}/9/query?${p}&distance=12&units=esriSRUnit_Meter&returnGeometry=true&outSR=4326&outFields=lotidstring,lotnumber,planlabel`)
         .then(j => (j.features || []).filter(x => x.geometry).sort((a, b) => area(a.geometry.rings) - area(b.geometry.rings))[0] || null).catch(() => null));
+    // show the block and its size straight away; the planning rules fill in when they arrive
+    if (early && lot) try { early({ lot, m2: lot.geometry ? Math.round(area(lot.geometry.rings)) : null, zone: null, pending: 1 }); } catch {}
     // planning layers are read at the middle of the lot (the pin can sit on the road), each tried twice
     let c = [+r.lng, +r.lat]; if (lot && lot.geometry){ const ring = lot.geometry.rings[0]; c = [ring.reduce((s2, v) => s2 + v[0], 0) / ring.length, ring.reduce((s2, v) => s2 + v[1], 0) / ring.length]; }
     const pc = `geometry=${c[0].toFixed(6)},${c[1].toFixed(6)}&geometryType=esriGeometryPoint&inSR=4326&spatialRel=esriSpatialRelIntersects&f=json`;
     const one = async id => { for (let i = 0; i < 2; i++){ try { const j = await q(`${EPI}/${id}/query?${pc}&returnGeometry=false&outFields=LAY_CLASS,SYM_CODE`); if (j && !j.error) return (j.features || [])[0]?.attributes || null; } catch {} } return undefined; };
-    const zone = await one(2), [minLot, height, fsr] = await Promise.all([one(4), one(5), one(1)]);
+    const [zone, minLot, height, fsr] = await Promise.all([one(2), one(4), one(5), one(1)]);
     const d = { lot, zone, minLot, height, fsr, m2: lot && lot.geometry ? Math.round(area(lot.geometry.rings)) : null };
     if (zone === undefined || !lot) return d;   // something did not answer: show what came back, ask again next time
     return (cache[k] = d); }
@@ -57,7 +59,8 @@
       ${row('cal', 'Owned', r.last_sale_date ? `${y} year${y === 1 ? '' : 's'}, bought ${String(r.last_sale_date).slice(0, 4)}${r.last_sale_price ? ' for ' + price2(r.last_sale_price) : ''}` : '')}
       ${r.fire_zone ? row('fire', 'Bushfire', r.fire_zone === 'Vegetation Buffer' ? 'Bushfire prone, bush edge' : 'Bushfire prone, in bushland', 'wn') : ''}
       ${r.flood_zone ? row('drop', 'Flood', 'Flood planning area', 'wn') : ''}
-      ${!d.lot && !d.zone ? `<p class="no61">The NSW map services did not answer. Try again in a minute.</p>` : ''}`; }
+      ${d.pending ? '<div class="sk61"></div><div class="sk61"></div><div class="sk61"></div>' : ''}
+      ${!d.pending && !d.lot && !d.zone ? `<p class="no61">The NSW map services did not answer. Try again in a minute.</p>` : ''}`; }
 
   // ---- the map: scroll or pinch to zoom, drag to move, double click to zoom in. Lot lines always on. ----
   // Built from plain images (the NSW photo and lot lines for exactly what is on screen) moved with CSS while you zoom,
@@ -69,7 +72,7 @@
     const b = `${(v.x - v.res * w / 2).toFixed(1)},${(v.y - v.res * h / 2).toFixed(1)},${(v.x + v.res * w / 2).toFixed(1)},${(v.y + v.res * h / 2).toFixed(1)}`;
     return [`https://maps.six.nsw.gov.au/arcgis/rest/services/public/NSW_Imagery/MapServer/export?bbox=${b}&bboxSR=3857&imageSR=3857&size=${W2},${H2}&format=jpg&f=image`,
       `${CAD}/export?bbox=${b}&bboxSR=3857&imageSR=3857&size=${W2},${H2}&layers=show:9&format=png32&transparent=true&f=image`]; };
-  function outline(v, w, h){ const d = cur && cache[cur.property_id]; if (!d || !d.lot || !d.lot.geometry) return '';
+  function outline(v, w, h){ const d = cur && (cache[cur.property_id] || cur._d61); if (!d || !d.lot || !d.lot.geometry) return '';
     return d.lot.geometry.rings.map(ring => `<polygon points="${ring.map(([lo, la]) => ((mx(lo) - v.x) / v.res + w / 2).toFixed(1) + ',' + ((v.y - my(la)) / v.res + h / 2).toFixed(1)).join(' ')}"/>`).join(''); }
   function layer(v){ const { w, h } = mp, [a1, a2] = urls(v, w, h), L = document.createElement('div'); L.className = 'ly61';
     L.innerHTML = `<img src="${a1}" alt="" onerror="this.style.visibility='hidden'"><img class="ln61" src="${a2}" alt="" onerror="this.style.visibility='hidden'"><svg viewBox="0 0 ${w} ${h}" aria-hidden="true">${outline(v, w, h)}</svg>`;
@@ -82,11 +85,11 @@
     im.addEventListener('load', done); im.addEventListener('error', done); }, 220); }
   function zoomAt(px, py, f){ const v = mp.v, nr = Math.min(6, Math.max(0.04, v.res / f)), ox = px - mp.w / 2, oy = py - mp.h / 2;
     const gx = v.x + ox * v.res, gy = v.y - oy * v.res; v.res = nr; v.x = gx - ox * nr; v.y = gy + oy * nr; place(); refresh(); }
-  function fitLot(){ const d = cur && cache[cur.property_id]; if (!mp || !d || !d.lot || !d.lot.geometry) return;
+  function fitLot(){ const d = cur && (cache[cur.property_id] || cur._d61); if (!mp || !d || !d.lot || !d.lot.geometry) return false;
     const pts = d.lot.geometry.rings.flat(), xs = pts.map(p2 => mx(p2[0])), ys = pts.map(p2 => my(p2[1]));
     const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
     mp.v = { x: (x0 + x1) / 2, y: (y0 + y1) / 2, res: Math.min(6, Math.max(0.06, Math.max((x1 - x0) / (mp.w * 0.42), (y1 - y0) / (mp.h * 0.42)))) };
-    mp.el.querySelectorAll('.ly61').forEach(x => x.remove()); const L = layer(mp.v); mp.el.querySelector('.st61').append(L); place(); }
+    mp.el.querySelectorAll('.ly61').forEach(x => x.remove()); const L = layer(mp.v); mp.el.querySelector('.st61').append(L); place(); return true; }
   function mapInit(r){ const el = document.getElementById('mp61'); if (!el) return; const bx = el.getBoundingClientRect();
     mp = { el, w: Math.round(bx.width), h: Math.round(bx.height), v: { x: mx(+r.lng), y: my(+r.lat), res: 90 / Math.max(300, bx.width) } };
     el.querySelector('.st61').append(layer(mp.v)); place();
@@ -100,7 +103,7 @@
       if (pinch) zoomAt((a3[0] + b3[0]) / 2 - b2.left, (a3[1] + b3[1]) / 2 - b2.top, dd / pinch); pinch = dd; });
     const up = e => { pts.delete(e.pointerId); pinch = 0; if (!pts.size) el.classList.remove('drag'); };
     el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
-    if (cache[r.property_id]) fitLot(); }
+    if ((cache[r.property_id] || r._d61) && fitLot()) r._fit61 = 1; }
 
   let cur = null;
   window.paint61 = function(){ const r = cur; if (!r) return; const fc = document.getElementById('fc61'); if (!fc) return; const d = cache[r.property_id] || (r._d61);
@@ -110,7 +113,8 @@
     if (r.lat == null || r.lng == null){ openSheet2(esc(r.street_address || 'House'), `<p class="note">No map position for this home yet.</p><a class="b2 pri" href="${svUrl(r)}" target="_blank" rel="noopener">${ic2('eye', 18)}Street View</a>`); return; }
     openSheet2(esc([r.street_address, r.suburb].filter(Boolean).join(', ') || 'House'), `<div class="bl61" id="bl61"><div class="ph61" id="mp61" role="img" aria-label="Aerial photo with lot lines. Scroll or pinch to zoom, drag to move."><div class="st61"></div><span class="credit">Imagery and lots © NSW Spatial Services · Planning © NSW DPHI</span></div><div class="fc61" id="fc61"></div></div>`);
     $('#sheet').classList.add('wide2', 'wide61'); paint61(); setTimeout(() => mapInit(r), 0);
-    look(r).then(d => { if (cur !== r) return; r._d61 = d; paint61(); if (d.lot) { cache[r.property_id] = cache[r.property_id] || d; fitLot(); } }).catch(() => {}); };
+    const early = d => { if (cur !== r) return; r._d61 = d; paint61(); if (d.lot && !r._fit61 && fitLot()) r._fit61 = 1; };
+    look(r, early).then(d => { if (cur !== r) return; r._d61 = d; paint61(); if (d.lot && !r._fit61 && fitLot()) r._fit61 = 1; }).catch(() => {}); };
 
   if (document.getElementById('css61')) return;
   const st = document.createElement('style'); st.id = 'css61'; st.textContent = `
@@ -131,7 +135,7 @@
 .f61.ok>span{color:#86efac}.f61.ok b{color:#86efac}.f61.wn>span{color:#fca5a5}
 .sv61{margin-top:16px;justify-content:center}
 .no61{margin:12px 0 0;font-size:13px;color:var(--t3)}
-.ld61{display:flex;flex-direction:column;gap:8px}.sk61{height:46px;background:var(--sub,#1e232b);border-radius:2px;animation:sk61 1.2s ease-in-out infinite alternate}
+.ld61{display:flex;flex-direction:column;gap:8px}.sk61{height:46px;margin-top:8px;background:var(--sub,#1e232b);border-radius:2px;animation:sk61 1.2s ease-in-out infinite alternate}
 @media (prefers-reduced-motion:reduce){.ly61{transition:none}}
 @keyframes sk61{from{opacity:.5}to{opacity:1}}@media (prefers-reduced-motion:reduce){.sk61{animation:none}}
 @media (max-width:899px){.bl61{grid-template-columns:1fr}.ph61{height:auto;min-height:0;aspect-ratio:4/3}}
