@@ -3040,3 +3040,12 @@ body .leaflet-container,body .maplibregl-map{font-family:Inter,system-ui,-apple-
   #lrows2 .lg3{grid-template-columns:44px minmax(0,1fr) 20px}
   #lrows2 .ac3 .ch3{display:block}
 }
+/* (7 Dec) Card drops suburb finder: just the search box; suburbs show as a dropdown only while typing */
+.dlw16{display:block!important;padding-right:clamp(16px,2vw,28px)}
+.dlw16>.dl16{padding-bottom:40vh}
+.sf16{position:sticky!important;top:0;z-index:6;margin:0!important;padding:10px 0 8px!important;background:var(--base);max-height:none!important;display:block!important;max-width:820px;border-bottom:0!important}
+.sfi16{max-width:360px}
+.sf16{overflow:visible!important}
+.sf16 .sfl16{display:none!important}
+.sf16.open .sfl16{display:flex!important;flex-direction:column!important;position:absolute;left:0;top:100%;width:360px;max-width:calc(100vw - 32px);max-height:min(360px,60vh);overflow-y:auto;background:var(--panel);box-shadow:0 8px 24px rgba(0,0,0,.45);padding:4px;gap:2px;z-index:7}
+.sf16.open .sfc16{min-height:40px}

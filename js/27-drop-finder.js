@@ -14,12 +14,15 @@
     let i = 0; const body = html.replace(/class="dsub16"/g, () => `class="dsub16" id="sf16_${i++}"`);
     const q = (S.sf16 || '').toLowerCase();
     const chips = list.map((s, k) => `<button class="sfc16${s.left ? '' : ' done'}" data-k="${k}" data-n="${esc(s.name.toLowerCase())}"${q && !s.name.toLowerCase().includes(q) ? ' hidden' : ''} onclick="goSub16(${k})"><b>${esc(nice(s.name))}</b><span>${s.left || 'Done'}</span></button>`).join('');
-    return `<div class="dlw16"><nav class="sf16 noprint" aria-label="Suburbs"><label class="sfi16">${ic2('search', 16)}<input type="search" placeholder="Find a suburb" value="${esc(S.sf16 || '')}" oninput="findSub16(this.value)" onkeydown="if(event.key==='Enter'){const b=document.querySelector('.sfc16:not([hidden])');b&&b.click();this.blur()}" autocomplete="off" aria-label="Find a suburb"></label><div class="sfl16">${chips}</div></nav>${body}</div>`; }; })(window.dropListHTML);
+    return `<div class="dlw16"><nav class="sf16 noprint${q ? ' open' : ''}" aria-label="Suburbs"><label class="sfi16">${ic2('search', 16)}<input type="search" placeholder="Find a suburb" value="${esc(S.sf16 || '')}" oninput="findSub16(this.value)" onkeydown="if(event.key==='Enter'){const b=document.querySelector('.sfc16:not([hidden])');b&&b.click();this.blur()}else if(event.key==='Escape'){this.value='';findSub16('');this.blur()}" autocomplete="off" aria-label="Find a suburb"></label><div class="sfl16">${chips}</div></nav>${body}</div>`; }; })(window.dropListHTML);
 
+  // (7 Dec) the suburb list only shows as a dropdown while you type
   window.findSub16 = function(v){ S.sf16 = v; const q = v.trim().toLowerCase();
+    document.querySelector('.sf16')?.classList.toggle('open', !!q);
     document.querySelectorAll('.sfc16').forEach(b => { b.hidden = !!q && !b.dataset.n.includes(q); }); };
 
   window.goSub16 = function(k){ const el = document.getElementById('sf16_' + k); if (!el) return;
+    const inp = document.querySelector('.sfi16 input'); if (inp){ inp.value = ''; inp.blur(); } findSub16('');
     if (el.tagName === 'DETAILS') el.open = true;
     // land just below the finder bar when it sits above the list (phones and small laptops)
     const nav = document.querySelector('.sf16'), r = nav && nav.getBoundingClientRect();
