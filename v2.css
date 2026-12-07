@@ -3052,3 +3052,9 @@ body .leaflet-container,body .maplibregl-map{font-family:Inter,system-ui,-apple-
 .sf16 .sfl16{display:none!important}
 .sf16.open .sfl16{display:flex!important;flex-direction:column!important;position:absolute;left:0;top:100%;width:360px;max-width:calc(100vw - 32px);max-height:min(360px,60vh);overflow-y:auto;background:var(--panel);box-shadow:0 8px 24px rgba(0,0,0,.45);padding:4px;gap:2px;z-index:7}
 .sf16.open .sfc16{min-height:40px}
+/* HAY-45: group bars on Leads, Appraisals and Listings fold up with a tap; a chevron on the right points down when open */
+.f45{cursor:pointer;user-select:none}
+.f45 .cv45,.f45>span .cv45{display:flex!important;width:auto!important;height:auto!important;background:none!important;margin-left:auto;transform:rotate(90deg);transition:transform .15s;color:inherit;opacity:.9}
+.f45.shut45 .cv45{transform:none}
+.f45:focus-visible{outline:2px solid #fff;outline-offset:-2px}
+.ltab3 .hid45{display:none!important}
