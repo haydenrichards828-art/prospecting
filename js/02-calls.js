@@ -173,11 +173,14 @@ function pickSheet2(id){
 }
 
 // ---------- the list: pick who to call ----------
-// HAY-38: a coloured tile where the empty house box was: last result (icon, ×2 for repeats), Dignam spoke to them, or New
+// HAY-38: a coloured tile with the last result (icon, ×2 for repeats), Dignam spoke to them, or New.
+// HAY-43: the house photo fills the tile again, the result sits in a coloured strip along its bottom; no photo shows the plain tile
 function tile3(r){ let o=r.today_outcome, n=1; if(!o){ const g=callGroups(r); if(g.length){ o=g[0].o; n=g[0].n; } else if(r.callback) o='call_back'; }
-  if(o){ const k=OC2[o]||OC2.no_answer, t=(LABEL[o]||o)+(n>1?' ×'+n:''); return `<div class="st3" style="--c:${k[0]}" title="${esc(t)}" role="img" aria-label="${esc(t)}">${ic2(k[2],20,'#fff')}${n>1?`<i>×${n}</i>`:''}</div>`; }
-  const d=dignamLast(r); if(d&&d.when) return `<div class="st3 dg" title="Dignam spoke to them" role="img" aria-label="Dignam spoke to them">${ic2('users',20,'#fff')}</div>`;
-  return `<div class="st3 nw" title="Not called yet">New</div>`; }
+  const u=aerialUrl(r,PH_SMALL[0],PH_SMALL[1]), img=u?`<img src="${u}" alt="" loading="lazy" onerror="this.parentNode.classList.remove('p3');this.remove()">`:'', pc=u?' p3':'';
+  const strip=(ic,x)=>`<span class="sb3">${ic2(ic,14,'#fff')}${x}</span>`;
+  if(o){ const k=OC2[o]||OC2.no_answer, t=(LABEL[o]||o)+(n>1?' ×'+n:''), x=n>1?`<i>×${n}</i>`:''; return `<div class="st3${pc}" style="--c:${k[0]}" title="${esc(t)}" role="img" aria-label="${esc(t)}">${ic2(k[2],20,'#fff')}${x}${img}${strip(k[2],x)}</div>`; }
+  const d=dignamLast(r); if(d&&d.when) return `<div class="st3 dg${pc}" title="Dignam spoke to them" role="img" aria-label="Dignam spoke to them">${ic2('users',20,'#fff')}${img}${strip('users','')}</div>`;
+  return `<div class="st3 nw${pc}" title="Not called yet">New${img}</div>`; }
 function drawList2(){
   const all=queue(), cbs=all.filter(r=>r.callback), rest=all.filter(r=>!r.callback);
   const subs=[]; rest.forEach(r=>{ const k=grp(r)||'Suburb unknown'; let s=subs.find(x=>x[0]===k); if(!s) subs.push(s=[k,0,0]); s[2]++; if(!r.today_outcome) s[1]++; });
