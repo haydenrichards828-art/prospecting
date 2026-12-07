@@ -75,3 +75,9 @@ Menu position, filters, tags on a person, big name style, overall text weight, p
 - Change one screen at a time so any change is easy to undo.
 - Before handing back, compare your screenshots against this profile and fix clear misses.
 - Never let a UI change slow the call loop: calling, typing a note and logging a result.
+
+## Calm by default (7 Dec, Hayden: "too colourful, text too big, make it mellow like the Settings tab")
+- The Settings tab is the reference screen. Most screens should feel like it: dark rows, dark icon tiles with the icon in colour, 14px text (12 to 13px for the second line), small page headings (about 17px).
+- Full colour fills are for the ONE main action on a screen (Send, Call). Not for tabs, not for list icons, not for step numbers.
+- Tabs are a small joined switch (about 36px tall), sized to their words, not a full width banner. Chosen tab is soft blue (#1e3a5f), not bright blue.
+- Keep pages narrow enough to read (about 1100px max) instead of stretching everything edge to edge.
