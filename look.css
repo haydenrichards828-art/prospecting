@@ -40,3 +40,26 @@ html.nl .lgb3.od i,html.nl .lgb3.td i{display:none!important}
 
 /* Secondary text a touch brighter so it is easy to read */
 html.nl{--t3:#9aa3b0}
+
+/* Map or List and other small switches (.seg): joined, chosen one blue */
+html.nl .seg{gap:2px!important;padding:0!important;background:none!important}
+html.nl .seg button{background:var(--btn)!important;color:#f2f4f7!important;border-radius:0!important}
+html.nl .seg button.on{background:var(--acc)!important;color:#fff!important}
+html.nl .seg button:first-child{border-radius:2px 0 0 2px!important}html.nl .seg button:last-child{border-radius:0 2px 2px 0!important}
+
+/* Card drops list: each street is a solid bar, each house a filled row with a green edge */
+html.nl .ds16{background:none!important;border:0!important;border-radius:0!important;margin-bottom:8px}
+html.nl .dsh16{background:var(--btn);border-bottom:0!important;margin-bottom:2px}
+html.nl .dsh16 span{color:#c3cad4!important}
+html.nl .dsh16 button{background:#3a4250!important;border:0!important;border-radius:2px!important;font-weight:600}
+html.nl .dr16{background:var(--sub)!important;border-top:0!important;border-left:4px solid #16a34a!important;margin-top:2px}
+html.nl .dr16:first-of-type{margin-top:0}
+html.nl .dr16:hover{background:var(--rowbg)!important}
+html.nl .dr16.on{border-left-color:#3a4250!important}
+html.nl .dc16{border-radius:2px!important}
+html.nl .dr16.on .dc16{background:#15803d!important;border-color:#15803d!important;color:#fff!important}
+html.nl .dg16{background:#15803d!important;color:#fff!important;border-radius:2px!important;font-weight:700}
+html.nl .dw16{color:#c3cad4}
+html.nl .sfi16{border:0!important;border-radius:2px!important;background:var(--sub)!important;border-left:3px solid transparent!important}
+html.nl .sfi16:focus-within{border-left-color:var(--acc)!important}
+html.nl .sfc16{border-radius:0!important}
