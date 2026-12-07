@@ -123,6 +123,7 @@ async function sup(action, body){
 .su43 .sr43{flex:none;display:flex;align-items:center;gap:8px;height:40px;padding:0 12px;background:var(--sub,#1e232b);color:var(--t3);cursor:text}
 .su43 .sr43 input{flex:1;min-width:0;height:38px;border:0;background:none;color:var(--t1);font:inherit;font-size:14px;outline:none;padding:0}
 .su43 .sr43:focus-within{box-shadow:inset 0 0 0 2px #93c0ff}
+.su43 .sr43 input:focus,.su43 .sr43 input:focus-visible{outline:none!important;box-shadow:none!important;border-radius:0}
 /* how to */
 .su43 .hw43{height:100%;min-height:0;display:grid;grid-template-columns:minmax(240px,320px) minmax(0,1fr);gap:12px}
 .su43 .gc43{min-height:0;display:flex;flex-direction:column;gap:8px}
