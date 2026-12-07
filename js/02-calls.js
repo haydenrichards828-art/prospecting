@@ -175,12 +175,13 @@ function pickSheet2(id){
 // ---------- the list: pick who to call ----------
 // HAY-38: a coloured tile with the last result (icon, ×2 for repeats), Dignam spoke to them, or New.
 // HAY-43: the house photo fills the tile again, the result sits in a coloured strip along its bottom; no photo shows the plain tile
+// HAY-38 (7 Dec): with a photo the tile holds only the photo and the strip (no New word or icon underneath to show through)
 function tile3(r){ let o=r.today_outcome, n=1; if(!o){ const g=callGroups(r); if(g.length){ o=g[0].o; n=g[0].n; } else if(r.callback) o='call_back'; }
-  const u=aerialUrl(r,PH_SMALL[0],PH_SMALL[1]), img=u?`<img src="${u}" alt="" loading="lazy" onerror="this.parentNode.classList.remove('p3');this.remove()">`:'', pc=u?' p3':'';
-  const strip=(ic,x)=>`<span class="sb3">${ic2(ic,14,'#fff')}${x}</span>`;
-  if(o){ const k=OC2[o]||OC2.no_answer, t=(LABEL[o]||o)+(n>1?' ×'+n:''), x=n>1?`<i>×${n}</i>`:''; return `<div class="st3${pc}" style="--c:${k[0]}" title="${esc(t)}" role="img" aria-label="${esc(t)}">${ic2(k[2],20,'#fff')}${x}${img}${strip(k[2],x)}</div>`; }
-  const d=dignamLast(r); if(d&&d.when) return `<div class="st3 dg${pc}" title="Dignam spoke to them" role="img" aria-label="Dignam spoke to them">${ic2('users',20,'#fff')}${img}${strip('users','')}</div>`;
-  return `<div class="st3 nw${pc}" title="Not called yet">New${img}</div>`; }
+  const d=!o&&dignamLast(r), dg=!!(d&&d.when), k=o?(OC2[o]||OC2.no_answer):null, u=aerialUrl(r,PH_SMALL[0],PH_SMALL[1]);
+  const t=o?(LABEL[o]||o)+(n>1?' ×'+n:''):dg?'Dignam spoke to them':'Not called yet', cls=o?'':dg?' dg':' nw', bg=o?` style="--c:${k[0]}"`:'', ico=o?k[2]:'users', x=n>1?`<i>×${n}</i>`:'';
+  const plain=o||dg?`${ic2(ico,20,'#fff')}${x}`:'New';
+  if(u) return `<div class="st3 p3${cls}"${bg} title="${esc(t)}" role="img" aria-label="${esc(t)}" data-plain="${esc(plain)}"><img src="${u}" alt="" loading="lazy" onerror="const p=this.parentNode;p.classList.remove('p3');p.innerHTML=p.dataset.plain">${o||dg?`<span class="sb3">${ic2(ico,14,'#fff')}${x}</span>`:''}</div>`;
+  return `<div class="st3${cls}"${bg} title="${esc(t)}" role="img" aria-label="${esc(t)}">${plain}</div>`; }
 function drawList2(){
   const all=queue(), cbs=all.filter(r=>r.callback), rest=all.filter(r=>!r.callback);
   const subs=[]; rest.forEach(r=>{ const k=grp(r)||'Suburb unknown'; let s=subs.find(x=>x[0]===k); if(!s) subs.push(s=[k,0,0]); s[2]++; if(!r.today_outcome) s[1]++; });

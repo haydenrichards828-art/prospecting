@@ -3059,7 +3059,7 @@ body .leaflet-container,body .maplibregl-map{font-family:Inter,system-ui,-apple-
 .ltab3 .hid45{display:none!important}
 /* Calls list (HAY-43): house photo back in the row tile, last result as a coloured strip along its bottom */
 #lrows2 .st3{position:relative;overflow:hidden;width:56px;height:56px}
-#lrows2 .st3 img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+#lrows2 .st3>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 #lrows2 .st3 .sb3{display:none}
 #lrows2 .st3.p3 .sb3{position:absolute;left:0;right:0;bottom:0;height:18px;display:flex;align-items:center;justify-content:center;gap:2px;background:var(--c)}
 #lrows2 .st3.dg .sb3{background:var(--lst)}
