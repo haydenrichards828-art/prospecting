@@ -2987,3 +2987,42 @@ body .leaflet-container,body .maplibregl-map{font-family:Inter,system-ui,-apple-
   body.cl38 nav.side2{border-right-color:var(--line2)!important}
 }
 @media (min-width:900px) and (max-width:1279px){body.cl38{--rw38:236px}}
+/* HAY-34 round 3 (7 Dec): tidier home side on a computer, phone name spacing and a joined beds strip */
+.fh6{display:none!important}
+#main .call2.cb52 .cr2 .lab2.h52{display:flex;align-items:center;gap:8px;margin:0 0 10px!important;font-size:15px;font-weight:700;color:var(--t1)}
+#main .call2.cb52 .cr2 .lab2.h52>i{flex:none;display:grid;place-items:center;width:22px;height:22px;border-radius:4px}
+#main .call2.cb52 .cr2 .lab2.h52 .n28{margin-left:auto}
+#main .call2.cb52 .cr2 .calls2,#main .call2.cb52 .cr2 .sales2{padding:14px 16px!important}
+#main .call2.cb52 .cr2 .calls2{border-bottom:1px solid #232831!important}
+#main .call2.cb52 .cr2 .sales2{border-top:0!important}
+#main .call2.cb52 .cr2 .cc2{border-radius:0!important;background:var(--sub)!important}
+#main .call2.cb52 .cr2 .sls28{display:flex;flex-direction:column;gap:4px}
+#main .call2.cb52 .cr2 .sr52,#main .call2.cb52 .cr2 .str28>div{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;grid-template-areas:"l w g p";align-items:baseline;column-gap:10px;padding:9px 12px;background:var(--sub);font-size:14px;line-height:20px}
+#main .call2.cb52 .cr2 .sr52 b{grid-area:l;font-weight:700;color:var(--t1)}
+#main .call2.cb52 .cr2 .sr52>span{grid-area:w;color:var(--t2)}
+#main .call2.cb52 .cr2 .sr52 em{grid-area:g;font-style:normal;font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#main .call2.cb52 .cr2 .sr52 strong{grid-area:p;font-weight:700;color:var(--t1);text-align:right}
+#main .call2.cb52 .cr2 .sr52 small{grid-column:1/-1;font-size:12px;color:var(--t2)}
+#main .call2.cb52 .cr2 .str28{gap:4px}
+#main .call2.cb52 .cr2 .str28>div{grid-template-columns:minmax(0,1fr) auto auto;grid-template-areas:"l w p"}
+#main .call2.cb52 .cr2 .str28 b{grid-area:l;font-size:14px;font-weight:700}
+#main .call2.cb52 .cr2 .str28 small{grid-area:w;grid-column:auto;font-size:14px;color:var(--t2)}
+#main .call2.cb52 .cr2 .str28 em{grid-area:p;font-size:14px;font-weight:700;min-width:56px}
+#main .call2.cb52 .cr2 .st28{margin-top:16px!important;padding-top:0!important;border-top:0!important}
+#main .call2.cb52 .cr2 .sales2.ns52 .st28{margin-top:0!important}
+/* facts: equal cells that wrap to a second row instead of cutting words off; thin lines between them */
+#main .call2.cb52 .cr2 .xg2{display:flex!important;flex-wrap:wrap;gap:1px!important;background:#232831;border-bottom:1px solid #232831}
+#main .call2.cb52 .cr2 .xr2{flex:1 1 96px;border-left:0!important;background:var(--panel)!important;display:flex!important;flex-direction:column;gap:2px;text-align:left}
+#main .call2.cb52 .cr2 .xr2 b{font-size:15px;line-height:20px}
+#main .call2.cb52 .cr2 .xr2 em{font-size:12px;line-height:16px;color:var(--t2);white-space:normal!important;overflow:visible!important}
+#main .call2.cb52 .cr2 .xr2 em.hot{color:var(--ok)}
+#main .call2.cb52 .cr2 .v23t em{display:none}
+/* phone: room between name and address; beds, baths and cars as one joined strip under the photo */
+.pcall2.cb52p .pidr2 h1{line-height:1.1!important;margin:0!important}
+.pcall2.cb52p .pidr2 .cp2{display:block!important;margin:8px 0 0!important;min-height:0!important;font-size:15px;line-height:22px;color:var(--t1)!important}
+.pcall2.cb52p .pidr2 .cp2 .cpl{margin-left:6px;vertical-align:-5px}
+.pcall2.cb52p .ph52{gap:0!important}
+.pcall2.cb52p .ph52 .photo2{border-radius:4px 4px 0 0!important}
+.pcall2.cb52p .ph52 .icons2{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:1px!important;justify-content:stretch!important;background:#232831;border-radius:0 0 4px 4px;overflow:hidden}
+.pcall2.cb52p .ph52 .icons2 span{justify-content:center;gap:3px!important;padding:5px 0;background:var(--sub);font-size:14px;font-weight:700;color:var(--t1)}
+.pcall2.cb52p .ph52 .icons2 span:nth-child(n+4){display:none!important}

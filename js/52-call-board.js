@@ -7,7 +7,34 @@
 // 6 Dec, Hayden: result buttons use the phone colours (tinted, not solid), beds, baths and cars sit right under the photo
 // (left is the person, right is the home), and the phone looks more like the computer: photo with beds, baths and cars
 // on the right of the name, a square Find in iD4me beside the number, and the rows as one row of tiles.
+// 7 Dec, Hayden, round 3: the first call tip (1 call, 2 notes, 3 what happened) is gone; Skip has no Undo message; on a
+// computer the home side is tidier: short headings with a coloured icon tile, sales and street sales as one row each in
+// dark blocks; on a phone the name and address have room between them and beds, baths and cars are one joined strip
+// under the photo.
 (function(){
+  // no first call tip
+  window.hint6 = function(){};
+  // Skip: straight to the next person, no Undo message
+  window.skipCard = function(pid){ const ms = S.tm && S.tm.pid === pid && S.tm.shown ? Date.now() - S.tm.shown : 0;
+    api('work_event', { kind: 'skip', property_id: pid, ms }).catch(() => {});
+    S.tm = null; S.skipped.add(pid); drawList(); scrollTo(0, 0); };
+  // home side headings: a coloured icon tile and a short title (a count stays)
+  const HEAD = [['.calls2', 'History', 'phone', '#2563eb'], ['.sales2', 'Sales', 'trend', '#16a34a'], ['.st28', 'Their street', 'house', '#d97706']];
+  function heads(cr){
+    for (const [box, t, i, c] of HEAD) cr.querySelectorAll(`${box} > .lab2`).forEach(l => { if (l.classList.contains('h52')) return;
+      const n = l.querySelector('.n28'); l.classList.add('h52'); l.innerHTML = `<i style="background:${c}">${ic2(i, 14, '#fff')}</i>${t}`; if (n) l.append(' ', n); });
+  }
+  // each sale on one row: Bought 2020 +$158k ... $350k
+  function saleRows(cr){
+    cr.querySelectorAll('.sales2 .tl2').forEach(t => {
+      const lab = t.querySelector('.tlh2 b'), val = t.querySelector('.tlh2 em'), sm = t.querySelector('small:not(.agy2)'), g = sm && sm.querySelector('.gain2');
+      const when = sm ? sm.firstChild && sm.firstChild.nodeType === 3 ? sm.firstChild.textContent.trim() : '' : '';
+      const gain = g ? g.textContent.replace(/\s+in\s.*$/, '') : '', agy = t.querySelector('.agy2');
+      const row = document.createElement('div'); row.className = 'sr52';
+      row.innerHTML = `<b>${esc(lab ? lab.textContent : '')}</b><span>${esc(when)}</span>${gain ? `<em class="${g.className}">${esc(gain)}</em>` : '<em></em>'}<strong style="${val && val.style.color && !/t1/.test(val.style.color) ? 'color:' + val.style.color : ''}">${esc(val ? val.textContent : '')}</strong>${agy ? `<small>${esc(agy.textContent)}</small>` : ''}`;
+      t.replaceWith(row);
+    });
+  }
   const DOTS = { strong: 3, some: 2, weak: 1 };
   function board(){
     const c = document.querySelector('#main .call2'); if (!c || !desk2()) return;
@@ -40,6 +67,8 @@
     const rm = cl.querySelector('.rm28'), pc = cr.querySelector('.pcol2');
     if (rm && pc){ rm.classList.add('rm52'); const ph = pc.querySelector('.photo2'); ph ? ph.after(rm) : pc.prepend(rm); }
 
+    heads(cr); saleRows(cr);
+    const q = cr.querySelector('.v23t .q23'); if (q && /estimate/i.test(q.textContent)) q.textContent = 'Add';
     // facts strip: add Bought beside Value when there is a sale on record
     const r = typeof curCall === 'function' && curCall();
     if (r && !cr.querySelector('.b52')){

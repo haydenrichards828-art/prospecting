@@ -10,6 +10,9 @@ NAVI.support = ['#0891b2', 'help'];
 
 // ---------- what's new, newest first (Sydney dates) ----------
 const NEWS43 = [
+  ['7 Dec', [
+    'Call screen: no first call tip, Skip has no Undo, and the home side is tidier with one row per sale.',
+  ]],
   ['6 Dec', [
     'Call screen: left is the person, right is the home. Beds, baths and cars sit under the photo, result buttons share the phone colours, and phones get iD4me beside the number.',
     'The Calls list shows a coloured tile with each person\'s last result (or New) instead of the empty house box, and the call button is solid green.',
