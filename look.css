@@ -1,0 +1,42 @@
+/* New look (Dec 2026), built from Hayden's taste profile.
+   Everything here only applies when <html> has the class "nl".
+   Turn it off: add ?look=old to the address (or ?look=new to turn it back on).
+   Remove it for good: delete this file's <link> and the small script above it in index.html. */
+
+/* Surfaces: mid dark, filled blocks instead of lines */
+html.nl{--base:#14181e;--panel:#171b21;--sub:#1e232b;--rowbg:#232933;--btn:#2c333e;--hair:#14181e;--line2:#14181e}
+
+/* Square edges everywhere (rule 662 in v2.css rounds most things to 8px) */
+html.nl .b2,html.nl .rp2,html.nl .ends2 button,html.nl .ib2,html.nl .num2,html.nl .pnum2,html.nl .vseg,html.nl .seg,html.nl .seg2,html.nl .g2,html.nl .cc2,html.nl .warn2,html.nl .photo2,html.nl .ltab2,html.nl .toast,html.nl .sugg2,html.nl .opts3 button,html.nl .later2 button,html.nl .th3,html.nl .rs2,html.nl .wc2,html.nl .wl2,html.nl details.sec,html.nl .dsplit .dmap,html.nl textarea.note2,html.nl textarea.pnote2,html.nl button,html.nl .btnlike,html.nl input,html.nl select,html.nl textarea,html.nl .card,html.nl .tile,html.nl .tsearch{border-radius:2px!important}
+
+/* Joined bars: outcome buttons, Skip and More, tabs */
+html.nl .bar2x{gap:2px!important;border-radius:2px!important}
+html.nl .bar2x .k,html.nl .ends2 .k{display:none!important}
+html.nl .ends2{gap:2px!important}
+html.nl .seg2{gap:2px!important;padding:0!important;background:none!important}
+html.nl .seg2 button{background:var(--btn)!important;color:#f2f4f7!important}
+html.nl .seg2 button.on{background:var(--acc)!important;color:#fff!important}
+
+/* Notes: dark fill, no border, blue left edge */
+html.nl textarea.note2,html.nl textarea.pnote2{border:0!important;border-left:3px solid var(--acc)!important;background:var(--sub)!important}
+
+/* Search: dark fill, no border */
+html.nl .tsearch{background:var(--sub)!important;border:0!important}
+
+/* Sidebar selected item: soft blue fill, blue text */
+html.nl .si2.on:not(.sub){background:#162544!important;color:#93c0ff!important}
+
+/* Lists: rows as dark filled blocks 2px apart instead of lines */
+html.nl .lg3,html.nl .lt3{border-bottom:1px solid var(--base)!important;background:var(--sub)}
+html.nl .lg3:hover,html.nl .lt3:hover{background:var(--rowbg)}
+
+/* Group labels in lists: solid coloured bar joined to its rows */
+html.nl .lgb3{background:var(--btn)!important;border-bottom:1px solid var(--base)!important}
+html.nl .lgb3 span{color:#c3cad4!important}
+html.nl .lgb3.od{background:#c0354a!important}
+html.nl .lgb3.td{background:var(--acc)!important}
+html.nl .lgb3.od b,html.nl .lgb3.td b,html.nl .lgb3.od span,html.nl .lgb3.td span{color:#fff!important}
+html.nl .lgb3.od i,html.nl .lgb3.td i{display:none!important}
+
+/* Secondary text a touch brighter so it is easy to read */
+html.nl{--t3:#9aa3b0}
