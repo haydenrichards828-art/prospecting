@@ -206,7 +206,7 @@ body.h-dialer .wrap{padding-bottom:16px!important}
 <link rel="preload" href="js/01-base.js?v=427" as="script">
 <link rel="preload" href="js/02-calls.js?v=452" as="script">
 <link rel="preload" href="js/03-leads-pipeline-settings.js?v=447" as="script">
-<link rel="stylesheet" href="v2.css?v=462">
+<link rel="stylesheet" href="v2.css?v=463">
 <script>/* New look switch: ?look=old turns it off, ?look=new turns it on; remembered on this device */
 (function(){try{var q=new URLSearchParams(location.search).get('look');if(q)localStorage.setItem('look',q);if(localStorage.getItem('look')!=='old')document.documentElement.classList.add('nl')}catch(e){document.documentElement.classList.add('nl')}})();</script>
 <link rel="stylesheet" href="look.css?v=11">
@@ -1223,7 +1223,7 @@ function openLead(id, opts={}){
   if(fresh.length){ l.seen_listings=[...(l.seen_listings||[]),...fresh]; api("seen_matches",{id,ids:fresh}).catch(()=>{}); setTimeout(updateLeadDot,0); }
   const tel=l.phone?telOf(l.phone):"";
   const mcard=x=>{ const t=x.t;
-    return `<div class="mcard">${thumb(t,44)}<div style="flex:1;min-width:0"><b>${(S.newShown[l.id]||[]).includes(+t.id)?`<span class="newtag">New</span>`:""}${esc(t.address)}${t.suburb?`, ${esc(t.suburb)}`:""}</b><div class="muted" style="font-size:12px">${x.m.tier===2?"Other area · ":""}${esc(listingLine(t))}${x.m.unknown.length?` · check ${esc(x.m.unknown.join(", "))}`:""}</div></div>
+    return `<div class="mcard">${t.photo?thumb(t,44):`<span class="nt39"></span>`}<div style="flex:1;min-width:0"><b>${(S.newShown[l.id]||[]).includes(+t.id)?`<span class="newtag">New</span>`:""}${esc(t.address)}${t.suburb?`, ${esc(t.suburb)}`:""}</b><div class="muted" style="font-size:12px">${x.m.tier===2?"Other area · ":""}${esc(listingLine(t))}${x.m.unknown.length?` · check ${esc(x.m.unknown.join(", "))}`:""}</div></div>
       ${t.url?`<a class="iconbtn" href="${esc(t.url)}" target="_blank" rel="noopener" aria-label="Open listing"><i class="ti ti-external-link"></i></a>`:""}${l.phone?`<a class="iconbtn" href="${smsLink(l.phone,pitch(l,t))}" aria-label="Text them this home"><i class="ti ti-message"></i></a>`:""}<button class="iconbtn" onclick="rejectMatch(${l.id},${+t.id})" aria-label="They don't like this home" title="They don't like this home"><i class="ti ti-trash"></i></button></div>`; };
   const b=l.buy||{}, bs=buySummary(b), ds=[l.motivation,l.source,l.timeframe,l.lead_type].filter(Boolean).join(" · ");
   const notes=l.notes||[], fmtN=n=>`<p class="lnote"><span class="muted">${new Date(n.at).toLocaleDateString("en-AU",{day:"numeric",month:"short",year:"2-digit",timeZone:"Australia/Sydney"})}</span> ${esc(n.body)}</p>`;
@@ -1711,7 +1711,7 @@ if (!DEMO && "serviceWorker" in navigator && location.protocol==="https:") navig
 <script src="js/54-fold-groups.js?v=442"></script>
 <script src="js/55-property-filters.js?v=449"></script>
 <script src="js/56-polish.js?v=447"></script>
-<script src="js/57-leads.js?v=448"></script>
+<script src="js/57-leads.js?v=450"></script>
 <script src="js/58-what-is-wrong.js?v=461"></script>
 <script src="js/59-listing-page.js?v=459"></script>
 <script src="js/60-messages-min.js?v=469"></script>
