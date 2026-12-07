@@ -2910,8 +2910,10 @@ body .leaflet-container,body .maplibregl-map{font-family:Inter,system-ui,-apple-
 #main .call2.cb52 .cr2 .prop2,#main .call2.cb52 .cr2 .pcol2{display:contents!important}
 #main .call2.cb52 .cr2 .prop2 .pcol2 .photo2{order:1;flex:none!important;width:100%!important;height:clamp(136px,calc(30vh - 28px),280px)!important;min-height:0!important;max-height:none!important;border-radius:0!important;margin:0!important}
 /* HAY-42: Street View and the Aerial switch were both bottom left, on top of each other. Now one joined bar flush to the corner */
-#main .prop2 .photo2 .sv,#main .call2.cb52 .cr2 .photo2 .sv{right:auto;left:0;bottom:0;width:132px;height:36px;padding:0 12px;justify-content:center;border-radius:0;background:color-mix(in srgb,var(--base) 92%,transparent)}
-#main .prop2 .photo2 .svt,#main .call2.cb52 .cr2 .photo2 .svt{left:134px;bottom:0;width:76px;height:36px;justify-content:center;border-radius:0!important;background:color-mix(in srgb,var(--base) 92%,transparent)!important}
+/* HAY-42 follow up: 8px gap from the photo's left and bottom so the bar clearly sits on the photo */
+#main .prop2 .photo2 .sv,#main .call2.cb52 .cr2 .photo2 .sv{right:auto;left:8px;bottom:8px;width:132px;height:36px;padding:0 12px;justify-content:center;border-radius:4px 0 0 4px;background:color-mix(in srgb,var(--base) 92%,transparent)}
+#main .prop2 .photo2 .svt,#main .call2.cb52 .cr2 .photo2 .svt{left:142px;bottom:8px;width:76px;height:36px;justify-content:center;border-radius:0 4px 4px 0!important;background:color-mix(in srgb,var(--base) 92%,transparent)!important}
+#main .photo2:not(:has(.svt)) .sv{border-radius:4px}
 #main .call2.cb52 .cr2 .rm52{order:2;display:flex;gap:0;margin:0;border-bottom:1px solid #232831;font-size:14px;color:var(--t1)}
 #main .call2.cb52 .cr2 .rm52 span{flex:1 1 0;justify-content:center;gap:8px;padding:6px 12px;border-left:1px solid #232831;font-weight:600}
 #main .call2.cb52 .cr2 .rm52 span:first-child{border-left:0}
