@@ -11,36 +11,36 @@ NAVI.support = ['#0891b2', 'help'];
 // ---------- what's new, newest first (Sydney dates) ----------
 // Each update: [date, headline, items]. Each item: [kind, title, what changed]. Styled like a product update email (9 Dec).
 const NEWS43 = [
-  ['9 Dec', 'Plan a walk around any home', [
-    ['New', 'Walk around a home', 'Plan a walk now asks Around a home or A suburb. Pick a just sold home, an open home or type any address, set how far around it, and Prospect plans every letterbox, nearest streets first.'],
-    ['Redesigned', 'One list, no gaps', 'The card drop list is one column, and every street and house reads the same way: the name in bold, a short grey line under it, and the action on the right.'],
-    ['Improved', 'Fresh sales', 'Sales from the last four weeks are in, so call lists and card drops know about every recent sale.']]],
-  ['7 Dec', 'Filters and a calmer call screen', [
-    ['New', 'Filters for properties', 'A Filters button for type, price, beds, baths, cars, land, features and words. Sort sits inside it.'],
-    ['Redesigned', 'Leads you can act on', 'Each row shows what to do next and the last note, with a green call button and no empty house boxes.'],
-    ['Improved', 'A tidier call screen', 'No first call tip, Skip has no Undo, and the home side has one row per sale. CRM vendor, Wrong number and Wrong person are gone from under the number.']]],
-  ['6 Dec', 'Person on the left, home on the right', [
-    ['Redesigned', 'The call screen', 'The person is on the left and the home on the right. Beds, baths and cars sit under the photo, the result buttons share the phone colours, and phones get iD4me beside the number.'],
-    ['Redesigned', 'The Calls list', 'A coloured tile shows each person\'s last result, or New. The list is an overview: tap Start calling, or a person, to open the calling page.'],
-    ['New', 'A Support tab', 'Report a problem with a screenshot, read how to guides, see what is new and find quick fixes.'],
+  ['9 Dec', 'Plan a walk around *any home*', [
+    ['New', 'Walk around *a home*', 'Plan a walk now asks Around a home or A suburb. Pick a just sold home, an open home or type any address, set how far around it, and Prospect plans every letterbox, nearest streets first.'],
+    ['Redesigned', 'One list, *no gaps*', 'The card drop list is one column, and every street and house reads the same way: the name in bold, a short grey line under it, and the action on the right.'],
+    ['Improved', 'Every recent *sale*', 'Sales from the last four weeks are in, so call lists and card drops know about every recent sale.']]],
+  ['7 Dec', 'Filters and a *calmer* call screen', [
+    ['New', 'Filters for *properties*', 'A Filters button for type, price, beds, baths, cars, land, features and words. Sort sits inside it.'],
+    ['Redesigned', 'Leads you can *act on*', 'Each row shows what to do next and the last note, with a green call button and no empty house boxes.'],
+    ['Improved', 'A *tidier* call screen', 'No first call tip, Skip has no Undo, and the home side has one row per sale. CRM vendor, Wrong number and Wrong person are gone from under the number.']]],
+  ['6 Dec', 'Person on the left, *home on the right*', [
+    ['Redesigned', 'The call screen, *rebuilt*', 'The person is on the left and the home on the right. Beds, baths and cars sit under the photo, the result buttons share the phone colours, and phones get iD4me beside the number.'],
+    ['Redesigned', 'The Calls list, *at a glance*', 'A coloured tile shows each person\'s last result, or New. The list is an overview: tap Start calling, or a person, to open the calling page.'],
+    ['New', 'Help, *built in*', 'Report a problem with a screenshot, read how to guides, see what is new and find quick fixes.'],
     ['Improved', 'Plainer buttons', 'Reasons are plain rows, iD4me and Wrong number are plain text buttons, and each sale on the street is one line.'],
     ['Improved', 'Updates itself', 'Prospect updates a few seconds after opening, so changes show without a hard refresh.'],
     ['Improved', 'A quicker map', 'The card drop map is sharper and quicker.']]],
-  ['5 Dec', 'Hand a lead to another team', [
-    ['New', 'Handovers', 'Pass a lead to another team from its ⋯ menu. It lands in their queue in Messages with the brief, a note and files.'],
-    ['New', 'Example messages', 'Messages shows examples until your phone is connected, so you can see how it works.'],
-    ['Improved', 'iD4me that stays logged in', 'iD4me opens the real site in the same tab each time, and a number you copy there fills itself in.'],
+  ['5 Dec', 'Hand a lead to *another team*', [
+    ['New', 'Hand over a lead, *with the brief*', 'Pass a lead to another team from its ⋯ menu. It lands in their queue in Messages with the brief, a note and files.'],
+    ['New', 'Messages, *by example*', 'Messages shows examples until your phone is connected, so you can see how it works.'],
+    ['Improved', 'iD4me that *stays logged in*', 'iD4me opens the real site in the same tab each time, and a number you copy there fills itself in.'],
     ['New', 'Called today', 'Leads called today get a green Called tag with the time.'],
     ['Improved', 'Faster search', 'Search answers as you type and shows each home once, exact match first.'],
     ['New', 'Delete a note', 'Delete a note on a lead with the bin beside it.'],
     ['Improved', 'No more Purchased tab', 'Someone who bought shows as a lead again if they come back.'],
     ['Improved', 'Thumb sized buttons', 'Every pop up has the same title bar, and every button on a phone is big enough for a thumb.']]],
-  ['4 Dec', 'Appraisals and listings, sorted by when', [
-    ['Redesigned', 'Appraisals and Listings', 'They look like Leads: grouped Overdue, Today and Next 7 days, with a red dot on overdue.'],
-    ['Improved', 'Wrong number in one place', 'Wrong number and Wrong person live right under the number on the call screen.'],
+  ['4 Dec', 'Appraisals and listings, *sorted by when*', [
+    ['Redesigned', 'Overdue, Today, *Next 7 days*', 'They look like Leads: grouped Overdue, Today and Next 7 days, with a red dot on overdue.'],
+    ['Improved', 'Wrong number, *one place*', 'Wrong number and Wrong person live right under the number on the call screen.'],
     ['Improved', 'Phone fixes', 'Nothing covers Skip and More, lists go edge to edge, and headers fit on one row.']]],
-  ['2 Dec', 'Leads move under Pipeline', [
-    ['Redesigned', 'Pipeline', 'Leads sit under Pipeline. The lead panel is slimmer, with the address beside the name.'],
+  ['2 Dec', 'Leads move under *Pipeline*', [
+    ['Redesigned', 'A slimmer *lead panel*', 'Leads sit under Pipeline. The lead panel is slimmer, with the address beside the name.'],
     ['Improved', 'More room', 'The folded side bar is thinner, and notes on Leads show in full.']]]];
 
 // ---------- how to ----------
@@ -193,18 +193,19 @@ async function sup(action, body){
 .su43 .kr43 kbd{display:flex;flex:none;min-width:28px;height:28px;padding:0 6px;box-sizing:border-box;align-items:center;justify-content:center;background:var(--base,#14181e);color:#93c0ff;font:inherit;font-size:12px;font-weight:700;white-space:nowrap;border-radius:2px}
 .su43 .sct43{margin-top:16px}
 /* what's new */
-.su43 .nw43{max-width:640px;padding:8px 4px 80px}
-.su43 .nh43{padding:28px 0 32px;border-bottom:1px solid var(--line2,#232831)}
-.su43 .nh43 h1{margin:0 0 16px;font-size:44px;font-weight:800;line-height:1.05;letter-spacing:-1.5px;color:#f2f4f7}
-.su43 .nh43>p:not(.ne43),.su43 .na43>p:not(.ne43){margin:0;font-size:16px;line-height:1.7;color:#c3cad4;max-width:560px}
-.su43 .ne43{margin:0 0 12px;font-size:11px;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;color:#60a5fa}
-.su43 .nd43{padding:36px 0 4px;border-bottom:1px solid var(--line2,#232831)}
-.su43 .nd43>h2{margin:0 0 8px;font-size:32px;font-weight:800;line-height:1.1;letter-spacing:-1px;color:#f2f4f7}
-.su43 .na43{padding:24px 0 28px}
-.su43 .na43+.na43{border-top:1px solid #1c2129}
-.su43 .na43 .ne43{margin-bottom:10px;color:#858e9c}
-.su43 .na43 h3{margin:0 0 8px;font-size:22px;font-weight:800;line-height:1.2;letter-spacing:-.4px;color:#f2f4f7}
-@media (max-width:620px){ .su43 .nh43 h1{font-size:34px} .su43 .nd43>h2{font-size:26px} .su43 .na43 h3{font-size:20px} }
+.su43 .nw43{max-width:640px;margin:0 auto;padding:0 20px 80px}
+.su43 .nd43{border-bottom:1px solid var(--line2,#232831)}
+.su43 .nh43{padding:56px 0 40px;border-bottom:1px solid var(--line2,#232831)}
+.su43 .nh43 h1{margin:0;font-size:46px;font-weight:900;line-height:1.08;letter-spacing:-2.5px;color:#fff}
+.su43 .ne43{margin:0 0 16px;font-size:11px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:#5b9cff}
+.su43 .na43{padding:40px 0}
+.su43 .na43+.na43{border-top:1px solid var(--line2,#232831)}
+.su43 .na43 h2{margin:0 0 16px;font-size:34px;font-weight:900;line-height:1.05;letter-spacing:-1.5px;color:#fff}
+.su43 .nw43 h1 em,.su43 .nw43 h2 em{font-style:italic;color:#5b9cff}
+.su43 .na43>p:not(.ne43){margin:0 0 14px;font-size:15px;line-height:1.7;color:#dedede}
+.su43 .na43>p:last-child{margin-bottom:0}
+.su43 .na43>p b{font-weight:700;color:#fff}
+@media (max-width:620px){ .su43 .nh43{padding:40px 0 32px} .su43 .nh43 h1{font-size:34px;letter-spacing:-1.5px} .su43 .na43{padding:32px 0} .su43 .na43 h2{font-size:28px;letter-spacing:-1px} .su43 .na43>p:not(.ne43){font-size:16px} }
 .su43 .ni43{padding:10px 12px;background:none;border-bottom:1px solid var(--line2,#232831);font-size:14px;line-height:20px;color:var(--t1)}
 @media (min-width:900px){.su43 .rp43{height:100%;align-items:stretch}.su43 .fm43{min-height:0}.su43 .fm43 textarea.fd43{flex:1;height:auto!important;min-height:120px}.su43 .rp43>.rl43{min-height:0;overflow-y:auto}}
 /* 7 Dec, minimal: one line per guide, plain icons (no tiles), no icon next to the guide title */
@@ -267,8 +268,13 @@ function reportHTML(s){ if (!s.screen) s.screen = fromScreen();
     <div class="rl43"><div class="hd43">${tile('msg', '#2563eb', 's', 16)}<h2>Your reports</h2><i id="rc43"></i></div><div class="rl43" id="ls43"><div class="ni43">Loading…</div></div></div></div>`; }
 function fixHTML(){ return `<div class="fx43">${FIX43.map(([t, x]) => `<div class="fr43">${tile('warn', '#d97706')}<div><b>${esc(t)}</b><p>${esc(x)}</p></div></div>`).join('')}</div>
   ${desk2() ? `<div class="sct43"><div class="hd43">${tile('star', '#2563eb', 's', 16)}<h2>Call screen keys</h2></div><div class="ks43" style="margin-top:2px">${KEYS43.map(([k, w]) => `<div class="kr43"><kbd>${esc(k)}</kbd><span>${esc(w)}</span></div>`).join('')}</div></div>` : ''}`; }
-function newsHTML(){ const mo = new Date().toLocaleDateString('en-AU', { month: 'long', timeZone: 'Australia/Sydney' });
-  return `<div class="nw43"><header class="nh43"><p class="ne43">${esc(mo)} update</p><h1>What's new</h1><p>Here's what changed in Prospect, newest first.</p></header>${NEWS43.map(([d, head, items]) => `<section class="nd43"><p class="ne43">${esc(d)}</p><h2>${esc(head)}</h2>${items.map(([k, t, x], i) => `<article class="na43"><p class="ne43">${String(i + 1).padStart(2, '0')} / ${esc(k)}</p><h3>${esc(t)}</h3><p>${esc(x)}</p></article>`).join('')}</section>`).join('')}</div>`; }
+// Laid out like Boostcamp's update email (9 Dec): each update opens with a coloured eyebrow and a heavy headline whose
+// last words are italic in the accent, then numbered sections (01 / New) with their own headline and a paragraph.
+// Past three, the smaller items are gathered under "Also new" as bold lead ins, the way the email does it.
+const acc43 = t => esc(t).replace(/\*([^*]+)\*/g, '<em>$1</em>'), plain43 = t => esc(t.replace(/\*/g, ''));
+function newsHTML(){ const FULL = 3, long = d => { const [n, m] = d.split(' '); return `${n} ${{ Dec: 'December', Nov: 'November' }[m] || m}`; };
+  return `<div class="nw43">${NEWS43.map(([d, head, items]) => { const main = items.slice(0, items.length > FULL + 1 ? FULL : items.length), rest = items.slice(main.length);
+    return `<section class="nd43"><header class="nh43"><p class="ne43">${esc(long(d))} update</p><h1>${acc43(head)}</h1></header>${main.map(([k, t, x], i) => `<article class="na43"><p class="ne43">${String(i + 1).padStart(2, '0')} / ${esc(k)}</p><h2>${acc43(t)}</h2><p>${esc(x)}</p></article>`).join('')}${rest.length ? `<article class="na43"><p class="ne43">${String(main.length + 1).padStart(2, '0')} / Also new</p><h2>Also <em>new</em></h2>${rest.map(([, t, x]) => `<p><b>${plain43(t)}.</b> ${esc(x)}</p>`).join('')}</article>` : ''}</section>`; }).join('')}</div>`; }
 
 window.viewSupport = async function(){ const s = st(), m = $('#main'); if (!m) return; if (!TABS43.some(t => t[0] === s.tab)) s.tab = 'how'; const ph = !desk2();
   const body = s.tab === 'report' ? reportHTML(s) : s.tab === 'fix' ? fixHTML() : s.tab === 'news' ? newsHTML() : howHTML(s);
