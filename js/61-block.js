@@ -25,18 +25,21 @@
   // each lookup is tried twice: the government servers sometimes drop a request
   async function q(url){ for (let i = 0; ; i++){ try { const r = await fetch(url, { signal: AbortSignal.timeout(12000) }); if (!r.ok) throw new Error(r.status); const j = await r.json(); if (j && j.error) throw new Error('service'); return j; } catch (e) { if (i) throw e; } } }
   async function look(r, early){ const k = r.property_id; if (cache[k]) return cache[k];
-    const p = `geometry=${(+r.lng).toFixed(6)},${(+r.lat).toFixed(6)}&geometryType=esriGeometryPoint&inSR=4326&spatialRel=esriSpatialRelIntersects&f=json`;
-    const lot = await q(`${CAD}/9/query?${p}&returnGeometry=true&outSR=4326&outFields=lotidstring,lotnumber,planlabel`).then(j => (j.features || [])[0] || null).catch(() => null)
-      // if the pin sits on a boundary or the road, the smallest lot within 12 m
-      .then(f => f || q(`${CAD}/9/query?${p}&distance=12&units=esriSRUnit_Meter&returnGeometry=true&outSR=4326&outFields=lotidstring,lotnumber,planlabel`)
-        .then(j => (j.features || []).filter(x => x.geometry).sort((a, b) => area(a.geometry.rings) - area(b.geometry.rings))[0] || null).catch(() => null));
-    // show the block and its size straight away; the planning rules fill in when they arrive
-    if (early && lot) try { early({ lot, m2: lot.geometry ? Math.round(area(lot.geometry.rings)) : null, zone: null, pending: 1 }); } catch {}
-    // planning layers are read at the middle of the lot (the pin can sit on the road), each tried twice
-    let c = [+r.lng, +r.lat]; if (lot && lot.geometry){ const ring = lot.geometry.rings[0]; c = [ring.reduce((s2, v) => s2 + v[0], 0) / ring.length, ring.reduce((s2, v) => s2 + v[1], 0) / ring.length]; }
-    const pc = `geometry=${c[0].toFixed(6)},${c[1].toFixed(6)}&geometryType=esriGeometryPoint&inSR=4326&spatialRel=esriSpatialRelIntersects&f=json`;
-    const one = async id => { for (let i = 0; i < 2; i++){ try { const j = await q(`${EPI}/${id}/query?${pc}&returnGeometry=false&outFields=LAY_CLASS,SYM_CODE`); if (j && !j.error) return (j.features || [])[0]?.attributes || null; } catch {} } return undefined; };
-    const [zone, minLot, height, fsr] = await Promise.all([one(2), one(4), one(5), one(1)]);
+    const at = (lo, la) => `geometry=${lo.toFixed(6)},${la.toFixed(6)}&geometryType=esriGeometryPoint&inSR=4326&spatialRel=esriSpatialRelIntersects&f=json`;
+    const p = at(+r.lng, +r.lat), LF = '&returnGeometry=true&outSR=4326&outFields=lotidstring,lotnumber,planlabel';
+    const one = (id, pc) => q(`${EPI}/${id}/query?${pc}&returnGeometry=false&outFields=LAY_CLASS,SYM_CODE`).then(j => (j.features || [])[0]?.attributes || null).catch(() => undefined);
+    // the lot and the planning rules are asked for at the same time
+    const lotP = q(`${CAD}/9/query?${p}${LF}`).then(j => (j.features || [])[0] || null).catch(() => null)
+      // the pin can sit on a boundary or the road: then the smallest lot within 12 m (given 6 seconds at most)
+      .then(f => f || Promise.race([q(`${CAD}/9/query?${p}&distance=12&units=esriSRUnit_Meter${LF}`)
+          .then(j => (j.features || []).filter(x => x.geometry).sort((a, b) => area(a.geometry.rings) - area(b.geometry.rings))[0] || null).catch(() => null),
+        new Promise(ok => setTimeout(() => ok(null), 6000))]))
+      .then(lot => { if (early && lot) try { early({ lot, m2: lot.geometry ? Math.round(area(lot.geometry.rings)) : null, pending: 1 }); } catch {} return lot; });
+    const planAt = pc => Promise.all([one(2, pc), one(4, pc), one(5, pc), one(1, pc)]);
+    let [lot, plan] = await Promise.all([lotP, planAt(p)]);
+    // nothing at the pin (it sat on the road): read the rules at the middle of the lot instead
+    if (lot && lot.geometry && !plan[0]){ const ring = lot.geometry.rings[0]; plan = await planAt(at(ring.reduce((s2, v) => s2 + v[0], 0) / ring.length, ring.reduce((s2, v) => s2 + v[1], 0) / ring.length)); }
+    const [zone, minLot, height, fsr] = plan;
     const d = { lot, zone, minLot, height, fsr, m2: lot && lot.geometry ? Math.round(area(lot.geometry.rings)) : null };
     if (zone === undefined || !lot) return d;   // something did not answer: show what came back, ask again next time
     return (cache[k] = d); }
