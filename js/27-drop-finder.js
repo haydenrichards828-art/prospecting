@@ -43,4 +43,7 @@
     const nr = nav.getBoundingClientRect(), top = (nr.width > innerWidth * 0.6 ? nr.bottom : 90) + 30;
     let cur = null; document.querySelectorAll('.dsub16[id^="sf16_"]').forEach(s => { if (s.getBoundingClientRect().top <= top) cur = s; });
     const k = cur ? cur.id.slice(5) : 0; if (!document.querySelector(`.sfc16.on[data-k="${k}"]`)) mark(k); }); }, { passive: true, capture: true });
+
+  // HAY-48: the list view uses the whole width (streets flow into columns), so the page is not capped like the map view
+  window.drawDrops = (function(o){ return function(...a){ const r = o.apply(this, a); document.getElementById('main')?.classList.toggle('dlist48', S.dview === 'list'); return r; }; })(window.drawDrops);
 })();

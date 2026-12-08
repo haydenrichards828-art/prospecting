@@ -3287,3 +3287,19 @@ body.kb6 #main .call2 .bar2x button:hover .k,body.kb6 #main .call2 .ends2 button
 
 /* HAY-57: the Street/Aerial switch's focus ring sits inside the button, hugging its edges */
 .photo2 .svt button:focus-visible,.photo2 .sv:focus-visible{outline:2px solid #93c0ff!important;outline-offset:-2px!important}
+
+/* HAY-48: Card drops list fills the width. Streets flow into columns, so a wide screen shows more and nothing sits empty
+   on the right. Find a suburb is one flush bar right under the top bar (no band, no gap above or below), on the page colour. */
+body.dwide #main.dlist48{max-width:none!important}
+.dlw16{padding-right:0!important}
+.dlw16>.dl16{max-width:none!important;padding:0 clamp(16px,2vw,24px) 40vh!important}
+.dlw16 .dsub16:not(details){display:flex;flex-wrap:wrap;column-gap:12px;align-items:flex-start}
+.dlw16 .dsub16>h3{flex:0 0 100%}
+.dlw16 .dsub16>.ds16{flex:1 1 400px;min-width:0}
+.dlw16 .dsub16:first-child>h3,.dlw16 .dsub16:first-child>summary{margin-top:12px}
+.sf16{max-width:none!important;padding:0 clamp(16px,2vw,24px)!important;background:var(--panel)!important}
+.sfi16{max-width:none!important;margin:0!important;height:44px!important;border-radius:0!important}
+.sf16.open .sfl16{left:clamp(16px,2vw,24px)!important;right:clamp(16px,2vw,24px);width:auto!important;max-width:none!important;display:grid!important;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));border-radius:0;padding:2px!important}
+.sf16.open .sfc16{border-radius:0!important;background:var(--sub)}
+.sf16.open .sfc16[hidden]{display:none!important}
+.sf16.open .sfc16:hover{background:var(--rowbg)}
