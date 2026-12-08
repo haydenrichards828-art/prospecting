@@ -193,19 +193,19 @@ async function sup(action, body){
 .su43 .kr43 kbd{display:flex;flex:none;min-width:28px;height:28px;padding:0 6px;box-sizing:border-box;align-items:center;justify-content:center;background:var(--base,#14181e);color:#93c0ff;font:inherit;font-size:12px;font-weight:700;white-space:nowrap;border-radius:2px}
 .su43 .sct43{margin-top:16px}
 /* what's new */
-.su43 .nw43{max-width:640px;margin:0 auto;padding:0 20px 80px}
-.su43 .nd43{border-bottom:1px solid var(--line2,#232831)}
-.su43 .nh43{padding:56px 0 40px;border-bottom:1px solid var(--line2,#232831)}
-.su43 .nh43 h1{margin:0;font-size:46px;font-weight:900;line-height:1.08;letter-spacing:-2.5px;color:#fff}
-.su43 .ne43{margin:0 0 16px;font-size:11px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:#5b9cff}
-.su43 .na43{padding:40px 0}
-.su43 .na43+.na43{border-top:1px solid var(--line2,#232831)}
-.su43 .na43 h2{margin:0 0 16px;font-size:34px;font-weight:900;line-height:1.05;letter-spacing:-1.5px;color:#fff}
-.su43 .nw43 h1 em,.su43 .nw43 h2 em{font-style:italic;color:#5b9cff}
-.su43 .na43>p:not(.ne43){margin:0 0 14px;font-size:15px;line-height:1.7;color:#dedede}
-.su43 .na43>p:last-child{margin-bottom:0}
-.su43 .na43>p b{font-weight:700;color:#fff}
-@media (max-width:620px){ .su43 .nh43{padding:40px 0 32px} .su43 .nh43 h1{font-size:34px;letter-spacing:-1.5px} .su43 .na43{padding:32px 0} .su43 .na43 h2{font-size:28px;letter-spacing:-1px} .su43 .na43>p:not(.ne43){font-size:16px} }
+#main .su43 .nw43{max-width:640px;margin:0 auto;padding:0 20px 80px}
+#main .su43 .nd43{border-bottom:1px solid var(--line2,#232831)}
+#main .su43 .nh43{padding:56px 0 40px;border-bottom:1px solid var(--line2,#232831)}
+#main .su43 .nh43 h1{margin:0;font-size:46px;font-weight:900;line-height:1.08;letter-spacing:-2.5px;color:#fff}
+#main .su43 .ne43{margin:0 0 16px;font-size:11px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:#5b9cff}
+#main .su43 .na43{padding:40px 0}
+#main .su43 .na43+.na43{border-top:1px solid var(--line2,#232831)}
+#main .su43 .na43 h2{margin:0 0 16px;font-size:34px;font-weight:900;line-height:1.05;letter-spacing:-1.5px;color:#fff}
+#main .su43 .nw43 h1 em,#main .su43 .nw43 h2 em{font-style:italic;color:#5b9cff}
+#main .su43 .na43>p:not(.ne43){margin:0 0 14px;font-size:15px;line-height:1.7;color:#dedede}
+#main .su43 .na43>p:last-child{margin-bottom:0}
+#main .su43 .na43>p b{font-weight:700;color:#fff}
+@media (max-width:620px){ #main .su43 .nh43{padding:40px 0 32px} #main .su43 .nh43 h1{font-size:34px;letter-spacing:-1.5px} #main .su43 .na43{padding:32px 0} #main .su43 .na43 h2{font-size:28px;letter-spacing:-1px} #main .su43 .na43>p:not(.ne43){font-size:16px} }
 .su43 .ni43{padding:10px 12px;background:none;border-bottom:1px solid var(--line2,#232831);font-size:14px;line-height:20px;color:var(--t1)}
 @media (min-width:900px){.su43 .rp43{height:100%;align-items:stretch}.su43 .fm43{min-height:0}.su43 .fm43 textarea.fd43{flex:1;height:auto!important;min-height:120px}.su43 .rp43>.rl43{min-height:0;overflow-y:auto}}
 /* 7 Dec, minimal: one line per guide, plain icons (no tiles), no icon next to the guide title */
@@ -274,7 +274,7 @@ function fixHTML(){ return `<div class="fx43">${FIX43.map(([t, x]) => `<div clas
 const acc43 = t => esc(t).replace(/\*([^*]+)\*/g, '<em>$1</em>'), plain43 = t => esc(t.replace(/\*/g, ''));
 function newsHTML(){ const FULL = 3, long = d => { const [n, m] = d.split(' '); return `${n} ${{ Dec: 'December', Nov: 'November' }[m] || m}`; };
   return `<div class="nw43">${NEWS43.map(([d, head, items]) => { const main = items.slice(0, items.length > FULL + 1 ? FULL : items.length), rest = items.slice(main.length);
-    return `<section class="nd43"><header class="nh43"><p class="ne43">${esc(long(d))} update</p><h1>${acc43(head)}</h1></header>${main.map(([k, t, x], i) => `<article class="na43"><p class="ne43">${String(i + 1).padStart(2, '0')} / ${esc(k)}</p><h2>${acc43(t)}</h2><p>${esc(x)}</p></article>`).join('')}${rest.length ? `<article class="na43"><p class="ne43">${String(main.length + 1).padStart(2, '0')} / Also new</p><h2>Also <em>new</em></h2>${rest.map(([, t, x]) => `<p><b>${plain43(t)}.</b> ${esc(x)}</p>`).join('')}</article>` : ''}</section>`; }).join('')}</div>`; }
+    return `<section class="nd43"><div class="nh43"><p class="ne43">${esc(long(d))} update</p><h1>${acc43(head)}</h1></div>${main.map(([k, t, x], i) => `<article class="na43"><p class="ne43">${String(i + 1).padStart(2, '0')} / ${esc(k)}</p><h2>${acc43(t)}</h2><p>${esc(x)}</p></article>`).join('')}${rest.length ? `<article class="na43"><p class="ne43">${String(main.length + 1).padStart(2, '0')} / Also new</p><h2>Also <em>new</em></h2>${rest.map(([, t, x]) => `<p><b>${plain43(t)}.</b> ${esc(x)}</p>`).join('')}</article>` : ''}</section>`; }).join('')}</div>`; }
 
 window.viewSupport = async function(){ const s = st(), m = $('#main'); if (!m) return; if (!TABS43.some(t => t[0] === s.tab)) s.tab = 'how'; const ph = !desk2();
   const body = s.tab === 'report' ? reportHTML(s) : s.tab === 'fix' ? fixHTML() : s.tab === 'news' ? newsHTML() : howHTML(s);
