@@ -29,7 +29,7 @@
       const j = await r.json(), list = Array.isArray(j.results) ? j.results : [];
       let old = false;
       for (const x of list){
-        const p = x.price || {}, sd = String(p.soldDate || '').match(/^(\d{4})(\d{2})(\d{2})$/), c = x.coordinates || (x.address || {}).coordinates || {};
+        const p = x.price || {}, sd = String(p.soldDate || '').match(/^(\d{4})(\d{2})(\d{2})$/), c = (x.address || {}).coordinates || (typeof x.coordinates === 'string' ? (([lat, lng]) => ({ lat, lng }))(x.coordinates.split(',')) : x.coordinates) || {};
         const d = sd ? new Date(+sd[1], +sd[2] - 1, +sd[3]) : null, lat = Number(c.lat), lng = Number(c.lng);
         if (!d) continue; if (Date.now() - d > SOLD_DAYS * 864e5){ old = true; continue; }
         if (!lat || !lng) continue;
