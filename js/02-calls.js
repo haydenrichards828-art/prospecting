@@ -138,9 +138,7 @@ function details2(id,tab){
   openSheet2(esc(people(r.owner_name)[0]||'Owner unknown'),`<div class="seg2">${[['calls','Calls'],['why','Why'],['history','Sales']].map(([k,l])=>`<button class="${k===tab?'on':''}" onclick="details2(${id},'${k}')">${l}</button>`).join('')}</div>${body}`);
 }
 function moreSheet2(id){
-  openSheet2('More',`<div class="g2">${row2('var(--acc)','msg','Text them','Send info, a template now or later, or refer them','<span class="kb2 hide-phone">T</span>',`textSheet2(${id})`)}${row2('var(--lst)','star','Listed with us','They signed with Dignam','',`record(${id},'listed')`)}</div>
-   <div class="g2">${row2('#4b5565','warn','Something is wrong','Fix the name or number, or skip: rented, listed, wrong person',chev2(),`wrongSheet2(${id})`)}</div>
-   <div class="g2">${row2('var(--ns)','ban','<span style="color:var(--nsT)">Do not call</span>','Never list this number again','',`dncSheet2(${id})`)}</div>`);
+  openSheet2('More',`<div class="g2 mo56">${row2('var(--acc)','msg','Text them','Send info, a template now or later, or refer them','',`textSheet2(${id})`)}${row2('var(--lst)','star','Listed with us','They signed with Dignam','',`record(${id},'listed')`)}${row2('#4b5565','warn','Something is wrong','Fix the name or number, or skip: rented, listed, wrong person',chev2(),`wrongSheet2(${id})`)}${row2('var(--ns)','ban','<span style="color:var(--nsT)">Do not call</span>','Never list this number again','',`dncSheet2(${id})`)}</div>`);
   S.sheetKeys={t:()=>textSheet2(id)};
 }
 function wrongSheet2(id){
