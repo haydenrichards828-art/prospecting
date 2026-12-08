@@ -34,9 +34,12 @@
       .then(f => f || Promise.race([q(`${CAD}/9/query?${p}&distance=12&units=esriSRUnit_Meter${LF}`)
           .then(j => (j.features || []).filter(x => x.geometry).sort((a, b) => area(a.geometry.rings) - area(b.geometry.rings))[0] || null).catch(() => null),
         new Promise(ok => setTimeout(() => ok(null), 6000))]))
-      .then(lot => { if (early && lot) try { early({ lot, m2: lot.geometry ? Math.round(area(lot.geometry.rings)) : null, pending: 1 }); } catch {} return lot; });
+    // whatever arrives first is shown first: the NSW lot server can be slow, the planning one usually is not
+    const part = { lot: null, m2: null, lotWait: 1, pending: 1 }, show = () => { if (early) try { early({ ...part }); } catch {} };
+    lotP.then(lot => { part.lot = lot; part.m2 = lot && lot.geometry ? Math.round(area(lot.geometry.rings)) : null; part.lotWait = 0; show(); });
     const planAt = pc => Promise.all([one(2, pc), one(4, pc), one(5, pc), one(1, pc)]);
-    let [lot, plan] = await Promise.all([lotP, planAt(p)]);
+    const planP = planAt(p).then(pl => { [part.zone, part.minLot, part.height, part.fsr] = pl; part.pending = 0; show(); return pl; });
+    let [lot, plan] = await Promise.all([lotP, planP]);
     // nothing at the pin (it sat on the road): read the rules at the middle of the lot instead
     if (lot && lot.geometry && !plan[0]){ const ring = lot.geometry.rings[0]; plan = await planAt(at(ring.reduce((s2, v) => s2 + v[0], 0) / ring.length, ring.reduce((s2, v) => s2 + v[1], 0) / ring.length)); }
     const [zone, minLot, height, fsr] = plan;
@@ -55,7 +58,7 @@
     const row = (ic, k, v, cls = '') => v ? `<div class="f61 ${cls}"><span>${ic2(ic, 16)}</span><div><b>${esc(String(v))}</b><em>${esc(k)}</em></div></div>` : '';
     if (!d) return `<div class="ld61">${[1, 2, 3, 4].map(() => '<div class="sk61"></div>').join('')}</div>`;
     const sp = split(d), z = d.zone ? `${d.zone.SYM_CODE || ''} ${d.zone.LAY_CLASS || ''}`.trim() : '';
-    return `${row('land', 'Land size' + (lotTxt(d.lot) ? ' · ' + lotTxt(d.lot) : ''), d.m2 ? d.m2.toLocaleString('en-AU') + ' m²' : '')}
+    return `${d.lotWait ? row('land', 'Land size', 'Finding the block…') : row('land', 'Land size' + (lotTxt(d.lot) ? ' · ' + lotTxt(d.lot) : ''), d.m2 ? d.m2.toLocaleString('en-AU') + ' m²' : '')}
       ${row('house', 'Zoning', z)}
       ${sp ? row(sp.ok ? 'check' : 'x', 'Subdivision, rough guide only', sp.txt, sp.ok ? 'ok' : '') : row('land', 'Minimum lot size', d.minLot && d.minLot.LAY_CLASS ? d.minLot.LAY_CLASS + ' m²' : '')}
       ${row('chart', 'Height limit', d.height && d.height.LAY_CLASS ? String(d.height.LAY_CLASS).replace(/-[\d.]+$/, '') + ' m' : '')}
@@ -64,7 +67,7 @@
       ${r.fire_zone ? row('fire', 'Bushfire', r.fire_zone === 'Vegetation Buffer' ? 'Bushfire prone, bush edge' : 'Bushfire prone, in bushland', 'wn') : ''}
       ${r.flood_zone ? row('drop', 'Flood', 'Flood planning area', 'wn') : ''}
       ${d.pending ? '<div class="sk61"></div><div class="sk61"></div><div class="sk61"></div>' : ''}
-      ${!d.pending && !d.lot && !d.zone ? `<p class="no61">The NSW map services did not answer. Try again in a minute.</p>` : ''}`; }
+      ${!d.pending && !d.lotWait && !d.lot && !d.zone ? `<p class="no61">The NSW map services did not answer. Try again in a minute.</p>` : ''}`; }
 
   // ---- the map: scroll or pinch to zoom, drag to move, double click to zoom in. Lot lines always on. ----
   // Built from plain images (the NSW photo and lot lines for exactly what is on screen) moved with CSS while you zoom,
@@ -124,7 +127,7 @@
     if (r.lat == null || r.lng == null){ openSheet2(esc(r.street_address || 'House'), `<p class="note">No map position for this home yet.</p><a class="b2 pri" href="${svUrl(r)}" target="_blank" rel="noopener">${ic2('eye', 18)}Street View</a>`); return; }
     openSheet2(esc([r.street_address, r.suburb].filter(Boolean).join(', ') || 'House'), `<div class="bl61" id="bl61"><div class="ph61" id="mp61" role="img" aria-label="Aerial photo with lot lines. Scroll or pinch to zoom, drag to move."><div class="st61"></div><span class="credit">Imagery and lots © NSW Spatial Services · Planning © NSW DPHI</span></div><div class="fc61" id="fc61"></div></div>`);
     $('#sheet').classList.add('wide2', 'wide61'); paint61(); setTimeout(() => mapInit(r), 0);
-    const early = d => { if (cur !== r) return; r._d61 = d; paint61(); if (d.lot && !r._fit61 && fitLot()) r._fit61 = 1; };
+    const early = d => { if (cur !== r) return; r._d61 = d; paint61(); if (d.lot && !r._fit61 && fitLot()) r._fit61 = 1; else if (d.lot) refresh(); };
     look(r, early).then(d => { if (cur !== r) return; r._d61 = d; paint61(); if (d.lot && !r._fit61 && fitLot()) r._fit61 = 1; }).catch(() => {}); };
 
   if (document.getElementById('css61')) return;
