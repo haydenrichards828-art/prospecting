@@ -175,3 +175,6 @@ html.nl .pp44 .ac44>button:not(.cl):nth-last-child(2),html.nl .pp44 .ac44>button
 html.nl .pp44 .ac44 .od44{display:none!important}
 html.nl .pp44 .ac44>button.cl{width:32px!important;height:32px!important;min-height:0!important;margin-left:10px!important;border-radius:2px!important}
 html.nl .pp44 .gh44{min-height:44px!important}
+/* Card drops list (9 Dec): one column, no gaps between streets */
+.dlw16 .dsub16:not(details),.dsub16:not(details){display:block!important}
+.dlw16 .dl16,.dl16{max-width:860px!important}
