@@ -63,8 +63,9 @@
     const seg = `<div class="seg wm62">${[['home', 'Around a home'], ['suburb', 'A suburb']].map(([v, l]) => `<button class="${mode === v ? 'on' : ''}" onclick="walkPanel62('${v}')">${l}</button>`).join('')}</div>`;
     const head = `<div class="wkh14"><b>Plan a walk</b><button onclick="drawBest()">Cancel</button></div>${seg}`;
     if (mode === 'suburb'){ const subs = walkSubs3().slice(0, 12);
-      box.innerHTML = `<div class="wkl14">${head}<p>About an hour through the best streets and houses in a suburb.</p>
-        ${subs.map(o => `<button class="wkr14" data-s="${esc(o.sub)}" onclick="walkGo5(this.dataset.s);drawBest()"><span>${esc(o.sub)}</span><em>${Math.min(8, o.n)} streets</em>${ic2('chev', 14)}</button>`).join('') || '<p>No streets to walk yet</p>'}</div>`;
+      const gs = dropGroups('street'), lb = sub => gs.filter(g => g.k.split(', ').pop() === sub && g.pts && g.pts.length).slice(0, 8).reduce((t, g) => t + g.pts.length, 0);
+      box.innerHTML = `<div class="wkl14">${head}
+        ${subs.map(o => { const n = Math.min(8, o.n), l = lb(o.sub); return `<button class="wkr14 wh62" data-s="${esc(o.sub)}" onclick="walkGo5(this.dataset.s);drawBest()"><span><b>${esc(o.sub)}</b><small>${n} streets${l ? `, ${l} letterboxes` : ''}</small></span>${ic2('chev', 14)}</button>`; }).join('') || '<p>No streets to walk yet</p>'}</div>`;
       walkBtn14(); return; }
     S._h62 = [];
     box.innerHTML = `<div class="wkl14">${head}
