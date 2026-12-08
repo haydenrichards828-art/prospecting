@@ -153,7 +153,7 @@ function walkSubs3(){ const m=new Map(); for(const g of dropGroups('street')){ c
   return [...m.values()].filter(o=>o.n>=2).sort((a,b)=>b.best-a.best); }
 async function walk3(){ const sub=document.getElementById('wksub')?.value||S.walkSub||walkSubs3()[0]?.sub; S.walkSub=sub;
   // the 8 best streets in one suburb: about an hour's walk, easy to follow
-  const gs=dropGroups('street').filter(g=>g.k.split(', ').pop()===sub&&g.pts&&g.pts.length).slice(0,8);
+  const gs=dropGroups('street').filter(g=>g.k.split(', ').pop()===sub&&g.pts&&g.pts.length).slice(0,S.dfocus?12:8);
   if(gs.length<2||!S.map) return toast(`Not enough streets left to drop in ${sub||'that suburb'}`);
   const d=(p,q)=>L.latLng(p).distanceTo(q), items=gs.map(g=>({g,e:ends3(g.pts)}));
   // order: start from the best street, nearest next, then untangle any crossings (2 opt)

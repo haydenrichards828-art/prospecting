@@ -317,7 +317,7 @@ function zoomTo(g, i){ const m = S.gl; if (!m || !g) return;
 
 // walking route, same plan as before, drawn on the GPU
 async function walk(){ const m = S.gl; const sub = S.walkSub || walkSubs3()[0]?.sub; S.walkSub = sub;
-  const gs = dropGroups('street').filter(g => g.k.split(', ').pop() === sub && g.pts && g.pts.length).slice(0, 8);
+  const gs = dropGroups('street').filter(g => g.k.split(', ').pop() === sub && g.pts && g.pts.length).slice(0, S.dfocus ? 12 : 8);
   if (gs.length < 2 || !m) return toast(`Not enough streets left to drop in ${sub || 'that suburb'}`);
   const ends = pts => { const c = pts.reduce((a, p) => [a[0] + p[0] / pts.length, a[1] + p[1] / pts.length], [0, 0]); const a = pts.reduce((b, p) => dist(p, c) > dist(b, c) ? p : b, pts[0]), b = pts.reduce((x, p) => dist(p, a) > dist(x, a) ? p : x, pts[0]); return [a, b]; };
   const items = gs.map(g => ({ g, e: ends(g.pts) })), order = [items.shift()];
