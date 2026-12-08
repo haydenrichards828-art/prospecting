@@ -6,7 +6,9 @@
 //   lot and its shape: NSW Spatial Services cadastre;  zoning, minimum lot size, height, floor space: NSW Planning.
 // "Could split" is a rough guide only (land area against the minimum lot size), said as such on the screen.
 (function(){
-  const CAD = 'https://maps.six.nsw.gov.au/arcgis/rest/services/public/NSW_Cadastre/MapServer';
+  // lots come from the NSW land parcel service (answers in about a tenth of a second; the older cadastre server was timing out)
+  const CAD = 'https://portal.spatial.nsw.gov.au/server/rest/services/NSW_Land_Parcel_Property_Theme/FeatureServer';
+  const LOT = CAD + '/8';
   const EPI = 'https://mapprod3.environment.nsw.gov.au/arcgis/rest/services/Planning/EPI_Primary_Planning_Layers/MapServer';
   const cache = {};
   const W = 1200, H = 800;
@@ -29,9 +31,9 @@
     const p = at(+r.lng, +r.lat), LF = '&returnGeometry=true&outSR=4326&outFields=lotidstring,lotnumber,planlabel';
     const one = (id, pc) => q(`${EPI}/${id}/query?${pc}&returnGeometry=false&outFields=LAY_CLASS,SYM_CODE`).then(j => (j.features || [])[0]?.attributes || null).catch(() => undefined);
     // the lot and the planning rules are asked for at the same time
-    const lotP = q(`${CAD}/9/query?${p}${LF}`).then(j => (j.features || [])[0] || null).catch(() => null)
+    const lotP = q(`${LOT}/query?${p}&distance=0.5&units=esriSRUnit_Meter${LF}`).then(j => (j.features || []).filter(x => x.geometry).sort((a, b) => area(a.geometry.rings) - area(b.geometry.rings))[0] || null).catch(() => null)
       // the pin can sit on a boundary or the road: then the smallest lot within 12 m (given 6 seconds at most)
-      .then(f => f || Promise.race([q(`${CAD}/9/query?${p}&distance=12&units=esriSRUnit_Meter${LF}`)
+      .then(f => f || Promise.race([q(`${LOT}/query?${p}&distance=12&units=esriSRUnit_Meter${LF}`)
           .then(j => (j.features || []).filter(x => x.geometry).sort((a, b) => area(a.geometry.rings) - area(b.geometry.rings))[0] || null).catch(() => null),
         new Promise(ok => setTimeout(() => ok(null), 6000))]))
     // whatever arrives first is shown first: the NSW lot server can be slow, the planning one usually is not
@@ -84,10 +86,19 @@
       out.push(`<img class="t61" src="${TL}${z}/${ty}/${tx}" alt="" style="left:${left.toFixed(1)}px;top:${top.toFixed(1)}px;width:${(s2 + 0.6).toFixed(1)}px;height:${(s2 + 0.6).toFixed(1)}px" onerror="this.style.visibility='hidden'">`); }
     return out.join(''); }
   const lotUrl = (v, w, h) => `${CAD}/export?bbox=${(v.x - v.res * w / 2).toFixed(1)},${(v.y - v.res * h / 2).toFixed(1)},${(v.x + v.res * w / 2).toFixed(1)},${(v.y + v.res * h / 2).toFixed(1)}&bboxSR=3857&imageSR=3857&size=${w},${h}&layers=show:9&format=png32&transparent=true&f=image`;
+  // every lot line in view, drawn from the parcel service (kept per area so moving back is instant)
+  const near = {};
+  function lotLines(v, w, h){ if (v.res > 1.6) return ''; const k = `${Math.round(v.x / 400)}:${Math.round(v.y / 400)}`, got = near[k];
+    if (!got){ near[k] = 'wait'; const x0 = v.x - 600, x1 = v.x + 600, y0 = v.y - 600, y1 = v.y + 600;
+      q(`${LOT}/query?geometry=${x0.toFixed(0)},${y0.toFixed(0)},${x1.toFixed(0)},${y1.toFixed(0)}&geometryType=esriGeometryEnvelope&inSR=3857&spatialRel=esriSpatialRelIntersects&returnGeometry=true&outSR=3857&outFields=objectid&geometryPrecision=1&maxAllowableOffset=0.3&resultRecordCount=2000&f=json`)
+        .then(j => { near[k] = (j.features || []).map(f => f.geometry && f.geometry.rings).filter(Boolean); if (mp) refresh(); }).catch(() => { delete near[k]; });
+      return ''; }
+    if (got === 'wait') return '';
+    return `<path d="${got.map(rings => rings.map(ring => 'M' + ring.map(([x, y]) => ((x - v.x) / v.res + w / 2).toFixed(1) + ' ' + ((v.y - y) / v.res + h / 2).toFixed(1)).join('L') + 'Z').join('')).join('')}"/>`; }
   function outline(v, w, h){ const d = cur && (cache[cur.property_id] || cur._d61); if (!d || !d.lot || !d.lot.geometry) return '';
     return d.lot.geometry.rings.map(ring => `<polygon points="${ring.map(([lo, la]) => ((mx(lo) - v.x) / v.res + w / 2).toFixed(1) + ',' + ((v.y - my(la)) / v.res + h / 2).toFixed(1)).join(' ')}"/>`).join(''); }
   function layer(v){ const { w, h } = mp, L = document.createElement('div'); L.className = 'ly61';
-    L.innerHTML = `${tiles(v, w, h)}<img class="ln61" src="${lotUrl(v, w, h)}" alt="" onerror="this.style.visibility='hidden'"><svg viewBox="0 0 ${w} ${h}" aria-hidden="true">${outline(v, w, h)}</svg>`;
+    L.innerHTML = `${tiles(v, w, h)}<svg class="ln61" viewBox="0 0 ${w} ${h}" aria-hidden="true">${lotLines(v, w, h)}</svg><svg viewBox="0 0 ${w} ${h}" aria-hidden="true">${outline(v, w, h)}</svg>`;
     L._v = { ...v }; return L; }
   function place(){ if (!mp) return; const v = mp.v; mp.el.querySelectorAll('.ly61').forEach(L => { const s2 = L._v.res / v.res, tx = (L._v.x - v.x) / v.res, ty = (v.y - L._v.y) / v.res;
     L.style.transform = `translate(${tx}px,${ty}px) scale(${s2})`; }); }
@@ -139,7 +150,7 @@
 .ph61.drag{cursor:grabbing}.st61{position:absolute;inset:0}
 .ly61{position:absolute;inset:0;transform-origin:50% 50%}
 .ly61 img,.ly61 svg{position:absolute;pointer-events:none;-webkit-user-drag:none}.ly61 .ln61,.ly61 svg{inset:0;width:100%;height:100%}.ly61 .t61{max-width:none}
-.ly61 .ln61{opacity:.7}
+.ly61 .ln61 path{fill:none;stroke:#facc15;stroke-opacity:.75;stroke-width:1;vector-effect:non-scaling-stroke}
 .ly61 svg polygon{fill:rgba(37,99,235,.18);stroke:#93c0ff;stroke-width:4;vector-effect:non-scaling-stroke;stroke-linejoin:round}
 .ph61 .credit{position:absolute;right:6px;bottom:4px;z-index:3;font-size:10px;color:rgba(255,255,255,.75);text-shadow:0 1px 2px #000}
 .fc61{display:flex;flex-direction:column}
