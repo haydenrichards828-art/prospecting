@@ -47,19 +47,23 @@ html.nl .seg button{background:var(--btn)!important;color:#f2f4f7!important;bord
 html.nl .seg button.on{background:var(--acc)!important;color:#fff!important}
 html.nl .seg button:first-child{border-radius:2px 0 0 2px!important}html.nl .seg button:last-child{border-radius:0 2px 2px 0!important}
 
-/* Card drops list: each street is a solid bar, each house a filled row with a green edge */
-html.nl .ds16{background:none!important;border:0!important;border-radius:0!important;margin-bottom:8px}
-html.nl .dsh16{background:var(--btn);border-bottom:0!important;margin-bottom:2px}
-html.nl .dsh16 span{color:#c3cad4!important}
-html.nl .dsh16 button{background:#3a4250!important;border:0!important;border-radius:2px!important;font-weight:600}
-html.nl .dr16{background:var(--sub)!important;border-top:0!important;border-left:4px solid #16a34a!important;margin-top:2px}
-html.nl .dr16:first-of-type{margin-top:0}
-html.nl .dr16:hover{background:var(--rowbg)!important}
-html.nl .dr16.on{border-left-color:#3a4250!important}
+/* Card drops list (9 Dec): flat rows like the walk list. Bold name, small grey line under it, action on the right */
+html.nl .ds16{background:none!important;border:0!important;border-radius:0!important;margin:0 0 18px!important}
+html.nl .dsh16{background:none!important;border-bottom:1px solid var(--line2,#232831)!important;padding:8px 4px!important;margin:0!important}
+html.nl .dst62{flex:1;display:flex!important;flex-direction:column;gap:2px;min-width:0;white-space:normal!important}
+html.nl .dst62 b{font-size:16px!important;color:#f2f4f7}
+html.nl .dst62 em{font-style:normal;font-size:13px;color:#858e9c}
+html.nl .dsh16 button{display:inline-flex;align-items:center;gap:6px;height:36px!important;min-height:0!important;padding:0 12px!important;background:var(--btn)!important;border:0!important;border-radius:2px!important;font-size:14px!important;font-weight:600}
+html.nl .dr16{background:none!important;border:0!important;border-bottom:1px solid var(--line2,#232831)!important;padding:8px 4px!important;margin:0!important;min-height:58px!important}
+html.nl .dr16:hover{background:#ffffff06!important}
+html.nl .dt62{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}
+html.nl .dt62>b{min-width:0!important;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.nl .dt62 .dx16{flex-wrap:nowrap;gap:6px}
+html.nl .dt62 .dh49{width:auto;height:auto;background:none}
+html.nl .dt62 .dw16,html.nl .dt62 .dd49{font-size:13px;color:#858e9c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 html.nl .dc16{border-radius:2px!important}
 html.nl .dr16.on .dc16{background:#15803d!important;border-color:#15803d!important;color:#fff!important}
 html.nl .dg16{background:#15803d!important;color:#fff!important;border-radius:2px!important;font-weight:700}
-html.nl .dw16{color:#c3cad4}
 html.nl .sfi16{border:0!important;border-radius:2px!important;background:var(--sub)!important;border-left:3px solid transparent!important}
 html.nl .sfi16:focus-within{border-left-color:var(--acc)!important}
 html.nl .sfc16{border-radius:0!important}

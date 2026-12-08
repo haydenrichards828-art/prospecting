@@ -274,7 +274,8 @@ window.dropTier49 = function(){ const all = S.drops || [];
   S._t49 = { of: all, f }; return f; };
 window.tierHTML49 = t => `<i class="dt49 t${t}" aria-hidden="true"><b></b><b></b><b></b></i>`;
 
-// Card drop list (24 Nov): a checklist for walking. Each house is a row with a tick circle; tap the row to tick it.
+// Card drop list (24 Nov, restyled 9 Dec to match the walk list: bold name, small grey line under it, action on the right).
+// A checklist for walking. Each house is a row with a tick circle; tap the row to tick it.
 // Each row shows a short hook and a strength mark (HAY-49, above). Each street says how
 // many are left and has a quiet "Tick all". Dropped houses sink to the bottom of their street, struck through.
 window.dropListHTML = function(){
@@ -292,9 +293,9 @@ window.dropListHTML = function(){
     const streets = [...m.entries()].sort((a, b) => a[0].localeCompare(b[0])).map(([st, xs]) => {
       xs.sort((a, b) => (isDropped(a) - isDropped(b)) || num(a) - num(b) || unitN(a) - unitN(b));
       const ids = xs.filter(x => !isDropped(x)).map(x => x.id);
-      return `<section class="ds16"><div class="dsh16"><b>${esc(st)}</b><span>${ids.length ? `${ids.length} to drop` : 'All dropped'}</span>${ids.length > 1 ? `<button class="noprint" onclick="toggleDrop([${ids}],false)">Tick all</button>` : ''}</div>` +
+      return `<section class="ds16"><div class="dsh16"><span class="dst62"><b>${esc(st)}</b><em>${ids.length ? `${ids.length} to drop` : 'All dropped'}</em></span>${ids.length > 1 ? `<button class="noprint" onclick="toggleDrop([${ids}],false)">${ic2('check', 16)}Tick all</button>` : ''}</div>` +
         xs.map(x => { const d = isDropped(x), n = [x.unit && x.unit + '/', x.house_number].filter(Boolean).join('') || '?';
-          return `<button class="dr16${d ? ' on' : ''}" onclick="toggleDrop([${x.id}],${d})" aria-pressed="${d}" aria-label="${esc(n + ' ' + st + ', ' + dropHook49(x).t + ', ' + ['', 'worth a card', 'good', 'one of the best'][tier(x)])}${d ? ', dropped, tap to undo' : ', tap when dropped'}"><i class="dc16">${d ? ic2('check', 14) : ''}</i><b>${esc(n)}</b><span class="dx16">${why(x)}</span>${tierHTML49(tier(x))}</button>`; }).join('') + `</section>`; }).join('');
+          return `<button class="dr16${d ? ' on' : ''}" onclick="toggleDrop([${x.id}],${d})" aria-pressed="${d}" aria-label="${esc(n + ' ' + st + ', ' + dropHook49(x).t + ', ' + ['', 'worth a card', 'good', 'one of the best'][tier(x)])}${d ? ', dropped, tap to undo' : ', tap when dropped'}"><i class="dc16">${d ? ic2('check', 14) : ''}</i><span class="dt62"><b>${esc(n)} ${esc(st)}</b><span class="dx16">${why(x)}</span></span>${tierHTML49(tier(x))}</button>`; }).join('') + `</section>`; }).join('');
     return big ? `<details class="dsub16"><summary><b>${esc(sub)}</b><span>${left} of ${tot} to drop</span></summary>${streets}</details>` : `<div class="dsub16"><h3><b>${esc(sub)}</b><span>${left} of ${tot} to drop</span></h3>${streets}</div>`; }).join('') + `</div>`; };
 
 // Smooth scroll zoom (24 Nov, second try). Leaflet's own scroll zoom jumps a level at a time. This glides toward the
