@@ -23,6 +23,7 @@ const P2={
  eye:'M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6', fire:'M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-4-1-6 1-9z', drop:'M12 3l6 8a6 6 0 1 1-12 0z'
 };
 const ic2=(n,s=20,c='currentColor')=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${P2[n]||''}"/></svg>`;
+P2.ext='M12 6h-6a2 2 0 0 0 -2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-6M11 13l9 -9M15 4h5v5';   // HAY-58: leaves the app (Google Maps)
 const desk2=()=>matchMedia('(min-width:900px)').matches;
 const OUT2=[
  {o:'no_answer',lab:'No answer',bg:'var(--na)',icon:'na',key:'1'},
@@ -161,7 +162,7 @@ const svUrl=r=>r.lat!=null?`https://www.google.com/maps/@?api=1&map_action=pano&
 const PH_SMALL=[240,240], PH_BIG=[640,440];
 function photo2(r,style,big,on=true){ const sz=big?PH_BIG:PH_SMALL, u=aerialUrl(r,sz[0],sz[1]);
   return `<div class="photo2" style="${style||''}" role="group" aria-label="Photo of ${esc(r.street_address||'the house')}">${u?`${on?`<img src="${u}" alt="" fetchpriority="high" decoding="async" onerror="this.remove()">`:''}<span class="pinm"></span>`:`<span style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--t3)">${ic2('house',big?32:20)}</span>`}
-   ${big?`${u?'<span class="credit">Imagery © NSW Spatial Services</span>':''}<a class="sv" href="${svUrl(r)}" target="_blank" rel="noopener">${ic2('eye',16)}Street View</a>`:''}</div>`; }
+   ${big?`${u?'<span class="credit">Imagery © NSW Spatial Services</span>':''}<a class="sv" href="${svUrl(r)}" target="_blank" rel="noopener" onclick="event.stopPropagation()" aria-label="Open in Google Maps">${ic2('ext',16)}Google Maps</a>`:''}</div>`; }
 
 // ---------- shell ----------
 function ensureExtras(){

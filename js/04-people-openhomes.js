@@ -244,7 +244,7 @@ window.demoApi=(function(orig){ return function(action,body){ const D=window.__d
 const SV_URL=API.replace(/\/api$/,'/streetview'); S.sv=S.sv||{};
 async function svGet(pid,size){ const k=pid+':'+size; if(S.sv[k]) return S.sv[k]; if(S.svOff||DEMO) return null;
   S.sv[k]=(async()=>{ try{ const r=await fetch(`${SV_URL}?pid=${pid}&size=${size}&v=3`,{headers:{'x-session':S.token||''}});
-      if(r.status===503||r.status===429||r.status===401){ S.svOff=true; return null; } if(!r.ok) return null;
+      if(r.status===503||r.status===429){ S.svOff=true; return null; } if(r.status===401){ S.sv[k]=null; return null; } if(!r.ok) return null;
       const url=URL.createObjectURL(await r.blob()), im=new Image(); im.src=url; await im.decode().catch(()=>{});   // decoded ahead, so it shows whole and at once
       return {url,date:r.headers.get('X-Pano-Date')||''}; }catch{ S.sv[k]=null; return null; } })();
   return S.sv[k]; }
@@ -257,9 +257,11 @@ function svFill(el,pid,size){ if(!el||el.dataset.sv) return; el.dataset.sv='1';
     const im=document.createElement('img'); im.className='sv16'; im.alt=''; im.src=p.url; el.append(im);
     el.classList.add('svon'); el.querySelector('.pinm')?.remove();
     if(size==='big'){ el.querySelector('.credit')?.remove(); el.querySelector('.svt')?.remove();
-      el.insertAdjacentHTML('beforeend',`<span class="credit" data-s="Google${p.date?' · '+esc(p.date):''}">Google${p.date?' · '+esc(p.date.replace(/^(\d{4})-(\d{2})$/,(m,y,mo)=>MONS[+mo-1]+' '+y)):''}</span>${hasA?`<button class="svt" onclick="event.stopPropagation();svToggle(this)">Aerial</button>`:''}`); } }); }
-function svToggle(b){ const el=b.closest('.photo2'), cr=el.querySelector('.credit'), toA=el.classList.contains('svon'); b.textContent=toA?'Street':'Aerial'; el.classList.toggle('svon',!toA);
-  if(cr){ if(!cr.dataset.g) cr.dataset.g=cr.textContent; cr.textContent=toA?'Imagery © NSW Spatial Services':cr.dataset.g; } }
+      el.insertAdjacentHTML('beforeend',`<span class="credit" data-s="Google${p.date?' · '+esc(p.date):''}">Google${p.date?' · '+esc(p.date.replace(/^(\d{4})-(\d{2})$/,(m,y,mo)=>MONS[+mo-1]+' '+y)):''}</span>${hasA?`<div class="svt" role="group" aria-label="Photo"><button class="on" aria-pressed="true" onclick="event.stopPropagation();svToggle(this,1)">Street</button><button aria-pressed="false" onclick="event.stopPropagation();svToggle(this,0)">Aerial</button></div>`:''}`); } }); }
+// HAY-58: the street photo always shows first; Street | Aerial switches the photo in place, and only the Google Maps button leaves the app
+function svToggle(b,st){ const el=b.closest('.photo2'), cr=el.querySelector('.credit'); el.classList.toggle('svon',!!st);
+  b.parentNode.querySelectorAll('button').forEach(x=>{ const on=x===b; x.classList.toggle('on',on); x.setAttribute('aria-pressed',on); });
+  if(cr){ if(!cr.dataset.g) cr.dataset.g=cr.textContent; cr.textContent=st?cr.dataset.g:'Imagery © NSW Spatial Services'; } }
 // Call screen: fills the house photos with Street View when there is no aerial
 window.drawCall2=(function(orig){ return function(){ orig(); const r=curCall(); if(!r) return;
   const big=document.querySelector('#main .prop2 .photo2'), small=document.querySelector('#main .pidr2 .photo2');

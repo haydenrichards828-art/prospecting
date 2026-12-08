@@ -119,10 +119,10 @@
   function mapInit(r){ const el = document.getElementById('mp61'); if (!el) return; const bx = el.getBoundingClientRect();
     mp = { el, w: Math.round(bx.width), h: Math.round(bx.height), v: { x: mx(+r.lng), y: my(+r.lat), res: 90 / Math.max(300, bx.width) } };
     el.querySelector('.st61').append(layer(mp.v)); place();
-    el.addEventListener('wheel', e => { e.preventDefault(); const b2 = el.getBoundingClientRect(); zoomAt(e.clientX - b2.left, e.clientY - b2.top, Math.exp(-e.deltaY * (e.deltaMode ? 0.05 : 0.0022))); }, { passive: false });
-    el.addEventListener('dblclick', e => { const b2 = el.getBoundingClientRect(); zoomAt(e.clientX - b2.left, e.clientY - b2.top, 2); });
+    el.addEventListener('wheel', e => { if (el.classList.contains('svm61')) return; e.preventDefault(); const b2 = el.getBoundingClientRect(); zoomAt(e.clientX - b2.left, e.clientY - b2.top, Math.exp(-e.deltaY * (e.deltaMode ? 0.05 : 0.0022))); }, { passive: false });
+    el.addEventListener('dblclick', e => { if (el.classList.contains('svm61')) return; const b2 = el.getBoundingClientRect(); zoomAt(e.clientX - b2.left, e.clientY - b2.top, 2); });
     const pts = new Map(); let pinch = 0;
-    el.addEventListener('pointerdown', e => { el.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); el.classList.add('drag'); });
+    el.addEventListener('pointerdown', e => { if (el.classList.contains('svm61')) return; el.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); el.classList.add('drag'); });
     el.addEventListener('pointermove', e => { if (!pts.has(e.pointerId)) return; const [px, py] = pts.get(e.pointerId), b2 = el.getBoundingClientRect();
       if (pts.size === 1){ mp.v.x -= (e.clientX - px) * mp.v.res; mp.v.y += (e.clientY - py) * mp.v.res; pts.set(e.pointerId, [e.clientX, e.clientY]); place(); refresh(); return; }
       pts.set(e.pointerId, [e.clientX, e.clientY]); const [a3, b3] = [...pts.values()], dd = Math.hypot(a3[0] - b3[0], a3[1] - b3[1]);
@@ -133,12 +133,18 @@
 
   let cur = null;
   window.paint61 = function(){ const r = cur; if (!r) return; const fc = document.getElementById('fc61'); if (!fc) return; const d = cache[r.property_id] || (r._d61);
-    fc.innerHTML = `${facts(r, d)}<a class="b2 pri sv61" href="${svUrl(r)}" target="_blank" rel="noopener">${ic2('eye', 18)}Street View</a>`; };
+    fc.innerHTML = `${facts(r, d)}<a class="b2 sv61" href="${svUrl(r)}" target="_blank" rel="noopener">${ic2('ext', 18)}Google Maps</a>`; };
+  // HAY-58: the street photo shows first when Google has one; Street | Block switches in place, Google Maps is the only way out
+  window.mode61 = function(st){ const ph = document.getElementById('mp61'); if (!ph) return; ph.classList.toggle('svm61', !!st);
+    ph.querySelectorAll('.sw61 button').forEach((b, i) => { const on = (i === 0) === !!st; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }); };
+  const street61 = r => { if (typeof svGet !== 'function') return; Promise.resolve(svGet(r.property_id, 'big')).then(p => { const ph = document.getElementById('mp61'); if (!p || cur !== r || !ph) return;
+    ph.insertAdjacentHTML('beforeend', `<img class="si61" src="${p.url}" alt="Street photo of ${esc(r.street_address || 'the house')}"><span class="credit sc61">Google${p.date ? ' · ' + esc(p.date.replace(/^(\d{4})-(\d{2})$/, (m, y, mo) => MONS[+mo - 1] + ' ' + y)) : ''}</span><div class="sw61" role="group" aria-label="Photo"><button onclick="mode61(1)">Street</button><button onclick="mode61(0)">Block</button></div>`);
+    ph.querySelector('.sw61').addEventListener('pointerdown', e => e.stopPropagation()); mode61(1); }).catch(() => {}); };
 
   window.bigPhoto = function(id){ const r = queue().find(x => x.property_id === id); if (!r) return; cur = r; mp = null;
-    if (r.lat == null || r.lng == null){ openSheet2(esc(r.street_address || 'House'), `<p class="note">No map position for this home yet.</p><a class="b2 pri" href="${svUrl(r)}" target="_blank" rel="noopener">${ic2('eye', 18)}Street View</a>`); return; }
+    if (r.lat == null || r.lng == null){ openSheet2(esc(r.street_address || 'House'), `<p class="note">No map position for this home yet.</p><a class="b2 pri" href="${svUrl(r)}" target="_blank" rel="noopener">${ic2('ext', 18)}Google Maps</a>`); return; }
     openSheet2(esc([r.street_address, r.suburb].filter(Boolean).join(', ') || 'House'), `<div class="bl61" id="bl61"><div class="ph61" id="mp61" role="img" aria-label="Aerial photo with lot lines. Scroll or pinch to zoom, drag to move."><div class="st61"></div><span class="credit">Imagery and lots © NSW Spatial Services · Planning © NSW DPHI</span></div><div class="fc61" id="fc61"></div></div>`);
-    $('#sheet').classList.add('wide2', 'wide61'); paint61(); setTimeout(() => mapInit(r), 0);
+    $('#sheet').classList.add('wide2', 'wide61'); paint61(); setTimeout(() => mapInit(r), 0); street61(r);
     const early = d => { if (cur !== r) return; r._d61 = d; paint61(); if (d.lot && !r._fit61 && fitLot()) r._fit61 = 1; else if (d.lot) refresh(); };
     look(r, early).then(d => { if (cur !== r) return; r._d61 = d; paint61(); if (d.lot && !r._fit61 && fitLot()) r._fit61 = 1; }).catch(() => {}); };
 
@@ -160,6 +166,11 @@
 .f61 div{display:flex;flex-direction:column;min-width:0}.f61 b{font-size:15px;line-height:20px;font-weight:600;color:#f2f4f7}.f61 em{font-style:normal;font-size:12px;line-height:16px;color:var(--t3)}
 .f61.ok>span{color:#86efac}.f61.ok b{color:#86efac}.f61.wn>span{color:#fca5a5}
 .sv61{margin-top:16px;justify-content:center}
+.si61{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:2;display:none;pointer-events:none}
+.ph61.svm61 .si61{display:block}.ph61.svm61{cursor:default}.ph61 .sc61{display:none}.ph61.svm61 .sc61{display:block}.ph61.svm61 .credit:not(.sc61){display:none}
+.sw61{position:absolute;left:8px;top:8px;z-index:4;display:flex;gap:2px}
+.sw61 button{height:36px;min-width:72px;padding:0 12px;border:0;border-radius:0;background:color-mix(in srgb,var(--base,#171b21) 92%,transparent);color:#c9d1db;font-family:inherit;font-size:12px;font-weight:700;line-height:1;cursor:pointer}
+.sw61 button:first-child{border-radius:2px 0 0 2px}.sw61 button:last-child{border-radius:0 2px 2px 0}.sw61 button.on{background:#1e3a5f;color:#93c0ff}
 .no61{margin:12px 0 0;font-size:13px;color:var(--t3)}
 .ld61{display:flex;flex-direction:column;gap:8px}.sk61{height:46px;margin-top:8px;background:var(--sub,#1e232b);border-radius:2px;animation:sk61 1.2s ease-in-out infinite alternate}
 @media (prefers-reduced-motion:reduce){.ly61{transition:none}}
