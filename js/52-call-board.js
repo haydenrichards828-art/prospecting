@@ -20,11 +20,11 @@
   window.skipCard = function(pid){ const ms = S.tm && S.tm.pid === pid && S.tm.shown ? Date.now() - S.tm.shown : 0;
     api('work_event', { kind: 'skip', property_id: pid, ms }).catch(() => {});
     S.tm = null; S.skipped.add(pid); drawList(); scrollTo(0, 0); };
-  // home side headings: a coloured icon tile and a short title (a count stays)
+  // home side headings: a coloured icon tile and a short title, no count (HAY-57)
   const HEAD = [['.calls2', 'History', 'phone', '#2563eb'], ['.sales2', 'Sales', 'trend', '#16a34a'], ['.st28', 'Their street', 'house', '#d97706']];
   function heads(cr){
     for (const [box, t, i, c] of HEAD) cr.querySelectorAll(`${box} > .lab2`).forEach(l => { if (l.classList.contains('h52')) return;
-      const n = l.querySelector('.n28'); l.classList.add('h52'); l.innerHTML = `<i style="background:${c}">${ic2(i, 14, '#fff')}</i>${t}`; if (n) l.append(' ', n); });
+      l.classList.add('h52'); l.innerHTML = `<i style="background:${c}">${ic2(i, 14, '#fff')}</i>${t}`; });
   }
   // each sale on one row: Bought 2020 +$158k ... $350k
   function saleRows(cr){
