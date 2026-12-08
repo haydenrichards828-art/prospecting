@@ -258,16 +258,35 @@ window.walkClear3 = (function(o){ return function(...a){ const r = o.apply(this,
 window.walk3 = (function(o){ return async function(...a){ const r = await o.apply(this, a); setTimeout(walkBtn14, 0); return r; }; })(window.walk3);
 window.dfBtn5 = (function(o){ return function(...a){ const r = o.apply(this, a); try { walkBtn14(); } catch {} return r; }; })(window.dfBtn5);
 
+// HAY-49: one short hook per house from its reason, so the list says what is different about each one
+window.dropHook49 = function(x){ const r = String((x.reasons || [])[0] || ''); let m;
+  if ((m = r.match(/^Listing withdrawn or expired (\w+ \d{4})/i))) return { i: 'flag', c: '#f87171', t: 'Listing pulled ' + m[1] };
+  if (/subdivision/i.test(r)) return { i: 'land', c: '#c084fc', t: 'Subdivision DA' };
+  if ((m = r.match(/^Neighbour at .*? sold(?: for (\$[\d.]+[km]))?(?: \(([^)]+)\))?/i))) return { i: 'tag', c: '#4ade80', t: 'Nearby sold' + (m[1] ? ' ' + m[1] : ''), s: m[2] || '' };
+  if ((m = r.match(/^No sale on record since (\d{4})/i))) return { i: 'cal', c: '#60a5fa', t: 'No sale since ' + m[1] };
+  if ((m = r.match(/^Owned (\d+) yrs?/i))) return { i: 'clock', c: /prime/i.test(r) ? '#fbbf24' : '#858e9c', t: 'Owned ' + m[1] + (m[1] === '1' ? ' year' : ' years') };
+  return { i: 'house', c: '#858e9c', t: r.replace(/\s*\([^)]*\)\s*$/, '') || 'Worth a card' }; };
+// Strength 1 to 3 against every house in the list: top tenth 3, next three tenths 2, the rest 1. Worked out once per load.
+window.dropTier49 = function(){ const all = S.drops || [];
+  if (S._t49 && S._t49.of === all) return S._t49.f;
+  const sc = all.map(x => Number(x.score) || 0).sort((a, b) => b - a), hi = sc[Math.floor(sc.length * 0.1)] ?? Infinity, mid = sc[Math.floor(sc.length * 0.4)] ?? Infinity;
+  const f = x => { const v = Number(x.score) || 0; return v >= hi ? 3 : v >= mid ? 2 : 1; };
+  S._t49 = { of: all, f }; return f; };
+window.tierHTML49 = t => `<i class="dt49 t${t}" aria-hidden="true"><b></b><b></b><b></b></i>`;
+
 // Card drop list (24 Nov): a checklist for walking. Each house is a row with a tick circle; tap the row to tick it.
-// The reason is split into how long they've owned it and a small tag ("Prime selling window"). Each street says how
+// Each row shows a short hook and a strength mark (HAY-49, above). Each street says how
 // many are left and has a quiet "Tick all". Dropped houses sink to the bottom of their street, struck through.
 window.dropListHTML = function(){
   const bySub = new Map();
   for (const x of dropRows()){ const s = x.suburb || 'Unknown', st = x.street || 'Unknown'; if (!bySub.has(s)) bySub.set(s, new Map()); const m = bySub.get(s); if (!m.has(st)) m.set(st, []); m.get(st).push(x); }
   const num = x => parseInt(String(x.house_number || '').replace(/^.*\//, '')) || 0, unitN = x => parseInt(x.unit) || 0;
   const big = dropRows().length > 1500;
-  const why = x => { const r = String((x.reasons || [])[0] || ''); const m = r.match(/^(.*?)\s*\(([^)]+)\)\s*$/); const main = (m ? m[1] : r).replace(/\byrs\b/, 'years').replace(/\byr\b/, 'year'); const tag = m ? m[2] : '';
-    return `${main ? `<span class="dw16">${esc(main)}</span>` : ''}${tag ? `<em class="dg16">${esc(tag[0].toUpperCase() + tag.slice(1))}</em>` : ''}`; };
+  // HAY-49 (8 Dec): "Owned N yrs (prime selling window)" was on almost every row, so the row now shows what is
+  // different about each house: a short hook with a coloured icon (listing pulled, subdivision, neighbour sold,
+  // no sale since, or just how long owned) and three small blocks for how strong it is against every other house.
+  const why = x => { const h = dropHook49(x); return `<i class="dh49" style="--c:${h.c}">${ic2(h.i, 14)}</i><span class="dw16">${esc(h.t)}</span>${h.s ? `<em class="dd49">${esc(h.s)}</em>` : ''}`; };
+  const tier = dropTier49();
   return `<div class="dl16">` + [...bySub.entries()].sort((a, b) => a[0].localeCompare(b[0])).map(([sub, m]) => {
     const tot = [...m.values()].reduce((a, xs) => a + xs.length, 0), left = [...m.values()].reduce((a, xs) => a + xs.filter(x => !isDropped(x)).length, 0);
     const streets = [...m.entries()].sort((a, b) => a[0].localeCompare(b[0])).map(([st, xs]) => {
@@ -275,7 +294,7 @@ window.dropListHTML = function(){
       const ids = xs.filter(x => !isDropped(x)).map(x => x.id);
       return `<section class="ds16"><div class="dsh16"><b>${esc(st)}</b><span>${ids.length ? `${ids.length} to drop` : 'All dropped'}</span>${ids.length > 1 ? `<button class="noprint" onclick="toggleDrop([${ids}],false)">Tick all</button>` : ''}</div>` +
         xs.map(x => { const d = isDropped(x), n = [x.unit && x.unit + '/', x.house_number].filter(Boolean).join('') || '?';
-          return `<button class="dr16${d ? ' on' : ''}" onclick="toggleDrop([${x.id}],${d})" aria-pressed="${d}" aria-label="${esc(n + ' ' + st)}${d ? ', dropped, tap to undo' : ', tap when dropped'}"><i class="dc16">${d ? ic2('check', 14) : ''}</i><b>${esc(n)}</b><span class="dx16">${why(x)}</span></button>`; }).join('') + `</section>`; }).join('');
+          return `<button class="dr16${d ? ' on' : ''}" onclick="toggleDrop([${x.id}],${d})" aria-pressed="${d}" aria-label="${esc(n + ' ' + st + ', ' + dropHook49(x).t + ', ' + ['', 'worth a card', 'good', 'one of the best'][tier(x)])}${d ? ', dropped, tap to undo' : ', tap when dropped'}"><i class="dc16">${d ? ic2('check', 14) : ''}</i><b>${esc(n)}</b><span class="dx16">${why(x)}</span>${tierHTML49(tier(x))}</button>`; }).join('') + `</section>`; }).join('');
     return big ? `<details class="dsub16"><summary><b>${esc(sub)}</b><span>${left} of ${tot} to drop</span></summary>${streets}</details>` : `<div class="dsub16"><h3><b>${esc(sub)}</b><span>${left} of ${tot} to drop</span></h3>${streets}</div>`; }).join('') + `</div>`; };
 
 // Smooth scroll zoom (24 Nov, second try). Leaflet's own scroll zoom jumps a level at a time. This glides toward the

@@ -3303,3 +3303,19 @@ body.dwide #main.dlist48{max-width:none!important}
 .sf16.open .sfc16{border-radius:0!important;background:var(--sub)}
 .sf16.open .sfc16[hidden]{display:none!important}
 .sf16.open .sfc16:hover{background:var(--rowbg)}
+
+/* Card drop rows (HAY-49): coloured icon hook, then three strength blocks on the right */
+.dx16{flex:1;flex-wrap:nowrap!important;gap:8px!important}
+.dx16 .dw16{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.dh49{flex:none;width:24px;height:24px;display:grid;place-items:center;background:#232831;border-radius:2px;color:var(--c)}
+.dd49{flex:none;font-style:normal;font-size:12px;color:#858e9c;white-space:nowrap}
+.dt49{flex:none;display:flex;gap:2px;margin-left:auto}
+.dr16 .dt49 b{flex:none;width:8px;height:14px;min-width:0!important;background:#2c333d}
+.dr16 .dt49.t3 b,.dr16 .dt49.t2 b:nth-child(-n+2),.dr16 .dt49.t1 b:first-child{background:#2563eb}
+.dr16.on .dt49,.dr16.on .dh49{opacity:.45}
+.dsh16 span{white-space:nowrap}
+.dsh16 b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dsh16 button{flex:none;white-space:nowrap}
+.dr16>b{min-width:44px!important}
+@media (max-width:899px){ .dr16{gap:10px!important;padding:6px 12px!important} .dr16>b{min-width:36px!important} }
+@media (max-width:420px){ .dd49{display:none} }
