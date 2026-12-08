@@ -67,16 +67,16 @@
         ${subs.map(o => `<button class="wkr14" data-s="${esc(o.sub)}" onclick="walkGo5(this.dataset.s);drawBest()"><span>${esc(o.sub)}</span><em>${Math.min(8, o.n)} streets</em>${ic2('chev', 14)}</button>`).join('') || '<p>No streets to walk yet</p>'}</div>`;
       walkBtn14(); return; }
     S._h62 = [];
-    box.innerHTML = `<div class="wkl14">${head}<p>Walk every letterbox around one home, nearest streets first.</p>
+    box.innerHTML = `<div class="wkl14">${head}
       <label class="tsearch wq62">${ic2('search', 16)}<input type="search" placeholder="Type any address" autocomplete="off" oninput="walkFind62(this.value)" aria-label="Type any address"></label>
       <div id="wf62"></div><h4 class="wt62">Just sold</h4><div id="ws62"><p>Loading</p></div><h4 class="wt62">Open homes</h4><div id="wo62"><p>Loading</p></div></div>`;
     walkBtn14();
     soldHomes().then(rows => { const el = document.getElementById('ws62'); if (!el) return;
-      el.innerHTML = rows.length ? rows.slice(0, S.wsAll62 ? 40 : SHOW).map(h => homeRow({ ...h, kind: 'sold' }, `Sold ${day(h.d)}${h.price ? ', ' + money(h.price) : ''}`)).join('') + (rows.length > SHOW && !S.wsAll62 ? `<button class="wm62more" onclick="S.wsAll62=1;walkPanel62('home')">Show ${rows.length - SHOW} more</button>` : '')
+      el.innerHTML = rows.length ? rows.slice(0, S.wsAll62 ? 40 : SHOW).map(h => homeRow({ ...h, kind: 'sold' }, '')).join('') + (rows.length > SHOW && !S.wsAll62 ? `<button class="wm62more" onclick="S.wsAll62=1;walkPanel62('home')">Show ${rows.length - SHOW} more</button>` : '')
         : `<p>Nothing sold in the last ${SOLD_DAYS} days</p>`; })
       .catch(e => { const el = document.getElementById('ws62'); if (el) el.innerHTML = `<p>${esc(e.message || 'Could not load Dignam\'s sales')}</p>`; });
     openHomes().then(rows => { const el = document.getElementById('wo62'); if (!el) return;
-      el.innerHTML = rows.length ? rows.slice(0, S.woAll62 ? 40 : SHOW).map(h => homeRow({ ...h, kind: 'open' }, `Open ${day(h.d)}, ${hm(h.d)}`)).join('') + (rows.length > SHOW && !S.woAll62 ? `<button class="wm62more" onclick="S.woAll62=1;walkPanel62('home')">Show ${rows.length - SHOW} more</button>` : '')
+      el.innerHTML = rows.length ? rows.slice(0, S.woAll62 ? 40 : SHOW).map(h => homeRow({ ...h, kind: 'open' }, '')).join('') + (rows.length > SHOW && !S.woAll62 ? `<button class="wm62more" onclick="S.woAll62=1;walkPanel62('home')">Show ${rows.length - SHOW} more</button>` : '')
         : '<p>No open homes coming up</p>'; }); };
   let ft;
   window.walkFind62 = function(q){ clearTimeout(ft); ft = setTimeout(async () => { const el = document.getElementById('wf62'); if (!el) return;
@@ -165,7 +165,7 @@
   .db62>div{flex:1;min-width:0}.db62 b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.db62 span{display:block;font-size:13px;color:var(--t2,#a3acb9)}
   .db62 button{flex:none;height:36px;padding:0 14px;border-radius:8px;border:1px solid var(--line,#2a303a);background:transparent;color:inherit;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
   .wkl14 .wm62{margin:6px 4px 8px;display:flex!important;width:auto!important}.wkl14 .wm62 button{flex:1 1 0!important;white-space:nowrap;min-width:0}
-  .wkl14 .wq62{display:flex!important;width:auto!important;margin:0 4px 6px}.wkl14 .wq62 input{flex:1;min-width:0}.wt62{margin:14px 6px 2px;font-size:12px;font-weight:600;color:#858e9c}
+  .wkl14 .wq62{display:flex!important;width:auto!important;margin:10px 4px 6px}.wkl14 .wq62 input{flex:1;min-width:0}.wt62{margin:14px 6px 2px;font-size:12px;font-weight:600;color:#858e9c}
   .wh62 span{display:flex;flex-direction:column;gap:2px;padding:8px 0;min-width:0}.wh62 b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.wh62 small{font-size:13px;font-weight:400;color:#858e9c}
   .wm62more{width:100%;height:40px;border:0;background:none;color:#93c0ff;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
   #wf62 p,#ws62 p,#wo62 p{margin:6px;font-size:13px;color:#858e9c}
