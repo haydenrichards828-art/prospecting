@@ -69,21 +69,28 @@
   const R = 20037508.342789244, mx = lo => lo * R / 180, my = la => Math.log(Math.tan((90 + la) * Math.PI / 360)) * R / Math.PI;
   const ux = x => x / R * 180, uy = y => Math.atan(Math.exp(y / R * Math.PI)) * 360 / Math.PI - 90;
   let mp = null;   // { el, w, h, v:{x,y,res}, shown:{x,y,res}, timer }
-  const urls = (v, w, h) => { const d = Math.min(2, devicePixelRatio || 1), W2 = Math.round(w * d), H2 = Math.round(h * d);
-    const b = `${(v.x - v.res * w / 2).toFixed(1)},${(v.y - v.res * h / 2).toFixed(1)},${(v.x + v.res * w / 2).toFixed(1)},${(v.y + v.res * h / 2).toFixed(1)}`;
-    return [`https://maps.six.nsw.gov.au/arcgis/rest/services/public/NSW_Imagery/MapServer/export?bbox=${b}&bboxSR=3857&imageSR=3857&size=${W2},${H2}&format=jpg&f=image`,
-      `${CAD}/export?bbox=${b}&bboxSR=3857&imageSR=3857&size=${W2},${H2}&layers=show:9&format=png32&transparent=true&f=image`]; };
+  // the photo comes from the NSW photo tiles (fast, cached), the lot lines from one image of the view (not cached there)
+  const TL = 'https://maps.six.nsw.gov.au/arcgis/rest/services/public/NSW_Imagery/MapServer/tile/', Z0 = 156543.03392804097;
+  function tiles(v, w, h){ const d = Math.min(2, devicePixelRatio || 1), z = Math.max(10, Math.min(21, Math.ceil(Math.log2(Z0 / (v.res / d))))), rz = Z0 / 2 ** z, sz = 256 * rz;
+    const x0 = v.x - v.res * w / 2, x1 = v.x + v.res * w / 2, y0 = v.y - v.res * h / 2, y1 = v.y + v.res * h / 2, out = [];
+    for (let tx = Math.floor((x0 + R) / sz); tx <= Math.floor((x1 + R) / sz); tx++) for (let ty = Math.floor((R - y1) / sz); ty <= Math.floor((R - y0) / sz); ty++){
+      const left = ((-R + tx * sz) - v.x) / v.res + w / 2, top = (v.y - (R - ty * sz)) / v.res + h / 2, s2 = sz / v.res;
+      out.push(`<img class="t61" src="${TL}${z}/${ty}/${tx}" alt="" style="left:${left.toFixed(1)}px;top:${top.toFixed(1)}px;width:${(s2 + 0.6).toFixed(1)}px;height:${(s2 + 0.6).toFixed(1)}px" onerror="this.style.visibility='hidden'">`); }
+    return out.join(''); }
+  const lotUrl = (v, w, h) => `${CAD}/export?bbox=${(v.x - v.res * w / 2).toFixed(1)},${(v.y - v.res * h / 2).toFixed(1)},${(v.x + v.res * w / 2).toFixed(1)},${(v.y + v.res * h / 2).toFixed(1)}&bboxSR=3857&imageSR=3857&size=${w},${h}&layers=show:9&format=png32&transparent=true&f=image`;
   function outline(v, w, h){ const d = cur && (cache[cur.property_id] || cur._d61); if (!d || !d.lot || !d.lot.geometry) return '';
     return d.lot.geometry.rings.map(ring => `<polygon points="${ring.map(([lo, la]) => ((mx(lo) - v.x) / v.res + w / 2).toFixed(1) + ',' + ((v.y - my(la)) / v.res + h / 2).toFixed(1)).join(' ')}"/>`).join(''); }
-  function layer(v){ const { w, h } = mp, [a1, a2] = urls(v, w, h), L = document.createElement('div'); L.className = 'ly61';
-    L.innerHTML = `<img src="${a1}" alt="" onerror="this.style.visibility='hidden'"><img class="ln61" src="${a2}" alt="" onerror="this.style.visibility='hidden'"><svg viewBox="0 0 ${w} ${h}" aria-hidden="true">${outline(v, w, h)}</svg>`;
+  function layer(v){ const { w, h } = mp, L = document.createElement('div'); L.className = 'ly61';
+    L.innerHTML = `${tiles(v, w, h)}<img class="ln61" src="${lotUrl(v, w, h)}" alt="" onerror="this.style.visibility='hidden'"><svg viewBox="0 0 ${w} ${h}" aria-hidden="true">${outline(v, w, h)}</svg>`;
     L._v = { ...v }; return L; }
   function place(){ if (!mp) return; const v = mp.v; mp.el.querySelectorAll('.ly61').forEach(L => { const s2 = L._v.res / v.res, tx = (L._v.x - v.x) / v.res, ty = (v.y - L._v.y) / v.res;
     L.style.transform = `translate(${tx}px,${ty}px) scale(${s2})`; }); }
-  function refresh(){ if (!mp) return; clearTimeout(mp.timer); mp.timer = setTimeout(() => { const L = layer(mp.v), im = L.querySelector('img');
-    L.style.opacity = 0; mp.el.querySelector('.st61').append(L); place();
-    const done = () => { L.style.opacity = 1; const all = mp.el.querySelectorAll('.ly61'); all.forEach(x => { if (x !== L) x.remove(); }); };
-    im.addEventListener('load', done); im.addEventListener('error', done); }, 220); }
+  // after you stop moving: draw the new view on top; the old one stays underneath until the new photo tiles are in
+  function refresh(){ if (!mp) return; clearTimeout(mp.timer); mp.timer = setTimeout(() => { const L = layer(mp.v), st = mp.el.querySelector('.st61'); st.append(L); place();
+    const ims = [...L.querySelectorAll('img.t61')]; let left = ims.length;
+    const tidy = () => { [...st.querySelectorAll('.ly61')].forEach(x => { if (x !== L && x.parentNode) x.remove(); }); };
+    if (!left) return tidy(); ims.forEach(im => { const one = () => { if (--left === 0) tidy(); }; if (im.complete) one(); else { im.addEventListener('load', one); im.addEventListener('error', one); } });
+    setTimeout(tidy, 6000); }, 160); }
   function zoomAt(px, py, f){ const v = mp.v, nr = Math.min(6, Math.max(0.04, v.res / f)), ox = px - mp.w / 2, oy = py - mp.h / 2;
     const gx = v.x + ox * v.res, gy = v.y - oy * v.res; v.res = nr; v.x = gx - ox * nr; v.y = gy + oy * nr; place(); refresh(); }
   function fitLot(){ const d = cur && (cache[cur.property_id] || cur._d61); if (!mp || !d || !d.lot || !d.lot.geometry) return false;
@@ -124,9 +131,9 @@
 .bl61{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:20px;align-items:stretch}
 .ph61{position:relative;min-height:460px;height:calc(94vh - 120px);background:var(--sub,#1e232b);overflow:hidden;border-radius:2px;touch-action:none;cursor:grab;user-select:none}
 .ph61.drag{cursor:grabbing}.st61{position:absolute;inset:0}
-.ly61{position:absolute;inset:0;transform-origin:50% 50%;transition:opacity .15s}
-.ly61 img,.ly61 svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;-webkit-user-drag:none}
-.ly61 .ln61{opacity:.6}
+.ly61{position:absolute;inset:0;transform-origin:50% 50%}
+.ly61 img,.ly61 svg{position:absolute;pointer-events:none;-webkit-user-drag:none}.ly61 .ln61,.ly61 svg{inset:0;width:100%;height:100%}.ly61 .t61{max-width:none}
+.ly61 .ln61{opacity:.7}
 .ly61 svg polygon{fill:rgba(37,99,235,.18);stroke:#93c0ff;stroke-width:4;vector-effect:non-scaling-stroke;stroke-linejoin:round}
 .ph61 .credit{position:absolute;right:6px;bottom:4px;z-index:3;font-size:10px;color:rgba(255,255,255,.75);text-shadow:0 1px 2px #000}
 .fc61{display:flex;flex-direction:column}
