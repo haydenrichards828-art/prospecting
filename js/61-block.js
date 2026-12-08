@@ -79,11 +79,12 @@
   let mp = null;   // { el, w, h, v:{x,y,res}, shown:{x,y,res}, timer }
   // the photo comes from the NSW photo tiles (fast, cached), the lot lines from one image of the view (not cached there)
   const TL = 'https://maps.six.nsw.gov.au/arcgis/rest/services/public/NSW_Imagery/MapServer/tile/', Z0 = 156543.03392804097;
-  function tiles(v, w, h){ const d = Math.min(2, devicePixelRatio || 1), z = Math.max(10, Math.min(21, Math.ceil(Math.log2(Z0 / (v.res / d))))), rz = Z0 / 2 ** z, sz = 256 * rz;
+  // a blurry quarter-size set goes down first (a few tiles, there in a blink), the sharp set loads over it
+  function tiles(v, w, h, back){ const d = Math.min(2, devicePixelRatio || 1), zs = Math.max(10, Math.min(20, Math.ceil(Math.log2(Z0 / (v.res / d))))), z = back ? Math.max(10, zs - 2) : zs, rz = Z0 / 2 ** z, sz = 256 * rz;
     const x0 = v.x - v.res * w / 2, x1 = v.x + v.res * w / 2, y0 = v.y - v.res * h / 2, y1 = v.y + v.res * h / 2, out = [];
     for (let tx = Math.floor((x0 + R) / sz); tx <= Math.floor((x1 + R) / sz); tx++) for (let ty = Math.floor((R - y1) / sz); ty <= Math.floor((R - y0) / sz); ty++){
       const left = ((-R + tx * sz) - v.x) / v.res + w / 2, top = (v.y - (R - ty * sz)) / v.res + h / 2, s2 = sz / v.res;
-      out.push(`<img class="t61" src="${TL}${z}/${ty}/${tx}" alt="" style="left:${left.toFixed(1)}px;top:${top.toFixed(1)}px;width:${(s2 + 0.6).toFixed(1)}px;height:${(s2 + 0.6).toFixed(1)}px" onerror="this.style.visibility='hidden'">`); }
+      out.push(`<img class="${back ? 'b61' : 't61'}" src="${TL}${z}/${ty}/${tx}" alt="" style="left:${left.toFixed(1)}px;top:${top.toFixed(1)}px;width:${(s2 + 0.6).toFixed(1)}px;height:${(s2 + 0.6).toFixed(1)}px" onerror="this.style.visibility='hidden'">`); }
     return out.join(''); }
   const lotUrl = (v, w, h) => `${CAD}/export?bbox=${(v.x - v.res * w / 2).toFixed(1)},${(v.y - v.res * h / 2).toFixed(1)},${(v.x + v.res * w / 2).toFixed(1)},${(v.y + v.res * h / 2).toFixed(1)}&bboxSR=3857&imageSR=3857&size=${w},${h}&layers=show:9&format=png32&transparent=true&f=image`;
   // every lot line in view, drawn from the parcel service (kept per area so moving back is instant)
@@ -98,7 +99,7 @@
   function outline(v, w, h){ const d = cur && (cache[cur.property_id] || cur._d61); if (!d || !d.lot || !d.lot.geometry) return '';
     return d.lot.geometry.rings.map(ring => `<polygon points="${ring.map(([lo, la]) => ((mx(lo) - v.x) / v.res + w / 2).toFixed(1) + ',' + ((v.y - my(la)) / v.res + h / 2).toFixed(1)).join(' ')}"/>`).join(''); }
   function layer(v){ const { w, h } = mp, L = document.createElement('div'); L.className = 'ly61';
-    L.innerHTML = `${tiles(v, w, h)}<svg class="ln61" viewBox="0 0 ${w} ${h}" aria-hidden="true">${lotLines(v, w, h)}</svg><svg viewBox="0 0 ${w} ${h}" aria-hidden="true">${outline(v, w, h)}</svg>`;
+    L.innerHTML = `${tiles(v, w, h, 1)}${tiles(v, w, h)}<svg class="ln61" viewBox="0 0 ${w} ${h}" aria-hidden="true">${lotLines(v, w, h)}</svg><svg viewBox="0 0 ${w} ${h}" aria-hidden="true">${outline(v, w, h)}</svg>`;
     L._v = { ...v }; return L; }
   function place(){ if (!mp) return; const v = mp.v; mp.el.querySelectorAll('.ly61').forEach(L => { const s2 = L._v.res / v.res, tx = (L._v.x - v.x) / v.res, ty = (v.y - L._v.y) / v.res;
     L.style.transform = `translate(${tx}px,${ty}px) scale(${s2})`; }); }
@@ -149,7 +150,7 @@
 .ph61{position:relative;min-height:460px;height:calc(94vh - 120px);background:var(--sub,#1e232b);overflow:hidden;border-radius:2px;touch-action:none;cursor:grab;user-select:none}
 .ph61.drag{cursor:grabbing}.st61{position:absolute;inset:0}
 .ly61{position:absolute;inset:0;transform-origin:50% 50%}
-.ly61 img,.ly61 svg{position:absolute;pointer-events:none;-webkit-user-drag:none}.ly61 .ln61,.ly61 svg{inset:0;width:100%;height:100%}.ly61 .t61{max-width:none}
+.ly61 img,.ly61 svg{position:absolute;pointer-events:none;-webkit-user-drag:none}.ly61 .ln61,.ly61 svg{inset:0;width:100%;height:100%}.ly61 .t61,.ly61 .b61{max-width:none}
 .ly61 .ln61 path{fill:none;stroke:#facc15;stroke-opacity:.75;stroke-width:1;vector-effect:non-scaling-stroke}
 .ly61 svg polygon{fill:rgba(37,99,235,.18);stroke:#93c0ff;stroke-width:4;vector-effect:non-scaling-stroke;stroke-linejoin:round}
 .ph61 .credit{position:absolute;right:6px;bottom:4px;z-index:3;font-size:10px;color:rgba(255,255,255,.75);text-shadow:0 1px 2px #000}
