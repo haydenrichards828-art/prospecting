@@ -3286,4 +3286,4 @@ body.kb6 #main .call2 .bar2x button:hover .k,body.kb6 #main .call2 .ends2 button
 @media (max-width:899px){#sheet .sb2>.g2.mo56>.r2:last-child{padding-bottom:max(10px,env(safe-area-inset-bottom))!important}}
 
 /* HAY-57: the Street/Aerial switch's focus ring sits inside the button, hugging its edges */
-.photo2 .svt:focus-visible,.photo2 .sv:focus-visible{outline:2px solid #93c0ff!important;outline-offset:-2px!important}
+.photo2 .svt button:focus-visible,.photo2 .sv:focus-visible{outline:2px solid #93c0ff!important;outline-offset:-2px!important}
