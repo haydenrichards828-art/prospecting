@@ -1,12 +1,47 @@
 [
  [
-  "support",
-  "go('support'); await new Promise(r=>setTimeout(r,1000)); su43set('tab','report');",
+  "walk-home",
+  "go('drops'); await w(2500); walkPanel62('home'); await w(2500); dropPick62(0); await w(2500);",
+  null
+ ],
+ [
+  "walk-suburb",
+  "go('drops'); await w(2500); walkPanel62('suburb'); await w(1500);",
+  null
+ ],
+ [
+  "filters",
+  "go('leads'); await w(1500); cl('Properties'); await w(1500); cl('Filters'); await w(1200);",
   null
  ],
  [
   "leads",
-  "go('leads');",
-  "return {x:0,y:0,width:1440,height:340}"
+  "go('leads'); await w(1500); cl('Leads 4'); await w(1500);",
+  null
+ ],
+ [
+  "handover",
+  "go('leads'); await w(1500); cl('Leads 4'); await w(1500); cl('Sam Carter'); await w(1500); cl('More options'); await w(800); cl('Hand over to another team'); await w(1200);",
+  null
+ ],
+ [
+  "support",
+  "go('support'); await w(1000); su43set('tab','report'); await w(800);",
+  null
+ ],
+ [
+  "call-screen",
+  "go('calls'); await w(1500); cl('Start calling'); await w(2500);",
+  null
+ ],
+ [
+  "calls-list",
+  "go('calls'); await w(1500); cl('List'); await w(1500); cl('Landlords'); await w(2000);",
+  null
+ ],
+ [
+  "appraisals",
+  "go('pipeline'); await w(2000);",
+  null
  ]
 ]

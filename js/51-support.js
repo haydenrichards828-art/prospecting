@@ -23,24 +23,24 @@ const NEWS43 = [
     intro: ['Card drops can now start from a single home. After a sale, or in the week of an open home, Prospect plans a walk around that address, counts the letterboxes and puts the nearest streets first.',
       'This week also adds filters for properties, so you can narrow the list the way a buyer describes what they want, and leads now show what to do next without opening them.'],
     items: [
-    { title: 'Plan a walk around a home', img: ['walk-home-hd', 'walk-radius'],
+    { title: 'Plan a walk around a home', img: ['walk-home-d', 'walk-home-p'], dp: true,
       text: 'Plan a walk now starts with a choice between Around a home and A suburb. Around a home is built for the days after a sale, when the neighbours are most curious about what their place is worth.',
       points: [['Recent sales and open homes', 'Dignam sales from the last 90 days and this week\'s open homes are listed, newest first.'],
         ['Any address', 'Type an address to plan a drop around a home that isn\'t listed.'],
         ['Choose the distance', 'Slide from 100 metres to 1 kilometre and watch the letterbox count change before you set out.'],
         ['Nearest streets first', 'The walk starts at the home and works outward, so the closest neighbours always get a card.']],
       find: 'Card drops, then Plan a walk', go: 'drops' },
-    { title: 'See how big a suburb walk is', img: ['walk-suburb-hd'], w: 56, strip: true,
+    { title: 'See how big a suburb walk is', img: ['walk-suburb-d', 'walk-suburb-p'], dp: true,
       text: 'When you pick A suburb, each suburb now shows how many streets and letterboxes its walk covers, so you can choose one that fits the time you have before you leave.',
       find: 'Card drops, Plan a walk, then A suburb', go: 'drops' },
-    { title: 'Filter properties', img: ['filters-hd'], w: 70,
+    { title: 'Filter properties', img: ['filters-d', 'filters-p'], dp: true,
       text: 'Properties has a Filters button, so you can match a buyer\'s brief without scrolling the whole list.',
       points: [['Price and size', 'Set a price range, land size, and the number of beds, baths and cars.'],
         ['Features', 'Pick must haves like a pool, views, a garage or single level.'],
         ['Words', 'Search any word, such as a street, waterfront or an agent\'s name.'],
         ['Sort', 'Sort by agent or newest from the same place.']],
       find: 'Pipeline, Leads, then Properties', go: 'leads' },
-    { title: 'Leads tell you what to do next', img: ['leads-hd'], strip: true,
+    { title: 'Leads tell you what to do next', img: ['leads-d', 'leads-p'], dp: true,
       text: 'Each lead now shows its next step and when it\'s due, your last note, and a green call button. Leads are grouped into Overdue, Today, Next 7 days and Later, so you can work down the list without opening each one.',
       find: 'Pipeline, then Leads', go: 'leads' }],
     small: [
@@ -50,23 +50,23 @@ const NEWS43 = [
     intro: ['When a lead needs another team, you can now hand it over with everything they need to pick it up. The new Support tab puts help, quick fixes and a direct line to Hayden in one place.',
       'The call screen was also rebuilt so the person and the home sit side by side, with the street\'s sales right there while you talk.'],
     items: [
-    { title: 'Hand a lead to another team', img: ['handover-hd'], wide: true,
+    { title: 'Hand a lead to another team', img: ['handover-d', 'handover-p'], dp: true,
       text: 'Some leads need someone else, like a buyer who has to sell first. Hand them over from the lead\'s ⋯ menu and the right team gets a brief that is already filled in.',
       points: [['Pick why', 'Choose a reason and Prospect picks the team and who is next up.'],
         ['The brief fills itself in', 'Suburbs, size and budget come from the lead. Check them, then add a note or files.'],
         ['Stay in the loop', 'Tick the box to be told when they take it.']],
       find: 'Pipeline, Leads, open a lead, then ⋯ and Hand over', go: 'leads' },
-    { title: 'A Support tab', img: ['support-hd'], wide: true,
+    { title: 'A Support tab', img: ['support-d', 'support-p'], dp: true,
       text: 'Support brings help into the app. Report a problem, an idea or a question with a screenshot and it goes straight to Hayden, with his replies shown beside it.',
       points: [['How to', 'Short guides with a video for each part of the app.'], ['Quick fixes', 'One line answers for the problems that come up most.'], ['What\'s new', 'This changelog, updated every week.']],
       find: 'Support, at the bottom of the side bar', go: 'support' },
-    { title: 'The call screen, rebuilt', img: ['call-screen-hd'], wide: true,
+    { title: 'The call screen, rebuilt', img: ['call-screen-d', 'call-screen-p'], dp: true,
       text: 'The person is on the left and the home on the right, so everything you need while talking is on one screen. Beds, baths and cars sit under the photo, with the home\'s sales history and the street\'s recent sales below it, and iD4me sits beside the number.',
       find: 'Calls, then Start calling', go: 'calls' },
-    { title: 'See where you are up to', img: ['calls-list-hd'], wide: true,
+    { title: 'See where you are up to', img: ['calls-list-d', 'calls-list-p'], dp: true,
       text: 'The Calls list shows each person\'s last result, or New, and the reason they are on the list, so you know where you are up to before you start calling.',
       find: 'Calls, then List', go: 'calls' },
-    { title: 'Appraisals sorted by when', img: ['appraisals-hd'], strip: true,
+    { title: 'Appraisals sorted by when', img: ['appraisals-d', 'appraisals-p'], dp: true,
       text: 'Appraisals and Listings are grouped into Overdue, Today and Next 7 days, like Leads, with a red dot on anything overdue and a call button on every row.',
       find: 'Pipeline, then Appraisals', go: 'pipeline' }],
     small: [
@@ -289,6 +289,10 @@ async function sup(action, body){
 #main .su43 .st43.strip img{width:var(--w,100%);max-width:none}
 #main .su43 .st43.wide{padding:5% 4% 0}
 #main .su43 .st43.wide img{width:var(--w,100%)!important;max-width:none!important}
+#main .su43 .st43.dp{display:block;padding:0!important;aspect-ratio:16/9!important}
+#main .su43 .st43.dp img{position:absolute;max-width:none!important;height:auto}
+#main .su43 .st43.dp img:first-child{left:5%;top:8%;width:74%!important}
+#main .su43 .st43.dp img:last-child{right:5%;top:13%;width:19%!important;border-radius:16px;border:1px solid #3a4250;box-shadow:0 0 0 5px #0c0f14,0 0 0 6px #2c333d,0 24px 60px rgba(0,0,0,.7)}
 #main .su43 .ni43x+.ni43x{margin-top:14px}
 #main .su43 .pt43{margin:14px 0 0;padding-left:20px;font-size:16px;line-height:1.65;color:#b4bcd0}
 #main .su43 .pt43 li+li{margin-top:8px}
@@ -614,7 +618,7 @@ window.su63close = b => { try { closeOv(); } catch {} document.querySelectorAll(
 function newsHTML(){
   // Linear style (9 Dec): title, a 16:9 stage with the first feature's screenshots, an intro of one or two
   // paragraphs, then each feature: heading, a paragraph, bold lead in points, where to find it, and its screenshots.
-  const stage = it => `<div class="st43 n${it.img.length}${it.strip ? ' strip' : ''}${it.wide ? ' wide' : ''}"${it.w ? ` style="--w:${it.w}%"` : ''}>${it.img.map(n => `<img src="media/news/${esc(n)}.webp" alt="" loading="lazy">`).join('')}</div>`;
+  const stage = it => `<div class="st43 n${it.img.length}${it.strip ? ' strip' : ''}${it.wide ? ' wide' : ''}${it.dp ? ' dp' : ''}"${it.w ? ` style="--w:${it.w}%"` : ''}>${it.img.map(n => `<img src="media/news/${esc(n)}.webp" alt="" loading="lazy">`).join('')}</div>`;
   const body = it => `<p>${esc(it.text)}</p>${it.points ? `<ul class="pt43">${it.points.map(([b, t]) => `<li><b>${esc(b)}.</b> ${esc(t)}</li>`).join('')}</ul>` : ''}${it.find ? `<p class="ny43">Try it: ${esc(it.find)}.${it.go ? ` <button onclick="go('${it.go}')">Open ${esc(it.find.split(',')[0])}</button>` : ''}</p>` : ''}`;
   return `<div class="nw43">${NEWS43.map((w, i) => { const [hero, ...rest] = w.items, intro = [].concat(w.intro);
     return `<section class="nd43" id="wk43_${i}"><div class="nl43${i === 0 ? ' on' : ''}"><span><i></i>${esc(w.date)}</span></div><div class="nb43">
