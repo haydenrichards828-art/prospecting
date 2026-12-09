@@ -420,6 +420,17 @@ async function sup(action, body){
 .mn43 button{display:flex;align-items:center;gap:10px;width:100%;height:36px;padding:0 10px;background:none;border:0;border-radius:6px;color:#f2f4f7;font:500 14px/1 inherit;text-align:left;cursor:pointer}
 .mn43 button:hover,.mn43 button:focus-visible{background:#272d37;outline:none}
 .mn43 .mi{display:grid;place-items:center;width:18px}.mn43 .ml{flex:1}.mn43 button>svg{color:#93c0ff}
+/* 9 Dec: polished status cards on Quick fixes */
+#main .su43 .fs63{gap:12px;margin-bottom:16px}
+#main .su43 .fc63{height:68px;padding:0 14px;gap:12px;background:#171b21;border:1px solid #232831;border-left:1px solid #232831;border-radius:10px}
+#main .su43 .fc63 .ti43{width:36px;height:36px;border-radius:8px}
+#main .su43 .fv63{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+#main .su43 .fv63 small{font-size:12px;line-height:16px;font-weight:600;color:#858e9c}
+#main .su43 .fv63 b{font-size:15px;line-height:20px;font-weight:600;color:#f2f4f7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#main .su43 .pl63{flex:none;display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 9px 0 7px;border-radius:999px;font-style:normal;font-size:12px;font-weight:600;background:#14532d66;color:#7ee2a8}
+#main .su43 .fc63.bad .pl63{background:#4c0f1a99;color:#ff9aa6}
+#main .su43 .fc63.up{border-color:#2a4580}#main .su43 .fc63.up .pl63{background:#16254499;color:#93c0ff}
+#main .su43 .fc63.up:hover{background:#162544}
 /* 7 Dec, minimal: one line per guide, plain icons (no tiles), no icon next to the guide title */
 .su43 .gr43{min-height:44px!important;padding:6px 10px!important;gap:12px!important}
 .su43 .gr43 small{display:none}.su43 .gr43 b{font-weight:500}.su43 .gr43.on b{font-weight:600}
@@ -526,18 +537,20 @@ function reportHTML(s){ if (!s.screen) s.screen = fromScreen();
     ${file}</div>
     </div>`; }
 const ver63 = () => Math.max(0, ...[...document.querySelectorAll('script[src],link[href]')].map(e => +(((e.getAttribute('src') || e.getAttribute('href') || '').match(/\?v=(\d+)/) || [])[1] || 0)));
-const cell63 = (k, ic, c, v, on) => `<div class="fc63${on === false ? ' bad' : on == null ? ' nil' : ''}" id="fc63_${k}">${tile(ic, c, 's', 16)}<b>${v}</b>${on == null ? '' : `<i>${ic2(on ? 'check' : 'x', 14)}</i>`}</div>`;
+// 9 Dec: the three status cards: a caption over the value, a status pill on the right
+const CAP63 = { ver: 'App', net: 'Connection', v: 'Build' };
+const cell63 = (k, ic, c, v, on) => `<div class="fc63${on === false ? ' bad' : on == null ? ' nil' : ''}" id="fc63_${k}">${tile(ic, c, 's', 16)}<span class="fv63"><small>${CAP63[k] || ''}</small><b>${v}</b></span>${on == null ? '' : `<i class="pl63">${ic2(on ? 'check' : 'x', 12)}${on ? 'OK' : 'Check'}</i>`}</div>`;
 function fixHTML(){ const ph = !desk2();
   return `<div class="fq63">
     <div class="fs63" aria-live="polite">${cell63('ver', 'refresh', '#2563eb', 'Checking…')}${cell63('net', 'wifi', '#d97706', navigator.onLine ? 'Online' : 'Offline', navigator.onLine)}${cell63('v', 'star', '#94a3b8', 'Version ' + ver63())}</div>
     <div class="fx43">${FIX43.map(([k, t, x, ic, c, bi, bw, fn]) => `<div class="fr43">${tile(ic, c)}<div class="t"><b>${esc(t)}</b><p>${esc(x)}</p></div><button class="fb63" data-k="${k}" onclick="${fn}" aria-label="${esc(bw)}" title="${esc(bw)}">${ic2(bi, 16)}${ph ? '' : `<span>${esc(bw)}</span>`}</button></div>`).join('')}
-    <div class="fr43 out63">${tile('send', '#2563eb')}<div class="t"><b>Still stuck?</b><p>Hayden sees it fast.</p></div><button class="fp63" onclick="su43ask()">${ic2('send', 16)}<span>Tell Hayden</span></button></div></div>
+    </div>
     ${ph ? '' : `<div class="sct43"><div class="sb43">Call screen keys</div><div class="kg63">${KEYG43.map(([h, ks]) => `<section><h3>${h}</h3>${ks.map(([k, w, c]) => `<div class="kr43"${c ? ` style="--k:${c}"` : ''}><kbd${c ? ' class="oc"' : ''}>${esc(k)}</kbd><span>${esc(w)}</span></div>`).join('')}</section>`).join('')}</div></div>`}</div>`; }
 // status strip: is this the newest version? (the live page lists newer file numbers when an update is out)
 async function check63(){ const el = document.getElementById('fc63_ver'); if (!el) return; const mine = ver63(); let live = mine;
   if (!DEMO) try { const t = await (await fetch('index.html?vc=' + Date.now(), { cache: 'no-store' })).text(); live = Math.max(0, ...[...t.matchAll(/\?v=(\d+)/g)].map(m => +m[1])); } catch { live = 0; }
   const e = document.getElementById('fc63_ver'); if (!e) return;
-  e.outerHTML = live > mine ? `<button class="fc63 up" id="fc63_ver" onclick="location.reload()">${tile('refresh', '#2563eb', 's', 16)}<b>Update ready</b><i>${ic2('refresh', 14)}</i></button>`
+  e.outerHTML = live > mine ? `<button class="fc63 up" id="fc63_ver" onclick="location.reload()">${tile('refresh', '#2563eb', 's', 16)}<span class="fv63"><small>App</small><b>Update ready</b></span><i class="pl63">${ic2('refresh', 12)}Reload</i></button>`
     : cell63('ver', 'refresh', '#2563eb', live ? 'Up to date' : 'Not checked', live ? true : false); }
 // Test: one small request; the button turns green or red, the strip follows
 window.su63net = async b => { b.disabled = true; b.classList.remove('ok', 'no'); const w = b.innerHTML; b.innerHTML = ic2('wifi', 16) + (desk2() ? '<span>Testing…</span>' : '');
