@@ -3569,3 +3569,11 @@ html #sheet .lcta .ho70 svg{opacity:.8}
 #sheet .nc73 button{display:inline-flex;align-items:center;gap:6px;height:30px;min-height:0!important;padding:0 12px;border:1px solid rgba(255,255,255,.14);border-radius:999px;background:rgba(255,255,255,.05);color:#c4c9d2;font-size:13px;font-weight:600;cursor:pointer}
 #sheet .nc73 button:hover{background:rgba(255,255,255,.1);color:#fff}
 #sheet .dz73{outline:2px dashed #3b82f6;outline-offset:2px}
+/* home filters: beds, baths, cars and land as dropdowns (js/55-property-filters.js) */
+.lf55r{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+@media (max-width:600px){.lf55r{grid-template-columns:1fr 1fr}}
+.lf55d{display:flex;align-items:center;gap:8px;height:48px;padding:0 12px;border:0;border-radius:4px;background:#232933;color:#c4c9d2;font-size:15px;cursor:pointer;min-width:0}
+.lf55d span{color:#8b93a1}.lf55d b{flex:1;text-align:left;color:#fff;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lf55d svg:last-child{opacity:.6}.lf55d:hover{background:#2c333e}
+.lf55d.on{background:#1d3a7a;color:#dbe7ff}.lf55d.on span{color:#b9cdf5}
+.pk71{z-index:10050!important}

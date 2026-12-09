@@ -64,18 +64,25 @@
   // ---- the filter box ----
   const sec = (ic, col, label, body, cls = '') => `<div class="lf44r ${cls}"><span class="lf44h"><i style="background:${col}">${ic2(ic, 14, '#fff')}</i>${label}</span><div class="lf44v">${body}</div></div>`;
   const seg = (opts, on, fn) => `<div class="lf44g">${opts.map(([v, l]) => `<button class="${on(v) ? 'on' : ''}" onclick="${fn(v)}">${l}</button>`).join('')}</div>`;
-  const num = (k, last) => seg([[0, 'Any'], [1, '1' + (F['x' + k] ? '' : '+')], [2, '2' + (F['x' + k] ? '' : '+')], [3, '3' + (F['x' + k] ? '' : '+')], [4, '4' + (F['x' + k] ? '' : '+')], [5, '5' + (F['x' + k] ? '' : '+')]], v => F[k] === v, v => `lf44s('${k}',${v})`)
-    + `<button class="lf44xa${F['x' + k] ? ' on' : ''}" onclick="lf44t('x${k}')" aria-label="Exact number" title="Exact number">=</button>`;
+  // Beds, baths, parking and land are dropdowns on one row (Hayden, 9 Dec), not rows of buttons. The = button is gone:
+  // "Exactly 3" sits in the same list under "3+"
+  const numTxt = k => F[k] ? (F['x' + k] ? F[k] + ' only' : F[k] + '+') : 'Any';
+  const dd = (k, ic, label, txt) => `<button class="lf55d${F[k] ? ' on' : ''}" onclick="lf55pick(this,'${k}')" aria-haspopup="listbox">${ic2(ic, 16)}<span>${label}</span><b>${txt}</b>${ic2('down', 14)}</button>`;
+  window.lf55pick = (btn, k) => {
+    if (k === 'land') return pick71(btn, { search: false, sel: String(F.land), sections: [{ items: LANDS.map(v => ({ v: String(v), label: v ? v + '+ m²' : 'Any', dot: '#b45309' })) }],
+      onPick: v => lf44s('land', +v) });
+    const cur = F[k] ? (F['x' + k] ? 'x' : 'm') + F[k] : '0', col = { beds: '#7c3aed', baths: '#0891b2', cars: '#475569' }[k];
+    pick71(btn, { search: false, sel: cur, sections: [{ items: [{ v: '0', label: 'Any', dot: col }] },
+      { label: 'At least', items: [1, 2, 3, 4, 5].map(n => ({ v: 'm' + n, label: n + '+', dot: col })) },
+      { label: 'Exactly', items: [1, 2, 3, 4, 5].map(n => ({ v: 'x' + n, label: 'Exactly ' + n, dot: col })) }],
+      onPick: v => { F[k] = +v.slice(1) || 0; F['x' + k] = v[0] === 'x'; save(); lf44draw(); } }); };
   const body = () => {
     const pOpt = (cur, any) => `<option value="0">${any}</option>` + PRICES.map(v => `<option value="${v}"${cur === v ? ' selected' : ''}>${money2(v)}</option>`).join('');
     return sec('sort', '#2563eb', 'Sort', seg([['agent', 'By agent'], ['new', 'Newest']], v => S.lgrp === v, v => `lgrp48('${v}');lf44draw()`))
       + sec('house', '#0d9488', 'Type', seg([['', 'All'], ...TYPES.map(([k]) => [k, k])], v => v ? F.type.includes(v) : !F.type.length, v => `lf44t('type','${v}')`), 'ty')
       + sec('price', '#15803d', 'Price', `<div class="lf44p"><select aria-label="Lowest price" onchange="lf44s('pmin',+this.value)">${pOpt(F.pmin, 'Min')}</select><select aria-label="Highest price" onchange="lf44s('pmax',+this.value)">${pOpt(F.pmax, 'Max')}</select></div>`)
-      + sec('land', '#b45309', 'Land', seg(LANDS.map(v => [v, v ? v + '+' : 'Any']), v => F.land === v, v => `lf44s('land',${v})`))
-      + sec('bed', '#7c3aed', 'Beds', num('beds'))
-      + sec('bath', '#0891b2', 'Baths', num('baths'))
-      + sec('car', '#475569', 'Cars', num('cars'))
       + sec('search', '#2563eb', 'Words', `<input id="lf44k" class="lf44k" type="search" placeholder="Street, waterfront, agent" value="${esc(F.kw)}" oninput="lf44kw(this.value)" autocomplete="off">`)
+      + sec('bed', '#7c3aed', 'Rooms and land', `<div class="lf55r">${dd('beds', 'bed', 'Beds', numTxt('beds'))}${dd('baths', 'bath', 'Baths', numTxt('baths'))}${dd('cars', 'car', 'Cars', numTxt('cars'))}${dd('land', 'land', 'Land', F.land ? F.land + '+ m²' : 'Any')}</div>`, 'wide')
       + sec('sparkle', '#c0354a', 'Features', `<div class="lf44t">${FEATS.map(([k]) => `<button class="${F.feat.includes(k) ? 'on' : ''}" onclick="lf44t('feat','${k}')">${F.feat.includes(k) ? ic2('check', 14) : ''}${k}</button>`).join('')}</div>`, 'wide');
   };
   const foot = () => { const n = shown().length; return `<button class="lf44go${n ? '' : ' none'}" onclick="lf44close()">${n ? `Show ${n} home${n === 1 ? '' : 's'}` : 'No homes match'}</button>`; };
