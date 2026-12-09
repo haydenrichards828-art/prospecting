@@ -3612,3 +3612,18 @@ html .lf44ft .lf44go{flex:1;height:48px;border-radius:8px!important;font-size:16
 html .lf44m{width:min(760px,100%)}
 html .lf55r .lf55d svg:first-child{display:none}
 @media (max-width:699px){html .lf55r .lf55d svg:first-child{display:block}}
+/* Lead panel size (HAY-73): drag its left edge, or the button beside X fills everything right of the side bar */
+#ov .rz73,#sheet .lhead .fs73{display:none!important}
+@media(min-width:1200px){
+ body.h-ltab.h-lsheet #main{margin-right:var(--lm73,460px)}
+ body.h-ltab.h-lsheet header.top2{margin-right:var(--lm73,460px)}
+ body.h-ltab.h-lsheet #ov.show{width:var(--lw73,460px)}
+ body.h-ltab #ov.show #sheet.lsheet{width:var(--lw73,460px)}
+ body.h-ltab.h-lsheet #ov.show>.rz73{display:block!important;position:absolute;top:0;bottom:0;left:-5px;width:10px;cursor:col-resize;z-index:2;touch-action:none}
+ .rz73::after{content:"";position:absolute;top:0;bottom:0;left:4px;width:2px;background:transparent;transition:background .15s}
+ .rz73:hover::after,body.rz73 .rz73::after{background:#2563eb}
+ body.h-ltab.h-lsheet #sheet.lsheet .lhead .fs73{display:inline-flex!important}
+ body.full73.h-ltab.h-lsheet #ov.show>.rz73{left:0}
+ /* wide panel: the lines still run edge to edge, the content stays a readable width in the middle */
+ body.h-ltab.h-lsheet #sheet.lsheet>*{padding-left:max(16px,calc((100% - 880px)/2))!important;padding-right:max(16px,calc((100% - 880px)/2))!important}
+}
