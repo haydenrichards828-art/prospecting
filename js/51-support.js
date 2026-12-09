@@ -199,7 +199,7 @@ async function sup(action, body){
 #main .su43 .nh43>p:not(.ne43){margin:0;max-width:760px;font-size:17px;line-height:1.6;color:#c3cad4}
 #main .su43 .na43{padding:32px 0;border-top:1px solid var(--line2,#232831)}
 #main .su43 .nd43{container-type:inline-size}
-#main .su43 .na43.wi43{display:grid;grid-template-columns:minmax(280px,1fr) auto;gap:40px;align-items:start}
+#main .su43 .na43.wi43{display:grid;grid-template-columns:minmax(280px,520px) auto;justify-content:start;gap:48px;align-items:start}
 #main .su43 .na43 h2{margin:0 0 4px;font-size:22px;font-weight:700;line-height:1.3;color:#f2f4f7}
 #main .su43 .nk43{margin:0 0 12px;font-size:13px;color:#858e9c}
 #main .su43 .na43 p:not(.nk43){margin:0;font-size:16px;line-height:1.65;color:#c3cad4}
@@ -207,7 +207,7 @@ async function sup(action, body){
 #main .su43 .na43 li+li{margin-top:6px}
 #main .su43 .na43:not(.wi43) p{max-width:760px}
 #main .su43 .ns43{display:flex;gap:14px;align-items:flex-start}
-#main .su43 .ns43 img{flex:none;width:280px!important}
+#main .su43 .ns43 img{flex:none;width:clamp(260px,22vw,340px)!important}
 @container (max-width:860px){ #main .su43 .na43.wi43{grid-template-columns:minmax(0,1fr);gap:20px} #main .su43 .ns43 img{flex:1 1 0;width:auto!important;min-width:0;max-width:340px} }
 #main .su43 .ns43 img{display:block;width:100%;height:auto;max-height:560px;object-fit:cover;object-position:top;border-radius:12px;border:1px solid #2c333d}
 #main .su43 .nx43{margin-top:24px;min-height:44px!important;padding:0 16px!important;background:var(--btn,#2a303a)!important;border:0!important;border-radius:4px!important;color:#f2f4f7!important;font-size:14px!important;font-weight:600}
