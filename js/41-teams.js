@@ -258,7 +258,30 @@ document.addEventListener('paste', e => { const a = document.activeElement, fs =
 const withTags = t => esc(t).replace(/@([A-Za-z]+)/g, (x, n) => PEOPLE.some(p => p.toLowerCase() === n.toLowerCase()) ? `<span class="mn41">${x}</span>` : x);
 
 // ---------- the hand over sheet ----------
-window.hand41 = (leadId, ex) => { const l = (S.leads || []).find(x => x.id === leadId); if (!l) return toast('Open the lead first');
+// Hand over is an email (Hayden, 9 Dec: "send the handover through email ... like any other email where when you are
+// filling it the dropdown of all the emails in contacts appears"). Tapping Hand over opens a new email in the phone's or
+// computer's own mail app with everything we know written in, To left empty, so the mail app's own address book suggests
+// who it goes to as they type. Notes go in whole, oldest first, never cut short. The long form (handForm41) stays for
+// the Handovers page.
+window.hand41 = leadId => { const l = (S.leads || []).find(x => x.id === leadId); if (!l) return toast('Open the lead first');
+  const b = l.buy || {}, money2 = v => typeof money === 'function' ? money(v) : '$' + v;
+  const st = (typeof LST2 !== 'undefined' && (LST2.find(x => x[0] === (l.status || 'Lead')) || [])[1]) || l.status || 'Lead';
+  const TFN = { 'Now': 'Now', '0–1 month': 'Within a month', '1–3 months': '1 to 3 months', '3–6 months': '3 to 6 months', '6–12 months': '6 to 12 months', '12+ months': 'Over a year', 'Unknown': 'Not sure' };
+  const addr = [l.address, l.suburb].filter(Boolean).join(', ');
+  const wants = [(b.suburbs || []).join(', '), b.beds ? b.beds + '+ bed' : '', b.max ? (b.min ? money2(b.min) + ' to ' : 'up to ') + money2(b.max) : b.min ? 'from ' + money2(b.min) : ''].filter(Boolean).join(', ');
+  const line = (k, v) => v ? `${k}: ${v}` : '';
+  const day = t => { try { return new Date(t).toLocaleDateString('en-AU', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Australia/Sydney' }); } catch { return ''; } };
+  const notes = (Array.isArray(l.notes) ? l.notes.slice() : []).sort((x, y) => String(x.at).localeCompare(String(y.at)))
+    .map(n => { const t = (n.body || n.text || '').trim(); return t ? (n.at ? day(n.at) + ': ' : '') + t : ''; }).filter(Boolean);
+  const facts = [line('Phone', l.phone ? fmtPh2(l.phone) : ''), line('Email', l.email), line('Address', addr), line('Status', st),
+    line('When they want to move', TFN[l.timeframe] || l.timeframe), line('Why they would sell', l.motivation),
+    line('Price they hope for', l.expect_price ? money2(+l.expect_price) : ''), line('Wants to buy', wants),
+    line('Lead type', l.lead_type), line('Source', l.source), line('Tags', (l.tags || []).join(', '))].filter(Boolean);
+  const body = [`Hi,`, ``, `Handing over ${leadTitle(l)}.`, ``, ...facts, ...(notes.length ? [``, `Notes:`, ...notes] : []), ``, `Thanks`].join('\n');
+  const subject = `Handover: ${leadTitle(l)}${addr ? ', ' + addr : ''}`;
+  mailGo41(`mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`); };
+window.mailGo41 = u => { location.href = u; };
+window.handForm41 = (leadId, ex) => { const l = (S.leads || []).find(x => x.id === leadId); if (!l) return toast('Open the lead first');
   const b = l.buy || {}, lastNote = (Array.isArray(l.notes) && l.notes.length ? (l.notes[0].body || l.notes[0].text || '') : (typeof l.notes === 'string' ? l.notes : '')) || '';
   const addr = [l.address, l.suburb].filter(Boolean).join(', ');
   const why = ex || (/buyer/i.test(l.lead_type || '') && !/vendor/i.test(l.lead_type || '') ? 'sell' : 'buy');
