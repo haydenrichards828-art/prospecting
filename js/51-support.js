@@ -186,7 +186,7 @@ async function sup(action, body){
 .su43 .sct43{margin-top:16px}
 /* what's new */
 #main .su43 .nw43{display:grid;grid-template-columns:220px minmax(0,1fr);gap:40px;align-items:start;padding:0 8px 80px}
-#main .su43 .nv43{position:sticky;top:0;display:flex;flex-direction:column;gap:2px;padding-top:40px}
+#main .su43 .nv43{position:sticky;top:0;display:flex;flex-direction:column;gap:2px;padding:40px 0 0!important;margin:0!important;width:auto!important;max-width:none!important;justify-self:stretch;background:none!important;border:0!important;height:auto!important}
 #main .su43 .nv43 button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:10px 12px!important;min-height:0!important;background:none!important;border:0!important;border-left:3px solid transparent!important;border-radius:0!important;text-align:left;color:#f2f4f7!important}
 #main .su43 .nv43 button:hover{background:#ffffff08!important}
 #main .su43 .nv43 button.on{background:#ffffff0d!important;border-left-color:#2563eb!important}
