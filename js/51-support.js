@@ -193,16 +193,16 @@ async function sup(action, body){
 #main .su43 .nv43 b{font-size:15px;font-weight:700}
 #main .su43 .nv43 small{font-size:13px;color:#858e9c}
 #main .su43 .nd43{min-width:0}
-#main .su43 .nh43{padding:40px 0 28px}
-#main .su43 .ne43{margin:0 0 6px;font-size:13px;font-weight:600;color:#858e9c}
-#main .su43 .nh43 h1{margin:0 0 10px;font-size:34px;font-weight:800;line-height:1.15;letter-spacing:-.5px;color:#f2f4f7}
+#main .su43 .nh43{padding:48px 0 40px}
+#main .su43 .ne43,#main .su43 .nn43{margin:0 0 14px;font-size:11px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:#5b9cff}
+#main .su43 .nh43 h1{margin:0 0 20px;font-size:50px;font-weight:900;line-height:1.05;letter-spacing:-2.5px;color:#fff}
 #main .su43 .nh43>p:not(.ne43){margin:0;max-width:760px;font-size:17px;line-height:1.6;color:#c3cad4}
-#main .su43 .na43{padding:32px 0;border-top:1px solid var(--line2,#232831)}
+#main .su43 .na43{padding:44px 0;border-top:1px solid var(--line2,#232831)}
 #main .su43 .nd43{container-type:inline-size}
 #main .su43 .na43.wi43{display:grid;grid-template-columns:minmax(280px,520px) auto;justify-content:start;gap:48px;align-items:start}
-#main .su43 .na43 h2{margin:0 0 4px;font-size:22px;font-weight:700;line-height:1.3;color:#f2f4f7}
-#main .su43 .nk43{margin:0 0 12px;font-size:13px;color:#858e9c}
-#main .su43 .na43 p:not(.nk43){margin:0;font-size:16px;line-height:1.65;color:#c3cad4}
+#main .su43 .na43 h2{margin:0 0 6px;font-size:34px;font-weight:900;line-height:1.05;letter-spacing:-1.5px;color:#fff}
+#main .su43 .nk43{margin:0 0 16px;font-size:13px;color:#858e9c}
+#main .su43 .na43 p:not(.nk43):not(.nn43){margin:0;font-size:16px;line-height:1.7;color:#dedede}
 #main .su43 .na43 ul{margin:10px 0 0;padding-left:18px;max-width:760px;font-size:16px;line-height:1.65;color:#c3cad4}
 #main .su43 .na43 li+li{margin-top:6px}
 #main .su43 .na43:not(.wi43) p{max-width:760px}
@@ -215,7 +215,7 @@ async function sup(action, body){
  #main .su43 .nv43{position:static;flex-direction:row;overflow-x:auto;gap:8px;padding:12px 0 0;scrollbar-width:none}
  #main .su43 .nv43 button{flex:none;border-left:0!important;border-radius:4px!important;background:var(--btn,#2a303a)!important;padding:8px 12px!important}
  #main .su43 .nv43 button.on{background:#2563eb!important}#main .su43 .nv43 button.on small{color:#dbe7ff}
- #main .su43 .nh43{padding:24px 0 20px} #main .su43 .nh43 h1{font-size:28px}
+ #main .su43 .nh43{padding:28px 0 28px} #main .su43 .nh43 h1{font-size:34px;letter-spacing:-1.5px} #main .su43 .na43{padding:32px 0} #main .su43 .na43 h2{font-size:28px;letter-spacing:-1px}
  }
 .su43 .ni43{padding:10px 12px;background:none;border-bottom:1px solid var(--line2,#232831);font-size:14px;line-height:20px;color:var(--t1)}
 @media (min-width:900px){.su43 .rp43{height:100%;align-items:stretch}.su43 .fm43{min-height:0}.su43 .fm43 textarea.fd43{flex:1;height:auto!important;min-height:120px}.su43 .rp43>.rl43{min-height:0;overflow-y:auto}}
@@ -285,9 +285,9 @@ window.su43wk = i => { st().wk = i; su43draw(); const b = document.querySelector
 function newsHTML(){ const s = st(), sel = Math.min(s.wk || 0, NEWS43.length - 1), w = NEWS43[sel];
   const shot = n => `<img src="media/news/${esc(n)}.webp" alt="" loading="lazy">`, n = x => x.items.length + x.small.length;
   const nav = `<nav class="nv43" aria-label="Weeks">${NEWS43.map((x, i) => `<button class="${i === sel ? 'on' : ''}" aria-current="${i === sel}" onclick="su43wk(${i})"><b>${esc(x.week)}</b><small>${i === 0 ? 'This week' : `${n(x)} changes`}</small></button>`).join('')}</nav>`;
-  return `<div class="nw43">${nav}<section class="nd43"><div class="nh43"><p class="ne43">${sel === 0 ? 'This week' : 'Week'} · ${n(w)} changes</p><h1>${esc(w.week)}</h1><p>${esc(w.summary)}</p></div>
-    ${w.items.map(it => `<article class="na43${it.img ? ' wi43' : ''}"><div><h2>${esc(it.title)}</h2><p class="nk43">${esc(it.day)} · ${esc(it.kind)}</p><p>${esc(it.text)}</p></div>${it.img ? `<div class="ns43 n${it.img.length}">${it.img.map(shot).join('')}</div>` : ''}</article>`).join('')}
-    ${w.small.length ? `<article class="na43"><div><h2>Smaller changes</h2><ul>${w.small.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div></article>` : ''}
+  return `<div class="nw43">${nav}<section class="nd43"><div class="nh43"><p class="ne43">${sel === 0 ? 'This week' : 'Weekly review'} · ${n(w)} changes</p><h1>${esc(w.week)}</h1><p>${esc(w.summary)}</p></div>
+    ${w.items.map((it, i) => `<article class="na43${it.img ? ' wi43' : ''}"><div><p class="nn43">${String(i + 1).padStart(2, '0')} / ${esc(it.kind)}</p><h2>${esc(it.title)}</h2><p class="nk43">${esc(it.day)}</p><p>${esc(it.text)}</p></div>${it.img ? `<div class="ns43 n${it.img.length}">${it.img.map(shot).join('')}</div>` : ''}</article>`).join('')}
+    ${w.small.length ? `<article class="na43"><div><p class="nn43">${String(w.items.length + 1).padStart(2, '0')} / Also</p><h2>Smaller changes</h2><ul>${w.small.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div></article>` : ''}
     ${sel < NEWS43.length - 1 ? `<button class="nx43" onclick="su43wk(${sel + 1})">Previous week, ${esc(NEWS43[sel + 1].week)}</button>` : ''}</section></div>`; }
 
 window.viewSupport = async function(){ const s = st(), m = $('#main'); if (!m) return; if (!TABS43.some(t => t[0] === s.tab)) s.tab = 'how'; const ph = !desk2();
