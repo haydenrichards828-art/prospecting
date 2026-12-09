@@ -13,7 +13,7 @@
   function appr(l){ const p = pipeOf(l);
     if (p && p.appraised_on) return { t: 'Done ' + dayK3(p.appraised_on).replace(/^\w+ /, ''), k: 1, p };
     if (p && ['listed', 'sold'].includes(p.stage)) return { t: 'Done', k: 1, p };
-    if (p && p.stage === 'appraisal') return { t: p.appt_at ? 'Booked ' + new Date(p.appt_at).toLocaleDateString('en-AU', { timeZone: 'Australia/Sydney', day: 'numeric', month: 'short' }) : 'Booked', k: 1, p };
+    if (p && p.stage === 'appraisal') return { t: p.appt_at ? 'Booked ' + new Date(p.appt_at).toLocaleString('en-AU', { timeZone: 'Australia/Sydney', weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }).replace(/:00/, '') : 'Booked: set a time', k: 1, p };
     if (l.status === 'Appraisal Booked') return { t: 'Booked', k: 1 };
     if (l.lead_type === 'Past Appraisal' || l.status === 'Appraisal') return { t: 'Done', k: 1 };
     return { t: 'Not yet', k: 0 }; }
@@ -32,12 +32,33 @@
   function paint(id){ const l = (S.leads || []).find(x => x.id === id), b = $('#ff40'); if (l && b) b.outerHTML = block(l); const f = $('#ff_mo') || $('#ff_price'); if (f && matchMedia('(pointer:fine)').matches) f.focus(); }
 
   window.ff40 = function(id, k){ const l = (S.leads || []).find(x => x.id === id); if (!l) return;
+    // 9 Dec (Hayden: "the appraisal button doesn't let you book an appraisal, it just says moving to an appraisal"): it now
+    // asks when, like the Appraisal button on the call screen, books it with that time, and the tile shows it straight away
     if (k === 'ap'){ const a = appr(l);
+      if (a.p && a.p.stage === 'appraisal' && !a.p.appt_at && !a.p.appraised_on) return apptLead40(id);
       if (a.p){ closeOv(); return pipeSheet(a.p.property_id); }
       if (a.k) return;
       if (!l.property_id) return toast('Link a house to this lead first: add it under Appraisals with +');
-      return setStage(l.property_id, 'appraisal'); }
+      return apptLead40(id); }
     S.ff40 = S.ff40 === id && S.ff40k === k ? null : id; S.ff40k = k; paint(id); };
+  window.apptLead40 = function(id){ const l = (S.leads || []).find(x => x.id === id); if (!l) return; const nm = firstName(l.name || '') || 'them', picks = apptPicks2();
+    const sub = (d, h) => new Date(apptISO2(d, h)).toLocaleDateString('en-AU', { timeZone: 'Australia/Sydney', weekday: 'long', day: 'numeric', month: 'long' }) + ', ' + hl2(h);
+    openSheet2(`Appraisal with ${esc(nm)}: when?`, `<div class="g2">${picks.map(([d, h, lb], i) => row2('var(--ap)', 'appr', esc(lb), sub(d, h), `<span class="kb2 hide-phone">${i + 1}</span>`, `apptLeadGo40(${id},'${apptISO2(d, h)}')`)).join('')}</div>
+      <div class="g2">${row2('#4b5565', 'cal', 'Pick a day and time', '', chev2(), `apptLeadPick40(${id})`)}</div>
+      <div class="g2">${row2('#4b5565', 'skip', 'Time not set yet', 'Book it, add the time later', chev2(), `apptLeadGo40(${id},'')`)}</div>`, `openLead(${id})`);
+    S.sheetKeys = Object.fromEntries(picks.map(([d, h], i) => [String(i + 1), () => apptLeadGo40(id, apptISO2(d, h))])); };
+  window.apptLeadPick40 = function(id){ openSheet2('Pick a day and time', `<input type="datetime-local" id="apt40" value="${sydInput(new Date(Date.now() + 864e5)).slice(0, 11)}10:00" step="900" style="height:44px;border-radius:8px;padding:0 14px">
+    <button class="b2 pri" onclick="const v=$('#apt40').value;if(!v)return toast('Pick a date and time');apptLeadGo40(${id},sydToISO(v))">Book appraisal</button>`, `apptLead40(${id})`); };
+  window.apptLeadGo40 = async function(id, iso){ const l = (S.leads || []).find(x => x.id === id); if (!l || !l.property_id) return; const pid = l.property_id;
+    closeOv(); try {
+      const x = (S.pipe || []).find(p => p.property_id === pid);
+      if (!x || x.stage !== 'appraisal') await api('set_stage', { property_id: pid, stage: 'appraisal' });
+      if (iso) await api('set_appt', { property_id: pid, appt_at: iso });
+      try { S.pipe = (await api('pipeline')).rows || S.pipe; S.pipeAt = Date.now(); } catch {}
+      const y = (S.pipe || []).find(p => p.property_id === pid); if (y && iso) y.appt_at = iso;
+      toast(iso ? 'Appraisal booked ' + apptTxt2(iso) : 'Appraisal booked. Add the time from Appraisals');
+      openLead(id);
+    } catch (e){ toast("Couldn't book it. " + e.message); openLead(id); } };
   window.ffPrice40 = function(id){ const i = $('#ff_price'), raw = i.value.trim(), n = raw ? money35(raw) : null;
     if (raw && (n == null || isNaN(n))){ i.classList.add('bad2'); return toast('Type the price like 1.4m or 950k'); }
     fs40(id, { expect_price: n || null }); };
@@ -51,7 +72,8 @@
   window.openLead = (function(o){ return function(id, ...a){ const r = o.call(this, id, ...a); try {
     if (S.ff40 && S.ff40 !== id) S.ff40 = null;
     const l = (S.leads || []).find(x => x.id === id), at = document.querySelector('#sheet .lcard');
-    if (seller(l) && at && !$('#ff40')) at.insertAdjacentHTML('beforebegin', block(l)); } catch (e){ console.error(e); } return r; }; })(window.openLead);
+    if (seller(l) && at && !$('#ff40')) at.insertAdjacentHTML('beforebegin', block(l));
+    if (seller(l) && l.property_id && !S.pipe) api('pipeline').then(x => { S.pipe = x.rows || []; S.pipeAt = Date.now(); paint(id); }).catch(() => {}); } catch (e){ console.error(e); } return r; }; })(window.openLead);
 
   // the Leads table: ordered by when they want to move (soonest first), and the tag says it instead of Seller
   const RANK = { 'Now': 0, '0–1 month': 1, '1–3 months': 2, '3–6 months': 3, '6–12 months': 4, '12+ months': 5 };
