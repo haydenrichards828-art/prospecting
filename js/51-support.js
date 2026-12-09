@@ -246,6 +246,37 @@ async function sup(action, body){
  .su43 .rp43>.rs43{overflow:hidden}.su43 .rs43>#ls43{flex:1;min-height:0;overflow-y:auto}
  .su43 .em43{flex:1;height:100%;box-sizing:border-box}}
 @media (max-width:899px){#main .su43 textarea.fd43{min-height:180px}}
+/* 9 Dec (Hayden: "the only thing in Support that doesn't look good"): on a computer the report is a calm compose
+   area, not a page filling box. A short heading, the three kinds as a compact segmented control, a writing box of
+   a sensible height, a dashed screenshot drop area, then a hint and Send on one row. Reports sit beside it. */
+@media (min-width:900px){
+ #main .su43 .rp43{display:grid!important;grid-template-columns:minmax(0,640px) minmax(300px,380px)!important;gap:56px!important;height:auto!important;align-items:start!important;padding:12px 4px 40px}
+ #main .su43 .fm43{display:flex;flex-direction:column;gap:14px;background:none!important;padding:0!important;border:0!important}
+ #main .su43 .rh43 h2{margin:0 0 4px;font-size:22px;font-weight:700;line-height:1.3;color:#f2f4f7}
+ #main .su43 .rh43 p{margin:0;font-size:14px;line-height:1.5;color:#8a919c}
+ #main .su43 .sg43{display:inline-flex!important;align-self:flex-start;gap:4px!important;padding:4px!important;background:#171b21!important;border:1px solid #232831;border-radius:6px!important;grid-template-columns:none!important}
+ #main .su43 .sg43 button{flex:none;height:38px!important;min-height:0!important;padding:0 14px 0 8px!important;gap:8px!important;font-size:14px!important;font-weight:600;background:none!important;border:0!important;border-radius:4px!important;box-shadow:none!important;color:#a3acb9!important}
+ #main .su43 .sg43 button .k{width:26px!important;height:26px!important;border-radius:4px!important}
+ #main .su43 .sg43 button:hover{background:#ffffff08!important;color:#f2f4f7!important}
+ #main .su43 .sg43 button.on{background:color-mix(in srgb,var(--k) 22%,#171b21)!important;color:#fff!important}
+ #main .su43 .fm43 textarea.fd43{flex:none!important;height:200px!important;min-height:140px!important;resize:vertical;padding:14px 16px!important;background:#171b21!important;border:1px solid #2a2f37!important;border-radius:6px!important;box-shadow:none!important;font-size:15px!important;line-height:1.6;color:#f2f4f7}
+ #main .su43 .fm43 textarea.fd43:focus{border-color:#3b82f6!important;outline:none}
+ #main .su43 .dz43b{height:auto!important;padding:14px 16px!important;gap:14px!important;background:none!important;border:1px dashed #333a45!important;border-radius:6px!important}
+ #main .su43 .dz43b:hover{background:#ffffff05!important;border-color:#4b5563!important}
+ #main .su43 .dz43b>span{display:flex;flex-direction:column;gap:2px}
+ #main .su43 .dz43 .dz43b{border-color:#3b82f6!important;box-shadow:none!important;background:#3b82f610!important}
+ #main .su43 .im43{border-radius:6px;overflow:hidden;border:1px solid #2a2f37}
+ #main .su43 .im43 img{max-height:220px!important}
+ #main .su43 .ac43.one{display:flex!important;align-items:center;justify-content:space-between;gap:16px}
+ #main .su43 .kh43{font-size:13px;color:#6b7280}
+ #main .su43 .ac43 button.p{width:auto!important;height:42px!important;padding:0 22px!important;border-radius:6px!important;font-size:14px!important;font-weight:600}
+ #main .su43 .rp43>.rs43{overflow:visible!important;background:none!important;border:0!important}
+ #main .su43 .rs43 .hd43{display:flex;align-items:baseline;gap:8px;padding:6px 0 12px!important;background:none!important;border-bottom:1px solid #232831!important}
+ #main .su43 .rs43 .hd43 h2{font-size:15px!important;line-height:1.3!important;font-weight:700;color:#f2f4f7!important}
+ #main .su43 .rs43 .hd43 i{font-style:normal;font-size:13px!important;color:#8a919c}
+ #main .su43 .rs43>#ls43{overflow:visible!important}
+ #main .su43 .em43{display:grid!important;grid-template-columns:auto 1fr;column-gap:12px!important;row-gap:2px!important;align-items:center!important;justify-items:start;flex:none!important;height:auto!important;padding:16px 0!important;text-align:left!important}
+ #main .su43 .em43>:first-child{grid-row:span 2} }
 /* 7 Dec, minimal: one line per guide, plain icons (no tiles), no icon next to the guide title */
 .su43 .gr43{min-height:44px!important;padding:6px 10px!important;gap:12px!important}
 .su43 .gr43 small{display:none}.su43 .gr43 b{font-weight:500}.su43 .gr43.on b{font-weight:600}
@@ -296,11 +327,12 @@ function reportHTML(s){ if (!s.screen) s.screen = fromScreen();
   const seg = (key, v, l, ic, k) => `<button class="${s[key] === v ? 'on' : ''}" style="--k:${k}" aria-pressed="${s[key] === v}" onclick="su43set('${key}','${v}')"><span class="k">${ic2(ic, 18)}</span>${l}</button>`;
   const ph = s.kind === 'idea' ? 'Your idea' : s.kind === 'question' ? 'Your question' : 'What went wrong?';
   return `<div class="rp43"><div class="fm43" id="rf43">
+    ${desk2() ? `<div class="rh43"><h2>Tell Hayden</h2><p>Something broken, an idea or a question. Replies show on the right.</p></div>` : ''}
     <div class="sg43" role="group" aria-label="What is it">${seg('kind', 'problem', 'Problem', 'warn', '#dc2626')}${seg('kind', 'idea', 'Idea', 'star', '#d97706')}${seg('kind', 'question', 'Question', 'help', '#2563eb')}</div>
-    <label class="vh43" for="wh43">${ph}</label><textarea class="fd43" id="wh43" placeholder="${ph}" oninput="S.sup43.what=this.value;su43grow(this)">${esc(s.what)}</textarea>
+    <label class="vh43" for="wh43">${ph}</label><textarea class="fd43" id="wh43" placeholder="${ph}" oninput="S.sup43.what=this.value;su43grow(this)" onkeydown="if((event.ctrlKey||event.metaKey)&&event.key==='Enter'){event.preventDefault();su43send()}">${esc(s.what)}</textarea>
     ${s.shot ? `<div class="im43"><img src="${s.shot}" alt="Your screenshot"><button onclick="S.sup43.shot=null;su43draw()" aria-label="Remove the screenshot" title="Remove">${ic2('x', 18)}</button></div>`
-      : desk2() ? `<button class="dz43b" onclick="document.getElementById('fi43').click()">${tile('image', '#0891b2', '', 18)}<b>Add a screenshot</b><small>or paste / drop it here</small></button>` : ''}
-    <div class="ac43${desk2() ? ' one' : ''}">${desk2() ? '' : `<button class="g" onclick="document.getElementById('fi43').click()">${ic2('plus', 18)}${s.shot ? 'New screenshot' : 'Screenshot'}</button>`}<button class="p" id="sd43" onclick="su43send()">${ic2('send', 18)}Send to Hayden</button></div>
+      : desk2() ? `<button class="dz43b" onclick="document.getElementById('fi43').click()">${tile('image', '#0891b2', '', 18)}<span><b>Add a screenshot</b><small>Click, paste or drop a picture here</small></span></button>` : ''}
+    <div class="ac43${desk2() ? ' one' : ''}">${desk2() ? '<span class="kh43">Ctrl Enter to send</span>' : `<button class="g" onclick="document.getElementById('fi43').click()">${ic2('plus', 18)}${s.shot ? 'New screenshot' : 'Screenshot'}</button>`}<button class="p" id="sd43" onclick="su43send()">${ic2('send', 18)}Send to Hayden</button></div>
     <input type="file" id="fi43" accept="image/*" hidden onchange="su43file(this.files[0]);this.value=''"></div>
     <div class="rl43 rs43"><div class="hd43"><h2>Your reports</h2><i id="rc43"></i></div><div class="rl43" id="ls43"><div class="ni43">Loading…</div></div></div></div>`; }
 function fixHTML(){ return `<div class="fx43">${FIX43.map(([t, x, ic, c]) => `<div class="fr43">${tile(ic, c)}<div><b>${esc(t)}</b><p>${esc(x)}</p></div></div>`).join('')}</div>
