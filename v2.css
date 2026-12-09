@@ -3577,3 +3577,38 @@ html #sheet .lcta .ho70 svg{opacity:.8}
 .lf55d svg:last-child{opacity:.6}.lf55d:hover{background:#2c333e}
 .lf55d.on{background:#1d3a7a;color:#dbe7ff}.lf55d.on span{color:#b9cdf5}
 .pk71{z-index:10050!important}
+/* home filters, cleaner (9 Dec, Hayden "make this look nicer"): one list, name on the left, choices on the right */
+html .lf44m{width:min(700px,100%);border-radius:12px;background:#161a21}
+html .lf44tt{height:56px;padding-left:22px;background:#161a21;border-bottom:1px solid rgba(255,255,255,.07)}
+html .lf44tt b{font-size:18px}
+html .lf44bd{display:flex;flex-direction:column;gap:0;padding:4px 22px;background:#161a21}
+html .lf44r{flex-direction:row;align-items:center;gap:16px;padding:14px 0;background:none;border-bottom:1px solid rgba(255,255,255,.06)}
+html .lf44r:last-child{border-bottom:0}
+html .lf44h{flex:0 0 112px;font-size:14px;font-weight:600;color:#c4c9d2;gap:10px}
+html .lf44h i{width:28px;height:28px;border-radius:7px}
+html .lf44v{flex:1;min-width:0}
+html .lf44g{gap:2px}
+html .lf44g button{height:40px!important;border-radius:0!important;font-size:14px!important;font-weight:600!important}
+html .lf44g button:first-child{border-radius:8px 0 0 8px!important}html .lf44g button:last-child{border-radius:0 8px 8px 0!important}
+html .lf44r.ty .lf44g button{flex:1 1 0;padding:0 6px!important}
+html .lf55r{grid-template-columns:repeat(4,1fr);gap:6px;width:100%}
+html .lf55p{display:grid;grid-template-columns:1fr 1fr;gap:6px;width:100%}
+html .lf55d{height:40px;border-radius:8px;font-size:14px;gap:7px;padding:0 10px}
+html .lf55d svg:first-child{flex:none;opacity:.75}
+html .lf44k{height:40px!important;border:1px solid rgba(255,255,255,.1)!important;border-radius:8px!important;background:#0f1318!important;padding:0 12px!important;font-size:14px!important}
+html .lf44k:focus{border-color:#3b82f6!important;outline:0}
+html .lf44ft{display:flex;gap:8px;padding:12px 22px 16px;background:#161a21;border-top:1px solid rgba(255,255,255,.07)}
+html .lf44ft .lf44cl{flex:none;height:48px;padding:0 18px;border:0;border-radius:8px;background:#232933;color:#e6e8ec;font-size:15px;font-weight:600;cursor:pointer}
+html .lf44ft .lf44cl[hidden]{display:none}
+html .lf44ft .lf44go{flex:1;height:48px;border-radius:8px!important;font-size:16px!important}
+@media (max-width:699px){
+  html .lf44m{border-radius:0}
+  html .lf44bd{padding:0 16px}
+  html .lf44r{flex-direction:column;align-items:stretch;gap:8px;padding:12px 0}
+  html .lf44h{flex:none;font-size:13px}html .lf44h i{width:24px;height:24px;border-radius:6px}
+  html .lf55r{grid-template-columns:1fr 1fr}
+  html .lf44ft{padding:10px 16px calc(12px + env(safe-area-inset-bottom,0px))}
+}
+html .lf44m{width:min(760px,100%)}
+html .lf55r .lf55d svg:first-child{display:none}
+@media (max-width:699px){html .lf55r .lf55d svg:first-child{display:block}}

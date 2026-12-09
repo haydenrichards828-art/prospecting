@@ -79,20 +79,22 @@
       { label: 'At least', items: [1, 2, 3, 4, 5].map(n => ({ v: 'm' + n, label: n + '+', dot: col })) },
       { label: 'Exactly', items: [1, 2, 3, 4, 5].map(n => ({ v: 'x' + n, label: 'Exactly ' + n, dot: col })) }],
       onPick: v => { F[k] = +v.slice(1) || 0; F['x' + k] = v[0] === 'x'; save(); lf44draw(); } }); };
-  const body = () => {
-    const pOpt = (cur, any) => `<option value="0">${any}</option>` + PRICES.map(v => `<option value="${v}"${cur === v ? ' selected' : ''}>${money2(v)}</option>`).join('');
-    return sec('sort', '#2563eb', 'Sort', seg([['agent', 'By agent'], ['new', 'Newest']], v => S.lgrp === v, v => `lgrp48('${v}');lf44draw()`))
-      + sec('house', '#0d9488', 'Type', seg(TYPES.map(([k]) => [k, k]), v => F.type.includes(v), v => `lf44t('type','${v}')`), 'ty')
-      + sec('price', '#15803d', 'Price', `<div class="lf44p"><select aria-label="Lowest price" onchange="lf44s('pmin',+this.value)">${pOpt(F.pmin, 'Min')}</select><select aria-label="Highest price" onchange="lf44s('pmax',+this.value)">${pOpt(F.pmax, 'Max')}</select></div>`)
-      + sec('search', '#2563eb', 'Keywords', `<input id="lf44k" class="lf44k" type="search" placeholder="Street, waterfront, agent" value="${esc(F.kw)}" oninput="lf44kw(this.value)" autocomplete="off">`)
-      + sec('bed', '#7c3aed', 'Rooms and land', `<div class="lf55r">${dd('beds', 'bed', 'Beds', numTxt('beds'))}${dd('baths', 'bath', 'Baths', numTxt('baths'))}${dd('cars', 'car', 'Cars', numTxt('cars'))}${dd('land', 'land', 'Land', F.land ? F.land + '+ m²' : 'Any')}</div>`, 'wide');
-  };
-  const foot = () => { const n = shown().length; return `<button class="lf44go${n ? '' : ' none'}" onclick="lf44close()">${n ? `Show ${n} home${n === 1 ? '' : 's'}` : 'No homes match'}</button>`; };
+  window.lf55price = (btn, k) => pick71(btn, { search: false, sel: String(F[k]),
+    sections: [{ items: [{ v: '0', label: k === 'pmin' ? 'No min' : 'No max', dot: '#15803d' }, ...PRICES.map(v => ({ v: String(v), label: money2(v), dot: '#15803d' }))] }],
+    onPick: v => lf44s(k, +v) });
+  const pdd = (k, label) => `<button class="lf55d${F[k] ? ' on' : ''}" onclick="lf55price(this,'${k}')" aria-haspopup="listbox"><span>${label}</span><b>${F[k] ? money2(F[k]) : 'Any'}</b>${ic2('down', 14)}</button>`;
+  // 9 Dec, Hayden "make this look nicer": one list, each row its name on the left and its choices on the right
+  const body = () =>
+    sec('sort', '#2563eb', 'Sort', seg([['agent', 'By agent'], ['new', 'Newest']], v => S.lgrp === v, v => `lgrp48('${v}');lf44draw()`))
+    + sec('house', '#0d9488', 'Type', seg(TYPES.map(([k]) => [k, k]), v => F.type.includes(v), v => `lf44t('type','${v}')`), 'ty')
+    + sec('price', '#15803d', 'Price', `<div class="lf55p">${pdd('pmin', 'Min')}${pdd('pmax', 'Max')}</div>`)
+    + sec('bed', '#7c3aed', 'Size', `<div class="lf55r">${dd('beds', 'bed', 'Beds', numTxt('beds'))}${dd('baths', 'bath', 'Baths', numTxt('baths'))}${dd('cars', 'car', 'Cars', numTxt('cars'))}${dd('land', 'land', 'Land', F.land ? F.land + '+ m²' : 'Any')}</div>`)
+    + sec('search', '#2563eb', 'Keywords', `<input id="lf44k" class="lf44k" type="search" placeholder="Street, waterfront, agent" value="${esc(F.kw)}" oninput="lf44kw(this.value)" autocomplete="off">`);
+  const foot = () => { const n = shown().length; return `<button class="lf44cl" onclick="lf44clear()"${count() ? '' : ' hidden'}>Clear all</button><button class="lf44go${n ? '' : ' none'}" onclick="lf44close()">${n ? `Show ${n} home${n === 1 ? '' : 's'}` : 'No homes match'}</button>`; };
   const list = () => { if (S.tab === 'leads' && S.lview === 'listings') drawLeads(); };
   window.lf44draw = () => { const b = document.getElementById('lf44bd'); if (!b) return list();
     const st = b.scrollTop; b.innerHTML = body(); b.scrollTop = st;
     document.getElementById('lf44ft').innerHTML = foot();
-    document.querySelector('#lf44o .lf44cl').style.visibility = count() ? 'visible' : 'hidden';
     list(); };
   window.lf44s = (k, v) => { F[k] = v; if (k === 'pmin' && F.pmax && v > F.pmax) F.pmax = 0; if (k === 'pmax' && F.pmin && v && v < F.pmin) F.pmin = 0; save(); lf44draw(); };
   window.lf44t = (k, v) => { if (k === 'type' && !v) F.type = [];
@@ -103,7 +105,7 @@
   window.lf44clear = () => { F = blank(); save(); if (document.getElementById('lf44o')) lf44draw(); else drawLeads(); };
   window.lf44open = () => { lf44close(true);
     document.body.insertAdjacentHTML('beforeend', `<div id="lf44o" class="lf44o" onclick="if(event.target===this)lf44close()"><div class="lf44m" role="dialog" aria-label="Filters">
-      <div class="lf44tt"><b>Filters</b><button class="lf44cl" onclick="lf44clear()" style="visibility:${count() ? 'visible' : 'hidden'}">Clear</button><button class="lf44xx" onclick="lf44close()" aria-label="Close">${ic2('x', 20)}</button></div>
+      <div class="lf44tt"><b>Filters</b><button class="lf44xx" onclick="lf44close()" aria-label="Close">${ic2('x', 20)}</button></div>
       <div id="lf44bd" class="lf44bd">${body()}</div><div id="lf44ft" class="lf44ft">${foot()}</div></div></div>`); };
   window.lf44close = quiet => { const o = document.getElementById('lf44o'); if (!o) return; o.remove(); if (quiet !== true) list(); };
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.getElementById('lf44o')){ e.stopPropagation(); lf44close(); } }, true);
