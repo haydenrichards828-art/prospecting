@@ -2254,7 +2254,7 @@ body.h-ad16 #sheet{max-width:640px!important}
 .ad16 .fl2 select{border-radius:4px!important;width:100%}
 .ch16 button{min-height:36px!important;height:36px}
 .gr16.fw16{grid-template-columns:3fr 2fr;align-items:end}
-.sd16{display:grid;grid-template-columns:1fr 1fr;max-width:280px}
+.sd16{display:grid;grid-template-columns:1fr 1fr}
 .wh16>span{display:flex;align-items:baseline;gap:4px}
 .whv16{margin-left:auto;font-style:normal;font-weight:600;color:#93c0ff;font-size:13px}
 .ws16{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 0;margin-top:6px;overscroll-behavior-x:contain}
@@ -3713,3 +3713,7 @@ html .ic76 .sw2.tg76.on i{transform:translateX(18px)}
 html .bd3 .bc3 .cd3 .cn3,html .bd3 .bc3 .cd3.c59 .cn3{padding:3px 0!important;margin:-3px 0!important}
 @media (max-width:760px){html .bd3 .bc3 .cd3 .cn3,html .bd3 .bc3 .cd3.c59 .cn3{padding:6px 0!important;margin:-6px 0!important}}
 #lrows2:focus-visible{outline-offset:-2px!important}
+
+/* HAY-78: List and targets keeps two fields a row on a phone so the sheet fits without scrolling */
+@media (max-width:899px){.fg2.tg78{grid-template-columns:1fr 1fr;gap:10px}}
+@media (max-width:520px){.ad16{gap:8px}}

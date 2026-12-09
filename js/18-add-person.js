@@ -22,9 +22,9 @@ function open(kind){ const side = kind === 'buyer' ? 'buyer' : 'seller'; if (kin
     <div class="kd16" role="tablist" aria-label="What are they">${KINDS.map(([k, l, ic]) => `<button role="tab" type="button" data-k="${k}" aria-selected="${k === S.ad16.kind}" class="${k === S.ad16.kind ? 'on' : ''}" onclick="AD16.kind('${k}')">${IC(ic)}<span>${l}</span></button>`).join('')}</div>
     <div id="ad_sideslot"></div>
     <div class="gr16 r3_16 one16">
-      <label class="fl2">Name<input id="ap_name" autocomplete="off"></label>
-      <label class="fl2">Phone<input id="ap_phone" inputmode="tel" autocomplete="off" onblur="AD16.dupe()"></label>
-      <label class="fl2 aw16"><span>Address<em class="op16" id="ap_aopt" hidden>optional</em></span><input id="ap_addr" autocomplete="off" role="combobox" aria-autocomplete="list" aria-controls="ad_hits" aria-expanded="false" oninput="AD16.find(this.value)" onkeydown="AD16.key(event)"><div id="ad_hits" class="qhits2" role="listbox"></div></label>
+      <label class="fl2"><input id="ap_name" autocomplete="off" placeholder="Name" aria-label="Name"></label>
+      <label class="fl2"><input id="ap_phone" inputmode="tel" placeholder="Phone" aria-label="Phone" autocomplete="off" onblur="AD16.dupe()"></label>
+      <label class="fl2 aw16"><input id="ap_addr" autocomplete="off" placeholder="Address" aria-label="Address" role="combobox" aria-autocomplete="list" aria-controls="ad_hits" aria-expanded="false" oninput="AD16.find(this.value)" onkeydown="AD16.key(event)"><div id="ad_hits" class="qhits2" role="listbox"></div></label>
       <input type="hidden" id="ap_sub">
       <div id="ad_dupe" class="sp16"></div>
       <div id="ad_link" class="sp16"></div>
@@ -44,8 +44,8 @@ function kind16(k){ const a = S.ad16; a.kind = k;
   // (5 Dec, HAY-20) everything a lead is sorted by sits in the form: stage (the choices at the top), selling or
   // buying, follow up, timeframe, source and tags. Timeframe and source are optional; tap again to clear.
   const tf = () => `<label class="fl2"><span>Timeframe</span><select id="ad_tf" onchange="S.ad16.tf=this.value||null"><option value="">Not sure</option>${TF20.map(([v, l]) => `<option value="${v}"${v === a.tf ? ' selected' : ''}>${l}</option>`).join('')}</select></label>`;
-  const noteL = () => `<label class="fl2"><span>Notes</span><textarea id="ap_note" rows="1" data-grow placeholder="Optional"></textarea></label>`;
-  const tags = () => `<div class="fl2 aw16"><span>Tags</span><input id="ad_tag" list="ad_tl" maxlength="30" autocomplete="off" placeholder="Type, press Enter" onkeydown="AD16.tagKey(event)">
+  const noteL = () => `<label class="fl2"><textarea id="ap_note" rows="1" data-grow placeholder="Notes" aria-label="Notes"></textarea></label>`;
+  const tags = () => `<div class="fl2 aw16"><input id="ad_tag" list="ad_tl" maxlength="30" autocomplete="off" placeholder="Tags, press Enter" aria-label="Tags" onkeydown="AD16.tagKey(event)">
       <datalist id="ad_tl">${tagList20().map(t => `<option value="${esc(t)}">`).join('')}</datalist><div class="ch16 wrap tg20" id="ad_tags"></div></div>`;
   const side = `<div class="ch16 sd16" id="ad_side">${[['seller', 'Selling'], ['buyer', 'Buying']].map(([v, l]) => `<button type="button" class="${a.side === v ? 'on' : ''}" onclick="AD16.side('${v}')">${l}</button>`).join('')}</div>`;
   let h = '';
@@ -53,8 +53,8 @@ function kind16(k){ const a = S.ad16; a.kind = k;
       <label class="pd16"><span>Or pick a date</span><input type="date" id="ad_date" onchange="AD16.date(this.value)"></label></div>${note('Sold 12 Smith St in November, wants a check in')}`;
   if (k === 'lead' && a.side === 'seller') h = `<div class="gr16 ld20">${fu()}${tf()}${src()}</div><div class="gr16 nt16">${tags()}${noteL()}</div>`;
   // buyer: two fields per row so it fits on one screen
-  if (k === 'lead' && a.side === 'buyer') h = `<div class="gr16 bd20"><label class="fl2">Budget up to<input id="ad_max" inputmode="decimal" placeholder="Like 900k"></label>
-      <div class="fl2 aw16"><span>Suburbs they want</span><input id="ad_subq" placeholder="Type a suburb" autocomplete="off" oninput="AD16.subq(this.value)"><div id="ad_subhits" class="qhits2"></div><div class="ch16 wrap" id="ad_subs"></div></div></div>
+  if (k === 'lead' && a.side === 'buyer') h = `<div class="gr16 bd20"><label class="fl2"><input id="ad_max" inputmode="decimal" placeholder="Budget up to" aria-label="Budget up to, like 900k"></label>
+      <div class="fl2 aw16"><input id="ad_subq" placeholder="Suburbs they want" aria-label="Suburbs they want" autocomplete="off" oninput="AD16.subq(this.value)"><div id="ad_subhits" class="qhits2"></div><div class="ch16 wrap" id="ad_subs"></div></div></div>
       <div class="gr16 bf16"><div class="fl2">Bedrooms${chips('ad_beds', [[1, '1+'], [2, '2+'], [3, '3+'], [4, '4+']], 'beds', a.beds, 'g4')}</div>${fu()}</div>
       <div class="gr16 b20">${tf()}${src()}</div><div class="gr16 nt16">${tags()}${noteL()}</div>`;
   // selling or buying sits right under the choices, before the name
@@ -63,7 +63,7 @@ function kind16(k){ const a = S.ad16; a.kind = k;
   if (k === 'listed' || k === 'sold') h = src();
   $('#ad_more').innerHTML = h; subs16(); tags20();
   $('#ap_go').textContent = { callback: 'Add to call backs', lead: a.side === 'buyer' ? 'Add buyer lead' : 'Add seller lead', appraisal: 'Add to Appraisals', listed: 'Add to Listings', sold: 'Add to Sold' }[k];
-  const ao = $('#ap_aopt'); if (ao) ao.hidden = !(k === 'lead' && a.side === 'buyer'); }
+  const ao = $('#ap_addr'); if (ao) ao.placeholder = k === 'lead' && a.side === 'buyer' ? 'Address (optional)' : 'Address'; }
 // Appraisal time without typing (1 Dec): the browser's date box wanted mm/dd/yyyy typed in and wouldn't let you
 // delete. Now: tap a day (the next two weeks), tap a time, fine tune the minutes. Tap a picked day again to clear it.
 const DN = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'], MN = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];

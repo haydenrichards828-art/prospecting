@@ -176,7 +176,7 @@ window.viewSettings=async function(){
    </div>`;
 };
 function setTargets(){ const s=S.setv||{};
-  openSheet2('List and targets',`<div class="fg2">
+  openSheet2('List and targets',`<div class="fg2 tg78">
     <label><span>Calls per day</span><input type="number" id="s7" value="${s.daily_target??100}"></label>
     <label><span>Appraisals per 100 calls</span><input type="number" step="0.5" id="s8" value="${s.target_rate??3}"></label>
     <label><span>Sellers on the list</span><input type="number" id="s1" value="${s.seller_list_size}"></label>
@@ -184,7 +184,7 @@ function setTargets(){ const s=S.setv||{};
     <label><span>Texts from</span><input type="time" id="s5" value="${String(s.quiet_start||'08:00').slice(0,5)}"></label>
     <label><span>Texts until</span><input type="time" id="s6" value="${String(s.quiet_end||'20:00').slice(0,5)}"></label>
     <label><span>Test group %</span><input type="number" id="s3" value="${Math.round((s.control_pct||0)*100)}"></label>
-    <label><span>Only DNCR washed numbers</span><select id="s4"><option value="true" ${s.require_dncr_wash?"selected":""}>Yes</option><option value="false" ${!s.require_dncr_wash?"selected":""}>No</option></select></label>
+    <label><span>DNCR washed only</span><select id="s4"><option value="true" ${s.require_dncr_wash?"selected":""}>Yes</option><option value="false" ${!s.require_dncr_wash?"selected":""}>No</option></select></label>
    </div><button class="b2 pri wide2b" onclick="saveSettings().then(()=>{closeOv();render()})">Save</button>`); }
 function setReturn(){ const s=S.setv||{};
   openSheet2('When people come back',`<p class="hint2">Days before someone is back on your list.</p><div class="fg2 one rt8">${RET2.map(([k,l,d])=>`<label class="dl2"><span>${l}</span><span class="din2"><input type="number" min="1" id="r_${k}" value="${s[k]??d}"><em>days</em></span></label>`).join('')}</div>
