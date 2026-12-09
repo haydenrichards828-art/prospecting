@@ -10,8 +10,9 @@
   P2.sparkle = P2.sparkle || 'M12 3l2.5 6.5l6.5 2.5l-6.5 2.5l-2.5 6.5l-2.5 -6.5l-6.5 -2.5l6.5 -2.5z';
   P2.sort = P2.sort || 'M3 9l4 -4l4 4m-4 -4v14M21 15l-4 4l-4 -4m4 4v-14';
 
-  // 9 Dec, Hayden: Villa is its own type, Land and All are gone (nothing picked means every type)
-  const TYPES = [['House', /^house$/i], ['Unit', /unit|apartment|flat|studio/i], ['Townhouse', /townhouse|duplex|semi|terrace/i], ['Villa', /villa/i]];
+  // 9 Dec, Hayden: House, Duplex, Villa, Unit, Land, in that order, and no All (nothing picked means every type).
+  // Townhouses, semis and terraces count as Duplex, the nearest of his five
+  const TYPES = [['House', /^house$/i], ['Duplex', /duplex|semi|townhouse|terrace/i], ['Villa', /villa/i], ['Unit', /unit|apartment|flat|studio/i], ['Land', /land|residential|vacant|acreage/i]];
   const FEATS = [['Pool', /\bpool\b/], ['Views', /\bviews?\b/], ['Garage', /garage|lock ?up/], ['Air con', /air ?con|a\/c|ducted|split system/], ['Study', /\bstudy\b/],
     ['Balcony', /balcon|\bdeck\b/], ['Garden', /garden|courtyard|\byard\b/], ['Single level', /single level|no stairs|one level/], ['Renovated', /renovat/], ['Pets', /\bpets?\b/],
     ['Gas', /\bgas\b/], ['Built ins', /built.?ins?\b|wardrobe/], ['Laundry', /laundry/], ['Dishwasher', /dishwasher/]];
@@ -19,7 +20,7 @@
   const LANDS = [0, 300, 500, 700, 1000];
   const blank = () => ({ type: [], pmin: 0, pmax: 0, beds: 0, baths: 0, cars: 0, xbeds: false, xbaths: false, xcars: false, land: 0, feat: [], kw: '' });
   let F; try { F = Object.assign(blank(), JSON.parse(localStorage.getItem('lf44') || 'null') || {}); } catch { F = blank(); }
-  F.feat = []; F.type = (F.type || []).filter(t => ['House', 'Unit', 'Townhouse', 'Villa'].includes(t));   // Features were taken off the filters (Hayden, 9 Dec); a saved one must not keep hiding homes
+  F.feat = []; F.type = (F.type || []).filter(t => TYPES.some(([k]) => k === t));   // Features were taken off the filters (Hayden, 9 Dec); a saved one must not keep hiding homes
   const save = () => { try { localStorage.setItem('lf44', JSON.stringify(F)); } catch {} };
   const money2 = v => '$' + (v >= 1e6 ? (Math.round(v / 1e4) / 100) + 'm' : Math.round(v / 1e3) + 'k');
 
