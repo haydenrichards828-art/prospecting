@@ -27,8 +27,6 @@ function fitDrops5(){ const m=$('#dmap'), s=document.querySelector('.dside'); if
 addEventListener('resize',()=>{ if(S.tab==='drops') fitDrops5(); });
 // Card drops: tidy toolbar, full screen and map controls
 window.drawDrops=(function(orig){ return function(...a){ const r=orig(...a); dropsTidy5(); mapFsBtn5('dmap',()=>S.map); mapCtl5(); return r; }; })(window.drawDrops);
-// Card drops list: tidy after each redraw
-window.drawBest=(function(orig){ return function(...a){ const r=orig(...a); dropsTidy5(); return r; }; })(window.drawBest);
 // Full screen for any map: the button sits on the map; Esc or the same button comes back
 function mapFsBtn5(id,getMap){ let n=0; const t=setInterval(()=>{ const el=document.getElementById(id); if(!el||++n>40){ clearInterval(t); return; }
   if(!el.classList.contains('leaflet-container')) return; clearInterval(t); if(el.querySelector('.mfs5')) return;
@@ -60,18 +58,6 @@ function pop5(cls,html){ const m=document.getElementById('dmap'); if(!m) return;
 function popClose5(){ document.querySelectorAll('.dfp5,.wkp5').forEach(x=>x.remove()); dfBtn5(); document.removeEventListener('click',popOut5,true); }
 function popOut5(e){ const p=document.querySelector('.dfp5,.wkp5'); if(!p){ document.removeEventListener('click',popOut5,true); return; } if(p.contains(e.target)||e.target.closest('.mctl5')) return; popClose5(); }
 function dfPanel5(){ if(document.querySelector('.dfp5')) return popClose5(); pop5('dfp5',dfHTML5()); }
-function dfHTML5(){ const m=mx5();
-  const nPipe=(S.pipe||[]).filter(x=>x.lat!=null&&['appraisal','listed'].includes(x.stage)).length, nSales=S.rsales?S.rsales.length:null;
-  const nDrop=(S.streets||[]).filter(st=>{ const ids=st.ids||[]; return ids.length&&ids.every(id=>{ const x=(S.drops||[]).find(d=>d.id===id); return x&&isDropped(x); }); }).length;
-  const row=(k,l,n)=>`<label class="dfr5"><input type="checkbox" ${m[k]?'checked':''} onchange="mx5().${k}=this.checked;mxSave5();mapExtras3();dfRefresh5()"><span>${l}${n!=null?` <em>(${n})</em>`:''}</span></label>`;
-  return `<div class="dfp5" role="dialog" aria-label="Map filters">
-   <div class="dfh5"><b>Filter</b><button class="dfx5" onclick="S.mx={...MX5_DEF};mxSave5();layReset5()">Clear all</button></div>
-   <div class="dfs5">Map style</div>
-   <div class="dft5">${[['pins','Pins'],['heat','Heat'],['streets','Streets']].map(([v,l])=>`<button class="${lays5().has(v)?'on':''}" aria-pressed="${lays5().has(v)}" onclick="layToggle5('${v}')">${l}</button>`).join('')}</div>
-   ${lays5().has('streets')?`<div class="dfs5">Streets most likely to sell</div><div class="dtr5">${STREET_KEYS.map(k=>`<button class="${streetShown().has(k)?'on':''}" onclick="toggleTier('${k}');dfRefresh5()"><i style="background:${{most:STREET_TIERS[0][2],likely:STREET_TIERS[1][2],some:STREET_TIERS[2][2],done:'#a3acb9',rest:'#c9ced4'}[k]}"></i>${STREET_LABELS[k]}</button>`).join('')}</div>`:''}
-   <div class="dfs5">Show on map</div>
-   <div class="dfb5x">${row('pipe','Our appraisals and listings',nPipe)}${row('sales','Sold in the last 3 months',nSales)}</div>
-   <div class="dff5"><button class="pri" onclick="popClose5()">Done</button><button class="pri" onclick="S.mx={...MX5_DEF};mxSave5();layReset5()">Reset</button></div></div>`; }
 function dfRefresh5(){ const p=document.querySelector('.dfp5'); if(p){ const m=document.getElementById('dmap'); p.remove(); m.insertAdjacentHTML('beforeend',dfHTML5()); const q=m.querySelector('.dfp5'); L.DomEvent.disableClickPropagation(q); L.DomEvent.disableScrollPropagation(q); } dfBtn5(); }
 // Plan a walk: pick the suburb only when you ask for a walk
 function walkPick5(){ if(document.querySelector('.wkp5')) return popClose5(); const subs=walkSubs3().slice(0,12);
@@ -123,10 +109,6 @@ window.drawDropLayer=(function(orig){ return function(){
   if(S.walk&&S.dlay) S.map.removeLayer(S.dlay);
   dfBtn5();
 }; })(window.drawDropLayer);
-// Streets are easy to tap: an invisible wide line sits over each one and opens the same details
-function widen5(group){ try{ const extra=[]; group.eachLayer(l=>{ if(!(l instanceof L.Polyline)) return;
-  const t=L.polyline(l.getLatLngs(),{weight:24,opacity:0.001,lineCap:'round',interactive:true});
-  t.on('click',e=>{ l.openPopup(e.latlng); }); extra.push(t); }); extra.forEach(t=>group.addLayer(t)); }catch(e){ console.error(e); } }
 
 // Board Leads column: find any lead to drag, and show exactly as many cards as fit the screen
 function bqv5(k){ return String((S.bq5o||{})[k]||'').trim().toLowerCase(); }
@@ -148,11 +130,6 @@ function bqHeads5(){ const PH={ld:'Find a lead',ap:'Find an appraisal',ls:'Find 
     if(!h.querySelector('.bq5')){ const ad=h.querySelector('.ad3'); ad&&ad.insertAdjacentHTML('beforebegin',`<label class="bq5 in5">${ic2('search',14)}<input id="bq5_${k}" type="search" placeholder="${PH[k]}" value="${esc((S.bq5o||{})[k]||'')}" oninput="bq5('${k}',this.value)" onkeydown="if(event.key==='Escape')bqClose5('${k}')" autocomplete="off" aria-label="${PH[k]}">${bqv5(k)?`<button class="bx5" aria-label="Clear search" onclick="event.preventDefault();bqClose5('${k}')">${ic2('x',14)}</button>`:''}</label>`); }
     c.classList.toggle('q5',!!bqv5(k));
     if(bqv5(k)&&!c.querySelector('.cd3')){ const e=c.querySelector('.be3'); if(e) e.textContent='Nothing matches that'; } }); }
-function boardFit5(){ try{ const col=document.querySelector('.bd3 .bc3.ld'); if(!col||innerWidth<900) return false;
-  const first=col.querySelector('.cd3'), more=col.querySelector('.bm3'); if(!first||!more) return false;
-  const avail=innerHeight-first.getBoundingClientRect().top-more.offsetHeight; const n=Math.max(3,Math.floor(avail/68));
-  document.querySelector('.bd3').style.setProperty('--cdh',Math.floor(avail/n)+'px');
-  if(n!==S.bfit5){ S.bfit5=n; return true; } return false; }catch{ return false; } }
 // Pipeline board: column search and screen fitting
 window.board3=(function(orig){ return async function(local){ const r=await orig(local);
   bqHeads5();

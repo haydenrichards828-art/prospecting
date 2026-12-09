@@ -1,4 +1,4 @@
-// Always the newest version (6 Dec, Hayden: "nothing has changed" after an update was live).
+// Always the newest version (6 Dec, Hayden: "nothing has changed" after an update was live). Loads last so it sees every file.
 // The offline copy can hand over yesterday's page when the network is slow. A few seconds after opening, this checks
 // the live page once; if it lists newer files, it reloads once so changes show without a hard refresh.
 (function(){

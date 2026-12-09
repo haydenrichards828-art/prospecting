@@ -42,3 +42,6 @@ New work goes in a new numbered file (or the end of 14) rather than in the middl
 | 68-under-offer.js | Under offer: an amber tag beside the address in Properties and an amber strip on the property page for homes Dignam shows as Under Offer or Under Contract (src.under_offer, HAY-70) |
 | 74-lead-size.js | Lead panel size (HAY-73): on a computer drag the left edge of the lead panel beside Leads to make it wider or narrower; drag far enough and it fills everything right of the side bar; a button beside X does full screen and back; double click the edge for 460px; kept on this device |
 | 75-appt-drop.js | Appraisal time (HAY-77): a dropdown calendar under the button instead of a pop up, the hour (7am to 8pm) and minutes under the month, one blue Book button and No time beside it; used by the call screen, the lead panel and Appraisals |
+| 77-fresh.js | Always the newest version: a few seconds after opening, checks the live page once and reloads once if it lists newer files. Loads last so it sees every file (was 42-fresh.js, which shared its number with 42-standard.js) |
+
+Every file has its own number. tools/dead_code.js (step 11 of tools/check.sh) fails when two files share a number, two scripts declare the same global, or a new window.f replaces an older one without calling it (delete the old one instead of leaving it behind) (HAY-80).

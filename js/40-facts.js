@@ -41,12 +41,6 @@
       if (!l.property_id) return toast('Link a house to this lead first: add it under Appraisals with +');
       return apptLead40(id); }
     S.ff40 = S.ff40 === id && S.ff40k === k ? null : id; S.ff40k = k; paint(id); };
-  window.apptLead40 = function(id){ const l = (S.leads || []).find(x => x.id === id); if (!l) return; const nm = firstName(l.name || '') || 'them', picks = apptPicks2();
-    const sub = (d, h) => new Date(apptISO2(d, h)).toLocaleDateString('en-AU', { timeZone: 'Australia/Sydney', weekday: 'long', day: 'numeric', month: 'long' }) + ', ' + hl2(h);
-    openSheet2(`Appraisal with ${esc(nm)}: when?`, `<div class="g2">${picks.map(([d, h, lb], i) => row2('var(--ap)', 'appr', esc(lb), sub(d, h), `<span class="kb2 hide-phone">${i + 1}</span>`, `apptLeadGo40(${id},'${apptISO2(d, h)}')`)).join('')}</div>
-      <div class="g2">${row2('#4b5565', 'cal', 'Pick a day and time', '', chev2(), `apptLeadPick40(${id})`)}</div>
-      <div class="g2">${row2('#4b5565', 'skip', 'Time not set yet', 'Book it, add the time later', chev2(), `apptLeadGo40(${id},'')`)}</div>`, `openLead(${id})`);
-    S.sheetKeys = Object.fromEntries(picks.map(([d, h], i) => [String(i + 1), () => apptLeadGo40(id, apptISO2(d, h))])); };
   window.apptLeadPick40 = function(id){ openSheet2('Pick a day and time', `<input type="datetime-local" id="apt40" value="${sydInput(new Date(Date.now() + 864e5)).slice(0, 11)}10:00" step="900" style="height:44px;border-radius:8px;padding:0 14px">
     <button class="b2 pri" onclick="const v=$('#apt40').value;if(!v)return toast('Pick a date and time');apptLeadGo40(${id},sydToISO(v))">Book appraisal</button>`, `apptLead40(${id})`); };
   window.apptLeadGo40 = async function(id, iso){ const l = (S.leads || []).find(x => x.id === id); if (!l || !l.property_id) return; const pid = l.property_id;

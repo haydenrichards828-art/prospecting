@@ -26,10 +26,6 @@ function drawLeads(){
 }
 
 // ---------- older screens in the new frame ----------
-window.viewSettings=(function(orig){ return async function(){ await orig();
-  const m=$("#main"); if(!m||S.tab!=='settings') return;
-  m.insertAdjacentHTML('afterbegin',`<div class="ph2"><h1>Settings</h1></div>
-   <div class="g2" style="margin-bottom:14px">${row2('var(--cb)','skip','Auto dial next','After No answer or Not selling, ring the next person straight away',`<span class="sw2 ${S.autodial?'on':''}"><i></i></span>`,'toggleAuto()')}${row2('var(--ns)','ban','Taken off the list','Problems reported and do not calls, bring people back',chev2(),'removedSheet()')}${row2('var(--cb)','clock','Booked call backs','Change the time or cancel',chev2(),'upcomingCB()')}${row2('#4b5565','users','Sign out','','','logout()')}</div>`); }; })(window.viewSettings);
 function toggleAuto(){ S.autodial=!S.autodial; try{localStorage.setItem("dp_autodial",S.autodial?"1":"0")}catch{} document.querySelectorAll('.sw2').forEach(s=>s.classList.toggle('on',S.autodial)); toast(S.autodial?"Auto dial is on":"Auto dial is off"); }
 // Card drops page: marks the page for the new styles and drops the area average text
 window.drawDrops=(function(orig){ return function(){ orig(); $("#main").classList.add('drops2'); $("#main").querySelectorAll('.muted').forEach(e=>{ if(/\(area avg \d+\)/.test(e.textContent)) e.textContent=e.textContent.replace(/\s*\(area avg \d+\)/g,''); }); const top=$("#main .top"); if(top&&!top.querySelector('.pt2')) top.insertAdjacentHTML('afterbegin','<h1 class="pt2">Card drops</h1>'); }; })(window.drawDrops);
@@ -128,11 +124,6 @@ async function pipeMakeLead(id){ try{ const r=await api("make_lead",{property_id
 
 // Homes a lead has said no to never show as matches again
 window.matchesFor=(function(orig){ return function(l){ const no=((l&&l.buy)||{}).no||[]; return orig(l).filter(x=>!no.includes(+x.t.id)); }; })(window.matchesFor);
-async function rejectMatch(leadId,listingId){ const l=(S.leads||[]).find(x=>x.id===leadId); if(!l) return;
-  const buy={...(l.buy||{})}; buy.no=[...new Set([...(buy.no||[]),listingId])];
-  const prev=l.buy; l.buy=buy; openLead(leadId,{keepScroll:true});
-  try{ await api("save_lead",{id:leadId,lead:{buy}}); toast("Removed. It won't show for them again",()=>{ l.buy=prev; api("save_lead",{id:leadId,lead:{buy:prev||{}}}).catch(()=>{}); openLead(leadId,{keepScroll:true}); }); }
-  catch(e){ l.buy=prev; openLead(leadId,{keepScroll:true}); toast("Couldn't save that. "+e.message); } }
 // New lead: their details first, then what they want to buy
 window.openLead=(function(orig){ return function(id,opts){ const r=orig(id,opts);
   [['d_lead_type','Lead type'],['d_source','Source'],['d_timeframe','Timeframe']].forEach(([k,t])=>{ const o=$('#'+k)?.querySelector('option[value=""]'); if(o) o.textContent=t; });
@@ -199,15 +190,6 @@ function setReturn(){ const s=S.setv||{};
   openSheet2('When people come back',`<p class="hint2">Days before someone is back on your list.</p><div class="fg2 one rt8">${RET2.map(([k,l,d])=>`<label class="dl2"><span>${l}</span><span class="din2"><input type="number" min="1" id="r_${k}" value="${s[k]??d}"><em>days</em></span></label>`).join('')}</div>
    <button class="b2 pri wide2b" onclick="saveReturn().then(()=>{closeOv();render()})">Save</button>`); }
 function setHealth(){ openSheet2('List health',`<div id="health"><p class="hint2">Checking…</p></div>`); loadHealth(); }
-async function loadHealth(){ const el=$("#health"); if(!el) return;
-  try{ const h=(await api("list_health")).rows||{}; const c=(h.checks||[])[0], rep=h.reports||[], bad=h.rule_breakers_on_list||0, stops=(h.data_checks||[]).filter(x=>x.level==='stop'&&x.n>0).length;
-    el.innerHTML=`<div class="hb2 ${bad||stops?'bad':''}">${ic2(bad||stops?'warn':'check',24)}<div><b>${bad?`${bad} rule breaker${bad>1?'s':''} on today's list`:stops?`${stops} problem${stops>1?'s':''} with today's list, see the data check`:'Today\'s list passes every check'}</b><span>${[h.list_size!=null?h.list_size+' people on the list':'',c?c.removed+' taken off this morning':''].filter(Boolean).join(' · ')}</span></div></div>
-     ${(h.safeguards||[]).length?`<div class="sth2">Safeguards</div><div class="g2">${h.safeguards.map(g=>`<div class="r2"><span class="tile" style="--c:${g.ok?'#16a34a':'#d97706'}">${ic2(g.ok?'check':'warn',16,'#fff')}</span><span class="rt2"><b>${esc(g.name)}</b></span><span class="sv2">${Number(g.n).toLocaleString()}</span></div>`).join('')}</div>`:''}
-     ${accuracy6(h)}
-     ${dataChecks6(h)}
-     ${c&&Object.keys(c.rules||{}).length?`<div class="sth2">Taken off this morning</div><div class="g2">${Object.entries(c.rules).map(([k,v])=>`<div class="hr2"><span>${esc(k[0].toUpperCase()+k.slice(1))}</span><b>${v}</b></div>`).join('')}</div>`:''}
-     ${rep.length?`<div class="sth2">Problems you reported</div><div class="g2">${rep.slice(0,10).map(r=>`<div class="hr2"><span>${esc(r.address)}<em>${esc((WRONG.find(w=>w[0]===r.kind)||[,r.kind])[1])}${r.note?' · '+esc(r.note):''}</em></span></div>`).join('')}</div>`:''}`;
-  }catch(e){ el.innerHTML=`<p class="hint2">${esc(e.message)}</p>`; } }
 // Weekly error rate (1 Dec): homes where something was reported wrong or the name or number had to be fixed,
 // out of the homes called that week. The proof that the list is right is this number staying low.
 function accuracy6(h){ const w=(h.accuracy||[]).filter(x=>x.called>0); if(!w.length) return '';
@@ -221,11 +203,6 @@ function dataChecks6(h){ const all=h.data_checks||[]; if(!all.length) return '';
   const row=x=>`<div class="r2 dc6"><span class="tile" style="--c:${col[x.level]}">${ic2(x.level==='info'?'tag':'warn',16,'#fff')}</span><span class="rt2"><b>${esc(x.name)}</b><em>${esc(x.what||'')}</em></span><span class="sv2">${Number(x.n).toLocaleString()}</span></div>`;
   return `<div class="sth2">Data check${h.data_checked_on?' · '+esc(dayMon(h.data_checked_on)):''}</div><div class="g2">${bad.map(row).join('')}${info.map(row).join('')}
     <div class="r2 dc6"><span class="tile" style="--c:#16a34a">${ic2('check',16,'#fff')}</span><span class="rt2"><b>${ok.length} other check${ok.length===1?'':'s'} passed</b><em>${esc(ok.map(x=>x.name).join(' · '))}</em></span></div></div>`; }
-function setTemplates(){
-  const card=tp=>`<div class="tpl2"><input id="tn${tp.id}" class="tpn2" placeholder="Template name" value="${esc(tp.name)}"><textarea id="tb${tp.id}" rows="${Math.max(3,Math.ceil((tp.body||'').length/(desk2()?70:36))+1)}" placeholder="Hi {first_name}, it's Marlowe from Dignam. … Reply STOP to opt out.">${esc(tp.body)}</textarea>
-    <div class="tpr2"><select id="td${tp.id}">${[["now","Send now"],["tomorrow_8am","Tomorrow 8am"],["1w","Next week"]].map(([k,l])=>`<option value="${k}" ${k===tp.default_delay?"selected":""}>${l}</option>`).join("")}</select>
-    <button class="b2 pri" onclick="saveTpl(${tp.id})">${tp.id?'Save':'Add'}</button>${tp.id?`<button class="b2 del2" onclick="delTpl(${tp.id})">Delete</button>`:''}</div></div>`;
-  openSheet2('Message templates',`<p class="hint2">Fill ins: {first_name} {address} {street} {suburb} {appt_date} {callback_date}</p>${S.templates.map(card).join('')}<div class="sth2">New template</div>${card({id:0,name:'',body:'',default_delay:'now'})}`); }
 function setImport(){
   openSheet2('Import a file',`<div class="fg2 one"><label><span>What is it?</span><select id="ik" onchange="S.pending=null;previewCSV()"><option value="properties">RP Data or Pricefinder export</option><option value="crm">Dignam CRM contacts</option><option value="probate">Probate notices</option><option value="withdrawn">Withdrawn or expired listings</option><option value="on_market">Currently for sale</option><option value="dncr">DNCR wash results</option><option value="crm_notes">Office notes (file from Claude)</option></select></label>
    <label><span>Files</span><input type="file" id="if" multiple accept=".csv,.json,.pdf,.txt,.xlsx,.xls,application/pdf" onchange="S.impDir=null;S.pending=null;previewCSV()"></label><button type="button" class="b2 ghost dir6" onclick="$('#ifd').click()">Choose a whole folder</button><input type="file" id="ifd" webkitdirectory multiple hidden onchange="S.impDir=[...this.files];S.pending=null;previewCSV()"></div><div id="ir" class="hint2"></div>
@@ -241,17 +218,6 @@ async function saveTpl(id){ const body=$("#tb"+id).value; if(!/stop/i.test(body)
 async function delTpl(id){ if(!(await uiAsk("Delete this template?", {ok:"Delete"}))) return; await api("delete_template",{id}); S.templates=(await api("templates")).rows||[]; setTemplates(); }
 
 async function regen2(){ if(!(await uiAsk("Rebuild today's list now? It takes about a minute.",{ok:'Rebuild'}))) return; regen(); }
-function openAddPipe(){
-  S.addp={stage:"appraisal",source:"card_drop"};
-  const pick=(key,opts,cls)=>`<div class="opts3 ${cls}" id="ap_${key}">${opts.map(([k,l])=>`<button type="button" class="${S.addp[key]===k?'on':''}" onclick="S.addp.${key}='${k}';document.querySelectorAll('#ap_${key} button').forEach(b=>b.classList.toggle('on',b===this))">${l}</button>`).join('')}</div>`;
-  openSheet2('Add appraisal or listing',`<div class="fg2 ap4"><label><span>No.</span><input id="ap_no" inputmode="text"></label><label><span>Street</span><input id="ap_st"></label></div>
-   <div class="fg2 one" style="margin-top:10px"><label><span>Suburb</span><input id="ap_sub"></label></div>
-   <div class="fg2 two4" style="margin-top:10px"><label><span>Owner</span><input id="ap_own" placeholder="Optional"></label><label><span>Phone</span><input id="ap_ph" inputmode="tel" placeholder="Optional"></label></div>
-   <div class="sth2" style="margin-left:0">Stage</div>${pick('stage',[["appraisal","Appraisal booked"],["listed","Listed"]],'c2')}
-   <div class="sth2" style="margin-left:0">Came from</div>${pick('source',Object.entries(SOURCES).filter(([k])=>k!=="calls"),'c3')}
-   <button class="b2 pri wide2b" id="ap_go" onclick="saveAddPipe()">Add</button>`);
-  setTimeout(()=>$("#ap_no")?.focus(),60);
-}
 
 // What a lead wants, as three plain lines instead of tiles and pills
 function wantsView(b){ b=b||{};
@@ -289,9 +255,4 @@ window.rejectMatch=(function(){ return async function(leadId,listingId,from){ co
   const prev=l.buy; l.buy=buy; redraw();
   try{ await api("save_lead",{id:leadId,lead:{buy}}); toast(from==='listing'?`${leadTitle(l)} removed from this home`:"Removed. It won't show for them again",()=>{ l.buy=prev; api("save_lead",{id:leadId,lead:{buy:prev||{}}}).catch(()=>{}); redraw(); }); }
   catch(e){ l.buy=prev; redraw(); toast("Couldn't save that. "+e.message); } }; })();
-// Listing matches: shows each buyer's details on the match cards
-window.openListingMatches=(function(orig){ return function(lid){ orig(lid);
-  const t=(S.listings||[]).find(x=>x.id===lid); if(!t) return; const by=buyersFor(t);
-  [...document.querySelectorAll('#sheet .lsec .mcard')].forEach((c,i)=>{ const x=by[i]; if(!x) return;
-    c.insertAdjacentHTML('beforeend',`<button class="iconbtn" onclick="event.stopPropagation();rejectMatch(${x.l.id},${+t.id},'listing')" aria-label="Remove ${esc(leadTitle(x.l))} from this home" title="Not a match for them"><i class="ti ti-trash"></i></button>`); }); }; })(window.openListingMatches);
 

@@ -35,10 +35,4 @@
         S.pick = pid; drawList(); }); };
 })();
 // 4 Dec: Wrong number and Wrong person live only under the number on the call screen (no copies in More)
-// iD4me on the call card (5 Dec, HAY-7, Hayden: "where the id4me"): for an old number. Copies the address, opens iD4me
-// in a new tab and opens the number box with the number selected, so pasting replaces it. One home at a time by hand.
-window.id4me38 = async function(pid){ window.open(ID4ME8, 'id4me2', 'noopener'); await copyAddr(pid);
-  S.ecFrom = null; S.ecFromSearch = false; editContact2(pid);
-  setTimeout(() => { const f = $('#ec_phone'); if (f){ f.focus(); f.select(); } }, 80);
-  toast('Address copied. Search it on iD4me, then paste the number here'); };
 // 7 Dec, HAY-56: iD4me is no longer in More; it lives beside the number on the call card

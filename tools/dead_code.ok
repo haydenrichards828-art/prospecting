@@ -1,0 +1,31 @@
+# Older versions the dead code check knows about and that are still used (HAY-80, 9 Dec).
+# Format: name file. Each was checked: the newer version keeps the old one under another name and calls it,
+# or the value is a timer or flag rather than a function. Do not add to this list to silence a real dead version.
+api index.html
+api js/06-fixes-20nov.js
+api js/09-tracking-instant.js
+api js/10-feel.js
+api js/11-tracking-review.js
+api js/12-needs-number-rail.js
+api js/23-leads-pipeline.js
+api js/24-houses.js
+api js/34-errors.js
+api js/36-undo.js
+callDayOk index.html
+loadLeaflet index.html
+loadLeaflet js/14-latest.js
+dropRows index.html
+dropGroups index.html
+openUrl index.html
+openUrl js/19-phone-link.js
+aerialUrl js/01-base.js
+paintEnquiry js/04-people-openhomes.js
+card3 js/14-latest.js
+facts54 js/57-leads.js
+# timers and flags, not functions
+__hrs index.html
+_pfIdle js/02-calls.js
+_rzT js/05-messages-sidebar.js
+__l5q js/08-card-drops.js
+BOOT js/11-tracking-review.js
+__ct15 js/14-latest.js

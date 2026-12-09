@@ -36,13 +36,6 @@ window.callbackSheet2=(function(orig){ return function(id){ orig(id);
   const g1=document.querySelector('#sheet .sb2 .g2'); if(g1){ const n=g1.children.length+1; g1.insertAdjacentHTML('beforeend',row2('var(--cb)','clock','In 3 months',new Date(monthsAhead(3)).toLocaleDateString('en-AU',{timeZone:'Australia/Sydney',weekday:'long',day:'numeric',month:'long'})+', 10am',`<span class="kb2 hide-phone">${n}</span>`,`closeOv();record(${id},'call_back',monthsAhead(3))`)); if(S.sheetKeys) S.sheetKeys[String(n)]=()=>{ closeOv(); record(id,'call_back',monthsAhead(3)); }; }
   const gs=document.querySelectorAll('#sheet .sb2 .g2'); const g=gs[gs.length-1]; if(g) g.insertAdjacentHTML('beforeend',row2('#4b5565','clock','Months or years from now','For someone who just sold or bought',chev2(),`laterSheet2(${id})`)); }; })(window.callbackSheet2);
 function laterSheet2(id){ openSheet2('Call back in',`<div class="later2">${LATER.map(([l,m])=>`<button onclick="closeOv();record(${id},'call_back',monthsAhead(${m}))"><b>${l}</b><span>${esc(longLab(monthsAhead(m)))}</span></button>`).join('')}</div>`,`callbackSheet2(${id})`); }
-function addPerson2(){ S.apWhen=null;
-  openSheet2('Add a person',`<div class="ap2"><label class="fl2">Name<input id="ap_name" autocomplete="off"></label><label class="fl2">Phone<input id="ap_phone" inputmode="tel" autocomplete="off"></label>
-   <label class="fl2">Address<input id="ap_addr" placeholder="12 Smith Street" autocomplete="off"></label><label class="fl2">Suburb<input id="ap_sub" list="sublist2" autocomplete="off"></label></div>
-   <datalist id="sublist2">${(typeof SUBURBS!=='undefined'?SUBURBS:[]).map(s=>`<option value="${esc(s)}">`).join('')}</datalist>
-   <div class="fl2">Call them back in<div class="later2 sm" id="ap_when">${LATER.map(([l,m])=>`<button onclick="S.apWhen=monthsAhead(${m});pickOne(this);$('#ap_date').value='';$('#ap_when .pd2').classList.remove('on')"><b>${l}</b></button>`).join('')}<label class="pd2"><span>Pick date</span><input type="date" id="ap_date" onchange="S.apWhen=this.value?sydToISO(this.value+'T10:00'):null;pickOne(null,'#ap_when');this.parentElement.classList.toggle('on',!!this.value);this.previousElementSibling.textContent=this.value?longLab(S.apWhen):'Pick date'"></label></div></div>
-   <label class="fl2"><textarea id="ap_note" rows="1" data-grow placeholder="Notes" aria-label="Notes"></textarea></label>
-   <button class="b2 pri" id="ap_go" onclick="savePerson2()">Add to call backs</button>`); setTimeout(()=>$('#ap_name')?.focus(),50); }
 async function savePerson2(){ const v=k=>$('#ap_'+k).value.trim(), e=phoneProblem(v('phone'));
   if(e) return phoneBad($('#ap_phone'),e);
   if(!v('name')&&!v('phone')) return phoneBad($('#ap_name'),'Add their name or phone number.');
@@ -83,14 +76,6 @@ window.grp=(function(orig){ return function(r){ return r&&r.campaign?r.campaign:
 // Call list groups: special lists (call sheets) come before the suburbs
 window.bySuburb=(function(orig){ return function(rows){ const c=rows.filter(r=>r.campaign).sort((a,b)=>a.rank-b.rank); return [...c,...orig(rows.filter(r=>!r.campaign))]; }; })(window.bySuburb);
 
-// A stage change moves the home straight away; the server catches up behind it
-window.setStage=async function(id,stage,notes){ const x=(S.pipe||[]).find(r=>r.property_id===id), prev=x&&{...x};
-  // big moves are confirmed first so a stray tap can't mark a home sold or lost
-  const ASK={sold:['Mark as Sold?','Yes, sold'],lost:['Mark as Lost?','Yes, lost'],withdrawn:['Mark as Withdrawn?','Yes, withdrawn'],listed_other:['Listed with another agency?','Yes, another agency'],listed:['Listed with Dignam?','Yes, listed']};
-  if(ASK[stage]&&!(await uiAsk(`${ASK[stage][0]}${x?' '+(x.street_address||'')+(x.suburb?', '+x.suburb:''):''}`,{ok:ASK[stage][1]}))) return;
-  if(x){ x.stage=stage; x[(PST[stage]||[])[2]]=new Date().toISOString(); if(typeof notes==='string') x.notes=notes; x.updated_at=new Date().toISOString(); if(S.tab==='pipeline') paintPipe(); }
-  try{ await api("set_stage",{property_id:id,stage,notes}); toast('Moved to '+(stage==='listed_other'?'Lost (another agency)':PST[stage][0])); if(S.leads) loadLeads().catch(()=>{}); }
-  catch(e){ if(x) Object.assign(x,prev); if(S.tab==='pipeline') paintPipe(); toast("Couldn't move it. "+e.message); } };
 
 // ---------- Open home calls: buyer enquiry lists from the CRM, one per Dignam listing ----------
 const EOUT={coming:['Coming','var(--ap)','#7ee2a8'],maybe:['Maybe','var(--cb)','var(--cbT)'],no_answer:['No answer','#7C3AED','var(--naT)'],not_coming:["Can't make it",'#4b5565','var(--t2)'],
@@ -123,19 +108,7 @@ function eName(c){ let n=String(c.name||c.email||'Name unknown').trim(), extra='
   const m=n.match(/^\((.+?)\)\s*Person\s*\[\w+\]:\s*(.*)$/i); if(m){ n=m[1]; extra=m[2].split(/\s+(Residential|Currently|Owner|\d{1,2}\s\w{3}\s\d{4})/)[0].trim(); }
   n=n.replace(/\s+Status:.*$/i,'').replace(/\s*\[\w+\]:.*$/,'').trim()||'Name unknown';
   return {name:n,extra:extra.slice(0,40)}; }
-function eRow(c){ const o=EOUT[c.outcome], tel=c.phone?c.phone:'', done=c.outcome&&c.outcome!=='no_answer';
-  const sub=[c.phone?fmtPh2(c.phone):'No phone',c.enquired_on?'Enquired '+new Date(c.enquired_on+'T00:00').toLocaleDateString('en-AU',{day:'numeric',month:'short'}):null,c.attempts>1?c.attempts+' tries':null].filter(Boolean).join(' · ');
-  const nm=eName(c);
-  return `<div class="er2 ${done?'done':''}" id="er${c.id}"><div class="nm" title="${esc(c.name||'')}"><b>${esc(nm.name)}${c.lead_id?' <span class="stag">lead</span>':''}</b><span>${esc(nm.extra?nm.extra+' · '+sub:sub)}</span>${c.crm_note||c.note?`<em>${esc(c.note||c.crm_note)}</em>`:''}</div>
-   <div class="eo2">${o?`<span class="eob" style="color:${o[2]}">${esc(o[0])}</span>`:''}
-    ${c.dnc?'<span class="eob" style="color:var(--nsT)">Do not call list</span>':`${tel?`<a class="cl3" href="tel:${esc(tel)}" onclick="return hoursOk(event)" aria-label="Call ${esc(c.name||'')}">${ic2('phone',20,'#fff')}</a>`:''}
-    <button class="b2 go4" onclick="eSet(${c.id},'coming')">Coming</button><button class="b2" onclick="eSet(${c.id},'maybe')">Maybe</button><button class="b2" onclick="eSet(${c.id},'no_answer')">No answer</button>`}
-    <button class="b2 ib" aria-label="More for ${esc(c.name||'')}" onclick="eMore(${c.id})">${ic2('chev',16)}</button></div></div>`; }
 async function openEList(id){ S.elid=id; S.erows=null; paintEnquiry(); try{ S.erows=(await api("elist",{id})).rows||[]; }catch(e){ return toast(e.message); } paintEnquiry(); }
-async function eSet(id,outcome,note){ const c=(S.erows||[]).find(x=>x.id===id); if(!c) return; const prev={...c};
-  c.outcome=outcome; if(outcome) c.attempts=(c.attempts||0)+1; if(typeof note==='string') c.note=note; eCounts(); paintEnquiry();
-  try{ await api("econtact",{id,outcome,note}); toast(outcome?`${firstName(c.name)}: ${EOUT[outcome][0]}`:'Cleared',()=>{ Object.assign(c,prev); eCounts(); paintEnquiry(); api("econtact",{id,outcome:prev.outcome,note:prev.note??''}).catch(()=>{}); }); }
-  catch(e){ Object.assign(c,prev); eCounts(); paintEnquiry(); toast("Couldn't save. "+e.message); } }
 function eCounts(){ const L=(S.el||[]).find(x=>x.id===S.elid); if(!L) return; const r=S.erows||[];
   L.total=r.length; L.done=r.filter(c=>c.outcome&&c.outcome!=='no_answer').length; L.coming=r.filter(c=>c.outcome==='coming').length; L.maybe=r.filter(c=>c.outcome==='maybe').length; }
 function ohText(c){ const L=(S.el||[]).find(x=>x.id===S.elid)||{}, a=L.address||L.title||'the property';
@@ -272,7 +245,6 @@ window.drawCall2=(function(orig){ return function(){ orig(); const r=curCall(); 
 // Rows keep the free aerial; a paid street photo loads only for the person you open
 
 // Note boxes grow with what you type (up to half the screen, then they scroll), so a long note never runs off the edge
-function growTA(t){ if(!t||!t.matches('textarea[data-grow]')) return; t.style.height='auto'; t.style.height=Math.min(t.scrollHeight+2,innerHeight*0.5)+'px'; t.style.overflowY=t.scrollHeight+2>innerHeight*0.5?'auto':'hidden'; }
 document.addEventListener('input',e=>window.growTA(e.target,e),true);
 new MutationObserver(ms=>{ for(const m of ms) m.addedNodes.forEach(n=>{ if(n.nodeType!==1) return; (n.matches?.('textarea[data-grow]')?[n]:[...n.querySelectorAll('textarea[data-grow]')]).forEach(t=>requestAnimationFrame(()=>window.growTA(t))); }); }).observe(document.body,{childList:true,subtree:true});
 
@@ -317,11 +289,6 @@ async function checkReminders(){ if(DEMO&&!window.__remindTest) return; if(!S.to
   const seen=rSeen(), now=Date.now(), items=dueItems().filter(i=>!(seen.k[i.k]>now)); if(!items.length) return;
   items.forEach(i=>seen.k[i.k]=now+20*3600e3); rSave(seen); S.remind=items; paintReminders();
   try{ if('Notification' in window&&Notification.permission==='granted'&&document.hidden){ const n=new Notification(items.length===1?items[0].title:`${items.length} follow ups due`,{body:items.slice(0,3).map(i=>i.title+': '+i.sub).join('\n'),tag:'prospect-remind'}); n.onclick=()=>{ window.focus(); n.close(); }; } }catch{} }
-function paintReminders(){ document.getElementById('rem2')?.remove(); const it=S.remind||[]; if(!it.length) return;
-  const askN='Notification' in window&&Notification.permission==='default';
-  document.body.insertAdjacentHTML('beforeend',`<div id="rem2" role="alertdialog" aria-label="Follow ups due"><div class="rh"><b>${it.length===1?'Follow up due':it.length+' follow ups due'}</b><button class="x" aria-label="Close" onclick="remClose()">${ic2('x',20)}</button></div>
-   <div class="rl">${it.slice(0,6).map((i,ix)=>`<button class="ri${i.over?' over':''}" onclick="remOpen(${ix})"><b>${esc(i.title)}</b><span>${esc(i.sub)}</span></button>`).join('')}${it.length>6?`<div class="rmore">and ${it.length-6} more on the Leads page</div>`:''}</div>
-   <div class="rf"><button class="b2" onclick="remLater()">Remind me in an hour</button>${askN?`<button class="b2" onclick="remAsk()">Also notify me</button>`:''}</div></div>`); }
 function remOpen(ix){ const i=(S.remind||[])[ix]; if(!i) return; S.remind.splice(ix,1); paintReminders(); new Function(i.act)(); }
 function remClose(){ S.remind=[]; paintReminders(); }
 function remLater(){ const seen=rSeen(), t=Date.now()+3600e3; (S.remind||[]).forEach(i=>seen.k[i.k]=t); rSave(seen); remClose(); toast('I’ll remind you in an hour'); }

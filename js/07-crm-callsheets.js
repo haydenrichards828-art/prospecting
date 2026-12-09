@@ -4,13 +4,6 @@ function dayK3(k){ return new Date(k+'T00:00:00').toLocaleDateString('en-AU',{we
 function dueTxt3(l){ const n=dueIn(l.follow_up); const t=n===null?'No date':n<0?`${-n} day${n===-1?'':'s'} overdue`:n===0?'Today':dayK3(l.follow_up);
   return `<b class="due3 ${n===null?'q':n<0?'od':n===0?'td':''}">${esc(t)}</b>`; }
 function nwm3(l){ const n=newMatches(l).length; return n?`<em class="nwm3">${n} new match${n>1?'es':''}</em>`:''; }
-function leadsTable3(ls){
-  const G=[['Overdue','od',n=>n!==null&&n<0],['Today','td',n=>n===0],['Next 7 days','',n=>n>0&&n<=7],['Later','',n=>n>7],['No follow up date','',n=>n===null]];
-  const sub=l=>[l.address,l.suburb].filter(Boolean).join(', ');
-  const btns=l=>l.phone?`<a href="${smsLink(l.phone,'')}" onclick="event.stopPropagation()" aria-label="Text">${ic2('msg',16)}</a><a class="call" href="tel:${esc(telOf(l.phone))}" onclick="event.stopPropagation()" aria-label="Call">${ic2('phone',16)}</a>`:'';
-  return `<div class="ltab3"><div class="lt3 h"><span>Lead</span><span>Type</span><span>Due</span><span class="c3">Address</span><span class="c3">Last spoke</span><span class="c3"></span></div>${G.map(([g,c,f])=>{ const xs=ls.filter(l=>f(dueIn(l.follow_up))); if(!xs.length) return '';
-    return `<div class="lgb3 ${c}"><i></i><b>${g}</b><span>${xs.length}</span></div>`+xs.map(l=>`<div class="lt3${S.ol&&S.ol.id===l.id&&$('#ov').classList.contains('show')?' sel':''}" data-id="${l.id}" onclick="openLead(${l.id})" data-lq="${esc([l.name,l.address,l.suburb,l.phone].join(' ').toLowerCase())}">
-      <span class="n3"><b>${esc(leadTitle(l))}</b>${nwm3(l)}</span><span>${ltype3(l)}</span><span>${dueTxt3(l)}</span><span class="c3">${esc(sub(l))}</span><span class="c3">${l.last_contact?esc(dayMon(l.last_contact)):'<i>Never</i>'}</span><span class="c3 b3">${btns(l)}</span></div>`).join(''); }).join('')}</div>`; }
 // Leads page on desktop: the grouped table
 window.drawLeads=(function(orig){ return function(){ orig(); if(S.lview==='listings'||!desk2()) return; const t=document.querySelector('#main .ltab2'); if(!t) return;
   t.outerHTML=leadsTable3((S.leads||[]).slice().sort((a,b)=>(a.follow_up||'9999').localeCompare(b.follow_up||'9999'))); }; })(window.drawLeads);
@@ -21,8 +14,6 @@ window.closeOv=(function(orig){ return function(...a){ const r=orig(...a); docum
 
 // Pipeline board: one column per stage. Click a column name to open that full page, a name to open the person.
 function when3(x,k){ const d=x[k]||x.updated_at; return d?new Date(d).toLocaleDateString('en-AU',{timeZone:'Australia/Sydney',weekday:'short',day:'numeric',month:'short'}):''; }
-function card3(o){ const ph=o.buyer?`<span class="ph3 b">${ic2('search',20)}</span>`:`<span class="ph3">${ic2('house',20)}${o.photo?`<img src="${o.photo}" alt="" loading="lazy" onerror="this.remove()">`:''}</span>`;
-  return `<div class="cd3" onclick="if(!event.target.closest('.cb3,.cn3'))${esc(o.open)}">${ph}<div class="cx3"><button class="cn3" onclick="${o.open}">${esc(o.name)}</button><span class="ck3"><b class="${o.cls||''}">${esc(o.key)}</b>${o.sub?`&nbsp;&nbsp;${esc(o.sub)}`:''}</span><span class="ca3">${esc(o.addr)}</span></div><div class="cb3">${o.acts}</div></div>`; }
 function telBtn3(p){ return p?`<button aria-label="Call" class="call" onclick="if(hoursOk())openUrl('tel:${esc(String(p).replace(/[^0-9+]/g,''))}')">${ic2('phone',16)}</button>`:''; }
 async function board3(local){
   const rows=local===true&&S.pipe?S.pipe:((await api("pipeline")).rows||[]); S.pipe=rows;
@@ -217,9 +208,6 @@ async function walk3(){ const sub=document.getElementById('wksub')?.value||S.wal
   toast(`${stops.length} streets in ${sub}. Start at the green pin.`);
 }
 function walkClear3(){ if(S.walk) S.map.removeLayer(S.walk); S.walk=null; document.getElementById('wkp3')?.remove(); if(S.dext) S.dext.addTo(S.map); if(S.dlay) S.dlay.addTo(S.map); }
-// Card drops list: the Walk in suburb control (hidden; Plan a walk on the map uses it)
-window.drawBest=(function(orig){ return function(...a){ const r=orig(...a); const b=document.getElementById('best'); const subs=b?walkSubs3():[]; if(b&&subs.length){ const cur=subs.some(o=>o.sub===S.walkSub)?S.walkSub:subs[0].sub;
-    b.insertAdjacentHTML('afterbegin',`<div class="wk4"><label for="wksub">Walk in</label><select id="wksub" onchange="S.walkSub=this.value">${subs.map(o=>`<option${o.sub===cur?' selected':''}>${esc(o.sub)}</option>`).join('')}</select><button class="wkb3" onclick="walk3()">${ic2('pin',16)} Plan a walk</button></div>`); } return r; }; })(window.drawBest);
 
 // ---------- Call sheet around a home: pick a distance on a map, then call everyone inside it ----------
 const AREA_DEF=800;

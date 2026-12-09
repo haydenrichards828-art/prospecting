@@ -168,18 +168,6 @@ window.zoomBest = function(i){ const g = (S._best || [])[i]; if (!S.map || !g) r
 // Leaflet name off as soon as the map library loads, before any map is made
 window.loadLeaflet = (function(o){ return function(...a){ return Promise.resolve(o.apply(this, a)).then(r => { try { if (!L.__p14){ L.__p14 = 1; L.Map.addInitHook(function(){ this.attributionControl && this.attributionControl.setPrefix(false); }); } if (S.map && S.map.attributionControl) S.map.attributionControl.setPrefix(false); } catch {} return r; }); }; })(window.loadLeaflet);
 
-// Leads table (24 Nov): name with the address under it, type as a small tag, a short due date
-// ("32 days late" under the Overdue heading), last spoke, and the text and call buttons. No lines between columns.
-window.leadsTable3 = function(ls){
-  const G = [['Overdue', 'od', n => n !== null && n < 0], ['Today', 'td', n => n === 0], ['Next 7 days', '', n => n > 0 && n <= 7], ['Later', '', n => n > 7], ['No follow up date', '', n => n === null]];
-  const addr = l => [l.address, l.suburb].filter(Boolean).join(', ');
-  const due = l => { const n = dueIn(l.follow_up); const t = n === null ? 'No date' : n < 0 ? `${-n} day${n === -1 ? '' : 's'} late` : n === 0 ? 'Today' : n === 1 ? 'Tomorrow' : dayK3(l.follow_up);
-    return `<b class="due3 ${n === null ? 'q' : n < 0 ? 'od' : n === 0 ? 'td' : ''}">${esc(t)}</b>`; };
-  const btns = l => l.phone ? `<a href="${smsLink(l.phone, '')}" onclick="event.stopPropagation()" aria-label="Text ${esc(leadTitle(l))}">${ic2('msg', 16)}</a><a class="call" href="tel:${esc(telOf(l.phone))}" onclick="event.stopPropagation()" aria-label="Call ${esc(leadTitle(l))}">${ic2('phone', 16)}</a>` : '<i class="np14">No number</i>';
-  return `<div class="ltab3 l14"><div class="lt3 h"><span>Lead</span><span class="t14">Type</span><span>Follow up</span><span class="c3">Last spoke</span><span class="c3"></span></div>${G.map(([g, c, f]) => { const xs = ls.filter(l => f(dueIn(l.follow_up))); if (!xs.length) return '';
-    return `<div class="lgb3 ${c}"><i></i><b>${g}</b><span>${xs.length}</span></div>` + xs.map(l => { const t = ltype3(l), a = addr(l);
-      return `<div class="lt3${S.ol && S.ol.id === l.id && $('#ov').classList.contains('show') ? ' sel' : ''}" data-id="${l.id}" onclick="openLead(${l.id})" data-lq="${esc([l.name, l.address, l.suburb, l.phone].join(' ').toLowerCase())}">
-      <span class="n3"><span class="nn14"><b>${esc(leadTitle(l))}</b>${nwm3(l)}</span>${a ? `<em class="na14">${esc(a)}</em>` : ''}</span><span class="t14"><em class="tg14 ${t === 'Buyer' ? 'by' : ''}">${t}</em></span><span>${due(l)}</span><span class="c3">${l.last_contact ? esc(dayMon(l.last_contact)) : '<i>Never</i>'}</span><span class="c3 b3">${btns(l)}</span></div>`; }).join(''); }).join('')}</div>`; };
 
 // Map zoom: Leaflet's own settings (a smoother zoom was tried 24 Nov and felt worse, so it was taken out)
 
@@ -236,8 +224,7 @@ window.pinR = function(base){ return Math.max(3.5, base * pinScale() * 1.45); };
 function pinStyle14(g){ try { g.eachLayer(function st(m){ if (m.eachLayer) return m.eachLayer(st); if (!m.setStyle || m.options.base == null) return;
   const dropped = m.options.fillColor === '#c9ced4' || m.options._d14 === 1; m.options._d14 = dropped ? 1 : 0;
   m.setStyle(dropped ? { color: '#ffffff', weight: 1, fillColor: '#a3acb9', fillOpacity: .75 } : { color: '#ffffff', weight: 1.5, fillColor: '#2563eb', fillOpacity: 1 }); m.setRadius(pinR(m.options.base)); }); } catch {} }
-// Pins grow as you zoom in: walk into the grouped layers too
-window.resizePins = function(){ if (!S.dlay || !S.dlay.eachLayer) return; S.dlay.eachLayer(function rz(m){ if (m.eachLayer) return m.eachLayer(rz); if (m.setRadius && m.options.base != null) m.setRadius(pinR(m.options.base)); }); };
+// Drop map pins get their colours once the layer is drawn
 window.drawDropLayer = (function(o){ return function(...a){ const r = o.apply(this, a); if (S._c14 && S._c14.pins && !S._c14.pins._st14){ pinStyle14(S._c14.pins.l); S._c14.pins._st14 = 1; } return r; }; })(window.drawDropLayer);
 
 // Plan a walk lives with the list (24 Nov), next to Streets and Suburbs. Tapping it swaps the list for the suburbs
@@ -247,12 +234,6 @@ function walkBtn14(){ const top = document.querySelector('.dside > .dsh5') || do
   const open = !!document.querySelector('.wkl14');
   b.innerHTML = (S.walk || S.gl16walk) ? `${ic2('x', 16)}<span>Clear walk</span>` : `${ic2('pin', 16)}<span>Plan a walk</span>`;
   b.classList.toggle('on', open || !!S.walk || !!S.gl16walk); b.setAttribute('aria-expanded', open); }
-function walkTap14(){ if (S.walk || S.gl16walk){ walkClear3(); walkBtn14(); return; } const box = document.getElementById('best'); if (!box) return;
-  if (document.querySelector('.wkl14')){ drawBest(); return; }
-  const subs = walkSubs3().slice(0, 12);
-  box.innerHTML = `<div class="wkl14"><div class="wkh14"><b>Pick a suburb to walk</b><button onclick="drawBest()">Cancel</button></div><p>About an hour, the best 8 streets in a loop.</p>
-    ${subs.map(o => `<button class="wkr14" data-s="${esc(o.sub)}" onclick="walkGo5(this.dataset.s);drawBest()"><span>${esc(o.sub)}</span><em>${Math.min(8, o.n)} streets</em>${ic2('chev', 14)}</button>`).join('') || '<p>No streets to walk yet</p>'}</div>`;
-  walkBtn14(); }
 window.drawBest = (function(o){ return function(...a){ const r = o.apply(this, a); walkBtn14(); return r; }; })(window.drawBest);
 window.walkClear3 = (function(o){ return function(...a){ const r = o.apply(this, a); setTimeout(walkBtn14, 0); return r; }; })(window.walkClear3);
 window.walk3 = (function(o){ return async function(...a){ const r = await o.apply(this, a); setTimeout(walkBtn14, 0); return r; }; })(window.walk3);

@@ -1,11 +1,5 @@
 // ---------- calls ----------
 function paintCalls(){ drawProg(); drawList(); keepAwake(); }
-function drawProg(){
-  const ov=S.ov; if(!ov) return; const tg=ov.settings?.daily_target||100, c=ov.today_calls||0, a=ov.today_appraisals||0, cn=ov.today_connected||0, pace=livePace();
-  const pl=S.view!=='list'&&S.progLine?`<div class="pl2"><b>${S.progLine.here}</b><span>left in ${esc(S.progLine.sub)}</span></div><div class="pl2"><b>${S.progLine.total}</b><span>to go</span></div><i class="tsep"></i>`:'';
-  const t=$("#tstats"); if(t) t.innerHTML=pl+`<div><b>${c}</b><span>/ ${tg} calls</span></div><div><b>${cn}</b><span>connected</span></div><div><b style="color:var(--ok)">${a}</b><span>appraisals</span></div>${pace?`<div><b>${pace}</b><span>an hour</span></div>`:''}`;
-  const p=$("#pstats"); if(p) p.innerHTML=`<span><b>${c}</b> / ${tg}</span><span><b style="color:var(--ok)">${a}</b> appr</span>`;
-}
 // The call screen stays inside the group you started from (a suburb, a call sheet, Solicitors or Call backs) and never moves on to another one
 function grpOf(r){ return r.callback?'Call backs':(grp(r)||'Suburb unknown'); }
 // the list you picked is the only list you call from, even when it runs out (2 Dec): it never falls through to everyone
@@ -141,9 +135,6 @@ function moreSheet2(id){
   openSheet2('More',`<div class="g2 mo56">${row2('var(--acc)','msg','Text them','Send info, a template now or later, or refer them','',`textSheet2(${id})`)}${row2('var(--lst)','star','Listed with us','They signed with Dignam','',`record(${id},'listed')`)}${row2('#4b5565','warn','Something is wrong','Fix the name or number, or skip: rented, listed, wrong person',chev2(),`wrongSheet2(${id})`)}${row2('var(--ns)','ban','<span style="color:var(--nsT)">Do not call</span>','Never list this number again','',`dncSheet2(${id})`)}</div>`);
   S.sheetKeys={t:()=>textSheet2(id)};
 }
-function wrongSheet2(id){
-  openSheet2('What is wrong?',`<div class="g2">${WRONG.map(([k,l])=>`<button class="r2" style="grid-template-columns:1fr" onclick="wrong2(${id},'${k}')"><span class="rt2"><b>${esc(l)}</b><span>${ISSUE_RULE[k]||''}</span></span></button>`).join('')}</div>`,`moreSheet2(${id})`);
-}
 const ISSUE_RULE={sold:'Off the list for 2 years',on_market:'Off until it sells, then 2 years from the sale',dignam_listed:'Never called again',
   rented:'Off the seller list for good, moves to the landlord list',rented_dignam:'Never called again, on either list',
   recent_buyer:'Off the list for 2 years',wrong_names:'Off the list for 3 months while the names get fixed',wrong_reason:'Skipped today, back tomorrow',other:'Skipped today, back tomorrow'};
@@ -208,10 +199,6 @@ function drawList2(){
 async function copyAddr(id){ const r=queue().find(x=>x.property_id===id); if(!r) return; const t=[r.street_address,r.suburb].filter(Boolean).join(', ');
   try{ await navigator.clipboard.writeText(t); }catch{ const ta=document.createElement('textarea'); ta.value=t; document.body.appendChild(ta); ta.select(); try{document.execCommand('copy')}catch{} ta.remove(); }
   toast('Copied: '+t); }
-function bigPhoto(id){ const r=queue().find(x=>x.property_id===id); if(!r) return; const u=aerialUrl(r,1200,900);
-  openSheet2(esc(r.street_address||'House'),`<div class="photo2" style="aspect-ratio:4/3;width:100%">${u?`<img src="${u}" alt="" onerror="this.remove()"><span class="pinm"></span><span class="credit">Imagery © NSW Spatial Services</span>`:''}</div>
-   <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><a class="b2 pri" href="${svUrl(r)}" target="_blank" rel="noopener">${ic2('eye',20)}Street View</a><button class="b2" onclick="copyAddr(${id})">Copy address</button></div>`);
-  $("#sheet").classList.add('wide2'); }
 function open2(id){ const r=queue().find(x=>x.property_id===id); if(r){ S.focusSub=(S.lsub==='Call backs'&&r.callback)?'Call backs':grpOf(r); S.lsub=S.focusSub; S.focusType=S.type; } S.pick=id; S.view='call'; S.dialer=true; try{localStorage.setItem("dp_view","call")}catch{} render(); }
 function startSub(){ S.focusSub=S.lsub; S.focusType=S.type; S.pick=null; S.skipped.clear(); setView('call'); }
 

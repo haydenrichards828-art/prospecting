@@ -75,11 +75,6 @@ window.drawProg=function(){ const ov=S.ov; if(!ov) return; const tg=ov.settings?
     if(/^[1-5scnm]$/i.test(e.key)&&S.tab==='calls'){ on(); try{ localStorage.setItem('dp_kb6','1'); }catch{} } },true); })();
 // One time help on the first call: three steps, gone after Got it or the first outcome
 function hint6done(){ try{ localStorage.setItem('dp_hint6','1'); }catch{} document.querySelectorAll('.fh6').forEach(x=>x.remove()); }
-function hint6(){ try{ if(localStorage.getItem('dp_hint6')) return; }catch{ return; } if(S.tab!=='calls'||S.view==='list'||document.querySelector('.fh6')) return;
-  const num=[...document.querySelectorAll('a.num2,a.pnum2')].find(x=>x.offsetParent); if(!num) return;
-  const d=document.createElement('div'); d.className='fh6'; d.setAttribute('role','note');
-  d.innerHTML=`<ol><li><b>1</b><span class="lg6">Tap the number to </span>call</li><li><b>2</b><span class="lg6">Type </span>notes<span class="lg6"> while you talk</span></li><li><b>3</b><span class="lg6">Tap </span>what happened</li></ol><button onclick="hint6done()">Got it</button>`;
-  num.parentElement.insertBefore(d,num); }
 window.drawList=(function(orig){ return function(...a){ const r=orig.apply(this,a); hint6(); return r; }; })(window.drawList);
 window.act2=(function(orig){ return function(...a){ hint6done(); return orig.apply(this,a); }; })(window.act2);
 

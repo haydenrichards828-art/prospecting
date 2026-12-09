@@ -44,12 +44,6 @@
       () => { Object.assign(l, prev); if (x){ delete x.listed_at; Object.assign(x, px); } paint(); },
       () => loadLeads().then(() => { if (S.tab === 'leads') drawLeads(); }).catch(() => {})); };
 
-  // ---- Skip on the call list: Undo brings the person back to the top ----
-  window.skipCard = function(pid){ const ms = S.tm && S.tm.pid === pid && S.tm.shown ? Date.now() - S.tm.shown : 0;
-    S.tm = null; S.skipped.add(pid); drawList(); scrollTo(0, 0);
-    const r = (typeof callQ === 'function' ? callQ() : S.rows || []).find(x => x.property_id === pid), who = r ? (people(r.owner_name)[0] || r.street_address || '') : '';
-    later36(who ? `Skipped ${who}` : 'Skipped', call => call('work_event', { kind: 'skip', property_id: pid, ms }),
-      () => { S.skipped.delete(pid); S.pick = pid; if (S.tab === 'calls'){ drawList(); scrollTo(0, 0); } }); };
 
   // ---- open home list outcomes (Do not call included): nothing reaches the server until the Undo time is up ----
   window.eSet = async function(id, outcome, note){ const c = (S.erows || []).find(x => x.id === id); if (!c) return; const prev = { ...c };

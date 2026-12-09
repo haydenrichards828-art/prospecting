@@ -46,13 +46,6 @@ window.outcome=(function(orig){ return function(id,o){ if(o==='appraisal'&&!(S.a
 function apptPicks2(){ const a=nextCallDay(1), lab=(d,h)=>`${d.k===1?'Tomorrow':d.wd} ${h>12?h-12+'pm':h+'am'}`; let sat=null; for(let k=1;k<9;k++){ const i=sydInfo(new Date(Date.now()+k*864e5)); if(i.dow===6){ sat={k,...i}; break; } }
   const out=[[a.k,10,lab(a,10)],[a.k,16,lab(a,16)]]; if(sat&&sat.k!==a.k) out.push([sat.k,10,`Saturday ${sat.k<=7?'':'week '}10am`]); return out; }
 function apptISO2(days,hour){ const p=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:'Australia/Sydney',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date(Date.now()+days*864e5)).map(x=>[x.type,x.value])); return sydToISO(`${p.year}-${p.month}-${p.day}T${String(hour).padStart(2,'0')}:00`); }
-function apptSheet2(id){ const r=queue().find(x=>x.property_id===id)||(S.rows||[]).find(x=>x.property_id===id)||{}; const nm=people(r.owner_name)[0]||'them';
-  const sub=(d,h)=>new Date(apptISO2(d,h)).toLocaleDateString('en-AU',{timeZone:'Australia/Sydney',weekday:'long',day:'numeric',month:'long'})+', '+hl2(h);
-  const picks=apptPicks2();
-  openSheet2(`Appraisal with ${esc(nm)}: when?`,`<div class="g2">${picks.map(([d,h,l],i)=>row2('var(--ap)','appr',esc(l),sub(d,h),`<span class="kb2 hide-phone">${i+1}</span>`,`apptGo2(${id},'${apptISO2(d,h)}')`)).join('')}</div>
-   <div class="g2">${row2('#4b5565','cal','Pick a day and time','',chev2(),`apptPick2(${id})`)}</div>
-   <div class="g2">${row2('#4b5565','skip','Time not set yet','Book it, add the time later',chev2(),`apptGo2(${id},'')`)}</div>`);
-  S.sheetKeys=Object.fromEntries(picks.map(([d,h],i)=>[String(i+1),()=>apptGo2(id,apptISO2(d,h))])); }
 function apptPick2(id){ openSheet2('Pick a day and time',`<input type="datetime-local" id="apt2" value="${sydInput(new Date(Date.now()+864e5)).slice(0,11)}10:00" step="900" style="height:44px;border-radius:8px;padding:0 14px">
    <button class="b2 pri" onclick="const v=$('#apt2').value;if(!v)return toast('Pick a date and time');apptGo2(${id},sydToISO(v))">Book appraisal</button>`,`apptSheet2(${id})`); }
 async function apptGo2(id,iso){ closeOv(); S.appt=S.appt||{}; S.appt[id]=iso||null; await outcome(id,'appraisal'); setTimeout(()=>{ if(S.appt) delete S.appt[id]; },3000); }
@@ -68,8 +61,6 @@ window.viewPipeline=(function(orig){ return async function(local){ const r=await
     if(pst!=='appraisal'&&(ex.length||pst!=='listed')){ document.querySelector('#main .pp2')?.insertAdjacentHTML('beforeend',`<div class="pex2">${pst!=='listed'?`<button onclick="S.pst='listed';viewPipeline(true)">Back to listings</button>`:''}${ex.filter(k=>k!==pst).map(k=>`<button onclick="S.pst='${k}';viewPipeline(true)">${n(k)} ${PST[k][0].toLowerCase()}</button>`).join('')}</div>`); } }
   document.querySelectorAll('.tabbtn').forEach(t=>t.textContent=tabName());
   }catch(e){} return r; }; })(window.viewPipeline);
-function apptEdit2(id){ const x=(S.pipe||[]).find(p=>p.property_id===id)||{}; openSheet2('Appraisal time',`<input type="datetime-local" id="apt3" value="${x.appt_at?sydInput(new Date(x.appt_at)):sydInput(new Date(Date.now()+864e5)).slice(0,11)+'10:00'}" step="900" style="height:44px;border-radius:8px;padding:0 14px">
-   <button class="b2 pri" onclick="apptSave2(${id})">Save time</button>`); }
 async function apptSave2(id){ const v=$('#apt3').value; if(!v) return toast('Pick a date and time'); const iso=sydToISO(v), x=(S.pipe||[]).find(p=>p.property_id===id), prev=x&&x.appt_at; if(x) x.appt_at=iso; closeOv(); viewPipeline(true);
   try{ await api('set_appt',{property_id:id,appt_at:iso}); toast('Appraisal time saved'); }catch(e){ if(x) x.appt_at=prev; viewPipeline(true); toast("Couldn't save that. "+e.message); } }
 // Reminder the day before and on the day
@@ -82,19 +73,6 @@ window.checkReminders=(function(orig){ return async function(){ try{ if(!S.pipe|
 
 // Quick add lead: who, where (picked from the property register), seller or buyer, when to follow up
 const QFU2=[['Tomorrow',1],['3 days',3],['1 week',7],['1 month',30]], QT2=[['Seller','Potential Vendor'],['Buyer','Buyer'],['Both','Buyer/Vendor']], QSRC2=['Referral','Card Drop','Open Home','Database','Other'];
-function quickAdd2(){ S.qa={type:'Potential Vendor',fu:3,pid:null,src:null,types:[],beds:null,subs:[]};
-  openSheet2('New lead',`<div class="qa2">
-   <div class="qr2"><input id="qa_name" placeholder="Name" autocomplete="off"><input id="qa_phone" inputmode="tel" placeholder="Phone" autocomplete="off" onblur="qaDupe()"></div>
-   <div id="qa_dupe"></div>
-   <div class="qwrap2"><input id="qa_addr" placeholder="Address, start typing to find it" autocomplete="off" oninput="qaFind(this.value)"><div id="qa_hits" class="qhits2"></div></div>
-   <div id="qa_link"></div>
-   <div class="ql2">They are</div><div class="qc2" id="qa_type">${QT2.map(([l,v])=>`<button class="${v===S.qa.type?'on':''}" onclick="pickOne(this);S.qa.type='${v}';qaBuy()">${l}</button>`).join('')}</div>
-   <div id="qa_buy" hidden></div>
-   <div class="ql2">Follow up</div><div class="qc2">${QFU2.map(([l,d])=>`<button class="${d===S.qa.fu?'on':''}" onclick="pickOne(this);S.qa.fu=${d}">${l}</button>`).join('')}</div>
-   <div class="ql2">Where from <span>optional</span></div><div class="qc2">${QSRC2.map(x=>`<button onclick="const on=this.classList.contains('on');pickOne(this);if(on)this.classList.remove('on');S.qa.src=on?null:'${x}'">${x==='Open Home'?'Open home':x==='Card Drop'?'Card drop':x}</button>`).join('')}</div>
-   <textarea id="qa_note" rows="2" data-grow placeholder="Note, optional"></textarea>
-   <button class="b2 pri" id="qa_go" onclick="qaSave()">Add lead</button></div>`);
-  setTimeout(()=>$('#qa_name')?.focus(),60); }
 function qaBuy(){ const b=$('#qa_buy'); if(!b) return; const on=/buyer/i.test(S.qa.type); b.hidden=!on; if(!on||b.innerHTML) return;
   b.innerHTML=`<div class="ql2">Looking to buy</div><input id="qa_max" inputmode="decimal" placeholder="Budget up to, e.g. 900k">
    <div class="qc2">${[1,2,3,4].map(n=>`<button onclick="const on=this.classList.contains('on');pickOne(this);if(on)this.classList.remove('on');S.qa.beds=on?null:${n}">${n}+ bed</button>`).join('')}</div>
@@ -120,7 +98,6 @@ async function qaDupe(){ const v=($('#qa_phone')?.value||'').replace(/\D/g,''); 
   if(l){ box.innerHTML=`<button class="qdup2" onclick="closeOv();openLead(${l.id})">${ic2('warn',16)} ${esc(leadTitle(l))} already has this number. Open them instead</button>`; return; }
   if(pr&&!S.qa.pid){ S.qa.hits=[pr]; box.innerHTML=`<button class="qdup2 info" onclick="qaPick(0);this.remove()">${ic2('house',16)} This number is the owner of ${esc(String(pr.street_address||'').trim())}, ${esc(pr.suburb||'')}. Link the house</button>`; return; }
   box.innerHTML=''; }
-function qaMoney(v){ const m=String(v||'').toLowerCase().replace(/[$,\s]/g,'').match(/^([\d.]+)(k|m)?$/); if(!m) return null; return Math.round(+m[1]*(m[2]==='m'?1e6:m[2]==='k'?1e3:(+m[1]<10?1e6:1))); }
 async function qaSave(){ const q=S.qa, name=$('#qa_name').value.trim(), phone=$('#qa_phone').value.trim(), addr=$('#qa_addr').value.trim(), note=$('#qa_note').value.trim();
   if(!name&&!phone&&!addr) return toast('Add a name, phone or address');
   const pe=phone&&phoneProblem(phone); if(pe){ $('#qa_dupe').innerHTML=`<div class="qdup2 err">${esc(pe)}${/\d/.test(phone)?'':` <button class="lnk2" onclick="const n=$('#qa_name'),p=$('#qa_phone');n.value=(n.value.trim()+' '+p.value.trim()).trim();p.value='';$('#qa_dupe').innerHTML='';n.focus()">Move it to the name</button>`}</div>`; $('#qa_phone').focus(); return; }
