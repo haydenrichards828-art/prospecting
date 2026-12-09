@@ -82,14 +82,17 @@ const HOW43 = [
     'It is in More on the call screen (M). Anyone taken off by mistake can be brought back from Settings, Taken off the list.']]];
 
 // ---------- quick fixes and shortcuts ----------
+// quick fixes (9 Dec, HAY-63): one short line each, and an icon and colour per problem so they tell apart at a glance
+P2.refresh = 'M21 12a9 9 0 1 1-2.64-6.36M21 3v6h-6';
+P2.wifi = 'M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0M2 9a15 15 0 0 1 20 0M12 20h.01';
 const FIX43 = [
-  ['Prospect looks the same after an update', 'It updates itself a few seconds after opening. If it still looks old, hard refresh: Cmd Shift R on a Mac, Ctrl Shift R on Windows. On a phone close the app fully and open it again.'],
-  ['iD4me shows a holding page or a security warning', 'Close that tab, then tap iD4me again in Prospect. It opens the real iD4me site.'],
-  ['Messages is empty or shows examples', 'Your phone is not connected yet. Tap Carry on in the blue box at the top of Messages.'],
-  ['It says it can\'t reach the server', 'Check your signal or wifi, then tap Try again. Nothing you typed is lost.'],
-  ['Something is stuck on screen', 'Press Escape on a computer, or tap the X at the top of the pop up.']];
-const KEYS43 = [['1 to 5', 'No answer, Not selling, Call back, Lead, Appraisal'], ['C', 'Ring the number'], ['N', 'Type a note'], ['S', 'Skip'], ['M', 'More'],
-  ['T', 'Send a text'], ['A', 'Copy the address'], ['Enter', 'Start calling from the list'], ['Escape', 'Close a pop up']];
+  ['Looks old after an update', 'Close Prospect and open it again. On a computer press Cmd Shift R, or Ctrl Shift R on Windows.', 'refresh', '#2563eb'],
+  ['iD4me shows a holding page', 'Close that tab, then tap iD4me again in Prospect.', 'ext', '#dc2626'],
+  ['Messages is empty or shows examples', 'Tap Carry on in the blue box at the top of Messages.', 'msg', '#0891b2'],
+  ['Can\'t reach the server', 'Check your signal, then tap Try again. Nothing is lost.', 'wifi', '#d97706'],
+  ['Something is stuck on screen', 'Press Escape, or tap the X on the pop up.', 'x', '#94a3b8']];
+const KEYS43 = [['1 to 5', 'Log the result'], ['C', 'Ring the number'], ['N', 'Type a note'], ['S', 'Skip'], ['M', 'More'],
+  ['T', 'Send a text'], ['A', 'Copy the address'], ['Enter', 'Start calling'], ['Esc', 'Close a pop up']];
 
 // ---------- talking to the server ----------
 async function sup(action, body){
@@ -181,13 +184,15 @@ async function sup(action, body){
 .su43 .rr43 .y{margin-top:8px;padding:8px 10px;background:var(--base,#14181e);font-size:13px;line-height:19px;color:var(--t1)}
 .su43 .rr43 .y b{display:inline;color:#93c0ff;font-size:13px}
 /* quick fixes and shortcuts */
-.su43 .fx43{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 24px}
-.su43 .fr43{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;background:none;border-bottom:1px solid var(--line2,#232831)}
-.su43 .fr43 b{display:block;font-size:14px;line-height:20px;font-weight:600}.su43 .fr43 p{margin:2px 0 0;font-size:13px;line-height:19px;color:var(--t2)}
-.su43 .ks43{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 24px}
-.su43 .kr43{display:flex;align-items:center;gap:10px;min-height:44px;padding:6px 12px;background:none;border-bottom:1px solid var(--line2,#232831);font-size:13px;line-height:19px;color:var(--t1)}
-.su43 .kr43 kbd{display:flex;flex:none;min-width:28px;height:28px;padding:0 6px;box-sizing:border-box;align-items:center;justify-content:center;background:var(--base,#14181e);color:#93c0ff;font:inherit;font-size:12px;font-weight:700;white-space:nowrap;border-radius:2px}
-.su43 .sct43{margin-top:16px}
+/* quick fixes (HAY-63): flat rows like Settings, one column, flush to the tabs; keys under a grey section bar */
+.su43 .fx43{display:flex;flex-direction:column}
+.su43 .fr43{display:flex;gap:12px;align-items:center;min-height:56px;padding:10px 16px;box-sizing:border-box;border-bottom:1px solid #232831}
+.su43 .fr43 b{display:block;font-size:14px;line-height:20px;font-weight:600;color:var(--t1)}.su43 .fr43 p{margin:1px 0 0;font-size:13px;line-height:18px;color:var(--t2)}
+.su43 .sb43{padding:8px 16px;background:#1a1f26;border-bottom:1px solid #232831;font-size:12px;line-height:16px;font-weight:600;color:var(--t3)}
+.su43 .ks43{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.su43 .kr43{display:flex;align-items:center;gap:12px;min-height:52px;padding:10px 16px;box-sizing:border-box;border-bottom:1px solid #232831;font-size:14px;line-height:20px;color:var(--t1)}
+.su43 .kr43 kbd{display:flex;flex:none;width:52px;height:32px;padding:0;box-sizing:border-box;align-items:center;justify-content:center;background:var(--base,#14181e);color:#93c0ff;font:inherit;font-size:13px;font-weight:700;white-space:nowrap;border-radius:2px}
+.su43 .sct43{margin-top:12px}
 /* what's new */
 #main .su43 .nw43{padding:16px 8px 120px}
 #main .su43 .nd43{display:grid;grid-template-columns:230px minmax(0,700px);gap:0 40px;align-items:start}
@@ -228,7 +233,7 @@ async function sup(action, body){
  #main .su43{gap:8px}.su43 .tb43{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-self:stretch}
  .su43 .tb43 button{flex-direction:column;justify-content:center;gap:2px;height:48px;padding:0 4px;font-size:12px}
  .su43 .hw43,.su43 .rp43{display:flex;flex-direction:column;gap:8px;height:auto}.su43 .rp43{gap:16px;align-items:stretch}
- .su43 .fx43{grid-template-columns:1fr}
+ .su43 .fr43{padding:10px 4px;align-items:flex-start}
  .su43 .gr43.on>svg:last-child{transform:rotate(90deg)}.su43 .sg43 button{height:48px;font-size:13px;gap:6px;padding:0 6px;justify-content:center}.su43 .sg43 .k{width:28px;height:28px}.su43 textarea.fd43{min-height:120px}
  .su43 .bd43{overflow:visible;flex:none}#main .su43{height:auto}
 }
@@ -245,7 +250,7 @@ const GC43 = ['#2563eb', '#d97706', '#dc2626', '#16a34a', '#7c3aed', '#0891b2', 
 // guides, plus matching quick fixes when searching
 function hits43(q){ q = (q || '').toLowerCase().trim();
   const g = HOW43.map(([t, , steps], i) => ({ t, steps, ic: GI43[i] || 'help', c: GC43[i] || '#2563eb', v: GV43[i] })).filter(x => !q || (x.t + ' ' + x.steps.join(' ')).toLowerCase().includes(q));
-  const f = q ? FIX43.filter(([t, x]) => (t + ' ' + x).toLowerCase().includes(q)).map(([t, x]) => ({ t, steps: [x], ic: 'warn', c: '#d97706' })) : [];
+  const f = q ? FIX43.filter(([t, x]) => (t + ' ' + x).toLowerCase().includes(q)).map(([t, x, ic, c]) => ({ t, steps: [x], ic, c })) : [];
   return g.concat(f); }
 const tile = (ic, c, cls = '', n = 18) => `<span class="ti43 ${cls}" style="--c:${c}" aria-hidden="true">${ic2(ic, n)}</span>`;
 const TABS43 = [['how', 'help', 'How to', 'How to'], ['report', 'send', 'Report a problem', 'Report'], ['fix', 'warn', 'Quick fixes', 'Fixes'], ['news', 'star', 'What\'s new', 'New']];
@@ -274,8 +279,8 @@ function reportHTML(s){ if (!s.screen) s.screen = fromScreen();
     <div class="ac43"><button class="g" onclick="document.getElementById('fi43').click()">${ic2('plus', 18)}${s.shot ? 'New screenshot' : 'Screenshot'}</button><button class="p" id="sd43" onclick="su43send()">${ic2('send', 18)}Send to Hayden</button></div>
     <input type="file" id="fi43" accept="image/*" hidden onchange="su43file(this.files[0]);this.value=''"></div>
     <div class="rl43"><div class="hd43">${tile('msg', '#2563eb', 's', 16)}<h2>Your reports</h2><i id="rc43"></i></div><div class="rl43" id="ls43"><div class="ni43">Loading…</div></div></div></div>`; }
-function fixHTML(){ return `<div class="fx43">${FIX43.map(([t, x]) => `<div class="fr43">${tile('warn', '#d97706')}<div><b>${esc(t)}</b><p>${esc(x)}</p></div></div>`).join('')}</div>
-  ${desk2() ? `<div class="sct43"><div class="hd43">${tile('star', '#2563eb', 's', 16)}<h2>Call screen keys</h2></div><div class="ks43" style="margin-top:2px">${KEYS43.map(([k, w]) => `<div class="kr43"><kbd>${esc(k)}</kbd><span>${esc(w)}</span></div>`).join('')}</div></div>` : ''}`; }
+function fixHTML(){ return `<div class="fx43">${FIX43.map(([t, x, ic, c]) => `<div class="fr43">${tile(ic, c)}<div><b>${esc(t)}</b><p>${esc(x)}</p></div></div>`).join('')}</div>
+  ${desk2() ? `<div class="sct43"><div class="sb43">Call screen keys</div><div class="ks43">${KEYS43.map(([k, w]) => `<div class="kr43"><kbd>${esc(k)}</kbd><span>${esc(w)}</span></div>`).join('')}</div></div>` : ''}`; }
 function newsHTML(){
   const shot = n => `<img src="media/news/${esc(n)}.webp" alt="" loading="lazy">`, tag = a => `<span class="nt43" style="--c:${AREA43[a] || '#94a3b8'}"><i></i>${esc(a)}</span>`;
   return `<div class="nw43">${NEWS43.map((w, i) => `<section class="nd43"><div class="nl43${i === 0 ? ' on' : ''}"><span><i></i>${esc(w.date)}</span></div><div class="nb43">
