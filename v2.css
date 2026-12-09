@@ -3367,3 +3367,10 @@ button.xr2.v23t:active{background:#2a313c}
 .cpl.done64{color:#22c55e!important;animation:ok8 .2s cubic-bezier(.2,.8,.2,1)}
 #sheet.drag64{animation:none!important;transition:none!important}
 #sheet.back64{transition:transform .2s cubic-bezier(.2,.8,.2,1)!important}
+/* HAY-60: Plan a walk is the same size as one Streets / Suburbs tab, set apart by a gap, solid fill, no outline */
+.dside>.dsh5>:first-child:not(.wk14),.dside>.top .seg{flex:1 1 0!important;max-width:none!important}
+.dside .wk14{flex:0 0 calc((100% - 10px) / 3)!important;width:auto!important;min-width:0;align-self:stretch;height:auto;justify-content:center;gap:6px;padding:0 8px!important;border:0!important;background:#2a303a!important;border-radius:2px!important}
+.dside .wk14:hover{background:#343b47!important}
+.dside .wk14.on{background:#1e3a5f!important;color:#93c0ff!important}
+.dside .wk14 span{display:inline!important;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:899px){ .dside .wk14>svg,.dside .wk14>.ti{display:none} }
