@@ -10,7 +10,8 @@
   P2.sparkle = P2.sparkle || 'M12 3l2.5 6.5l6.5 2.5l-6.5 2.5l-2.5 6.5l-2.5 -6.5l-6.5 -2.5l6.5 -2.5z';
   P2.sort = P2.sort || 'M3 9l4 -4l4 4m-4 -4v14M21 15l-4 4l-4 -4m4 4v-14';
 
-  const TYPES = [['House', /^house$/i], ['Unit', /unit|apartment|flat|studio/i], ['Townhouse', /townhouse|villa|duplex|semi|terrace/i], ['Land', /land|residential|vacant|acreage/i]];
+  // 9 Dec, Hayden: Villa is its own type, Land and All are gone (nothing picked means every type)
+  const TYPES = [['House', /^house$/i], ['Unit', /unit|apartment|flat|studio/i], ['Townhouse', /townhouse|duplex|semi|terrace/i], ['Villa', /villa/i]];
   const FEATS = [['Pool', /\bpool\b/], ['Views', /\bviews?\b/], ['Garage', /garage|lock ?up/], ['Air con', /air ?con|a\/c|ducted|split system/], ['Study', /\bstudy\b/],
     ['Balcony', /balcon|\bdeck\b/], ['Garden', /garden|courtyard|\byard\b/], ['Single level', /single level|no stairs|one level/], ['Renovated', /renovat/], ['Pets', /\bpets?\b/],
     ['Gas', /\bgas\b/], ['Built ins', /built.?ins?\b|wardrobe/], ['Laundry', /laundry/], ['Dishwasher', /dishwasher/]];
@@ -18,7 +19,7 @@
   const LANDS = [0, 300, 500, 700, 1000];
   const blank = () => ({ type: [], pmin: 0, pmax: 0, beds: 0, baths: 0, cars: 0, xbeds: false, xbaths: false, xcars: false, land: 0, feat: [], kw: '' });
   let F; try { F = Object.assign(blank(), JSON.parse(localStorage.getItem('lf44') || 'null') || {}); } catch { F = blank(); }
-  F.feat = [];   // Features were taken off the filters (Hayden, 9 Dec); a saved one must not keep hiding homes
+  F.feat = []; F.type = (F.type || []).filter(t => ['House', 'Unit', 'Townhouse', 'Villa'].includes(t));   // Features were taken off the filters (Hayden, 9 Dec); a saved one must not keep hiding homes
   const save = () => { try { localStorage.setItem('lf44', JSON.stringify(F)); } catch {} };
   const money2 = v => '$' + (v >= 1e6 ? (Math.round(v / 1e4) / 100) + 'm' : Math.round(v / 1e3) + 'k');
 
@@ -80,9 +81,9 @@
   const body = () => {
     const pOpt = (cur, any) => `<option value="0">${any}</option>` + PRICES.map(v => `<option value="${v}"${cur === v ? ' selected' : ''}>${money2(v)}</option>`).join('');
     return sec('sort', '#2563eb', 'Sort', seg([['agent', 'By agent'], ['new', 'Newest']], v => S.lgrp === v, v => `lgrp48('${v}');lf44draw()`))
-      + sec('house', '#0d9488', 'Type', seg([['', 'All'], ...TYPES.map(([k]) => [k, k])], v => v ? F.type.includes(v) : !F.type.length, v => `lf44t('type','${v}')`), 'ty')
+      + sec('house', '#0d9488', 'Type', seg(TYPES.map(([k]) => [k, k]), v => F.type.includes(v), v => `lf44t('type','${v}')`), 'ty')
       + sec('price', '#15803d', 'Price', `<div class="lf44p"><select aria-label="Lowest price" onchange="lf44s('pmin',+this.value)">${pOpt(F.pmin, 'Min')}</select><select aria-label="Highest price" onchange="lf44s('pmax',+this.value)">${pOpt(F.pmax, 'Max')}</select></div>`)
-      + sec('search', '#2563eb', 'Words', `<input id="lf44k" class="lf44k" type="search" placeholder="Street, waterfront, agent" value="${esc(F.kw)}" oninput="lf44kw(this.value)" autocomplete="off">`)
+      + sec('search', '#2563eb', 'Keywords', `<input id="lf44k" class="lf44k" type="search" placeholder="Street, waterfront, agent" value="${esc(F.kw)}" oninput="lf44kw(this.value)" autocomplete="off">`)
       + sec('bed', '#7c3aed', 'Rooms and land', `<div class="lf55r">${dd('beds', 'bed', 'Beds', numTxt('beds'))}${dd('baths', 'bath', 'Baths', numTxt('baths'))}${dd('cars', 'car', 'Cars', numTxt('cars'))}${dd('land', 'land', 'Land', F.land ? F.land + '+ m²' : 'Any')}</div>`, 'wide');
   };
   const foot = () => { const n = shown().length; return `<button class="lf44go${n ? '' : ' none'}" onclick="lf44close()">${n ? `Show ${n} home${n === 1 ? '' : 's'}` : 'No homes match'}</button>`; };
