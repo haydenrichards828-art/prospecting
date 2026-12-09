@@ -3497,6 +3497,8 @@ html #sheet .l70{flex:1 1 auto;display:flex;flex-wrap:wrap;align-items:center;ga
 html #sheet.s70 .lhead>div:first-child{flex:1 1 auto;min-width:0}
 html #sheet.s70 .lhead{flex-wrap:wrap!important}
 html #sheet.s70 .lhead>.lsub{flex:1 0 100%;order:9;width:100%;margin-top:8px}
+/* HAY-76: on a computer the address sits right under the name (the 12px gap between them was the row's gap) */
+@media (min-width:1000px){html #sheet.lsheet>.lhead>div:first-child{row-gap:0}html #sheet.lsheet>.lhead .had29{line-height:18px}}
 /* the picker (js/71-picker.js) */
 .pk71{position:fixed;z-index:60;display:flex;flex-direction:column;background:#1b2028;border:1px solid rgba(255,255,255,.1);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.45);overflow:hidden}
 .pk71.bs71{left:0;right:0;bottom:0;max-height:70vh;border-radius:14px 14px 0 0;padding-bottom:env(safe-area-inset-bottom)}
