@@ -145,7 +145,7 @@ document.addEventListener('visibilitychange',()=>{ if(document.hidden||!S.tm||!S
   if(desk2()){ const n=document.getElementById('note2'); if(n&&!n.value) n.focus(); } });
 
 // Lead panel bottom: one clean list. Each row shows its current value; tap to change it right there. Status and next step save straight away.
-const LST2=[['Lead','Lead'],['Appraisal Booked','Appraisal booked'],['Appraisal','Appraisal'],['Listed','Listed'],['Sold','Sold'],['Purchased','Purchased'],['Listed Elsewhere','Listed elsewhere'],['Not Ready','Not ready'],['Do Not Contact','Do not contact']];
+const LST2=[['Lead','Lead'],['Appraisal Booked','Appraisal booked'],['Appraisal','Appraisal done'],['Listed','Listed'],['Sold','Sold'],['Purchased','Purchased'],['Listed Elsewhere','Listed elsewhere'],['Not Ready','Not ready'],['Do Not Contact','Do not contact']];
 function lrowHTML(k,ic,label,val,on){ return `<button class="ldr4" data-k="${k}" onclick="${on}"><span class="lri2">${ic2(ic,16)}</span><span class="lrt2"><span>${esc(label)}</span><b class="${val?'':'none'}">${esc(val||'Not set')}</b></span>${chev2()}</button><div class="lrx2" id="lrx_${k}" hidden></div>`; }
 function lrToggle(k,html){ const x=document.getElementById('lrx_'+k); if(!x) return; const open=x.hidden; document.querySelectorAll('.lrx2').forEach(e=>{ e.hidden=true; e.innerHTML=''; }); document.querySelectorAll('.ldr4').forEach(e=>e.classList.remove('open')); if(!open) return; x.innerHTML=html; x.hidden=false; x.previousElementSibling.classList.add('open'); }
 function lrPick(id,field,val){ const l=(S.leads||[]).find(x=>x.id===id); if(!l) return;

@@ -3384,7 +3384,7 @@ html .ltab3.l54 .na14{font-size:13px!important;line-height:18px}
 html .ltab3.l54 .nwm3{font-size:12px!important}
 /* About them: the reason on line one, the tag and when they last spoke under it */
 html .ltab3.l15.l54 .ab15{flex-wrap:wrap!important;align-content:center;gap:2px 8px!important}
-html .ltab3.l15.l54 .ab15>span{order:-1;flex:1 0 100%!important;font-size:14px;line-height:20px;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+html .ltab3.l15.l54 .ab15>span{order:-1;flex:1 0 100%!important;font-size:14px;line-height:20px;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:anywhere}
 html .ltab3.l15.l54 .ab15>.tg14{font-size:11px!important;line-height:16px!important;padding:1px 6px!important;height:auto!important;min-height:0!important}
 html .ltab3.l15.l54 .ab15>.sp42{font-size:12px!important;line-height:18px}
 /* Next: what to do on line one, how late under it */
@@ -3426,3 +3426,16 @@ html .ltab3.pt64 .lt3>*{border-left:0!important;border-right:0!important}
 .lr31 .tx>b.u70>i.uo70{flex:none;font-style:normal;font-size:12px;font-weight:700;line-height:20px;padding:0 7px;border-radius:2px;background:#3d2a08;color:#fbbf24}
 .lp58 .oh58.uo58{border-left-color:#f59e0b}.lp58 .oh58.uo58 svg{color:#fbbf24}
 .lp58 .oh58.uo58+.oh58{margin-top:2px}
+/* RULE (Hayden, 9 Dec: "solid rule that cannot be changed, all notes never have the …, they will be shown in its
+   completeness"). A note, or anything someone typed about a person (why they would sell, what they asked, what they
+   want), is never cut short with "…" or a line limit, anywhere. Rows grow to fit the whole note. Do not undo this. */
+html .ln54>span{display:block!important;-webkit-line-clamp:none!important;overflow:visible!important;white-space:pre-wrap!important}
+html .ltab3.l15 .ab15>span{white-space:normal!important;overflow:visible!important;text-overflow:clip!important}
+html .ltab3.l15.l54 .lt3:not(.h){height:auto!important;min-height:68px!important;padding-top:10px!important;padding-bottom:10px!important}
+html #sheet .ft40 b{white-space:normal!important;overflow:visible!important;text-overflow:clip!important}
+html .oh65r .why3 .wy4,html .lg3 .why3 .wy4{white-space:normal!important;overflow:visible!important;text-overflow:clip!important}
+html .er2 .nm em{display:block!important;-webkit-line-clamp:none!important;overflow:visible!important}
+/* Leads rows (9 Dec, Hayden): no tags (Now, 1 to 3 mths, Buyer and so on); they show when the lead is opened. And no
+   "N days late" under the Overdue heading: the heading already says it, so Next shows only what to do */
+html .ltab3.l54:not(.pt64) .ab15>.tg14{display:none!important}
+html .ltab3.l54 .lt3.e54od .nx54>b{display:none!important}
