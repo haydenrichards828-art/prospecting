@@ -55,7 +55,7 @@
 
   // ---- the lead panel ----
   const ICO = { tf: ['clock', '#f59e0b'], mo: ['flag', '#a78bfa'], pr: ['trend', '#22c55e'], ap: ['cal', '#60a5fa'] };
-  const SHORT = { 'When they want to move': 'When to move', 'Why they would sell': 'Motivation', 'Price they hope for': 'Their price' };
+  const SHORT = { 'When they want to move': 'Timeframe', 'Why they would sell': 'Motivation', 'Price they hope for': 'Their price' };
   function facts(){ const g = document.querySelector('#sheet .fg40'); if (!g || g.dataset.n54) return; g.dataset.n54 = 1;
     g.querySelectorAll('.ft40').forEach(b => { const k = ((b.getAttribute('onclick') || '').match(/'(\w+)'\)/) || [])[1], ic = ICO[k]; if (!ic) return;
       const lab = b.querySelector('i'); if (lab && SHORT[lab.textContent]) lab.textContent = SHORT[lab.textContent];

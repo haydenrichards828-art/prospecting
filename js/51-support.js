@@ -95,7 +95,7 @@ const HOW43 = [
   ['Log a lead', 'calls', [
     'When they might sell, tap Lead (4).',
     'They\'re added to Leads with a follow up in a week.',
-    'Tap When to move and pick one.',
+    'Tap Timeframe and pick one.',
     'Tap Motivation, type the reason and tap Save. Their price works the same way.',
     'Add a note about the call.',
     'Change the follow up if you need to, then close it and keep calling.']],

@@ -6,6 +6,6 @@
     if (document.querySelector('#main .sres10')) return; document.body.classList.add('srch'); runSearch(S.sq); };
   window.closeOv = (function(o){ return function(...a){ const was = S.searching; const r = o.apply(this, a);
     if (was){ setTimeout(back, 0); setTimeout(back, 400); } return r; }; })(window.closeOv);
-  // a change saved in the panel (When to move, a note) used to redraw the Leads page behind it, over the search results
+  // a change saved in the panel (Timeframe, a note) used to redraw the Leads page behind it, over the search results
   window.drawLeads = (function(o){ return function(...a){ if (S.searching && (S.sq || '').trim() && document.querySelector('#main .sres10')) return; return o.apply(this, a); }; })(window.drawLeads);
 })();

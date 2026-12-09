@@ -137,7 +137,7 @@
     const sel = new Set([...[...F().st].map(v => 's:' + v), ...[...F().tf].map(v => 't:' + v), ...[...F().tg].map(v => 'g:' + v)]);
     const sections = [
       { label: 'Status', items: LST2.filter(([v]) => cs.has(v)).map(([v, t]) => ({ v: 's:' + v, label: t, dot: STC[v], n: cs.get(v) })) },
-      { label: 'When they want to move', items: TF.filter(([v]) => ct.has(v)).map(([v, t], i) => ({ v: 't:' + v, label: t, dot: ['#ef4444', '#f97316', '#f59e0b', '#eab308', '#84cc16', '#22c55e', '#94a3b8', '#64748b'][TF.findIndex(x => x[0] === v)], n: ct.get(v) })) },
+      { label: 'Timeframe', items: TF.filter(([v]) => ct.has(v)).map(([v, t], i) => ({ v: 't:' + v, label: t, dot: ['#ef4444', '#f97316', '#f59e0b', '#eab308', '#84cc16', '#22c55e', '#94a3b8', '#64748b'][TF.findIndex(x => x[0] === v)], n: ct.get(v) })) },
       { label: 'Tags', items: [...cg.entries()].sort((a, b) => b[1] - a[1]).map(([t, n]) => ({ v: 'g:' + t, label: t, dot: '#60a5fa', n })) }
     ].filter(s => s.items.length);
     const apply = () => { F().st = new Set([...sel].filter(v => v[0] === 's').map(v => v.slice(2))); F().tf = new Set([...sel].filter(v => v[0] === 't').map(v => v.slice(2)));
