@@ -1,0 +1,12 @@
+[
+ [
+  "support",
+  "go('support'); await new Promise(r=>setTimeout(r,1000)); su43set('tab','report');",
+  null
+ ],
+ [
+  "leads",
+  "go('leads');",
+  "return {x:0,y:0,width:1440,height:340}"
+ ]
+]
