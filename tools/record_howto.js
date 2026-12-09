@@ -85,7 +85,7 @@ const G={
    await h.say(1,'When they might sell, tap Lead'); await h.click(h.btn('Lead','.bar2x button'),1500);
    await h.say(2,'They\'re added to Leads with a follow up in a week'); await h.wait(800);
    await h.say(3,'Tap When to move and pick one'); await h.click(h.btn('When to move'),800); await h.click(h.btn('1 to 3 months'),1000);
-   await h.say(4,'Tap Why sell, type the reason and tap Save'); await h.click(h.btn('Why sell'),800); await h.type('Downsizing'); await h.click(h.btn('Save'),1000);
+   await h.say(4,'Tap Motivation, type the reason and tap Save'); await h.click(h.btn('Motivation'),800); await h.type('Downsizing'); await h.click(h.btn('Save'),1000);
    await h.say(5,'Add a note about the call'); await h.click(h.css('input[placeholder="What did they say?"],textarea[placeholder="What did they say?"]'),400); await h.type('Wants an appraisal after Christmas'); await h.p.keyboard.press('Enter'); await h.wait(700);
    await h.say(6,'Change the follow up if you need to, then close it and keep calling'); await h.click(h.btn('1 month'),1000); await h.click(h.css('[aria-label="Close"]'),1300); },
  'book-appraisal':async h=>{ await calls(h);
