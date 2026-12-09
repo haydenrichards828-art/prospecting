@@ -3370,3 +3370,32 @@ button.xr2.v23t:active{background:#2a313c}
 /* HAY-66: guide videos keep only play/pause, time, full screen and the progress line. No mute (they have no sound) and no three dot menu */
 .vd43::-webkit-media-controls-mute-button,.vd43::-webkit-media-controls-volume-slider,.vd43::-webkit-media-controls-volume-control-container,.vd43::-webkit-media-controls-overflow-button,
 .vd19::-webkit-media-controls-mute-button,.vd19::-webkit-media-controls-volume-slider,.vd19::-webkit-media-controls-volume-control-container,.vd19::-webkit-media-controls-overflow-button{display:none!important}
+
+/* Leads table, cleaner (9 Dec, Hayden: "make this look a bit cleaner"). Every row is the same two lines tall, so the list
+   scans like Linear: line one is what matters (name, why, what to do, the note), line two is the detail in grey.
+   One text size per line, a small photo, and red only on the group bar, the thin left edge and how late it is. */
+html .ltab3.l15.l54 .lt3:not(.h){min-height:68px!important;height:68px!important;align-items:center!important}
+html .ltab3.l15.l54 .lt3:not(.h)>*{align-self:center!important;padding-top:0!important;padding-bottom:0!important;min-width:0}
+html .ltab3.l54 .lt3.e54od{box-shadow:inset 3px 0 0 #ef4444}html .ltab3.l54 .lt3.e54td{box-shadow:inset 3px 0 0 #2563eb}html .ltab3.l54 .lt3.e54n,html .ltab3.l54 .lt3.e54q{box-shadow:inset 3px 0 0 #3a4250}
+html .ltab3.l54 .th42{flex:0 0 52px!important;width:52px!important;height:52px!important;min-height:0!important;overflow:hidden}
+html .ltab3.l54 .th42 img{width:52px!important;height:52px!important;object-fit:cover}
+html .ltab3.l54 .lt3 .n3 b{font-size:14px;font-weight:600;line-height:20px}
+html .ltab3.l54 .na14{font-size:13px!important;line-height:18px}
+html .ltab3.l54 .nwm3{font-size:12px!important}
+/* About them: the reason on line one, the tag and when they last spoke under it */
+html .ltab3.l15.l54 .ab15{flex-wrap:wrap!important;align-content:center;gap:2px 8px!important}
+html .ltab3.l15.l54 .ab15>span{order:-1;flex:1 0 100%!important;font-size:14px;line-height:20px;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+html .ltab3.l15.l54 .ab15>.tg14{font-size:11px!important;line-height:16px!important;padding:1px 6px!important;height:auto!important;min-height:0!important}
+html .ltab3.l15.l54 .ab15>.sp42{font-size:12px!important;line-height:18px}
+/* Next: what to do on line one, how late under it */
+html .ltab3.l54 .nx54{gap:0!important;align-items:flex-start!important;text-align:left!important;justify-self:stretch}
+html .ltab3.l54 .nx54 i{order:-1;font-size:14px!important;line-height:20px;color:#f2f4f7!important;font-weight:500}
+html .ltab3.l54 .nx54 b{font-size:12px!important;line-height:18px;font-weight:600!important;color:#858e9c}
+html .ltab3.l54 .nx54.od b{color:#ff8a98!important}html .ltab3.l54 .nx54.td b{color:#93c0ff!important}
+/* Last note: two lines at most, a touch quieter than the name */
+html .ltab3.l54 .ln54>span{font-size:13px!important;line-height:19px!important;color:#c3cad4!important}
+html .ltab3.l54 .ln54 time{font-size:12px!important}
+/* with a lead open beside the list, Next sits on the right edge, so its two lines line up on the right */
+body.h-lsheet .ltab3.l54 .nx54{align-items:flex-end!important;text-align:right!important}
+/* group bars stay solid but slimmer */
+html.nl .ltab3.l54 .lgb3{height:32px!important}html .ltab3.l54 .lgb3 b,html .ltab3.l54 .lgb3 span{font-size:13px!important}
