@@ -21,7 +21,11 @@
     if (S._dsold && Date.now() - S._dsold.at < 30 * 6e4) return S._dsold.rows;
     if (typeof DEMO !== 'undefined' && DEMO){
       const t = Date.now(), xs = (S.drops || []).filter(x => x.lat != null), c = xs.length ? xs[Math.floor(xs.length / 2)] : { lat: -34.3439, lng: 150.9124 };
-      const rows = [{ addr: '12 Ocean Street', suburb: 'Woonona', lat: c.lat, lng: c.lng, price: 1250000, d: new Date(t - 3 * 864e5) }];
+      // demo: made up recent sales placed on the demo's own drop points (9 Dec, so screenshots look like a working week)
+      const pick = i => xs.length ? xs[Math.floor(i * xs.length / 7)] : c;
+      const rows = [['12 Ocean Street', 'Woonona', 1250000, 3], ['7 Moore Street', 'Austinmer', 1680000, 5], ['2/41 Station Street', 'Thirroul', 865000, 8],
+        ['19 Park Road', 'Bulli', 1420000, 11], ['5 Raymond Road', 'Thirroul', 1395000, 16], ['33 Railway Street', 'Corrimal', null, 22]]
+        .map(([addr, suburb, price, ago], i) => { const p = pick(i); return { addr, suburb, lat: p.lat, lng: p.lng, price, d: new Date(t - ago * 864e5) }; });
       S._dsold = { at: t, rows }; return rows; }
     const rows = [];
     for (let page = 1; page <= 2; page++){
@@ -43,6 +47,11 @@
     rows.sort((a, b) => b.d - a.d);
     S._dsold = { at: Date.now(), rows }; return rows; }
   async function openHomes(){
+    if (typeof DEMO !== 'undefined' && DEMO){ // demo: made up open homes this week
+      const xs = (S.drops || []).filter(x => x.lat != null), t = new Date(); t.setMinutes(0, 0, 0);
+      return [['10 William Street', 'Towradgi', 1, 11], ['12 Arunta Drive', 'Thirroul', 1, 17], ['16b Robertson Road', 'Woonona', 3, 10], ['42 Aldridge Avenue', 'East Corrimal', 4, 13]]
+        .map(([addr, suburb, days, hr], i) => { const p = xs[Math.floor((i + 0.5) * xs.length / 4)] || { lat: -34.3439, lng: 150.9124 }, d = new Date(t); d.setDate(d.getDate() + days); d.setHours(hr, i % 2 ? 30 : 0);
+          return { addr, suburb, lat: p.lat, lng: p.lng, d }; }); }
     if (!(S.listings || []).length){ try { await loadLeads(); } catch {} }
     const tm = x => { const m = String(x || '').match(/(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/); return m ? new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]) : null; };
     const rows = [];

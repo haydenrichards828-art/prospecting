@@ -19,20 +19,56 @@ NAVI.support = ['#0891b2', 'help'];
 // Shape: { date, title, intro, items: [{ title, text, img }], small: [[area, text, 'fix' for a fix, else an improvement]] }. Areas: see AREA43.
 const AREA43 = { Calls: '#3b82f6', 'Card drops': '#f59e0b', Leads: '#22c55e', Pipeline: '#22c55e', Messages: '#a855f7', Search: '#06b6d4', Support: '#06b6d4', Data: '#94a3b8', Everywhere: '#94a3b8' };
 const NEWS43 = [
-  { date: '7 to 13 Dec 2026', title: 'Card drops around any home', intro: 'You can now plan a card drop around a single home, and filter properties the way buyers describe what they want.', items: [
-    { title: 'Plan a walk around a home', text: 'Plan a walk now has Around a home. Pick a recent sale, an open home, or type any address, then slide to choose how far around it to go. Prospect counts the letterboxes and plans the walk, nearest streets first. Handy right after a sale or before an open home.', img: ['walk-home', 'walk-radius'] },
-    { title: 'See how big a suburb walk is', text: 'When you pick a suburb to walk, each one shows how many streets and letterboxes it covers, so you can pick one that fits the time you have.', img: ['walk-suburb'] },
-    { title: 'Filter properties', text: 'Properties has a Filters button. Narrow the list by type, price, land size, beds, baths, cars, features like a pool or views, or any word such as a street or an agent. Useful when a buyer tells you exactly what they want.', img: ['filters'] },
-    { title: 'Leads tell you what to do next', text: 'Each lead shows the next step and your last note, with a call button right there, so you can work down the list without opening each one.', img: ['leads'] }],
+  { date: '7 to 13 Dec 2026', title: 'Card drops around any home',
+    intro: ['Card drops can now start from a single home. After a sale, or in the week of an open home, Prospect plans a walk around that address, counts the letterboxes and puts the nearest streets first.',
+      'This week also adds filters for properties, so you can narrow the list the way a buyer describes what they want, and leads now show what to do next without opening them.'],
+    items: [
+    { title: 'Plan a walk around a home', img: ['walk-home-hd', 'walk-radius'],
+      text: 'Plan a walk now starts with a choice between Around a home and A suburb. Around a home is built for the days after a sale, when the neighbours are most curious about what their place is worth.',
+      points: [['Recent sales and open homes', 'Dignam sales from the last 90 days and this week\'s open homes are listed, newest first.'],
+        ['Any address', 'Type an address to plan a drop around a home that isn\'t listed.'],
+        ['Choose the distance', 'Slide from 100 metres to 1 kilometre and watch the letterbox count change before you set out.'],
+        ['Nearest streets first', 'The walk starts at the home and works outward, so the closest neighbours always get a card.']],
+      find: 'Card drops, then Plan a walk', go: 'drops' },
+    { title: 'See how big a suburb walk is', img: ['walk-suburb-hd'], w: 56, strip: true,
+      text: 'When you pick A suburb, each suburb now shows how many streets and letterboxes its walk covers, so you can choose one that fits the time you have before you leave.',
+      find: 'Card drops, Plan a walk, then A suburb', go: 'drops' },
+    { title: 'Filter properties', img: ['filters-hd'], w: 70,
+      text: 'Properties has a Filters button, so you can match a buyer\'s brief without scrolling the whole list.',
+      points: [['Price and size', 'Set a price range, land size, and the number of beds, baths and cars.'],
+        ['Features', 'Pick must haves like a pool, views, a garage or single level.'],
+        ['Words', 'Search any word, such as a street, waterfront or an agent\'s name.'],
+        ['Sort', 'Sort by agent or newest from the same place.']],
+      find: 'Pipeline, Leads, then Properties', go: 'leads' },
+    { title: 'Leads tell you what to do next', img: ['leads-hd'], strip: true,
+      text: 'Each lead now shows its next step and when it\'s due, your last note, and a green call button. Leads are grouped into Overdue, Today, Next 7 days and Later, so you can work down the list without opening each one.',
+      find: 'Pipeline, then Leads', go: 'leads' }],
     small: [
       ['Data', 'Sales from the last four weeks were missing and are now in, so call lists and card drops know about every recent sale.', 'fix'],
       ['Calls', 'The first call tip and the Undo on Skip are gone from the call screen.']] },
-  { date: '30 Nov to 6 Dec 2026', title: 'Support and handovers', intro: 'Support and handovers arrived, and the call screen was rebuilt around the person and the home.', items: [
-    { title: 'Hand a lead to another team', text: 'Pass a lead to another team from its ⋯ menu. It lands in their queue in Messages with the brief, a note and any files, and you are told when someone takes it.', img: ['handover'] },
-    { title: 'A Support tab', text: 'Report a problem with a screenshot and it comes straight to Hayden. There are also how to guides, this changelog and quick fixes.', img: ['support'] },
-    { title: 'The call screen, rebuilt', text: 'The person is on the left and the home on the right, with beds, baths and cars under the photo and iD4me beside the number.', img: ['call-screen'] },
-    { title: 'See everyone\'s last result', text: 'The Calls list shows each person\'s last result, or New, so you can see where you are before you start calling.', img: ['calls-list'] },
-    { title: 'Appraisals and listings sorted by when', text: 'Appraisals and Listings are grouped into Overdue, Today and Next 7 days, with a red dot on anything overdue.', img: ['appraisals'] }],
+  { date: '30 Nov to 6 Dec 2026', title: 'Support and handovers',
+    intro: ['When a lead needs another team, you can now hand it over with everything they need to pick it up. The new Support tab puts help, quick fixes and a direct line to Hayden in one place.',
+      'The call screen was also rebuilt so the person and the home sit side by side, with the street\'s sales right there while you talk.'],
+    items: [
+    { title: 'Hand a lead to another team', img: ['handover-hd'], wide: true,
+      text: 'Some leads need someone else, like a buyer who has to sell first. Hand them over from the lead\'s ⋯ menu and the right team gets a brief that is already filled in.',
+      points: [['Pick why', 'Choose a reason and Prospect picks the team and who is next up.'],
+        ['The brief fills itself in', 'Suburbs, size and budget come from the lead. Check them, then add a note or files.'],
+        ['Stay in the loop', 'Tick the box to be told when they take it.']],
+      find: 'Pipeline, Leads, open a lead, then ⋯ and Hand over', go: 'leads' },
+    { title: 'A Support tab', img: ['support-hd'], wide: true,
+      text: 'Support brings help into the app. Report a problem, an idea or a question with a screenshot and it goes straight to Hayden, with his replies shown beside it.',
+      points: [['How to', 'Short guides with a video for each part of the app.'], ['Quick fixes', 'One line answers for the problems that come up most.'], ['What\'s new', 'This changelog, updated every week.']],
+      find: 'Support, at the bottom of the side bar', go: 'support' },
+    { title: 'The call screen, rebuilt', img: ['call-screen-hd'], wide: true,
+      text: 'The person is on the left and the home on the right, so everything you need while talking is on one screen. Beds, baths and cars sit under the photo, with the home\'s sales history and the street\'s recent sales below it, and iD4me sits beside the number.',
+      find: 'Calls, then Start calling', go: 'calls' },
+    { title: 'See where you are up to', img: ['calls-list-hd'], wide: true,
+      text: 'The Calls list shows each person\'s last result, or New, and the reason they are on the list, so you know where you are up to before you start calling.',
+      find: 'Calls, then List', go: 'calls' },
+    { title: 'Appraisals sorted by when', img: ['appraisals-hd'], strip: true,
+      text: 'Appraisals and Listings are grouped into Overdue, Today and Next 7 days, like Leads, with a red dot on anything overdue and a call button on every row.',
+      find: 'Pipeline, then Appraisals', go: 'pipeline' }],
     small: [
       ['Calls', 'iD4me stays logged in, and a number you copy there fills itself in when you come back.'],
       ['Leads', 'Leads called today get a green Called tag with the time.'],
@@ -248,6 +284,18 @@ async function sup(action, body){
 #main .su43 .st43 img{flex:0 1 auto;width:38%;max-width:300px;height:auto;border-radius:10px;border:1px solid #2c333d;box-shadow:0 18px 50px rgba(0,0,0,.55)}
 #main .su43 .st43.n1 img{width:46%;max-width:340px}
 #main .su43 .ns43{display:none}
+#main .su43 .st43.n1 img{width:var(--w,92%);max-width:none}
+#main .su43 .st43.strip{aspect-ratio:auto;padding:6% 5%;align-items:center}
+#main .su43 .st43.strip img{width:var(--w,100%);max-width:none}
+#main .su43 .st43.wide{padding:5% 4% 0}
+#main .su43 .st43.wide img{width:var(--w,100%)!important;max-width:none!important}
+#main .su43 .ni43x+.ni43x{margin-top:14px}
+#main .su43 .pt43{margin:14px 0 0;padding-left:20px;font-size:16px;line-height:1.65;color:#b4bcd0}
+#main .su43 .pt43 li+li{margin-top:8px}
+#main .su43 .pt43 b{font-weight:600;color:#f7f8f8}
+#main .su43 .ny43{margin:14px 0 0!important;font-size:15px!important;color:#8a919c!important}
+#main .su43 .ny43 button{min-height:0!important;height:auto;padding:0!important;margin-left:6px;background:none!important;border:0!important;color:#93c0ff!important;font:inherit!important;font-weight:600!important;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+
 #main .su43 .nf43 summary>span{margin-left:8px;margin-right:auto;font-weight:400;color:#8a919c}
 #main .su43 .nf43 li .na{margin-right:8px;font-weight:600;color:#8a919c}
 #main .su43 .nf43{border-bottom:1px solid #1c2129}
@@ -564,14 +612,15 @@ window.su63net = async b => { b.disabled = true; b.classList.remove('ok', 'no');
 window.su63close = b => { try { closeOv(); } catch {} document.querySelectorAll('.sh43,.upd6').forEach(x => x.remove());
   b.classList.add('ok'); b.innerHTML = ic2('check', 16) + (desk2() ? '<span>Closed</span>' : ''); setTimeout(() => { if (b.isConnected){ b.classList.remove('ok'); b.innerHTML = ic2('x', 16) + (desk2() ? '<span>Close all</span>' : ''); } }, 2500); };
 function newsHTML(){
-  // 9 Dec, closer to Linear's changelog: title, then a 16:9 stage with the first feature's screenshots (the hero),
-  // the intro, then each other feature with its own stage. No coloured pills: the area is a quiet word before each line.
-  const stage = imgs => `<div class="st43 n${imgs.length}">${imgs.map(n => `<img src="media/news/${esc(n)}.webp" alt="" loading="lazy">`).join('')}</div>`;
-  return `<div class="nw43">${NEWS43.map((w, i) => { const [hero, ...rest] = w.items;
+  // Linear style (9 Dec): title, a 16:9 stage with the first feature's screenshots, an intro of one or two
+  // paragraphs, then each feature: heading, a paragraph, bold lead in points, where to find it, and its screenshots.
+  const stage = it => `<div class="st43 n${it.img.length}${it.strip ? ' strip' : ''}${it.wide ? ' wide' : ''}"${it.w ? ` style="--w:${it.w}%"` : ''}>${it.img.map(n => `<img src="media/news/${esc(n)}.webp" alt="" loading="lazy">`).join('')}</div>`;
+  const body = it => `<p>${esc(it.text)}</p>${it.points ? `<ul class="pt43">${it.points.map(([b, t]) => `<li><b>${esc(b)}.</b> ${esc(t)}</li>`).join('')}</ul>` : ''}${it.find ? `<p class="ny43">Try it: ${esc(it.find)}.${it.go ? ` <button onclick="go('${it.go}')">Open ${esc(it.find.split(',')[0])}</button>` : ''}</p>` : ''}`;
+  return `<div class="nw43">${NEWS43.map((w, i) => { const [hero, ...rest] = w.items, intro = [].concat(w.intro);
     return `<section class="nd43" id="wk43_${i}"><div class="nl43${i === 0 ? ' on' : ''}"><span><i></i>${esc(w.date)}</span></div><div class="nb43">
-    <h1>${esc(w.title)}</h1>${hero && hero.img ? stage(hero.img) : ''}<p class="ni43x">${esc(w.intro)}</p>
-    ${hero ? `<article class="na43"><h2>${esc(hero.title)}</h2><p>${esc(hero.text)}</p></article>` : ''}
-    ${rest.map(it => `<article class="na43"><h2>${esc(it.title)}</h2><p>${esc(it.text)}</p>${it.img ? stage(it.img) : ''}</article>`).join('')}
+    <h1>${esc(w.title)}</h1>${hero && hero.img ? stage(hero) : ''}${intro.map(p => `<p class="ni43x">${esc(p)}</p>`).join('')}
+    ${hero ? `<article class="na43"><h2>${esc(hero.title)}</h2>${body(hero)}</article>` : ''}
+    ${rest.map(it => `<article class="na43"><h2>${esc(it.title)}</h2>${body(it)}${it.img ? stage(it) : ''}</article>`).join('')}
     ${[['Improvements', w.small.filter(x => x[2] !== 'fix')], ['Fixes', w.small.filter(x => x[2] === 'fix')]].filter(g => g[1].length).map(([h, xs]) => `<details class="nf43"><summary>${h}<span>${xs.length}</span>${ic2('chev', 14)}</summary><ul>${xs.map(([a, x]) => `<li><span class="na">${esc(a)}</span>${esc(x)}</li>`).join('')}</ul></details>`).join('')}</div></section>`; }).join('')}</div>`; }
 
 window.viewSupport = async function(){ const s = st(), m = $('#main'); if (!m) return; if (!TABS43.some(t => t[0] === s.tab)) s.tab = 'how'; const ph = !desk2();
