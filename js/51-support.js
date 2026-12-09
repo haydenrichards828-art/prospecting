@@ -6,6 +6,7 @@
 (function(){
 const SUPPORT43 = API.replace(/\/api$/, '/support');
 P2.image = 'M3 5h18v14H3zM21 15l-5-5L5 19M10 9.5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0';
+if (!P2.bell) P2.bell = 'M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 0 0 3.4 0';
 P2.help = 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01';
 NAVI.support = ['#0891b2', 'help'];
 
@@ -277,6 +278,29 @@ async function sup(action, body){
  #main .su43 .rs43>#ls43{overflow:visible!important}
  #main .su43 .em43{display:grid!important;grid-template-columns:auto 1fr;column-gap:12px!important;row-gap:2px!important;align-items:center!important;justify-items:start;flex:none!important;height:auto!important;padding:16px 0!important;text-align:left!important}
  #main .su43 .em43>:first-child{grid-row:span 2} }
+/* 9 Dec, option C: the line above the form and the side sheet it opens */
+#main .su43 .rp43{grid-template-columns:minmax(0,780px)!important}
+.su43 .rb43:empty{display:none}
+.su43 .rl43b{display:inline-flex;align-items:center;gap:8px;height:40px;min-height:0!important;padding:0 14px!important;background:#1c2129!important;border:1px solid #363e4b!important;border-radius:8px!important;color:#a3acb9!important;font-size:14px!important;cursor:pointer;max-width:100%}
+.su43 .rl43b b{font-weight:600;color:#f2f4f7}.su43 .rl43b span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.su43 .rl43b.on{background:#162544!important;border-color:#2a4580!important}.su43 .rl43b.on>svg:first-child{color:#93c0ff}
+.su43 .rl43b:hover{border-color:#636d7e!important}
+.sh43{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,0);transition:background .16s}
+.sh43.in{background:rgba(0,0,0,.35)}
+.sp43{position:absolute;top:0;right:0;bottom:0;width:min(480px,100%);display:flex;flex-direction:column;background:#171b21;border-left:1px solid #363e4b;box-shadow:0 16px 48px rgba(0,0,0,.55);transform:translateX(24px);opacity:0;transition:transform .18s ease-out,opacity .18s ease-out}
+.sh43.in .sp43{transform:none;opacity:1}
+@media (prefers-reduced-motion:reduce){.sp43{transform:none;transition:opacity .18s}}
+.sph43{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid #363e4b}
+.sph43 h2{margin:0;font-size:20px;line-height:26px;font-weight:700;color:#f2f4f7}
+.sph43 .x{width:40px;height:40px;min-height:0!important;display:grid;place-items:center;padding:0!important;background:none!important;border:0!important;color:#a3acb9!important}
+.spb43{flex:1;min-height:0;overflow-y:auto;padding:8px 20px 32px}
+.th43{display:flex;flex-direction:column;gap:10px;padding:20px 0;border-bottom:1px solid #232831}
+.thm43{display:flex;align-items:center;gap:10px;font-size:13px}.thm43 .tk{padding:2px 8px;border-radius:6px;color:#fff;font-size:12px;font-weight:600}.thm43 .ts{font-weight:600}.thm43 .tw{color:#858e9c}
+.bu43{display:flex;flex-direction:column;align-items:flex-start;gap:4px}.bu43.me{align-items:flex-end}
+.bu43 p{margin:0;max-width:85%;padding:10px 14px;border-radius:12px;background:#272d37;color:#f2f4f7;font-size:14px;line-height:20px;white-space:pre-wrap;overflow-wrap:anywhere}
+.bu43.me p{background:#2563eb;color:#fff}
+.bu43 small{font-size:12px;color:#858e9c}
+.tn43{margin:0;font-size:13px;color:#858e9c}
 /* 7 Dec, minimal: one line per guide, plain icons (no tiles), no icon next to the guide title */
 .su43 .gr43{min-height:44px!important;padding:6px 10px!important;gap:12px!important}
 .su43 .gr43 small{display:none}.su43 .gr43 b{font-weight:500}.su43 .gr43.on b{font-weight:600}
@@ -327,14 +351,15 @@ function reportHTML(s){ if (!s.screen) s.screen = fromScreen();
   const seg = (key, v, l, ic, k) => `<button class="${s[key] === v ? 'on' : ''}" style="--k:${k}" aria-pressed="${s[key] === v}" onclick="su43set('${key}','${v}')"><span class="k">${ic2(ic, 18)}</span>${l}</button>`;
   const ph = s.kind === 'idea' ? 'Your idea' : s.kind === 'question' ? 'Your question' : 'What went wrong?';
   return `<div class="rp43"><div class="fm43" id="rf43">
-    ${desk2() ? `<div class="rh43"><h2>Tell Hayden</h2><p>Something broken, an idea or a question. Replies show on the right.</p></div>` : ''}
+    ${desk2() ? `<div class="rh43"><h2>Tell Hayden</h2><p>Something broken, an idea or a question.</p></div>` : ''}
+    <div id="rb43" class="rb43"></div>
     <div class="sg43" role="group" aria-label="What is it">${seg('kind', 'problem', 'Problem', 'warn', '#dc2626')}${seg('kind', 'idea', 'Idea', 'star', '#d97706')}${seg('kind', 'question', 'Question', 'help', '#2563eb')}</div>
     <label class="vh43" for="wh43">${ph}</label><textarea class="fd43" id="wh43" placeholder="${ph}" oninput="S.sup43.what=this.value;su43grow(this)" onkeydown="if((event.ctrlKey||event.metaKey)&&event.key==='Enter'){event.preventDefault();su43send()}">${esc(s.what)}</textarea>
     ${s.shot ? `<div class="im43"><img src="${s.shot}" alt="Your screenshot"><button onclick="S.sup43.shot=null;su43draw()" aria-label="Remove the screenshot" title="Remove">${ic2('x', 18)}</button></div>`
       : desk2() ? `<button class="dz43b" onclick="document.getElementById('fi43').click()">${tile('image', '#0891b2', '', 18)}<span><b>Add a screenshot</b><small>Click, paste or drop a picture here</small></span></button>` : ''}
     <div class="ac43${desk2() ? ' one' : ''}">${desk2() ? '<span class="kh43">Ctrl Enter to send</span>' : `<button class="g" onclick="document.getElementById('fi43').click()">${ic2('plus', 18)}${s.shot ? 'New screenshot' : 'Screenshot'}</button>`}<button class="p" id="sd43" onclick="su43send()">${ic2('send', 18)}Send to Hayden</button></div>
     <input type="file" id="fi43" accept="image/*" hidden onchange="su43file(this.files[0]);this.value=''"></div>
-    <div class="rl43 rs43"><div class="hd43"><h2>Your reports</h2><i id="rc43"></i></div><div class="rl43" id="ls43"><div class="ni43">Loading…</div></div></div></div>`; }
+    </div>`; }
 function fixHTML(){ return `<div class="fx43">${FIX43.map(([t, x, ic, c]) => `<div class="fr43">${tile(ic, c)}<div><b>${esc(t)}</b><p>${esc(x)}</p></div></div>`).join('')}</div>
   ${desk2() ? `<div class="sct43"><div class="sb43">Call screen keys</div><div class="ks43">${KEYS43.map(([k, w]) => `<div class="kr43"><kbd>${esc(k)}</kbd><span>${esc(w)}</span></div>`).join('')}</div></div>` : ''}`; }
 function newsHTML(){
@@ -361,11 +386,35 @@ window.su43ask = () => { const s = st(); s.tab = 'report'; su43draw(); document.
 window.su43draw = () => { if (S.tab === 'support') viewSupport(); };
 window.su43set = (k, v) => { const s = st(); s.what = document.getElementById('wh43')?.value ?? s.what; s[k] = v; su43draw(); };
 const STAT43 = { fixed: ['Fixed', '#16a34a'], seen: ['Seen', '#d97706'], new: ['Sent', '#2563eb'] };
-async function listReports(){ const box = document.getElementById('ls43'); if (!box) return;
-  try { const { rows } = await sup('list'); if (!document.getElementById('ls43')) return; const c = document.getElementById('rc43'); if (c) c.textContent = rows.length || '';
-    box.innerHTML = rows.length ? rows.map(r => { const [w, k] = STAT43[r.status] || STAT43.new;
-      return `<div class="rr43" style="--k:${k}"><b>${esc(r.what)}</b><div class="m"><em>${w}</em><span>${esc(r.screen || (r.kind === 'idea' ? 'Idea' : r.kind === 'question' ? 'Question' : 'Problem'))}</span><span>${ago(r.at)}</span></div>${r.reply ? `<div class="y"><b>Hayden</b> ${esc(r.reply)}</div>` : ''}</div>`; }).join('') : `<div class="em43">${tile('msg', '#2563eb', 'l', 22)}<b>Nothing sent yet</b><small>Replies from Hayden show here</small></div>`; }
-  catch (e) { box.innerHTML = `<div class="ni43">${esc(e.message)}</div>`; } }
+// Option C (9 Dec, Hayden picked it from four): nothing about past reports shows until one is sent. Then one line sits
+// above the form: "Hayden replied to …" in blue while a reply is unread, else a quiet "Sent to Hayden · N". It opens a
+// side sheet with each report as a short conversation: what you sent, then Hayden's reply. Opening it marks replies read.
+const seenKey43 = r => `${r.id}:${r.replied_at || (r.reply || '').length}`;
+const seen43 = () => { try { return new Set(JSON.parse(localStorage.getItem('dp_sup_seen') || '[]')); } catch { return new Set(); } };
+const short43 = (t, n = 44) => { t = String(t || '').replace(/\s+/g, ' ').trim(); return t.length > n ? t.slice(0, n - 1).trimEnd() + '…' : t; };
+async function listReports(){ const box = document.getElementById('rb43'); if (!box) return;
+  try { const { rows } = await sup('list'); st().rows = rows; drawLine43(); if (document.getElementById('sh43')) su43open(); }
+  catch (e) { box.innerHTML = ''; } }
+function drawLine43(){ const box = document.getElementById('rb43'), rows = st().rows || []; if (!box) return;
+  if (!rows.length){ box.innerHTML = ''; return; }
+  const seen = seen43(), unread = rows.filter(r => r.reply && !seen.has(seenKey43(r)));
+  box.innerHTML = unread.length
+    ? `<button class="rl43b on" onclick="su43open()">${ic2('bell', 16)}<b>Hayden replied</b><span>to ${unread.length === 1 ? `“${esc(short43(unread[0].what))}”` : `${unread.length} reports`}</span>${ic2('chev', 16)}</button>`
+    : `<button class="rl43b" onclick="su43open()">${ic2('msg', 16)}<b>Sent to Hayden</b><span>${rows.length}</span>${ic2('chev', 16)}</button>`; }
+const KIND43 = { problem: ['Problem', '#c0354a'], idea: ['Idea', '#b45309'], question: ['Question', '#2563eb'] };
+window.su43open = () => { const rows = st().rows || []; let sh = document.getElementById('sh43');
+  if (!sh){ sh = document.createElement('div'); sh.id = 'sh43'; sh.className = 'sh43'; sh.setAttribute('role', 'dialog'); sh.setAttribute('aria-modal', 'true'); sh.setAttribute('aria-label', 'Sent to Hayden'); document.body.appendChild(sh);
+    sh.addEventListener('click', e => { if (e.target === sh) su43close(); }); }
+  const when = t => t ? new Date(t).toLocaleString('en-AU', { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', timeZone: 'Australia/Sydney' }) : '';
+  sh.innerHTML = `<div class="sp43"><div class="sph43"><h2>Sent to Hayden</h2><button class="x" onclick="su43close()" aria-label="Close">${ic2('x', 18)}</button></div><div class="spb43">${rows.map(r => {
+    const [kl, kc] = KIND43[r.kind] || KIND43.problem, [sw, sc] = STAT43[r.status] || STAT43.new;
+    return `<section class="th43"><div class="thm43"><span class="tk" style="background:${kc}">${kl}</span><span class="ts" style="color:${sc}">${sw}</span>${r.screen ? `<span class="tw">${esc(r.screen)}</span>` : ''}</div>
+      <div class="bu43 me"><p>${esc(r.what)}</p><small>You, ${when(r.at)}</small></div>
+      ${r.reply ? `<div class="bu43"><p>${esc(r.reply)}</p><small>Hayden${r.replied_at ? ', ' + when(r.replied_at) : ''}</small></div>` : `<p class="tn43">Hayden hasn't replied yet.</p>`}</section>`; }).join('')}</div></div>`;
+  try { const s = seen43(); rows.forEach(r => r.reply && s.add(seenKey43(r))); localStorage.setItem('dp_sup_seen', JSON.stringify([...s].slice(-200))); } catch {}
+  drawLine43(); requestAnimationFrame(() => sh.classList.add('in')); sh.querySelector('.x')?.focus(); };
+window.su43close = () => { const sh = document.getElementById('sh43'); if (!sh) return; sh.classList.remove('in'); setTimeout(() => sh.remove(), 160); document.querySelector('.rl43b')?.focus(); };
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.getElementById('sh43')){ e.stopPropagation(); su43close(); } }, true);
 // a screenshot: shrunk to at most 1600 wide so it sends quickly
 window.su43file = f => { if (!f || !/^image\//.test(f.type)) return toast('That is not a picture'); const u = URL.createObjectURL(f), img = new Image();
   img.onload = () => { const k = Math.min(1, 1600 / Math.max(img.width, img.height)), c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
@@ -377,7 +426,7 @@ window.su43send = async () => { const s = st(); s.what = (document.getElementByI
   const ver = Math.max(0, ...[...document.querySelectorAll('script[src],link[href]')].map(e => +(((e.getAttribute('src') || e.getAttribute('href') || '').match(/\?v=(\d+)/) || [])[1] || 0)));
   try { await sup('report', { kind: s.kind, how_bad: null, screen: s.screen, what: s.what, shot: s.shot,
       device: `${desk2() ? 'Computer' : 'Phone'}, ${innerWidth}x${innerHeight}, ${navigator.userAgent.slice(0, 120)}`, app_version: String(ver) });
-    S.sup43 = { tab: 'report', kind: 'problem', bad: 'annoying', screen: '', what: '', shot: null, q: s.q }; su43draw();
+    S.sup43 = { tab: 'report', kind: 'problem', bad: 'annoying', screen: '', what: '', shot: null, q: s.q, rows: s.rows }; su43draw();
     const ok = document.getElementById('sd43'); if (ok){ ok.classList.add('ok'); ok.innerHTML = ic2('check', 18) + 'Sent'; setTimeout(() => { if (ok.isConnected){ ok.classList.remove('ok'); ok.innerHTML = ic2('send', 18) + 'Send to Hayden'; } }, 2500); } }
   catch (e) { if (btn){ btn.disabled = false; btn.innerHTML = ic2('send', 18) + 'Send to Hayden'; } toast(e.message + '. Your words are kept, try again.'); } };
 // paste or drop a screenshot onto the form
