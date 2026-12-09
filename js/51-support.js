@@ -129,7 +129,7 @@ async function sup(action, body){
 .su43 .tb43 button:hover{color:var(--t1)}
 .su43 .tb43 button.on{background:#1e3a5f;color:#fff}
 .su43 .tb43 .ti43{width:auto;height:auto;background:none!important;color:inherit}.su43 .tb43 .ti43 svg{width:15px;height:15px}
-#main .su43 .tb43 button:first-child{border-radius:2px 0 0 2px!important}#main .su43 .tb43 button:last-child{border-radius:0 2px 2px 0!important}
+#main .su43 .tb43 button:first-child{border-radius:2px!important}#main .su43 .tb43 button:last-child{border-radius:2px!important}
 .su43 .bd43{flex:1;min-height:0;overflow-y:auto}
 /* search */
 .su43 .sr43{flex:none;display:flex;align-items:center;gap:8px;height:40px;padding:0 12px;background:var(--sub,#1e232b);color:var(--t3);cursor:text}
@@ -374,11 +374,11 @@ const stuck43 = `<button class="st43b" onclick="su43ask()">${tile('send', '#dc26
 // the list of guides; on a phone the open one shows its steps under it
 function list43(s){ const l = hits43(s.q), ph = !desk2(); if (!l.length) return `<div class="no43">No guide for that</div>${stuck43}`;
   const sel = ph ? l.find(x => x.t === s.gt) : (l.find(x => x.t === s.gt) || l[0]);
-  return l.map(x => { const on = x === sel; return `<button class="gr43${on ? ' on' : ''}" style="--c:${x.c}" onclick="su43guide(${esc(JSON.stringify(x.t))})"${on ? ' aria-expanded="true"' : ph ? ' aria-expanded="false"' : ''}>${tile(x.ic, x.c)}<span class="t"><b>${esc(x.t)}</b><small>${sub43(x)}</small></span>${ic2('chev', 18)}</button>${ph && on ? `<div class="ex43">${vid43(x)}${steps43(x)}</div>` : ''}`; }).join(''); }
+  return l.map(x => { const on = x === sel; return `<button class="gr43${on ? ' on' : ''}" style="--c:${x.c}" onclick="su43guide(${esc(JSON.stringify(x.t))})"${on ? ' aria-expanded="true"' : ph ? ' aria-expanded="false"' : ''}>${tile(x.ic, x.c)}<span class="t"><b>${esc(x.t)}</b><small>${sub43(x)}</small></span>${ic2('chev', 16)}</button>${ph && on ? `<div class="ex43">${vid43(x)}${steps43(x)}</div>` : ''}`; }).join(''); }
 function detail43(s){ const l = hits43(s.q); if (!l.length) return ''; const x = l.find(y => y.t === s.gt) || l[0];
   return `<div class="gh43">${tile(x.ic, x.c, 'l', 26)}<h2>${esc(x.t)}</h2></div>${vid43(x)}<div class="sw43">${steps43(x)}<div class="fl"></div>${stuck43}</div>`; }
 function howHTML(s){ const ph = !desk2();
-  const search = `<label class="sr43">${ic2('search', 18)}<span class="vh43">Search the guides</span><input id="q43" type="search" placeholder="Search guides" value="${esc(s.q || '')}" oninput="su43find(this.value)" autocomplete="off"></label>`;
+  const search = `<label class="sr43">${ic2('search', 16)}<span class="vh43">Search the guides</span><input id="q43" type="search" placeholder="Search guides" value="${esc(s.q || '')}" oninput="su43find(this.value)" autocomplete="off"></label>`;
   return ph ? `<div class="hw43">${search}<div class="gl43" id="gl43">${list43(s)}</div>${stuck43}</div>`
     : `<div class="hw43"><div class="gc43">${search}<div class="gl43" id="gl43">${list43(s)}</div></div><div class="gd43" id="gd43">${detail43(s)}</div></div>`; }
 function reportHTML(s){ if (!s.screen) s.screen = fromScreen();
@@ -390,9 +390,9 @@ function reportHTML(s){ if (!s.screen) s.screen = fromScreen();
     <div id="rb43" class="rb43"></div>
     <div class="sg43" role="group" aria-label="What is it">${seg('kind', 'problem', 'Problem', 'warn', '#dc2626')}${seg('kind', 'idea', 'Idea', 'star', '#d97706')}${seg('kind', 'question', 'Question', 'help', '#2563eb')}</div>
     <label class="vh43" for="wh43">${ph}</label><textarea class="fd43" id="wh43" placeholder="${ph}" oninput="S.sup43.what=this.value;su43grow(this)" onkeydown="if((event.ctrlKey||event.metaKey)&&event.key==='Enter'){event.preventDefault();su43send()}">${esc(s.what)}</textarea>
-    ${s.shot ? `<div class="im43"><img src="${s.shot}" alt="Your screenshot"><button onclick="S.sup43.shot=null;su43draw()" aria-label="Remove the screenshot" title="Remove">${ic2('x', 18)}</button></div>`
+    ${s.shot ? `<div class="im43"><img src="${s.shot}" alt="Your screenshot"><button onclick="S.sup43.shot=null;su43draw()" aria-label="Remove the screenshot" title="Remove">${ic2('x', 16)}</button></div>`
       : desk2() ? `<button class="dz43b" onclick="document.getElementById('fi43').click()">${tile('image', '#0891b2', '', 18)}<span><b>Add a screenshot</b><small>Click, paste or drop a picture here</small></span></button>` : ''}
-    <div class="ac43${desk2() ? ' one' : ''}">${desk2() ? '<span class="kh43">Ctrl Enter to send</span>' : `<button class="g" onclick="document.getElementById('fi43').click()">${ic2('plus', 18)}${s.shot ? 'New screenshot' : 'Screenshot'}</button>`}<button class="p" id="sd43" onclick="su43send()">${ic2('send', 18)}Send to Hayden</button></div>
+    <div class="ac43${desk2() ? ' one' : ''}">${desk2() ? '<span class="kh43">Ctrl Enter to send</span>' : `<button class="g" onclick="document.getElementById('fi43').click()">${ic2('plus', 16)}${s.shot ? 'New screenshot' : 'Screenshot'}</button>`}<button class="p" id="sd43" onclick="su43send()">${ic2('send', 16)}Send to Hayden</button></div>
     <input type="file" id="fi43" accept="image/*" hidden onchange="su43file(this.files[0]);this.value=''"></div>
     </div>`; }
 const ver63 = () => Math.max(0, ...[...document.querySelectorAll('script[src],link[href]')].map(e => +(((e.getAttribute('src') || e.getAttribute('href') || '').match(/\?v=(\d+)/) || [])[1] || 0)));
@@ -468,7 +468,7 @@ window.su43open = () => { const rows = st().rows || []; let sh = document.getEle
   if (!sh){ sh = document.createElement('div'); sh.id = 'sh43'; sh.className = 'sh43'; sh.setAttribute('role', 'dialog'); sh.setAttribute('aria-modal', 'true'); sh.setAttribute('aria-label', 'Sent to Hayden'); document.body.appendChild(sh);
     sh.addEventListener('click', e => { if (e.target === sh) su43close(); }); }
   const when = t => t ? new Date(t).toLocaleString('en-AU', { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', timeZone: 'Australia/Sydney' }) : '';
-  sh.innerHTML = `<div class="sp43"><div class="sph43"><h2>Sent to Hayden</h2><button class="x" onclick="su43close()" aria-label="Close">${ic2('x', 18)}</button></div><div class="spb43">${rows.map(r => {
+  sh.innerHTML = `<div class="sp43"><div class="sph43"><h2>Sent to Hayden</h2><button class="x" onclick="su43close()" aria-label="Close">${ic2('x', 16)}</button></div><div class="spb43">${rows.map(r => {
     const [kl, kc] = KIND43[r.kind] || KIND43.problem, [sw, sc] = STAT43[r.status] || STAT43.new;
     return `<section class="th43"><div class="thm43"><span class="tk" style="background:${kc}">${kl}</span><span class="ts" style="color:${sc}">${sw}</span>${r.screen ? `<span class="tw">${esc(r.screen)}</span>` : ''}</div>
       <div class="bu43 me"><p>${esc(r.what)}</p><small>You, ${when(r.at)}</small></div>
@@ -489,8 +489,8 @@ window.su43send = async () => { const s = st(); s.what = (document.getElementByI
   try { await sup('report', { kind: s.kind, how_bad: null, screen: s.screen, what: s.what, shot: s.shot,
       device: `${desk2() ? 'Computer' : 'Phone'}, ${innerWidth}x${innerHeight}, ${navigator.userAgent.slice(0, 120)}`, app_version: String(ver) });
     S.sup43 = { tab: 'report', kind: 'problem', bad: 'annoying', screen: '', what: '', shot: null, q: s.q, rows: s.rows }; su43draw();
-    const ok = document.getElementById('sd43'); if (ok){ ok.classList.add('ok'); ok.innerHTML = ic2('check', 18) + 'Sent'; setTimeout(() => { if (ok.isConnected){ ok.classList.remove('ok'); ok.innerHTML = ic2('send', 18) + 'Send to Hayden'; } }, 2500); } }
-  catch (e) { if (btn){ btn.disabled = false; btn.innerHTML = ic2('send', 18) + 'Send to Hayden'; } toast(e.message + '. Your words are kept, try again.'); } };
+    const ok = document.getElementById('sd43'); if (ok){ ok.classList.add('ok'); ok.innerHTML = ic2('check', 16) + 'Sent'; setTimeout(() => { if (ok.isConnected){ ok.classList.remove('ok'); ok.innerHTML = ic2('send', 16) + 'Send to Hayden'; } }, 2500); } }
+  catch (e) { if (btn){ btn.disabled = false; btn.innerHTML = ic2('send', 16) + 'Send to Hayden'; } toast(e.message + '. Your words are kept, try again.'); } };
 // paste or drop a screenshot onto the form
 document.addEventListener('paste', e => { if (S.tab !== 'support' || st().tab !== 'report') return; const f = [...(e.clipboardData?.files || [])].find(x => /^image\//.test(x.type)); if (!f) return; e.preventDefault(); su43file(f); });
 document.addEventListener('dragover', e => { if (S.tab === 'support' && document.getElementById('rf43') && [...(e.dataTransfer?.types || [])].includes('Files')){ e.preventDefault(); document.getElementById('rf43').classList.add('dz43'); } });

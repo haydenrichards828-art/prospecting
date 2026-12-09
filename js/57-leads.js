@@ -32,7 +32,7 @@
       const c = dueCls(l), nt = (l.notes || [])[0], body = nt ? String(nt.body || '').replace(/\s+/g, ' ').trim() : '';
       const nx = `<span class="nx54 ${c}"><b>${esc(dueTxt(l))}</b><i>${esc(nextTxt(l))}</i></span>`;
       const ln = body ? `<span class="ln54"><span title="${esc(body)}"><time>${esc(dayMon(nt.at || nt.created_at || ''))}</time>${esc(body)}</span></span>` : '<span class="ln54 q"><span>No notes yet</span></span>';
-      const cl = call ? `<span class="cl54">${call.outerHTML}</span>` : '<span class="cl54 no"><i aria-label="No number">' + ic2('phone', 18) + '</i></span>';
+      const cl = call ? `<span class="cl54">${call.outerHTML}</span>` : '<span class="cl54 no"><i aria-label="No number">' + ic2('phone', 16) + '</i></span>';
       row.innerHTML = n3.outerHTML + ab.outerHTML + nx + ln + cl;
       row.classList.add('e54' + (c || 'n')); });
     return div.innerHTML; }; })(window.leadsTable3);
@@ -59,7 +59,7 @@
   function facts(){ const g = document.querySelector('#sheet .fg40'); if (!g || g.dataset.n54) return; g.dataset.n54 = 1;
     g.querySelectorAll('.ft40').forEach(b => { const k = ((b.getAttribute('onclick') || '').match(/'(\w+)'\)/) || [])[1], ic = ICO[k]; if (!ic) return;
       const lab = b.querySelector('i'); if (lab && SHORT[lab.textContent]) lab.textContent = SHORT[lab.textContent];
-      b.insertAdjacentHTML('afterbegin', `<span class="fi54" style="color:${ic[1]}">${ic2(ic[0], 18)}</span>`); });
+      b.insertAdjacentHTML('afterbegin', `<span class="fi54" style="color:${ic[1]}">${ic2(ic[0], 20)}</span>`); });
     const n = document.querySelector('#sheet .fh40 span'); if (n){ const k = +(n.textContent.match(/\d/) || [0])[0];
       n.innerHTML = `<span class="pb54" role="img" aria-label="${k} of 4 known">${[0, 1, 2, 3].map(i => `<i class="${i < k ? 'on' : ''}"></i>`).join('')}</span>`; } }
   function panel(id){ const sh = document.getElementById('sheet'), l = lead(id); if (!sh || !l || !sh.classList.contains('lsheet')) return;

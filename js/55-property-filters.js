@@ -50,7 +50,7 @@
   // The bar is only the Filters button (with how many are on) and Clear (7 Dec: Hayden asked for no sort buttons, chips or count here).
   const bar = () => { const k = count();
     return `<div class="lf44"><div class="lf44b">
-      <button class="lf44f${k ? ' on' : ''}" onclick="lf44open()" aria-label="Filters">${ic2('filter', 18)}<span>Filters</span>${k ? `<i>${k}</i>` : ''}</button>
+      <button class="lf44f${k ? ' on' : ''}" onclick="lf44open()" aria-label="Filters">${ic2('filter', 16)}<span>Filters</span>${k ? `<i>${k}</i>` : ''}</button>
       ${k ? `<button class="clr" onclick="lf44clear()">Clear</button>` : ''}</div></div>`; };
 
   window.listingsHTML = (function(orig){ return function(){

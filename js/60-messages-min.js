@@ -18,11 +18,11 @@
     const row = (ic, k, v) => v ? `<div class="r60"><span>${ic}</span><div><b>${esc(v)}</b><em>${k}</em></div></div>` : '';
     const btn = (ic, l2, act) => `<button class="rb60" onclick="${act}"><span>${ic}</span>${l2}</button>`;
     a.dataset.b60 = S.ib.sel;
-    a.innerHTML = `<div class="tp60"><button onclick="ipClose60()" aria-label="Close contact info" title="Close">${ic2('x', 18)}</button><b>Contact info</b></div>
+    a.innerHTML = `<div class="tp60"><button onclick="ipClose60()" aria-label="Close contact info" title="Close">${ic2('x', 16)}</button><b>Contact info</b></div>
       <div class="hc60">${av15(t, 'xl60')}<h3>${esc(l.name || t.name)}</h3>${ph ? `<p>${esc(fmtPh2(ph))}</p>` : ''}${l.stage ? `<i>${esc(l.stage)}</i>` : ''}</div>
       <div class="ab60">${ph ? `<a class="rb60" href="tel:${esc(digits15(ph))}"><span>${i15('call', 20)}</span>Call</a>` : ''}${l.id ? btn(ic2('user', 20), 'Lead', `openLead(${+l.id})`) : ''}${ph ? btn(ic2('check', 20), 'Copy', `navigator.clipboard.writeText('${esc(digits15(ph))}');toast('Number copied')`) : ''}</div>
-      <div class="sx60">${row(ic2('pin', 18), 'Address', l.address)}${row(ic2('cal', 18), 'Next step', l.next)}${row(ic2('msg', 18), 'OK to message', l.ok)}</div>
-      ${t.via ? `<div class="sx60">${row(ic2('send', 18), 'Messages go by', t.via)}</div>` : ''}`; }
+      <div class="sx60">${row(ic2('pin', 16), 'Address', l.address)}${row(ic2('cal', 16), 'Next step', l.next)}${row(ic2('msg', 16), 'OK to message', l.ok)}</div>
+      ${t.via ? `<div class="sx60">${row(ic2('send', 16), 'Messages go by', t.via)}</div>` : ''}`; }
 
   new MutationObserver(() => { tidy(); try { info(); } catch {} const ib = document.querySelector('.ib15'); if (ib && typeof S !== 'undefined' && S.ip60 && !ib.classList.contains('ip60')) ib.classList.add('ip60'); if (busy || !document.querySelector('.ib15') || typeof S === 'undefined' || !S.ib || S.ib.view !== 'needs' || !desk2()) return;
     const first = document.querySelector('.wls15 .wr15'); if (!first) return;
@@ -59,7 +59,7 @@ html .ib15 aside.ip[data-b60]{padding:0!important;overflow-y:auto}
 html.nl .wl15 .two41{margin:0 17px 0 0!important;padding:0!important;gap:0!important}
 html.nl .wl15 .two41 .rw.b{display:flex!important;align-items:center!important;gap:12px!important;width:100%;min-height:60px!important;padding:8px 12px!important;border:0!important;border-bottom:1px solid var(--line2,#232831)!important;border-radius:0!important;background:none!important;text-align:left}
 html.nl .wl15 .two41 .rw.b:hover{background:var(--sub,#1e232b)!important}
-html.nl .wl15 .two41 .rw.b>svg{flex:none;width:36px!important;height:36px!important;padding:9px;box-sizing:border-box;border-radius:50%;background:#1e3a5f;color:#93c0ff}
+html.nl .wl15 .two41 .rw.b>svg{flex:none;width:36px!important;height:36px!important;padding:8px;box-sizing:border-box;border-radius:50%;background:#1e3a5f;color:#93c0ff}
 html.nl .wl15 .two41 .rw.b .nm{flex:1;font-size:14px!important;font-weight:400!important;color:#f2f4f7}
 `; document.head.appendChild(st);
 })();

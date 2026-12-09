@@ -171,7 +171,7 @@ const queue = tid => st().hos.filter(h => h.toTeam === tid && h.state === 'waiti
 .fl41 .rm41{flex:none;width:24px;height:24px;margin-right:-6px;border:0;border-radius:4px;background:none;color:var(--t2);cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center}
 .im41{position:relative;width:132px;height:92px;border-radius:8px;overflow:hidden;border:1px solid #2c333d;background:#2a303a;cursor:pointer;padding:0}
 .im41 img{width:100%;height:100%;object-fit:cover;display:block}.im41 span{position:absolute;left:0;right:0;bottom:0;padding:4px 6px;background:color-mix(in srgb,var(--base) 88%,transparent);color:#fff;font-size:12px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cp41{position:relative;padding:4px 24px 18px}.cp41 .bx41{border:1px solid #636b79;border-radius:8px;background:#1a1f26}
+.cp41{position:relative;padding:4px 24px 18px}.cp41 .bx41{border:1px solid #636b79;border-radius:4px;background:#1a1f26}
 .cp41 textarea,.ta41{display:block;width:100%;box-sizing:border-box;resize:none;padding:12px 14px;border:0;background:transparent;color:var(--t1);font:inherit;font-size:14px;min-height:60px;outline:none}
 .ta41{border:1px solid #636b79;border-radius:8px;background:#1a1f26;min-height:64px}
 .cp41 .fs41{margin:0;padding:0 10px 8px}

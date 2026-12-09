@@ -133,7 +133,7 @@
 
   let cur = null;
   window.paint61 = function(){ const r = cur; if (!r) return; const fc = document.getElementById('fc61'); if (!fc) return; const d = cache[r.property_id] || (r._d61);
-    fc.innerHTML = `${facts(r, d)}<a class="b2 sv61" href="${svUrl(r)}" target="_blank" rel="noopener">${ic2('ext', 18)}Google Maps</a>`; };
+    fc.innerHTML = `${facts(r, d)}<a class="b2 sv61" href="${svUrl(r)}" target="_blank" rel="noopener">${ic2('ext', 16)}Google Maps</a>`; };
   // HAY-58: the street photo shows first when Google has one; Street | Block switches in place, Google Maps is the only way out
   window.mode61 = function(st){ const ph = document.getElementById('mp61'); if (!ph) return; ph.classList.toggle('svm61', !!st);
     ph.querySelectorAll('.sw61 button').forEach((b, i) => { const on = (i === 0) === !!st; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }); };
@@ -142,7 +142,7 @@
     ph.querySelector('.sw61').addEventListener('pointerdown', e => e.stopPropagation()); mode61(1); }).catch(() => {}); };
 
   window.bigPhoto = function(id){ const r = queue().find(x => x.property_id === id); if (!r) return; cur = r; mp = null;
-    if (r.lat == null || r.lng == null){ openSheet2(esc(r.street_address || 'House'), `<p class="note">No map position for this home yet.</p><a class="b2 pri" href="${svUrl(r)}" target="_blank" rel="noopener">${ic2('ext', 18)}Google Maps</a>`); return; }
+    if (r.lat == null || r.lng == null){ openSheet2(esc(r.street_address || 'House'), `<p class="note">No map position for this home yet.</p><a class="b2 pri" href="${svUrl(r)}" target="_blank" rel="noopener">${ic2('ext', 16)}Google Maps</a>`); return; }
     openSheet2(esc([r.street_address, r.suburb].filter(Boolean).join(', ') || 'House'), `<div class="bl61" id="bl61"><div class="ph61" id="mp61" role="img" aria-label="Aerial photo with lot lines. Scroll or pinch to zoom, drag to move."><div class="st61"></div><span class="credit">Imagery and lots © NSW Spatial Services · Planning © NSW DPHI</span></div><div class="fc61" id="fc61"></div></div>`);
     $('#sheet').classList.add('wide2', 'wide61'); paint61(); setTimeout(() => mapInit(r), 0); street61(r);
     const early = d => { if (cur !== r) return; r._d61 = d; paint61(); if (d.lot && !r._fit61 && fitLot()) r._fit61 = 1; else if (d.lot) refresh(); };
@@ -159,18 +159,18 @@
 .ly61 img,.ly61 svg{position:absolute;pointer-events:none;-webkit-user-drag:none}.ly61 .ln61,.ly61 svg{inset:0;width:100%;height:100%}.ly61 .t61,.ly61 .b61{max-width:none}
 .ly61 .ln61 path{fill:none;stroke:#facc15;stroke-opacity:.75;stroke-width:1;vector-effect:non-scaling-stroke}
 .ly61 svg polygon{fill:rgba(37,99,235,.18);stroke:#93c0ff;stroke-width:4;vector-effect:non-scaling-stroke;stroke-linejoin:round}
-.ph61 .credit{position:absolute;right:6px;bottom:4px;z-index:3;font-size:10px;color:rgba(255,255,255,.75);text-shadow:0 1px 2px #000}
+.ph61 .credit{position:absolute;right:6px;bottom:4px;z-index:3;font-size:12px;color:#fff;opacity:.8;text-shadow:0 1px 2px #000}
 .fc61{display:flex;flex-direction:column}
-.f61{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line2,#232831)}
+.f61{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line2,#232831)}
 .f61>span{flex:none;width:32px;height:32px;display:grid;place-items:center;background:var(--sub,#1e232b);color:#93c0ff;border-radius:2px}
 .f61 div{display:flex;flex-direction:column;min-width:0}.f61 b{font-size:15px;line-height:20px;font-weight:600;color:#f2f4f7}.f61 em{font-style:normal;font-size:12px;line-height:16px;color:var(--t3)}
-.f61.ok>span{color:#86efac}.f61.ok b{color:#86efac}.f61.wn>span{color:#fca5a5}
+.f61.ok>span{color:#7ee2a8}.f61.ok b{color:#7ee2a8}.f61.wn>span{color:#fca5a5}
 .sv61{margin-top:16px;justify-content:center}
 .si61{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:2;display:none;pointer-events:none}
 .ph61.svm61 .si61{display:block}.ph61.svm61{cursor:default}.ph61 .sc61{display:none}.ph61.svm61 .sc61{display:block}.ph61.svm61 .credit:not(.sc61){display:none}
 .sw61{position:absolute;left:8px;top:8px;z-index:4;display:flex;gap:2px}
 .sw61 button{height:36px;min-width:72px;padding:0 12px;border:0;border-radius:0;background:color-mix(in srgb,var(--base,#171b21) 92%,transparent);color:#c9d1db;font-family:inherit;font-size:12px;font-weight:700;line-height:1;cursor:pointer}
-.sw61 button:first-child{border-radius:2px 0 0 2px}.sw61 button:last-child{border-radius:0 2px 2px 0}.sw61 button.on{background:#1e3a5f;color:#93c0ff}
+.sw61 button:first-child{border-radius:2px}.sw61 button:last-child{border-radius:2px}.sw61 button.on{background:#1e3a5f;color:#93c0ff}
 .no61{margin:12px 0 0;font-size:13px;color:var(--t3)}
 .ld61{display:flex;flex-direction:column;gap:8px}.sk61{height:46px;margin-top:8px;background:var(--sub,#1e232b);border-radius:2px;animation:sk61 1.2s ease-in-out infinite alternate}
 @media (prefers-reduced-motion:reduce){.ly61{transition:none}}

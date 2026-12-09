@@ -65,7 +65,7 @@ async function one([w,h,dev,n,f]){const p=await b.newPage({viewport:{width:w,hei
    if(cs.backgroundColor!=='rgba(0, 0, 0, 0)'&&(rc.width>12||rc.height>12)&&!e.matches('svg,svg *,img,canvas,input[type=range],i,u'))add('bg',cs.backgroundColor,e);
    for(const s of ['Top','Left'])if(parseFloat(cs['border'+s+'Width'])>0&&cs['border'+s+'Style']!=='none'){const c=cs['border'+s+'Color'];if(!/, 0\)$/.test(c))add('border',c,e);}
    if(cs.boxShadow!=='none')add('shadow',cs.boxShadow.replace(/rgba?\([^)]*\)/g,'c'),e);
-   if(e.tagName==='svg')add('icon',Math.round(rc.width)+'',e);else if(e.matches('i.ti'))add('icon',Math.round(parseFloat(cs.fontSize))+'',e);
+   if(e.tagName==='svg'&&rc.width<=64)add('icon',Math.round(rc.width)+'',e);// bigger svgs are drawings (map outlines), not iconselse if(e.matches('i.ti'))add('icon',Math.round(parseFloat(cs.fontSize))+'',e);
    if(!e.matches('svg *,input[type=checkbox],input[type=radio]'))for(const v of [cs.paddingTop,cs.paddingLeft,cs.rowGap,cs.columnGap,cs.marginTop])if(v&&v!=='normal'&&parseFloat(v)>0&&parseFloat(v)<=40)add('space',Math.round(parseFloat(v))+'',e);
    if(e.matches('button,a[href],[onclick],input,select')){if(e.matches('button:not(.r2),input:not([type=checkbox]):not([type=radio]):not([type=range]),select')&&rc.height>=20&&rc.height<=64&&!e.innerText.trim().includes('\n'))add('ctlH',Math.round(rc.height)+'',e);
      if((rc.width<24||rc.height<24)&&!e.matches('input[type=checkbox],input[type=radio]'))out.small.push((e.getAttribute('aria-label')||e.textContent.trim()||e.className).slice(0,25)+' '+Math.round(rc.width)+'x'+Math.round(rc.height))}}

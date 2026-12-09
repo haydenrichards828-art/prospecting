@@ -45,7 +45,7 @@ html.nl{--t3:#9aa3b0}
 html.nl .seg{gap:2px!important;padding:0!important;background:none!important}
 html.nl .seg button{background:var(--btn)!important;color:#f2f4f7!important;border-radius:0!important}
 html.nl .seg button.on{background:var(--acc)!important;color:#fff!important}
-html.nl .seg button:first-child{border-radius:2px 0 0 2px!important}html.nl .seg button:last-child{border-radius:0 2px 2px 0!important}
+html.nl .seg button:first-child{border-radius:2px!important}html.nl .seg button:last-child{border-radius:2px!important}
 
 /* Card drops list (9 Dec): flat rows like the walk list. Bold name, small grey line under it, action on the right */
 html.nl .ds16{background:none!important;border:0!important;border-radius:0!important;margin:0 0 18px!important}
@@ -101,7 +101,7 @@ html.nl .cd3:hover{background:var(--sub)!important}html.nl .cd3:hover::before{op
 html.nl .cd3 .cn3{cursor:pointer}
 html.nl .cd3 .ph3{background:var(--sub)!important;border:0!important;border-radius:2px!important;color:var(--t3)}
 html.nl .cd3:hover .ph3{background:var(--rowbg)!important}
-html.nl .bm3{margin-top:auto!important;height:40px!important;border:0!important;border-top:1px solid var(--line2,#232831)!important;border-radius:0!important;background:none!important;color:var(--t2)!important;justify-content:flex-start!important;padding:0 12px!important;font-size:13px!important}
+html.nl .bm3{margin-top:auto!important;height:36px!important;border:0!important;border-top:1px solid var(--line2,#232831)!important;border-radius:0!important;background:none!important;color:var(--t2)!important;justify-content:flex-start!important;padding:0 12px!important;font-size:13px!important}
 html.nl .bm3:hover{color:#f2f4f7!important;background:var(--sub)!important}
 html.nl .be3{padding:16px 12px;color:var(--t3);font-size:13px}
 
@@ -134,7 +134,7 @@ html.nl .bd3 .cd3 .ph3{flex:0 0 48px!important;width:48px!important;height:48px!
 html.nl .bd3 .cd3 .ph3 img{width:100%;height:100%;object-fit:cover}
 html.nl .bd3 .cd3.c16 .cn3{font-size:14px!important;line-height:18px!important}
 html.nl .bd3 .cd3.c16 .ca3{font-size:13px!important;line-height:17px!important}
-html.nl .bd3 .cd3.c16 .ck3{margin-top:1px!important;line-height:18px!important}
+html.nl .bd3 .cd3.c16 .ck3{margin-top:0!important;line-height:18px!important}
 html.nl .bd3 .cd3 .cb3 .call{width:32px!important;height:32px!important}
 }
 
@@ -145,7 +145,7 @@ html.nl .wl15 .lh15 b{display:none!important}
 html.nl .wl15 .lh15 button.sm{height:30px!important;min-height:0!important;padding:0 10px!important;border:0!important;border-radius:2px!important;background:var(--sub)!important;color:var(--t2)!important;font-size:13px!important}
 html.nl .wl15 .ch15{gap:2px!important}
 html.nl .wl15 .ch15 button{height:30px!important;min-height:0!important;padding:0 12px!important;border:0!important;border-radius:0!important;background:var(--btn)!important;color:var(--t2)!important;font-size:13px!important;font-weight:600!important}
-html.nl .wl15 .ch15 button:first-child{border-radius:2px 0 0 2px!important}html.nl .wl15 .ch15 button:last-child{border-radius:0 2px 2px 0!important}
+html.nl .wl15 .ch15 button:first-child{border-radius:2px!important}html.nl .wl15 .ch15 button:last-child{border-radius:2px!important}
 html.nl .wl15 .ch15 button.on{background:#1e3a5f!important;color:#fff!important}
 html.nl .wl15 .two41 .rw{min-height:44px!important;border-radius:0!important;background:none!important;border-bottom:1px solid var(--line2,#232831)!important}
 html.nl .wl15 .two41 .rw:hover,html.nl .wl15 .two41 .rw.on{background:var(--sub)!important}
@@ -162,16 +162,16 @@ html.nl .ib15 button.b2:not(.pri){border:0!important;border-radius:2px!important
 html.nl .pp44 .lt3:not(.h):not(.gh44){min-height:64px!important;padding-top:6px!important;padding-bottom:6px!important}
 html.nl .pp44 .th42{width:48px!important;height:48px!important;flex:0 0 48px!important;border-radius:2px!important;overflow:hidden;background:var(--sub)!important;color:var(--t3)!important}
 html.nl .pp44 .nn14 b{font-size:14px!important;font-weight:600!important}html.nl .pp44 .na14{font-size:13px!important;color:var(--t2)!important}
-html.nl .pp44 .ab15{display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:1px!important}
+html.nl .pp44 .ab15{display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:2px!important}
 html.nl .pp44 .ab15 .tg14.pc44{padding:0!important;background:none!important;border:0!important;font-size:14px!important;font-weight:600!important;color:#f2f4f7!important;line-height:19px}
 html.nl .pp44 .ab15 .tg14.pc44.od{color:#fca5a5!important}html.nl .pp44 .ab15 .tg14.pc44.ok{color:#f2f4f7!important}
 html.nl .pp44 .ab15 .sp42{font-style:normal;font-size:13px!important;color:var(--t3)!important;line-height:17px}
 html.nl .pp44 .ac44{gap:2px!important;align-items:center}
 html.nl .pp44 .ac44>button:not(.cl){height:32px!important;min-height:0!important;padding:0 12px!important;border:0!important;border-radius:0!important;background:var(--btn)!important;color:#f2f4f7!important;font-size:13px!important;font-weight:600!important}
-html.nl .pp44 .ac44>button.go{background:var(--btn)!important;color:#86efac!important}
+html.nl .pp44 .ac44>button.go{background:var(--btn)!important;color:#7ee2a8!important}
 html.nl .pp44 .ac44>button:not(.cl):hover{background:#343b47!important}
-html.nl .pp44 .ac44>button:not(.cl):first-child{border-radius:2px 0 0 2px!important}
-html.nl .pp44 .ac44>button:not(.cl):nth-last-child(2),html.nl .pp44 .ac44>button:not(.cl):has(+ i.od44){border-radius:0 2px 2px 0!important}
+html.nl .pp44 .ac44>button:not(.cl):first-child{border-radius:2px!important}
+html.nl .pp44 .ac44>button:not(.cl):nth-last-child(2),html.nl .pp44 .ac44>button:not(.cl):has(+ i.od44){border-radius:2px!important}
 html.nl .pp44 .ac44 .od44{display:none!important}
 html.nl .pp44 .ac44>button.cl{width:32px!important;height:32px!important;min-height:0!important;margin-left:10px!important;border-radius:2px!important}
 html.nl .pp44 .gh44{min-height:44px!important}

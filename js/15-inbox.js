@@ -206,13 +206,13 @@ const MODES15 = { needs: 'Only when it needs me', every: 'Every message', never:
 @media (max-width:899px){.ib15:not(.chat) .il{overflow:visible}}
 @media (min-width:900px) and (max-width:1199px){.ib15{grid-template-columns:300px minmax(0,1fr) auto}.ib15.noside{grid-template-columns:300px minmax(0,1fr)}.ib15 .ch15{gap:6px}.ib15 .ch15 button{padding:0 10px}.ib15 aside.ip[aria-label="Lead details"]{display:none}}
 @media (min-width:1200px){.ib15{grid-template-columns:340px minmax(0,1fr) auto}.ib15.noside{grid-template-columns:340px minmax(0,1fr)}}
-.ib15{--wg:var(--accT);--wgt:color-mix(in srgb,var(--acc) 22%,#151a21);--wgb:color-mix(in srgb,var(--acc) 55%,#151a21);--wout:var(--wgt);--win:#2a303a;--wtx:#f2f4f7;--ldT:var(--accT);--apT:var(--ok)}
+.ib15{--wg:var(--accT);--wgt:#162544;--wgb:color-mix(in srgb,var(--acc) 55%,#151a21);--wout:var(--wgt);--win:#2a303a;--wtx:#f2f4f7;--ldT:var(--accT);--apT:var(--ok)}
 .ib15 .vh15{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .ib15 .wl15{padding:12px 0 16px;display:flex;flex-direction:column}
 .ib15 .wl15>.lh15{flex-direction:row;align-items:center;gap:10px;min-height:44px;margin:0 16px 8px 20px;padding:0}
 .ib15 .lh15 .sm{height:32px;min-height:0;padding:0 12px;border-radius:999px}.ib15 .lh15 h2{flex:1;margin:0;font-size:20px;line-height:28px;font-weight:700;color:var(--t1)}.ib15 .lh15 b{flex:none;max-width:50%}
-.ib15 .sr15b{display:flex;align-items:center;gap:14px;height:40px;margin:0 16px 12px;padding:0 16px;border-radius:999px;background:var(--rowbg);color:var(--t3);cursor:text;flex:none}
-.ib15 .sr15b input{flex:1;min-width:0;height:40px;min-height:0;padding:0;border:0;background:transparent;color:var(--t1);font:inherit;font-size:14px;outline:none}
+.ib15 .sr15b{display:flex;align-items:center;gap:14px;height:36px;margin:0 16px 12px;padding:0 16px;border-radius:999px;background:var(--rowbg);color:var(--t3);cursor:text;flex:none}
+.ib15 .sr15b input{flex:1;min-width:0;height:36px;min-height:0;padding:0;border:0;background:transparent;color:var(--t1);font:inherit;font-size:14px;outline:none}
 .ib15 .ch15{display:flex;gap:8px;margin:0 16px 8px;flex:none}
 .ib15 .ch15 button{height:32px;min-height:0;padding:0 12px;white-space:nowrap;border-radius:999px;border:1px solid var(--line2);background:transparent;color:var(--t2);font-size:13px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
 .ib15 .ch15 button:hover{background:var(--sub)}.ib15 .ch15 button.on{background:var(--wgt);border-color:transparent;color:var(--wg)}
@@ -245,19 +245,19 @@ const MODES15 = { needs: 'Only when it needs me', every: 'Every message', never:
 .ib15 button.hw15{cursor:pointer}
 .ib15 .hn15{min-width:0;display:flex;flex-direction:column}
 .ib15 .hd15 h2{font-size:16px;line-height:22px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ib15 .hd15 p{margin:0;font-size:13px;line-height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ib15 .ha15{display:flex;align-items:center;gap:4px;flex:none}.ib15 .ha15 .ob{width:40px;height:40px;min-height:0;padding:0;justify-content:center;font-size:0;gap:0;border:0;border-radius:999px;background:none;color:var(--t2)}.ib15 .ha15 .ob svg{width:20px;height:20px}.ib15 .ha15 .ob:hover{background:var(--sub);color:var(--t1)}
+.ib15 .ha15{display:flex;align-items:center;gap:4px;flex:none}.ib15 .ha15 .ob{width:36px;height:36px;min-height:0;padding:0;justify-content:center;font-size:0;gap:0;border:0;border-radius:999px;background:none;color:var(--t2)}.ib15 .ha15 .ob svg{width:20px;height:20px}.ib15 .ha15 .ob:hover{background:var(--sub);color:var(--t1)}
 .ib15 .ic15{width:40px;height:40px;flex:none;border-radius:999px;border:0;background:none;color:var(--t2);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;text-decoration:none}
 .ib15 .ic15:hover{background:var(--sub);color:var(--t1)}
 /* messages */
 .ib15 .ic:has(.wm15){background:var(--base) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240' fill='none' stroke='%23ffffff' stroke-opacity='.06' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M22 44l18-15 18 15v20H22z M34 64V52h12v12'/%3E%3Cpath d='M150 20a9 9 0 1 1 0 18 9 9 0 0 1 0-18m6 15l18 18m-6-6l5-5m-1 11l5-5'/%3E%3Cpath d='M196 96h28v20h-16l-8 7v-7h-4z'/%3E%3Cpath d='M92 120v42m0-42h34v20H92'/%3E%3Cpath d='M30 150a14 14 0 0 1 28 0c0 10-14 24-14 24s-14-14-14-24m14 0v.1'/%3E%3Cpath d='M180 176c2 9 9 16 18 18l4-4 7 3v7c-17 0-31-14-31-31h7l3 7z'/%3E%3Cpath d='M92 24h22v28H92zm5 7h12m-12 6h12m-12 6h7'/%3E%3Cpath d='M118 200l6 6 12-12'/%3E%3Cpath d='M20 214h30v14H20zm6-4v4m18-4v4'/%3E%3C/svg%3E") repeat}
 .ib15 .wm15{background:none;padding:12px 6% 16px;display:flex;flex-direction:column}
 .ib15 .dy15{display:flex;justify-content:center;margin:10px 0 6px}
-.ib15 .dy15 span,.ib15 .dy15 button{padding:4px 12px;border-radius:8px;background:#1a1f26;color:var(--t2);font-size:12px;line-height:18px;font-weight:600;border:0}
+.ib15 .dy15 span,.ib15 .dy15 button{padding:4px 12px;border-radius:4px;background:#1a1f26;color:var(--t2);font-size:12px;line-height:18px;font-weight:600;border:0}
 .ib15 .dy15 button{cursor:pointer;color:var(--t1)}.ib15 .dy15 button:hover{background:var(--btn)}
 .ib15 .bu15{display:flex;align-items:flex-start;gap:8px;margin-top:2px}.ib15 .bu15.f{margin-top:10px}
 .ib15 .bu15.me{justify-content:flex-end}
 .ib15 .sp15a{flex:none;width:28px}
-.ib15 .bb15{position:relative;max-width:min(65%,560px);padding:6px 10px 8px;border-radius:8px;background:var(--win);color:var(--wtx);font-size:14px;line-height:20px;overflow-wrap:anywhere}
+.ib15 .bb15{position:relative;max-width:min(65%,560px);padding:6px 10px 8px;border-radius:4px;background:var(--win);color:var(--wtx);font-size:14px;line-height:20px;overflow-wrap:anywhere}
 .ib15 .bu15.me .bb15{background:var(--wout)}
 .ib15 .bu15.f.th .bb15::before,.ib15 .bu15.f.me .bb15::before{content:"";position:absolute;top:0;width:16px;height:12px;background:inherit}
 .ib15 .bu15.f.th .bb15::before{left:-8px;clip-path:polygon(0 0,100% 0,100% 100%,50% 100%)}.ib15 .bu15.f.me .bb15::before{right:-8px;clip-path:polygon(0 0,100% 0,50% 100%,0 100%)}

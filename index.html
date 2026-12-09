@@ -187,7 +187,7 @@ body.srch header nav{display:none}body.srch .hsearch{max-width:none;flex:1 1 aut
 .lsave button{width:100%;min-height:56px;font-size:16px;transition:background .2s}.lsave button.saved{background:var(--good);border-color:var(--good);color:#fff}.lsave button.err{background:var(--bad);border-color:var(--bad);color:#fff}
 .card.lead{padding:12px 14px;margin-bottom:8px;cursor:pointer}.lname{font-weight:600;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lmeta{font-size:13px;margin-top:4px;color:var(--muted)}.lmeta .ti{font-size:14px;margin-right:2px}
-.lcall{display:flex;align-items:center;justify-content:center;width:46px;height:46px;border-radius:8px;background:var(--accent-bg);color:var(--accent);flex:none}.lcall .ti{font-size:20px}
+.lcall{display:flex;align-items:center;justify-content:center;width:46px;height:46px;border-radius:4px;background:var(--accent-bg);color:var(--accent);flex:none}.lcall .ti{font-size:20px}
 .lsec{border-top:1px solid var(--line);margin-top:14px;padding-top:12px}.lsec summary{cursor:pointer;list-style:none;padding:2px 0}.lsec summary::-webkit-details-marker{display:none}
 .mcard{display:flex;gap:6px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}.mcard:last-child{border-bottom:0}
 .acts button.leadb{background:var(--accent-bg);color:var(--accent);border-color:transparent}
@@ -206,10 +206,10 @@ body.h-dialer .wrap{padding-bottom:16px!important}
 <link rel="preload" href="js/01-base.js?v=483" as="script">
 <link rel="preload" href="js/02-calls.js?v=464" as="script">
 <link rel="preload" href="js/03-leads-pipeline-settings.js?v=447" as="script">
-<link rel="stylesheet" href="v2.css?v=488">
+<link rel="stylesheet" href="v2.css?v=489">
 <script>/* New look switch: ?look=old turns it off, ?look=new turns it on; remembered on this device */
 (function(){try{var q=new URLSearchParams(location.search).get('look');if(q)localStorage.setItem('look',q);if(localStorage.getItem('look')!=='old')document.documentElement.classList.add('nl')}catch(e){document.documentElement.classList.add('nl')}})();</script>
-<link rel="stylesheet" href="look.css?v=14">
+<link rel="stylesheet" href="look.css?v=15">
 </head>
 <body>
 <div id="app"></div>
@@ -1670,7 +1670,7 @@ if (!DEMO && "serviceWorker" in navigator && location.protocol==="https:") navig
 <script src="js/12-needs-number-rail.js?v=436"></script>
 <script src="js/13-stats.js?v=423"></script>
 <script src="js/14-latest.js?v=489"></script>
-<script src="js/15-inbox.js?v=431"></script>
+<script src="js/15-inbox.js?v=432"></script>
 <script src="js/16-glmap.js?v=486"></script>
 <script src="js/17-photos.js?v=422"></script>
 <script src="js/18-add-person.js?v=422"></script>
@@ -1695,7 +1695,7 @@ if (!DEMO && "serviceWorker" in navigator && location.protocol==="https:") navig
 <script src="js/38-contacts.js?v=453"></script>
 <script src="js/39-appraisals.js?v=422"></script>
 <script src="js/40-facts.js?v=422"></script>
-<script src="js/41-teams.js?v=430"></script>
+<script src="js/41-teams.js?v=431"></script>
 <script src="js/42-fresh.js?v=425"></script>
 <script src="js/42-standard.js?v=422"></script>
 <script src="js/43-called.js?v=422"></script>
@@ -1709,13 +1709,13 @@ if (!DEMO && "serviceWorker" in navigator && location.protocol==="https:") navig
 <script src="js/52-call-board.js?v=471"></script>
 <script src="js/53-calls-list.js?v=436"></script>
 <script src="js/54-fold-groups.js?v=442"></script>
-<script src="js/55-property-filters.js?v=449"></script>
+<script src="js/55-property-filters.js?v=450"></script>
 <script src="js/56-polish.js?v=447"></script>
-<script src="js/57-leads.js?v=450"></script>
+<script src="js/57-leads.js?v=451"></script>
 <script src="js/58-what-is-wrong.js?v=461"></script>
-<script src="js/59-listing-page.js?v=459"></script>
-<script src="js/60-messages-min.js?v=469"></script>
-<script src="js/61-block.js?v=483"></script>
+<script src="js/59-listing-page.js?v=460"></script>
+<script src="js/60-messages-min.js?v=470"></script>
+<script src="js/61-block.js?v=484"></script>
 <script src="js/62-drop-around.js?v=488"></script>
 <script src="js/63-stay.js?v=506"></script>
 <script>
