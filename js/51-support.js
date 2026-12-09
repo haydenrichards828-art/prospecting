@@ -488,6 +488,12 @@ async function sup(action, body){
 .su43 .gr43 small{display:none}.su43 .gr43 b{font-weight:500}.su43 .gr43.on b{font-weight:600}
 .su43 .gr43 .ti43,.su43 .st43b .ti43{width:20px!important;height:20px!important;background:none!important}
 .su43 .gh43 .ti43{display:none}.su43 .gh43{padding-top:0}
+/* HAY-69 (9 Dec, Hayden: "thinner, maximise space"): a narrower guide column and shorter rows, so the video and steps get the room */
+.su43 .gr43{min-height:36px!important;padding:4px 10px!important;gap:10px!important}
+.su43 .sr43{height:36px}.su43 .sr43 input{height:34px}
+.su43 .gc43{gap:6px}.su43 .sr43,.su43 .gl43{margin:0!important}.su43 .gr43 b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (min-width:900px){#main .su43{gap:8px}.su43 .hw43{grid-template-columns:256px minmax(0,1fr);gap:0}.su43 .gd43{padding-left:16px}}
+@media (min-width:1500px){.su43 .hw43{grid-template-columns:280px minmax(0,1fr)}}
 @media (prefers-reduced-motion:reduce){.su43 .gr43>svg:last-child{transition:none}}
 @media (max-width:899px){
  #main .su43{gap:8px}.su43 .tb43{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-self:stretch}
