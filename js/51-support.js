@@ -132,7 +132,7 @@ const HOW43 = [
     'New call sheet makes one around an address or from open home enquiries.']],
   ['Follow up leads', 'pipeline', [
     'Open Pipeline, then Leads. Overdue follow ups are at the top with a red dot.',
-    'Tap a lead to open it. The green button rings them.',
+    'Tap a lead to open it. Call them from there.',
     'Add a note after you talk.',
     'Pick the next follow up. The lead moves down the list.',
     'The ⋯ menu has the rest: status, edit, what they want to buy, refer and hand over.']],

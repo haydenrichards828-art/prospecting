@@ -121,7 +121,7 @@ const G={
    await h.say(4,'New call sheet makes one around an address or from open home enquiries'); await h.click(h.btn('List','header button,.top2 button,button'),1200); await h.click(h.btn('New call sheet'),1300); await h.to(h.btn('Around an address')); await h.wait(800); },
  'pipeline':async h=>{
    await h.say(1,'Open Pipeline, then Leads. Overdue follow ups are at the top'); await h.nav('Pipeline'); await h.click(h.btn('Leads','aside button,aside a,nav button,nav a'),1500);
-   await h.say(2,'Tap a lead to open it. The green button rings them'); await h.to(h.css('.lt3:not(.h) a.call, .lt3:not(.h) button.cl, a[href^="tel:"]')).catch(()=>{}); await h.click(h.btn('Sam Carter'),1500);
+   await h.say(2,'Tap a lead to open it. Call them from there'); await h.click(h.btn('Sam Carter'),1300); await h.to(h.btn('Call 0','button,a')).catch(()=>{});
    await h.say(3,'Add a note after you talk'); await h.click(h.css('input[placeholder="Add a note"],textarea[placeholder="Add a note"]'),400); await h.type('Called, still looking in Balgownie'); await h.p.keyboard.press('Enter'); await h.wait(700);
    await h.say(4,'Pick the next follow up. It moves down the list'); await h.click(h.btn('1 week'),1300);
    await h.say(5,'The ⋯ menu has the rest: status, edit, refer, hand over'); await h.click(h.css('button.ldots2, [aria-label="More options"]'),1500); },
