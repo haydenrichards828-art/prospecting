@@ -3439,11 +3439,21 @@ html .er2 .nm em{display:block!important;-webkit-line-clamp:none!important;overf
    "N days late" under the Overdue heading: the heading already says it, so Next shows only what to do */
 html .ltab3.l54:not(.pt64) .ab15>.tg14{display:none!important}
 html .ltab3.l54 .lt3.e54od .nx54>b{display:none!important}
-/* 9 Dec, Hayden: everything that was behind ⋯ on the lead panel is now in sight (js/70-lead-strip.js) */
-html #sheet.s70 .lhead .lsub{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
-html #sheet .st70{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 8px;border-radius:6px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.05);color:var(--text,#e6e8ec);font-size:12px;font-weight:600;cursor:pointer}
-html #sheet .st70 b{font-weight:600}html #sheet .st70 svg{opacity:.7}html #sheet .st70:hover{border-color:rgba(255,255,255,.22)}
-html #sheet .ac70{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:6px;margin:10px 0 4px}
-html #sheet .ac70 button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:54px;padding:6px 2px;border-radius:8px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.035);color:#c4c9d2;font-size:12px;font-weight:500;cursor:pointer;white-space:nowrap}
-html #sheet .ac70 button:hover{border-color:rgba(255,255,255,.22);color:#fff}html #sheet .ac70 svg{opacity:.85}
+/* 9 Dec, Hayden: lead panel laid out like HubSpot, Follow Up Boss and Pipedrive (js/70-lead-strip.js) */
+html #sheet.s70 .lhead>div:first-child{position:relative}
+html #sheet .ed70{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;margin-left:4px;vertical-align:middle;border:0;border-radius:6px;background:transparent;color:#8b93a1;font-size:16px;cursor:pointer}
+html #sheet .ed70:hover{background:rgba(255,255,255,.08);color:#fff}
+html #sheet.s70 .lhead h3{display:inline}
+html #sheet.s70 .lhead .lsub{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-top:6px}
+html #sheet .st70{display:inline-flex;align-items:center;gap:5px;height:26px;padding:0 9px;border-radius:6px;border:0;background:rgba(255,255,255,.07);color:#e6e8ec;font-size:12.5px;font-weight:600;cursor:pointer}
+html #sheet .st70 b{font-weight:600}html #sheet .st70 svg{opacity:.65}html #sheet .st70:hover{background:rgba(255,255,255,.13)}
+html #sheet.s70 .lsub .tg23{display:contents!important}
+html #sheet.s70.p54 .lsub .tg23 .ta23{display:inline-flex!important;border:0!important;align-items:center;gap:4px;height:26px;padding:0 9px;border-radius:6px;border:0;background:transparent;color:#8b93a1;font-size:12.5px;font-weight:500;cursor:pointer}
+html #sheet.s70 .lsub .tg23 .ta23:hover{background:rgba(255,255,255,.07);color:#fff}
+html #sheet .ac70{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0 2px}
+html #sheet .ac70 button{display:flex;align-items:center;justify-content:center;gap:7px;height:38px;padding:0 6px;border-radius:7px;border:0;background:rgba(255,255,255,.05);color:#c4c9d2;font-size:13px;font-weight:500;cursor:pointer;white-space:nowrap}
+html #sheet .ac70 button:hover{background:rgba(255,255,255,.1);color:#fff}html #sheet .ac70 svg{opacity:.75}
+html #sheet .fg40 .by70{grid-column:1/-1}
 html #sheet.s70 #lmenu2>button:not(.lm23d),html #sheet.s70 #lmenu2>hr{display:none!important}
+html #sheet.s70 .lsub .tg23 .tc23{height:26px!important;padding:0 9px!important;font-size:12.5px!important;border-radius:6px!important}
+html #sheet.s70 .lsub .tg23 .ta23{height:26px!important;padding:0 9px!important;font-size:12.5px!important;color:#8b93a1!important}

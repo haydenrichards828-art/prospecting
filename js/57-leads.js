@@ -62,6 +62,7 @@
       b.insertAdjacentHTML('afterbegin', `<span class="fi54" style="color:${ic[1]}">${ic2(ic[0], 20)}</span>`); });
     const n = document.querySelector('#sheet .fh40 span'); if (n){ const k = +(n.textContent.match(/\d/) || [0])[0];
       n.innerHTML = `<span class="pb54" role="img" aria-label="${k} of 4 known">${[0, 1, 2, 3].map(i => `<i class="${i < k ? 'on' : ''}"></i>`).join('')}</span>`; } }
+  window.facts54 = () => { try { facts(); } catch {} };
   function panel(id){ const sh = document.getElementById('sheet'), l = lead(id); if (!sh || !l || !sh.classList.contains('lsheet')) return;
     sh.classList.add('p54'); facts();
     const tg = sh.querySelector('.tg23'); if (tg) tg.classList.toggle('e54', !tg.querySelector('.tc23, .ti23'));

@@ -29,7 +29,7 @@
     return `<div class="ff40" id="ff40"><div class="fh40"><b>What we know</b><span class="${n === 4 ? 'all40' : ''}">${n} of 4</span></div><div class="fg40">
       ${tile('tf', 'When they want to move', TFL[l.timeframe] || 'Not sure', tfKnown(l) || l.timeframe === 'Unknown')}${tile('mo', 'Why they would sell', (l.motivation || '').trim(), !!(l.motivation || '').trim())}
       ${tile('pr', 'Price they hope for', l.expect_price ? money(+l.expect_price) : '', !!+l.expect_price)}${tile('ap', 'Appraisal', a.t, !!a.k, l.property_id ? 'Not yet: book one' : 'Not yet')}</div>${ed}</div>`; }
-  function paint(id){ const l = (S.leads || []).find(x => x.id === id), b = $('#ff40'); if (l && b) b.outerHTML = block(l); const f = $('#ff_mo') || $('#ff_price'); if (f && matchMedia('(pointer:fine)').matches) f.focus(); }
+  function paint(id){ const l = (S.leads || []).find(x => x.id === id), b = $('#ff40'); if (l && b){ b.outerHTML = block(l); window.facts54 && window.facts54(); window.buy70 && window.buy70(id); } const f = $('#ff_mo') || $('#ff_price'); if (f && matchMedia('(pointer:fine)').matches) f.focus(); }
 
   window.ff40 = function(id, k){ const l = (S.leads || []).find(x => x.id === id); if (!l) return;
     // 9 Dec (Hayden: "the appraisal button doesn't let you book an appraisal, it just says moving to an appraisal"): it now
@@ -73,7 +73,7 @@
     if (S.ff40 && S.ff40 !== id) S.ff40 = null;
     const l = (S.leads || []).find(x => x.id === id), at = document.querySelector('#sheet .lcard');
     if (seller(l) && at && !$('#ff40')) at.insertAdjacentHTML('beforebegin', block(l));
-    if (seller(l) && l.property_id && !S.pipe) api('pipeline').then(x => { S.pipe = x.rows || []; S.pipeAt = Date.now(); paint(id); }).catch(() => {}); } catch (e){ console.error(e); } return r; }; })(window.openLead);
+    if (seller(l) && l.property_id && !S.pipe) api('pipeline').then(x => { S.pipe = x.rows || []; S.pipeAt = Date.now(); paint(id); window.facts54 && window.facts54(); window.buy70 && window.buy70(id); }).catch(() => {}); } catch (e){ console.error(e); } return r; }; })(window.openLead);
 
   // the Leads table: ordered by when they want to move (soonest first), and the tag says it instead of Seller
   const RANK = { 'Now': 0, '0–1 month': 1, '1–3 months': 2, '3–6 months': 3, '6–12 months': 4, '12+ months': 5 };
