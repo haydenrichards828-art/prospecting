@@ -86,7 +86,7 @@ function pipeTable3(local){
     else { chip=PST[x.stage]?PST[x.stage][1]:x.stage; line=day(x[PST[x.stage][2]]||x.updated_at); }
     return `<span class="ab15"><em class="tg14 pc44 ${cls}">${esc(chip)}</em>${line?`<i class="sp42">${esc(line)}</i>`:''}${x.notes?`<span>${esc(x.notes)}</span>`:''}</span>`; };
   const what={appraisal:'Appraisal',listed:'Listing',sold:'Sale'}[S.pst]||'Name';
-  const head=`<div class="lt3 h"><span>${what}</span><span>About them</span><span></span></div>`;
+  const head=`<div class="lt3 h"><span>${what}</span><span>About them</span><span>${S.pst==='sold'?'':'Next'}</span><span></span></div>`;
   // 4 Dec: who needs calling, grouped like Leads. Appraisals: no result yet is overdue, else the next follow up or the appraisal time.
   // Listings: the vendor is due a call a week after the last one (or a week after listing)
   const dueOf=x=>{ if(x.stage==='appraisal'){ if(window.apprNoResult39&&apprNoResult39(x)) return new Date(x.appt_at||x.updated_at); if(x.fu_at) return new Date(x.fu_at); if(x.appt_at) return new Date(x.appt_at); return null; }
@@ -95,14 +95,34 @@ function pipeTable3(local){
   const bucket=x=>{ const d=dueOf(x); if(!d) return 4; const k=syd(d); if(k<today||(x.stage==='appraisal'&&window.apprNoResult39&&apprNoResult39(x))) return 0; if(k===today) return 1; if(d-Date.now()<7*864e5) return 2; return 3; };
   const GN=[['Overdue','#ef4444'],['Today','#3b82f6'],['Next 7 days',''],['Later',''],['No date','']];
   const grouped=S.pst==='sold'?null:GN.map((g,i)=>[g,list.filter(x=>bucket(x)===i).sort((a,b)=>(dueOf(a)||0)-(dueOf(b)||0))]).filter(g=>g[1].length);
-  const row=x=>{ const u=aerialUrl(x,PH_SMALL[0],PH_SMALL[1]), id=x.property_id, ph=x.lead_phone||x.phone;
-    return `<div class="lt3" onclick="pipeSheet(${id})"><span class="n3"><span class="th42">${ic2('house',20)}${u?`<img src="${u}" alt="" loading="lazy" onerror="this.remove()">`:''}</span><span class="nt42"><span class="nn14"><b>${esc(pName(x)||'Owner unknown')}</b></span><em class="na14">${esc([x.street_address,x.suburb].filter(Boolean).join(', '))}</em></span></span>
-     ${about(x)}
-     <span class="ac44">${PNEXT[x.stage].map(([s2,l],i)=>`<button class="${i===0&&!pBad(s2)?'go':''}" onclick="event.stopPropagation();setStage(${id},'${s2}')">${l}</button>`).join('')}${bucket(x)===0&&S.pst!=='sold'?'<i class="od44" title="Overdue"></i>':''}</span></div>`; };
-  const body=grouped?grouped.map(([g,xs])=>`<div class="lt3 gh44"><span><i style="${g[1]?'background:'+g[1]:'display:none'}"></i><b>${g[0]}</b><em>${xs.length}</em></span></div>`+xs.map(row).join('')).join(''):list.map(row).join('');
+  // 9 Dec (Hayden: "make all the tabs in the pipeline more consistent"): Appraisals, Listings and Sold use the Leads
+  // table itself. Same columns and widths (name, about them, next, then the result buttons), the same two line rows,
+  // a house photo only when there is one, the same coloured group bars and the same left edge for when it is due.
+  const late=d=>{ if(!d) return ''; const n=Math.round((new Date(syd(d))-new Date(today))/864e5); return n<0?`${-n} day${n===-1?'':'s'} late`:n===0?'Today':n===1?'Tomorrow':day(d); };
+  const tm=d=>new Date(d).toLocaleString('en-AU',{timeZone:'Australia/Sydney',weekday:'short',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}).replace(/:00/,'');
+  // Next: what to do on line one, when (or how late) on line two
+  const nextOf=x=>{ const b=bucket(x), c=b===0?'od':b===1?'td':'';
+    if(x.stage==='sold') return ['','',''];   // the sale date is already under their note
+    if(x.stage==='appraisal'){ const r=window.apprCard39&&apprCard39(x);
+      if(r){ const m=String(r.key).match(/^Follow up (.+)$/); return m?['Follow up',m[1].replace(/^(\w)/,v=>v.toUpperCase()),r.cls||'']:[r.key,r.sub||'',r.cls||'']; }
+      if(window.apprNoResult39&&apprNoResult39(x)) return ['Add the result',x.appt_at?'Appraised '+day(x.appt_at):'','od'];
+      if(x.appt_at) return ['Appraisal',tm(x.appt_at),c];
+      return ['Set a time','No time yet','q']; }
+    if(x.stage==='listed') return ['Call the vendor',late(dueOf(x)),c];
+    return [PST[x.stage]?PST[x.stage][1]:x.stage,day(x[PST[x.stage]?PST[x.stage][2]:'']||x.updated_at),'']; };
+  // About them: their note on line one, when it was booked, listed or sold under it
+  const since=x=>{ const d=x[PST[x.stage]?PST[x.stage][2]:'']||x.updated_at;
+    return x.stage==='appraisal'?'Booked '+day(d):x.stage==='listed'?`Listed ${day(d)}, ${dom(x).toLowerCase()}`:x.stage==='sold'?'Sold '+day(d):(PST[x.stage]?PST[x.stage][1]+' ':'')+day(d); };
+  const row=x=>{ const u=aerialUrl(x,PH_SMALL[0],PH_SMALL[1]), id=x.property_id, b=bucket(x), [nx,nw,nc]=nextOf(x), nt=String(x.notes||'').trim();
+    return `<div class="lt3 e54${S.pst==='sold'?'n':b===0?'od':b===1?'td':'n'}${u?' ph54':''}" onclick="pipeSheet(${id})"><span class="n3">${u?`<span class="th42"><img src="${u}" alt="" loading="lazy" onerror="const r=this.closest('.ph54');if(r)r.classList.remove('ph54');this.parentNode.remove()"></span>`:''}<span class="nt42"><span class="nn14"><b>${esc(pName(x)||'Owner unknown')}</b></span><em class="na14">${esc([x.street_address,x.suburb].filter(Boolean).join(', '))}</em></span></span>
+     <span class="ab15"><span class="${nt?'':'q15'}" title="${esc(nt)}">${esc(nt||'No notes yet')}</span><i class="sp42">${esc(since(x))}</i></span>
+     <span class="nx54 ${nc}"><b>${esc(nw)}</b><i>${esc(nx)}</i></span>
+     <span class="ac44">${PNEXT[x.stage].map(([s2,l],i)=>`<button class="${i===0&&!pBad(s2)?'go':''}" onclick="event.stopPropagation();setStage(${id},'${s2}')">${l}</button>`).join('')}</span></div>`; };
+  const GC=['od','td','','',''];
+  const body=grouped?grouped.map(([g,xs])=>`<div class="lgb3 ${GC[GN.findIndex(z=>z[0]===g[0])]}"><i></i><b>${g[0]}</b><span>${xs.length}</span></div>`+xs.map(row).join('')).join(''):list.map(row).join('');
   $("#main").className='v2main';
   $("#main").innerHTML=`<div class="pg2 pl3"><div class="ph2"><button class="b2 pri" onclick="openAddPipe()" aria-label="Add">${ic2('plus',20)}<span>Add</span></button></div>
-   ${list.length?`<div class="ltab3 l15 pp44" style="--ac44:${{appraisal:'430px',listed:'280px',sold:'80px'}[S.pst]||'300px'}">${head}${body}</div>`:`<div class="empty2">${ic2('house',32)}<b>${S.pst==='sold'?'Nothing sold yet':`No ${P[0].toLowerCase()} yet`}</b>${S.pst==='appraisal'?`<button class="b2 pri" onclick="go('calls')">${ic2('phone',20)}Start calling</button>`:`<button class="b2 pri" onclick="openAddPipe()">${ic2('plus',20)}Add</button>`}</div>`}</div>`;
+   ${list.length?`<div class="ltab3 l15 l54 pt64">${head}${body}</div>`:`<div class="empty2">${ic2('house',32)}<b>${S.pst==='sold'?'Nothing sold yet':`No ${P[0].toLowerCase()} yet`}</b>${S.pst==='appraisal'?`<button class="b2 pri" onclick="go('calls')">${ic2('phone',20)}Start calling</button>`:`<button class="b2 pri" onclick="openAddPipe()">${ic2('plus',20)}Add</button>`}</div>`}</div>`;
 }
 // Pipeline page: Appraisals and Listings tables on desktop
 window.viewPipeline=(function(orig){ return async function(local){ const r=await orig(local); if(S.pst!=='board'&&desk2()&&PST[S.pst]) pipeTable3(); return r; }; })(window.viewPipeline);

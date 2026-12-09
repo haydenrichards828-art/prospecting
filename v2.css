@@ -3399,3 +3399,24 @@ html .ltab3.l54 .ln54 time{font-size:12px!important}
 body.h-lsheet .ltab3.l54 .nx54{align-items:flex-end!important;text-align:right!important}
 /* group bars stay solid but slimmer */
 html.nl .ltab3.l54 .lgb3{height:32px!important}html .ltab3.l54 .lgb3 b,html .ltab3.l54 .lgb3 span{font-size:13px!important}
+/* Appraisals, Listings and Sold drawn as the Leads table (9 Dec): the result buttons sit at the end of the row as one joined bar */
+html .ltab3.l15.pt64 .lt3>.ac44{display:flex!important;flex-direction:row!important;flex-wrap:nowrap;justify-content:flex-end;align-items:center;gap:2px;padding:0 16px!important}
+html .ltab3.pt64 .ac44 button{height:32px;min-height:0!important;padding:0 12px;border:0!important;border-radius:0;background:#232933;color:#f2f4f7;font-size:13px;font-weight:600;white-space:nowrap}
+html .ltab3.pt64 .ac44 button:first-child{border-radius:2px 0 0 2px}html .ltab3.pt64 .ac44 button:last-child{border-radius:0 2px 2px 0}html .ltab3.pt64 .ac44 button:only-child{border-radius:2px}
+html .ltab3.pt64 .ac44 button.go{color:#7ee2a8}html .ltab3.pt64 .ac44 button:hover{background:#343b47}
+html .ltab3.pt64 .ab15>span.q15{color:#858e9c!important}
+/* Properties (9 Dec, same as the Leads table): two line rows 68 tall, the details and days on market on one grey line,
+   a 3px left edge, and the agent headings as slim grey bars like the Leads group bars */
+@media (min-width:700px){
+html .lr31.n54{min-height:68px;height:68px;padding-top:0!important;padding-bottom:0!important;align-items:center}
+html .lr31.n54 .tx{display:flex!important;flex-direction:row!important;flex-wrap:wrap!important;align-items:baseline;column-gap:0;row-gap:2px;min-width:0}
+html .lr31.n54 .tx>b{flex:1 0 100%;font-size:14px!important;font-weight:600!important;line-height:20px}
+html .lr31.n54 .tx>em{display:inline!important;flex:0 1 auto!important;width:auto!important;font-size:13px!important;line-height:18px;color:#a3acb9!important;font-style:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:70%}
+html .lr31.n54 .tx>i.ag48{display:inline!important;flex:0 0 auto!important;width:auto!important;font-size:13px!important;line-height:18px;color:#858e9c}html .lr31.n54 .tx>em+i.ag48::before{content:'·';margin:0 6px;color:#5b6574}
+html .lr31.n54 .mt{height:28px!important;font-size:12px!important;min-width:0!important;padding:0 10px!important;border-radius:2px!important}
+}
+html .lr31.e54ok{box-shadow:inset 3px 0 0 #16a34a}html .lr31.e54n{box-shadow:inset 3px 0 0 #3a4250}
+html .gh48{align-items:center;height:32px;padding:0 20px!important;background:var(--btn,#232933)!important;border-bottom:1px solid var(--base,#0f1217)!important}
+html .gh48 b{font-size:13px!important;font-weight:600!important}html .gh48 span,html .gh48 em{font-size:13px!important}
+/* the pipeline tables have no lines between their columns, like Leads */
+html .ltab3.pt64 .lt3>*{border-left:0!important;border-right:0!important}
