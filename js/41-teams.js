@@ -310,7 +310,9 @@ window.workSetup41 = done => { document.getElementById('wk41')?.remove(); const 
   el.querySelectorAll('.wt41 button').forEach(b => b.onclick = () => { kind = b.dataset.k; el.querySelectorAll('.wt41 button').forEach(x => x.classList.toggle('on', x === b)); });
   const shut = () => { el.remove(); removeEventListener('keydown', key, true); document.removeEventListener('pointerdown', out, true); };
   const ok = () => { const a = inp.value.trim(); if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(a)){ inp.focus(); inp.classList.add('bad2'); return; }
-    try { localStorage.setItem(WK, JSON.stringify({ addr: a, kind })); } catch {} shut(); if (done) done(); else toast('Saved. Handovers open in ' + a); };
+    try { localStorage.setItem(WK, JSON.stringify({ addr: a, kind })); } catch {}
+    if (window.int76 && !DEMO) int76('save', { kind: 'workmail', settings: { addr: a, kind } }).then(x => { S.int76 = x; }).catch(() => {});   // so every device has it (Settings, Integrations)
+    shut(); if (done) done(); else toast('Saved. Handovers open in ' + a); };
   const key = e => { if (e.key === 'Escape'){ e.preventDefault(); e.stopImmediatePropagation(); shut(); } if (e.key === 'Enter' && el.contains(e.target)){ e.preventDefault(); ok(); } };
   const out = e => { if (!el.contains(e.target)) shut(); };
   el.querySelector('.wo41').onclick = ok; el.querySelector('.wx41').onclick = shut;
