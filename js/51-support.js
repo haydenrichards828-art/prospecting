@@ -5,6 +5,7 @@
 // What's new: add a line at the top of NEWS43 whenever something people will notice changes.
 (function(){
 const SUPPORT43 = API.replace(/\/api$/, '/support');
+P2.image = 'M3 5h18v14H3zM21 15l-5-5L5 19M10 9.5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0';
 P2.help = 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01';
 NAVI.support = ['#0891b2', 'help'];
 
@@ -225,6 +226,26 @@ async function sup(action, body){
  #main .su43 .ns43 img{flex:1 1 0} }
 .su43 .ni43{padding:10px 12px;background:none;border-bottom:1px solid var(--line2,#232831);font-size:14px;line-height:20px;color:var(--t1)}
 @media (min-width:900px){.su43 .rp43{height:100%;align-items:stretch}.su43 .fm43{min-height:0}.su43 .fm43 textarea.fd43{flex:none;height:240px!important;min-height:120px}.su43 .rp43>.rl43{min-height:0;overflow-y:auto}}
+/* 9 Dec (HAY-64, 2): the report fills the whole page on a computer. Taller kind tiles, the writing box grows to the
+   bottom, a screenshot strip to click, paste or drop onto, one full width Send. Reports sit beside it under a grey bar. */
+.su43 .dz43b{flex:none;display:flex;align-items:center;gap:12px;height:64px;padding:0 16px;border:0;border-radius:0!important;background:var(--sub,#1e232b);color:var(--t1);text-align:left;cursor:pointer}
+.su43 .dz43b:hover{background:#252b34}.su43 .dz43b b{font-size:14px;font-weight:600}.su43 .dz43b small{font-size:13px;color:var(--t3)}
+.su43 .dz43 .dz43b{box-shadow:inset 0 0 0 2px #93c0ff}
+.su43 .ac43.one{grid-template-columns:1fr}
+.su43 .rs43 .hd43{padding:8px 12px;background:#1a1f26;border-bottom:1px solid #232831}
+#main .su43 .rs43 .hd43 h2{font-size:12px;line-height:16px;color:var(--t3)}.su43 .rs43 .hd43 i{font-size:12px}
+.su43 .rs43{gap:0}.su43 .rs43>.rl43{gap:0}
+.su43 .em43{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:40px 16px;text-align:center}
+.su43 .em43 b{font-size:14px;font-weight:600;color:var(--t1)}.su43 .em43 small{font-size:13px;color:var(--t3)}
+@media (min-width:900px){
+ .su43 .rp43{grid-template-columns:minmax(0,3fr) minmax(320px,2fr);gap:16px}
+ .su43 .sg43 button{height:64px;padding:0 16px;gap:12px;font-size:15px}.su43 .sg43 .k{width:36px;height:36px}
+ .su43 .fm43 textarea.fd43{flex:1 1 auto;height:auto!important;min-height:140px}
+ .su43 .im43 img{max-height:220px;background:var(--sub,#1e232b)}
+ .su43 .ac43 button{height:48px;font-size:15px}
+ .su43 .rp43>.rs43{overflow:hidden}.su43 .rs43>#ls43{flex:1;min-height:0;overflow-y:auto}
+ .su43 .em43{flex:1;height:100%;box-sizing:border-box}}
+@media (max-width:899px){#main .su43 textarea.fd43{min-height:180px}}
 /* 7 Dec, minimal: one line per guide, plain icons (no tiles), no icon next to the guide title */
 .su43 .gr43{min-height:44px!important;padding:6px 10px!important;gap:12px!important}
 .su43 .gr43 small{display:none}.su43 .gr43 b{font-weight:500}.su43 .gr43.on b{font-weight:600}
@@ -273,14 +294,15 @@ function howHTML(s){ const ph = !desk2();
 function reportHTML(s){ if (!s.screen) s.screen = fromScreen();
   // 9 Dec (HAY-64): only Problem, Idea, Question. The screen is filled in from where she came from; no severity row.
   const seg = (key, v, l, ic, k) => `<button class="${s[key] === v ? 'on' : ''}" style="--k:${k}" aria-pressed="${s[key] === v}" onclick="su43set('${key}','${v}')"><span class="k">${ic2(ic, 18)}</span>${l}</button>`;
-  const ph = s.kind === 'idea' ? 'Your idea' : s.kind === 'question' ? 'Your question' : (desk2() ? 'What went wrong? Paste a screenshot here' : 'What went wrong?');
+  const ph = s.kind === 'idea' ? 'Your idea' : s.kind === 'question' ? 'Your question' : 'What went wrong?';
   return `<div class="rp43"><div class="fm43" id="rf43">
     <div class="sg43" role="group" aria-label="What is it">${seg('kind', 'problem', 'Problem', 'warn', '#dc2626')}${seg('kind', 'idea', 'Idea', 'star', '#d97706')}${seg('kind', 'question', 'Question', 'help', '#2563eb')}</div>
     <label class="vh43" for="wh43">${ph}</label><textarea class="fd43" id="wh43" placeholder="${ph}" oninput="S.sup43.what=this.value;su43grow(this)">${esc(s.what)}</textarea>
-    ${s.shot ? `<div class="im43"><img src="${s.shot}" alt="Your screenshot"><button onclick="S.sup43.shot=null;su43draw()" aria-label="Remove the screenshot" title="Remove">${ic2('x', 18)}</button></div>` : ''}
-    <div class="ac43"><button class="g" onclick="document.getElementById('fi43').click()">${ic2('plus', 18)}${s.shot ? 'New screenshot' : 'Screenshot'}</button><button class="p" id="sd43" onclick="su43send()">${ic2('send', 18)}Send to Hayden</button></div>
+    ${s.shot ? `<div class="im43"><img src="${s.shot}" alt="Your screenshot"><button onclick="S.sup43.shot=null;su43draw()" aria-label="Remove the screenshot" title="Remove">${ic2('x', 18)}</button></div>`
+      : desk2() ? `<button class="dz43b" onclick="document.getElementById('fi43').click()">${tile('image', '#0891b2', '', 18)}<b>Add a screenshot</b><small>or paste / drop it here</small></button>` : ''}
+    <div class="ac43${desk2() ? ' one' : ''}">${desk2() ? '' : `<button class="g" onclick="document.getElementById('fi43').click()">${ic2('plus', 18)}${s.shot ? 'New screenshot' : 'Screenshot'}</button>`}<button class="p" id="sd43" onclick="su43send()">${ic2('send', 18)}Send to Hayden</button></div>
     <input type="file" id="fi43" accept="image/*" hidden onchange="su43file(this.files[0]);this.value=''"></div>
-    <div class="rl43"><div class="hd43">${tile('msg', '#2563eb', 's', 16)}<h2>Your reports</h2><i id="rc43"></i></div><div class="rl43" id="ls43"><div class="ni43">Loading…</div></div></div></div>`; }
+    <div class="rl43 rs43"><div class="hd43"><h2>Your reports</h2><i id="rc43"></i></div><div class="rl43" id="ls43"><div class="ni43">Loading…</div></div></div></div>`; }
 function fixHTML(){ return `<div class="fx43">${FIX43.map(([t, x, ic, c]) => `<div class="fr43">${tile(ic, c)}<div><b>${esc(t)}</b><p>${esc(x)}</p></div></div>`).join('')}</div>
   ${desk2() ? `<div class="sct43"><div class="sb43">Call screen keys</div><div class="ks43">${KEYS43.map(([k, w]) => `<div class="kr43"><kbd>${esc(k)}</kbd><span>${esc(w)}</span></div>`).join('')}</div></div>` : ''}`; }
 function newsHTML(){
@@ -310,7 +332,7 @@ const STAT43 = { fixed: ['Fixed', '#16a34a'], seen: ['Seen', '#d97706'], new: ['
 async function listReports(){ const box = document.getElementById('ls43'); if (!box) return;
   try { const { rows } = await sup('list'); if (!document.getElementById('ls43')) return; const c = document.getElementById('rc43'); if (c) c.textContent = rows.length || '';
     box.innerHTML = rows.length ? rows.map(r => { const [w, k] = STAT43[r.status] || STAT43.new;
-      return `<div class="rr43" style="--k:${k}"><b>${esc(r.what)}</b><div class="m"><em>${w}</em><span>${esc(r.screen || (r.kind === 'idea' ? 'Idea' : r.kind === 'question' ? 'Question' : 'Problem'))}</span><span>${ago(r.at)}</span></div>${r.reply ? `<div class="y"><b>Hayden</b> ${esc(r.reply)}</div>` : ''}</div>`; }).join('') : '<div class="ni43">Nothing sent yet</div>'; }
+      return `<div class="rr43" style="--k:${k}"><b>${esc(r.what)}</b><div class="m"><em>${w}</em><span>${esc(r.screen || (r.kind === 'idea' ? 'Idea' : r.kind === 'question' ? 'Question' : 'Problem'))}</span><span>${ago(r.at)}</span></div>${r.reply ? `<div class="y"><b>Hayden</b> ${esc(r.reply)}</div>` : ''}</div>`; }).join('') : `<div class="em43">${tile('msg', '#2563eb', 'l', 22)}<b>Nothing sent yet</b><small>Replies from Hayden show here</small></div>`; }
   catch (e) { box.innerHTML = `<div class="ni43">${esc(e.message)}</div>`; } }
 // a screenshot: shrunk to at most 1600 wide so it sends quickly
 window.su43file = f => { if (!f || !/^image\//.test(f.type)) return toast('That is not a picture'); const u = URL.createObjectURL(f), img = new Image();
