@@ -18,6 +18,7 @@
   const LANDS = [0, 300, 500, 700, 1000];
   const blank = () => ({ type: [], pmin: 0, pmax: 0, beds: 0, baths: 0, cars: 0, xbeds: false, xbaths: false, xcars: false, land: 0, feat: [], kw: '' });
   let F; try { F = Object.assign(blank(), JSON.parse(localStorage.getItem('lf44') || 'null') || {}); } catch { F = blank(); }
+  F.feat = [];   // Features were taken off the filters (Hayden, 9 Dec); a saved one must not keep hiding homes
   const save = () => { try { localStorage.setItem('lf44', JSON.stringify(F)); } catch {} };
   const money2 = v => '$' + (v >= 1e6 ? (Math.round(v / 1e4) / 100) + 'm' : Math.round(v / 1e3) + 'k');
 
@@ -82,8 +83,7 @@
       + sec('house', '#0d9488', 'Type', seg([['', 'All'], ...TYPES.map(([k]) => [k, k])], v => v ? F.type.includes(v) : !F.type.length, v => `lf44t('type','${v}')`), 'ty')
       + sec('price', '#15803d', 'Price', `<div class="lf44p"><select aria-label="Lowest price" onchange="lf44s('pmin',+this.value)">${pOpt(F.pmin, 'Min')}</select><select aria-label="Highest price" onchange="lf44s('pmax',+this.value)">${pOpt(F.pmax, 'Max')}</select></div>`)
       + sec('search', '#2563eb', 'Words', `<input id="lf44k" class="lf44k" type="search" placeholder="Street, waterfront, agent" value="${esc(F.kw)}" oninput="lf44kw(this.value)" autocomplete="off">`)
-      + sec('bed', '#7c3aed', 'Rooms and land', `<div class="lf55r">${dd('beds', 'bed', 'Beds', numTxt('beds'))}${dd('baths', 'bath', 'Baths', numTxt('baths'))}${dd('cars', 'car', 'Cars', numTxt('cars'))}${dd('land', 'land', 'Land', F.land ? F.land + '+ m²' : 'Any')}</div>`, 'wide')
-      + sec('sparkle', '#c0354a', 'Features', `<div class="lf44t">${FEATS.map(([k]) => `<button class="${F.feat.includes(k) ? 'on' : ''}" onclick="lf44t('feat','${k}')">${F.feat.includes(k) ? ic2('check', 14) : ''}${k}</button>`).join('')}</div>`, 'wide');
+      + sec('bed', '#7c3aed', 'Rooms and land', `<div class="lf55r">${dd('beds', 'bed', 'Beds', numTxt('beds'))}${dd('baths', 'bath', 'Baths', numTxt('baths'))}${dd('cars', 'car', 'Cars', numTxt('cars'))}${dd('land', 'land', 'Land', F.land ? F.land + '+ m²' : 'Any')}</div>`, 'wide');
   };
   const foot = () => { const n = shown().length; return `<button class="lf44go${n ? '' : ' none'}" onclick="lf44close()">${n ? `Show ${n} home${n === 1 ? '' : 's'}` : 'No homes match'}</button>`; };
   const list = () => { if (S.tab === 'leads' && S.lview === 'listings') drawLeads(); };
