@@ -204,14 +204,23 @@ async function sup(action, body){
 #main .su43 .nl43 i{flex:none;width:6px;height:6px;border-radius:50%;background:#4b5260}
 #main .su43 .nl43.on i{background:#ef4444}
 #main .su43 .nd43{background:linear-gradient(#20252d,#20252d) 2px 0/1px 100% no-repeat}
-#main .su43 .nb43{padding:24px 0 96px}
-#main .su43 .nb43 h1{margin:0 0 14px;font-size:30px;font-weight:600;line-height:1.2;letter-spacing:-.6px;color:#f7f8f8}
-#main .su43 .ni43x{margin:0 0 8px;font-size:16px;line-height:1.7;color:#b4bcd0}
-#main .su43 .na43{padding:36px 0 0}
-#main .su43 .na43 h2{margin:0 0 12px;font-size:21px;font-weight:600;line-height:1.3;letter-spacing:-.3px;color:#f7f8f8}
+#main .su43 .nb43{padding:32px 0 104px}
+#main .su43 .nd43+.nd43{border-top:1px solid #1c2129}
+#main .su43 .nd43+.nd43 .nl43{padding-top:42px}
+#main .su43 .nb43 h1{margin:0;font-size:28px;font-weight:600;line-height:1.2;letter-spacing:-.02em;color:#f7f8f8}
+#main .su43 .ni43x{margin:24px 0 0;font-size:16px;line-height:1.7;color:#b4bcd0}
+#main .su43 .na43{padding:40px 0 0}
+#main .su43 .nb43>.na43:nth-of-type(1){padding-top:20px}
+#main .su43 .na43 h2{margin:0 0 10px;font-size:20px;font-weight:600;line-height:1.3;letter-spacing:-.01em;color:#f7f8f8}
 #main .su43 .na43 p{margin:0;font-size:16px;line-height:1.7;color:#b4bcd0}
 #main .su43 .ns43{display:flex;gap:14px;margin-top:20px;align-items:flex-start}
 #main .su43 .ns43 img{flex:0 1 330px;min-width:0;height:auto;border-radius:10px;border:1px solid #2a2f37;box-shadow:0 8px 30px #0006}
+#main .su43 .st43{position:relative;aspect-ratio:16/9;overflow:hidden;display:flex;justify-content:center;align-items:flex-start;gap:20px;margin-top:22px;padding:7% 6% 0;box-sizing:border-box;border:1px solid #20252d;border-radius:12px;background:radial-gradient(120% 95% at 50% 0%,#1b2638 0%,#141922 55%,#0f1217 100%)}
+#main .su43 .st43 img{flex:0 1 auto;width:38%;max-width:300px;height:auto;border-radius:10px;border:1px solid #2c333d;box-shadow:0 18px 50px rgba(0,0,0,.55)}
+#main .su43 .st43.n1 img{width:46%;max-width:340px}
+#main .su43 .ns43{display:none}
+#main .su43 .nf43 summary>span{margin-left:8px;margin-right:auto;font-weight:400;color:#8a919c}
+#main .su43 .nf43 li .na{margin-right:8px;font-weight:600;color:#8a919c}
 #main .su43 .nf43{border-bottom:1px solid #1c2129}
 #main .su43 .na43+.nf43{margin-top:40px;border-top:1px solid #1c2129}
 #main .su43 .nf43 summary{display:flex;align-items:center;justify-content:space-between;padding:14px 0;font-size:15px;font-weight:600;color:#f7f8f8;cursor:pointer;list-style:none}
@@ -224,7 +233,7 @@ async function sup(action, body){
 #main .su43 .nt43 i{width:6px;height:6px;border-radius:50%;background:var(--c)}
 @media (max-width:899px){ #main .su43 .nw43{padding:4px 0 80px} #main .su43 .nd43{grid-template-columns:minmax(0,1fr);background:none}
  #main .su43 .nl43{padding:28px 0 0} #main .su43 .nl43>span{position:static} #main .su43 .nb43{padding:12px 0 48px} #main .su43 .nb43 h1{font-size:26px}
- #main .su43 .ns43 img{flex:1 1 0} }
+ #main .su43 .ns43 img{flex:1 1 0} #main .su43 .st43{aspect-ratio:4/3;gap:12px;padding:8% 5% 0} #main .su43 .st43 img{width:44%} #main .su43 .st43.n1 img{width:60%} #main .su43 .nd43+.nd43 .nl43{padding-top:28px} }
 .su43 .ni43{padding:10px 12px;background:none;border-bottom:1px solid var(--line2,#232831);font-size:14px;line-height:20px;color:var(--t1)}
 @media (min-width:900px){.su43 .rp43{height:100%;align-items:stretch}.su43 .fm43{min-height:0}.su43 .fm43 textarea.fd43{flex:none;height:240px!important;min-height:120px}.su43 .rp43>.rl43{min-height:0;overflow-y:auto}}
 /* 9 Dec (HAY-64, 2): the report fills the whole page on a computer. Taller kind tiles, the writing box grows to the
@@ -363,11 +372,15 @@ function reportHTML(s){ if (!s.screen) s.screen = fromScreen();
 function fixHTML(){ return `<div class="fx43">${FIX43.map(([t, x, ic, c]) => `<div class="fr43">${tile(ic, c)}<div><b>${esc(t)}</b><p>${esc(x)}</p></div></div>`).join('')}</div>
   ${desk2() ? `<div class="sct43"><div class="sb43">Call screen keys</div><div class="ks43">${KEYS43.map(([k, w]) => `<div class="kr43"><kbd>${esc(k)}</kbd><span>${esc(w)}</span></div>`).join('')}</div></div>` : ''}`; }
 function newsHTML(){
-  const shot = n => `<img src="media/news/${esc(n)}.webp" alt="" loading="lazy">`, tag = a => `<span class="nt43" style="--c:${AREA43[a] || '#94a3b8'}"><i></i>${esc(a)}</span>`;
-  return `<div class="nw43">${NEWS43.map((w, i) => `<section class="nd43"><div class="nl43${i === 0 ? ' on' : ''}"><span><i></i>${esc(w.date)}</span></div><div class="nb43">
-    <h1>${esc(w.title)}</h1><p class="ni43x">${esc(w.intro)}</p>
-    ${w.items.map(it => `<article class="na43"><h2>${esc(it.title)}</h2><p>${esc(it.text)}</p>${it.img ? `<div class="ns43">${it.img.map(shot).join('')}</div>` : ''}</article>`).join('')}
-    ${[['Improvements', w.small.filter(x => x[2] !== 'fix')], ['Fixes', w.small.filter(x => x[2] === 'fix')]].filter(g => g[1].length).map(([h, xs]) => `<details class="nf43"><summary>${h}${ic2('chev', 14)}</summary><ul>${xs.map(([a, x]) => `<li>${tag(a)}${esc(x)}</li>`).join('')}</ul></details>`).join('')}</div></section>`).join('')}</div>`; }
+  // 9 Dec, closer to Linear's changelog: title, then a 16:9 stage with the first feature's screenshots (the hero),
+  // the intro, then each other feature with its own stage. No coloured pills: the area is a quiet word before each line.
+  const stage = imgs => `<div class="st43 n${imgs.length}">${imgs.map(n => `<img src="media/news/${esc(n)}.webp" alt="" loading="lazy">`).join('')}</div>`;
+  return `<div class="nw43">${NEWS43.map((w, i) => { const [hero, ...rest] = w.items;
+    return `<section class="nd43" id="wk43_${i}"><div class="nl43${i === 0 ? ' on' : ''}"><span><i></i>${esc(w.date)}</span></div><div class="nb43">
+    <h1>${esc(w.title)}</h1>${hero && hero.img ? stage(hero.img) : ''}<p class="ni43x">${esc(w.intro)}</p>
+    ${hero ? `<article class="na43"><h2>${esc(hero.title)}</h2><p>${esc(hero.text)}</p></article>` : ''}
+    ${rest.map(it => `<article class="na43"><h2>${esc(it.title)}</h2><p>${esc(it.text)}</p>${it.img ? stage(it.img) : ''}</article>`).join('')}
+    ${[['Improvements', w.small.filter(x => x[2] !== 'fix')], ['Fixes', w.small.filter(x => x[2] === 'fix')]].filter(g => g[1].length).map(([h, xs]) => `<details class="nf43"><summary>${h}<span>${xs.length}</span>${ic2('chev', 14)}</summary><ul>${xs.map(([a, x]) => `<li><span class="na">${esc(a)}</span>${esc(x)}</li>`).join('')}</ul></details>`).join('')}</div></section>`; }).join('')}</div>`; }
 
 window.viewSupport = async function(){ const s = st(), m = $('#main'); if (!m) return; if (!TABS43.some(t => t[0] === s.tab)) s.tab = 'how'; const ph = !desk2();
   const body = s.tab === 'report' ? reportHTML(s) : s.tab === 'fix' ? fixHTML() : s.tab === 'news' ? newsHTML() : howHTML(s);
