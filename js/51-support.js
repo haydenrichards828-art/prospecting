@@ -359,7 +359,21 @@ async function sup(action, body){
  #main .su43 .qf43 b{display:block;font-size:14px;line-height:20px;font-weight:600;color:#f2f4f7}
  #main .su43 .qf43 small{display:block;font-size:13px;line-height:18px;color:#a3acb9}
  #main .su43 .rs43x .th43{padding:16px 0}
- #main .su43 .th43.new .ts::after{content:' · New reply';color:#93c0ff} }
+ #main .su43 .th43.new .ts::after{content:' · New reply';color:#93c0ff}
+ #main .su43 .rlst43{display:flex;flex-direction:column;margin:8px 0 0;border-top:1px solid #232831}
+ #main .su43 .ri43{display:flex;align-items:center;gap:12px;width:100%;min-height:60px!important;padding:10px 8px!important;background:none!important;border:0!important;border-bottom:1px solid #232831!important;border-radius:0!important;text-align:left;color:#f2f4f7!important;cursor:pointer}
+ #main .su43 .ri43:hover{background:#ffffff08!important}
+ #main .su43 .ri43 .kd{flex:none;width:8px;height:8px;border-radius:50%}
+ #main .su43 .ri43 .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+ #main .su43 .ri43 b{font-size:14px;line-height:20px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ #main .su43 .ri43 small{display:flex;gap:8px;font-size:13px;line-height:18px;color:#a3acb9;white-space:nowrap;overflow:hidden}
+ #main .su43 .ri43 small em{font-style:normal;font-weight:600}#main .su43 .ri43 small .nr{color:#93c0ff}
+ #main .su43 .ri43 small span{overflow:hidden;text-overflow:ellipsis}
+ #main .su43 .ri43 .ud{flex:none;width:8px;height:8px;border-radius:50%;background:#3b82f6}
+ #main .su43 .ri43>svg{flex:none;color:#636d7e}
+ #main .su43 .bk43{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;height:32px;min-height:0!important;padding:0 10px 0 6px!important;margin-bottom:4px;background:none!important;border:0!important;border-radius:6px!important;color:#93c0ff!important;font-size:14px!important;font-weight:600}
+ #main .su43 .bk43:hover{background:#ffffff08!important}
+ #main .su43 .qfb43{margin-top:32px} }
 /* 7 Dec, minimal: one line per guide, plain icons (no tiles), no icon next to the guide title */
 .su43 .gr43{min-height:44px!important;padding:6px 10px!important;gap:12px!important}
 .su43 .gr43 small{display:none}.su43 .gr43 b{font-weight:500}.su43 .gr43.on b{font-weight:600}
@@ -499,11 +513,18 @@ const thread43 = (r, unread) => { const [kl, kc] = KIND43[r.kind] || KIND43.prob
   return `<section class="th43${unread ? ' new' : ''}"><div class="thm43"><span class="tk" style="background:${kc}">${kl}</span><span class="ts" style="color:${sc}">${sw}</span>${r.screen ? `<span class="tw">${esc(r.screen)}</span>` : ''}</div>
     <div class="bu43 me"><p>${esc(r.what)}</p><small>You, ${when43(r.at)}</small></div>
     ${r.reply ? `<div class="bu43"><p>${esc(r.reply)}</p><small>Hayden${r.replied_at ? ', ' + when43(r.replied_at) : ''}</small></div>` : `<p class="tn43">Hayden hasn't replied yet.</p>`}</section>`; };
-// the right side on a computer: quick fixes before anything is sent, then the reports
-function drawSide43(){ const box = document.getElementById('rs43'); if (!box) return; const rows = st().rows || [];
-  if (!rows.length){ box.innerHTML = `<h2>Quick fixes</h2><p class="rsub43">Most problems clear up with one of these.</p>${FIX43.map(f => `<div class="qf43">${tile(f[3], f[4], 's', 16)}<div><b>${esc(f[1])}</b><small>${esc(f[2])}</small></div></div>`).join('')}`; return; }
-  const seen = seen43(); box.innerHTML = `<h2>Sent to Hayden <span>${rows.length}</span></h2>${rows.map(r => thread43(r, r.reply && !seen.has(seenKey43(r)))).join('')}`;
-  try { rows.forEach(r => r.reply && seen.add(seenKey43(r))); localStorage.setItem('dp_sup_seen', JSON.stringify([...seen].slice(-200))); } catch {} }
+// the right side on a computer (9 Dec): a list of every report, one row each, newest first; tapping one opens its
+// own conversation in the panel with a back arrow. Quick fixes sit below the list (alone until something is sent).
+const fixes43 = () => `<h2>Quick fixes</h2><p class="rsub43">Most problems clear up with one of these.</p>${FIX43.map(f => `<div class="qf43">${tile(f[3], f[4], 's', 16)}<div><b>${esc(f[1])}</b><small>${esc(f[2])}</small></div></div>`).join('')}`;
+window.su43pick = id => { st().open = id; drawSide43(); };
+function drawSide43(){ const box = document.getElementById('rs43'); if (!box) return; const s = st(), rows = s.rows || [];
+  if (!rows.length){ box.innerHTML = fixes43(); return; }
+  const seen = seen43(), unread = r => r.reply && !seen.has(seenKey43(r)), open = rows.find(r => r.id === s.open);
+  if (open){ box.innerHTML = `<button class="bk43" onclick="su43pick(null)">${ic2('back', 16)}All reports</button>${thread43(open, false)}`;
+    if (open.reply) try { seen.add(seenKey43(open)); localStorage.setItem('dp_sup_seen', JSON.stringify([...seen].slice(-200))); } catch {}
+    drawLine43(); return; }
+  box.innerHTML = `<h2>Your reports <span>${rows.length}</span></h2><div class="rlst43">${rows.map(r => { const [kl, kc] = KIND43[r.kind] || KIND43.problem, [sw, sc] = STAT43[r.status] || STAT43.new, u = unread(r);
+    return `<button class="ri43${u ? ' new' : ''}" onclick="su43pick(${+r.id})"><i class="kd" style="background:${kc}" title="${kl}"></i><span class="tx"><b>${esc(short43(r.what, 60))}</b><small><em style="color:${sc}">${sw}</em>${u ? '<em class="nr">New reply</em>' : r.reply ? `<span>Hayden: ${esc(short43(r.reply, 40))}</span>` : `<span>${kl}, ${ago(r.at)}</span>`}</small></span>${u ? '<i class="ud" aria-label="New reply"></i>' : ''}${ic2('chev', 16)}</button>`; }).join('')}</div><div class="qfb43">${fixes43()}</div>`; }
 window.su43open = () => { const rows = st().rows || []; let sh = document.getElementById('sh43');
   if (!sh){ sh = document.createElement('div'); sh.id = 'sh43'; sh.className = 'sh43'; sh.setAttribute('role', 'dialog'); sh.setAttribute('aria-modal', 'true'); sh.setAttribute('aria-label', 'Sent to Hayden'); document.body.appendChild(sh);
     sh.addEventListener('click', e => { if (e.target === sh) su43close(); }); }
