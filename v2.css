@@ -3528,3 +3528,11 @@ html #sheet.p54 .fg40 .ft40.lg70{grid-column:1/-1}
 html #sheet.p54 .fg40 .ft40.lg70 b{font-size:14px;font-weight:600;line-height:1.4}
 html #sheet .lsub .st70,html #sheet.s70 .lsub .tg23 .tc23,html #sheet.s70.p54 .lsub .tg23 .ta23{height:28px!important;min-height:0!important}
 html #sheet .lsub .st70{padding:0 10px!important;border-radius:999px!important}
+/* the tag box with autofill (js/72-picker.js) */
+html #sheet .tq72{height:28px;min-height:0;padding:0 11px;border-radius:999px;border:1px solid rgba(96,165,250,.55);background:rgba(37,99,235,.12);color:#fff;font-size:13px;outline:0}
+html #sheet .tq72::selection{background:rgba(96,165,250,.35)}
+html #sheet .tq72::placeholder{color:#8b93a1}
+html #sheet .lcta .ho70{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:0 14px;border:0;border-radius:inherit;background:#2a303a;color:#e6e8ec;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap;align-self:stretch}
+html #sheet .lcta .ho70:hover{background:#343b47}
+html #sheet .lcta .ho70 svg{opacity:.8}
+@media (max-width:600px){html #sheet .lcta .ho70{padding:0 16px}html #sheet .lcta .ho70 span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}}

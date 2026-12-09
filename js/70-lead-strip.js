@@ -45,7 +45,9 @@
     // Send info and Refer were taken off (Hayden, 9 Dec); Hand over is the one way left to pass the lead on
     const acts = typeof hand41 === 'function' ? [b(`hand41(${+id})`, 'send', 'Hand over')] : [];
     const cta = sh.querySelector('.lcta:not(.snd2)'); if (!cta) return;
-    cta.insertAdjacentHTML('afterend', `<div class="ac70">${acts.join('')}</div>`);
+    // Hand over sits to the right of Text (Hayden, 9 Dec); the empty row stays as the spot the editors open under
+    cta.insertAdjacentHTML('afterend', `<div class="ac70"></div>`);
+    if (typeof hand41 === 'function' && !cta.querySelector('.ho70')) cta.insertAdjacentHTML('beforeend', `<button class="ho70" onclick="hand41(${+id})" title="Hand over to another team">${ic2('send', 18)}<span>Hand over</span></button>`);
     // a computer with nothing set up to make calls does nothing with a phone link, so say so and copy the number
     const call = cta.querySelector('a.call');
     if (call && !matchMedia('(pointer:coarse)').matches) call.addEventListener('click', () => {

@@ -1,7 +1,7 @@
 // One picker for choosing and filtering people (Hayden, 9 Dec, from a stage filter he liked): a small panel under the
 // button with a search box, coloured dots, and either a tick (pick one) or switches (pick several).
 //  * the lead panel's status chip: pick one
-//  * the lead panel's + Tag: switch tags on and off, or type a new one
+//  (tags on the lead panel are typed with autofill instead, below)
 //  * Leads: one Filter button for status, when they want to move and tags, instead of a row of tag buttons
 (function(){
   const STC = { 'Lead': '#60a5fa', 'Appraisal Booked': '#f59e0b', 'Appraisal': '#a78bfa', 'Listed': '#22c55e', 'Sold': '#14b8a6',
@@ -75,17 +75,40 @@
     if (r && typeof r.then === 'function') r.then(() => { try { paintChip(); } catch {} }, () => {}); return r; }; })(window.openLead);
 
   // ---- lead panel: tags ----
+  // + Tag turns into a small box in the row (Hayden, 9 Dec: "autofill instead of dropdown"). Typing fills in the rest of a
+  // tag already used on other leads, shown selected so carrying on typing replaces it. Enter or Tab keeps it, Enter on
+  // something new makes a new tag, and the box stays open for the next one. Escape or tapping away closes it.
   window.tagAdd23 = function(id){
     const l = (S.leads || []).find(x => x.id === id); if (!l) return;
     const btn = document.querySelector('#sheet .tg23 .ta23'); if (!btn) return;
-    const sel = new Set(l.tags || []);
-    const items = () => { const all = new Map(allTags23()); sel.forEach(t => all.has(t) || all.set(t, 1));
-      return [...all.entries()].map(([t, n]) => ({ v: t, label: t, dot: '#60a5fa', n })); };
-    const save = () => tagSave23(id, [...sel]);
-    const o = { multi: true, sel, placeholder: 'Find or add a tag', sections: [{ items: items() }],
-      onToggle: () => save(), create: v => { sel.add(v); o.sections = [{ items: items() }]; save(); } };
-    open(btn, o);
+    const have = () => new Set((l.tags || []).map(t => t.toLowerCase()));
+    const known = () => allTags23().map(([t]) => t).filter(t => !have().has(t.toLowerCase()));
+    btn.insertAdjacentHTML('afterend', `<input class="tq72" maxlength="30" placeholder="Tag" aria-label="Add a tag" autocomplete="off" autocapitalize="words" enterkeyhint="done">`);
+    btn.hidden = true;
+    const i = btn.nextElementSibling; i.focus();
+    const fit = () => { i.style.width = Math.max(64, Math.min(220, (i.value.length || 3) * 8.5 + 26)) + 'px'; }; fit();
+    i.addEventListener('input', e => {
+      if (e.inputType && !/^insert/.test(e.inputType)){ fit(); return; }   // deleting never fills back in
+      const v = i.value, m = v && known().find(t => t.toLowerCase().startsWith(v.toLowerCase()) && t.length > v.length);
+      if (m){ i.value = m; i.setSelectionRange(v.length, m.length); }
+      fit(); });
+    let busy = false;
+    const keep = async () => { const v = i.value.trim().replace(/\s+/g, ' '); if (!v || busy) return false; busy = true;
+      const same = allTags23().map(([t]) => t).find(t => t.toLowerCase() === v.toLowerCase()) || v;
+      if (!have().has(same.toLowerCase())) await tagSave23(id, [...(l.tags || []), same]);
+      return true; };
+    const shut = () => { if (!i.isConnected) return; i.remove(); btn.hidden = false; };
+    i.addEventListener('keydown', async e => {
+      if (e.key === 'Tab' && i.selectionStart !== i.selectionEnd){ e.preventDefault(); i.setSelectionRange(i.value.length, i.value.length); return; }
+      if (e.key === 'Enter' || e.key === ','){ e.preventDefault(); if (await keep()) tagAdd23(id); else shut(); }
+      if (e.key === 'Backspace' && !i.value && (l.tags || []).length){ e.preventDefault(); /* nothing typed: leave the last tag alone */ } });
+    i._shut = shut;
+    i.addEventListener('blur', () => setTimeout(async () => { if (!i.isConnected || i.dataset.x) return; await keep(); shut(); }, 150));
   };
+
+  // Escape in the tag box drops what was typed and leaves the lead open (the app's own Escape would save it and close)
+  addEventListener('keydown', e => { if (e.key !== 'Escape' || !e.target.classList || !e.target.classList.contains('tq72')) return;
+    e.preventDefault(); e.stopImmediatePropagation(); e.target.dataset.x = 1; e.target._shut(); }, true);
 
   // ---- Leads: one Filter button ----
   S.f71 = S.f71 || { st: new Set(), tf: new Set(), tg: new Set() };
