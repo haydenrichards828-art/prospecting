@@ -1,6 +1,10 @@
 // Support (6 Dec): the Support tab in Prospect sends problems and ideas here.
 // report: saves it in support_reports (screenshot included) and, if LINEAR_API_KEY is set in Supabase secrets,
-//   also makes a Linear issue in the HAY team with no Area label, so Hayden decides before any agent starts on it.
+//   also makes a Linear issue in the HAY team labelled "From the app" (9 Dec):
+//   a Problem goes to Todo with Bug + User interface, so the Screens agent starts on it straight away, works on a
+//   branch and waits for Hayden to comment "ship" before it goes live (see .github/lanes/common.md);
+//   an Idea goes to Backlog with the Idea label (agents never pick those up); a Question goes to Backlog.
+//   Hayden answers the person by commenting "Reply: …" on the issue; linear-hook copies it into the app.
 // list: the reports sent from this app, newest first, with their status and Hayden's reply.
 // Every action needs a signed in session (x-session), like the edits function.
 import { createClient } from "npm:@supabase/supabase-js@2";
@@ -12,7 +16,8 @@ const seen = new Map<string, number>();
 const clip = (v: unknown, n: number) => String(v ?? "").trim().slice(0, n);
 
 async function linear(r: { id: number; kind: string; how_bad: string; screen: string; what: string; device: string; app_version: string; shot: boolean }) {
-  const key = Deno.env.get("LINEAR_API_KEY"); if (!key) return null;
+  const key = Deno.env.get("LINEAR_API_KEY");
+  if (!key) { await db.from("run_log").insert({ job: "support_linear", ok: false, detail: `report ${r.id}: LINEAR_API_KEY is not set in Supabase secrets` }); return null; }
   const q = (query: string, variables: Record<string, unknown> = {}) => fetch("https://api.linear.app/graphql", { method: "POST",
     headers: { Authorization: key, "Content-Type": "application/json" }, body: JSON.stringify({ query, variables }) }).then((x) => x.json());
   const t = await q(`{ teams(filter:{key:{eq:"HAY"}}){ nodes{ id } } }`); const teamId = t?.data?.teams?.nodes?.[0]?.id; if (!teamId) return null;
@@ -20,8 +25,16 @@ async function linear(r: { id: number; kind: string; how_bad: string; screen: st
   const title = `${kind} from the app: ${r.what.split("\n")[0].slice(0, 70)}`;
   const description = [`**${kind}${r.how_bad ? ", " + r.how_bad : ""}** on **${r.screen || "unknown screen"}**`, "", r.what, "",
     r.shot ? `A screenshot was attached. It is saved in Supabase, support_reports id ${r.id}.` : "", `Device: ${r.device || "unknown"}. App version ${r.app_version || "unknown"}.`].join("\n");
-  const c = await q(`mutation($i: IssueCreateInput!){ issueCreate(input:$i){ issue{ identifier } } }`, { i: { teamId, title, description } });
-  return c?.data?.issueCreate?.issue?.identifier ?? null;
+  // label and status ids in the HAY team (not secrets)
+  const L = { app: "a4862558-c7f4-4955-b082-40bd5d92e1d5", bug: "4da8f62d-bf2e-41de-b271-49baf8f515df", ui: "73ce485f-37b5-4791-a804-d7470d5fb304", idea: "e10c7553-a48e-4345-b04d-485d9cddf9b6" };
+  const S = { todo: "36dda61c-bc42-47a0-b162-5121026198b9", backlog: "460c252e-5e80-48e2-91e3-d2cda4cd6f40" };
+  const labelIds = r.kind === "idea" ? [L.app, L.idea] : r.kind === "question" ? [L.app] : [L.app, L.bug, L.ui];
+  const stateId = r.kind === "problem" ? S.todo : S.backlog;
+  const full = description + `\n\nApp report ${r.id}. Answer the person by commenting a line that starts with Reply: and it shows in their app.`;
+  const c = await q(`mutation($i: IssueCreateInput!){ issueCreate(input:$i){ issue{ identifier } } }`, { i: { teamId, title, description: full, labelIds, stateId } });
+  const id = c?.data?.issueCreate?.issue?.identifier ?? null;
+  await db.from("run_log").insert({ job: "support_linear", ok: !!id, detail: id ? `report ${r.id} -> ${id}` : `report ${r.id}: ${JSON.stringify(c?.errors ?? c).slice(0, 300)}` });
+  return id;
 }
 
 Deno.serve(async (req) => {

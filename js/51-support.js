@@ -385,7 +385,7 @@ window.su43find = v => { const s = st(); s.q = v; if (s.tab !== 'how'){ s.tab = 
 window.su43ask = () => { const s = st(); s.tab = 'report'; su43draw(); document.getElementById('wh43')?.focus(); };
 window.su43draw = () => { if (S.tab === 'support') viewSupport(); };
 window.su43set = (k, v) => { const s = st(); s.what = document.getElementById('wh43')?.value ?? s.what; s[k] = v; su43draw(); };
-const STAT43 = { fixed: ['Fixed', '#16a34a'], seen: ['Seen', '#d97706'], new: ['Sent', '#2563eb'] };
+const STAT43 = { fixed: ['Fixed', '#22c55e'], seen: ['Seen', '#f59e0b'], new: ['Sent', '#93c0ff'], closed: ['Closed', '#858e9c'] };
 // Option C (9 Dec, Hayden picked it from four): nothing about past reports shows until one is sent. Then one line sits
 // above the form: "Hayden replied to …" in blue while a reply is unread, else a quiet "Sent to Hayden · N". It opens a
 // side sheet with each report as a short conversation: what you sent, then Hayden's reply. Opening it marks replies read.
