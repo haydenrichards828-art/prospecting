@@ -3420,3 +3420,9 @@ html .gh48{align-items:center;height:32px;padding:0 20px!important;background:va
 html .gh48 b{font-size:13px!important;font-weight:600!important}html .gh48 span,html .gh48 em{font-size:13px!important}
 /* the pipeline tables have no lines between their columns, like Leads */
 html .ltab3.pt64 .lt3>*{border-left:0!important;border-right:0!important}
+/* HAY-70: Under offer tag in Properties and strip on the property page */
+.lr31 .tx>b.u70{display:flex;align-items:center;gap:8px;min-width:0}
+.lr31 .tx>b.u70>span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.lr31 .tx>b.u70>i.uo70{flex:none;font-style:normal;font-size:12px;font-weight:700;line-height:20px;padding:0 7px;border-radius:2px;background:#3d2a08;color:#fbbf24}
+.lp58 .oh58.uo58{border-left-color:#f59e0b}.lp58 .oh58.uo58 svg{color:#fbbf24}
+.lp58 .oh58.uo58+.oh58{margin-top:2px}

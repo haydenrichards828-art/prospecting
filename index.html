@@ -206,7 +206,7 @@ body.h-dialer .wrap{padding-bottom:16px!important}
 <link rel="preload" href="js/01-base.js?v=483" as="script">
 <link rel="preload" href="js/02-calls.js?v=464" as="script">
 <link rel="preload" href="js/03-leads-pipeline-settings.js?v=448" as="script">
-<link rel="stylesheet" href="v2.css?v=532">
+<link rel="stylesheet" href="v2.css?v=534">
 <script>/* New look switch: ?look=old turns it off, ?look=new turns it on; remembered on this device */
 (function(){try{var q=new URLSearchParams(location.search).get('look');if(q)localStorage.setItem('look',q);if(localStorage.getItem('look')!=='old')document.documentElement.classList.add('nl')}catch(e){document.documentElement.classList.add('nl')}})();</script>
 <link rel="stylesheet" href="look.css?v=15">
@@ -1158,7 +1158,7 @@ function demoLeads(D){ if(D.leads) return;
     {id:16,address:"2/9 Park Ave",suburb:"Fairy Meadow",price_text:"$720k",price_min:720000,price_max:720000,beds:2,baths:1,cars:1,ptype:"Unit",description:"Two bedroom unit close to the beach."}];
   // HAY-26: made up listing agents and associates, as the Dignam sync keeps them (src.agent, src.associate) and first_seen
   [["Max Turner","Ruby Lane",3],["Adam Price","Noah Fox",21],["Max Turner","Ruby Lane",15],["Ethan Wells",null,0],["Adam Price","Noah Fox",8],["Ethan Wells","Ivy Hart",30]]
-    .forEach(([a,s,d],i)=>{ D.listings[i].src={agent:a,associate:s}; D.listings[i].first_seen=new Date(Date.now()-d*864e5).toISOString(); }); }
+    .forEach(([a,s,d],i)=>{ D.listings[i].src={agent:a,associate:s,...(D.listings[i].id===13?{under_offer:true}:{})}; D.listings[i].first_seen=new Date(Date.now()-d*864e5).toISOString(); }); }
 async function loadLeads(){ const r=await api("leads"); S.leads=r.leads||[]; S.listings=r.listings||[]; S.leadsClosed=r.closed||0; S.leadsAt=Date.now(); updateLeadDot(); }
 // Matching Dignam homes this lead hasn't been shown yet (the nightly website import adds new ones)
 function newMatches(l){ const seen=new Set((l.seen_listings||[]).map(Number)); return matchesFor(l).filter(x=>x.m.tier===1&&!seen.has(+x.t.id)); }
@@ -1725,6 +1725,7 @@ if (!DEMO && "serviceWorker" in navigator && location.protocol==="https:") navig
 <script src="js/65-open-home-dial.js?v=1"></script>
 <script src="js/66-keep-place.js?v=2"></script>
 <script src="js/67-edit-note.js?v=1"></script>
+<script src="js/68-under-offer.js?v=1"></script>
 <script>
 // If one of the app's files failed to load (a dropped connection, or GitHub mid update), reload once instead of
 // showing a half working screen. A second failure in a row is left alone so it can't loop.
