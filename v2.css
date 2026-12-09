@@ -3319,3 +3319,17 @@ body.dwide #main.dlist48{max-width:none!important}
 .dr16>b{min-width:44px!important}
 @media (max-width:899px){ .dr16{gap:10px!important;padding:6px 12px!important} .dr16>b{min-width:36px!important} }
 @media (max-width:420px){ .dd49{display:none} }
+
+/* HAY-18 (9 Dec): phone polish. The three shortcuts under the number are equal cells, icon over one line of words,
+   dark tiles with the icon in colour like Settings. A little air above the name. Pipeline stage tabs are equal widths. */
+@media (max-width:899px){
+.pcall2.cb52p .pb2{padding-top:12px}
+.pcall2.cb52p .pgl2.tl52 .r2,.pcall2.cb52p .pgl2.tl52 .r2:first-child{align-items:center!important;text-align:center;padding:10px 4px!important}
+.pcall2.cb52p .pgl2.tl52 .tile{width:28px!important;height:28px!important;border-radius:2px!important;background:var(--sub)!important}
+.pcall2.cb52p .pgl2.tl52 .tile svg{stroke:color-mix(in srgb,var(--c) 65%,#fff)!important;width:16px;height:16px}
+.pcall2.cb52p .pgl2.tl52 .r2[onclick*="'calls'"] .tile{--c:#f59e0b!important}
+.pcall2.cb52p .pgl2.tl52 .r2[onclick*="'history'"] .tile{--c:#3b82f6!important}
+.pcall2.cb52p .pgl2.tl52 .r2.v23r .tile{--c:#22c55e!important}
+.pcall2.cb52p .pgl2.tl52 .rt2 b{display:block!important;white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis}
+.seg2.mini>button{flex:1 1 0!important;min-width:0}
+}
