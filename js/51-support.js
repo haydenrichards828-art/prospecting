@@ -9,31 +9,34 @@ P2.help = 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM9.1 9a3 3 0 0 1 5.8 1c0 2-3
 NAVI.support = ['#0891b2', 'help'];
 
 // ---------- what's new, newest first (Sydney dates) ----------
-// What's new is a weekly review (9 Dec): one entry per week, Monday to Sunday, newest first. Each week has a one line
-// summary, the changes worth a look (with screenshots taken from the demo, made up people only), then smaller fixes.
-// A scheduled task adds next week's entry every Sunday evening. Screenshots live in media/news/<name>.webp.
+// What's new (9 Dec), laid out like Linear's changelog: one long timeline, newest first, one entry per week. The date
+// sits on the left beside a thin line; the entry has a title, a short intro, a section per feature (title, words,
+// screenshots) and the smaller changes folded away at the bottom, each tagged with the part of the app it touches.
+// A scheduled task adds or updates the week's entry every Sunday evening. Screenshots: media/news/<name>.webp, demo only.
+// Shape: { date, title, intro, items: [{ title, text, img }], small: [[area, text]] }. Areas: see AREA43.
+const AREA43 = { Calls: '#3b82f6', 'Card drops': '#f59e0b', Leads: '#22c55e', Pipeline: '#22c55e', Messages: '#a855f7', Search: '#06b6d4', Support: '#06b6d4', Data: '#94a3b8', Everywhere: '#94a3b8' };
 const NEWS43 = [
-  { week: '7 to 13 Dec', summary: 'You can now plan a card drop around any home, and properties can be filtered the way buyers ask for them.', items: [
-    { day: 'Wed 9 Dec', kind: 'New', title: 'Plan a card drop around any home', text: 'Plan a walk now has Around a home. Pick a recent sale, an open home, or type any address, then slide to choose how far around it to go. Prospect counts the letterboxes and plans the walk, nearest streets first. Handy right after a sale or before an open home.', img: ['walk-home', 'walk-radius'] },
-    { day: 'Wed 9 Dec', kind: 'Changed', title: 'See how big a suburb walk is', text: 'When you pick a suburb to walk, each one now shows how many streets and letterboxes it covers, so you can pick one that fits the time you have.', img: ['walk-suburb'] },
-    { day: 'Mon 7 Dec', kind: 'New', title: 'Filter properties', text: 'Properties has a Filters button. Narrow the list by type, price, land size, beds, baths, cars, features like a pool or views, or any word such as a street or an agent. Handy when a buyer tells you exactly what they want.', img: ['filters'] },
-    { day: 'Mon 7 Dec', kind: 'Changed', title: 'Leads tell you what to do next', text: 'Each lead now shows the next step and your last note, with a call button right there, so you can work down the list without opening each one.', img: ['leads'] }],
+  { date: '7 to 13 December 2026', title: 'Card drops around any home', intro: 'You can now plan a card drop around a single home, and filter properties the way buyers describe what they want.', items: [
+    { title: 'Plan a walk around a home', text: 'Plan a walk now has Around a home. Pick a recent sale, an open home, or type any address, then slide to choose how far around it to go. Prospect counts the letterboxes and plans the walk, nearest streets first. Handy right after a sale or before an open home.', img: ['walk-home', 'walk-radius'] },
+    { title: 'See how big a suburb walk is', text: 'When you pick a suburb to walk, each one shows how many streets and letterboxes it covers, so you can pick one that fits the time you have.', img: ['walk-suburb'] },
+    { title: 'Filter properties', text: 'Properties has a Filters button. Narrow the list by type, price, land size, beds, baths, cars, features like a pool or views, or any word such as a street or an agent. Useful when a buyer tells you exactly what they want.', img: ['filters'] },
+    { title: 'Leads tell you what to do next', text: 'Each lead shows the next step and your last note, with a call button right there, so you can work down the list without opening each one.', img: ['leads'] }],
     small: [
-      'Sales from the last four weeks were missing and are now in, so call lists and card drops know about every recent sale.',
-      'The first call tip and the Undo on Skip are gone from the call screen.'] },
-  { week: '30 Nov to 6 Dec', summary: 'Support and handovers arrived, and the call screen was rebuilt around the person and the home.', items: [
-    { day: 'Sat 5 Dec', kind: 'New', title: 'Hand a lead to another team', text: 'Pass a lead to another team from its ⋯ menu. It lands in their queue in Messages with the brief, a note and any files, and you are told when someone takes it.' },
-    { day: 'Sun 6 Dec', kind: 'New', title: 'A Support tab', text: 'Report a problem with a screenshot and it comes straight to Hayden. There are also how to guides, this weekly review and quick fixes.' },
-    { day: 'Sun 6 Dec', kind: 'Changed', title: 'The call screen, rebuilt', text: 'The person is on the left and the home on the right, with beds, baths and cars under the photo and iD4me beside the number.' },
-    { day: 'Sun 6 Dec', kind: 'Changed', title: 'See everyone\'s last result', text: 'The Calls list shows each person\'s last result, or New, so you can see where you are before you start calling.' },
-    { day: 'Fri 4 Dec', kind: 'Changed', title: 'Appraisals and listings sorted by when', text: 'Appraisals and Listings are grouped into Overdue, Today and Next 7 days, with a red dot on anything overdue.' }],
+      ['Data', 'Sales from the last four weeks were missing and are now in, so call lists and card drops know about every recent sale.'],
+      ['Calls', 'The first call tip and the Undo on Skip are gone from the call screen.']] },
+  { date: '30 November to 6 December 2026', title: 'Support and handovers', intro: 'Support and handovers arrived, and the call screen was rebuilt around the person and the home.', items: [
+    { title: 'Hand a lead to another team', text: 'Pass a lead to another team from its ⋯ menu. It lands in their queue in Messages with the brief, a note and any files, and you are told when someone takes it.' },
+    { title: 'A Support tab', text: 'Report a problem with a screenshot and it comes straight to Hayden. There are also how to guides, this changelog and quick fixes.' },
+    { title: 'The call screen, rebuilt', text: 'The person is on the left and the home on the right, with beds, baths and cars under the photo and iD4me beside the number.' },
+    { title: 'See everyone\'s last result', text: 'The Calls list shows each person\'s last result, or New, so you can see where you are before you start calling.' },
+    { title: 'Appraisals and listings sorted by when', text: 'Appraisals and Listings are grouped into Overdue, Today and Next 7 days, with a red dot on anything overdue.' }],
     small: [
-      'iD4me stays logged in, and a number you copy there fills itself in when you come back.',
-      'Leads called today get a green Called tag with the time.',
-      'Search answers as you type and shows each home once, exact match first.',
-      'You can delete a note on a lead.',
-      'Someone who bought shows as a lead again if they come back.',
-      'Prospect updates itself a few seconds after opening, so you never need a hard refresh.'] }];
+      ['Calls', 'iD4me stays logged in, and a number you copy there fills itself in when you come back.'],
+      ['Leads', 'Leads called today get a green Called tag with the time.'],
+      ['Search', 'Search answers as you type and shows each home once, exact match first.'],
+      ['Leads', 'You can delete a note on a lead.'],
+      ['Pipeline', 'Someone who bought shows as a lead again if they come back.'],
+      ['Everywhere', 'Prospect updates itself a few seconds after opening, so you never need a hard refresh.']] }];
 
 // ---------- how to ----------
 const HOW43 = [
@@ -186,38 +189,33 @@ async function sup(action, body){
 .su43 .kr43 kbd{display:flex;flex:none;min-width:28px;height:28px;padding:0 6px;box-sizing:border-box;align-items:center;justify-content:center;background:var(--base,#14181e);color:#93c0ff;font:inherit;font-size:12px;font-weight:700;white-space:nowrap;border-radius:2px}
 .su43 .sct43{margin-top:16px}
 /* what's new */
-#main .su43 .nw43{display:grid;grid-template-columns:220px minmax(0,1fr);gap:40px;align-items:start;padding:0 8px 80px}
-#main .su43 .nv43{position:sticky;top:0;display:flex;flex-direction:column;gap:2px;padding:40px 0 0!important;margin:0!important;width:auto!important;max-width:none!important;justify-self:stretch;background:none!important;border:0!important;height:auto!important}
-#main .su43 .nv43 button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:10px 12px!important;min-height:0!important;background:none!important;border:0!important;border-left:3px solid transparent!important;border-radius:0!important;text-align:left;color:#f2f4f7!important}
-#main .su43 .nv43 button:hover{background:#ffffff08!important}
-#main .su43 .nv43 button.on{background:#ffffff0d!important;border-left-color:#2563eb!important}
-#main .su43 .nv43 b{font-size:15px;font-weight:700}
-#main .su43 .nv43 small{font-size:13px;color:#858e9c}
-#main .su43 .nd43{min-width:0}
-#main .su43 .nh43{padding:48px 0 40px}
-#main .su43 .ne43,#main .su43 .nn43{margin:0 0 14px;font-size:11px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:#5b9cff}
-#main .su43 .nh43 h1{margin:0 0 20px;font-size:50px;font-weight:900;line-height:1.05;letter-spacing:-2.5px;color:#fff}
-#main .su43 .nh43>p:not(.ne43){margin:0;max-width:760px;font-size:17px;line-height:1.6;color:#c3cad4}
-#main .su43 .na43{padding:44px 0;border-top:1px solid var(--line2,#232831)}
-#main .su43 .nd43{container-type:inline-size}
-#main .su43 .na43.wi43{display:grid;grid-template-columns:minmax(280px,520px) auto;justify-content:start;gap:48px;align-items:start}
-#main .su43 .na43 h2{margin:0 0 6px;font-size:34px;font-weight:900;line-height:1.05;letter-spacing:-1.5px;color:#fff}
-#main .su43 .nk43{margin:0 0 16px;font-size:13px;color:#858e9c}
-#main .su43 .na43 p:not(.nk43):not(.nn43){margin:0;font-size:16px;line-height:1.7;color:#dedede}
-#main .su43 .na43 ul{margin:10px 0 0;padding-left:18px;max-width:760px;font-size:16px;line-height:1.65;color:#c3cad4}
-#main .su43 .na43 li+li{margin-top:6px}
-#main .su43 .na43:not(.wi43) p{max-width:760px}
-#main .su43 .ns43{display:flex;gap:14px;align-items:flex-start}
-#main .su43 .ns43 img{flex:none;width:clamp(260px,22vw,340px)!important}
-@container (max-width:860px){ #main .su43 .na43.wi43{grid-template-columns:minmax(0,1fr);gap:20px} #main .su43 .ns43 img{flex:1 1 0;width:auto!important;min-width:0;max-width:340px} }
-#main .su43 .ns43 img{display:block;width:100%;height:auto;max-height:560px;object-fit:cover;object-position:top;border-radius:12px;border:1px solid #2c333d}
-#main .su43 .nx43{margin-top:24px;min-height:44px!important;padding:0 16px!important;background:var(--btn,#2a303a)!important;border:0!important;border-radius:4px!important;color:#f2f4f7!important;font-size:14px!important;font-weight:600}
-@media (max-width:899px){ #main .su43 .nw43{grid-template-columns:minmax(0,1fr);gap:0;padding:0 0 60px}
- #main .su43 .nv43{position:static;flex-direction:row;overflow-x:auto;gap:8px;padding:12px 0 0;scrollbar-width:none}
- #main .su43 .nv43 button{flex:none;border-left:0!important;border-radius:4px!important;background:var(--btn,#2a303a)!important;padding:8px 12px!important}
- #main .su43 .nv43 button.on{background:#2563eb!important}#main .su43 .nv43 button.on small{color:#dbe7ff}
- #main .su43 .nh43{padding:28px 0 28px} #main .su43 .nh43 h1{font-size:34px;letter-spacing:-1.5px} #main .su43 .na43{padding:32px 0} #main .su43 .na43 h2{font-size:28px;letter-spacing:-1px}
- }
+#main .su43 .nw43{padding:16px 8px 120px}
+#main .su43 .nd43{display:grid;grid-template-columns:230px minmax(0,700px);gap:0 40px;align-items:start}
+#main .su43 .nl43{position:sticky;top:0;align-self:start;padding:34px 0 0;min-height:100%}
+#main .su43 .nl43 span{display:flex;align-items:center;gap:10px;font-size:13px;color:#8a919c}
+#main .su43 .nl43 i{flex:none;width:6px;height:6px;border-radius:50%;background:#4b5260}
+#main .su43 .nl43.on i{background:#ef4444}
+#main .su43 .nd43{background:linear-gradient(#20252d,#20252d) 2px 0/1px 100% no-repeat}
+#main .su43 .nb43{padding:24px 0 64px;border-bottom:1px solid #1c2129}
+#main .su43 .nb43 h1{margin:0 0 14px;font-size:30px;font-weight:600;line-height:1.2;letter-spacing:-.6px;color:#f7f8f8}
+#main .su43 .ni43x{margin:0 0 8px;font-size:16px;line-height:1.7;color:#b4bcd0}
+#main .su43 .na43{padding:36px 0 0}
+#main .su43 .na43 h2{margin:0 0 12px;font-size:21px;font-weight:600;line-height:1.3;letter-spacing:-.3px;color:#f7f8f8}
+#main .su43 .na43 p{margin:0;font-size:16px;line-height:1.7;color:#b4bcd0}
+#main .su43 .ns43{display:flex;gap:14px;margin-top:20px;align-items:flex-start}
+#main .su43 .ns43 img{flex:0 1 330px;min-width:0;height:auto;border-radius:10px;border:1px solid #2a2f37;box-shadow:0 8px 30px #0006}
+#main .su43 .nf43{margin-top:40px;border-top:1px solid #1c2129;border-bottom:1px solid #1c2129}
+#main .su43 .nf43 summary{display:flex;align-items:center;justify-content:space-between;padding:14px 0;font-size:15px;font-weight:600;color:#f7f8f8;cursor:pointer;list-style:none}
+#main .su43 .nf43 summary::-webkit-details-marker{display:none}
+#main .su43 .nf43 summary svg{color:#8a919c;transition:transform .15s}
+#main .su43 .nf43[open] summary svg{transform:rotate(90deg)}
+#main .su43 .nf43 ul{margin:0;padding:0 0 18px 18px;font-size:15px;line-height:1.65;color:#b4bcd0}
+#main .su43 .nf43 li+li{margin-top:10px}
+#main .su43 .nt43{display:inline-flex;align-items:center;gap:6px;margin-right:8px;padding:1px 8px;border:1px solid #2a2f37;border-radius:6px;font-size:12px;font-weight:500;color:#d0d6e0;vertical-align:1px;white-space:nowrap}
+#main .su43 .nt43 i{width:6px;height:6px;border-radius:50%;background:var(--c)}
+@media (max-width:899px){ #main .su43 .nw43{padding:4px 0 80px} #main .su43 .nd43{grid-template-columns:minmax(0,1fr);background:none}
+ #main .su43 .nl43{position:static;padding:28px 0 0} #main .su43 .nb43{padding:12px 0 48px} #main .su43 .nb43 h1{font-size:26px}
+ #main .su43 .ns43 img{flex:1 1 0} }
 .su43 .ni43{padding:10px 12px;background:none;border-bottom:1px solid var(--line2,#232831);font-size:14px;line-height:20px;color:var(--t1)}
 @media (min-width:900px){.su43 .rp43{height:100%;align-items:stretch}.su43 .fm43{min-height:0}.su43 .fm43 textarea.fd43{flex:none;height:240px!important;min-height:120px}.su43 .rp43>.rl43{min-height:0;overflow-y:auto}}
 /* 7 Dec, minimal: one line per guide, plain icons (no tiles), no icon next to the guide title */
@@ -278,21 +276,17 @@ function reportHTML(s){ if (!s.screen) s.screen = fromScreen();
     <div class="rl43"><div class="hd43">${tile('msg', '#2563eb', 's', 16)}<h2>Your reports</h2><i id="rc43"></i></div><div class="rl43" id="ls43"><div class="ni43">Loading…</div></div></div></div>`; }
 function fixHTML(){ return `<div class="fx43">${FIX43.map(([t, x]) => `<div class="fr43">${tile('warn', '#d97706')}<div><b>${esc(t)}</b><p>${esc(x)}</p></div></div>`).join('')}</div>
   ${desk2() ? `<div class="sct43"><div class="hd43">${tile('star', '#2563eb', 's', 16)}<h2>Call screen keys</h2></div><div class="ks43" style="margin-top:2px">${KEYS43.map(([k, w]) => `<div class="kr43"><kbd>${esc(k)}</kbd><span>${esc(w)}</span></div>`).join('')}</div></div>` : ''}`; }
-// Weekly review layout (9 Dec): past weeks on the left (a row of chips on a phone), the chosen week on the right using
-// the full width. Each change has its words on the left and its screenshots beside them, then Smaller fixes as a list.
-window.su43wk = i => { st().wk = i; su43draw(); const b = document.querySelector('.su43 .bd43'); if (b) b.scrollTop = 0; };
-function newsHTML(){ const s = st(), sel = Math.min(s.wk || 0, NEWS43.length - 1), w = NEWS43[sel];
-  const shot = n => `<img src="media/news/${esc(n)}.webp" alt="" loading="lazy">`, n = x => x.items.length + x.small.length;
-  const nav = `<nav class="nv43" aria-label="Weeks">${NEWS43.map((x, i) => `<button class="${i === sel ? 'on' : ''}" aria-current="${i === sel}" onclick="su43wk(${i})"><b>${esc(x.week)}</b><small>${i === 0 ? 'This week' : `${n(x)} changes`}</small></button>`).join('')}</nav>`;
-  return `<div class="nw43">${nav}<section class="nd43"><div class="nh43"><p class="ne43">${sel === 0 ? 'This week' : 'Weekly review'} · ${n(w)} changes</p><h1>${esc(w.week)}</h1><p>${esc(w.summary)}</p></div>
-    ${w.items.map((it, i) => `<article class="na43${it.img ? ' wi43' : ''}"><div><p class="nn43">${String(i + 1).padStart(2, '0')} / ${esc(it.kind)}</p><h2>${esc(it.title)}</h2><p class="nk43">${esc(it.day)}</p><p>${esc(it.text)}</p></div>${it.img ? `<div class="ns43 n${it.img.length}">${it.img.map(shot).join('')}</div>` : ''}</article>`).join('')}
-    ${w.small.length ? `<article class="na43"><div><p class="nn43">${String(w.items.length + 1).padStart(2, '0')} / Also</p><h2>Smaller changes</h2><ul>${w.small.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div></article>` : ''}
-    ${sel < NEWS43.length - 1 ? `<button class="nx43" onclick="su43wk(${sel + 1})">Previous week, ${esc(NEWS43[sel + 1].week)}</button>` : ''}</section></div>`; }
+function newsHTML(){
+  const shot = n => `<img src="media/news/${esc(n)}.webp" alt="" loading="lazy">`, tag = a => `<span class="nt43" style="--c:${AREA43[a] || '#94a3b8'}"><i></i>${esc(a)}</span>`;
+  return `<div class="nw43">${NEWS43.map((w, i) => `<section class="nd43"><div class="nl43${i === 0 ? ' on' : ''}"><span><i></i>${esc(w.date)}</span></div><div class="nb43">
+    <h1>${esc(w.title)}</h1><p class="ni43x">${esc(w.intro)}</p>
+    ${w.items.map(it => `<article class="na43"><h2>${esc(it.title)}</h2><p>${esc(it.text)}</p>${it.img ? `<div class="ns43">${it.img.map(shot).join('')}</div>` : ''}</article>`).join('')}
+    ${w.small.length ? `<details class="nf43"><summary>Smaller changes${ic2('chev', 14)}</summary><ul>${w.small.map(([a, x]) => `<li>${tag(a)}${esc(x)}</li>`).join('')}</ul></details>` : ''}</div></section>`).join('')}</div>`; }
 
 window.viewSupport = async function(){ const s = st(), m = $('#main'); if (!m) return; if (!TABS43.some(t => t[0] === s.tab)) s.tab = 'how'; const ph = !desk2();
   const body = s.tab === 'report' ? reportHTML(s) : s.tab === 'fix' ? fixHTML() : s.tab === 'news' ? newsHTML() : howHTML(s);
   m.classList.add('sup43'); m.innerHTML = `<div class="su43"><div class="tb43" role="tablist" aria-label="Support">${TABS43.map(([v, ic, l, sh]) => `<button role="tab" aria-selected="${s.tab === v}" class="${s.tab === v ? 'on' : ''}" onclick="su43set('tab','${v}')">${tile(ic, 'transparent', 's', 18)}<span>${ph ? sh : l}</span></button>`).join('')}</div><div class="bd43">${body}</div></div>`;
-  try { localStorage.setItem('dp_news43', NEWS43[0].week); } catch {}
+  try { localStorage.setItem('dp_news43', NEWS43[0].date); } catch {}
   const ta = document.getElementById('wh43'); if (ta) su43grow(ta);
   if (s.tab === 'report') listReports(); };
 window.su43grow = ta => { if (desk2()) return; const min = desk2() ? 168 : 132; ta.style.height = 'auto'; ta.style.height = Math.max(min, Math.min(ta.scrollHeight, 420)) + 'px'; };
