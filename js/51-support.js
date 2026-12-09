@@ -602,7 +602,10 @@ function chip43(c, s){ const v = chipVal43(c, s), o = c.opts.find(x => x[0] === 
 window.su43menu = (key, btn) => { su43menuClose(); const c = CHIP43.find(x => x.key === key), s = st(), v = chipVal43(c, s), r = btn.getBoundingClientRect();
   const m = document.createElement('div'); m.id = 'mn43'; m.className = 'mn43'; m.setAttribute('role', 'menu'); m.style.left = Math.min(r.left, innerWidth - 248) + 'px'; m.style.top = (r.bottom + 6) + 'px';
   m.innerHTML = `<div class="mh43">${c.label}</div>` + c.opts.map(o => `<button role="menuitemradio" aria-checked="${o[0] === v}" onclick="su43chose('${key}','${o[0].replace(/'/g, '')}')"><span class="mi">${o[2]}</span><span class="ml">${o[1]}</span>${o[0] === v ? ic2('check', 16) : ''}</button>`).join('');
-  document.body.appendChild(m); const b = m.querySelector('[aria-checked="true"]') || m.querySelector('button'); b?.focus();
+  document.body.appendChild(m);
+  // opens upwards, above the chip (Hayden, 9 Dec: the chips sit at the bottom of the box); below only if there is no room above
+  const h = m.offsetHeight; if (r.top - h - 6 >= 8) m.style.top = (r.top - h - 6) + 'px';
+  const b = m.querySelector('[aria-checked="true"]') || m.querySelector('button'); b?.focus();
   m.addEventListener('keydown', e => { const bs = [...m.querySelectorAll('button')], i = bs.indexOf(document.activeElement);
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp'){ e.preventDefault(); bs[(i + (e.key === 'ArrowDown' ? 1 : bs.length - 1)) % bs.length].focus(); } });
   setTimeout(() => document.addEventListener('pointerdown', su43menuOut, true), 0); };
