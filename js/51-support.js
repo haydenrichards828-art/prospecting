@@ -6,6 +6,7 @@
 (function(){
 const SUPPORT43 = API.replace(/\/api$/, '/support');
 P2.image = 'M3 5h18v14H3zM21 15l-5-5L5 19M10 9.5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0';
+if (!P2.trash) P2.trash = 'M4 7h16M10 11v6M14 11v6M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2l1-12M9 7V4h6v3';
 if (!P2.bell) P2.bell = 'M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 0 0 3.4 0';
 P2.help = 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01';
 NAVI.support = ['#0891b2', 'help'];
@@ -376,6 +377,26 @@ async function sup(action, body){
  #main .su43 .bk43{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;height:32px;min-height:0!important;padding:0 10px 0 6px!important;margin-bottom:4px;background:none!important;border:0!important;border-radius:6px!important;color:#93c0ff!important;font-size:14px!important;font-weight:600}
  #main .su43 .bk43:hover{background:#ffffff08!important}
  #main .su43 .qfb43{margin-top:32px}
+ #main .su43 .rp43.cv43{height:100%!important;align-items:stretch!important;padding-bottom:16px!important;box-sizing:border-box}
+ #main .su43 .cv43 .fm43{display:flex;flex-direction:column;gap:14px;min-height:0;height:100%}
+ #main .su43 .cv43 .cb43{flex:1;min-height:360px}
+ #main .su43 .cv43 .cb43 textarea.fd43{flex:1 1 auto!important;height:auto!important;min-height:120px!important}
+ #main .su43 .cv43 .rs43x{min-height:0;overflow-y:auto;padding-right:4px}
+ #main .su43 .at43{padding:0 16px}
+ #main .su43 .dr43{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;height:56px;min-height:0!important;padding:0 16px!important;background:none!important;border:1px dashed #363e4b!important;border-radius:8px!important;color:#858e9c!important;font-size:13px!important;cursor:pointer;transition:border-color .12s,color .12s,background .12s}
+ #main .su43 .dr43:hover{border-color:#636d7e!important;color:#d0d6e0!important}
+ #main .su43 .dr43 u{text-decoration:underline;text-underline-offset:2px;color:#93c0ff}
+ #main .su43 .dz43 .dr43{height:120px;border-color:#3b82f6!important;background:#3b82f614!important;color:#93c0ff!important}
+ #main .su43 .dz43 .cb43{border-color:#3b82f6}
+ #main .su43 .fr43x{display:flex;align-items:center;gap:12px;padding:8px 8px 8px 8px;background:#171b21;border:1px solid #2a2f37;border-radius:8px}
+ #main .su43 .fr43x img{width:44px;height:44px;object-fit:cover;border-radius:6px;border:1px solid #2a2f37}
+ #main .su43 .fr43x .fn{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+ #main .su43 .fr43x .fn b{font-size:14px;font-weight:600;color:#f2f4f7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ #main .su43 .fr43x .fn small{font-size:12px;color:#858e9c}
+ #main .su43 .fr43x .rm{width:36px;height:36px;min-height:0!important;display:grid;place-items:center;padding:0!important;background:none!important;border:0!important;border-radius:6px!important;color:#858e9c!important}
+ #main .su43 .fr43x .rm:hover{background:#3a1820!important;color:#ff9aa6!important}
+ #main .su43 .cv43 .cbt43{padding:12px 12px 12px 16px}
+ #main .su43 .cv43 .chs43{padding:0}
  #main .su43 .cb43 .tt43{height:auto!important;min-height:0!important;padding:18px 18px 4px!important;background:none!important;border:0!important;box-shadow:none!important;outline:none;font-size:20px!important;line-height:28px;font-weight:600;color:#f2f4f7}
  #main .su43 .cb43 .tt43::placeholder{color:#636d7e}
  #main .su43 .cb43 textarea.fd43{height:200px!important;padding:6px 18px 8px!important;border-radius:0!important;font-size:15px!important}
@@ -483,11 +504,18 @@ function reportHTML(s){ if (!s.screen) s.screen = fromScreen();
   // 9 Dec (Hayden): on a computer, one composer box like a chat. The screenshot is an icon inside it (paste or drop
   // still work anywhere), Send is a round blue up arrow. The right side shows quick fixes until something is sent,
   // then the reports themselves as short conversations.
+  // 9 Dec (Hayden): the box runs to the bottom of the screen. The chips sit on the bottom row beside Send. A screenshot
+  // goes in through a quiet drop strip at the foot of the box (drop, paste or browse); once added it shows as a file
+  // row with a small preview, its name and size, and a bin.
+  const kb = n => n > 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB';
+  const att = s.shot
+    ? `<div class="fr43x"><img src="${s.shot}" alt=""><span class="fn"><b>${esc(s.shotName || 'Screenshot')}</b><small>${kb(s.shotSize || s.shot.length * 0.75)}</small></span><button class="rm" onclick="S.sup43.shot=null;su43draw()" aria-label="Remove the screenshot" title="Remove">${ic2('trash', 18)}</button></div>`
+    : `<button class="dr43" onclick="document.getElementById('fi43').click()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M7 9l5-5 5 5M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg><span>Drop a screenshot here, paste it, or <u>browse</u></span></button>`;
   if (desk2()) return `<div class="rp43 cv43"><div class="fm43" id="rf43"><h2 class="rt43">Tell Hayden</h2>
     <div class="cb43"><label class="vh43" for="tt43">Title</label><input id="tt43" class="tt43" placeholder="${s.kind === 'idea' ? 'Your idea in a few words' : s.kind === 'question' ? 'Your question' : 'What went wrong?'}" value="${esc(s.title || '')}" autocomplete="off" oninput="S.sup43.title=this.value" onkeydown="if(event.key==='Enter'){event.preventDefault();(event.ctrlKey||event.metaKey)?su43send():document.getElementById('wh43').focus()}">
     <label class="vh43" for="wh43">More detail</label><textarea class="fd43" id="wh43" placeholder="Add more detail…" oninput="S.sup43.what=this.value" onkeydown="if((event.ctrlKey||event.metaKey)&&event.key==='Enter'){event.preventDefault();su43send()}">${esc(s.what)}</textarea>
-    ${pic}<div class="chs43">${CHIP43.map(c => chip43(c, s)).join('')}</div>
-    <div class="cbt43"><button class="ci43" onclick="document.getElementById('fi43').click()" aria-label="${s.shot ? 'Change the screenshot' : 'Add a screenshot'}" title="Add a screenshot, or paste one">${ic2('image', 20)}</button><button class="cs43" id="sd43" onclick="su43send()" aria-label="Send to Hayden" title="Send (Ctrl Enter)">${ARROW43}</button></div></div>
+    <div class="at43">${att}</div>
+    <div class="cbt43"><div class="chs43">${CHIP43.map(c => chip43(c, s)).join('')}</div><button class="cs43" id="sd43" onclick="su43send()" aria-label="Send to Hayden" title="Send (Ctrl Enter)">${ARROW43}</button></div></div>
     ${file}</div><aside class="rs43x" id="rs43" aria-live="polite"></aside></div>`;
   return `<div class="rp43"><div class="fm43" id="rf43">
     <div id="rb43" class="rb43"></div>
@@ -594,7 +622,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.g
 // a screenshot: shrunk to at most 1600 wide so it sends quickly
 window.su43file = f => { if (!f || !/^image\//.test(f.type)) return toast('That is not a picture'); const u = URL.createObjectURL(f), img = new Image();
   img.onload = () => { const k = Math.min(1, 1600 / Math.max(img.width, img.height)), c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
-    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(u); const s = st(); s.what = document.getElementById('wh43')?.value ?? s.what; s.shot = c.toDataURL('image/jpeg', 0.8); su43draw(); };
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(u); const s = st(); s.what = document.getElementById('wh43')?.value ?? s.what; s.title = document.getElementById('tt43')?.value ?? s.title; s.shot = c.toDataURL('image/jpeg', 0.8); s.shotName = (f.name && !/^image\.(png|jpe?g)$/i.test(f.name)) ? f.name : 'Pasted screenshot'; s.shotSize = Math.round(s.shot.length * 0.75); su43draw(); };
   img.onerror = () => { URL.revokeObjectURL(u); toast('That picture could not be opened'); }; img.src = u; };
 const ARROW43 = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>';
 window.su43send = async () => { const s = st(); s.what = (document.getElementById('wh43')?.value || '').trim(); s.screen = s.screen || fromScreen();
