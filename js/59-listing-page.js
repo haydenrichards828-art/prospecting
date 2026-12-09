@@ -89,9 +89,9 @@
       <div class="bd58">${left}${right}</div></div>`;
   }
 
-  window.openListingMatches = function(lid){
+  window.openListingMatches = function(lid, keepSheet){
     const t = (S.listings || []).find(x => x.id === lid); if (!t) return;
-    if (document.getElementById('sheet')?.offsetParent && typeof closeOv === 'function') try { closeOv(); } catch {}
+    if (!keepSheet && document.getElementById('sheet')?.offsetParent && typeof closeOv === 'function') try { closeOv(); } catch {}
     const same = S.lp58 === lid, keepL = same ? document.querySelector('.lp58 .h58')?.scrollTop || 0 : 0, keepR = same ? document.getElementById('ml58')?.scrollTop || 0 : 0;
     if (!same) S.lt58 = null;
     S.lp58 = lid; $('#main').className = 'v2main'; $('#main').innerHTML = page(t);
@@ -103,6 +103,15 @@
   window.saveListing = (function(orig){ return async function(lid){ const r = await orig(lid); if (lid && S.lp58 === lid && document.querySelector('.lp58')) openListingMatches(lid); return r; }; })(window.saveListing);
   window.removeListing = (function(orig){ return async function(lid){ const r = await orig(lid); if (!(S.listings || []).some(x => x.id === lid)) S.lp58 = null; return r; }; })(window.removeListing);
 
+  // 9 Dec (Hayden: "it takes you off the house when you close the person"): opening a buyer from a house and closing them
+  // redraws the Leads tab, which drew the Properties list over the house. While a house is open it stays open;
+  // leaving with the back button, the side bar or the Leads and Properties switch closes it as before.
+  let again = false;
+  window.drawLeads = (function(o){ return function(...a){ const r = o.apply(this, a);
+    if (S.lp58 && S.tab === 'leads' && S.lview === 'listings' && !again && !document.querySelector('#main .lp58')){ again = true; try { openListingMatches(S.lp58, true); } finally { again = false; } }
+    return r; }; })(window.drawLeads);
+  window.go = (function(o){ return function(...a){ S.lp58 = null; return o.apply(this, a); }; })(window.go);
+  document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('#main .seg2 button, #main .seg button'); if (b && S.tab === 'leads' && !b.closest('.lp58')) S.lp58 = null; }, true);
   if (document.getElementById('css59')) return;
   const st = document.createElement('style'); st.id = 'css59'; st.textContent = `
 #main .lp58{display:flex;flex-direction:column;min-height:100%;padding:14px 24px 0;box-sizing:border-box}
