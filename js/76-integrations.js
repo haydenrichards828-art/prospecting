@@ -37,8 +37,10 @@
   // ---------- little helpers ----------
   const ago = t => { if (!t) return 'Never'; const m = Math.round((Date.now() - Date.parse(t)) / 60e3);
     return m < 2 ? 'Just now' : m < 60 ? m + ' min ago' : m < 60 * 36 ? Math.round(m / 60) + (Math.round(m / 60) === 1 ? ' hour ago' : ' hours ago') : Math.round(m / 1440) + ' days ago'; };
-  const pill = (txt, tone) => `<span class="is76 ${tone}">${tone === 'on' ? '<i></i>' : ''}${esc(txt)}</span>`;
-  const card = (c, icon, name, line, st, on) => `<button class="ic76" onclick="${on}"><span class="tile" style="--c:${c}">${ic2(icon, 20, '#fff')}</span><span class="it76"><b>${name}</b><span>${line}</span></span>${st}${chev2()}</button>`;
+  // 9 Dec, Hayden: a toggle instead of Ready or Off. Things that are on or off get a switch; tools (import, export,
+  // contacts) just open. Tapping the card opens its sheet, tapping the switch turns it on or off
+  const card = (c, icon, name, line, st, on) => `<div class="ic76" role="button" tabindex="0" onclick="${on}" onkeydown="if(event.target===this&&(event.key==='Enter'||event.key===' ')){event.preventDefault();this.click()}"><span class="tile" style="--c:${c}">${ic2(icon, 20, '#fff')}</span><span class="it76"><b>${name}</b><span>${line}</span></span>${st || chev2()}</div>`;
+  const tog = (isOn, fn, label) => `<button class="sw2 tg76 ${isOn ? 'on' : ''}" role="switch" aria-checked="${!!isOn}" aria-label="${esc(label)}" onclick="event.stopPropagation();${fn}"><i></i></button>`;
   const sec = (t, html) => `<div class="sth2">${t}</div><div class="gr76">${html}</div>`;
   const copyBtn = (v, label = 'Copy') => `<button class="b2 cp76" onclick="int76copy(this,'${esc(v)}')">${label}</button>`;
   window.int76copy = async (btn, v) => { try { await navigator.clipboard.writeText(v); const t = btn.textContent; btn.textContent = 'Copied'; setTimeout(() => btn.textContent = t, 1400); } catch { toast("Couldn't copy. Press and hold the link to copy it"); } };
@@ -53,35 +55,44 @@
     const feeds = (x.feeds || []).map(f => `<div class="fd76"><span class="dt76 ${f.ok ? 'ok' : f.last ? 'bad' : 'off'}"></span><span class="fl76"><b>${esc(f.label)}</b>${!f.ok && f.detail ? `<span>${esc(f.detail)}</span>` : ''}</span><span class="fa76">${f.last ? (f.ok ? 'Updated ' : f.late ? 'Late, last ran ' : 'Problem, ') + ago(f.last).toLowerCase() : 'Not running'}</span></div>`).join('');
     return `<div class="in76"><p class="ih76">Connect Prospect to what you already use. Everything here works now, with nothing new to sign up for.</p>
       ${sec('Calendar and email',
-        card('#e11d48', 'cal', 'Calendar', 'Appraisals, call backs and follow ups in Apple, Google or Outlook calendar', cal.on ? pill('On', 'on') : pill('Off', 'off'), 'int76cal()')
-        + card('#2563eb', 'mail', 'Work email', 'The mailbox Hand over opens in, so it never goes from a personal one', wm.addr ? pill(wm.addr, 'on') : pill('Not set', 'off'), 'int76mail()'))}
+        card('#e11d48', 'cal', 'Calendar', 'Appraisals, call backs and follow ups in Apple, Google or Outlook calendar', tog(cal.on, `int76flip('calendar',${!cal.on})`, 'Calendar'), 'int76cal()')
+        + card('#2563eb', 'mail', 'Work email', 'The mailbox Hand over opens in, so it never goes from a personal one', tog(!!wm.addr, wm.addr ? `int76flip('workmail',false)` : 'int76mail()', 'Work email'), 'int76mail()'))}
       ${sec('Getting leads in',
-        card('#0d9488', 'send', 'Website enquiries', 'Enquiries from your website, Facebook or any form arrive as new leads', lf.on ? pill(lf.week ? lf.week + ' this week' : 'On', 'on') : pill('Off', 'off'), 'int76form()')
-        + card('#d97706', 'plus', 'Import a file', 'RP Data, Pricefinder, CRM exports, CSV, Excel or PDF', pill('Ready', 'on'), 'setImport()')
-        + card('#16a34a', 'plus', 'Google Sheets', 'Bring leads in from a shared Google Sheet', pill('Ready', 'on'), 'setSheets()'))}
+        card('#0d9488', 'send', 'Website enquiries', 'Enquiries from your website, Facebook or any form arrive as new leads', tog(lf.on, `int76flip('leadform',${!lf.on})`, 'Website enquiries'), 'int76form()')
+        + card('#d97706', 'plus', 'Import a file', 'RP Data, Pricefinder, CRM exports, CSV, Excel or PDF', '', 'setImport()')
+        + card('#16a34a', 'plus', 'Google Sheets', 'Bring leads in from a shared Google Sheet', '', 'setSheets()'))}
       ${sec('Phone',
-        card('#7c3aed', 'user', 'Phone contacts', 'Your leads in your phone, so a call back shows who it is', pill(nLeads() + ' leads', 'off'), 'int76vcf()')
-        + card('#0284c7', 'phone', 'Texts from your phone', 'Replies to your texts come into Messages', ph ? pill(ph.last ? 'Working' : 'Waiting', ph.last ? 'on' : 'warn') : pill('Not set up', 'off'), 'phoneSetup()')
-        + card('#4f46e5', 'msg', 'iMessage on your Mac', 'Read and send iMessages from Prospect through your Mac', mac ? (mac.connected ? pill('Connected', 'on') : pill('Not set up', 'off')) : pill('Check', 'off'), 'set15Mac()'))}
+        card('#7c3aed', 'user', 'Phone contacts', 'Your leads in your phone, so a call back shows who it is', '', 'int76vcf()')
+        + card('#0284c7', 'phone', 'Texts from your phone', 'Replies to your texts come into Messages', tog(!!ph, 'phoneSetup()', 'Texts from your phone'), 'phoneSetup()')
+        + card('#4f46e5', 'msg', 'iMessage on your Mac', 'Read and send iMessages from Prospect through your Mac', tog(!!(mac && mac.connected), 'set15Mac()', 'iMessage on your Mac'), 'set15Mac()'))}
       ${sec('Reports and exports',
-        card('#15803d', 'chart', 'Spreadsheet export', 'Leads, appraisals and listings as a file for Excel or Numbers', pill('Ready', 'on'), 'int76csv()')
-        + card('#5e6ad2', 'flag', 'Linear', 'Problems reported from Support become Linear issues for your agents', lin.on ? pill(lin.last ? 'On, ' + ago(lin.last).toLowerCase() : 'On', 'on') : pill('Needs key', 'warn'), 'int76linear()'))}
+        card('#15803d', 'chart', 'Spreadsheet export', 'Leads, appraisals and listings as a file for Excel or Numbers', '', 'int76csv()')
+        + card('#5e6ad2', 'flag', 'Linear', 'Problems reported from Support become Linear issues for your agents', tog(lin.on, 'int76linear()', 'Linear'), 'int76linear()'))}
       ${sec('Keeping data up to date',
-        card('#dc2626', 'ban', 'Do Not Call Register', 'Checks every number before it goes on a list', dn.on ? pill('On', 'on') : pill('Needs keys', 'warn'), 'int76dncr()'))}
+        card('#dc2626', 'ban', 'Do Not Call Register', 'Checks every number before it goes on a list', tog(dn.on, 'int76dncr()', 'Do Not Call Register'), 'int76dncr()'))}
       <div class="g2 fds76">${feeds}</div></div>`;
   }
 
-  // ---------- Settings: General and Integrations tabs ----------
+  // ---------- Settings: an Integrations section like the others, its row opens the page ----------
+  // (9 Dec, Hayden: not a switch at the top of Settings, a section in the list like the rest)
   S.set76 = S.set76 || 'general';
-  window.set76 = async k => { S.set76 = k; await viewSettings(); window.scrollTo?.(0, 0); };
+  window.set76 = async k => { S.set76 = k; await viewSettings(); $('#main')?.scrollTo?.(0, 0); };
+  window.go = (function(o){ return function(...a){ S.set76 = 'general'; return o.apply(this, a); }; })(window.go);
+  const onCount = x => [x.calendar?.on, x.workmail?.addr, x.leadform?.on, S.ib?.srv?.phone, S.ib?.srv?.connected, x.linear?.on, x.dncr?.on].filter(Boolean).length;
   window.viewSettings = (function(o){ return async function(...a){
     const r = await o.apply(this, a); const m = $('#main'); if (!m || S.tab !== 'settings') return r;
-    // the title sits in the top bar, so the switch is the first thing on the page
-    m.querySelector('.tb76')?.remove();
-    m.insertAdjacentHTML('afterbegin', `<div class="tb76"><div class="seg2 st76" role="tablist" aria-label="Settings">${[['general', 'General'], ['int', 'Integrations']].map(([k, t]) => `<button role="tab" aria-selected="${S.set76 === k}" class="${S.set76 === k ? 'on' : ''}" onclick="set76('${k}')">${t}</button>`).join('')}</div></div>`);
-    if (S.set76 !== 'int') return r;
-    [...m.children].forEach(c => { if (!c.classList.contains('tb76')) c.remove(); });
-    m.insertAdjacentHTML('beforeend', `<div id="in76">${S.int76 ? page() : `<div class="in76"><p class="ih76">Loading…</p></div>`}</div>`);
+    if (S.set76 !== 'int'){
+      if (!m.querySelector('#row76')){
+        const heads = [...m.querySelectorAll('.sth2')], data = heads.find(h => /^Data$/.test(h.textContent.trim()));
+        const n = S.int76 && !S.int76.error ? onCount(S.int76) + ' on' : '';
+        const html = `<div class="sth2">Integrations</div><div class="g2">${row2('#0d9488', 'send', 'Integrations', 'Calendar, work email, website enquiries, contacts, exports and data feeds', `<span class="sv2">${n}${chev2()}</span>`, "set76('int')").replace(/^<(\w+)/, '<$1 id="row76"')}</div>`;
+        (data || heads[heads.length - 1])?.insertAdjacentHTML('beforebegin', html);
+        if (!S.int76) load().then(() => { const v = document.querySelector('#row76 .sv2'); if (v && S.int76 && !S.int76.error) v.innerHTML = onCount(S.int76) + ' on' + chev2(); });
+      }
+      return r;
+    }
+    [...m.children].forEach(c => c.remove());
+    m.insertAdjacentHTML('beforeend', `<div class="bk76"><button onclick="set76('general')" aria-label="Back to Settings">${ic2('back', 18)}<span>Settings</span></button><h2>Integrations</h2></div><div id="in76">${S.int76 ? page() : `<div class="in76"><p class="ih76">Loading…</p></div>`}</div>`);
     if (!S.int76 || S.int76.error || Date.now() - (S.int76at || 0) > 60e3){ await load(); S.int76at = Date.now(); const box = document.getElementById('in76'); if (box && S.tab === 'settings') box.innerHTML = page(); }
     return r; }; })(window.viewSettings);
   const repaint = () => { const box = document.getElementById('in76'); if (box) box.innerHTML = page(); };
@@ -105,6 +116,11 @@
   };
   window.int76what = k => { const c = I().calendar; const w = new Set(c.what || []); w.has(k) ? w.delete(k) : w.add(k); c.what = [...w]; int76cal();
     call('save', { kind: 'calendar', settings: { what: c.what } }).then(x => { S.int76 = x; }).catch(e => toast("Couldn't save. " + e.message)); };
+  window.int76flip = async (kind, on) => { try {
+      if (kind === 'workmail'){ S.int76 = await call('off', { kind }); try { localStorage.removeItem('workmail41'); } catch {} repaint(); return toast('Work email removed'); }
+      S.int76 = await call(on ? 'on' : 'off', { kind }); repaint();
+      if (on) (kind === 'calendar' ? int76cal : int76form)(); else toast(kind === 'calendar' ? 'Calendar turned off' : 'Website enquiries turned off');
+    } catch (e){ toast(e.message); } };
   window.int76go = (btn, action, kind, then, msg) => busy(btn, async () => { S.int76 = await call(action, { kind }); repaint(); if (msg) toast(msg); then && then(); });
 
   // ---------- Work email ----------
