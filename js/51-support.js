@@ -205,6 +205,7 @@ async function sup(action, body){
 #main .su43 .na43 p:not(.nk43){margin:0;font-size:16px;line-height:1.65;color:#c3cad4}
 #main .su43 .na43 ul{margin:10px 0 0;padding-left:18px;max-width:760px;font-size:16px;line-height:1.65;color:#c3cad4}
 #main .su43 .na43 li+li{margin-top:6px}
+#main .su43 .na43:not(.wi43) p{max-width:760px}
 #main .su43 .ns43{display:flex;gap:14px;align-items:flex-start}
 #main .su43 .ns43 img{flex:none;width:280px!important}
 @container (max-width:860px){ #main .su43 .na43.wi43{grid-template-columns:minmax(0,1fr);gap:20px} #main .su43 .ns43 img{flex:1 1 0;width:auto!important;min-width:0;max-width:340px} }
