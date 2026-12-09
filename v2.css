@@ -3464,3 +3464,26 @@ html #sheet.s70.p54 .lsub .tg23 .ta23::after{content:"Tag";font-size:12.5px;font
 html #sheet.s70.p54 .lsub .tg23 .ta23 svg{width:13px;height:13px}
 html #sheet.s70.p54 .lsub .tg23 .ta23:hover{background:rgba(59,130,246,.14)!important;border-color:rgba(96,165,250,.5)!important;color:#fff!important}
 html #sheet.s70.p54 .lsub .tg23 .ta23:hover svg{color:#60a5fa}
+
+/* Pipeline board, cleaner (HAY-59, 9 Dec): two even lines a card, status on the right, a thin coloured left edge.
+   No placeholder house box, no drag dots, no "Open Leads" line (the column name opens it). Beats look.css (html.nl .bd3 .cd3). */
+html .bd3 .bc3 .cd3.c59{position:relative;display:flex!important;align-items:center!important;gap:12px!important;padding:0 12px 0 16px!important;cursor:pointer}
+html .bd3 .bc3 .cd3.c59::before{content:none!important}
+html .bd3 .bc3 .cd3.c59.e59od{box-shadow:inset 3px 0 0 #ef4444}
+html .bd3 .bc3 .cd3.c59.e59td{box-shadow:inset 3px 0 0 #2563eb}
+html .bd3 .bc3 .cd3.c59 .ph3{flex:0 0 40px!important;width:40px!important;height:40px!important;border-radius:2px!important;background:#232831!important;color:transparent!important}
+html .bd3 .bc3 .cd3.c59 .ph3 svg{display:none}
+html .bd3 .bc3 .cd3.c59 .cx3{flex:1 1 auto;min-width:0;gap:0!important}
+html .bd3 .bc3 .cd3.c59 .cn3{font-size:14px!important;font-weight:600;line-height:20px!important;min-height:0!important;padding:0!important;margin:0!important;color:#f2f4f7}
+html .bd3 .bc3 .cd3.c59 .ca3{font-size:13px!important;line-height:18px!important;color:#858e9c}
+html .bd3 .bc3 .cd3.c59 .cs59{flex:0 1 auto;max-width:48%;min-width:0;display:flex;flex-direction:column;align-items:flex-end;text-align:right}
+html .bd3 .bc3 .cd3.c59 .cs59 b,html .bd3 .bc3 .cd3.c59 .cs59 span{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html .bd3 .bc3 .cd3.c59 .cs59 b{font-size:13px;line-height:20px;font-weight:600;color:#f2f4f7;font-variant-numeric:tabular-nums}
+html .bd3 .bc3 .cd3.c59 .cs59 b.od{color:#ff8a98}html .bd3 .bc3 .cd3.c59 .cs59 b.td{color:#93c0ff}
+html .bd3 .bc3 .cd3.c59 .cs59 span{font-size:12px;line-height:18px;color:#858e9c}
+html .bd3 .bc3 .bm3{display:none!important}
+html .bd3 .bh3 .t59{display:inline-flex!important;align-items:center;gap:6px;flex:none;color:#f2f4f7}
+html .bd3 .bh3 .t59 em{font-style:normal;font-size:13px;font-weight:600;color:#858e9c;font-variant-numeric:tabular-nums}
+html .bd3 .bh3 .t59 svg{color:#858e9c}html .bd3 .bh3 .t59:hover svg,html .bd3 .bh3 .t59:hover em{color:#f2f4f7}
+html .bd3 .bh3 .bq5{flex:1 1 auto;min-width:0}
+html .bd3 .bc3 .cd3.c59{flex:none!important;height:var(--cdh,64px)!important;min-height:0!important;max-height:none!important}
