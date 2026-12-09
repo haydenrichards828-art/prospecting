@@ -58,7 +58,7 @@ const rkey=e=>e.dataset.id?'id'+e.dataset.id:(e.getAttribute('onclick')||'');
 const where=()=>S.tab+'|'+(S.pst||'')+'|'+(S.view||'')+'|'+(S.searching?1:0);
 let snap=null;
 function takeSnap(){ if(RM()) return; const rows=new Map(), segs=new Map();
-  document.querySelectorAll('#main '+ROWS.split(',').join(',#main ')).forEach(e=>{ const k=rkey(e); if(k&&vis(e)) rows.set(k,e.getBoundingClientRect().top); });
+  document.querySelectorAll('#main '+ROWS.split(',').join(',#main ')).forEach(e=>{ const k=rkey(e); if(k&&vis(e)&&!e.classList.contains('gone64')){ const r=e.getBoundingClientRect(); rows.set(k,{top:r.top,left:r.left,w:r.width,h:r.height,el:e}); } });
   document.querySelectorAll(SEGS).forEach(s=>{ const on=s.querySelector(':scope>button.on'); if(on&&vis(on)) segs.set(segKey(s),{x:on.getBoundingClientRect().left-s.getBoundingClientRect().left,w:on.offsetWidth}); });
   snap={t:Date.now(),w:where(),rows,segs}; }
 const segKey=s=>[...s.querySelectorAll(':scope>button')].map(b=>b.textContent.trim()).join('|');
@@ -77,9 +77,16 @@ function playSnap(){ if(!snap||Date.now()-snap.t>2500||RM()) return; const s=sna
     setTimeout(()=>{ ind.remove(); sg.classList.remove('sliding8'); },200); });
   // rows: only on the same screen, after a change you made
   if(s.w!==where()||!s.rows.size) return;
-  const now=[...document.querySelectorAll('#main '+ROWS.split(',').join(',#main '))].filter(vis); if(now.length>250) return;
+  const now=[...document.querySelectorAll('#main '+ROWS.split(',').join(',#main '))].filter(e=>vis(e)&&!e.classList.contains('gone64')); if(now.length>250) return;
   let moved=0; const fresh=[];
-  for(const e of now){ const k=rkey(e); if(!s.rows.has(k)){ fresh.push(e); continue; } const dy=s.rows.get(k)-e.getBoundingClientRect().top; if(Math.abs(dy)>1&&Math.abs(dy)<400){ e.animate([{transform:`translateY(${dy}px)`},{transform:'none'}],{duration:180,easing:'cubic-bezier(.2,.8,.2,1)'}); moved++; } }
+  // rows that left (called, moved on, deleted): the old row slides left and fades where it was while the rest close the gap
+  const keys=new Set(now.map(rkey)), gone=[...s.rows].filter(([k])=>!keys.has(k)); let ghosts=0;
+  if(gone.length&&gone.length<=5&&now.length&&!(S.tab==='calls'&&S.view!=='list')) for(const [,o] of gone){ const e=o.el; if(e.isConnected||e.closest('.call2,.pcall2,#sheet')) continue; const twin=now.find(x=>x.tagName===e.tagName&&x.classList[0]===e.classList[0]); if(!twin) continue;
+    e.classList.add('gone64'); e.classList.remove('kf8','sel'); e.setAttribute('aria-hidden','true'); e.removeAttribute('onclick'); e.removeAttribute('tabindex');
+    Object.assign(e.style,{position:'fixed',left:o.left+'px',top:o.top+'px',width:o.w+'px',height:o.h+'px',margin:0,zIndex:0,pointerEvents:'none',boxSizing:'border-box'});
+    twin.parentElement.appendChild(e); ghosts++; const a=e.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateX(-32px)'}],{duration:140,easing:'cubic-bezier(.4,0,1,1)',fill:'forwards'});
+    const rm=()=>e.remove(); a.onfinish=rm; setTimeout(rm,400); }
+  for(const e of now){ const k=rkey(e); if(!s.rows.has(k)){ fresh.push(e); continue; } const dy=s.rows.get(k).top-e.getBoundingClientRect().top; if(Math.abs(dy)>1&&Math.abs(dy)<400){ e.animate([{transform:`translateY(${dy}px)`},{transform:'none'}],{duration:180,delay:ghosts?70:0,fill:'backwards',easing:'cubic-bezier(.2,.8,.2,1)'}); moved++; } }
   if((moved||s.rows.size!==now.length-fresh.length)&&fresh.length<6) fresh.forEach(e=>e.animate([{opacity:0},{opacity:1}],{duration:160,easing:'ease-out'}));
   snap=null; }
 let raf=0; const mo=new MutationObserver(()=>{ if(raf) return; raf=requestAnimationFrame(()=>{ raf=0; playSnap(); restoreKf(); }); });
@@ -88,7 +95,7 @@ if(document.readyState==='loading') addEventListener('DOMContentLoaded',startMo)
 
 // ---- 7. Arrow keys ----
 let kfKey=null, kfWhere=null;
-const rowsNow=()=>[...document.querySelectorAll('#main '+ROWS.split(',').join(',#main '))].filter(e=>vis(e)&&!e.closest('#sheet'));
+const rowsNow=()=>[...document.querySelectorAll('#main '+ROWS.split(',').join(',#main '))].filter(e=>vis(e)&&!e.closest('#sheet')&&!e.classList.contains('gone64'));
 function setKf(e,{open}={}){ document.querySelectorAll('.kf8').forEach(x=>x.classList.remove('kf8')); if(!e) return;
   e.classList.add('kf8'); if(!e.hasAttribute('tabindex')&&!/BUTTON|A/.test(e.tagName)) e.setAttribute('tabindex','-1');
   e.focus({preventScroll:true}); e.scrollIntoView({block:'nearest'}); kfKey=rkey(e); kfWhere=where(); if(open) e.click(); }

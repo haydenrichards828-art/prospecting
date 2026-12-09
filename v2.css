@@ -1464,9 +1464,9 @@ header.top2 .hc5{display:inline-grid;place-items:center;min-width:24px;height:24
 .side2 :where(button,a):active{transform:none;filter:brightness(1.25)}
 .toast button:active{transform:scale(.95)}
 
-/* Logging a call: the next person fades in fast, the button you hit flashes in the new bar */
-#main.in8>*{animation:in8 .15s ease-out}
-@keyframes in8{from{opacity:.35}}
+/* Logging a call: the next person slides in from the right (the result buttons stay put), the button you hit flashes in the new bar */
+#main.in8 :is(.cl2>:not(.bar2x):not(.ends2),.cr2,.pb2){animation:in8 .25s cubic-bezier(.2,.8,.2,1)}
+@keyframes in8{from{opacity:0;transform:translateX(28px)}}
 .bar2x button.hit8{animation:hit8 .3s ease-out}
 @keyframes hit8{0%{filter:brightness(1.5);box-shadow:inset 0 0 0 2px #fff}100%{filter:none;box-shadow:inset 0 0 0 2px transparent}}
 
@@ -1529,6 +1529,9 @@ body.h-ltab.h-lsheet .overlay.show{animation:none}
  .overlay.show>#sheet,.toast.show,.ghost8>*{animation-name:fd8!important}
  .ghost8>*{animation-name:out8!important}
  .bad8{animation:none}
+ #main.in8 :is(.cl2>*,.cr2,.pb2){animation-name:fd8!important}
+ .push64,.push64 svg,.bump64{animation:none!important}
+ .bar2x button:active,.bar2x button:active svg{transform:none!important}
 }
 
 /* From the tracking review (23 Nov) */
@@ -3343,3 +3346,18 @@ button.xr2.v23t:active{background:#2a313c}
 @media (hover:hover){#main .call2.cb52 .cr2 button.xr2.v23t:hover{background:#232933!important}}
 #main .call2.cb52 .cr2 button.xr2.v23t:active{background:#2a313c!important}
 .s9 .ar9:not(:disabled):active{background:#2a313c!important}
+
+/* Alive (HAY-62, 9 Dec): result buttons push in under the finger, counts bump, copy turns into a tick, pop ups follow a finger down */
+.bar2x button:active{transform:scale(.93);filter:brightness(1.18)}
+.bar2x button svg{transition:transform .15s cubic-bezier(.2,.8,.2,1)}
+.bar2x button:active svg{transform:scale(.82)}
+.bar2x button.push64{animation:push64 .2s cubic-bezier(.2,.8,.2,1)}
+.bar2x button.push64 svg{animation:pushi64 .3s cubic-bezier(.2,.8,.2,1)}
+@keyframes push64{from{transform:scale(.9);filter:brightness(1.3)}}
+@keyframes pushi64{from{transform:scale(.7) translateY(2px)}}
+#tstats b,#pstats b{display:inline-block}
+.bump64{animation:bump64 .3s cubic-bezier(.2,.8,.2,1)}
+@keyframes bump64{from{transform:scale(1.4) translateY(-2px);color:#7ee2a8}}
+.cpl.done64{color:#22c55e!important;animation:ok8 .2s cubic-bezier(.2,.8,.2,1)}
+#sheet.drag64{animation:none!important;transition:none!important}
+#sheet.back64{transition:transform .2s cubic-bezier(.2,.8,.2,1)!important}
