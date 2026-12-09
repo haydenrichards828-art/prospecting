@@ -56,7 +56,18 @@
       if (iso) await api('set_appt', { property_id: pid, appt_at: iso });
       try { S.pipe = (await api('pipeline')).rows || S.pipe; S.pipeAt = Date.now(); } catch {}
       const y = (S.pipe || []).find(p => p.property_id === pid); if (y && iso) y.appt_at = iso;
-      toast(iso ? 'Appraisal booked ' + apptTxt2(iso) : 'Appraisal booked. Add the time from Appraisals');
+      // the lead follows the booking (Hayden, 9 Dec): status Appraisal booked, next step Confirm appraisal, follow up on the
+      // day of the appraisal (tomorrow when there's no time yet, to set one), and a note saying when, so it leaves Overdue
+      const when = iso ? apptTxt2(iso) : '', fu = iso ? sydInput(new Date(iso)).slice(0, 10) : addDaysKey(1);
+      const body = iso ? `Appraisal booked for ${when}` : 'Appraisal booked, time not set yet';
+      Object.assign(l, { status: 'Appraisal Booked', next_action: 'Confirm Appraisal', follow_up: fu });
+      if (S.ol && S.ol.id === id) Object.assign(S.ol, { status: 'Appraisal Booked', next_action: 'Confirm Appraisal', follow_up: fu });
+      try { await api('lead_note', { id, body: '', status: 'Appraisal Booked', next_action: 'Confirm Appraisal', follow_up: fu });
+        const j = DEMO ? { id: -Date.now(), at: new Date().toISOString() } : await noteApi73('add_note', { lead_id: id, body });
+        (l.notes = l.notes || []).push({ id: j.id, at: j.at, body }); }
+      catch (e){ toast('Booked, but the lead didn\'t update. ' + e.message); }
+      toast(iso ? 'Appraisal booked ' + when : 'Appraisal booked. Add the time from Appraisals');
+      if (S.tab === 'leads' && window.drawLeads) try { drawLeads(); } catch {}
       openLead(id);
     } catch (e){ toast("Couldn't book it. " + e.message); openLead(id); } };
   window.ffPrice40 = function(id){ const i = $('#ff_price'), raw = i.value.trim(), n = raw ? money35(raw) : null;
