@@ -114,7 +114,7 @@ function pipeTable3(local){
   const since=x=>{ const d=x[PST[x.stage]?PST[x.stage][2]:'']||x.updated_at;
     return x.stage==='appraisal'?'Booked '+day(d):x.stage==='listed'?`Listed ${day(d)}, ${dom(x).toLowerCase()}`:x.stage==='sold'?'Sold '+day(d):(PST[x.stage]?PST[x.stage][1]+' ':'')+day(d); };
   const row=x=>{ const u=aerialUrl(x,PH_SMALL[0],PH_SMALL[1]), id=x.property_id, b=bucket(x), [nx,nw,nc]=nextOf(x), nt=String(x.notes||'').trim();
-    return `<div class="lt3 e54${S.pst==='sold'?'n':b===0?'od':b===1?'td':'n'}${u?' ph54':''}" onclick="pipeSheet(${id})"><span class="n3">${u?`<span class="th42"><img src="${u}" alt="" loading="lazy" onerror="const r=this.closest('.ph54');if(r)r.classList.remove('ph54');this.parentNode.remove()"></span>`:''}<span class="nt42"><span class="nn14"><b>${esc(pName(x)||'Owner unknown')}</b></span><em class="na14">${esc([x.street_address,x.suburb].filter(Boolean).join(', '))}</em></span></span>
+    return `<div class="lt3 e54${S.pst==='sold'?'n':b===0?'od':b===1?'td':'n'}${u?' ph54':''}" data-pid="${id}" onclick="pipeSheet(${id})"><span class="n3">${u?`<span class="th42"><img src="${u}" alt="" loading="lazy" onerror="const r=this.closest('.ph54');if(r)r.classList.remove('ph54');this.parentNode.remove()"></span>`:''}<span class="nt42"><span class="nn14"><b>${esc(pName(x)||'Owner unknown')}</b></span><em class="na14">${esc([x.street_address,x.suburb].filter(Boolean).join(', '))}</em></span></span>
      <span class="ab15"><span class="${nt?'':'q15'}" title="${esc(nt)}">${esc(nt||'No notes yet')}</span><i class="sp42">${esc(since(x))}</i></span>
      <span class="nx54 ${nc}"><b>${esc(nw)}</b><i>${esc(nx)}</i></span>
      <span class="ac44">${PNEXT[x.stage].map(([s2,l],i)=>`<button class="${i===0&&!pBad(s2)?'go':''}" onclick="event.stopPropagation();setStage(${id},'${s2}')">${l}</button>`).join('')}</span></div>`; };
@@ -348,3 +348,29 @@ function areaFind5(q){ clearTimeout(ap5t); ap5t=setTimeout(async()=>{ const box=
   try{ const r=await api('search',{q}); if($('#ap5q')?.value!==q) return; const ps=(r.props||[]).filter(p=>p.id).slice(0,8);
     box.hidden=false; box.innerHTML=ps.length?ps.map(p=>row2('#4b5565','pin',esc(p.street_address||''),esc(p.suburb||''),chev2(),`areaSheet(${p.id})`)).join(''):'<p class="emptyline" style="padding:14px">No address found</p>'; }catch(e){ toast(e.message); } },250); }
 
+
+// 9 Dec (Hayden: "all of them are pop up except leads which has a right sidebar"): on a computer, an appraisal, listing
+// or sale opens in the same right side panel as a lead, beside its table, instead of a pop up over it. Other sheets
+// opened from it (edit names, came from, confirm) stay pop ups. Narrower than 1200 it opens over the page, like a lead.
+(function(){
+  const dock = on => { const sh = document.getElementById('sheet'); if (sh) sh.classList.toggle('dk64', on); document.body.classList.toggle('h-dk64', on); };
+  window.openSheet2 = (function(o){ return function(...a){ dock(false); return o.apply(this, a); }; })(window.openSheet2);
+  window.closeOv = (function(o){ return function(...a){ dock(false); return o.apply(this, a); }; })(window.closeOv);
+  window.pipeSheet = (function(o){ return function(id, ...a){ const r = o.call(this, id, ...a);
+    if (document.querySelector('#main .ltab3.pt64')){ dock(true); document.querySelectorAll('.ltab3.pt64 .lt3[data-pid]').forEach(x => x.classList.toggle('sel', +x.dataset.pid === id)); }
+    return r; }; })(window.pipeSheet);
+  const st = document.createElement('style'); st.textContent = `
+@media(min-width:1200px){
+ body.h-ltab.h-dk64 #main{margin-right:460px}
+ body.h-ltab.h-dk64 header.top2{margin-right:460px}
+ body.h-ltab.h-dk64 #ov.show{left:auto;width:460px;background:none;align-items:stretch;justify-content:stretch}
+ body.h-ltab.h-dk64 #ov.show #sheet.dk64{position:static;width:460px;max-width:none!important;height:100dvh;max-height:none;border-radius:0!important;border:0;border-left:1px solid #2c333d;margin:0!important;animation:none}
+ body.h-ltab.h-dk64 #sheet.dk64 .grab2{display:none}
+ body.h-ltab.h-dk64 #sheet.dk64>.sh2{min-height:64px!important}
+ body.h-ltab.h-dk64 #sheet.dk64>.sh2>b{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 10px;font-size:20px!important;font-weight:700!important;text-align:left;justify-content:flex-start}
+ body.h-ltab.h-dk64 #sheet.dk64>.sh2>b small{display:inline!important;margin:0!important;font-size:14px!important;font-weight:500!important;color:#a3acb9!important}
+ body.h-ltab.h-dk64 .ltab3.l15.pt64 .lt3{grid-template-columns:minmax(0,1fr) minmax(110px,auto)!important}
+ body.h-ltab.h-dk64 .ltab3.l15.pt64 .lt3>:nth-child(2),body.h-ltab.h-dk64 .ltab3.l15.pt64 .lt3>:nth-child(4){display:none!important}
+ body.h-ltab.h-dk64 .ltab3.pt64 .nx54{align-items:flex-end!important;text-align:right!important;padding-right:16px!important}
+}`; document.head.appendChild(st);
+})();
