@@ -303,9 +303,9 @@ async function view15(){
   const acts = []; all.forEach(x => !x.t.read && x.forMe.forEach(mm => acts.push({ th: x.t, m: mm, why: x.t.group ? forMe15(mm, x.t) : (x.t.via === 'SMS' ? 'Text' : 'Direct message') })));
   acts.sort((a, b) => b.m.at - a.m.at);
   const quiet = all.reduce((n, x) => n + x.hidden, 0);
-  const nxt = nextSlot15();
-  const dTitle = f ? `Focus until ${clock15(f)}` : waiting ? `${waiting} waiting${nxt ? ', next ' + nxt : ''}` : (nxt ? `Next delivery ${nxt}` : 'Live');
-  const dBtn = f ? `<button class="sm" onclick="focusEnd15();render()">End</button>` : waiting ? `<button class="sm" onclick="ls15('dp_deliv',Date.now());render()">Show</button>` : `<button class="sm" onclick="focusPick15()">Focus</button>`;
+  const dTitle = f ? `Focus until ${clock15(f)}` : '';
+  // HAY-46 (8 Dec, Hayden): no "14 waiting, next 12:30pm / Show" or Focus button beside the chats; only End shows while focus is on
+  const dBtn = f ? `<button class="sm" onclick="focusEnd15();render()">End</button>` : '';
   const sel = ib.view === 'chat' ? byId[ib.sel] : null;
   const fk = KIND15[ib.f] ? ib.f : 'all', unread = all.filter(x => !f && x.badge > 0).length;
   const last = x => x.vis[x.vis.length - 1] || x.t.msgs[x.t.msgs.length - 1];
@@ -317,7 +317,7 @@ async function view15(){
       <span class="wp15"><span class="pv15">${pv}</span>${mu ? `<span class="mi15" role="img" aria-label="Muted">${i15('mute', 16)}</span>` : ''}${b ? `<span class="bd15" aria-label="${x.badge} for you">${x.badge}</span>` : ''}</span></span></button>`; };
   const list = all.filter(x => kindOk15(x, fk)).sort((a, b) => ((last(b) || {}).at || 0) - ((last(a) || {}).at || 0));
   const chip = k => (k === 'all' || k === 'unread' || all.some(x => kindOk15(x, k))) ? `<button class="${fk === k ? 'on' : ''}" aria-pressed="${fk === k}" onclick="S.ib.f='${k}';render()">${KIND15[k]}${k === 'unread' && unread ? ` <i>${unread}</i>` : ''}</button>` : '';
-  const left = `<div class="il wl15"><div class="dbox lh15${f ? ' fo' : ''}"><h2>Chats</h2><b>${dTitle}</b>${dBtn}</div>
+  const left = `<div class="il wl15"><div class="dbox lh15${f ? ' fo' : ''}"><h2>Chats</h2>${dTitle ? `<b>${dTitle}</b>` : ''}${dBtn}</div>
    <label class="sr15b">${i15('srch', 16)}<span class="vh15">Search chats</span><input type="search" placeholder="Search or find a chat" value="${esc(ib.q || '')}" oninput="q15(this.value)" autocomplete="off"></label>
    <div class="ch15" role="group" aria-label="Show">${Object.keys(KIND15).map(chip).join('')}</div>
    <button class="rw${ib.view === 'needs' ? ' on' : ''} b" onclick="S.ib.view='needs';render()">${i15('at')}<span class="nm">Needs you</span>${!f && acts.length ? `<span class="bd">${acts.length}</span>` : ''}</button>
