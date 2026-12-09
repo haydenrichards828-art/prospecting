@@ -13,7 +13,7 @@ NAVI.support = ['#0891b2', 'help'];
 // sits on the left beside a thin line; the entry has a title, a short intro, a section per feature (title, words,
 // screenshots) and the smaller changes folded away at the bottom, each tagged with the part of the app it touches.
 // A scheduled task adds or updates the week's entry every Sunday evening. Screenshots: media/news/<name>.webp, demo only.
-// Shape: { date, title, intro, items: [{ title, text, img }], small: [[area, text]] }. Areas: see AREA43.
+// Shape: { date, title, intro, items: [{ title, text, img }], small: [[area, text, 'fix' for a fix, else an improvement]] }. Areas: see AREA43.
 const AREA43 = { Calls: '#3b82f6', 'Card drops': '#f59e0b', Leads: '#22c55e', Pipeline: '#22c55e', Messages: '#a855f7', Search: '#06b6d4', Support: '#06b6d4', Data: '#94a3b8', Everywhere: '#94a3b8' };
 const NEWS43 = [
   { date: '7 to 13 Dec 2026', title: 'Card drops around any home', intro: 'You can now plan a card drop around a single home, and filter properties the way buyers describe what they want.', items: [
@@ -22,7 +22,7 @@ const NEWS43 = [
     { title: 'Filter properties', text: 'Properties has a Filters button. Narrow the list by type, price, land size, beds, baths, cars, features like a pool or views, or any word such as a street or an agent. Useful when a buyer tells you exactly what they want.', img: ['filters'] },
     { title: 'Leads tell you what to do next', text: 'Each lead shows the next step and your last note, with a call button right there, so you can work down the list without opening each one.', img: ['leads'] }],
     small: [
-      ['Data', 'Sales from the last four weeks were missing and are now in, so call lists and card drops know about every recent sale.'],
+      ['Data', 'Sales from the last four weeks were missing and are now in, so call lists and card drops know about every recent sale.', 'fix'],
       ['Calls', 'The first call tip and the Undo on Skip are gone from the call screen.']] },
   { date: '30 Nov to 6 Dec 2026', title: 'Support and handovers', intro: 'Support and handovers arrived, and the call screen was rebuilt around the person and the home.', items: [
     { title: 'Hand a lead to another team', text: 'Pass a lead to another team from its ⋯ menu. It lands in their queue in Messages with the brief, a note and any files, and you are told when someone takes it.' },
@@ -201,7 +201,7 @@ async function sup(action, body){
 #main .su43 .nl43 i{flex:none;width:6px;height:6px;border-radius:50%;background:#4b5260}
 #main .su43 .nl43.on i{background:#ef4444}
 #main .su43 .nd43{background:linear-gradient(#20252d,#20252d) 2px 0/1px 100% no-repeat}
-#main .su43 .nb43{padding:24px 0 64px;border-bottom:1px solid #1c2129}
+#main .su43 .nb43{padding:24px 0 96px}
 #main .su43 .nb43 h1{margin:0 0 14px;font-size:30px;font-weight:600;line-height:1.2;letter-spacing:-.6px;color:#f7f8f8}
 #main .su43 .ni43x{margin:0 0 8px;font-size:16px;line-height:1.7;color:#b4bcd0}
 #main .su43 .na43{padding:36px 0 0}
@@ -209,7 +209,8 @@ async function sup(action, body){
 #main .su43 .na43 p{margin:0;font-size:16px;line-height:1.7;color:#b4bcd0}
 #main .su43 .ns43{display:flex;gap:14px;margin-top:20px;align-items:flex-start}
 #main .su43 .ns43 img{flex:0 1 330px;min-width:0;height:auto;border-radius:10px;border:1px solid #2a2f37;box-shadow:0 8px 30px #0006}
-#main .su43 .nf43{margin-top:40px;border-top:1px solid #1c2129;border-bottom:1px solid #1c2129}
+#main .su43 .nf43{border-bottom:1px solid #1c2129}
+#main .su43 .na43+.nf43{margin-top:40px;border-top:1px solid #1c2129}
 #main .su43 .nf43 summary{display:flex;align-items:center;justify-content:space-between;padding:14px 0;font-size:15px;font-weight:600;color:#f7f8f8;cursor:pointer;list-style:none}
 #main .su43 .nf43 summary::-webkit-details-marker{display:none}
 #main .su43 .nf43 summary svg{color:#8a919c;transition:transform .15s}
@@ -286,7 +287,7 @@ function newsHTML(){
   return `<div class="nw43">${NEWS43.map((w, i) => `<section class="nd43"><div class="nl43${i === 0 ? ' on' : ''}"><span><i></i>${esc(w.date)}</span></div><div class="nb43">
     <h1>${esc(w.title)}</h1><p class="ni43x">${esc(w.intro)}</p>
     ${w.items.map(it => `<article class="na43"><h2>${esc(it.title)}</h2><p>${esc(it.text)}</p>${it.img ? `<div class="ns43">${it.img.map(shot).join('')}</div>` : ''}</article>`).join('')}
-    ${w.small.length ? `<details class="nf43"><summary>Smaller changes${ic2('chev', 14)}</summary><ul>${w.small.map(([a, x]) => `<li>${tag(a)}${esc(x)}</li>`).join('')}</ul></details>` : ''}</div></section>`).join('')}</div>`; }
+    ${[['Improvements', w.small.filter(x => x[2] !== 'fix')], ['Fixes', w.small.filter(x => x[2] === 'fix')]].filter(g => g[1].length).map(([h, xs]) => `<details class="nf43"><summary>${h}${ic2('chev', 14)}</summary><ul>${xs.map(([a, x]) => `<li>${tag(a)}${esc(x)}</li>`).join('')}</ul></details>`).join('')}</div></section>`).join('')}</div>`; }
 
 window.viewSupport = async function(){ const s = st(), m = $('#main'); if (!m) return; if (!TABS43.some(t => t[0] === s.tab)) s.tab = 'how'; const ph = !desk2();
   const body = s.tab === 'report' ? reportHTML(s) : s.tab === 'fix' ? fixHTML() : s.tab === 'news' ? newsHTML() : howHTML(s);
