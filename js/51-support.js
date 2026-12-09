@@ -12,7 +12,7 @@ NAVI.support = ['#0891b2', 'help'];
 // What's new (9 Dec), laid out like Linear's changelog: one long timeline, newest first, one entry per week. The date
 // sits on the left beside a thin line; the entry has a title, a short intro, a section per feature (title, words,
 // screenshots) and the smaller changes folded away at the bottom, each tagged with the part of the app it touches.
-// A scheduled task adds or updates the week's entry every Sunday evening. Screenshots: media/news/<name>.webp, demo only.
+// Every feature section must have at least one screenshot (Hayden, 9 Dec). A scheduled task adds or updates the week's entry every Sunday evening. Screenshots: media/news/<name>.webp, demo only.
 // Shape: { date, title, intro, items: [{ title, text, img }], small: [[area, text, 'fix' for a fix, else an improvement]] }. Areas: see AREA43.
 const AREA43 = { Calls: '#3b82f6', 'Card drops': '#f59e0b', Leads: '#22c55e', Pipeline: '#22c55e', Messages: '#a855f7', Search: '#06b6d4', Support: '#06b6d4', Data: '#94a3b8', Everywhere: '#94a3b8' };
 const NEWS43 = [
@@ -25,11 +25,11 @@ const NEWS43 = [
       ['Data', 'Sales from the last four weeks were missing and are now in, so call lists and card drops know about every recent sale.', 'fix'],
       ['Calls', 'The first call tip and the Undo on Skip are gone from the call screen.']] },
   { date: '30 Nov to 6 Dec 2026', title: 'Support and handovers', intro: 'Support and handovers arrived, and the call screen was rebuilt around the person and the home.', items: [
-    { title: 'Hand a lead to another team', text: 'Pass a lead to another team from its ⋯ menu. It lands in their queue in Messages with the brief, a note and any files, and you are told when someone takes it.' },
-    { title: 'A Support tab', text: 'Report a problem with a screenshot and it comes straight to Hayden. There are also how to guides, this changelog and quick fixes.' },
-    { title: 'The call screen, rebuilt', text: 'The person is on the left and the home on the right, with beds, baths and cars under the photo and iD4me beside the number.' },
-    { title: 'See everyone\'s last result', text: 'The Calls list shows each person\'s last result, or New, so you can see where you are before you start calling.' },
-    { title: 'Appraisals and listings sorted by when', text: 'Appraisals and Listings are grouped into Overdue, Today and Next 7 days, with a red dot on anything overdue.' }],
+    { title: 'Hand a lead to another team', text: 'Pass a lead to another team from its ⋯ menu. It lands in their queue in Messages with the brief, a note and any files, and you are told when someone takes it.', img: ['handover'] },
+    { title: 'A Support tab', text: 'Report a problem with a screenshot and it comes straight to Hayden. There are also how to guides, this changelog and quick fixes.', img: ['support'] },
+    { title: 'The call screen, rebuilt', text: 'The person is on the left and the home on the right, with beds, baths and cars under the photo and iD4me beside the number.', img: ['call-screen'] },
+    { title: 'See everyone\'s last result', text: 'The Calls list shows each person\'s last result, or New, so you can see where you are before you start calling.', img: ['calls-list'] },
+    { title: 'Appraisals and listings sorted by when', text: 'Appraisals and Listings are grouped into Overdue, Today and Next 7 days, with a red dot on anything overdue.', img: ['appraisals'] }],
     small: [
       ['Calls', 'iD4me stays logged in, and a number you copy there fills itself in when you come back.'],
       ['Leads', 'Leads called today get a green Called tag with the time.'],
