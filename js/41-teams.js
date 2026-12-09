@@ -279,8 +279,42 @@ window.hand41 = leadId => { const l = (S.leads || []).find(x => x.id === leadId)
     line('Lead type', l.lead_type), line('Source', l.source), line('Tags', (l.tags || []).join(', '))].filter(Boolean);
   const body = [`Hi,`, ``, `Handing over ${leadTitle(l)}.`, ``, ...facts, ...(notes.length ? [``, `Notes:`, ...notes] : []), ``, `Thanks`].join('\n');
   const subject = `Handover: ${leadTitle(l)}${addr ? ', ' + addr : ''}`;
-  mailGo41(`mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`); };
-window.mailGo41 = u => { location.href = u; };
+  workMail41(subject, body); };
+// Always from the work mailbox (Hayden, 9 Dec: a plain email link opened Marlowe's personal email). Each person saves
+// their work address once, and whether work runs on Outlook (Microsoft 365) or Gmail (Google Workspace). Hand over then
+// opens that work mailbox's own new email page, so its address book fills in To. On a phone with Outlook, the Outlook
+// app opens. Saved on this device; "Change" on the note that shows lets them fix it.
+const WK = 'workmail41';
+const wk = () => { try { return JSON.parse(localStorage.getItem(WK) || 'null'); } catch { return null; } };
+window.mailGo41 = u => { if (/^https:/.test(u)){ const w = window.open(u, '_blank', 'noopener'); if (!w) location.href = u; } else location.href = u; };
+window.workMail41 = (subject, body) => { const c = wk(); if (!c || !c.addr) return workSetup41(() => workMail41(subject, body));
+  const su = encodeURIComponent(subject), bo = encodeURIComponent(body), phone = matchMedia('(pointer:coarse)').matches && /iPhone|iPad|Android/i.test(navigator.userAgent);
+  let u;
+  if (c.kind === 'gmail') u = `https://mail.google.com/mail/?view=cm&fs=1&authuser=${encodeURIComponent(c.addr)}&su=${su}&body=${bo}`;
+  else if (phone){ u = `ms-outlook://compose?subject=${su}&body=${bo}`;
+    const web = `https://outlook.office.com/mail/deeplink/compose?subject=${su}&body=${bo}`;
+    setTimeout(() => { if (document.visibilityState === 'visible') mailGo41(web); }, 1600); }   // no Outlook app: the web page
+  else u = `https://outlook.office.com/mail/deeplink/compose?subject=${su}&body=${bo}`;
+  mailGo41(u);
+  toast2(`Opening ${c.kind === 'gmail' ? 'Gmail' : 'Outlook'} as ${c.addr}`, 'Change', () => workSetup41()); };
+window.workSetup41 = done => { document.getElementById('wk41')?.remove(); const c = wk() || {};
+  const at = document.querySelector('#sheet .ho70') || document.querySelector('#sheet .lhead') || document.body, r = at.getBoundingClientRect();
+  const el = document.createElement('div'); el.id = 'wk41'; el.className = 'pk71 wk41' + (innerWidth < 600 ? ' bs71' : ''); el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Your work email');
+  if (innerWidth >= 600){ const w = 320; el.style.width = w + 'px'; el.style.left = Math.max(8, Math.min(r.right - w, innerWidth - w - 8)) + 'px'; el.style.top = (r.bottom + 6) + 'px'; }
+  el.innerHTML = `<div class="wb41"><b>Send handovers from your work email</b><p>Asked once. Handovers always open in this mailbox, never a personal one.</p>
+    <input id="wka41" type="email" inputmode="email" autocomplete="email" placeholder="you@dignam.com.au" value="${esc(c.addr || '')}">
+    <div class="wt41"><button data-k="outlook" class="${c.kind !== 'gmail' ? 'on' : ''}">Outlook</button><button data-k="gmail" class="${c.kind === 'gmail' ? 'on' : ''}">Gmail</button></div>
+    <div class="wf41"><button class="wx41">Cancel</button><button class="wo41">Save</button></div></div>`;
+  document.body.append(el);
+  let kind = c.kind || 'outlook'; const inp = el.querySelector('#wka41'); inp.focus();
+  el.querySelectorAll('.wt41 button').forEach(b => b.onclick = () => { kind = b.dataset.k; el.querySelectorAll('.wt41 button').forEach(x => x.classList.toggle('on', x === b)); });
+  const shut = () => { el.remove(); removeEventListener('keydown', key, true); document.removeEventListener('pointerdown', out, true); };
+  const ok = () => { const a = inp.value.trim(); if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(a)){ inp.focus(); inp.classList.add('bad2'); return; }
+    try { localStorage.setItem(WK, JSON.stringify({ addr: a, kind })); } catch {} shut(); if (done) done(); else toast('Saved. Handovers open in ' + a); };
+  const key = e => { if (e.key === 'Escape'){ e.preventDefault(); e.stopImmediatePropagation(); shut(); } if (e.key === 'Enter' && el.contains(e.target)){ e.preventDefault(); ok(); } };
+  const out = e => { if (!el.contains(e.target)) shut(); };
+  el.querySelector('.wo41').onclick = ok; el.querySelector('.wx41').onclick = shut;
+  addEventListener('keydown', key, true); setTimeout(() => document.addEventListener('pointerdown', out, true), 0); };
 window.handForm41 = (leadId, ex) => { const l = (S.leads || []).find(x => x.id === leadId); if (!l) return toast('Open the lead first');
   const b = l.buy || {}, lastNote = (Array.isArray(l.notes) && l.notes.length ? (l.notes[0].body || l.notes[0].text || '') : (typeof l.notes === 'string' ? l.notes : '')) || '';
   const addr = [l.address, l.suburb].filter(Boolean).join(', ');

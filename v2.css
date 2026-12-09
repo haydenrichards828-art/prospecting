@@ -3536,3 +3536,14 @@ html #sheet .lcta .ho70{flex:none;display:inline-flex;align-items:center;justify
 html #sheet .lcta .ho70:hover{background:#343b47}
 html #sheet .lcta .ho70 svg{opacity:.8}
 @media (max-width:600px){html #sheet .lcta .ho70{padding:0 16px}html #sheet .lcta .ho70 span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}}
+/* work email for handovers (js/41-teams.js) */
+.wk41 .wb41{padding:14px;display:flex;flex-direction:column;gap:10px}
+.wk41 b{font-size:14px;color:#fff}.wk41 p{margin:0;color:#8b93a1;font-size:13px;line-height:1.4}
+.wk41 input{height:38px;padding:0 12px;border-radius:8px;border:1px solid rgba(255,255,255,.14);background:#11151b;color:#fff;font-size:14px;outline:0}
+.wk41 input:focus{border-color:#3b82f6}.wk41 input.bad2{border-color:#ef4444}
+.wt41{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.wt41 button{height:36px;border:0;border-radius:8px;background:rgba(255,255,255,.06);color:#c4c9d2;font-size:13px;font-weight:600;cursor:pointer}
+.wt41 button.on{background:#2563eb;color:#fff}
+.wf41{display:flex;justify-content:flex-end;gap:6px}
+.wf41 button{height:34px;padding:0 14px;border:0;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;background:rgba(255,255,255,.06);color:#c4c9d2}
+.wf41 .wo41{background:#2563eb;color:#fff}
