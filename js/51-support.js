@@ -250,7 +250,7 @@ async function sup(action, body){
    area, not a page filling box. A short heading, the three kinds as a compact segmented control, a writing box of
    a sensible height, a dashed screenshot drop area, then a hint and Send on one row. Reports sit beside it. */
 @media (min-width:900px){
- #main .su43 .rp43{display:grid!important;grid-template-columns:minmax(0,640px) minmax(300px,380px)!important;gap:56px!important;height:auto!important;align-items:start!important;padding:12px 4px 40px}
+ #main .su43 .rp43{display:grid!important;grid-template-columns:minmax(0,780px) minmax(320px,440px)!important;gap:64px!important;height:auto!important;align-items:start!important;padding:12px 4px 40px}
  #main .su43 .fm43{display:flex;flex-direction:column;gap:14px;background:none!important;padding:0!important;border:0!important}
  #main .su43 .rh43 h2{margin:0 0 4px;font-size:22px;font-weight:700;line-height:1.3;color:#f2f4f7}
  #main .su43 .rh43 p{margin:0;font-size:14px;line-height:1.5;color:#8a919c}
@@ -259,9 +259,9 @@ async function sup(action, body){
  #main .su43 .sg43 button .k{width:26px!important;height:26px!important;border-radius:4px!important}
  #main .su43 .sg43 button:hover{background:#ffffff08!important;color:#f2f4f7!important}
  #main .su43 .sg43 button.on{background:color-mix(in srgb,var(--k) 22%,#171b21)!important;color:#fff!important}
- #main .su43 .fm43 textarea.fd43{flex:none!important;height:200px!important;min-height:140px!important;resize:vertical;padding:14px 16px!important;background:#171b21!important;border:1px solid #2a2f37!important;border-radius:6px!important;box-shadow:none!important;font-size:15px!important;line-height:1.6;color:#f2f4f7}
+ #main .su43 .fm43 textarea.fd43{flex:none!important;height:260px!important;min-height:160px!important;resize:vertical;padding:14px 16px!important;background:#171b21!important;border:1px solid #2a2f37!important;border-radius:6px!important;box-shadow:none!important;font-size:15px!important;line-height:1.6;color:#f2f4f7}
  #main .su43 .fm43 textarea.fd43:focus{border-color:#3b82f6!important;outline:none}
- #main .su43 .dz43b{height:auto!important;padding:14px 16px!important;gap:14px!important;background:none!important;border:1px dashed #333a45!important;border-radius:6px!important}
+ #main .su43 .dz43b{justify-content:flex-start!important;height:auto!important;padding:14px 16px!important;gap:14px!important;background:none!important;border:1px dashed #3d4552!important;border-radius:6px!important;text-align:left!important}
  #main .su43 .dz43b:hover{background:#ffffff05!important;border-color:#4b5563!important}
  #main .su43 .dz43b>span{display:flex;flex-direction:column;gap:2px}
  #main .su43 .dz43 .dz43b{border-color:#3b82f6!important;box-shadow:none!important;background:#3b82f610!important}
