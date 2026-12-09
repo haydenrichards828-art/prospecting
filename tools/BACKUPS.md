@@ -13,6 +13,21 @@ CRM events, the territory suburbs and suburb spellings, and the Messages setting
 Added 26 Nov: the agency accounts tables (agencies, people, roles, suburbs, connections, audit log, and each agency's
 own copy of owner names and numbers). Every row now carries an `agency_id`; Dignam is `00000000-0000-4000-8000-000000000001`.
 Backups made before 26 Nov have no `agency_id`, so a restore gives those rows Dignam's (a row's own value always wins).
+Added 9 Dec: contact edits (hand edits of names and numbers), the Undo bin (`trash`) and app problem reports
+(`support_reports`), plus `note_files_index`: one row per note photo `{ path, size, mimetype, created_at, in_backup }`.
+The run_log line now ends with `, N note files (M new)`.
+
+## Note photos
+
+Photos attached to notes live in the private `note-files` storage box. Each night the backup copies any photo that is
+not already kept (same path and size) into the `backups` box at `note-files/<same path>`, for example
+`backups/note-files/12/abc.png`. Nothing is ever deleted from `note-files`. A kept copy is only removed when the original
+is gone, it is older than 30 days, and no lead note or Undo bin item mentions its path. The 30 day clean up of the nightly
+files only touches `prospect-YYYY-MM-DD.json.gz` at the top level, never the `note-files/` folder.
+
+Putting a photo back: find its path in `note_files_index` (or in the note's `files`), download it from Storage, `backups`,
+`note-files/<path>`, and upload it to the `note-files` box at the same `<path>`. The note then shows it again.
+Or ask Claude to copy it back.
 
 ## Getting a copy
 
@@ -37,6 +52,9 @@ The `restore-test` server function (cron key only) takes the newest file, puts e
 deletes the scratch area. Nothing live is touched. Result in `run_log` (job `restore_test`).
 First run 24 Nov 2026: 39 tables, every one restored with the right count and matching the live data.
 26 Nov 2026, after the agency accounts change: 46 tables, 51,977 rows, every one restored with the right count.
+Since 9 Dec a column that an older backup does not have takes its live default (so lead notes from before the photos
+change restore with no photos), and every photo in `note_files_index` is checked to be in `backups/note-files/` with the
+same size (reported as `note_files`).
 A monthly schedule for it (`monthly_restore_test`, 1st of the month about 2:50am) is waiting on approval.
 
 ## Off site copy in Google Drive
