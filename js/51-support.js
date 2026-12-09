@@ -16,7 +16,7 @@ NAVI.support = ['#0891b2', 'help'];
 // Shape: { date, title, intro, items: [{ title, text, img }], small: [[area, text]] }. Areas: see AREA43.
 const AREA43 = { Calls: '#3b82f6', 'Card drops': '#f59e0b', Leads: '#22c55e', Pipeline: '#22c55e', Messages: '#a855f7', Search: '#06b6d4', Support: '#06b6d4', Data: '#94a3b8', Everywhere: '#94a3b8' };
 const NEWS43 = [
-  { date: '7 to 13 December 2026', title: 'Card drops around any home', intro: 'You can now plan a card drop around a single home, and filter properties the way buyers describe what they want.', items: [
+  { date: '7 to 13 Dec 2026', title: 'Card drops around any home', intro: 'You can now plan a card drop around a single home, and filter properties the way buyers describe what they want.', items: [
     { title: 'Plan a walk around a home', text: 'Plan a walk now has Around a home. Pick a recent sale, an open home, or type any address, then slide to choose how far around it to go. Prospect counts the letterboxes and plans the walk, nearest streets first. Handy right after a sale or before an open home.', img: ['walk-home', 'walk-radius'] },
     { title: 'See how big a suburb walk is', text: 'When you pick a suburb to walk, each one shows how many streets and letterboxes it covers, so you can pick one that fits the time you have.', img: ['walk-suburb'] },
     { title: 'Filter properties', text: 'Properties has a Filters button. Narrow the list by type, price, land size, beds, baths, cars, features like a pool or views, or any word such as a street or an agent. Useful when a buyer tells you exactly what they want.', img: ['filters'] },
@@ -24,7 +24,7 @@ const NEWS43 = [
     small: [
       ['Data', 'Sales from the last four weeks were missing and are now in, so call lists and card drops know about every recent sale.'],
       ['Calls', 'The first call tip and the Undo on Skip are gone from the call screen.']] },
-  { date: '30 November to 6 December 2026', title: 'Support and handovers', intro: 'Support and handovers arrived, and the call screen was rebuilt around the person and the home.', items: [
+  { date: '30 Nov to 6 Dec 2026', title: 'Support and handovers', intro: 'Support and handovers arrived, and the call screen was rebuilt around the person and the home.', items: [
     { title: 'Hand a lead to another team', text: 'Pass a lead to another team from its ⋯ menu. It lands in their queue in Messages with the brief, a note and any files, and you are told when someone takes it.' },
     { title: 'A Support tab', text: 'Report a problem with a screenshot and it comes straight to Hayden. There are also how to guides, this changelog and quick fixes.' },
     { title: 'The call screen, rebuilt', text: 'The person is on the left and the home on the right, with beds, baths and cars under the photo and iD4me beside the number.' },
