@@ -67,7 +67,7 @@ const NEWS43 = [
       text: 'The Calls list shows each person\'s last result, or New, and the reason they are on the list, so you know where you are up to before you start calling.',
       find: 'Calls, then List', go: 'calls' },
     { title: 'Appraisals sorted by when', img: ['appraisals-d', 'appraisals-p'], dp: true,
-      text: 'Appraisals and Listings are grouped into Overdue, Today and Next 7 days, like Leads, with a red dot on anything overdue and a call button on every row.',
+      text: 'Appraisals and Listings are grouped into Overdue, Today and Next 7 days, like Leads, with a red dot on anything overdue.',
       find: 'Pipeline, then Appraisals', go: 'pipeline' }],
     small: [
       ['Calls', 'iD4me stays logged in, and a number you copy there fills itself in when you come back.'],

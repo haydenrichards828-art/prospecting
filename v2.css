@@ -3173,7 +3173,7 @@ body{font-optical-sizing:auto;font-variant-numeric:tabular-nums;-webkit-font-smo
 
 /* ---------- Leads list and lead panel (HAY-39, js/57-leads.js) ---------- */
 /* computer rows: name | about | next | last note | green call square; coloured left edge for when they are due */
-body:not(.h-lsheet) .ltab3.l15.l54:not(.pp44) .lt3{grid-template-columns:minmax(200px,1.1fr) minmax(170px,1.2fr) minmax(130px,.7fr) minmax(200px,1.5fr) 60px!important}
+body:not(.h-lsheet) .ltab3.l15.l54:not(.pp44) .lt3{grid-template-columns:minmax(200px,1.1fr) minmax(170px,1.2fr) minmax(130px,.7fr) minmax(200px,1.5fr)!important}
 .ltab3.l15.l54 .lt3{align-items:stretch!important}.ltab3.l15.l54 .lt3:not(.h){min-height:60px}.ltab3.l15.l54 .lt3.h{min-height:36px!important}
 .ltab3.l15.l54 .lt3>*{align-self:stretch}
 .ltab3.l15.l54 .lt3>:nth-child(3),.ltab3.l15.l54 .lt3>:nth-child(4){display:flex!important;flex-direction:column;justify-content:center;align-items:flex-start;gap:2px;padding:8px 16px!important}
@@ -3199,10 +3199,10 @@ body:not(.h-lsheet) .ltab3.l15.l54:not(.pp44) .lt3{grid-template-columns:minmax(
 .l54 .nwm3,.lr42.n54 .nwm3{color:#7ee2a8;font-size:13px;font-weight:600;font-style:normal;display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
 .l54 .nwm3::before,.lr42.n54 .nwm3::before{display:none}
 /* lead panel open beside the list: name, next and call only */
-body.h-ltab.h-lsheet .ltab3.l15.l54 .lt3{grid-template-columns:minmax(0,1fr) minmax(110px,auto) 56px!important}
+body.h-ltab.h-lsheet .ltab3.l15.l54 .lt3{grid-template-columns:minmax(0,1fr) minmax(110px,auto)!important}
 body.h-ltab.h-lsheet .ltab3.l15.l54 .lt3>:nth-child(2),body.h-ltab.h-lsheet .ltab3.l15.l54 .lt3>:nth-child(4){display:none!important}
 body.h-ltab.h-lsheet .ltab3.l15.l54 .lt3>:nth-child(3){display:flex!important}
-@media(max-width:1199px){ body:not(.h-lsheet) .ltab3.l15.l54:not(.pp44) .lt3{grid-template-columns:minmax(170px,1fr) minmax(150px,1fr) minmax(120px,.7fr) minmax(160px,1.2fr) 56px!important} }
+@media(max-width:1199px){ body:not(.h-lsheet) .ltab3.l15.l54:not(.pp44) .lt3{grid-template-columns:minmax(170px,1fr) minmax(150px,1fr) minmax(120px,.7fr) minmax(160px,1.2fr)!important} }
 
 /* phone rows: no empty box, coloured left edge, when and what next on the right */
 .g2 .r2.lr42.n54{grid-template-columns:minmax(0,1fr) auto;padding-left:16px!important}

@@ -98,7 +98,7 @@ function pipeTable3(local){
   const row=x=>{ const u=aerialUrl(x,PH_SMALL[0],PH_SMALL[1]), id=x.property_id, ph=x.lead_phone||x.phone;
     return `<div class="lt3" onclick="pipeSheet(${id})"><span class="n3"><span class="th42">${ic2('house',20)}${u?`<img src="${u}" alt="" loading="lazy" onerror="this.remove()">`:''}</span><span class="nt42"><span class="nn14"><b>${esc(pName(x)||'Owner unknown')}</b></span><em class="na14">${esc([x.street_address,x.suburb].filter(Boolean).join(', '))}</em></span></span>
      ${about(x)}
-     <span class="ac44">${PNEXT[x.stage].map(([s2,l],i)=>`<button class="${i===0&&!pBad(s2)?'go':''}" onclick="event.stopPropagation();setStage(${id},'${s2}')">${l}</button>`).join('')}${bucket(x)===0&&S.pst!=='sold'?'<i class="od44" title="Overdue"></i>':''}${ph?`<button class="cl" aria-label="Call" onclick="event.stopPropagation();if(hoursOk())openUrl('tel:${esc(String(ph).replace(/[^0-9+]/g,''))}')">${ic2('phone',16)}</button>`:''}</span></div>`; };
+     <span class="ac44">${PNEXT[x.stage].map(([s2,l],i)=>`<button class="${i===0&&!pBad(s2)?'go':''}" onclick="event.stopPropagation();setStage(${id},'${s2}')">${l}</button>`).join('')}${bucket(x)===0&&S.pst!=='sold'?'<i class="od44" title="Overdue"></i>':''}</span></div>`; };
   const body=grouped?grouped.map(([g,xs])=>`<div class="lt3 gh44"><span><i style="${g[1]?'background:'+g[1]:'display:none'}"></i><b>${g[0]}</b><em>${xs.length}</em></span></div>`+xs.map(row).join('')).join(''):list.map(row).join('');
   $("#main").className='v2main';
   $("#main").innerHTML=`<div class="pg2 pl3"><div class="ph2"><button class="b2 pri" onclick="openAddPipe()" aria-label="Add">${ic2('plus',20)}<span>Add</span></button></div>

@@ -21,9 +21,9 @@
   window.leadsTable3 = (function(o){ return function(ls, ...a){
     const h = o.call(this, ls, ...a), div = document.createElement('div'); div.innerHTML = h;
     const t = div.querySelector('.ltab3'); if (!t) return h; t.classList.add('l54');
-    const hd = t.querySelector('.lt3.h'); if (hd) hd.innerHTML = '<span>Lead</span><span>About them</span><span>Next</span><span>Last note</span><span></span>';
+    const hd = t.querySelector('.lt3.h'); if (hd) hd.innerHTML = '<span>Lead</span><span>About them</span><span>Next</span><span>Last note</span>';
     t.querySelectorAll('.lt3[data-id]').forEach(row => { const l = lead(+row.dataset.id) || (ls || []).find(x => x.id === +row.dataset.id); if (!l) return;
-      const n3 = row.querySelector('.n3'), ab = row.querySelector('.ab15'), call = row.querySelector('.b3 a.call'); if (!n3 || !ab) return;
+      const n3 = row.querySelector('.n3'), ab = row.querySelector('.ab15'); if (!n3 || !ab) return;
       dropEmpty(n3.querySelector('.th42'), row);
       const nw = n3.querySelector('.nwm3'); if (nw){ nw.innerHTML = newTxt(newMatches(l).length); nw.title = newTip; }
       // About them: a buyer's wants; a seller's reason to sell (their latest note now has its own column)
@@ -32,8 +32,8 @@
       const c = dueCls(l), nt = (l.notes || [])[0], body = nt ? String(nt.body || '').replace(/\s+/g, ' ').trim() : '';
       const nx = `<span class="nx54 ${c}"><b>${esc(dueTxt(l))}</b><i>${esc(nextTxt(l))}</i></span>`;
       const ln = body ? `<span class="ln54"><span title="${esc(body)}"><time>${esc(dayMon(nt.at || nt.created_at || ''))}</time>${esc(body)}</span></span>` : '<span class="ln54 q"><span>No notes yet</span></span>';
-      const cl = call ? `<span class="cl54">${call.outerHTML}</span>` : '<span class="cl54 no"><i aria-label="No number">' + ic2('phone', 16) + '</i></span>';
-      row.innerHTML = n3.outerHTML + ab.outerHTML + nx + ln + cl;
+      // no call button on the row (HAY-67): open the lead and call from there
+      row.innerHTML = n3.outerHTML + ab.outerHTML + nx + ln;
       row.classList.add('e54' + (c || 'n')); });
     return div.innerHTML; }; })(window.leadsTable3);
 
