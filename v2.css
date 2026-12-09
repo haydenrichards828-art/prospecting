@@ -3367,3 +3367,6 @@ button.xr2.v23t:active{background:#2a313c}
 .dside .wk14.on{background:#1e3a5f!important;color:#93c0ff!important}
 .dside .wk14 span{display:inline!important;overflow:hidden;text-overflow:ellipsis}
 @media (max-width:899px){ .dside .wk14>svg,.dside .wk14>.ti{display:none} }
+/* HAY-66: guide videos keep only play/pause, time, full screen and the progress line. No mute (they have no sound) and no three dot menu */
+.vd43::-webkit-media-controls-mute-button,.vd43::-webkit-media-controls-volume-slider,.vd43::-webkit-media-controls-volume-control-container,.vd43::-webkit-media-controls-overflow-button,
+.vd19::-webkit-media-controls-mute-button,.vd19::-webkit-media-controls-volume-slider,.vd19::-webkit-media-controls-volume-control-container,.vd19::-webkit-media-controls-overflow-button{display:none!important}

@@ -102,7 +102,7 @@ window.viewSettings = (function(o){ return async function(...a){ const r = await
 const VID = { iphone: { n: 14, auto: 16.1, autoIdx: 4 }, android: { n: 22 } }, VER = 3;
 const file = kind => kind === 'android' ? 'android' : 'iphone';
 window.videoHTML19 = kind => { const f = file(kind), t = kind === 'iphone-auto' ? ` onloadedmetadata="this.currentTime=${VID.iphone.auto}"` : '';
-  return `<div class="vw19" id="vw19"><video class="vd19" src="media/phone-${f}.mp4?v=${VER}"${t} poster="media/phone-${f}.jpg?v=${VER}" autoplay muted playsinline controls preload="auto"
+  return `<div class="vw19" id="vw19"><video class="vd19" src="media/phone-${f}.mp4?v=${VER}"${t} poster="media/phone-${f}.jpg?v=${VER}" autoplay muted playsinline controls controlslist="nodownload noplaybackrate noremoteplayback" disablepictureinpicture disableremoteplayback preload="auto"
     onerror="vid19off('${kind}')"></video><button class="lnk2" onclick="vid19off('${kind}')">Go through it one step at a time instead</button></div>`; };
 window.vid19off = kind => { const w = document.getElementById('vw19'); if (w) w.outerHTML = guideHTML19(kind); };
 let G = null;

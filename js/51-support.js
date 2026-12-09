@@ -573,7 +573,7 @@ function hits43(q){ q = (q || '').toLowerCase().trim();
   return g.concat(f); }
 const tile = (ic, c, cls = '', n = 18) => `<span class="ti43 ${cls}" style="--c:${c}" aria-hidden="true">${ic2(ic, n)}</span>`;
 const TABS43 = [['how', 'help', 'How to', 'How to'], ['report', 'send', 'Report a problem', 'Report'], ['fix', 'warn', 'Quick fixes', 'Fixes'], ['news', 'star', 'What\'s new', 'New']];
-const vid43 = x => x.v ? `<video class="vd43" src="media/howto/${x.v}.mp4" controls muted playsinline loop preload="metadata" aria-label="Video: ${esc(x.t)}"></video>` : '';
+const vid43 = x => x.v ? `<video class="vd43" src="media/howto/${x.v}.mp4" controls controlslist="nodownload noplaybackrate noremoteplayback" disablepictureinpicture disableremoteplayback muted playsinline loop preload="metadata" aria-label="Video: ${esc(x.t)}"></video>` : '';
 const steps43 = x => x.steps.map((y, i) => `<div class="sp43s" style="--c:${x.c}"><span class="n">${i + 1}</span><span>${esc(y)}</span></div>`).join('');
 const sub43 = x => x.steps.length === 1 ? 'Quick fix' : x.steps.length + ' steps';
 const stuck43 = `<button class="st43b" onclick="su43ask()">${tile('send', '#dc2626', 's', 16)}Still stuck? Report it</button>`;
