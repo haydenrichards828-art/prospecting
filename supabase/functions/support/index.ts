@@ -30,8 +30,10 @@ async function linear(r: { id: number; kind: string; how_bad: string; screen: st
   const S = { todo: "36dda61c-bc42-47a0-b162-5121026198b9", backlog: "460c252e-5e80-48e2-91e3-d2cda4cd6f40" };
   const labelIds = r.kind === "idea" ? [L.app, L.idea] : r.kind === "question" ? [L.app] : [L.app, L.bug, L.ui];
   const stateId = r.kind === "problem" ? S.todo : S.backlog;
+  // how urgent, chosen in the app (9 Dec) -> Linear priority: Urgent = High, Normal = Medium, Can wait = Low
+  const PRI: Record<string, number> = { urgent: 2, normal: 3, low: 4 };
   const full = description + `\n\nApp report ${r.id}. Answer the person by commenting a line that starts with Reply: and it shows in their app.`;
-  const c = await q(`mutation($i: IssueCreateInput!){ issueCreate(input:$i){ issue{ identifier } } }`, { i: { teamId, title, description: full, labelIds, stateId } });
+  const c = await q(`mutation($i: IssueCreateInput!){ issueCreate(input:$i){ issue{ identifier } } }`, { i: { teamId, title, description: full, labelIds, stateId, ...(PRI[r.how_bad] ? { priority: PRI[r.how_bad] } : {}) } });
   const id = c?.data?.issueCreate?.issue?.identifier ?? null;
   await db.from("run_log").insert({ job: "support_linear", ok: !!id, detail: id ? `report ${r.id} -> ${id}` : `report ${r.id}: ${JSON.stringify(c?.errors ?? c).slice(0, 300)}` });
   return id;

@@ -108,7 +108,9 @@ const KEYG43 = [
 async function sup(action, body){
   if (DEMO){ await new Promise(r => setTimeout(r, 120)); const D = window.__sup43 || (window.__sup43 = { rows: [
       { id: 2, at: new Date(Date.now() - 864e5).toISOString(), kind: 'problem', how_bad: 'annoying', screen: 'Calls', what: 'iD4me opened a holding page', status: 'fixed', reply: 'Fixed, it opens id4me.me now. Thanks!', replied_at: new Date(Date.now() - 80e6).toISOString() },
-      { id: 1, at: new Date(Date.now() - 3 * 864e5).toISOString(), kind: 'idea', screen: 'Leads', what: 'Could overdue leads be a red dot?', status: 'fixed', reply: 'Done.' }] });
+      { id: 1, at: new Date(Date.now() - 3 * 864e5).toISOString(), kind: 'idea', screen: 'Leads', what: 'Could overdue leads be a red dot?', status: 'fixed', reply: 'Done.' },
+      { id: 3, at: new Date(Date.now() - 2 * 36e5).toISOString(), kind: 'problem', how_bad: 'normal', screen: 'Card drops', what: 'Map is slow to load on my phone', status: 'seen' },
+      { id: 4, at: new Date(Date.now() - 20 * 6e4).toISOString(), kind: 'question', how_bad: 'low', screen: 'Messages', what: 'Can texts go out on weekends?', status: 'new' }].sort((a, b) => b.at.localeCompare(a.at)) });
     if (action === 'list') return { rows: D.rows };
     if (action === 'report'){ const row = { id: D.rows.length + 1, at: new Date().toISOString(), status: 'new', ...body, shot: undefined }; D.rows.unshift(row); return { ok: true, id: row.id, at: row.at }; } }
   let r; try { r = await fetch(SUPPORT43, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-session': S.token || '' }, body: JSON.stringify({ action, ...body }) }); }
@@ -373,7 +375,28 @@ async function sup(action, body){
  #main .su43 .ri43>svg{flex:none;color:#636d7e}
  #main .su43 .bk43{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;height:32px;min-height:0!important;padding:0 10px 0 6px!important;margin-bottom:4px;background:none!important;border:0!important;border-radius:6px!important;color:#93c0ff!important;font-size:14px!important;font-weight:600}
  #main .su43 .bk43:hover{background:#ffffff08!important}
- #main .su43 .qfb43{margin-top:32px} }
+ #main .su43 .qfb43{margin-top:32px}
+ #main .su43 .cb43 .tt43{height:auto!important;min-height:0!important;padding:18px 18px 4px!important;background:none!important;border:0!important;box-shadow:none!important;outline:none;font-size:20px!important;line-height:28px;font-weight:600;color:#f2f4f7}
+ #main .su43 .cb43 .tt43::placeholder{color:#636d7e}
+ #main .su43 .cb43 textarea.fd43{height:200px!important;padding:6px 18px 8px!important;border-radius:0!important;font-size:15px!important}
+ #main .su43 .chs43{display:flex;flex-wrap:wrap;gap:6px;padding:4px 16px 0}
+ #main .su43 .ch43{display:inline-flex;align-items:center;gap:6px;height:32px;min-height:0!important;padding:0 12px 0 10px!important;background:#272d37!important;border:1px solid #363e4b!important;border-radius:999px!important;color:#d0d6e0;font-size:13px!important;font-weight:500;cursor:pointer}
+ #main .su43 .ch43 span{color:#d0d6e0}#main .su43 .ch43.nil span{color:#858e9c}
+ #main .su43 .ch43:hover{background:#323a46!important}
+ .cd43{display:inline-block;width:9px;height:9px;border-radius:50%;margin:0 3px}
+ #main .su43 .rg43{display:flex;align-items:center;gap:8px;margin-top:14px;padding:8px 10px;background:#171b21;border-radius:6px;font-size:13px}
+ #main .su43 .rg43 b{font-weight:600;color:#f2f4f7}#main .su43 .rg43 span{color:#858e9c}
+ #main .su43 .ri43{gap:10px;min-height:44px!important;padding:8px 10px!important}
+ #main .su43 .ri43>svg:first-child{flex:none}
+ #main .su43 .ri43 .rm{flex:none;display:flex;gap:10px;font-size:12px;color:#858e9c;white-space:nowrap}
+ #main .su43 .ri43 .rm em{font-style:normal;color:#a3acb9}
+ #main .su43 .ri43 small.nr{color:#93c0ff}
+ #main .su43 .thm43 .ts{display:inline-flex;align-items:center;gap:6px} }
+.mn43{position:fixed;z-index:70;width:240px;padding:6px;background:#1c2129;border:1px solid #363e4b;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.45);font-family:inherit}
+.mn43 .mh43{padding:6px 10px 8px;font-size:12px;font-weight:600;color:#858e9c}
+.mn43 button{display:flex;align-items:center;gap:10px;width:100%;height:36px;padding:0 10px;background:none;border:0;border-radius:6px;color:#f2f4f7;font:500 14px/1 inherit;text-align:left;cursor:pointer}
+.mn43 button:hover,.mn43 button:focus-visible{background:#272d37;outline:none}
+.mn43 .mi{display:grid;place-items:center;width:18px}.mn43 .ml{flex:1}.mn43 button>svg{color:#93c0ff}
 /* 7 Dec, minimal: one line per guide, plain icons (no tiles), no icon next to the guide title */
 .su43 .gr43{min-height:44px!important;padding:6px 10px!important;gap:12px!important}
 .su43 .gr43 small{display:none}.su43 .gr43 b{font-weight:500}.su43 .gr43.on b{font-weight:600}
@@ -419,6 +442,36 @@ function howHTML(s){ const ph = !desk2();
   const search = `<label class="sr43">${ic2('search', 16)}<span class="vh43">Search the guides</span><input id="q43" type="search" placeholder="Search guides" value="${esc(s.q || '')}" oninput="su43find(this.value)" autocomplete="off"></label>`;
   return ph ? `<div class="hw43">${search}<div class="gl43" id="gl43">${list43(s)}</div>${stuck43}</div>`
     : `<div class="hw43"><div class="gc43">${search}<div class="gl43" id="gl43">${list43(s)}</div></div><div class="gd43" id="gd43">${detail43(s)}</div></div>`; }
+// 9 Dec (Hayden: "like Linear"): the report is built like a Linear new issue. A title, more detail, then chips for
+// what it is, where in the app, and how urgent, each opening a small menu. Urgency becomes the Linear priority.
+const BARS43 = n => `<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">${[0, 1, 2].map(i => `<rect x="${2 + i * 4.5}" y="${10 - i * 3.5}" width="3" height="${4 + i * 3.5}" rx="1" fill="${i < n ? 'currentColor' : '#4b5260'}"/>`).join('')}</svg>`;
+const URG43 = `<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="1" y="1" width="14" height="14" rx="3" fill="#f97316"/><path d="M8 4v5M8 11.5v.5" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>`;
+const dot43 = c => `<i class="cd43" style="background:${c}"></i>`;
+const CHIP43 = [
+  { key: 'kind', label: 'What is it', opts: [['problem', 'Problem', ic2('warn', 16), '#f87171'], ['idea', 'Idea', ic2('star', 16), '#fbbf24'], ['question', 'Question', ic2('help', 16), '#93c0ff']] },
+  { key: 'screen', label: 'Where', opts: [['Calls', 'Calls', dot43('#3b82f6')], ['Leads', 'Leads', dot43('#22c55e')], ['Appraisals', 'Appraisals', dot43('#16a34a')], ['Listings', 'Listings', dot43('#0d9488')], ['Card drops', 'Card drops', dot43('#f59e0b')], ['Messages', 'Messages', dot43('#a855f7')], ['Stats', 'Stats', dot43('#06b6d4')], ['Settings', 'Settings', dot43('#94a3b8')], ['Something else', 'Something else', dot43('#636d7e')]] },
+  { key: 'urg', label: 'How urgent', opts: [['low', 'Can wait', BARS43(1)], ['normal', 'Normal', BARS43(2)], ['urgent', 'Urgent', URG43]] }];
+const chipVal43 = (c, s) => c.key === 'urg' ? (s.urg || 'normal') : c.key === 'screen' ? (s.screen || '') : s[c.key];
+function chip43(c, s){ const v = chipVal43(c, s), o = c.opts.find(x => x[0] === v);
+  return `<button class="ch43${o ? '' : ' nil'}" aria-haspopup="menu" aria-label="${c.label}: ${o ? o[1] : 'not set'}" onclick="su43menu('${c.key}',this)" style="${o && o[3] ? `color:${o[3]}` : ''}">${o ? o[2] : dot43('#636d7e')}<span>${o ? o[1] : c.key === 'screen' ? 'Where' : c.label}</span></button>`; }
+window.su43menu = (key, btn) => { su43menuClose(); const c = CHIP43.find(x => x.key === key), s = st(), v = chipVal43(c, s), r = btn.getBoundingClientRect();
+  const m = document.createElement('div'); m.id = 'mn43'; m.className = 'mn43'; m.setAttribute('role', 'menu'); m.style.left = Math.min(r.left, innerWidth - 248) + 'px'; m.style.top = (r.bottom + 6) + 'px';
+  m.innerHTML = `<div class="mh43">${c.label}</div>` + c.opts.map(o => `<button role="menuitemradio" aria-checked="${o[0] === v}" onclick="su43chose('${key}','${o[0].replace(/'/g, '')}')"><span class="mi">${o[2]}</span><span class="ml">${o[1]}</span>${o[0] === v ? ic2('check', 16) : ''}</button>`).join('');
+  document.body.appendChild(m); const b = m.querySelector('[aria-checked="true"]') || m.querySelector('button'); b?.focus();
+  m.addEventListener('keydown', e => { const bs = [...m.querySelectorAll('button')], i = bs.indexOf(document.activeElement);
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp'){ e.preventDefault(); bs[(i + (e.key === 'ArrowDown' ? 1 : bs.length - 1)) % bs.length].focus(); } });
+  setTimeout(() => document.addEventListener('pointerdown', su43menuOut, true), 0); };
+function su43menuOut(e){ if (!e.target.closest('#mn43')) su43menuClose(); }
+window.su43menuClose = () => { document.getElementById('mn43')?.remove(); document.removeEventListener('pointerdown', su43menuOut, true); };
+window.su43chose = (key, v) => { su43menuClose(); const s = st(); s.title = document.getElementById('tt43')?.value ?? s.title; s.what = document.getElementById('wh43')?.value ?? s.what; s[key] = v; su43draw(); };
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.getElementById('mn43')){ e.stopPropagation(); su43menuClose(); } }, true);
+// Linear style status icons for the list of reports
+const SI43 = {
+  new: '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="none" stroke="#858e9c" stroke-width="1.6" stroke-dasharray="2.2 2"/></svg>',
+  seen: '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="none" stroke="#f59e0b" stroke-width="1.6"/><path d="M8 4a4 4 0 0 1 0 8z" fill="#f59e0b"/></svg>',
+  fixed: '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="#22c55e"/><path d="M5 8.2l2 2 4-4.2" fill="none" stroke="#0f1217" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  closed: '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="#636d7e"/><path d="M5.5 5.5l5 5M10.5 5.5l-5 5" stroke="#0f1217" stroke-width="1.8" stroke-linecap="round"/></svg>' };
+const GROUP43 = [['seen', 'In progress'], ['new', 'Waiting'], ['fixed', 'Fixed'], ['closed', 'Closed']];
 function reportHTML(s){ if (!s.screen) s.screen = fromScreen();
   // 9 Dec (HAY-64): only Problem, Idea, Question. The screen is filled in from where she came from; no severity row.
   const seg = (key, v, l, ic, k) => `<button class="${s[key] === v ? 'on' : ''}" style="--k:${k}" aria-pressed="${s[key] === v}" onclick="su43set('${key}','${v}')"><span class="k">${ic2(ic, 18)}</span>${l}</button>`;
@@ -430,8 +483,11 @@ function reportHTML(s){ if (!s.screen) s.screen = fromScreen();
   // 9 Dec (Hayden): on a computer, one composer box like a chat. The screenshot is an icon inside it (paste or drop
   // still work anywhere), Send is a round blue up arrow. The right side shows quick fixes until something is sent,
   // then the reports themselves as short conversations.
-  if (desk2()) return `<div class="rp43 cv43"><div class="fm43" id="rf43"><h2 class="rt43">Tell Hayden</h2>${kinds}
-    <div class="cb43">${area}${pic}<div class="cbt43"><button class="ci43" onclick="document.getElementById('fi43').click()" aria-label="${s.shot ? 'Change the screenshot' : 'Add a screenshot'}" title="Add a screenshot, or paste one">${ic2('image', 20)}</button><button class="cs43" id="sd43" onclick="su43send()" aria-label="Send to Hayden" title="Send (Ctrl Enter)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></div></div>
+  if (desk2()) return `<div class="rp43 cv43"><div class="fm43" id="rf43"><h2 class="rt43">Tell Hayden</h2>
+    <div class="cb43"><label class="vh43" for="tt43">Title</label><input id="tt43" class="tt43" placeholder="${s.kind === 'idea' ? 'Your idea in a few words' : s.kind === 'question' ? 'Your question' : 'What went wrong?'}" value="${esc(s.title || '')}" autocomplete="off" oninput="S.sup43.title=this.value" onkeydown="if(event.key==='Enter'){event.preventDefault();(event.ctrlKey||event.metaKey)?su43send():document.getElementById('wh43').focus()}">
+    <label class="vh43" for="wh43">More detail</label><textarea class="fd43" id="wh43" placeholder="Add more detail…" oninput="S.sup43.what=this.value" onkeydown="if((event.ctrlKey||event.metaKey)&&event.key==='Enter'){event.preventDefault();su43send()}">${esc(s.what)}</textarea>
+    ${pic}<div class="chs43">${CHIP43.map(c => chip43(c, s)).join('')}</div>
+    <div class="cbt43"><button class="ci43" onclick="document.getElementById('fi43').click()" aria-label="${s.shot ? 'Change the screenshot' : 'Add a screenshot'}" title="Add a screenshot, or paste one">${ic2('image', 20)}</button><button class="cs43" id="sd43" onclick="su43send()" aria-label="Send to Hayden" title="Send (Ctrl Enter)">${ARROW43}</button></div></div>
     ${file}</div><aside class="rs43x" id="rs43" aria-live="polite"></aside></div>`;
   return `<div class="rp43"><div class="fm43" id="rf43">
     <div id="rb43" class="rb43"></div>
@@ -510,7 +566,7 @@ function drawLine43(){ const box = document.getElementById('rb43'), rows = st().
 const KIND43 = { problem: ['Problem', '#c0354a'], idea: ['Idea', '#b45309'], question: ['Question', '#2563eb'] };
 const when43 = t => t ? new Date(t).toLocaleString('en-AU', { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', timeZone: 'Australia/Sydney' }) : '';
 const thread43 = (r, unread) => { const [kl, kc] = KIND43[r.kind] || KIND43.problem, [sw, sc] = STAT43[r.status] || STAT43.new;
-  return `<section class="th43${unread ? ' new' : ''}"><div class="thm43"><span class="tk" style="background:${kc}">${kl}</span><span class="ts" style="color:${sc}">${sw}</span>${r.screen ? `<span class="tw">${esc(r.screen)}</span>` : ''}</div>
+  return `<section class="th43${unread ? ' new' : ''}"><div class="thm43"><span class="tk" style="background:${kc}">${kl}</span><span class="ts" style="color:${sc}">${SI43[r.status] || SI43.new}${sw}</span>${r.screen ? `<span class="tw">${esc(r.screen)}</span>` : ''}</div>
     <div class="bu43 me"><p>${esc(r.what)}</p><small>You, ${when43(r.at)}</small></div>
     ${r.reply ? `<div class="bu43"><p>${esc(r.reply)}</p><small>Hayden${r.replied_at ? ', ' + when43(r.replied_at) : ''}</small></div>` : `<p class="tn43">Hayden hasn't replied yet.</p>`}</section>`; };
 // the right side on a computer (9 Dec): a list of every report, one row each, newest first; tapping one opens its
@@ -523,8 +579,10 @@ function drawSide43(){ const box = document.getElementById('rs43'); if (!box) re
   if (open){ box.innerHTML = `<button class="bk43" onclick="su43pick(null)">${ic2('back', 16)}All reports</button>${thread43(open, false)}`;
     if (open.reply) try { seen.add(seenKey43(open)); localStorage.setItem('dp_sup_seen', JSON.stringify([...seen].slice(-200))); } catch {}
     drawLine43(); return; }
-  box.innerHTML = `<h2>Your reports <span>${rows.length}</span></h2><div class="rlst43">${rows.map(r => { const [kl, kc] = KIND43[r.kind] || KIND43.problem, [sw, sc] = STAT43[r.status] || STAT43.new, u = unread(r);
-    return `<button class="ri43${u ? ' new' : ''}" onclick="su43pick(${+r.id})"><i class="kd" style="background:${kc}" title="${kl}"></i><span class="tx"><b>${esc(short43(r.what, 60))}</b><small><em style="color:${sc}">${sw}</em>${u ? '<em class="nr">New reply</em>' : r.reply ? `<span>Hayden: ${esc(short43(r.reply, 40))}</span>` : `<span>${kl}, ${ago(r.at)}</span>`}</small></span>${u ? '<i class="ud" aria-label="New reply"></i>' : ''}${ic2('chev', 16)}</button>`; }).join('')}</div><div class="qfb43">${fixes43()}</div>`; }
+  const day = t => new Date(t).toLocaleDateString('en-AU', { day: 'numeric', month: 'short', timeZone: 'Australia/Sydney' });
+  const row = r => { const u = unread(r), first = String(r.what || '').split('\n')[0];
+    return `<button class="ri43${u ? ' new' : ''}" onclick="su43pick(${+r.id})">${SI43[r.status] || SI43.new}<span class="tx"><b>${esc(short43(first, 64))}</b>${u ? '<small class="nr">New reply from Hayden</small>' : r.reply ? `<small>Hayden: ${esc(short43(r.reply, 48))}</small>` : ''}</span>${u ? '<i class="ud" aria-label="New reply"></i>' : ''}<span class="rm">${r.screen ? `<em>${esc(r.screen)}</em>` : ''}${day(r.at)}</span></button>`; };
+  box.innerHTML = `<h2>Your reports <span>${rows.length}</span></h2>${GROUP43.map(([k, l]) => { const g = rows.filter(r => (STAT43[r.status] ? r.status : 'new') === k); return g.length ? `<div class="rg43">${SI43[k]}<b>${l}</b><span>${g.length}</span></div>${g.map(row).join('')}` : ''; }).join('')}<div class="qfb43">${fixes43()}</div>`; }
 window.su43open = () => { const rows = st().rows || []; let sh = document.getElementById('sh43');
   if (!sh){ sh = document.createElement('div'); sh.id = 'sh43'; sh.className = 'sh43'; sh.setAttribute('role', 'dialog'); sh.setAttribute('aria-modal', 'true'); sh.setAttribute('aria-label', 'Sent to Hayden'); document.body.appendChild(sh);
     sh.addEventListener('click', e => { if (e.target === sh) su43close(); }); }
@@ -540,10 +598,12 @@ window.su43file = f => { if (!f || !/^image\//.test(f.type)) return toast('That 
   img.onerror = () => { URL.revokeObjectURL(u); toast('That picture could not be opened'); }; img.src = u; };
 const ARROW43 = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>';
 window.su43send = async () => { const s = st(); s.what = (document.getElementById('wh43')?.value || '').trim(); s.screen = s.screen || fromScreen();
-  if (s.what.length < 3) { document.getElementById('wh43')?.focus(); return toast(s.kind === 'problem' ? 'Write a line about what happened first' : 'Write a line first'); }
+  const tt = document.getElementById('tt43'); if (tt){ s.title = tt.value.trim(); }
+  const text = tt ? [s.title, s.what].filter(Boolean).join('\n\n') : s.what;
+  if (text.length < 3) { (tt || document.getElementById('wh43'))?.focus(); return toast(s.kind === 'problem' ? 'Write a line about what happened first' : 'Write a line first'); }
   const btn = document.getElementById('sd43'); if (btn){ btn.disabled = true; if (btn.classList.contains('cs43')) btn.classList.add('busy'); else btn.textContent = 'Sending…'; }
   const ver = Math.max(0, ...[...document.querySelectorAll('script[src],link[href]')].map(e => +(((e.getAttribute('src') || e.getAttribute('href') || '').match(/\?v=(\d+)/) || [])[1] || 0)));
-  try { await sup('report', { kind: s.kind, how_bad: null, screen: s.screen, what: s.what, shot: s.shot,
+  try { await sup('report', { kind: s.kind, how_bad: tt ? (s.urg || 'normal') : null, screen: s.screen, what: text, shot: s.shot,
       device: `${desk2() ? 'Computer' : 'Phone'}, ${innerWidth}x${innerHeight}, ${navigator.userAgent.slice(0, 120)}`, app_version: String(ver) });
     S.sup43 = { tab: 'report', kind: 'problem', bad: 'annoying', screen: '', what: '', shot: null, q: s.q, rows: s.rows }; su43draw();
     const ok = document.getElementById('sd43'); if (ok){ ok.classList.add('ok'); ok.innerHTML = ok.classList.contains('cs43') ? ic2('check', 20) : ic2('check', 16) + 'Sent'; setTimeout(() => { if (ok.isConnected){ ok.classList.remove('ok'); ok.innerHTML = ok.classList.contains('cs43') ? ARROW43 : ic2('send', 16) + 'Send to Hayden'; } }, 2500); } }
