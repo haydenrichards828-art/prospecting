@@ -84,17 +84,25 @@ const HOW43 = [
     'It is in More on the call screen (M). Anyone taken off by mistake can be brought back from Settings, Taken off the list.']]];
 
 // ---------- quick fixes and shortcuts ----------
-// quick fixes (9 Dec, HAY-63): one short line each, and an icon and colour per problem so they tell apart at a glance
+// quick fixes (9 Dec, HAY-63 round 2). Built like the troubleshooters in Slack, Zoom and Apple support: check first,
+// then fix in one tap, then a way out. A status strip at the top checks the version and the connection by itself;
+// each problem row ends in a button that does the fix (reload, open the screen, test the line, close pop ups);
+// the last row hands over to Report. Keys are grouped by when you use them, the way Linear's shortcut sheet is.
 P2.refresh = 'M21 12a9 9 0 1 1-2.64-6.36M21 3v6h-6';
 P2.wifi = 'M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0M2 9a15 15 0 0 1 20 0M12 20h.01';
+if (!P2.check) P2.check = 'M5 12l5 5L20 7';
+// [key, title, one line, icon, colour, button icon, button word, what it does]
 const FIX43 = [
-  ['Looks old after an update', 'Close Prospect and open it again. On a computer press Cmd Shift R, or Ctrl Shift R on Windows.', 'refresh', '#2563eb'],
-  ['iD4me shows a holding page', 'Close that tab, then tap iD4me again in Prospect.', 'ext', '#dc2626'],
-  ['Messages is empty or shows examples', 'Tap Carry on in the blue box at the top of Messages.', 'msg', '#0891b2'],
-  ['Can\'t reach the server', 'Check your signal, then tap Try again. Nothing is lost.', 'wifi', '#d97706'],
-  ['Something is stuck on screen', 'Press Escape, or tap the X on the pop up.', 'x', '#94a3b8']];
-const KEYS43 = [['1 to 5', 'Log the result'], ['C', 'Ring the number'], ['N', 'Type a note'], ['S', 'Skip'], ['M', 'More'],
-  ['T', 'Send a text'], ['A', 'Copy the address'], ['Enter', 'Start calling'], ['Esc', 'Close a pop up']];
+  ['upd', 'Looks old after an update', 'Reload to get the newest version.', 'refresh', '#2563eb', 'refresh', 'Reload', 'location.reload()'],
+  ['id4', 'iD4me shows a holding page', 'Close that tab, then tap iD4me again.', 'ext', '#dc2626', 'phone', 'Calls', "go('calls')"],
+  ['msg', 'Messages shows examples', 'Tap Carry on at the top of Messages.', 'msg', '#0891b2', 'msg', 'Messages', "go('messages')"],
+  ['net', 'Can\'t reach the server', 'Check your signal. Nothing is lost.', 'wifi', '#d97706', 'wifi', 'Test', 'su63net(this)'],
+  ['pop', 'Something is stuck on screen', 'Press Escape, or tap the X.', 'x', '#94a3b8', 'x', 'Close all', 'su63close(this)']];
+// call screen keys in three groups; results carry their outcome colour
+const KEYG43 = [
+  ['Log the result', OUT2.map(o => [o.key, o.lab, o.bg])],
+  ['On a call', [['C', 'Ring the number'], ['N', 'Type a note'], ['T', 'Send a text'], ['A', 'Copy the address'], ['M', 'More'], ['S', 'Skip']]],
+  ['Anywhere', [['Enter', 'Start calling'], ['Esc', 'Close a pop up']]]];
 
 // ---------- talking to the server ----------
 async function sup(action, body){
@@ -186,15 +194,33 @@ async function sup(action, body){
 .su43 .rr43 .y{margin-top:8px;padding:8px 10px;background:var(--base,#14181e);font-size:13px;line-height:19px;color:var(--t1)}
 .su43 .rr43 .y b{display:inline;color:#93c0ff;font-size:13px}
 /* quick fixes and shortcuts */
-/* quick fixes (HAY-63): flat rows like Settings, one column, flush to the tabs; keys under a grey section bar */
+/* quick fixes (HAY-63 round 2): status strip, flat rows with a fix button each, a way out, keys in three groups */
+.su43 .fq63{display:flex;flex-direction:column}
+.su43 .fs63{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;margin-bottom:8px}
+.su43 .fc63{display:flex;align-items:center;gap:10px;height:44px;padding:0 10px 0 9px;box-sizing:border-box;background:var(--sub,#1e232b);border:0;border-left:3px solid #15803d;color:var(--t1);font:inherit;text-align:left;min-width:0}
+.su43 .fc63.bad{border-left-color:#c0354a}.su43 .fc63.nil{border-left-color:#3a414c}
+.su43 .fc63.up{border-left-color:#2563eb;cursor:pointer}.su43 .fc63.up:hover{background:#1e3a5f}
+.su43 .fc63 b{flex:1;min-width:0;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.su43 .fc63 i{flex:none;display:flex;color:#7ee2a8}.su43 .fc63.bad i{color:#ff9aa6}.su43 .fc63.up i{color:#93c0ff}
 .su43 .fx43{display:flex;flex-direction:column}
-.su43 .fr43{display:flex;gap:12px;align-items:center;min-height:56px;padding:10px 16px;box-sizing:border-box;border-bottom:1px solid #232831}
+.su43 .fr43{display:flex;gap:12px;align-items:center;min-height:54px;padding:8px 12px 8px 16px;box-sizing:border-box;border-bottom:1px solid #232831}
+.su43 .fr43 .t{flex:1;min-width:0}
 .su43 .fr43 b{display:block;font-size:14px;line-height:20px;font-weight:600;color:var(--t1)}.su43 .fr43 p{margin:1px 0 0;font-size:13px;line-height:18px;color:var(--t2)}
+#main .su43 .fb63,#main .su43 .fp63{flex:none;display:flex;align-items:center;justify-content:center;gap:8px;height:36px;min-width:112px;padding:0 14px;border:0;border-radius:2px;background:var(--btn,#2c333e);color:var(--t1);font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap;transition:background .15s}
+#main .su43 .fb63:hover{background:#363e4a}#main .su43 .fb63 svg{color:var(--t2)}
+#main .su43 .fb63.ok{background:#15803d}#main .su43 .fb63.no{background:#c0354a}#main .su43 .fb63.ok svg,#main .su43 .fb63.no svg{color:#fff}
+#main .su43 .fp63{background:#2563eb;color:#fff}#main .su43 .fp63:hover{background:#1d4ed8}
+.su43 .out63{border-bottom:0}
 .su43 .sb43{padding:8px 16px;background:#1a1f26;border-bottom:1px solid #232831;font-size:12px;line-height:16px;font-weight:600;color:var(--t3)}
-.su43 .ks43{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
-.su43 .kr43{display:flex;align-items:center;gap:12px;min-height:52px;padding:10px 16px;box-sizing:border-box;border-bottom:1px solid #232831;font-size:14px;line-height:20px;color:var(--t1)}
-.su43 .kr43 kbd{display:flex;flex:none;width:52px;height:32px;padding:0;box-sizing:border-box;align-items:center;justify-content:center;background:var(--base,#14181e);color:#93c0ff;font:inherit;font-size:13px;font-weight:700;white-space:nowrap;border-radius:2px}
-.su43 .sct43{margin-top:12px}
+.su43 .kg63{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 24px;padding:4px 16px 0}
+.su43 .kg63 h3{margin:8px 0 0;font-size:12px;line-height:16px;font-weight:600;color:var(--t3)}
+.su43 .kr43{display:flex;align-items:center;gap:12px;min-height:34px;border-bottom:1px solid #232831;font-size:14px;line-height:20px;color:var(--t1)}
+.su43 .kr43 kbd{display:flex;flex:none;min-width:30px;height:26px;padding:0 8px;box-sizing:border-box;align-items:center;justify-content:center;background:#2a303a;box-shadow:inset 0 -2px 0 #14181e;color:var(--t1);font:inherit;font-size:13px;font-weight:700;white-space:nowrap;border-radius:2px}
+.su43 .kr43 kbd.oc{background:var(--k);color:#fff;box-shadow:inset 0 -2px 0 rgba(0,0,0,.3)}
+.su43 .sct43{margin-top:8px}
+@media (max-width:899px){.su43 .fs63{grid-template-columns:1fr 1fr}.su43 #fc63_v{display:none}
+ #main .su43 .fb63{min-width:44px;width:44px;height:40px;padding:0}#main .su43 .fb63 svg{color:var(--t1)}
+ .su43 .fr43{padding-left:12px;padding-right:0}#main .su43 .fp63{height:40px;padding:0 12px;min-width:0}}
 /* what's new */
 #main .su43 .nw43{padding:16px 8px 120px}
 #main .su43 .nd43{display:grid;grid-template-columns:230px minmax(0,700px);gap:0 40px;align-items:start}
@@ -337,7 +363,7 @@ const GC43 = ['#2563eb', '#d97706', '#dc2626', '#16a34a', '#7c3aed', '#0891b2', 
 // guides, plus matching quick fixes when searching
 function hits43(q){ q = (q || '').toLowerCase().trim();
   const g = HOW43.map(([t, , steps], i) => ({ t, steps, ic: GI43[i] || 'help', c: GC43[i] || '#2563eb', v: GV43[i] })).filter(x => !q || (x.t + ' ' + x.steps.join(' ')).toLowerCase().includes(q));
-  const f = q ? FIX43.filter(([t, x]) => (t + ' ' + x).toLowerCase().includes(q)).map(([t, x, ic, c]) => ({ t, steps: [x], ic, c })) : [];
+  const f = q ? FIX43.filter(([, t, x]) => (t + ' ' + x).toLowerCase().includes(q)).map(([, t, x, ic, c]) => ({ t, steps: [x], ic, c })) : [];
   return g.concat(f); }
 const tile = (ic, c, cls = '', n = 18) => `<span class="ti43 ${cls}" style="--c:${c}" aria-hidden="true">${ic2(ic, n)}</span>`;
 const TABS43 = [['how', 'help', 'How to', 'How to'], ['report', 'send', 'Report a problem', 'Report'], ['fix', 'warn', 'Quick fixes', 'Fixes'], ['news', 'star', 'What\'s new', 'New']];
@@ -369,8 +395,31 @@ function reportHTML(s){ if (!s.screen) s.screen = fromScreen();
     <div class="ac43${desk2() ? ' one' : ''}">${desk2() ? '<span class="kh43">Ctrl Enter to send</span>' : `<button class="g" onclick="document.getElementById('fi43').click()">${ic2('plus', 18)}${s.shot ? 'New screenshot' : 'Screenshot'}</button>`}<button class="p" id="sd43" onclick="su43send()">${ic2('send', 18)}Send to Hayden</button></div>
     <input type="file" id="fi43" accept="image/*" hidden onchange="su43file(this.files[0]);this.value=''"></div>
     </div>`; }
-function fixHTML(){ return `<div class="fx43">${FIX43.map(([t, x, ic, c]) => `<div class="fr43">${tile(ic, c)}<div><b>${esc(t)}</b><p>${esc(x)}</p></div></div>`).join('')}</div>
-  ${desk2() ? `<div class="sct43"><div class="sb43">Call screen keys</div><div class="ks43">${KEYS43.map(([k, w]) => `<div class="kr43"><kbd>${esc(k)}</kbd><span>${esc(w)}</span></div>`).join('')}</div></div>` : ''}`; }
+const ver63 = () => Math.max(0, ...[...document.querySelectorAll('script[src],link[href]')].map(e => +(((e.getAttribute('src') || e.getAttribute('href') || '').match(/\?v=(\d+)/) || [])[1] || 0)));
+const cell63 = (k, ic, c, v, on) => `<div class="fc63${on === false ? ' bad' : on == null ? ' nil' : ''}" id="fc63_${k}">${tile(ic, c, 's', 16)}<b>${v}</b>${on == null ? '' : `<i>${ic2(on ? 'check' : 'x', 14)}</i>`}</div>`;
+function fixHTML(){ const ph = !desk2();
+  return `<div class="fq63">
+    <div class="fs63" aria-live="polite">${cell63('ver', 'refresh', '#2563eb', 'Checking…')}${cell63('net', 'wifi', '#d97706', navigator.onLine ? 'Online' : 'Offline', navigator.onLine)}${cell63('v', 'star', '#94a3b8', 'Version ' + ver63())}</div>
+    <div class="fx43">${FIX43.map(([k, t, x, ic, c, bi, bw, fn]) => `<div class="fr43">${tile(ic, c)}<div class="t"><b>${esc(t)}</b><p>${esc(x)}</p></div><button class="fb63" data-k="${k}" onclick="${fn}" aria-label="${esc(bw)}" title="${esc(bw)}">${ic2(bi, 16)}${ph ? '' : `<span>${esc(bw)}</span>`}</button></div>`).join('')}
+    <div class="fr43 out63">${tile('send', '#2563eb')}<div class="t"><b>Still stuck?</b><p>Hayden sees it fast.</p></div><button class="fp63" onclick="su43ask()">${ic2('send', 16)}<span>Tell Hayden</span></button></div></div>
+    ${ph ? '' : `<div class="sct43"><div class="sb43">Call screen keys</div><div class="kg63">${KEYG43.map(([h, ks]) => `<section><h3>${h}</h3>${ks.map(([k, w, c]) => `<div class="kr43"${c ? ` style="--k:${c}"` : ''}><kbd${c ? ' class="oc"' : ''}>${esc(k)}</kbd><span>${esc(w)}</span></div>`).join('')}</section>`).join('')}</div></div>`}</div>`; }
+// status strip: is this the newest version? (the live page lists newer file numbers when an update is out)
+async function check63(){ const el = document.getElementById('fc63_ver'); if (!el) return; const mine = ver63(); let live = mine;
+  if (!DEMO) try { const t = await (await fetch('index.html?vc=' + Date.now(), { cache: 'no-store' })).text(); live = Math.max(0, ...[...t.matchAll(/\?v=(\d+)/g)].map(m => +m[1])); } catch { live = 0; }
+  const e = document.getElementById('fc63_ver'); if (!e) return;
+  e.outerHTML = live > mine ? `<button class="fc63 up" id="fc63_ver" onclick="location.reload()">${tile('refresh', '#2563eb', 's', 16)}<b>Update ready</b><i>${ic2('refresh', 14)}</i></button>`
+    : cell63('ver', 'refresh', '#2563eb', live ? 'Up to date' : 'Not checked', live ? true : false); }
+// Test: one small request; the button turns green or red, the strip follows
+window.su63net = async b => { b.disabled = true; b.classList.remove('ok', 'no'); const w = b.innerHTML; b.innerHTML = ic2('wifi', 16) + (desk2() ? '<span>Testing…</span>' : '');
+  const t0 = performance.now(); let ok = navigator.onLine;
+  if (ok) try { if (DEMO) await new Promise(r => setTimeout(r, 300)); else await fetch('manifest.webmanifest?vc=' + Date.now(), { cache: 'no-store' }); } catch { ok = false; }
+  const ms = Math.round(performance.now() - t0), word = ok ? (ms > 1500 ? 'Slow' : 'Online') : 'Offline';
+  b.disabled = false; b.classList.add(ok ? 'ok' : 'no'); b.innerHTML = ic2(ok ? 'check' : 'x', 16) + (desk2() ? `<span>${word}</span>` : '');
+  const c = document.getElementById('fc63_net'); if (c) c.outerHTML = cell63('net', 'wifi', '#d97706', word, ok && ms <= 1500);
+  setTimeout(() => { if (b.isConnected){ b.classList.remove('ok', 'no'); b.innerHTML = w; } }, 4000); };
+// Close all: shuts any sheet, pop up or overlay left open
+window.su63close = b => { try { closeOv(); } catch {} document.querySelectorAll('.sh43,.upd6').forEach(x => x.remove());
+  b.classList.add('ok'); b.innerHTML = ic2('check', 16) + (desk2() ? '<span>Closed</span>' : ''); setTimeout(() => { if (b.isConnected){ b.classList.remove('ok'); b.innerHTML = ic2('x', 16) + (desk2() ? '<span>Close all</span>' : ''); } }, 2500); };
 function newsHTML(){
   // 9 Dec, closer to Linear's changelog: title, then a 16:9 stage with the first feature's screenshots (the hero),
   // the intro, then each other feature with its own stage. No coloured pills: the area is a quiet word before each line.
@@ -387,7 +436,7 @@ window.viewSupport = async function(){ const s = st(), m = $('#main'); if (!m) r
   m.classList.add('sup43'); m.innerHTML = `<div class="su43"><div class="tb43" role="tablist" aria-label="Support">${TABS43.map(([v, ic, l, sh]) => `<button role="tab" aria-selected="${s.tab === v}" class="${s.tab === v ? 'on' : ''}" onclick="su43set('tab','${v}')">${tile(ic, 'transparent', 's', 18)}<span>${ph ? sh : l}</span></button>`).join('')}</div><div class="bd43">${body}</div></div>`;
   try { localStorage.setItem('dp_news43', NEWS43[0].date); } catch {}
   const ta = document.getElementById('wh43'); if (ta) su43grow(ta);
-  if (s.tab === 'report') listReports(); };
+  if (s.tab === 'report') listReports(); if (s.tab === 'fix') check63(); };
 window.su43grow = ta => { if (desk2()) return; const min = desk2() ? 168 : 132; ta.style.height = 'auto'; ta.style.height = Math.max(min, Math.min(ta.scrollHeight, 420)) + 'px'; };
 window.su43guide = t => { const s = st(); s.gt = !desk2() && s.gt === t ? null : t; const l = document.getElementById('gl43'), d = document.getElementById('gd43'), y = l ? l.scrollTop : 0;
   if (l) l.innerHTML = list43(s); if (d){ d.innerHTML = detail43(s); d.scrollTop = 0; } if (l) l.scrollTop = y; };
