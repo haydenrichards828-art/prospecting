@@ -210,7 +210,9 @@ function mount(style){ const el = document.getElementById('dmap'); if (!el || S.
   const pts = dropRows().filter(x => x.lat != null);
   // (5 Dec, HAY-13) Phones with 3x screens drew the map at 3x: over twice the pixels of 2x for the same blurry-at-3x map
   // squares, so every frame of a zoom or drag cost more. Capped at 2x, pins and streets still look sharp.
-  const m = new maplibregl.Map({ container: host16, style: style || rasterStyle(), transformRequest: glyph16, center: [150.91, -34.36], zoom: 11.5, maxZoom: 18, minZoom: 7, maxBounds: AREA16, pixelRatio: GL16.light ? 1 : Math.min(devicePixelRatio || 1, 2), dragPan: true, keyboard: true, maxTileCacheSize: 600, cancelPendingTileRequestsWhileZooming: false, attributionControl: { compact: false }, dragRotate: false, pitchWithRotate: false, touchPitch: false, fadeDuration: 0, renderWorldCopies: false });
+  const m = new maplibregl.Map({ container: host16, style: style || rasterStyle(), transformRequest: glyph16, center: [150.91, -34.36], zoom: 11.5, maxZoom: 18, minZoom: 7, maxBounds: AREA16, pixelRatio: GL16.light ? 1 : Math.min(devicePixelRatio || 1, 2), dragPan: true, keyboard: true, maxTileCacheSize: 600, cancelPendingTileRequestsWhileZooming: false, attributionControl: { compact: true }, dragRotate: false, pitchWithRotate: false, touchPitch: false, fadeDuration: 0, renderWorldCopies: false });
+  // (9 Dec, HAY-61) The map credit starts folded to a small i tile; tapping it shows the full credit (the map licence needs it reachable)
+  const fold61 = () => host16 && host16.querySelector('.maplibregl-compact-show')?.classList.remove('maplibregl-compact-show'); fold61(); m.once('load', fold61);
   m.touchZoomRotate.disableRotation(); S.gl = m; wheel(m); if (GL16.light) lightMove16(m);
   const floor = () => { try { const c = m.cameraForBounds(VIEW16, { padding: 0 }); if (c && isFinite(c.zoom)) m.setMinZoom(Math.max(8.5, c.zoom)); } catch {} };
   floor(); m.on('resize', floor);

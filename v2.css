@@ -1924,6 +1924,12 @@ body.h-ltab.h-lsheet .ltab3.l15 .lt3>:nth-child(2){display:none!important}
 #dmap.gl16 .maplibregl-ctrl-attrib{font-size:12px;line-height:1.4;padding:0 4px!important;margin:0!important;min-height:0!important;background:#0006!important;color:#fff9;border-radius:4px 0 0 0}
 #dmap.gl16 .maplibregl-ctrl-attrib a{color:#fffb}
 #dmap.gl16 .maplibregl-ctrl-attrib-button{display:none}
+/* HAY-61: map credit folds into a small i tile; tap it to read the credit */
+#dmap.gl16 .maplibregl-ctrl-attrib.maplibregl-compact{min-height:24px!important;padding:0 24px 0 0!important;border-radius:0!important;background:#171b21e6!important;box-sizing:border-box}
+#dmap.gl16 .maplibregl-ctrl-attrib.maplibregl-compact-show{padding:0 28px 0 8px!important;line-height:24px}
+#dmap.gl16 .maplibregl-compact .maplibregl-ctrl-attrib-button{display:block;width:24px;height:24px;right:0;top:0;bottom:auto;border-radius:0;background-color:transparent;filter:invert(1);opacity:.75}
+#dmap.gl16 .maplibregl-compact .maplibregl-ctrl-attrib-button:focus{box-shadow:none!important;outline:0}
+#dmap.gl16 .maplibregl-compact .maplibregl-ctrl-attrib-button:focus-visible{outline:2px solid #da9c14;outline-offset:-2px} /* shows blue: the tile is colour inverted */
 #dmap.gl16 .mctl5,#dmap.gl16 .mfs5{z-index:5}
 .gl16l{pointer-events:none}
 /* Pipeline board, new style (24 Nov) */
