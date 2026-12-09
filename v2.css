@@ -3547,3 +3547,23 @@ html #sheet .lcta .ho70 svg{opacity:.8}
 .wf41{display:flex;justify-content:flex-end;gap:6px}
 .wf41 button{height:34px;padding:0 14px;border:0;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;background:rgba(255,255,255,.06);color:#c4c9d2}
 .wf41 .wo41{background:#2563eb;color:#fff}
+/* photos, files and links on notes (js/73-note-files.js) */
+#sheet .nt7 p a{color:#93c0ff;text-decoration:underline;text-underline-offset:2px;word-break:break-all}
+#sheet .nt7 p.e73{display:none}
+#sheet .nf73{grid-column:1;display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 2px}
+#sheet .fp73,#sheet .ff73{position:relative;display:inline-flex}
+#sheet .fp73 img{width:84px;height:84px;object-fit:cover;border-radius:6px;display:block;background:#1a1f26}
+#sheet .ff73 a,#sheet .ff73.ld73{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 10px;border-radius:6px;background:#1d2a40;color:#93c0ff;font-size:13px;text-decoration:none;max-width:220px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#sheet .fx73{position:absolute;top:-6px;right:-6px;width:22px;height:22px;min-height:0!important;padding:0;border:0;border-radius:50%;background:#0b0e12;color:#c4c9d2;font-size:15px;line-height:22px;cursor:pointer;opacity:0}
+#sheet .fp73:hover .fx73,#sheet .ff73:hover .fx73,#sheet .fx73:focus-visible{opacity:1}
+@media (hover:none){#sheet .fx73{opacity:1}}
+#sheet .na73{grid-column:2;grid-row:1/span 2;align-self:start;width:32px;height:32px;margin:-6px 0 0;display:grid;place-items:center;background:none;border:0;padding:0;color:var(--t3,#6b7686);cursor:pointer}
+#sheet .na73:hover{color:#93c0ff;background:#2563eb22}
+#sheet .nt7{grid-template-columns:minmax(0,1fr) auto auto auto!important}
+#sheet .nt7 .ne67{grid-column:3!important}#sheet .nt7 .nd46{grid-column:4!important}
+@media (hover:hover) and (pointer:fine){#sheet .na73{opacity:0}#sheet .nt7:hover .na73,#sheet .na73:focus-visible{opacity:1}}
+#sheet .nt7.ed67>.na73,#sheet .nt7.ed67>.nf73 .fx73{display:none}
+#sheet .nc73{display:flex;justify-content:flex-start;margin:6px 0 0}
+#sheet .nc73 button{display:inline-flex;align-items:center;gap:6px;height:30px;min-height:0!important;padding:0 12px;border:1px solid rgba(255,255,255,.14);border-radius:999px;background:rgba(255,255,255,.05);color:#c4c9d2;font-size:13px;font-weight:600;cursor:pointer}
+#sheet .nc73 button:hover{background:rgba(255,255,255,.1);color:#fff}
+#sheet .dz73{outline:2px dashed #3b82f6;outline-offset:2px}
