@@ -50,6 +50,8 @@
     if (typeof hand41 === 'function' && !cta.querySelector('.ho70')) cta.insertAdjacentHTML('beforeend', `<button class="ho70" onclick="hand41(${+id})" title="Email this lead to someone">${ic2('send', 18)}<span>Hand over</span></button>`);
     // a computer with nothing set up to make calls does nothing with a phone link, so say so and copy the number
     const call = cta.querySelector('a.call');
+    // the phone icon already says call, so the button is just the number (Hayden, 9 Dec)
+    if (call){ [...call.childNodes].forEach(n => { if (n.nodeType === 3 && /^\s*Call\s+/.test(n.textContent)){ call.setAttribute('aria-label', n.textContent.trim()); n.textContent = n.textContent.replace(/^\s*Call\s+/, ''); } }); }
     if (call && !matchMedia('(pointer:coarse)').matches) call.addEventListener('click', () => {
       const num = (call.getAttribute('href') || '').replace(/^tel:/, '');
       setTimeout(() => { if (!document.hasFocus()) return;
