@@ -45,7 +45,8 @@ const NEWS43 = [
       find: 'Pipeline, then Leads', go: 'leads' }],
     small: [
       ['Data', 'Sales from the last four weeks were missing and are now in, so call lists and card drops know about every recent sale.', 'fix'],
-      ['Calls', 'The first call tip and the Undo on Skip are gone from the call screen.']] },
+      ['Calls', 'The first call tip and the Undo on Skip are gone from the call screen.'],
+      ['Calls', 'Booking an appraisal drops down a calendar with the hour under it, instead of a pop up.']] },
   { date: '30 Nov to 6 Dec 2026', title: 'Support and handovers',
     intro: ['When a lead needs another team, you can now hand it over with everything they need to pick it up. The new Support tab puts help, quick fixes and a direct line to Hayden in one place.',
       'The call screen was also rebuilt so the person and the home sit side by side, with the street\'s sales right there while you talk.'],
@@ -101,7 +102,7 @@ const HOW43 = [
     'Change the follow up if you need to, then close it and keep calling.']],
   ['Book an appraisal', 'calls', [
     'When they want a price, tap Appraisal (5).',
-    'Pick a time. Pick a day and time has every other time, and Time not set yet books it without one.',
+    'A calendar drops down: tap the day, then the hour, then Book. No time books it without one.',
     'A confirmation text is ready. Check it and pick when to send it: now, tomorrow or next week.',
     'Tap Open in Messages to send it. The appraisal is booked and the next person comes up.',
     'Your appraisals are under Pipeline, Appraisals.']],
