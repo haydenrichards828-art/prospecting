@@ -204,9 +204,9 @@ body.srch header nav{display:none}body.srch .hsearch{max-width:none;flex:1 1 aut
 body.h-dialer .wrap{padding-bottom:16px!important}
 </style>
 <link rel="preload" href="js/01-base.js?v=483" as="script">
-<link rel="preload" href="js/02-calls.js?v=465" as="script">
+<link rel="preload" href="js/02-calls.js?v=466" as="script">
 <link rel="preload" href="js/03-leads-pipeline-settings.js?v=449" as="script">
-<link rel="stylesheet" href="v2.css?v=561">
+<link rel="stylesheet" href="v2.css?v=562">
 <script>/* New look switch: ?look=old turns it off, ?look=new turns it on; remembered on this device */
 (function(){try{var q=new URLSearchParams(location.search).get('look');if(q)localStorage.setItem('look',q);if(localStorage.getItem('look')!=='old')document.documentElement.classList.add('nl')}catch(e){document.documentElement.classList.add('nl')}})();</script>
 <link rel="stylesheet" href="look.css?v=15">
@@ -1098,7 +1098,7 @@ function openLead(id, opts={}){
    ${id?`<div class="lcta lstat">${l.status==="Listed"?`<button class="listedbtn on" disabled><i class="ti ti-star-filled"></i>Listed</button>`:`<button class="listedbtn" onclick="markLeadListed(${id})"><i class="ti ti-star"></i>Listed</button>`}</div>`:""}
    ${opts.fresh?`<div class="banner info" style="margin:8px 0 0;padding:8px 10px"><i class="ti ti-sparkles"></i><div>Added to Leads. Fill in what they want below, then Save.</div></div>`:""}
    ${id?`<div class="lcard"><textarea id="ln_body" rows="2" data-grow placeholder="What did they say?" class="lin"></textarea>
-    <div class="lk2">Follow up</div><div class="fu4" id="ln_fu">${[["Tomorrow",1],["1 week",7],["1 month",30]].map(([t,n])=>`<button onclick="S.ol.follow_up='${addDaysKey(n)}';pickOne(this);fuSave6()">${t}</button>`).join("")}<button onclick="const d=this.nextElementSibling;try{d.showPicker()}catch(e){d.click()}">Pick date</button><input type="date" aria-label="Pick a follow up date" style="position:absolute;opacity:0;width:1px;height:1px;pointer-events:none" onchange="S.ol.follow_up=this.value;const b=this.previousElementSibling;pickOne(b);b.textContent=new Date(this.value+'T00:00').toLocaleDateString('en-AU',{day:'numeric',month:'short'});fuSave6()"></div></div>
+    <div class="lk2">Follow up</div><div class="fu4" id="ln_fu">${[["Tomorrow",1],["1 week",7],["1 month",30]].map(([t,n])=>`<button onclick="S.ol.follow_up='${addDaysKey(n)}';pickOne(this);fuSave6()">${t}</button>`).join("")}<button onclick="const d=this.nextElementSibling;try{d.showPicker()}catch(e){d.click()}">Pick date</button><input type="date" tabindex="-1" aria-label="Pick a follow up date" style="position:absolute;opacity:0;width:1px;height:1px;pointer-events:none" onchange="S.ol.follow_up=this.value;const b=this.previousElementSibling;pickOne(b);b.textContent=new Date(this.value+'T00:00').toLocaleDateString('en-AU',{day:'numeric',month:'short'});fuSave6()"></div></div>
     <details class="lmore"><summary>More: status, next action, edit contact ›</summary>
      <div class="lrow2"><select id="ln_status" class="sm" aria-label="Status">${LO.status.map(o=>`<option ${o===S.ol.status?"selected":""}>${o}</option>`).join("")}</select><select id="ln_next" class="sm" aria-label="Next action"><option value="">Next action</option>${LO.next_action.map(o=>`<option ${o===l.next_action?"selected":""}>${esc(o)}</option>`).join("")}</select></div>
      <button class="ghost" style="margin-top:6px;width:100%" onclick="editDetails()"><i class="ti ti-pencil"></i>Edit name, phone and address</button></details>`:""}
@@ -1404,11 +1404,11 @@ if (!DEMO && "serviceWorker" in navigator && location.protocol==="https:") navig
 <!-- The new design, in load order. Each file wraps functions from the ones before it, so the order matters. -->
 <script src="js/00-format.js?v=422"></script>
 <script src="js/01-base.js?v=483"></script>
-<script src="js/02-calls.js?v=465"></script>
+<script src="js/02-calls.js?v=466"></script>
 <script src="js/03-leads-pipeline-settings.js?v=449"></script>
 <script src="js/04-people-openhomes.js?v=484"></script>
 <script src="js/05-messages-sidebar.js?v=423"></script>
-<script src="js/06-fixes-20nov.js?v=423"></script>
+<script src="js/06-fixes-20nov.js?v=424"></script>
 <script src="js/07-crm-callsheets.js?v=491"></script>
 <script src="js/08-card-drops.js?v=450"></script>
 <script src="js/09-tracking-instant.js?v=424"></script>
@@ -1416,7 +1416,7 @@ if (!DEMO && "serviceWorker" in navigator && location.protocol==="https:") navig
 <script src="js/11-tracking-review.js?v=422"></script>
 <script src="js/12-needs-number-rail.js?v=437"></script>
 <script src="js/13-stats.js?v=423"></script>
-<script src="js/14-latest.js?v=491"></script>
+<script src="js/14-latest.js?v=492"></script>
 <script src="js/15-inbox.js?v=432"></script>
 <script src="js/16-glmap.js?v=487"></script>
 <script src="js/17-photos.js?v=424"></script>
@@ -1452,7 +1452,7 @@ if (!DEMO && "serviceWorker" in navigator && location.protocol==="https:") navig
 <script src="js/49-popups.js?v=422"></script>
 <script src="js/50-id4me.js?v=422"></script>
 <script src="js/51-support.js?v=550"></script>
-<script src="js/52-call-board.js?v=471"></script>
+<script src="js/52-call-board.js?v=472"></script>
 <script src="js/53-calls-list.js?v=436"></script>
 <script src="js/54-fold-groups.js?v=442"></script>
 <script src="js/55-property-filters.js?v=456"></script>
@@ -1470,7 +1470,7 @@ if (!DEMO && "serviceWorker" in navigator && location.protocol==="https:") navig
 <script src="js/67-edit-note.js?v=2"></script>
 <script src="js/68-under-offer.js?v=1"></script>
 <script src="js/69-properties-tab.js?v=1"></script>
-<script src="js/70-lead-strip.js?v=10"></script>
+<script src="js/70-lead-strip.js?v=11"></script>
 <script src="js/71-pipeline-board.js?v=1"></script>
 <script src="js/72-picker.js?v=6"></script>
 <script src="js/73-note-files.js?v=2"></script>

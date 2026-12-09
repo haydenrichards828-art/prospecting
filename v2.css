@@ -301,7 +301,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;p
 .sugg2 button{display:block!important;width:100%;text-align:left;min-height:44px!important;padding:0 14px!important;border:0!important;border-radius:0!important;background:transparent!important;color:var(--t1)!important;font-size:14px!important;box-shadow:inset 0 -1px 0 var(--hair)}
 .sugg2 button:hover{background:#20262e!important}
 #demobar{position:relative;z-index:5;height:24px;display:flex;align-items:center;justify-content:center;gap:8px;background:#f5b942;color:#1a1300;font:600 12px/1 Inter,system-ui,sans-serif;padding-top:env(safe-area-inset-top,0px);white-space:nowrap;overflow:hidden}
-#demobar a{color:#1a1300;text-decoration:underline}
+#demobar a{color:#1a1300;text-decoration:underline;display:flex;align-items:center;height:24px;padding:0 8px}
 
 /* The card drop map keeps its layers to itself, so menus and sheets always sit on top of it */
 #dmap{position:relative;z-index:0;isolation:isolate}
@@ -2283,7 +2283,7 @@ body.h-ad16 #sheet{max-width:640px!important}
 /* Column search (1 Dec): no ring inside the box covering the first letter; the whole bar lights up evenly instead */
 .bq5 input:focus,.bq5 input:focus-visible{outline:none!important;box-shadow:none!important}
 .bq5{padding:0 6px 0 12px;transition:background-color .15s ease-out}
-.bq5:focus-within{background:#162033;box-shadow:inset 0 0 0 1px #2f6fe0}
+.bq5:focus-within{background:#162033;box-shadow:inset 0 0 0 2px #2f6fe0}
 .sfi16 input:focus,.sfi16 input:focus-visible{outline:none!important}
 /* the right side of the call screen sits closer to its edges (1 Dec) */
 #main .cr2{--px:16px}
@@ -3041,7 +3041,7 @@ body .leaflet-container,body .maplibregl-map{font-family:Inter,system-ui,-apple-
 /* Calls list (HAY-38, round 2): the list is an overview, no call button per row. One blue Start calling bar opens the calling page for this list; tapping a row opens it at that person */
 .go38{display:flex;align-items:center;gap:10px;flex:none;width:100%;height:52px;min-height:0!important;padding:0 24px!important;border:0!important;border-radius:0!important;background:var(--acc,#2563eb)!important;color:#fff!important;font:inherit;font-size:16px;cursor:pointer;text-align:left}
 .go38 b{flex:1;font-weight:700}
-.go38 span{font-size:15px;font-weight:700;opacity:.9}
+.go38 span{font-size:15px;font-weight:700}
 .go38:hover{filter:brightness(1.08)}
 #lrows2 .lg3{cursor:pointer}
 #lrows2 .ac3 .ch3{color:#a3acb9}
@@ -3708,3 +3708,8 @@ html .ic76 .sw2.tg76{display:block;width:46px!important;height:28px!important;mi
 html .ic76 .sw2.tg76.on{background:var(--acc)!important}
 html .ic76 .sw2.tg76 i{position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff}
 html .ic76 .sw2.tg76.on i{transform:translateX(18px)}
+
+/* HAY-82 accessibility: board card names are at least 24px tall to tap (30px on phones) without moving anything */
+html .bd3 .bc3 .cd3 .cn3,html .bd3 .bc3 .cd3.c59 .cn3{padding:3px 0!important;margin:-3px 0!important}
+@media (max-width:760px){html .bd3 .bc3 .cd3 .cn3,html .bd3 .bc3 .cd3.c59 .cn3{padding:6px 0!important;margin:-6px 0!important}}
+#lrows2:focus-visible{outline-offset:-2px!important}

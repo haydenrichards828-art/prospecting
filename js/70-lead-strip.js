@@ -36,7 +36,7 @@
     const sub = sh.querySelector('.lhead .lsub');
     if (sub){
       // status and tags on the left, how late on the right (Hayden, 9 Dec)
-      sub.insertAdjacentHTML('afterbegin', `<div class="l70"><button class="st70" onclick="lmenuGo('status')" aria-label="Change status">${ic2('flag', 13)}<b>${esc(st)}</b>${ic2('down', 13)}</button></div>`);
+      sub.insertAdjacentHTML('afterbegin', `<div class="l70"><button class="st70" onclick="lmenuGo('status')" title="Change status">${ic2('flag', 13)}<b>${esc(st)}</b>${ic2('down', 13)}</button></div>`);
       const left = sub.querySelector('.l70'), tg = sh.querySelector('.tg23');
       sh.querySelector('.lhead').append(sub); // full width under the name, not squeezed beside ⋯ and close
       if (tg){ tg.classList.remove('e54'); if (!tg.querySelector('.ta23')) tg.insertAdjacentHTML('beforeend', `<button class="ta23" onclick="tagAdd23(${+id})"></button>`); left.append(tg); }

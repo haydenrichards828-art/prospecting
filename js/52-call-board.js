@@ -58,7 +58,7 @@
       const word = em.textContent.trim(), n = DOTS[em.dataset.s15 || ''] || 1;
       // a Note (bushfire, flood) is a fact, not a sign of selling: no strength dots and no word, the tile just says what it is
       const top = /^note$/i.test(word) ? `<span class="dt52 nt52" hidden></span>`
-        : `<span class="dt52" title="${esc(word)}" aria-label="${esc(word)}">${[1, 2, 3].map(i => `<i class="${i <= n ? 'on' : ''}"></i>`).join('')}</span>`;
+        : `<span class="dt52" role="img" title="${esc(word)}" aria-label="${esc(word)}">${[1, 2, 3].map(i => `<i class="${i <= n ? 'on' : ''}"></i>`).join('')}</span>`;
       w.insertAdjacentHTML('afterbegin', top); const lb = [...w.querySelectorAll('b,span:not(.dt52)')].map(x => x.textContent.trim()).find(Boolean); if (lb && !w.title) w.title = lb;
     });
 
