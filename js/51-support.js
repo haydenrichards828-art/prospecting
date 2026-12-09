@@ -377,7 +377,9 @@ async function sup(action, body){
  #main .su43 .bk43{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;height:32px;min-height:0!important;padding:0 10px 0 6px!important;margin-bottom:4px;background:none!important;border:0!important;border-radius:6px!important;color:#93c0ff!important;font-size:14px!important;font-weight:600}
  #main .su43 .bk43:hover{background:#ffffff08!important}
  #main .su43 .qfb43{margin-top:32px}
- #main .su43 .rp43.cv43{height:100%!important;align-items:stretch!important;padding-bottom:16px!important;box-sizing:border-box}
+ #main .su43 .rp43.cv43{height:100%!important;grid-template-rows:minmax(0,1fr);align-items:stretch!important;padding-bottom:16px!important;box-sizing:border-box}
+ #main .su43 .bd43:has(>.cv43){overflow:hidden!important;display:flex;flex-direction:column}
+ #main .su43 .bd43:has(>.cv43)>.cv43{flex:1;min-height:0}
  #main .su43 .cv43 .fm43{display:flex;flex-direction:column;gap:14px;min-height:0;height:100%}
  #main .su43 .cv43 .cb43{flex:1;min-height:360px}
  #main .su43 .cv43 .cb43 textarea.fd43{flex:1 1 auto!important;height:auto!important;min-height:120px!important}
@@ -511,7 +513,7 @@ function reportHTML(s){ if (!s.screen) s.screen = fromScreen();
   const att = s.shot
     ? `<div class="fr43x"><img src="${s.shot}" alt=""><span class="fn"><b>${esc(s.shotName || 'Screenshot')}</b><small>${kb(s.shotSize || s.shot.length * 0.75)}</small></span><button class="rm" onclick="S.sup43.shot=null;su43draw()" aria-label="Remove the screenshot" title="Remove">${ic2('trash', 18)}</button></div>`
     : `<button class="dr43" onclick="document.getElementById('fi43').click()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M7 9l5-5 5 5M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg><span>Drop a screenshot here, paste it, or <u>browse</u></span></button>`;
-  if (desk2()) return `<div class="rp43 cv43"><div class="fm43" id="rf43"><h2 class="rt43">Tell Hayden</h2>
+  if (desk2()) return `<div class="rp43 cv43"><div class="fm43" id="rf43">
     <div class="cb43"><label class="vh43" for="tt43">Title</label><input id="tt43" class="tt43" placeholder="${s.kind === 'idea' ? 'Your idea in a few words' : s.kind === 'question' ? 'Your question' : 'What went wrong?'}" value="${esc(s.title || '')}" autocomplete="off" oninput="S.sup43.title=this.value" onkeydown="if(event.key==='Enter'){event.preventDefault();(event.ctrlKey||event.metaKey)?su43send():document.getElementById('wh43').focus()}">
     <label class="vh43" for="wh43">More detail</label><textarea class="fd43" id="wh43" placeholder="Add more detail…" oninput="S.sup43.what=this.value" onkeydown="if((event.ctrlKey||event.metaKey)&&event.key==='Enter'){event.preventDefault();su43send()}">${esc(s.what)}</textarea>
     <div class="at43">${att}</div>
