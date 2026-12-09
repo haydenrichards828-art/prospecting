@@ -196,7 +196,8 @@ async function sup(action, body){
 /* what's new */
 #main .su43 .nw43{padding:16px 8px 120px}
 #main .su43 .nd43{display:grid;grid-template-columns:230px minmax(0,700px);gap:0 40px;align-items:start}
-#main .su43 .nl43{position:sticky;top:0;align-self:start;padding:34px 0 0;min-height:100%}
+#main .su43 .nl43{align-self:stretch;padding:34px 0 0}
+#main .su43 .nl43>span{position:sticky;top:24px}
 #main .su43 .nl43 span{display:flex;align-items:center;gap:10px;font-size:13px;color:#8a919c}
 #main .su43 .nl43 i{flex:none;width:6px;height:6px;border-radius:50%;background:#4b5260}
 #main .su43 .nl43.on i{background:#ef4444}
@@ -220,7 +221,7 @@ async function sup(action, body){
 #main .su43 .nt43{display:inline-flex;align-items:center;gap:6px;margin-right:8px;padding:1px 8px;border:1px solid #2a2f37;border-radius:6px;font-size:12px;font-weight:500;color:#d0d6e0;vertical-align:1px;white-space:nowrap}
 #main .su43 .nt43 i{width:6px;height:6px;border-radius:50%;background:var(--c)}
 @media (max-width:899px){ #main .su43 .nw43{padding:4px 0 80px} #main .su43 .nd43{grid-template-columns:minmax(0,1fr);background:none}
- #main .su43 .nl43{position:static;padding:28px 0 0} #main .su43 .nb43{padding:12px 0 48px} #main .su43 .nb43 h1{font-size:26px}
+ #main .su43 .nl43{padding:28px 0 0} #main .su43 .nl43>span{position:static} #main .su43 .nb43{padding:12px 0 48px} #main .su43 .nb43 h1{font-size:26px}
  #main .su43 .ns43 img{flex:1 1 0} }
 .su43 .ni43{padding:10px 12px;background:none;border-bottom:1px solid var(--line2,#232831);font-size:14px;line-height:20px;color:var(--t1)}
 @media (min-width:900px){.su43 .rp43{height:100%;align-items:stretch}.su43 .fm43{min-height:0}.su43 .fm43 textarea.fd43{flex:none;height:240px!important;min-height:120px}.su43 .rp43>.rl43{min-height:0;overflow-y:auto}}
