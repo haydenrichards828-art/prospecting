@@ -17,8 +17,8 @@ const exportOf = src => src.startsWith(BLANK) ? EXPORT + '?' + src.slice(BLANK.l
 function parse(src){ try { src = exportOf(src); if (!/NSW_Imagery\/MapServer\/export/.test(src)) return null; const u = new URL(src), bb = u.searchParams.get('bbox').split(',').map(Number), sz = u.searchParams.get('size').split(',').map(Number);
   return { bb, w: sz[0], h: sz[1], lat: (bb[1] + bb[3]) / 2, lng: (bb[0] + bb[2]) / 2 }; } catch { return null; } }
 // the tiles (and where each sits, in % of the box) that fill a W x H box the same way the drawn picture did with object-fit: cover
-function layout(p, W, H){ const hz0 = my(p.bb[1], 0) - my(p.bb[3], 0), sc = Math.max(W / p.w, H / p.h), cssZ0 = (p.h / hz0) * sc, dpr = Math.min(W > 200 ? 1.2 : 2, devicePixelRatio || 1);   // as sharp as the old photos, no sharper (fewer tiles)
-  const z = Math.max(10, Math.min(20, Math.ceil(Math.log2(cssZ0 * dpr)))), k = cssZ0 / 2 ** z, cx = mx(p.lng, z), cy = my(p.lat, z);
+function layout(p, W, H, dz = 0){ const hz0 = my(p.bb[1], 0) - my(p.bb[3], 0), sc = Math.max(W / p.w, H / p.h), cssZ0 = (p.h / hz0) * sc, dpr = Math.min(W > 200 ? 1.2 : 2, devicePixelRatio || 1);   // as sharp as the old photos, no sharper (fewer tiles)
+  const z = Math.max(10, Math.min(20, Math.ceil(Math.log2(cssZ0 * dpr)) - dz)), k = cssZ0 / 2 ** z, cx = mx(p.lng, z), cy = my(p.lat, z);
   const x0 = cx - W / 2 / k, y0 = cy - H / 2 / k, x1 = cx + W / 2 / k, y1 = cy + H / 2 / k, out = [];
   for (let ty = Math.floor(y0 / 256); ty <= Math.floor((y1 - .001) / 256); ty++) for (let tx = Math.floor(x0 / 256); tx <= Math.floor((x1 - .001) / 256); tx++)
     out.push({ url: `${TILE}${z}/${ty}/${tx}`, l: (tx * 256 - x0) * k / W * 100, t: (ty * 256 - y0) * k / H * 100, w: 256 * k / W * 100, h: 256 * k / H * 100 });
@@ -28,13 +28,17 @@ function build(img){ if (img.dataset.am16) return; const p = parse(img.currentSr
   img.dataset.am16 = 1;
   if (W > 720){ img.src = exportOf(img.src); return; }      // big photos: the drawn picture, sharp at that size
   const lazy = img.loading === 'lazy' ? ' loading="lazy"' : '', abs = getComputedStyle(img).position === 'absolute', box = document.createElement('span');
-  box.className = 'am16 ld16'; box.setAttribute('aria-hidden', 'true');
+  box.className = 'am16'; box.setAttribute('aria-hidden', 'true');
   box.style.cssText = abs ? 'position:absolute;inset:0;overflow:hidden;display:block' : 'position:relative;display:block;width:100%;height:100%;overflow:hidden';
-  box.innerHTML = layout(p, W, H).map(t => `<img src="${t.url}" alt=""${lazy} decoding="async" draggable="false" style="position:absolute;left:${t.l.toFixed(3)}%;top:${t.t.toFixed(3)}%;width:calc(${t.w.toFixed(3)}% + .6px);height:calc(${t.h.toFixed(3)}% + .6px);max-width:none;object-fit:fill" onerror="this.style.visibility='hidden'">`).join('');
-  // show the photo whole: hidden until every tile has arrived (tiles already on the device arrive at once), then it fades in
-  const ts = [...box.querySelectorAll('img')]; let left = ts.length; const done = () => box.classList.remove('ld16');
-  ts.forEach(t => { const one = () => { if (--left <= 0) done(); }; t.addEventListener('load', one, { once: true }); t.addEventListener('error', one, { once: true }); });
-  setTimeout(done, 2500);
+  // Two layers, each shown only when every one of its tiles has arrived, so a photo is never seen in pieces (HAY-72):
+  // a soft one from 1 or 2 wide tiles the whole street shares (there almost at once), then the sharp one on top of it.
+  const tiles = (ts, pr) => ts.map(t => `<img src="${t.url}" alt=""${lazy} decoding="async" fetchpriority="${pr}" draggable="false" style="position:absolute;left:${t.l.toFixed(3)}%;top:${t.t.toFixed(3)}%;width:calc(${t.w.toFixed(3)}% + .6px);height:calc(${t.h.toFixed(3)}% + .6px);max-width:none;max-height:none;min-width:0;min-height:0;object-fit:fill">`).join('');
+  const sharp = layout(p, W, H), soft = layout(p, W, H, 2), one = sharp.length === soft.length && sharp[0].url === soft[0].url;
+  box.innerHTML = (one ? '' : `<span class="ly16 ld16">${tiles(soft, 'high')}</span>`) + `<span class="ly16 ld16">${tiles(sharp, one ? 'high' : 'auto')}</span>`;
+  box.querySelectorAll('.ly16').forEach(ly => { const ts = [...ly.querySelectorAll('img')]; let left = ts.length, bad = 0;
+    const end = () => { if (--left > 0) return; if (!bad) return ly.classList.remove('ld16'); ly.remove();   // a layer missing a tile is never shown
+      if (!box.querySelector('.ly16') && img.getAttribute('onerror')){ box.replaceWith(img); img.src = 'data:,'; } };   // no photo at all: the row's own no photo rule (drops the empty box)
+    ts.forEach(t => { t.addEventListener('load', end, { once: true }); t.addEventListener('error', () => { if (!t.dataset.re){ t.dataset.re = 1; setTimeout(() => { t.src = t.src; }, 400); return; } bad++; end(); }); }); });
   img.replaceWith(box); }
 function scan(root){ (root.querySelectorAll ? root.querySelectorAll('img[src*="NSW_Imagery/MapServer/export"],img[src^="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7#am16"]') : []).forEach(i => { if (i.closest('.leaflet-container,.maplibregl-map')) return; build(i); }); }
 // photos are swapped before the browser starts fetching the slow drawn picture

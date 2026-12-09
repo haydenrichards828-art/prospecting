@@ -1950,7 +1950,8 @@ body.h-ltab.h-lsheet .ltab3.l15 .lt3>:nth-child(2){display:none!important}
 .bd3 .bh3>span{visibility:hidden}
 /* House photos fade in whole once every tile is there */
 .am16 img{transition:opacity .15s ease-out}
-.am16.ld16 img{opacity:0}
+.am16 .ld16 img{opacity:0}
+.am16 .ly16{position:absolute;inset:0;display:block}
 /* One Add a person form (24 Nov) */
 .ad16{display:flex;flex-direction:column;gap:14px}
 .kd16{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:4px;background:#171b21;border:1px solid #232831;border-radius:4px}
@@ -3378,7 +3379,7 @@ html .ltab3.l15.l54 .lt3:not(.h){min-height:68px!important;height:68px!important
 html .ltab3.l15.l54 .lt3:not(.h)>*{align-self:center!important;padding-top:0!important;padding-bottom:0!important;min-width:0}
 html .ltab3.l54 .lt3.e54od{box-shadow:inset 3px 0 0 #ef4444}html .ltab3.l54 .lt3.e54td{box-shadow:inset 3px 0 0 #2563eb}html .ltab3.l54 .lt3.e54n,html .ltab3.l54 .lt3.e54q{box-shadow:inset 3px 0 0 #3a4250}
 html .ltab3.l54 .th42{flex:0 0 52px!important;width:52px!important;height:52px!important;min-height:0!important;overflow:hidden}
-html .ltab3.l54 .th42 img{width:52px!important;height:52px!important;object-fit:cover}
+html .ltab3.l54 .th42>img{width:52px!important;height:52px!important;object-fit:cover}
 html .ltab3.l54 .lt3 .n3 b{font-size:14px;font-weight:600;line-height:20px}
 html .ltab3.l54 .na14{font-size:13px!important;line-height:18px}
 html .ltab3.l54 .nwm3{font-size:12px!important}
