@@ -2239,13 +2239,6 @@ button.xr2.v23t b.q23{color:#93c0ff}
 .str28 em{font-style:normal;font-weight:600;color:var(--t1);text-align:right}
 .str28 small{grid-column:1/-1;color:var(--t2);font-size:12px}
 .hint28{margin:0;font-size:13px;color:var(--t2)}
-#main .cr2 .calls2 .cc2 p.cl28{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-#main .cr2 .calls2 .cc2.open28 p.cl28{display:block;-webkit-line-clamp:unset}
-#main .cr2 .calls2 .cc2.more28{cursor:pointer}
-#main .cr2 .calls2 .cc2.more28:hover{background:#1a1f26}
-#main .cr2 .calls2 .cc2.more28>div::after{content:'More';margin-left:auto;font-size:12px;line-height:22px;color:#93c0ff}
-#main .cr2 .calls2 .cc2.more28.open28>div::after{content:'Less'}
-#main .cr2 .calls2 .cc2.more28:focus-visible{outline:2px solid #3b82f6;outline-offset:-2px}
 .sls28.ov28{-webkit-mask-image:linear-gradient(#000 calc(100% - 36px),transparent);mask-image:linear-gradient(#000 calc(100% - 36px),transparent)}
 .sl28>.hint28{margin-top:-2px}
 .st28.wide28{margin-top:14px;padding-top:12px}

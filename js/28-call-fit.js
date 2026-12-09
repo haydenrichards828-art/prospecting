@@ -6,7 +6,7 @@
 //
 // Second pass (1 Dec), sized for the extremes in the real data: up to 13 sales on one home and up to 38 dated
 // Dignam notes. Busy homes: the sales history shows every sale, newest first, and scrolls inside its own space with a
-// count; each note shows two lines and opens on a tap, with a count. Quiet homes: when there is little sales history the
+// count; each note shows in full (HAY-68), with a count. Quiet homes: when there is little sales history the
 // recent sales on their street fill the space (something to talk about); with no notes at all they fill the space under
 // the map instead, and a short line says this is the first contact. The map is the same size on every home.
 (function(){
@@ -61,10 +61,8 @@
     cr.classList.toggle('quiet28', !cards.length);
     if (!cards.length){ const e = c.querySelector('.emptyline'); if (e) e.textContent = 'No calls or Dignam notes yet. This is the first contact.'; return; }
     const lab = c.querySelector(':scope > .lab2'); if (lab && cards.length > 3 && !lab.querySelector('.n28')) lab.insertAdjacentHTML('beforeend', ` <span class="n28">${cards.length}</span>`);
-    cards.forEach(cc => { const p = cc.querySelector('p'); if (!p) return; p.classList.add('cl28');
-      if (p.scrollHeight > p.clientHeight + 2){ cc.classList.add('more28'); cc.tabIndex = 0; cc.setAttribute('role', 'button'); cc.setAttribute('aria-expanded', 'false');
-        const t = () => { const o = cc.classList.toggle('open28'); cc.setAttribute('aria-expanded', String(o)); };
-        cc.onclick = t; cc.onkeydown = e => { if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); t(); } }; } }); }
+    // HAY-68: every note shows in full, never cut to two lines with a More toggle
+  }
 
   function fit(){
     const cr = document.querySelector('#main .cr2'); if (!cr) return;
