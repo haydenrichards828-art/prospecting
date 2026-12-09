@@ -46,7 +46,7 @@ Prospect is a calling and pipeline tool for one real estate prospector (Marlowe,
 | Icons | Tabler icon font (101 uses) and custom inline SVG ic2 (74) | two icon sets |
 | Breakpoints | 899, 900, 901, 1000, 1250, 760, 640, 600, 380, height 700 | ten breakpoints |
 | Code structure | index.html (old UI) with v2.js layered on top through 59 function wrappers | |
-| Motion | a few 0.15s transitions; prefers-reduced-motion handled in 3 places | |
+| Motion | speeds .1s, .15s, .2s, .25s, .3s; curves ease, ease-out, ease-in, cubic-bezier(.2,.8,.2,1); only transform, opacity, filter and colours move | tools/motion_check.js scores it out of 100 (HAY-62) |
 
 ## Stack
 

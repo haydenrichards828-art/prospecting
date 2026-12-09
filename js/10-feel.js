@@ -1,5 +1,5 @@
 // ================= Feel (23 Nov): micro animations and arrow keys =================
-// Rules: nothing makes you wait. Press feedback ~80ms, panels 150 to 200ms in and ~110ms out, rows glide 180ms.
+// Rules (HAY-62): nothing makes you wait. Speeds: .1s press and leave, .15s colour and small turns, .2s to .25s panels in, .3s big moments. Score with tools/motion_check.js (100/100 on 9 Dec).
 // Only transform and opacity move. With the phone's reduce motion setting on, movement is dropped and fades stay.
 (function(){
 const RM=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -70,9 +70,10 @@ function playSnap(){ if(!snap||Date.now()-snap.t>2500||RM()) return; const s=sna
     const x=on.getBoundingClientRect().left-sg.getBoundingClientRect().left; if(Math.abs(x-p.x)<2) return;
     s.segs.delete(segKey(sg)); if(getComputedStyle(sg).position==='static') sg.style.position='relative';
     const cs=getComputedStyle(on), ind=document.createElement('i'); ind.className='segind8';
-    Object.assign(ind.style,{left:on.offsetLeft+'px',top:on.offsetTop+'px',width:p.w+'px',height:on.offsetHeight+'px',background:cs.backgroundColor,borderRadius:cs.borderRadius,boxShadow:cs.boxShadow,transform:`translateX(${p.x-x}px)`});
+    // only transform moves (width would make the phone work out the layout every frame): start at the old spot and size, glide to the new one
+    Object.assign(ind.style,{left:on.offsetLeft+'px',top:on.offsetTop+'px',width:on.offsetWidth+'px',height:on.offsetHeight+'px',background:cs.backgroundColor,borderRadius:cs.borderRadius,boxShadow:cs.boxShadow,transform:`translateX(${p.x-x}px) scaleX(${(p.w/(on.offsetWidth||1)).toFixed(4)})`});
     sg.insertBefore(ind,sg.firstChild); sg.classList.add('sliding8');
-    requestAnimationFrame(()=>requestAnimationFrame(()=>{ ind.style.transform='translateX(0)'; ind.style.width=on.offsetWidth+'px'; }));
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{ ind.style.transform='none'; }));
     setTimeout(()=>{ ind.remove(); sg.classList.remove('sliding8'); },200); });
   // rows: only on the same screen, after a change you made
   if(s.w!==where()||!s.rows.size) return;

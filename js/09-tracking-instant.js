@@ -325,7 +325,7 @@ function addMissing7(addr,sub){ addPerson2(); setTimeout(()=>{ const a=$('#ap_ad
     const raw=el.dataset.raw||'', txt=raw.replace(/<br\s*\/?>/gi,'\n').replace(/<[^>]+>/g,'').trim(), out=el.nextElementSibling;
     if(!out||!out.classList.contains('imp8')) return;
     let m, h='';
-    const bar=(label,p)=>`<div class="imp8l"><span class="sp8" aria-hidden="true"></span><b>${esc(label)}</b>${p!=null?`<em>${Math.round(p*100)}%</em>`:''}</div><div class="pb8${p==null?' ind':''}"><i style="width:${p==null?40:Math.max(3,p*100)}%"></i></div>`;
+    const bar=(label,p)=>`<div class="imp8l"><span class="sp8" aria-hidden="true"></span><b>${esc(label)}</b>${p!=null?`<em>${Math.round(p*100)}%</em>`:''}</div><div class="pb8${p==null?' ind':''}"><i style="${p==null?'width:40%':'transform:scaleX('+Math.max(.03,p).toFixed(3)+')'}"></i></div>`;
     if(!txt){ out.hidden=true; out.innerHTML=''; return; }
     if((m=txt.match(/Imported ([\d,]+) of ([\d,]+)/))){ const a=num(m[1]),b=num(m[2]); h=bar(a>=b?'Finishing':'Importing',b?a/b:null); }
     else if(/^Reading/.test(txt)){ m=txt.match(/Reading (\d+) of (\d+)/)||txt.match(/page (\d+) of (\d+)/); h=bar('Reading',m?num(m[1])/num(m[2]):null); }
