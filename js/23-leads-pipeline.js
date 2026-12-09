@@ -61,6 +61,7 @@ window.tagAdd23 = function(id){ const box = document.querySelector('#sheet .tg23
   i.addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); go(); } if (e.key === 'Escape'){ e.preventDefault(); i.value = ''; go(); } });
   i.addEventListener('blur', () => setTimeout(go, 120)); };
 window.tagDel23 = function(id, t){ const l = (S.leads || []).find(x => x.id === id); if (!l) return; tagSave(id, (l.tags || []).filter(x => x !== t)); };
+window.tagSave23 = (...a) => tagSave(...a); window.allTags23 = () => allTags();
 async function tagSave(id, tags){ const l = (S.leads || []).find(x => x.id === id); if (!l) return;
   const seen = new Set(), clean = tags.map(t => String(t).trim().slice(0, 30)).filter(t => t && !seen.has(t.toLowerCase()) && seen.add(t.toLowerCase())).slice(0, 12);
   const prev = l.tags || []; l.tags = clean;

@@ -3448,13 +3448,12 @@ html #sheet.s70 .lhead h3{display:inline}
 html #sheet.s70 .lhead .lsub{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-top:6px}
 html #sheet .st70{display:inline-flex;align-items:center;gap:5px;height:26px;padding:0 9px;border-radius:6px;border:0;background:rgba(255,255,255,.07);color:#e6e8ec;font-size:12.5px;font-weight:600;cursor:pointer}
 html #sheet .st70 b{font-weight:600}html #sheet .st70 svg{opacity:.65}html #sheet .st70:hover{background:rgba(255,255,255,.13)}
-html #sheet.s70 .lsub .tg23{display:contents!important}
+html #sheet.s70 .l70 .tg23{display:contents!important}
 html #sheet.s70.p54 .lsub .tg23 .ta23{display:inline-flex!important;border:0!important;align-items:center;gap:4px;height:26px;padding:0 9px;border-radius:6px;border:0;background:transparent;color:#8b93a1;font-size:12.5px;font-weight:500;cursor:pointer}
 html #sheet.s70 .lsub .tg23 .ta23:hover{background:rgba(255,255,255,.07);color:#fff}
-html #sheet .ac70{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0 2px}
-html #sheet .ac70 button{display:flex;align-items:center;justify-content:center;gap:7px;height:38px;padding:0 6px;border-radius:7px;border:0;background:rgba(255,255,255,.05);color:#c4c9d2;font-size:13px;font-weight:500;cursor:pointer;white-space:nowrap}
+html #sheet .ac70{display:flex;gap:6px;margin:8px 0 2px}html #sheet .ac70:empty{display:none}
+html #sheet .ac70 button{display:flex;align-items:center;justify-content:center;gap:7px;height:34px;padding:0 14px;border-radius:7px;border:0;background:rgba(255,255,255,.05);color:#c4c9d2;font-size:13px;font-weight:500;cursor:pointer;white-space:nowrap}
 html #sheet .ac70 button:hover{background:rgba(255,255,255,.1);color:#fff}html #sheet .ac70 svg{opacity:.75}
-html #sheet .fg40 .by70{grid-column:1/-1}
 html #sheet.s70 #lmenu2>button:not(.lm23d),html #sheet.s70 #lmenu2>hr{display:none!important}
 html #sheet.s70 .lsub .tg23 .tc23{height:26px!important;padding:0 9px!important;font-size:12.5px!important;border-radius:6px!important}
 html #sheet.s70 .lsub .tg23 .ta23{height:26px!important;padding:0 9px!important;font-size:12.5px!important;color:#8b93a1!important}
@@ -3488,3 +3487,44 @@ html .bd3 .bh3 .t59 em{font-style:normal;font-size:13px;font-weight:600;color:#8
 html .bd3 .bh3 .t59 svg{color:#858e9c}html .bd3 .bh3 .t59:hover svg,html .bd3 .bh3 .t59:hover em{color:#f2f4f7}
 html .bd3 .bh3 .bq5{flex:1 1 auto;min-width:0}
 html .bd3 .bc3 .cd3.c59{flex:none!important;height:var(--cdh,64px)!important;min-height:0!important;max-height:none!important}
+/* 9 Dec, Hayden: a short tile beside a tall one keeps its label and answer together, centred */
+html #sheet.p54 .ft40{align-content:center!important}
+html #sheet.p54 .ft40 .fi54{align-self:center}
+/* overdue sits on the right of the status line, status and tags on the left */
+html #sheet.s70 .lhead .lsub{justify-content:space-between;align-items:flex-start;flex-wrap:nowrap}
+html #sheet.s70 .lhead .lsub>span{flex:none;white-space:nowrap;line-height:26px}
+html #sheet .l70{flex:1 1 auto;display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-width:0}
+html #sheet.s70 .lhead>div:first-child{flex:1 1 auto;min-width:0}
+html #sheet.s70 .lhead{flex-wrap:wrap!important}
+html #sheet.s70 .lhead>.lsub{flex:1 0 100%;order:9;width:100%;margin-top:8px}
+/* the picker (js/71-picker.js) */
+.pk71{position:fixed;z-index:60;display:flex;flex-direction:column;background:#1b2028;border:1px solid rgba(255,255,255,.1);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.45);overflow:hidden}
+.pk71.bs71{left:0;right:0;bottom:0;max-height:70vh;border-radius:14px 14px 0 0;padding-bottom:env(safe-area-inset-bottom)}
+.ph71{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid rgba(255,255,255,.08);color:#8b93a1}
+.pq71{flex:1;min-width:0;background:none;border:0;outline:0;color:#e6e8ec;font-size:14px;padding:2px 0}
+.pc71{background:none;border:0;color:#8b93a1;font-size:13px;cursor:pointer}.pc71:hover{color:#fff}
+.pl71{overflow-y:auto;padding:6px}
+.pt71{padding:8px 8px 4px;color:#8b93a1;font-size:12px;font-weight:600}
+.pr71{display:flex;align-items:center;gap:10px;width:100%;min-height:38px;padding:0 8px;border:0;border-radius:8px;background:none;color:#e6e8ec;font-size:14px;text-align:left;cursor:pointer}
+.pr71:hover{background:rgba(255,255,255,.06)}.pr71>span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pr71 em{font-style:normal;color:#6b7380;font-size:12px}.pr71>svg{color:#60a5fa}
+.pd71{flex:none;width:9px;height:9px;border-radius:50%;display:inline-block}
+.ps71{flex:none;position:relative;width:34px;height:20px;border-radius:999px;background:#3a414c;transition:background .15s}
+.ps71::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .15s}
+.pr71.on .ps71{background:#2563eb}.pr71.on .ps71::after{transform:translateX(14px)}
+.pn71{color:#93c0ff}.pe71{padding:12px 8px;color:#8b93a1;font-size:13px;margin:0}
+@media (prefers-reduced-motion:reduce){.ps71,.ps71::after{transition:none}}
+html #sheet .st70 .pd71{width:8px;height:8px}
+/* Leads: one Filter button */
+.fb71{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 10px}
+.fp71{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:999px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.05);color:#d6dae1;font-size:13px;font-weight:600;cursor:pointer}
+.fp71:hover{background:rgba(255,255,255,.1)}.fp71.on{border-color:rgba(96,165,250,.55);background:rgba(37,99,235,.15);color:#fff}
+.fp71 svg{opacity:.8}.fp71 em{font-style:normal;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:#2563eb;color:#fff;font-size:11px;display:inline-grid;place-items:center}
+.fs71{color:#c4c9d2;font-size:13px}.fn71{color:#8b93a1;font-size:13px}
+.fx71{background:none;border:0;color:#93c0ff;font-size:13px;cursor:pointer;padding:0}
+html #sheet .ed70.on{background:rgba(37,99,235,.18);color:#93c0ff}
+html #sheet.p54 .fg40{grid-auto-flow:row dense}
+html #sheet.p54 .fg40 .ft40.lg70{grid-column:1/-1}
+html #sheet.p54 .fg40 .ft40.lg70 b{font-size:14px;font-weight:600;line-height:1.4}
+html #sheet .lsub .st70,html #sheet.s70 .lsub .tg23 .tc23,html #sheet.s70.p54 .lsub .tg23 .ta23{height:28px!important;min-height:0!important}
+html #sheet .lsub .st70{padding:0 10px!important;border-radius:999px!important}

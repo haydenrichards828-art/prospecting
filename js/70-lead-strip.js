@@ -19,28 +19,44 @@
     else sh.querySelector('.lcard')?.insertAdjacentHTML('beforebegin', `<div class="ff40 by70w"><div class="fg40">${tile}</div></div>`);
   }
   window.buy70 = buy;
+  // a long answer (why they would sell, what they want) gets the full width instead of a tall narrow tile
+  function wide(){ document.querySelectorAll('#sheet .fg40 .ft40').forEach(t => { const b = t.querySelector('b'); t.classList.toggle('lg70', !!b && b.textContent.trim().length > 26); }); }
+  const f54 = window.facts54; window.facts54 = () => { f54 && f54(); wide(); };
+  // the pencil opens their details, and tapping it again closes them (Hayden, 9 Dec); what was typed stays
+  window.edit70 = function(btn){ const d = document.getElementById('deditor'); if (!d) return;
+    if (!d.hidden){ d.hidden = true; btn.classList.remove('on'); btn.setAttribute('aria-expanded', 'false'); return; }
+    lmenuGo('who'); btn.classList.add('on'); btn.setAttribute('aria-expanded', 'true'); };
   function build(id){
     const sh = document.getElementById('sheet'), l = lead(id);
     if (!sh || !l || !sh.classList.contains('lsheet') || sh.querySelector('.ac70')) return;
     sh.classList.add('s70');
     const h = sh.querySelector('.lhead h3');
-    if (h && !sh.querySelector('.ed70')) h.insertAdjacentHTML('afterend', `<button class="ed70" onclick="lmenuGo('who')" aria-label="Edit their details" title="Edit their details"><i class="ti ti-pencil"></i></button>`);
+    if (h && !sh.querySelector('.ed70')) h.insertAdjacentHTML('afterend', `<button class="ed70" onclick="edit70(this)" aria-label="Edit their details" title="Edit their details"><i class="ti ti-pencil"></i></button>`);
     const st = (LST2.find(s => s[0] === (l.status || 'Lead')) || [0, l.status || 'Lead'])[1];
     const sub = sh.querySelector('.lhead .lsub');
     if (sub){
-      sub.insertAdjacentHTML('beforeend', `<button class="st70" onclick="lmenuGo('status')" aria-label="Change status">${ic2('flag', 13)}<b>${esc(st)}</b>${ic2('down', 13)}</button>`);
-      const tg = sh.querySelector('.tg23');
-      if (tg){ tg.classList.remove('e54'); if (!tg.querySelector('.ta23')) tg.insertAdjacentHTML('beforeend', `<button class="ta23" onclick="tagAdd23(${+id})"></button>`); sub.append(tg); }
+      // status and tags on the left, how late on the right (Hayden, 9 Dec)
+      sub.insertAdjacentHTML('afterbegin', `<div class="l70"><button class="st70" onclick="lmenuGo('status')" aria-label="Change status">${ic2('flag', 13)}<b>${esc(st)}</b>${ic2('down', 13)}</button></div>`);
+      const left = sub.querySelector('.l70'), tg = sh.querySelector('.tg23');
+      sh.querySelector('.lhead').append(sub); // full width under the name, not squeezed beside ⋯ and close
+      if (tg){ tg.classList.remove('e54'); if (!tg.querySelector('.ta23')) tg.insertAdjacentHTML('beforeend', `<button class="ta23" onclick="tagAdd23(${+id})"></button>`); left.append(tg); }
     }
     const b = (fn, ic, t) => `<button onclick="${fn}">${ic2(ic, 16)}<span>${t}</span></button>`;
-    const acts = [b("lmenuGo('send')", 'msg', 'Send info'), b("lmenuGo('refer')", 'users', 'Refer')];
-    if (typeof hand41 === 'function') acts.push(b(`hand41(${+id})`, 'send', 'Hand over'));
+    // Send info and Refer were taken off (Hayden, 9 Dec); Hand over is the one way left to pass the lead on
+    const acts = typeof hand41 === 'function' ? [b(`hand41(${+id})`, 'send', 'Hand over')] : [];
     const cta = sh.querySelector('.lcta:not(.snd2)'); if (!cta) return;
     cta.insertAdjacentHTML('afterend', `<div class="ac70">${acts.join('')}</div>`);
+    // a computer with nothing set up to make calls does nothing with a phone link, so say so and copy the number
+    const call = cta.querySelector('a.call');
+    if (call && !matchMedia('(pointer:coarse)').matches) call.addEventListener('click', () => {
+      const num = (call.getAttribute('href') || '').replace(/^tel:/, '');
+      setTimeout(() => { if (!document.hasFocus()) return;
+        try { navigator.clipboard.writeText(num); } catch {}
+        toast(`This computer can't make calls. ${fmtPh2(num)} is copied, call it from your phone.`); }, 1500); });
     // what the pencil, the status chip and the Wants to buy tile open goes straight under the buttons
     let at = sh.querySelector('.ac70');
     ['.ldrows4', '#weditor', '#deditor'].forEach(s => { const e = sh.querySelector(s); if (e){ at.after(e); at = e; } });
-    buy(id);
+    buy(id); wide();
   }
   window.openLead = (function(o){ return function(id, ...a){ const r = o.call(this, id, ...a); try { build(id); } catch (e){ console.error(e); }
     if (r && typeof r.then === 'function') r.then(() => { try { build(id); } catch {} }, () => {}); return r; }; })(window.openLead);
