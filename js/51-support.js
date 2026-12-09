@@ -185,23 +185,35 @@ async function sup(action, body){
 .su43 .kr43 kbd{display:flex;flex:none;min-width:28px;height:28px;padding:0 6px;box-sizing:border-box;align-items:center;justify-content:center;background:var(--base,#14181e);color:#93c0ff;font:inherit;font-size:12px;font-weight:700;white-space:nowrap;border-radius:2px}
 .su43 .sct43{margin-top:16px}
 /* what's new */
-#main .su43 .nw43{max-width:640px;margin:0 auto;padding:0 20px 80px}
-#main .su43 .nd43{padding-bottom:24px;border-bottom:1px solid var(--line2,#232831)}
-#main .su43 .nh43{padding:40px 0 24px}
+#main .su43 .nw43{display:grid;grid-template-columns:220px minmax(0,1fr);gap:40px;align-items:start;padding:0 8px 80px}
+#main .su43 .nv43{position:sticky;top:0;display:flex;flex-direction:column;gap:2px;padding-top:40px}
+#main .su43 .nv43 button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:10px 12px!important;min-height:0!important;background:none!important;border:0!important;border-left:3px solid transparent!important;border-radius:0!important;text-align:left;color:#f2f4f7!important}
+#main .su43 .nv43 button:hover{background:#ffffff08!important}
+#main .su43 .nv43 button.on{background:#ffffff0d!important;border-left-color:#2563eb!important}
+#main .su43 .nv43 b{font-size:15px;font-weight:700}
+#main .su43 .nv43 small{font-size:13px;color:#858e9c}
+#main .su43 .nd43{min-width:0}
+#main .su43 .nh43{padding:40px 0 28px}
 #main .su43 .ne43{margin:0 0 6px;font-size:13px;font-weight:600;color:#858e9c}
-#main .su43 .nh43 h1{margin:0 0 10px;font-size:30px;font-weight:800;line-height:1.15;letter-spacing:-.5px;color:#f2f4f7}
-#main .su43 .nh43>p:not(.ne43){margin:0;font-size:16px;line-height:1.6;color:#c3cad4}
-#main .su43 .na43{padding:24px 0;border-top:1px solid var(--line2,#232831)}
-#main .su43 .na43 h2{margin:0 0 4px;font-size:20px;font-weight:700;line-height:1.3;color:#f2f4f7}
-#main .su43 .nk43{margin:0 0 10px;font-size:13px;color:#858e9c}
-#main .su43 .na43>p:not(.nk43){margin:0;font-size:15px;line-height:1.65;color:#c3cad4}
-#main .su43 .na43 ul{margin:8px 0 0;padding-left:18px;font-size:15px;line-height:1.65;color:#c3cad4}
+#main .su43 .nh43 h1{margin:0 0 10px;font-size:34px;font-weight:800;line-height:1.15;letter-spacing:-.5px;color:#f2f4f7}
+#main .su43 .nh43>p:not(.ne43){margin:0;max-width:760px;font-size:17px;line-height:1.6;color:#c3cad4}
+#main .su43 .na43{padding:32px 0;border-top:1px solid var(--line2,#232831)}
+#main .su43 .na43.im43{display:grid;grid-template-columns:minmax(260px,2fr) minmax(0,3fr);gap:40px;align-items:start}
+#main .su43 .na43 h2{margin:0 0 4px;font-size:22px;font-weight:700;line-height:1.3;color:#f2f4f7}
+#main .su43 .nk43{margin:0 0 12px;font-size:13px;color:#858e9c}
+#main .su43 .na43 p:not(.nk43){margin:0;font-size:16px;line-height:1.65;color:#c3cad4}
+#main .su43 .na43 ul{margin:10px 0 0;padding-left:18px;max-width:760px;font-size:16px;line-height:1.65;color:#c3cad4}
 #main .su43 .na43 li+li{margin-top:6px}
-#main .su43 .ns43{display:grid;gap:12px;margin-top:16px}
-#main .su43 .ns43.n2{grid-template-columns:1fr 1fr;align-items:start}
-#main .su43 .ns43.n1 img{max-width:340px}
-#main .su43 .ns43 img{display:block;width:100%;height:auto;border-radius:12px;border:1px solid #2c333d}
-@media (max-width:620px){ #main .su43 .nh43 h1{font-size:26px} #main .su43 .ns43.n1 img{max-width:none} }
+#main .su43 .ns43{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+#main .su43 .ns43.n1{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+#main .su43 .ns43 img{display:block;width:100%;height:auto;max-height:560px;object-fit:cover;object-position:top;border-radius:12px;border:1px solid #2c333d}
+#main .su43 .nx43{margin-top:24px;min-height:44px!important;padding:0 16px!important;background:var(--btn,#2a303a)!important;border:0!important;border-radius:4px!important;color:#f2f4f7!important;font-size:14px!important;font-weight:600}
+@media (max-width:899px){ #main .su43 .nw43{grid-template-columns:minmax(0,1fr);gap:0;padding:0 0 60px}
+ #main .su43 .nv43{position:static;flex-direction:row;overflow-x:auto;gap:8px;padding:12px 0 0;scrollbar-width:none}
+ #main .su43 .nv43 button{flex:none;border-left:0!important;border-radius:4px!important;background:var(--btn,#2a303a)!important;padding:8px 12px!important}
+ #main .su43 .nv43 button.on{background:#2563eb!important}#main .su43 .nv43 button.on small{color:#dbe7ff}
+ #main .su43 .nh43{padding:24px 0 20px} #main .su43 .nh43 h1{font-size:28px}
+ #main .su43 .na43.im43{grid-template-columns:minmax(0,1fr);gap:16px} #main .su43 .ns43.n1{grid-template-columns:minmax(0,1fr)} }
 .su43 .ni43{padding:10px 12px;background:none;border-bottom:1px solid var(--line2,#232831);font-size:14px;line-height:20px;color:var(--t1)}
 @media (min-width:900px){.su43 .rp43{height:100%;align-items:stretch}.su43 .fm43{min-height:0}.su43 .fm43 textarea.fd43{flex:1;height:auto!important;min-height:120px}.su43 .rp43>.rl43{min-height:0;overflow-y:auto}}
 /* 7 Dec, minimal: one line per guide, plain icons (no tiles), no icon next to the guide title */
@@ -264,13 +276,16 @@ function reportHTML(s){ if (!s.screen) s.screen = fromScreen();
     <div class="rl43"><div class="hd43">${tile('msg', '#2563eb', 's', 16)}<h2>Your reports</h2><i id="rc43"></i></div><div class="rl43" id="ls43"><div class="ni43">Loading…</div></div></div></div>`; }
 function fixHTML(){ return `<div class="fx43">${FIX43.map(([t, x]) => `<div class="fr43">${tile('warn', '#d97706')}<div><b>${esc(t)}</b><p>${esc(x)}</p></div></div>`).join('')}</div>
   ${desk2() ? `<div class="sct43"><div class="hd43">${tile('star', '#2563eb', 's', 16)}<h2>Call screen keys</h2></div><div class="ks43" style="margin-top:2px">${KEYS43.map(([k, w]) => `<div class="kr43"><kbd>${esc(k)}</kbd><span>${esc(w)}</span></div>`).join('')}</div></div>` : ''}`; }
-// Weekly review layout: week title and summary, then each change as a plain title, a grey day and kind line, a short
-// paragraph and its screenshots in a rounded frame, then Smaller fixes as a list. Calm on purpose: a review, not an ad.
-function newsHTML(){
-  const shot = n => `<img src="media/news/${esc(n)}.webp" alt="" loading="lazy">`;
-  return `<div class="nw43">${NEWS43.map((w, wi) => `<section class="nd43"><div class="nh43"><p class="ne43">${wi === 0 ? 'This week' : 'Week'}</p><h1>${esc(w.week)}</h1><p>${esc(w.summary)}</p></div>
-    ${w.items.map(it => `<article class="na43"><h2>${esc(it.title)}</h2><p class="nk43">${esc(it.day)} · ${esc(it.kind)}</p><p>${esc(it.text)}</p>${it.img ? `<div class="ns43 n${it.img.length}">${it.img.map(shot).join('')}</div>` : ''}</article>`).join('')}
-    ${w.small.length ? `<article class="na43"><h2>Smaller fixes</h2><ul>${w.small.map(x => `<li>${esc(x)}</li>`).join('')}</ul></article>` : ''}</section>`).join('')}</div>`; }
+// Weekly review layout (9 Dec): past weeks on the left (a row of chips on a phone), the chosen week on the right using
+// the full width. Each change has its words on the left and its screenshots beside them, then Smaller fixes as a list.
+window.su43wk = i => { st().wk = i; su43draw(); const b = document.querySelector('.su43 .bd43'); if (b) b.scrollTop = 0; };
+function newsHTML(){ const s = st(), sel = Math.min(s.wk || 0, NEWS43.length - 1), w = NEWS43[sel];
+  const shot = n => `<img src="media/news/${esc(n)}.webp" alt="" loading="lazy">`, n = x => x.items.length + x.small.length;
+  const nav = `<nav class="nv43" aria-label="Weeks">${NEWS43.map((x, i) => `<button class="${i === sel ? 'on' : ''}" aria-current="${i === sel}" onclick="su43wk(${i})"><b>${esc(x.week)}</b><small>${i === 0 ? 'This week' : `${n(x)} changes`}</small></button>`).join('')}</nav>`;
+  return `<div class="nw43">${nav}<section class="nd43"><div class="nh43"><p class="ne43">${sel === 0 ? 'This week' : 'Week'} · ${n(w)} changes</p><h1>${esc(w.week)}</h1><p>${esc(w.summary)}</p></div>
+    ${w.items.map(it => `<article class="na43${it.img ? ' im43' : ''}"><div><h2>${esc(it.title)}</h2><p class="nk43">${esc(it.day)} · ${esc(it.kind)}</p><p>${esc(it.text)}</p></div>${it.img ? `<div class="ns43 n${it.img.length}">${it.img.map(shot).join('')}</div>` : ''}</article>`).join('')}
+    ${w.small.length ? `<article class="na43"><div><h2>Smaller changes</h2><ul>${w.small.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div></article>` : ''}
+    ${sel < NEWS43.length - 1 ? `<button class="nx43" onclick="su43wk(${sel + 1})">Previous week, ${esc(NEWS43[sel + 1].week)}</button>` : ''}</section></div>`; }
 
 window.viewSupport = async function(){ const s = st(), m = $('#main'); if (!m) return; if (!TABS43.some(t => t[0] === s.tab)) s.tab = 'how'; const ph = !desk2();
   const body = s.tab === 'report' ? reportHTML(s) : s.tab === 'fix' ? fixHTML() : s.tab === 'news' ? newsHTML() : howHTML(s);
