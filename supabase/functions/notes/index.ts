@@ -6,7 +6,7 @@
 //  upload_url      a one time link to put a photo or PDF straight into the private note-files bucket
 //  add_note        a new note with words, files, or both (a photo on its own is a note)
 //  attach          add files to an existing note; the note takes today's date too
-//  unattach        take one file off a note (the file is removed from storage)
+//  unattach        take one file off a note (kept in storage so Undo works)
 //  files           every file on a lead's notes, as signed links that last a day
 import { createClient } from "npm:@supabase/supabase-js@2";
 
@@ -67,7 +67,9 @@ Deno.serve(async (req) => {
     if (b.action === "add_note") {
       const body = typeof b.body === "string" ? b.body.trim().slice(0, 4000) : "", files = cleanFiles(lid, b.files);
       if (!body && !files.length) return json({ error: "Nothing to save" }, 400);
-      const { data, error } = await db.from("lead_notes").insert({ lead_id: lid, body, files, created_at: now }).select("id, created_at").single();
+      // Undo after a delete puts the note back with its old date
+      const at = typeof b.at === "string" && !isNaN(Date.parse(b.at)) && Date.parse(b.at) <= Date.now() ? new Date(b.at).toISOString() : now;
+      const { data, error } = await db.from("lead_notes").insert({ lead_id: lid, body, files, created_at: at }).select("id, created_at").single();
       if (error) throw error;
       return json({ ok: true, id: data.id, at: data.created_at });
     }
@@ -78,7 +80,7 @@ Deno.serve(async (req) => {
       const had: F[] = Array.isArray(cur.files) ? cur.files : [];
       if (b.action === "attach") {
         const add = cleanFiles(lid, b.files); if (!add.length) return json({ error: "Nothing to add" }, 400);
-        const { error } = await db.from("lead_notes").update({ files: [...had, ...add].slice(0, 20), created_at: now }).eq("id", nid).eq("lead_id", lid);
+        const { error } = await db.from("lead_notes").update(b.keep_date ? { files: [...had, ...add].slice(0, 20) } : { files: [...had, ...add].slice(0, 20), created_at: now }).eq("id", nid).eq("lead_id", lid);
         if (error) throw error;
         return json({ ok: true, at: now });
       }
@@ -87,7 +89,7 @@ Deno.serve(async (req) => {
       if (!left.length && !String(cur.body ?? "").trim()) return json({ error: "That's the only thing on the note. Delete the note instead" }, 400);
       const { error } = await db.from("lead_notes").update({ files: left }).eq("id", nid).eq("lead_id", lid);
       if (error) throw error;
-      await db.storage.from(BUCKET).remove([path]);
+      // the file stays in storage so Undo can put it back
       return json({ ok: true });
     }
     if (b.action === "files") {

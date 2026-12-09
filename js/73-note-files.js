@@ -95,10 +95,14 @@
       i.onchange = () => add(lid, i.files, nid); i.click(); },
     async unattach(lid, nid, path){ const l = lead(lid), n = l && (l.notes || []).find(x => x.id === nid); if (!n) return;
       const left = (n.files || []).filter(f => f.path !== path);
-      if (!left.length && !(n.body || '').trim()) return toast("That's the only thing on the note. Use the bin to delete the note");
-      const y = typeof uiAsk === 'function' ? await uiAsk('Take this off the note?', { ok: 'Remove' }) : confirm('Take this off the note?'); if (!y) return;
-      const prev = n.files; n.files = left; redraw(l);
-      try { if (!DEMO) await call('unattach', { lead_id: lid, id: nid, path }); } catch (e){ n.files = prev; redraw(l); toast("Couldn't remove it. " + e.message); } } };
+      // the only thing on the note: the note goes (with Undo), no question asked
+      if (!left.length && !(n.body || '').trim()) return noteDel46.go(lid, nid);
+      const prev = n.files, f = prev.find(x => x.path === path); n.files = left; redraw(l);
+      try { if (!DEMO) await call('unattach', { lead_id: lid, id: nid, path });
+        toast2(/^image/.test(f && f.type) ? 'Photo removed' : 'File removed', 'Undo', async () => { try {
+          if (!DEMO) await call('attach', { lead_id: lid, id: nid, files: [{ path: f.path, name: f.name, type: f.type }], keep_date: true });
+          n.files = [...(n.files || []), f]; redraw(l); } catch (e){ toast("Couldn't put it back. " + e.message); } }); }
+      catch (e){ n.files = prev; redraw(l); toast("Couldn't remove it. " + e.message); } } };
 
   // the button under the note box, plus paste and drop
   function composer(lid){ const sh = document.getElementById('sheet'), ta = sh && sh.querySelector('#ln_body'); if (!ta || sh.querySelector('.nc73')) return;

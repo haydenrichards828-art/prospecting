@@ -22,14 +22,17 @@
     if (ta) ta.placeholder = (l.notes || []).length ? 'Add a note' : 'What did they say?'; }
 
   window.noteDel46 = {
-    ask(leadId, noteId, btn){ const li = btn.closest('.nt7'); if (!li || li.querySelector('.nq46')) return;
-      document.querySelectorAll('#sheet .nq46').forEach(q => { q.parentNode.classList.remove('q46'); q.remove(); }); li.classList.add('q46');
-      li.insertAdjacentHTML('beforeend', `<div class="nq46"><span>Delete this note?</span><button class="nqn46" onclick="event.stopPropagation();this.closest('.nt7').classList.remove('q46');this.closest('.nq46').remove()">Cancel</button><button class="nqy46" onclick="event.stopPropagation();noteDel46.go(${+leadId},${+noteId})">Delete</button></div>`);
-      li.querySelector('.nqy46').focus(); },
+    // no question first (Hayden, 9 Dec: "get rid of the warning about deleting the note"); Undo on the message brings it back
+    ask(leadId, noteId){ noteDel46.go(leadId, noteId); },
     async go(leadId, noteId){ const l = (S.leads || []).find(x => x.id === leadId); if (!l) return;
       const at = (l.notes || []).findIndex(n => n.id === noteId); if (at < 0) return;
       const [gone] = l.notes.splice(at, 1); redraw(l); if (S.tab === 'leads' && window.drawLeads) try { drawLeads(); } catch (e) {}
-      try { await api('delete_lead_note', { id: noteId, lead_id: leadId }); toast('Note deleted'); }
+      try { await api('delete_lead_note', { id: noteId, lead_id: leadId });
+        toast2('Note deleted', 'Undo', async () => { try {
+          const j = DEMO ? { id: noteId, at: gone.at } : await noteApi73('add_note', { lead_id: leadId, body: gone.body || '', at: gone.at,
+            files: (gone.files || []).map(({ path, name, type }) => ({ path, name, type })) });
+          l.notes.splice(Math.min(at, l.notes.length), 0, { ...gone, id: j.id, at: j.at || gone.at }); redraw(l); if (S.tab === 'leads' && window.drawLeads) try { drawLeads(); } catch (x) {}
+          toast('Note back'); } catch (e) { toast("Couldn't bring it back. " + e.message); } }); }
       catch (e) { l.notes.splice(Math.min(at, l.notes.length), 0, gone); redraw(l); if (S.tab === 'leads' && window.drawLeads) try { drawLeads(); } catch (x) {}
         toast("Couldn't delete that note. " + e.message); } }
   };
