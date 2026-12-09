@@ -1,7 +1,8 @@
 // Hourly import of Dignam's homes for sale from dignam.com.au, so leads can be matched against them (HAY-25).
 // Runs from pg_cron at 2 past every hour. Reads the site's own listings feed, then the
 // description of any new or week old listing so must haves (pool, flat block, granny flat) can be matched.
-// Homes the site shows as Under Offer, Under Contract or Sold are left out, so they drop off Properties (HAY-25).
+// Homes the site shows as Sold, Deposit taken or Leased are left out, so they drop off Properties (HAY-25).
+// (9 Dec, HAY-71) Under Offer and Under Contract homes are kept as for sale, with src.under_offer = true so the app can flag them.
 // The listing agent and associate names from the site are kept in src (no phones or emails, no photos copied).
 // (7 Dec) src also keeps the links to every listing photo and each agent's staff photo on Dignam's own image hosts
 // (the app shows them straight from there, nothing is copied), the listing's heading and its open home times.
@@ -37,7 +38,8 @@ export function parsePrice(text: string): { min: number | null; max: number | nu
 }
 
 // Dignam shows "Under Offer" in the price, not the status caption, so check both
-const UNAVAILABLE = /under\s*offer|under\s*contract|\bsold\b|deposit\s*taken|\bleased\b/i;
+const UNAVAILABLE = /\bsold\b|deposit\s*taken|\bleased\b/i;
+const UNDER_OFFER = /under\s*offer|under\s*contract/i;
 
 // Agents come in site order; anyone whose position says Associate is the associate, everyone else is a listing agent
 function people(x: Record<string, unknown>) {
@@ -76,7 +78,7 @@ Deno.serve(async (req) => {
     const out: Record<string, unknown>[] = [];
     const who = new Map<string, ReturnType<typeof people>>();
     const more = new Map<string, Record<string, unknown>>();
-    let total = Infinity, seen = 0, underOffer = 0;
+    let total = Infinity, seen = 0, underOffer = 0, leftOut = 0;
     for (let page = 1; seen < total && page <= 10; page++) {
       const r = await fetch(`${SITE}/wp-json/api/listings/all?status=current&type=property&paged=${page}&limit=100`, { headers: UA, signal: AbortSignal.timeout(30_000) });
       if (!r.ok) throw new Error(`Listings feed answered ${r.status}`);
@@ -86,9 +88,12 @@ Deno.serve(async (req) => {
       if (!rows.length) break;
       seen += rows.length;
       for (const x of rows) {
-        if (x.statusCaption && !/sale/i.test(x.statusCaption)) continue;
+        const caption = String(x.statusCaption ?? "");
+        if (caption && !/sale/i.test(caption) && !UNDER_OFFER.test(caption)) continue;
         const a = x.address ?? {}, priceText = String(x.price?.value ?? "").trim();
-        if (UNAVAILABLE.test(priceText) || UNAVAILABLE.test(String(x.statusCaption ?? ""))) { underOffer++; continue; }
+        if (UNAVAILABLE.test(priceText) || UNAVAILABLE.test(caption)) { leftOut++; continue; }
+        const uo = UNDER_OFFER.test(priceText) || UNDER_OFFER.test(caption);
+        if (uo) underOffer++;
         const p = parsePrice(priceText);
         const land = Number(x.landDetails?.value) || null;
         const ext = String(x.uniqueID || x.ID);
@@ -97,7 +102,7 @@ Deno.serve(async (req) => {
         const opens = (Array.isArray(x.inspectionTime) ? x.inspectionTime.flat() : []).filter((o: Record<string, unknown>) => o && o.dateTimeFrom)
           .map((o: Record<string, unknown>) => ({ from: String(o.dateTimeFrom), to: String(o.dateTimeTo ?? "") })).slice(0, 6);
         const c = a.coordinates ?? {};
-        more.set(ext, { photos: imgs, heading: String(x.heading ?? "").trim() || null, opens, lat: Number(c.lat) || null, lng: Number(c.lng) || null });
+        more.set(ext, { under_offer: uo, photos: imgs, heading: String(x.heading ?? "").trim() || null, opens, lat: Number(c.lat) || null, lng: Number(c.lng) || null });
         out.push({
           ext_id: ext, address: [a.unit ? `${a.unit}/` : "", a.streetAddress || x.title || ""].join("").trim(),
           suburb: a.suburb ?? null, price_text: priceText || null, price_min: p.min, price_max: p.max,
@@ -133,9 +138,9 @@ Deno.serve(async (req) => {
         try { const d = await description(l.url); if (d) { await db.rpc("set_listing_desc", { p_ext: l.ext_id, p_desc: d }); read++; } } catch { /* try again next hour */ }
       }
     }));
-    const detail = `${out.length} for sale, ${underOffer} under offer left out (${(res as Record<string, number>).new} new, ${(res as Record<string, number>).gone} gone), ${tagged} with agent, ${read} descriptions read`;
+    const detail = `${out.length - underOffer} for sale, ${underOffer} under offer, ${leftOut} sold or taken left out (${(res as Record<string, number>).new} new, ${(res as Record<string, number>).gone} gone), ${tagged} with agent, ${read} descriptions read`;
     await db.from("run_log").insert({ job: "dignam_listings", ok: true, detail });
-    return json({ ok: true, ...(res as object), under_offer: underOffer, tagged, read, detail });
+    return json({ ok: true, ...(res as object), under_offer: underOffer, left_out: leftOut, tagged, read, detail });
   } catch (e) {
     await db.from("run_log").insert({ job: "dignam_listings", ok: false, detail: (e as Error).message });
     return json({ error: (e as Error).message }, 500);
