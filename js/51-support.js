@@ -198,14 +198,16 @@ async function sup(action, body){
 #main .su43 .nh43 h1{margin:0 0 10px;font-size:34px;font-weight:800;line-height:1.15;letter-spacing:-.5px;color:#f2f4f7}
 #main .su43 .nh43>p:not(.ne43){margin:0;max-width:760px;font-size:17px;line-height:1.6;color:#c3cad4}
 #main .su43 .na43{padding:32px 0;border-top:1px solid var(--line2,#232831)}
-#main .su43 .na43.im43{display:grid;grid-template-columns:minmax(260px,2fr) minmax(0,3fr);gap:40px;align-items:start}
+#main .su43 .nd43{container-type:inline-size}
+#main .su43 .na43.wi43{display:grid;grid-template-columns:minmax(280px,1fr) auto;gap:40px;align-items:start}
 #main .su43 .na43 h2{margin:0 0 4px;font-size:22px;font-weight:700;line-height:1.3;color:#f2f4f7}
 #main .su43 .nk43{margin:0 0 12px;font-size:13px;color:#858e9c}
 #main .su43 .na43 p:not(.nk43){margin:0;font-size:16px;line-height:1.65;color:#c3cad4}
 #main .su43 .na43 ul{margin:10px 0 0;padding-left:18px;max-width:760px;font-size:16px;line-height:1.65;color:#c3cad4}
 #main .su43 .na43 li+li{margin-top:6px}
-#main .su43 .ns43{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
-#main .su43 .ns43.n1{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+#main .su43 .ns43{display:flex;gap:14px;align-items:flex-start}
+#main .su43 .ns43 img{flex:none;width:280px!important}
+@container (max-width:860px){ #main .su43 .na43.wi43{grid-template-columns:minmax(0,1fr);gap:20px} #main .su43 .ns43 img{flex:1 1 0;width:auto!important;min-width:0;max-width:340px} }
 #main .su43 .ns43 img{display:block;width:100%;height:auto;max-height:560px;object-fit:cover;object-position:top;border-radius:12px;border:1px solid #2c333d}
 #main .su43 .nx43{margin-top:24px;min-height:44px!important;padding:0 16px!important;background:var(--btn,#2a303a)!important;border:0!important;border-radius:4px!important;color:#f2f4f7!important;font-size:14px!important;font-weight:600}
 @media (max-width:899px){ #main .su43 .nw43{grid-template-columns:minmax(0,1fr);gap:0;padding:0 0 60px}
@@ -213,7 +215,7 @@ async function sup(action, body){
  #main .su43 .nv43 button{flex:none;border-left:0!important;border-radius:4px!important;background:var(--btn,#2a303a)!important;padding:8px 12px!important}
  #main .su43 .nv43 button.on{background:#2563eb!important}#main .su43 .nv43 button.on small{color:#dbe7ff}
  #main .su43 .nh43{padding:24px 0 20px} #main .su43 .nh43 h1{font-size:28px}
- #main .su43 .na43.im43{grid-template-columns:minmax(0,1fr);gap:16px} #main .su43 .ns43.n1{grid-template-columns:minmax(0,1fr)} }
+ }
 .su43 .ni43{padding:10px 12px;background:none;border-bottom:1px solid var(--line2,#232831);font-size:14px;line-height:20px;color:var(--t1)}
 @media (min-width:900px){.su43 .rp43{height:100%;align-items:stretch}.su43 .fm43{min-height:0}.su43 .fm43 textarea.fd43{flex:1;height:auto!important;min-height:120px}.su43 .rp43>.rl43{min-height:0;overflow-y:auto}}
 /* 7 Dec, minimal: one line per guide, plain icons (no tiles), no icon next to the guide title */
@@ -283,7 +285,7 @@ function newsHTML(){ const s = st(), sel = Math.min(s.wk || 0, NEWS43.length - 1
   const shot = n => `<img src="media/news/${esc(n)}.webp" alt="" loading="lazy">`, n = x => x.items.length + x.small.length;
   const nav = `<nav class="nv43" aria-label="Weeks">${NEWS43.map((x, i) => `<button class="${i === sel ? 'on' : ''}" aria-current="${i === sel}" onclick="su43wk(${i})"><b>${esc(x.week)}</b><small>${i === 0 ? 'This week' : `${n(x)} changes`}</small></button>`).join('')}</nav>`;
   return `<div class="nw43">${nav}<section class="nd43"><div class="nh43"><p class="ne43">${sel === 0 ? 'This week' : 'Week'} · ${n(w)} changes</p><h1>${esc(w.week)}</h1><p>${esc(w.summary)}</p></div>
-    ${w.items.map(it => `<article class="na43${it.img ? ' im43' : ''}"><div><h2>${esc(it.title)}</h2><p class="nk43">${esc(it.day)} · ${esc(it.kind)}</p><p>${esc(it.text)}</p></div>${it.img ? `<div class="ns43 n${it.img.length}">${it.img.map(shot).join('')}</div>` : ''}</article>`).join('')}
+    ${w.items.map(it => `<article class="na43${it.img ? ' wi43' : ''}"><div><h2>${esc(it.title)}</h2><p class="nk43">${esc(it.day)} · ${esc(it.kind)}</p><p>${esc(it.text)}</p></div>${it.img ? `<div class="ns43 n${it.img.length}">${it.img.map(shot).join('')}</div>` : ''}</article>`).join('')}
     ${w.small.length ? `<article class="na43"><div><h2>Smaller changes</h2><ul>${w.small.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div></article>` : ''}
     ${sel < NEWS43.length - 1 ? `<button class="nx43" onclick="su43wk(${sel + 1})">Previous week, ${esc(NEWS43[sel + 1].week)}</button>` : ''}</section></div>`; }
 
