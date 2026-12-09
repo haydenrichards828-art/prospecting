@@ -26,7 +26,7 @@
 
   new MutationObserver(() => { tidy(); try { info(); } catch {} const ib = document.querySelector('.ib15'); if (ib && typeof S !== 'undefined' && S.ip60 && !ib.classList.contains('ip60')) ib.classList.add('ip60'); if (busy || !document.querySelector('.ib15') || typeof S === 'undefined' || !S.ib || S.ib.view !== 'needs' || !desk2()) return;
     const first = document.querySelector('.wls15 .wr15'); if (!first) return;
-    busy = 1; requestAnimationFrame(() => { try { first.click(); } finally { busy = 0; } });
+    busy = 1; requestAnimationFrame(() => { try { if (S.ib.view === 'needs' && first.isConnected) first.click(); } finally { busy = 0; } });   // check again: Handovers draws through a moment of 'needs' (9 Dec)
   }).observe(document.body, { childList: true, subtree: true });
   const st = document.createElement('style'); st.textContent = `
 .wl15 .ch15,.wl15 .lh15>h2{display:none!important}.wl15 .lh15{justify-content:flex-end}

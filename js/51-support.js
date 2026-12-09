@@ -80,45 +80,98 @@ const NEWS43 = [
 // ---------- how to ----------
 const HOW43 = [
   ['Make calls', 'calls', [
-    'Open Calls and tap a person on the list, or press Enter to start at the top.',
-    'Tap the number to ring them, or press C on a computer.',
+    'Open Calls. The first person on today\'s list is ready. On a computer, Enter starts at the top.',
+    'Tap the number to ring them (C on a computer).',
     'Type notes while you talk. They save with the result.',
-    'Tap what happened: No answer, Not selling, Call back, Lead or Appraisal (keys 1 to 5). The next person comes up straight away.',
-    'Skip (S) moves on without logging anything. More (M) has the rarer choices.']],
+    'Tap what happened: No answer, Not selling, Call back, Lead or Appraisal (keys 1 to 5). It saves and the next person comes up.',
+    'Not selling works the same way as No answer.',
+    'Skip (S) moves on without saving anything. More (M) has the rarer choices.']],
   ['Book a call back', 'calls', [
-    'Tap Call back (3) and pick a time.',
-    'They come back on your list at that time, and under follow ups until then.']],
+    'On the call screen, tap Call back (3).',
+    'Pick when to ring them: tomorrow, next week or in 3 months.',
+    'It\'s saved and the next person comes up. They come back on your list at that time.',
+    'For any other time, tap Call back, then Pick a day and time, then Save call back.',
+    'See and change every call back under Settings, Booked call backs.']],
+  ['Log a lead', 'calls', [
+    'When they might sell, tap Lead (4).',
+    'They\'re added to Leads with a follow up in a week.',
+    'Tap When to move and pick one.',
+    'Tap Why sell, type the reason and tap Save. Their price works the same way.',
+    'Add a note about the call.',
+    'Change the follow up if you need to, then close it and keep calling.']],
+  ['Book an appraisal', 'calls', [
+    'When they want a price, tap Appraisal (5).',
+    'Pick a time. Pick a day and time has every other time, and Time not set yet books it without one.',
+    'A confirmation text is ready. Check it and pick when to send it: now, tomorrow or next week.',
+    'Tap Open in Messages to send it. The appraisal is booked and the next person comes up.',
+    'Your appraisals are under Pipeline, Appraisals.']],
+  ['After an appraisal', 'pipeline', [
+    'Open Pipeline, then Appraisals.',
+    'Tap how it went: Listed with us, Another agency or Lost.',
+    'Check it and confirm, for example Yes, listed.',
+    'A listing moves to Listings.']],
+  ['Text someone', 'calls', [
+    'On the call screen, tap More, then Text them.',
+    'Pick a message, or write your own.',
+    'Send it with WhatsApp, or Copy it into your texts.',
+    'Send a template later picks a time for it. Refer them sends them to a broker, conveyancer or agent you work with.']],
   ['Wrong number or person', 'calls', [
-    'Tap their name on the call screen to change or clear a wrong number.',
-    'iD4me copies the address and opens iD4me in the same tab each time. Copy the number there and it fills itself in when you come back.',
+    'Wrong person, or they\'ve moved? Tap More, then Something is wrong.',
+    'Pick what is wrong: sold, rented, listed, or names wrong.',
+    'They come off the list until it\'s fixed, and the next person comes up.',
+    'No number, or a dead one? Tap iD4me to copy the address and look them up. Copy the number there and it fills itself in when you come back.',
     'If iD4me ever shows a holding page, close that tab and tap iD4me again.']],
-  ['Pipeline', 'pipeline', [
-    'They all live under Pipeline. Overdue people are at the top with a red dot.',
-    'Tap a row to open the lead panel. The phone button rings them.',
-    'The ⋯ menu has the rarer things: Status, Next step, Edit, What they want to buy, Send info, Refer and Hand over to another team.']],
-  ['Hand over a lead', 'messages', [
-    'Open the lead, tap ⋯ and pick Hand over to another team.',
-    'Pick why (for example Needs to buy first). The right team is chosen and the brief is filled in from the lead. Check it.',
-    'Add a note and any files (drag them on or paste a screenshot), then tap Hand to.',
-    'It shows in their queue under Messages, Handovers. You are told when someone takes it. For now this is a preview kept on one device.']],
-  ['Messages', 'messages', [
-    'Needs you has the texts and handovers that need you, newest at the top.',
-    'Texts arrive at your delivery times, so calls are not interrupted. Urgent ones like running late show straight away.',
-    'Focus keeps everything quiet for a set time.',
-    'Until your phone is connected you see example messages. Tap Carry on in the blue box to finish connecting.']],
-  ['Card drops', 'drops', [
-    'Card drops shows homes on a map, or as a list with Map and List at the top.',
-    'Tap Plan a walk, then pick Around a home (a sale, an open home or any address) or A suburb. Prospect plans the walk for you.',
-    'Filters, top left on the map, narrow down which homes show.']],
-  ['Find anyone', 'calls', [
-    'Type a name, a phone number or an address in Search everything at the top.',
-    'Results come as you type, the exact home first.']],
-  ['Undo something', 'calls', [
-    'After most actions a bar with Undo shows for a few seconds. Tap Undo to put it back.',
-    'Deleted leads go to the bin first and can be brought back.']],
   ['Do not call', 'calls', [
-    'Do not call means this number is never listed again. Use it only when they ask.',
-    'It is in More on the call screen (M). Anyone taken off by mistake can be brought back from Settings, Taken off the list.']]];
+    'Only when they ask. Tap More, then Do not call.',
+    'Tap Do not call again to confirm. The number never comes back on any list.',
+    'Took someone off by mistake? Settings, Taken off the list, then Bring back.']],
+  ['Call lists', 'calls', [
+    'On Calls, tap List to see every call sheet.',
+    'Pick a sheet, like Landlords. Each person shows their last result, or New.',
+    'Tap Start calling to work through it.',
+    'New call sheet makes one around an address or from open home enquiries.']],
+  ['Follow up leads', 'pipeline', [
+    'Open Pipeline, then Leads. Overdue follow ups are at the top with a red dot.',
+    'Tap a lead to open it. The green button rings them.',
+    'Add a note after you talk.',
+    'Pick the next follow up. The lead moves down the list.',
+    'The ⋯ menu has the rest: status, edit, what they want to buy, refer and hand over.']],
+  ['Hand over a lead', 'pipeline', [
+    'Open the lead, tap ⋯, then Hand over to another team.',
+    'Pick why, for example Needs to buy first. The right team and who is next up are chosen for you.',
+    'The brief is filled in from the lead. Check it and add a note or files.',
+    'Tap Hand to buyer team (or whichever team it shows).',
+    'It shows in their team queue under Messages, Handovers. Handed out shows the ones you passed on, and you are told when each is taken.']],
+  ['Match buyers to homes', 'pipeline', [
+    'Open Pipeline, Leads, then Properties.',
+    'Green means a buyer lead matches that home. Ring them about it.',
+    'Tap Filters to match a buyer\'s brief.',
+    'Pick price, beds, features or any words, then show the homes.']],
+  ['Plan a card drop walk', 'drops', [
+    'Open Card drops and tap Plan a walk.',
+    'Around a home uses a recent sale, an open home or any address. A suburb plans a whole suburb.',
+    'Slide to choose how far to go. The letterbox count updates.',
+    'Tap Plan the walk.',
+    'Start at the green pin. Tap Dropped on each street as you finish it.']],
+  ['Messages', 'messages', [
+    'Open Messages. Needs you has what needs a reply, newest at the top.',
+    'Tap a chat to open it.',
+    'Type your reply and send it.',
+    'Tap the tick to mark it done.',
+    'Texts arrive at your delivery times, so calls are not interrupted. Until your phone is connected you see example messages; tap Carry on in the blue box to finish connecting.']],
+  ['Find anyone', 'calls', [
+    'Type a name, number or address in Search everything at the top.',
+    'Results come as you type, the exact home first. Tap one to open it.',
+    'You can ring them straight away.']],
+  ['Undo something', 'calls', [
+    'Tapped the wrong result? Look for Undo at the bottom.',
+    'Tap Undo within a few seconds to put it back.',
+    'You\'re back on the same person. Deleted leads go to the bin first and can be brought back.']],
+  ['Report a problem', 'support', [
+    'Open Support, then Report a problem.',
+    'Say what went wrong, and add detail if it helps.',
+    'Drop in a screenshot, and set where it happened.',
+    'Send it. Hayden\'s replies show beside your report.']]];
 
 // ---------- quick fixes and shortcuts ----------
 // quick fixes (9 Dec, HAY-63 round 2). Built like the troubleshooters in Slack, Zoom and Apple support: check first,
@@ -510,9 +563,9 @@ function fromScreen(){ const t = S.sup43from || ''; return ({ calls: 'Calls', le
 const ago = iso => { const d = new Date(iso); return d.toLocaleDateString('en-AU', { day: 'numeric', month: 'short', timeZone: 'Australia/Sydney' }) + ', ' + d.toLocaleTimeString('en-AU', { hour: 'numeric', minute: '2-digit', timeZone: 'Australia/Sydney' }).replace(' ', '').toLowerCase(); };
 
 // short screen recordings made in demo mode (made up people), one per guide, same order as HOW43
-const GV43 = ['make-calls', 'call-back', 'wrong-number', 'pipeline', 'hand-over', 'messages', 'card-drops', 'find-anyone', 'undo', 'do-not-call'];
-const GI43 = ['phone', 'clock', 'warn', 'house', 'users', 'msg', 'drop', 'search', 'back', 'ban'];
-const GC43 = ['#2563eb', '#d97706', '#dc2626', '#16a34a', '#7c3aed', '#0891b2', '#db2777', '#4f46e5', '#64748b', '#b91c1c'];
+const GV43 = ['make-calls', 'call-back', 'log-a-lead', 'book-appraisal', 'appraisal-result', 'text-them', 'wrong-number', 'do-not-call', 'call-lists', 'pipeline', 'hand-over', 'buyers', 'plan-walk', 'messages', 'find-anyone', 'undo', 'report'];
+const GI43 = ['phone', 'clock', 'lead', 'appr', 'star', 'msg', 'warn', 'ban', 'menu', 'house', 'users', 'filter', 'pin', 'msg', 'search', 'back', 'send'];
+const GC43 = ['#2563eb', '#d97706', '#6366f1', '#16a34a', '#0d9488', '#0891b2', '#dc2626', '#b91c1c', '#3b82f6', '#16a34a', '#7c3aed', '#ca8a04', '#db2777', '#0891b2', '#4f46e5', '#64748b', '#e11d48'];
 // guides, plus matching quick fixes when searching
 function hits43(q){ q = (q || '').toLowerCase().trim();
   const g = HOW43.map(([t, , steps], i) => ({ t, steps, ic: GI43[i] || 'help', c: GC43[i] || '#2563eb', v: GV43[i] })).filter(x => !q || (x.t + ' ' + x.steps.join(' ')).toLowerCase().includes(q));
