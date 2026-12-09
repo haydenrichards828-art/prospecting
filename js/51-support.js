@@ -13,36 +13,27 @@ NAVI.support = ['#0891b2', 'help'];
 // summary, the changes worth a look (with screenshots taken from the demo, made up people only), then smaller fixes.
 // A scheduled task adds next week's entry every Sunday evening. Screenshots live in media/news/<name>.webp.
 const NEWS43 = [
-  { week: '7 to 13 Dec', summary: 'Card drops got the most work: you can now plan a walk around any home, and every list on the tab reads the same way.', items: [
-    { day: 'Wed 9 Dec', kind: 'New', title: 'Plan a walk around a home', text: 'Plan a walk now starts with a choice: Around a home or A suburb. Around a home lists recent sales and open homes, or you can type any address. Pick one, set how far around it with the slider, and Prospect plans every letterbox, nearest streets first.', img: ['walk-home', 'walk-radius'] },
-    { day: 'Wed 9 Dec', kind: 'Changed', title: 'Suburb walks show their size', text: 'Each suburb now shows how many streets and letterboxes the walk covers, in the same layout as the street list.', img: ['walk-suburb'] },
-    { day: 'Wed 9 Dec', kind: 'Changed', title: 'The card drop list is one column', text: 'Streets used to sit in two columns, which left big gaps beside short streets. Now it is one column, and each house shows its address in bold with the reason to drop underneath.', img: ['drop-list'] },
-    { day: 'Mon 7 Dec', kind: 'Changed', title: 'A quieter call screen', text: 'The first call tip is gone, Skip no longer has an Undo, and CRM vendor, Wrong number and Wrong person moved out from under the number. The home side has one row per sale.', img: ['call-screen'] },
-    { day: 'Mon 7 Dec', kind: 'Changed', title: 'Leads show what to do next', text: 'Each lead shows the next step and the last note, with a green call button and no empty house boxes.', img: ['leads'] }],
+  { week: '7 to 13 Dec', summary: 'You can now plan a card drop around any home, and properties can be filtered the way buyers ask for them.', items: [
+    { day: 'Wed 9 Dec', kind: 'New', title: 'Plan a card drop around any home', text: 'Plan a walk now has Around a home. Pick a recent sale, an open home, or type any address, then slide to choose how far around it to go. Prospect counts the letterboxes and plans the walk, nearest streets first. Handy right after a sale or before an open home.', img: ['walk-home', 'walk-radius'] },
+    { day: 'Wed 9 Dec', kind: 'Changed', title: 'See how big a suburb walk is', text: 'When you pick a suburb to walk, each one now shows how many streets and letterboxes it covers, so you can pick one that fits the time you have.', img: ['walk-suburb'] },
+    { day: 'Mon 7 Dec', kind: 'New', title: 'Filter properties', text: 'Properties has a Filters button. Narrow the list by type, price, land size, beds, baths, cars, features like a pool or views, or any word such as a street or an agent. Handy when a buyer tells you exactly what they want.', img: ['filters'] },
+    { day: 'Mon 7 Dec', kind: 'Changed', title: 'Leads tell you what to do next', text: 'Each lead now shows the next step and your last note, with a call button right there, so you can work down the list without opening each one.', img: ['leads'] }],
     small: [
-      'Properties has a Filters button for type, price, beds, baths, cars, land, features and words. Sort sits inside it.',
       'Sales from the last four weeks were missing and are now in, so call lists and card drops know about every recent sale.',
-      'What\'s new is now this weekly review.'] },
-  { week: '30 Nov to 6 Dec', summary: 'The call screen was rebuilt, and Support and handovers arrived.', items: [
-    { day: 'Sun 6 Dec', kind: 'Changed', title: 'The call screen, rebuilt', text: 'The person is on the left and the home on the right. Beds, baths and cars sit under the photo, the result buttons share the phone colours, and iD4me sits beside the number.' },
-    { day: 'Sun 6 Dec', kind: 'Changed', title: 'The Calls list is an overview', text: 'A coloured tile shows each person\'s last result, or New. Tap Start calling, or a person, to open the calling page.' },
-    { day: 'Sun 6 Dec', kind: 'New', title: 'A Support tab', text: 'Report a problem with a screenshot, read how to guides, see this review and find quick fixes.' },
-    { day: 'Sat 5 Dec', kind: 'New', title: 'Hand a lead to another team', text: 'Pass a lead on from its ⋯ menu. It lands in their queue in Messages with the brief, a note and files.' },
-    { day: 'Fri 4 Dec', kind: 'Changed', title: 'Appraisals and Listings match Leads', text: 'Grouped Overdue, Today and Next 7 days, with a red dot on overdue.' }],
+      'The first call tip and the Undo on Skip are gone from the call screen.'] },
+  { week: '30 Nov to 6 Dec', summary: 'Support and handovers arrived, and the call screen was rebuilt around the person and the home.', items: [
+    { day: 'Sat 5 Dec', kind: 'New', title: 'Hand a lead to another team', text: 'Pass a lead to another team from its ⋯ menu. It lands in their queue in Messages with the brief, a note and any files, and you are told when someone takes it.' },
+    { day: 'Sun 6 Dec', kind: 'New', title: 'A Support tab', text: 'Report a problem with a screenshot and it comes straight to Hayden. There are also how to guides, this weekly review and quick fixes.' },
+    { day: 'Sun 6 Dec', kind: 'Changed', title: 'The call screen, rebuilt', text: 'The person is on the left and the home on the right, with beds, baths and cars under the photo and iD4me beside the number.' },
+    { day: 'Sun 6 Dec', kind: 'Changed', title: 'See everyone\'s last result', text: 'The Calls list shows each person\'s last result, or New, so you can see where you are before you start calling.' },
+    { day: 'Fri 4 Dec', kind: 'Changed', title: 'Appraisals and listings sorted by when', text: 'Appraisals and Listings are grouped into Overdue, Today and Next 7 days, with a red dot on anything overdue.' }],
     small: [
-      'Prospect updates itself a few seconds after opening, so changes show without a hard refresh.',
-      'The card drop map is sharper and quicker.',
-      'Reasons on the call screen are plain rows, and each sale on the street is one line.',
-      'Messages shows examples until your phone is connected.',
-      'iD4me opens the real site in the same tab each time, and a number you copy there fills itself in.',
+      'iD4me stays logged in, and a number you copy there fills itself in when you come back.',
       'Leads called today get a green Called tag with the time.',
       'Search answers as you type and shows each home once, exact match first.',
-      'Delete a note on a lead with the bin beside it.',
-      'Purchased is gone as its own tab. Someone who bought shows as a lead again if they come back.',
-      'Every pop up has the same title bar, and every button on a phone is big enough for a thumb.',
-      'Wrong number and Wrong person live right under the number on the call screen.',
-      'Phone fixes: nothing covers Skip and More, lists go edge to edge, headers fit on one row.',
-      'Leads sit under Pipeline, the lead panel is slimmer, and notes on Leads show in full.'] }];
+      'You can delete a note on a lead.',
+      'Someone who bought shows as a lead again if they come back.',
+      'Prospect updates itself a few seconds after opening, so you never need a hard refresh.'] }];
 
 // ---------- how to ----------
 const HOW43 = [
