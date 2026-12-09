@@ -6,8 +6,8 @@
 (function(){
   const STC = { 'Lead': '#60a5fa', 'Appraisal Booked': '#f59e0b', 'Appraisal': '#a78bfa', 'Listed': '#22c55e', 'Sold': '#14b8a6',
     'Purchased': '#38bdf8', 'Listed Elsewhere': '#94a3b8', 'Not Ready': '#64748b', 'Do Not Contact': '#ef4444' };
-  const TF = [['Now', 'Now'], ['0–1 month', 'Within a month'], ['1–3 months', '1 to 3 months'], ['3–6 months', '3 to 6 months'],
-    ['6–12 months', '6 to 12 months'], ['12+ months', 'Over a year'], ['Unknown', 'Not sure'], ['', 'Not asked yet']];
+  const TF = [['Now', 'Now'], ['0–1 month', '0–1 month'], ['1–3 months', '1–3 months'], ['3–6 months', '3–6 months'],
+    ['6–12 months', '6–12 months'], ['12+ months', '12+ months'], ['Unknown', 'Unknown'], ['', 'Not asked yet']];
   const stLabel = v => (LST2.find(s => s[0] === v) || [0, v])[1];
   window.stDot71 = v => STC[v] || '#94a3b8';
 

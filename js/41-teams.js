@@ -266,7 +266,7 @@ const withTags = t => esc(t).replace(/@([A-Za-z]+)/g, (x, n) => PEOPLE.some(p =>
 window.hand41 = leadId => { const l = (S.leads || []).find(x => x.id === leadId); if (!l) return toast('Open the lead first');
   const b = l.buy || {}, money2 = v => typeof money === 'function' ? money(v) : '$' + v;
   const st = (typeof LST2 !== 'undefined' && (LST2.find(x => x[0] === (l.status || 'Lead')) || [])[1]) || l.status || 'Lead';
-  const TFN = { 'Now': 'Now', '0–1 month': 'Within a month', '1–3 months': '1 to 3 months', '3–6 months': '3 to 6 months', '6–12 months': '6 to 12 months', '12+ months': 'Over a year', 'Unknown': 'Not sure' };
+  const TFN = { 'Now': 'Now', '0–1 month': '0–1 month', '1–3 months': '1–3 months', '3–6 months': '3–6 months', '6–12 months': '6–12 months', '12+ months': '12+ months', 'Unknown': 'Unknown' };
   const addr = [l.address, l.suburb].filter(Boolean).join(', ');
   const wants = [(b.suburbs || []).join(', '), b.beds ? b.beds + '+ bed' : '', b.max ? (b.min ? money2(b.min) + ' to ' : 'up to ') + money2(b.max) : b.min ? 'from ' + money2(b.min) : ''].filter(Boolean).join(', ');
   const line = (k, v) => v ? `${k}: ${v}` : '';

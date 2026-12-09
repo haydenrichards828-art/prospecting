@@ -89,7 +89,7 @@ function apHr(h){ const a = S.ad16; a.apH = h; if (!a.apD) a.apD = $('#ad_days b
 function apMin(m){ S.ad16.apM = m; apSync(); }
 function side16(v){ S.ad16.side = v; kind16('lead'); }
 
-const TF20 = [['Now', 'Now'], ['0–1 month', 'Under 1 month'], ['1–3 months', '1 to 3 months'], ['3–6 months', '3 to 6 months'], ['6–12 months', '6 to 12 months'], ['12+ months', 'Over a year']];
+const TF20 = [['Now', 'Now'], ['0–1 month', '0–1 month'], ['1–3 months', '1–3 months'], ['3–6 months', '3–6 months'], ['6–12 months', '6–12 months'], ['12+ months', '12+ months']];
 function tagList20(){ const n = new Map(); for (const l of [...(S.leads || []), ...(S.leadsMore || [])]) for (const t of l.tags || []) n.set(t, (n.get(t) || 0) + 1);
   return [...n.entries()].sort((x, y) => y[1] - x[1]).map(x => x[0]).slice(0, 40); }
 function tags20(){ const b = $('#ad_tags'); if (b) b.innerHTML = (S.ad16.tags || []).map((t, i) => `<button type="button" class="on" aria-label="Remove tag ${esc(t)}" onclick="S.ad16.tags.splice(${i},1);AD16.tags()">${esc(t)} ×</button>`).join(''); }
