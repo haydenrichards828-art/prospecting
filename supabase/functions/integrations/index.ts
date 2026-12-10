@@ -142,6 +142,9 @@ async function enquiry(req: Request, t: string) {
 async function list() {
   const [cal, lf, wm] = await Promise.all([row("calendar"), row("leadform"), row("workmail")]);
   const on = (r: typeof cal) => r?.status === "connected" && typeof r.settings?.token === "string";
+  const [zp, sl, nt] = await Promise.all(["zapier", "slack", "notion"].map(row));
+  const on2 = (r: any) => r?.status === "connected";
+  const hookOut = (r: any) => ({ on: on2(r), events: r?.settings?.events ?? EVENTS, url: on2(r) ? String(r.settings.url).replace(/\/[^/]{6,}$/, "/…") : null, last: r?.last_sync_at ?? null, error: r?.last_error ?? null });
   const feeds = await Promise.all(FEEDS.map(async ([job, label, hrs]) => {
     const { data } = await db.from("run_log").select("ok, detail, created_at").eq("job", job).order("created_at", { ascending: false }).limit(1).maybeSingle();
     const late = !data || Date.now() - Date.parse(data.created_at) > hrs * 3600e3;
@@ -155,9 +158,45 @@ async function list() {
     leadform: { on: on(lf), url: on(lf) ? `${BASE}?lead=${lf!.settings.token}` : null, source: lf?.settings?.source ?? "Website", last: lf?.last_sync_at ?? null, week: enq ?? 0 },
     workmail: { addr: wm?.settings?.addr ?? null, kind: wm?.settings?.kind ?? null },
     linear: { on: !!Deno.env.get("LINEAR_API_KEY"), last: lin?.created_at ?? null, ok: lin?.ok ?? null },
+    zapier: hookOut(zp), slack: hookOut(sl), notion: { on: on2(nt), events: nt?.settings?.events ?? ["note_added"], db: nt?.settings?.db ?? null, last: nt?.last_sync_at ?? null, error: nt?.last_error ?? null },
     dncr: { on: !!(Deno.env.get("DNCR_TELEMARKETER_ID") && Deno.env.get("DNCR_PASSWORD")) },
     feeds,
   };
+}
+
+
+// ---------- Zapier, Slack and Notion (11 Dec): Prospect sends events out when things happen ----------
+const HOOK_RX: Record<string, RegExp> = { zapier: /^https:\/\/(hooks\.zapier\.com|hook\.[a-z0-9]+\.make\.com)\//, slack: /^https:\/\/hooks\.slack\.com\// };
+const EVENTS = ["lead_added", "appraisal_booked", "listing_won", "sold", "note_added"];
+const SAY: Record<string, (d: Record<string, unknown>) => string> = {
+  lead_added: d => `New lead: ${d.name ?? "someone"}${d.address ? `, ${d.address}` : ""}`,
+  appraisal_booked: d => `Appraisal booked${d.name ? ` with ${d.name}` : ""}${d.address ? ` at ${d.address}` : ""}${d.when ? `, ${d.when}` : ""}`,
+  listing_won: d => `Listing won${d.address ? `: ${d.address}` : ""}${d.name ? ` (${d.name})` : ""}`,
+  sold: d => `Sold${d.address ? `: ${d.address}` : ""}${d.name ? ` (${d.name})` : ""}`,
+  note_added: d => `Note on ${d.name ?? "a lead"}: ${String(d.note ?? "").slice(0, 300)}`,
+};
+async function notionTitle(tokenN: string, dbId: string) {
+  const r = await fetch(`https://api.notion.com/v1/databases/${dbId}`, { headers: { Authorization: `Bearer ${tokenN}`, "Notion-Version": "2022-06-28" } });
+  if (!r.ok) throw new Error(r.status === 404 ? "Notion can't see that database. Share it with your Prospect connection in Notion." : "Notion didn't accept that secret");
+  const j = await r.json(); return Object.entries(j.properties ?? {}).find(([, v]: [string, any]) => v.type === "title")?.[0] ?? "Name";
+}
+async function fire(event: string, d: Record<string, unknown>) {
+  const out: string[] = [];
+  for (const kind of ["zapier", "slack", "notion"]) {
+    const it: any = await row(kind); if (it?.status !== "connected") continue;
+    const ev: string[] = it.settings?.events ?? EVENTS; if (!ev.includes(event)) continue;
+    try {
+      let r: Response;
+      if (kind === "zapier") r = await fetch(it.settings.url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ event, at: new Date().toISOString(), ...d }) });
+      else if (kind === "slack") r = await fetch(it.settings.url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: SAY[event]?.(d) ?? event }) });
+      else r = await fetch("https://api.notion.com/v1/pages", { method: "POST", headers: { Authorization: `Bearer ${it.settings.token}`, "Notion-Version": "2022-06-28", "Content-Type": "application/json" },
+        body: JSON.stringify({ parent: { database_id: it.settings.db }, properties: { [it.settings.title ?? "Name"]: { title: [{ text: { content: (SAY[event]?.(d) ?? event).slice(0, 180) } }] } },
+          children: d.note ? [{ object: "block", type: "paragraph", paragraph: { rich_text: [{ text: { content: String(d.note).slice(0, 1900) } }] } }] : [] }) });
+      await db.from("agency_integrations").update({ last_sync_at: new Date().toISOString(), last_error: r.ok ? null : `HTTP ${r.status}` }).eq("agency_id", AGENCY).eq("kind", kind);
+      if (r.ok) out.push(kind);
+    } catch (e) { await db.from("agency_integrations").update({ last_error: String(e).slice(0, 200) }).eq("agency_id", AGENCY).eq("kind", kind); }
+  }
+  return out;
 }
 
 Deno.serve(async (req) => {
@@ -182,8 +221,13 @@ Deno.serve(async (req) => {
       await put(kind, { status: "connected", connected_at: new Date().toISOString(), settings: { token: token() } });
       return json(await list());
     }
+    if (b.action === "fire") { if (!EVENTS.includes(String(b.event))) return json({ error: "Unknown event" }, 400); return json({ sent: await fire(String(b.event), b.data ?? {}) }); }
+    if (b.action === "test") { if (!["zapier", "slack", "notion"].includes(kind)) return json({ error: "Unknown integration" }, 400);
+      const it = await row(kind); if (it?.status !== "connected") return json({ error: "Turn it on first" }, 400);
+      const sent = await fire(kind === "notion" ? "note_added" : "lead_added", { name: "Test from Prospect", address: "1 Test St, Thirroul", note: "This is a test. You can delete it.", test: true });
+      return json({ ok: sent.includes(kind) }); }
     if (b.action === "off") {
-      if (!["calendar", "leadform", "workmail"].includes(kind)) return json({ error: "Unknown integration" }, 400);
+      if (!["calendar", "leadform", "workmail", "zapier", "slack", "notion"].includes(kind)) return json({ error: "Unknown integration" }, 400);
       await put(kind, { status: "not_connected", settings: { token: null } });
       return json(await list());
     }
@@ -194,6 +238,18 @@ Deno.serve(async (req) => {
       else if (kind === "workmail") {
         const addr = String(s.addr ?? "").trim(); if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(addr)) return json({ error: "That email address doesn't look right" }, 400);
         await put(kind, { status: "connected", connected_at: new Date().toISOString(), settings: { addr, kind: s.kind === "gmail" ? "gmail" : "outlook" } });
+      } else if (kind === "zapier" || kind === "slack") {
+        const url = String(s.url ?? "").trim(); if (!HOOK_RX[kind].test(url)) return json({ error: kind === "slack" ? "Paste the Slack webhook address, it starts with https://hooks.slack.com/" : "Paste the Zapier webhook address, it starts with https://hooks.zapier.com/" }, 400);
+        const events = (Array.isArray(s.events) ? s.events : EVENTS).filter((x: string) => EVENTS.includes(x));
+        await put(kind, { status: "connected", connected_at: new Date().toISOString(), settings: { url, events } });
+      } else if (kind === "notion") {
+        const cur: any = await row("notion"); const tk = String(s.token ?? "").trim() || cur?.settings?.token || "";
+        const dbId = (String(s.db ?? "").replace(/-/g, "").match(/[0-9a-f]{32}/i) || [])[0] || cur?.settings?.db || "";
+        if (!/^(secret_|ntn_)/.test(tk)) return json({ error: "Paste the secret from your Notion connection, it starts with ntn_ or secret_" }, 400);
+        if (!dbId) return json({ error: "Paste the link to the Notion database" }, 400);
+        const title = await notionTitle(tk, dbId);
+        const events = (Array.isArray(s.events) ? s.events : ["note_added"]).filter((x: string) => EVENTS.includes(x));
+        await put(kind, { status: "connected", connected_at: new Date().toISOString(), settings: { token: tk, db: dbId, title, events } });
       } else return json({ error: "Unknown integration" }, 400);
       return json(await list());
     }

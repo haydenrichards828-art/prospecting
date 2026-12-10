@@ -3717,3 +3717,9 @@ html .bd3 .bc3 .cd3 .cn3,html .bd3 .bc3 .cd3.c59 .cn3{padding:3px 0!important;ma
 /* HAY-78: List and targets keeps two fields a row on a phone so the sheet fits without scrolling */
 @media (max-width:899px){.fg2.tg78{grid-template-columns:1fr 1fr;gap:10px}}
 @media (max-width:520px){.ad16{gap:8px}}
+/* 11 Dec: event picker and steps in the Slack, Zapier, Notion sheets */
+html .ev76{display:grid;gap:2px;margin:4px 0 12px}
+html .ev76 .ck76{display:flex!important;flex-direction:row!important;align-items:center;gap:10px;padding:8px 2px;margin:0;font-size:14px;color:var(--t1,#e5e7eb);cursor:pointer}
+html .ev76 .ck76 input{width:18px!important;height:18px!important;min-height:0!important;margin:0;padding:0;flex:none;accent-color:#2563eb}
+html .st76{margin:4px 0 14px;padding-left:20px;display:grid;gap:8px;font-size:14px;line-height:1.45}
+html .bad76{color:#f87171}

@@ -23,8 +23,9 @@
   async function call(action, b = {}){
     if (DEMO){ await new Promise(r => setTimeout(r, 150)); const k = b.kind;
       if (action === 'on' || action === 'reset') demo[k] = { ...demo[k], on: true, url: fakeUrl(k) };
-      if (action === 'off') demo[k] = k === 'workmail' ? { addr: null, kind: null } : { ...demo[k], on: false, url: null };
-      if (action === 'save') demo[k] = { ...demo[k], ...b.settings };
+      if (action === 'off' && ['zapier', 'slack', 'notion'].includes(k)) demo[k] = { on: false };
+      else if (action === 'off') demo[k] = k === 'workmail' ? { addr: null, kind: null } : { ...demo[k], on: false, url: null };
+      if (action === 'save') demo[k] = { ...demo[k], ...b.settings, ...(['zapier', 'slack', 'notion'].includes(k) ? { on: true, last: null } : {}) };
       return JSON.parse(JSON.stringify(demo)); }
     let r; try { r = await fetch(IAPI, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-session': S.token || '' }, body: JSON.stringify({ action, ...b }) }); }
     catch { throw new Error("Can't reach the server. Check your signal."); }
@@ -63,6 +64,14 @@
         card('#7c3aed', 'user', 'Phone contacts', 'Your leads in your phone, so a call back shows who it is', '', 'int76vcf()')
         + card('#0284c7', 'phone', 'Texts from your phone', 'Replies to your texts come into Messages', tog(!!ph, 'phoneSetup()', 'Texts from your phone'), 'phoneSetup()')
         + card('#4f46e5', 'msg', 'iMessage on your Mac', 'Read and send iMessages from Prospect through your Mac', tog(!!(mac && mac.connected), 'set15Mac()', 'iMessage on your Mac'), 'set15Mac()'))}
+      ${sec('Team and notes',
+        card('#4a154b', 'msg', 'Slack', 'Posts to your office channel when a lead comes in, an appraisal is booked or a listing is won', tog(!!(x.slack||{}).on, `int76hook('slack')`, 'Slack'), `int76hook('slack')`)
+        + card('#9ca3af', 'tag', 'Notion', 'Every note you write on a lead is saved to a Notion database too', tog(!!(x.notion||{}).on, `int76notion()`, 'Notion'), `int76notion()`)
+        + card('#00a82d', 'tag', 'Evernote', 'Notes saved to Evernote, through Zapier', '', `int76via('Evernote')`))}
+      ${sec('Accounts and automation',
+        card('#ff4f00', 'send', 'Zapier', 'Connects Prospect to 7,000 other apps. Leads, appraisals, wins and notes are sent as they happen', tog(!!(x.zapier||{}).on, `int76hook('zapier')`, 'Zapier'), `int76hook('zapier')`)
+        + card('#13b5ea', 'chart', 'Xero', 'A sold listing becomes a commission invoice draft in Xero, through Zapier', '', `int76via('Xero')`)
+        + card('#6b2d8f', 'chart', 'MYOB', 'A sold listing becomes a commission sale in MYOB, through Zapier', '', `int76via('MYOB')`))}
       </div>`;
   }
 
@@ -127,6 +136,59 @@
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(addr)) return toast("That email address doesn't look right");
     busy(btn, async () => { S.int76 = await call('save', { kind: 'workmail', settings: { addr, kind } }); try { localStorage.setItem('workmail41', JSON.stringify({ addr, kind })); } catch {}
       repaint(); closeOv(); toast('Saved. Handovers open in ' + addr); }); };
+
+  // ---------- Slack, Zapier, Notion, and the apps that go through Zapier (11 Dec) ----------
+  const EV76 = [['lead_added', 'A new lead comes in'], ['appraisal_booked', 'An appraisal is booked'], ['listing_won', 'A listing is won'], ['sold', 'A home sells'], ['note_added', 'A note is written on a lead']];
+  const evBoxes = on => `<div class="ev76">${EV76.map(([k, t]) => `<label class="ck76"><input type="checkbox" value="${k}" ${on.includes(k) ? 'checked' : ''}><span>${t}</span></label>`).join('')}</div>`;
+  const evPicked = () => [...document.querySelectorAll('.ev76 input:checked')].map(i => i.value);
+  const HOW = {
+    slack: ['Slack', 'In Slack, open <b>Apps</b>, add <b>Incoming Webhooks</b>, pick the channel and copy the webhook address it gives you.', 'https://hooks.slack.com/services/…', ['lead_added', 'appraisal_booked', 'listing_won', 'sold']],
+    zapier: ['Zapier', 'In Zapier, make a Zap that starts with <b>Webhooks by Zapier</b>, choose <b>Catch Hook</b> and copy the address. Every event arrives with the name, phone, address and what happened.', 'https://hooks.zapier.com/hooks/catch/…', EV76.map(e => e[0])] };
+  window.int76hook = kind => { const h = I()[kind] || {}, [name, how, ph, def] = HOW[kind];
+    openSheet2(name, `<p class="hint2">${how}</p>
+      <div class="fg2 one"><label><span>Webhook address</span><input id="hk76" type="url" autocomplete="off" placeholder="${ph}" value=""></label></div>
+      ${h.on ? `<p class="hint2">Connected${h.url ? ` to ${esc(h.url)}` : ''}. Paste a new address to change it.${h.error ? ` <b class="bad76">Last send failed: ${esc(h.error)}</b>` : h.last ? ` Last sent ${ago(h.last)}.` : ''}</p>` : ''}
+      <div class="sth2">Send when</div>${evBoxes(h.on ? (h.events || def) : def)}
+      <div class="bt76">${h.on ? `<button class="b2" onclick="int76go(this,'off','${kind}',closeOv,'${name} turned off')">Turn off</button><button class="b2" onclick="int76test(this,'${kind}')">Send a test</button>` : ''}<button class="b2 pri" onclick="int76hookSave(this,'${kind}')">${h.on ? 'Save' : 'Connect'}</button></div>`); };
+  window.int76hookSave = (btn, kind) => { const url = document.getElementById('hk76').value.trim(), h = I()[kind] || {};
+    if (!url && !h.on) return toast('Paste the webhook address');
+    busy(btn, async () => { S.int76 = await call('save', { kind, settings: { url: url || undefined, events: evPicked() } }); repaint(); closeOv(); toast(HOW[kind][0] + ' connected'); }); };
+  window.int76test = (btn, kind) => busy(btn, async () => { const j = DEMO ? { ok: true } : await call('test', { kind }); toast(j.ok ? 'Test sent. Check ' + ({ slack: 'the Slack channel', zapier: 'your Zap', notion: 'the Notion database' })[kind] : "The test didn't go through. Check the address."); });
+  window.int76notion = () => { const n = I().notion || {};
+    openSheet2('Notion', `<p class="hint2">In Notion, go to <b>Settings</b>, <b>Connections</b>, <b>Develop or manage integrations</b> and make a new connection called Prospect. Copy its secret. Then open the database you want notes in, tap <b>⋯</b>, <b>Connections</b> and add Prospect.</p>
+      <div class="fg2 one"><label><span>Secret</span><input id="nt76" type="password" autocomplete="off" placeholder="${n.on ? 'Saved. Paste a new one to change it' : 'ntn_…'}"></label>
+      <label><span>Link to the database</span><input id="nd76" type="url" autocomplete="off" placeholder="https://www.notion.so/…" value=""></label></div>
+      ${n.on && n.error ? `<p class="hint2"><b class="bad76">Last save failed: ${esc(n.error)}</b></p>` : n.on && n.last ? `<p class="hint2">Last saved ${ago(n.last)}.</p>` : ''}
+      <div class="sth2">Save to Notion when</div>${evBoxes(n.on ? (n.events || ['note_added']) : ['note_added'])}
+      <div class="bt76">${n.on ? `<button class="b2" onclick="int76go(this,'off','notion',closeOv,'Notion turned off')">Turn off</button><button class="b2" onclick="int76test(this,'notion')">Send a test</button>` : ''}<button class="b2 pri" onclick="int76notionSave(this)">${n.on ? 'Save' : 'Connect'}</button></div>`); };
+  window.int76notionSave = btn => { const token = document.getElementById('nt76').value.trim(), dbl = document.getElementById('nd76').value.trim(), n = I().notion || {};
+    if (!n.on && (!token || !dbl)) return toast('Paste the secret and the database link');
+    busy(btn, async () => { S.int76 = await call('save', { kind: 'notion', settings: { token: token || undefined, db: dbl || undefined, events: evPicked() } }); repaint(); closeOv(); toast('Notion connected'); }); };
+  const VIA = { Xero: ['Sold', 'Xero', 'Create Invoice (draft)', 'the vendor name and the address'], MYOB: ['Sold', 'MYOB Business', 'Create Sale Invoice', 'the vendor name and the address'],
+    Evernote: ['A note is written on a lead', 'Evernote', 'Create Note', 'the note, the lead and their phone'] };
+  window.int76via = app => { const [ev, zapApp, act, what] = VIA[app], z = I().zapier || {};
+    openSheet2(app, `<p class="hint2">${app} connects through Zapier, using your own ${app} account.</p>
+      <ol class="st76"><li>${z.on ? 'Zapier is connected.' : `Turn on <b>Zapier</b> in Integrations first.`}</li>
+      <li>In Zapier, open the Zap that starts with Prospect's webhook and add a step: <b>${zapApp}</b>, <b>${act}</b>.</li>
+      <li>Add a filter so it only runs when the event is <b>${ev.toLowerCase()}</b>.</li>
+      <li>Fill the fields from ${what}, then turn the Zap on.</li></ol>
+      <div class="bt76"><button class="b2 pri" onclick="closeOv();int76hook('zapier')">${z.on ? 'Zapier settings' : 'Set up Zapier'}</button></div>`); };
+
+  // send events out as they happen; nothing waits on it
+  const who76 = b => { const pid = +b.property_id || 0, id = +b.id || +(b.lead && b.lead.id) || 0;
+    const l = (S.leads || []).find(x => (id && x.id === id) || (pid && +x.property_id === pid)) || {};
+    return { name: b.name || l.name || null, phone: b.phone || l.phone || null, address: [b.address || l.address, b.suburb || l.suburb].filter(Boolean).join(', ') || null }; };
+  const anyOn = () => { const x = S.int76 || {}; return ['zapier', 'slack', 'notion'].some(k => x[k] && x[k].on); };
+  window.api = (function(o){ return async function(action, b = {}, ...rest){ const r = await o.call(this, action, b, ...rest);
+    try { if (!DEMO && anyOn()){ let ev = null, d = who76(b);
+      if (action === 'add_person' || action === 'make_lead' || action === 'econtact_lead') ev = 'lead_added';
+      else if (action === 'set_appt' && b.appt_at) { ev = 'appraisal_booked'; d.when = new Date(b.appt_at).toLocaleString('en-AU', { timeZone: 'Australia/Sydney', weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }); }
+      else if (action === 'set_stage' && b.stage === 'listed') ev = 'listing_won';
+      else if (action === 'set_stage' && b.stage === 'sold') ev = 'sold';
+      else if (action === 'lead_note' && typeof b.body === 'string' && b.body.trim()) { ev = 'note_added'; d.note = b.body.trim(); }
+      if (ev) call('fire', { event: ev, data: d }).catch(() => {}); } } catch {}
+    return r; }; })(window.api);
+  if (!DEMO) setTimeout(() => { if (S.token && !S.int76) load(); }, 4000);
 
   // ---------- Website enquiries ----------
   const formCode = url => `<form action="${url}" method="POST">
