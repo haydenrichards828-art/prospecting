@@ -573,7 +573,7 @@ function hits43(q){ q = (q || '').toLowerCase().trim();
   const f = q ? FIX43.filter(([, t, x]) => (t + ' ' + x).toLowerCase().includes(q)).map(([, t, x, ic, c]) => ({ t, steps: [x], ic, c })) : [];
   return g.concat(f); }
 const tile = (ic, c, cls = '', n = 18) => `<span class="ti43 ${cls}" style="--c:${c}" aria-hidden="true">${ic2(ic, n)}</span>`;
-const TABS43 = [['how', 'help', 'How to', 'How to'], ['report', 'send', 'Report a problem', 'Report'], ['fix', 'warn', 'Quick fixes', 'Fixes'], ['news', 'star', 'What\'s new', 'New']];
+const TABS43 = [['how', 'help', 'How to', 'How to'], ['report', 'send', 'Report a problem', 'Report'], ['fix', 'warn', 'Quick fixes', 'Fixes'], ['news', 'star', 'What\'s new', 'New']]; window.TABS43 = TABS43;
 const vid43 = x => x.v ? `<video class="vd43" src="media/howto/${x.v}.mp4" controls controlslist="nodownload noplaybackrate noremoteplayback" disablepictureinpicture disableremoteplayback muted playsinline loop preload="metadata" aria-label="Video: ${esc(x.t)}"></video>` : '';
 const steps43 = x => x.steps.map((y, i) => `<div class="sp43s" style="--c:${x.c}"><span class="n">${i + 1}</span><span>${esc(y)}</span></div>`).join('');
 const sub43 = x => x.steps.length === 1 ? 'Quick fix' : x.steps.length + ' steps';
