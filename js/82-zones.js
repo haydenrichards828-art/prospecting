@@ -36,34 +36,29 @@
   window.demoApi = (function(o){ return function(action, body){ const r = o(action, body);
     if (action === 'area_preview' && r && r.pts) r.pts.forEach((p, i) => { p[3] = ['R2', 'R2', 'R2', 'R3', 'R1', 'R2', 'MU1', 'R3'][i % 8]; }); return r; }; })(window.demoApi);
 
-  // ---------- 1. Card drop map ----------
-  let ZM = null, loading = null;   // property id -> zone code
-  try { S.dz82 = new Set(JSON.parse(localStorage.getItem('dp_dz82') || '[]')); } catch { S.dz82 = new Set(); }
-  const zoneOf = id => (ZM && ZM.get(id)) || '?';
-  async function loadZ(){ if (ZM) return ZM; if (loading) return loading;
-    loading = (async () => { const m = new Map();
-      if (window.DEMO_ON || window.DEMO){ (S.drops || []).forEach((d, i) => m.set(d.id, ['R2', 'R2', 'R3', 'R1', 'R2', 'MU1'][i % 6])); (S.streets || []).forEach((s, i) => (s.ids || []).forEach(id => { if (!m.has(id)) m.set(id, ['R2', 'R3'][i % 2]); })); }
-      else { const j = await int76('drop_zones'); for (const [z, packed] of Object.entries(j.zones || {})){ let n = 0; for (const d of packed.split(',')){ n += +d; m.set(n, z); } } }
-      ZM = m; return m; })().catch(e => { loading = null; throw e; });
-    return loading; }
-  const on = () => S.dz82 && S.dz82.size > 0;
-  const withZones = fn => function(...a){ if (!on() || !ZM) return fn.apply(this, a);
-    const d0 = S.drops, s0 = S.streets;
-    S.drops = (d0 || []).filter(d => S.dz82.has(zoneOf(d.id)));
-    S.streets = (s0 || []).map(st => { const ids = (st.ids || []).filter(id => S.dz82.has(zoneOf(id))); return ids.length ? { ...st, ids, n: ids.length } : null; }).filter(Boolean);
-    try { return fn.apply(this, a); } finally { S.drops = d0; S.streets = s0; } };
-  if (typeof window.drawDropLayer === 'function') window.drawDropLayer = withZones(window.drawDropLayer);
-  if (typeof window.drawBest === 'function') window.drawBest = withZones(window.drawBest);
-  const redraw = () => { try { drawDropLayer(); } catch {} try { drawBest(); } catch {} try { dfRefresh5(); } catch {} };
-  window.dz82 = async z => { if (!z) S.dz82.clear(); else S.dz82.has(z) ? S.dz82.delete(z) : S.dz82.add(z);
-    try { localStorage.setItem('dp_dz82', JSON.stringify([...S.dz82])); } catch {}
-    try { await loadZ(); } catch (e){ return toast("Couldn't load zoning. " + e.message); } redraw(); };
-  if (on()) setTimeout(() => loadZ().then(redraw).catch(() => {}), 1500);
+  // ---------- 1. Card drop map: zoning drawn on the map (11 Dec, Hayden: "showing the lines between properties, not
+  // filtering out by zones"). NSW planning zones as coloured areas, and the lot boundaries once zoomed in. One switch.
+  const EPI = 'https://mapprod3.environment.nsw.gov.au/arcgis/rest/services/Planning/EPI_Primary_Planning_Layers/MapServer/export';
+  const CAD = 'https://portal.spatial.nsw.gov.au/server/rest/services/NSW_Land_Parcel_Property_Theme/FeatureServer/export';
+  const tileUrl = (base, layer, bbox) => `${base}?bbox=${bbox}&bboxSR=3857&imageSR=3857&size=256,256&format=png32&transparent=true&layers=show:${layer}&f=image`;
+  try { S.zl82 = localStorage.getItem('dp_zl82') === '1'; } catch { S.zl82 = false; }
+  const leafLayers = () => { if (!window.L) return null;
+    const T = L.TileLayer.extend({ getTileUrl(c){ const n = 2 ** c.z, R = 20037508.342789244, w = 2 * R / n, x0 = -R + c.x * w, y1 = R - c.y * w; return tileUrl(this.options.base, this.options.layer, [x0, y1 - w, x0 + w, y1].map(v => v.toFixed(1)).join(',')); } });
+    return [new T('', { base: EPI, layer: 2, opacity: .45, maxZoom: 20, zIndex: 250, attribution: 'Zoning © NSW Planning' }), new T('', { base: CAD, layer: 9, opacity: .9, minZoom: 16, maxZoom: 20, zIndex: 251 })]; };
+  function zoneOverlay(){ const want = !!S.zl82;
+    if (S.gl){ const m = S.gl; const ids = [['zl82z', EPI, 2, .45, 0], ['zl82l', CAD, 9, .9, 16]];
+      const go = () => { for (const [id, base, layer, op, minz] of ids){ const has = !!m.getLayer(id);
+          if (want && !has){ if (!m.getSource(id)) m.addSource(id, { type: 'raster', tileSize: 256, tiles: [tileUrl(base, layer, '{bbox-epsg-3857}')], attribution: 'Zoning and lots © NSW' });
+            const before = (m.getStyle().layers || []).find(l => l.type !== 'raster' && l.type !== 'background' && !/^(land|water|park|road|building)/i.test(l.id) && /street|pin|drop|heat|sale|pipe/i.test(l.id));
+            m.addLayer({ id, type: 'raster', source: id, minzoom: minz, paint: { 'raster-opacity': op } }, before && before.id); }
+          if (!want && has) m.removeLayer(id); } };
+      if (m.isStyleLoaded()) go(); else m.once('idle', go); return; }
+    if (S.map && window.L){ if (!S.zl82L) S.zl82L = leafLayers(); (S.zl82L || []).forEach(l => { const on = S.map.hasLayer(l); if (want && !on) l.addTo(S.map); if (!want && on) S.map.removeLayer(l); }); } }
+  window.zl82 = v => { S.zl82 = v; try { localStorage.setItem('dp_zl82', v ? '1' : '0'); } catch {} zoneOverlay(); try { dfRefresh5(); } catch {} };
+  for (const f of ['drawDropLayer', 'mapExtras3']) if (typeof window[f] === 'function') window[f] = (function(o){ return function(...a){ const r = o.apply(this, a); try { zoneOverlay(); } catch {} return r; }; })(window[f]);
+  if (typeof window.drawDrops === 'function') window.drawDrops = (function(o){ return function(...a){ S.zl82L = null; const r = o.apply(this, a); [400, 1500, 4000].forEach(t => setTimeout(() => { try { zoneOverlay(); } catch {} }, t)); return r; }; })(window.drawDrops);
   if (typeof window.dfHTML5 === 'function') window.dfHTML5 = (function(o){ return function(){ const h = o.apply(this, arguments);
-    let cnt = null; if (ZM){ cnt = {}; (S.drops || []).forEach(d => { const z = zoneOf(d.id); cnt[z] = (cnt[z] || 0) + 1; }); }
-    const zs = sortZ(cnt ? Object.keys(cnt).filter(z => cnt[z] >= 20 || S.dz82.has(z)) : ['R1', 'R2', 'R3', 'R4', 'MU1']);
-    if (!ZM) setTimeout(() => loadZ().then(() => { if (document.querySelector('.dfc14')) dfRefresh5(); }).catch(() => {}), 0);
-    const row = `<div class="zw82 df82"><div class="zh82">Zoning${S.dz82.size ? `<button type="button" class="zx82" onclick="dz82()">All zones</button>` : ''}</div><div class="zr82">${zs.map(z => chip(z, S.dz82.has(z), cnt ? cnt[z] || 0 : null, `dz82('${z}')`)).join('')}</div></div>`;
+    const row = `<div class="df82"><label class="dfr5"><input type="checkbox" ${S.zl82 ? 'checked' : ''} onchange="zl82(this.checked)"><span>Zoning and lot lines</span></label>${S.zl82 ? `<p class="zn82">Lot lines show when zoomed in close. Tap a home for its exact zone.</p>` : ''}</div>`;
     return h.replace(/<\/div>\s*$/, row + '</div>'); }; })(window.dfHTML5);
-  if (typeof window.dfActive5 === 'function') window.dfActive5 = (function(o){ return function(){ return o.apply(this, arguments) || on(); }; })(window.dfActive5);
+  if (typeof window.dfActive5 === 'function') window.dfActive5 = (function(o){ return function(){ return o.apply(this, arguments) || !!S.zl82; }; })(window.dfActive5);
 })();
