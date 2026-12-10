@@ -15,7 +15,7 @@
 
   // every sale and withdrawal, newest first, with the rise from the sale before
   function events(r){
-    const sales = r.sales || [], ev = [];
+    const sales = salesFix(r), ev = [];
     const ag = r.last_agency && sales[0] && r.agency_sale_date && Math.abs(new Date(r.agency_sale_date) - new Date(sales[0].d)) <= 120 * 864e5;
     sales.forEach((s, i) => { const pv = sales[i + 1]; let gain = '';
       if (pv && s.price && pv.price && !s.bulk && !pv.bulk){ const yrs = (new Date(s.d) - new Date(pv.d)) / 31557600000, df = s.price - pv.price, pc = Math.round(df / pv.price * 100);

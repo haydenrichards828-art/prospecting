@@ -96,8 +96,14 @@ function whyRows(r){
   if(r.callback&&!out.length) out.push(['cal','You booked a call back','Strong']);
   return out;
 }
+// 11 Dec (Hayden): a unit showing the whole block's sale ($8.3m for a unit bought at $445k). A sale on a unit, or any
+// home, that is more than 4 times every other sale of it is the whole property selling, so it reads as sold with other homes.
+function salesFix(r){ const ss=(r&&r.sales)||[]; if(ss._fx) return ss; const ps=ss.filter(s=>s.price&&!s.bulk).map(s=>+s.price);
+  if(ps.length>1) ss.forEach(s=>{ if(!s.bulk&&s.price){ const others=ps.filter(x=>x!==+s.price); if(others.length&&+s.price>4*Math.max(...others)) s.bulk=true; } });
+  if(ps.length===1&&r.unit&&+ps[0]>3000000) ss.forEach(s=>{ if(s.price) s.bulk=true; });
+  ss._fx=1; return ss; }
 function histRows(r){
-  const ev=[]; const sales=r.sales||[];
+  const ev=[]; const sales=salesFix(r);
   // Each sale shows how much it rose from the one before and how long that owner held it; the latest shows who sold it when we know
   const ag=r.last_agency&&sales[0]&&r.agency_sale_date&&Math.abs(new Date(r.agency_sale_date)-new Date(sales[0].d))<=120*864e5;
   sales.forEach((s,i)=>{ const pv=sales[i+1]; let gain='';
