@@ -15,7 +15,7 @@
   window.areaDraw3 = (function(o){ return function(){ const A = S.area3; if (!A) return o.apply(this, arguments);
     o.apply(this, arguments); const r = +$('#ar3r').value;
     const cnt = {}; A.d.pts.forEach(p => { if (p[2] <= r){ const z = p[3] || '?'; cnt[z] = (cnt[z] || 0) + 1; } });
-    let box = document.getElementById('ar3z'); if (!box){ ($('.ar3k') || $('#ar3go'))?.insertAdjacentHTML('afterend', `<div class="zw82"><div class="zh82">Zoning<span>Tap to only call these</span></div><div id="ar3z" class="zr82"></div></div>`); box = document.getElementById('ar3z'); }
+    let box = document.getElementById('ar3z'); if (!box){ ($('.ar3k') || $('#ar3go'))?.insertAdjacentHTML('afterend', `<div class="zw82"><div class="zh82">Zoning</div><div id="ar3z" class="zr82"></div></div>`); box = document.getElementById('ar3z'); }
     const zs = sortZ(Object.keys(cnt).concat([...S.az82].filter(z => !cnt[z])));
     box.innerHTML = zs.map(z => chip(z, S.az82.has(z), cnt[z] || 0, `az82('${z}')`)).join('') + (S.az82.size ? `<button type="button" class="zx82" onclick="az82()">All zones</button>` : '');
     const n = A.d.pts.filter(p => p[2] <= r && inZ(p)).length;
@@ -58,7 +58,7 @@
   for (const f of ['drawDropLayer', 'mapExtras3']) if (typeof window[f] === 'function') window[f] = (function(o){ return function(...a){ const r = o.apply(this, a); try { zoneOverlay(); } catch {} return r; }; })(window[f]);
   if (typeof window.drawDrops === 'function') window.drawDrops = (function(o){ return function(...a){ S.zl82L = null; const r = o.apply(this, a); [400, 1500, 4000].forEach(t => setTimeout(() => { try { zoneOverlay(); } catch {} }, t)); return r; }; })(window.drawDrops);
   if (typeof window.dfHTML5 === 'function') window.dfHTML5 = (function(o){ return function(){ const h = o.apply(this, arguments);
-    const row = `<div class="df82"><label class="dfr5"><input type="checkbox" ${S.zl82 ? 'checked' : ''} onchange="zl82(this.checked)"><span>Zoning and lot lines</span></label>${S.zl82 ? `<p class="zn82">Lot lines show when zoomed in close. Tap a home for its exact zone.</p>` : ''}</div>`;
+    const row = `<div class="df82"><label class="dfr5"><input type="checkbox" ${S.zl82 ? 'checked' : ''} onchange="zl82(this.checked)"><span>Zoning and lot lines</span></label></div>`;
     return h.replace(/<\/div>\s*$/, row + '</div>'); }; })(window.dfHTML5);
   if (typeof window.dfActive5 === 'function') window.dfActive5 = (function(o){ return function(){ return o.apply(this, arguments) || !!S.zl82; }; })(window.dfActive5);
 })();
