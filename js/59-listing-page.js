@@ -83,7 +83,7 @@
       ${by.length ? sw + `<div class="ml58" id="ml58">${list.map(x => person(x, t)).join('')}</div>
       <details class="tx58"><summary>${ic2('msg', 14)}What the text says</summary><p>${esc(pitch(ex, t))}</p></details>` : `<p class="no58">Nobody matches this home yet. Leads show here when what they want to buy fits it.</p>`}</div>`;
 
-    return `<div class="lp58"><div class="tb58"><button class="bk58" onclick="closeListing58()" aria-label="Back to properties">${ic2('back', 16)}</button>
+    return `<div class="lp58"><div class="tb58"><button class="bk58 bka" onclick="closeListing58()" aria-label="Back to properties">${ic2('back', 16)}</button>
       <div class="ti58"><h1>${esc(t.address)}</h1>${t.suburb ? `<span>${esc(t.suburb)}</span>` : ''}</div>
 </div>
       <div class="bd58">${left}${right}</div></div>`;

@@ -94,7 +94,7 @@
       return r;
     }
     [...m.children].forEach(c => c.remove());
-    m.insertAdjacentHTML('beforeend', `<div class="bk76"><button onclick="set76('general')" aria-label="Back to Settings">${ic2('back', 18)}<span>Settings</span></button><h2>Integrations</h2></div><div id="in76">${S.int76 ? page() : `<div class="in76"><p class="ih76">Loading…</p></div>`}</div>`);
+    m.insertAdjacentHTML('beforeend', `<div class="bk76"><button class="bka" onclick="set76('general')" aria-label="Back to Settings">${ic2('back', 20)}</button><h2>Integrations</h2></div><div id="in76">${S.int76 ? page() : `<div class="in76"><p class="ih76">Loading…</p></div>`}</div>`);
     if (!S.int76 || S.int76.error || Date.now() - (S.int76at || 0) > 60e3){ await load(); S.int76at = Date.now(); const box = document.getElementById('in76'); if (box && S.tab === 'settings') box.innerHTML = page(); }
     return r; }; })(window.viewSettings);
   const repaint = () => { const box = document.getElementById('in76'); if (box) box.innerHTML = page(); };

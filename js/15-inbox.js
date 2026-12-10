@@ -377,7 +377,7 @@ async function send15(){ const txt = (S.ib.draft || '').trim(); if (!txt || (txt
   th.msgs.push({ who: 'me', mine: true, text: txt, at: Date.now() }); S.ib.draft = ''; done15(th.id); toast('Sent to ' + th.name); }
 
 // Messages replaces the old Texts page; the scheduled texts list stays one click away
-window.viewMessages = (function(orig){ return async function(){ if (S.msgOld){ S.msgOld = 0; await orig(); $('#main')?.insertAdjacentHTML('afterbegin', `<button class="b2" style="margin-bottom:12px" onclick="render()">${ic2('back', 16)}Back to messages</button>`); return; } return view15(); }; })(window.viewMessages);
+window.viewMessages = (function(orig){ return async function(){ if (S.msgOld){ S.msgOld = 0; await orig(); $('#main')?.insertAdjacentHTML('afterbegin', `<button class="bka" style="margin-bottom:12px" onclick="render()" aria-label="Back to messages">${ic2('back', 20)}</button>`); return; } return view15(); }; })(window.viewMessages);
 window.tabName = (function(orig){ return function(){ return !S.searching && S.tab === 'messages' ? 'Messages' : orig(); }; })(window.tabName);
 // Messages sits under Card drops (30 Nov)
 if (!SIDE.some(x => x[0] === 'messages')) { const i = SIDE.findIndex(x => x[0] === 'drops'); SIDE.splice(i >= 0 ? i + 1 : SIDE.length, 0, ['messages', 'Messages', 'msg']); }

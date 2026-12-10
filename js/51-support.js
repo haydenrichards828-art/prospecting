@@ -735,7 +735,7 @@ window.su43pick = id => { st().open = id; drawSide43(); };
 function drawSide43(){ const box = document.getElementById('rs43'); if (!box) return; const s = st(), rows = s.rows || [];
   if (!rows.length){ box.innerHTML = fixes43(); return; }
   const seen = seen43(), unread = r => r.reply && !seen.has(seenKey43(r)), open = rows.find(r => r.id === s.open);
-  if (open){ box.innerHTML = `<button class="bk43" onclick="su43pick(null)">${ic2('back', 16)}All reports</button>${thread43(open, false)}`;
+  if (open){ box.innerHTML = `<button class="bk43 bka" onclick="su43pick(null)" aria-label="All reports">${ic2('back', 20)}</button>${thread43(open, false)}`;
     if (open.reply) try { seen.add(seenKey43(open)); localStorage.setItem('dp_sup_seen', JSON.stringify([...seen].slice(-200))); } catch {}
     drawLine43(); return; }
   const day = t => new Date(t).toLocaleDateString('en-AU', { day: 'numeric', month: 'short', timeZone: 'Australia/Sydney' });

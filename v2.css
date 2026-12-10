@@ -3723,3 +3723,8 @@ html .ev76 .ck76{display:flex!important;flex-direction:row!important;align-items
 html .ev76 .ck76 input{width:18px!important;height:18px!important;min-height:0!important;margin:0;padding:0;flex:none;accent-color:#2563eb}
 html .st76{margin:4px 0 14px;padding-left:20px;display:grid;gap:8px;font-size:14px;line-height:1.45}
 html .bad76{color:#f87171}
+/* 11 Dec, Hayden: every back button is just the arrow, no box */
+html button.bka,html .bk76 button.bka{background:none!important;border:0!important;box-shadow:none!important;padding:6px!important;margin-left:-6px;min-height:0!important;width:auto!important;color:var(--t1,#e5e7eb)!important;display:inline-flex;align-items:center;justify-content:center;border-radius:8px}
+html button.bka:hover{background:rgba(255,255,255,.06)!important}
+html button.bka:focus-visible{outline:2px solid #3b82f6;outline-offset:1px}
+html .bk76{align-items:center!important}

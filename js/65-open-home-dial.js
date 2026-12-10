@@ -56,7 +56,7 @@
     m.className = 'v2main';
     m.innerHTML = `<div class="oh65">
       <section class="l65">
-        <div class="t65"><button class="bk65" onclick="ohExit65()">${ic2('back', 16)}<span>List</span></button><span>${pos >= 0 ? `${pos + 1} of ${left}` : `${left} left`}</span></div>
+        <div class="t65"><button class="bk65 bka" onclick="ohExit65()" aria-label="Back to the list">${ic2('back', 20)}</button><span>${pos >= 0 ? `${pos + 1} of ${left}` : `${left} left`}</span></div>
         <div><h1 class="nm65" title="${esc(c.name || '')}">${esc(nm.name)}</h1><p class="sb65">${esc([nm.extra, enq(c), c.attempts ? c.attempts + (c.attempts === 1 ? ' call so far' : ' calls so far') : '', o ? 'Last: ' + o[0] : ''].filter(Boolean).join(' · '))}</p></div>
         ${num}
         <textarea class="note2" id="note65" placeholder="Notes" aria-label="Notes" onchange="ohNote65(this.value)">${esc(c.note || '')}</textarea>
