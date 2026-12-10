@@ -3177,6 +3177,8 @@ body:not(.h-lsheet) .ltab3.l15.l54:not(.pp44) .lt3{grid-template-columns:minmax(
 .ltab3.l54 .lt3 .n3{gap:0!important}
 .ltab3.l54 .lt3 .n3 .nt42,.ltab3.l54 .lt3 .n3{display:flex;flex-direction:column;align-items:flex-start!important;justify-content:center;gap:2px!important;min-width:0}
 .ltab3.l54 .lt3.ph54 .n3{flex-direction:row!important;align-items:center!important;gap:12px!important}
+/* HAY-89: photo, name and address start at the same left edge on every row (was centred, so each row started at a different spot) */
+html .ltab3.l54 .lt3.ph54 .n3{justify-content:flex-start!important}
 .ltab3.l54 .th42{border-radius:0;flex-basis:48px}
 .ltab3.l54 .lt3 .n3 b{font-size:15px;font-weight:700}
 .ltab3.l54 .na14{font-size:13px;color:#a3acb9;font-style:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
