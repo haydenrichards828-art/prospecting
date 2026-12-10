@@ -1,0 +1,1 @@
+-- 11 Dec: call backs carry lat and lng so the aerial photo opens (was 'No map position')
