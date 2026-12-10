@@ -78,13 +78,13 @@
   const ux = x => x / R * 180, uy = y => Math.atan(Math.exp(y / R * Math.PI)) * 360 / Math.PI - 90;
   let mp = null;   // { el, w, h, v:{x,y,res}, shown:{x,y,res}, timer }
   // the photo comes from the NSW photo tiles (fast, cached), the lot lines from one image of the view (not cached there)
-  const TL = 'https://maps.six.nsw.gov.au/arcgis/rest/services/public/NSW_Imagery/MapServer/tile/', Z0 = 156543.03392804097;
+  const TL = 'https://maps.six.nsw.gov.au/arcgis/rest/services/public/NSW_Imagery/MapServer/tile/', ESRI61 = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/', Z0 = 156543.03392804097;
   // a blurry quarter-size set goes down first (a few tiles, there in a blink), the sharp set loads over it
   function tiles(v, w, h, back){ const d = Math.min(2, devicePixelRatio || 1), zs = Math.max(10, Math.min(20, Math.ceil(Math.log2(Z0 / (v.res / d))))), z = back ? Math.max(10, zs - 2) : zs, rz = Z0 / 2 ** z, sz = 256 * rz;
     const x0 = v.x - v.res * w / 2, x1 = v.x + v.res * w / 2, y0 = v.y - v.res * h / 2, y1 = v.y + v.res * h / 2, out = [];
     for (let tx = Math.floor((x0 + R) / sz); tx <= Math.floor((x1 + R) / sz); tx++) for (let ty = Math.floor((R - y1) / sz); ty <= Math.floor((R - y0) / sz); ty++){
       const left = ((-R + tx * sz) - v.x) / v.res + w / 2, top = (v.y - (R - ty * sz)) / v.res + h / 2, s2 = sz / v.res;
-      out.push(`<img class="${back ? 'b61' : 't61'}" src="${TL}${z}/${ty}/${tx}" alt="" style="left:${left.toFixed(1)}px;top:${top.toFixed(1)}px;width:${(s2 + 0.6).toFixed(1)}px;height:${(s2 + 0.6).toFixed(1)}px" onerror="this.style.visibility='hidden'">`); }
+      out.push(`<img class="${back ? 'b61' : 't61'}" src="${TL}${z}/${ty}/${tx}" alt="" style="left:${left.toFixed(1)}px;top:${top.toFixed(1)}px;width:${(s2 + 0.6).toFixed(1)}px;height:${(s2 + 0.6).toFixed(1)}px" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='${ESRI61}${z}/${ty}/${tx}'}else this.style.visibility='hidden'">`); }
     return out.join(''); }
   const lotUrl = (v, w, h) => `${CAD}/export?bbox=${(v.x - v.res * w / 2).toFixed(1)},${(v.y - v.res * h / 2).toFixed(1)},${(v.x + v.res * w / 2).toFixed(1)},${(v.y + v.res * h / 2).toFixed(1)}&bboxSR=3857&imageSR=3857&size=${w},${h}&layers=show:9&format=png32&transparent=true&f=image`;
   // every lot line in view, drawn from the parcel service (kept per area so moving back is instant)
@@ -95,7 +95,14 @@
         .then(j => { near[k] = (j.features || []).map(f => f.geometry && f.geometry.rings).filter(Boolean); if (mp) refresh(); }).catch(() => { delete near[k]; });
       return ''; }
     if (got === 'wait') return '';
-    return `<path d="${got.map(rings => rings.map(ring => 'M' + ring.map(([x, y]) => ((x - v.x) / v.res + w / 2).toFixed(1) + ' ' + ((v.y - y) / v.res + h / 2).toFixed(1)).join('L') + 'Z').join('')).join('')}"/>`; }
+    const px = x => (x - v.x) / v.res + w / 2, py = y => (v.y - y) / v.res + h / 2;
+    // 11 Dec: every lot shows its land size once zoomed in enough to read it
+    const k2 = Math.cos(uy(v.y) * Math.PI / 180) ** 2, labels = v.res > 0.45 ? '' : got.map(rings => { const r0 = rings[0]; let a = 0, cx = 0, cy = 0;
+        for (let i = 0, n = r0.length - 1; i < n; i++){ const [x1, y1] = r0[i], [x2, y2] = r0[i + 1], c = x1 * y2 - x2 * y1; a += c; cx += (x1 + x2) * c; cy += (y1 + y2) * c; }
+        if (!a) return ''; cx /= 3 * a; cy /= 3 * a; const m2 = Math.round(Math.abs(a / 2) * k2), X = px(cx), Y = py(cy);
+        if (m2 < 60 || X < 0 || Y < 0 || X > w || Y > h) return '';
+        return `<text x="${X.toFixed(1)}" y="${Y.toFixed(1)}">${m2.toLocaleString()} m²</text>`; }).join('');
+    return `<path d="${got.map(rings => rings.map(ring => 'M' + ring.map(([x, y]) => px(x).toFixed(1) + ' ' + py(y).toFixed(1)).join('L') + 'Z').join('')).join('')}"/>${labels}`; }
   function outline(v, w, h){ const d = cur && (cache[cur.property_id] || cur._d61); if (!d || !d.lot || !d.lot.geometry) return '';
     return d.lot.geometry.rings.map(ring => `<polygon points="${ring.map(([lo, la]) => ((mx(lo) - v.x) / v.res + w / 2).toFixed(1) + ',' + ((v.y - my(la)) / v.res + h / 2).toFixed(1)).join(' ')}"/>`).join(''); }
   function layer(v){ const { w, h } = mp, L = document.createElement('div'); L.className = 'ly61';
@@ -158,6 +165,7 @@
 .ly61{position:absolute;inset:0;transform-origin:50% 50%}
 .ly61 img,.ly61 svg{position:absolute;pointer-events:none;-webkit-user-drag:none}.ly61 .ln61,.ly61 svg{inset:0;width:100%;height:100%}.ly61 .t61,.ly61 .b61{max-width:none}
 .ly61 .ln61 path{fill:none;stroke:#facc15;stroke-opacity:.75;stroke-width:1;vector-effect:non-scaling-stroke}
+.ly61 .ln61 text{fill:#fff;font:600 11px/1 system-ui,sans-serif;text-anchor:middle;dominant-baseline:middle;paint-order:stroke;stroke:rgba(0,0,0,.75);stroke-width:3px}
 .ly61 svg polygon{fill:rgba(37,99,235,.18);stroke:#93c0ff;stroke-width:4;vector-effect:non-scaling-stroke;stroke-linejoin:round}
 .ph61 .credit{position:absolute;right:6px;bottom:4px;z-index:3;font-size:12px;color:#fff;opacity:.8;text-shadow:0 1px 2px #000}
 .fc61{display:flex;flex-direction:column}
