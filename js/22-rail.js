@@ -77,14 +77,17 @@ function subs22(all){ const cur = active().key, q = (S.subQ22 || '').trim().toLo
   const top = all.filter(x => x.n > 0).slice(0, TOP22), on = all.find(x => 'g:' + x.name === cur);
   if (on && !top.includes(on)) top.push(on);
   return box.concat(top.map(x => row('g:' + x.name, x.name, x.n))); }
+// HAY-90 (10 Dec): a list with nobody left to call is hidden, unless it is the one you are on
+const has22 = (n, k) => n !== 0 || active().key === k || active().sec === k;
 function tree22(){ const d = data22(), sum = a => a.reduce((t, x) => t + x.n, 0);
+  const camps = d.camps.filter(c => has22(c.n, 'g:' + c.name)), buyers = d.buyers.filter(x => has22(Math.max(0, (x.total || 0) - (x.done || 0)), 'oh:' + x.id));
   return (d.cb ? row('cb', 'Call backs', (S.callbacks || []).filter(c => !c.done && !c.today_outcome).length, 'clock', 'l22') : '') +
     (SHOW_NN22 && d.nn ? row('nn', 'Needs a number', d.nn, 'phone', 'l22') : '') +   // hidden 11 Dec (Hayden); set SHOW_NN22 true to bring it back
     `<div class="g22">` +
-    sec('radius', 'Radius lists', sum(d.camps), d.camps.map(c => row('g:' + c.name, campName(c.name), c.n, 'pin')), 'None yet. Make one with New call sheet.') +
-    sec('buyers', 'Buyers', d.buyers.reduce((t, x) => t + Math.max(0, (x.total || 0) - (x.done || 0)), 0), d.buyers.map(x => row('oh:' + x.id, shortAddr(x.address || x.title), Math.max(0, (x.total || 0) - (x.done || 0)), 'house')), 'No open home lists. Import one with New call sheet.') +
-    sec('suburbs', 'Suburbs', sum(d.subs), subs22(d.subs)) +
-    row('sol', 'Solicitors', d.sol, 'scale', 't22') + row('ll', 'Landlords', d.ll, 'key', 't22') + `</div>`; }
+    (has22(sum(camps), 'radius') ? sec('radius', 'Radius lists', sum(camps), camps.map(c => row('g:' + c.name, campName(c.name), c.n, 'pin')), 'None yet. Make one with New call sheet.') : '') +
+    (has22(buyers.length, 'buyers') ? sec('buyers', 'Buyers', buyers.reduce((t, x) => t + Math.max(0, (x.total || 0) - (x.done || 0)), 0), buyers.map(x => row('oh:' + x.id, shortAddr(x.address || x.title), Math.max(0, (x.total || 0) - (x.done || 0)), 'house')), 'No open home lists. Import one with New call sheet.') : '') +
+    (has22(sum(d.subs), 'suburbs') ? sec('suburbs', 'Suburbs', sum(d.subs), subs22(d.subs)) : '') +
+    (has22(d.sol, 'sol') ? row('sol', 'Solicitors', d.sol, 'scale', 't22') : '') + (has22(d.ll, 'll') ? row('ll', 'Landlords', d.ll, 'key', 't22') : '') + `</div>`; }
 
 // what a tap does
 window.r22go = function(k){
