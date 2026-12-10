@@ -1,4 +1,5 @@
 // ---------- Call list side panel as dropdowns (30 Nov) ----------
+const SHOW_NN22 = false;   // Needs a number in the rail: hidden 11 Dec, everything behind it is kept
 // One list down the left: Call backs and Needs a number on top, then Radius lists, Buyers and Suburbs as dropdowns,
 // then Solicitors and Landlords, each one group. Booked call backs and finished open homes are gone from the panel.
 // On a phone the panel is one button showing the list you're on; tapping it opens the same list in a sheet.
@@ -78,7 +79,7 @@ function subs22(all){ const cur = active().key, q = (S.subQ22 || '').trim().toLo
   return box.concat(top.map(x => row('g:' + x.name, x.name, x.n))); }
 function tree22(){ const d = data22(), sum = a => a.reduce((t, x) => t + x.n, 0);
   return (d.cb ? row('cb', 'Call backs', (S.callbacks || []).filter(c => !c.done && !c.today_outcome).length, 'clock', 'l22') : '') +
-    (d.nn ? row('nn', 'Needs a number', d.nn, 'phone', 'l22') : '') +
+    (SHOW_NN22 && d.nn ? row('nn', 'Needs a number', d.nn, 'phone', 'l22') : '') +   // hidden 11 Dec (Hayden); set SHOW_NN22 true to bring it back
     `<div class="g22">` +
     sec('radius', 'Radius lists', sum(d.camps), d.camps.map(c => row('g:' + c.name, campName(c.name), c.n, 'pin')), 'None yet. Make one with New call sheet.') +
     sec('buyers', 'Buyers', d.buyers.reduce((t, x) => t + Math.max(0, (x.total || 0) - (x.done || 0)), 0), d.buyers.map(x => row('oh:' + x.id, shortAddr(x.address || x.title), Math.max(0, (x.total || 0) - (x.done || 0)), 'house')), 'No open home lists. Import one with New call sheet.') +
