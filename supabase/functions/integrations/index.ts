@@ -221,6 +221,19 @@ Deno.serve(async (req) => {
       await put(kind, { status: "connected", connected_at: new Date().toISOString(), settings: { token: token() } });
       return json(await list());
     }
+    // 11 Dec: the zone of every home on the card drop map, ids delta packed ("5,3,1" means 5, 8, 9)
+    if (b.action === "drop_zones") {
+      const { data, error } = await db.rpc("drop_zones"); if (error) return json({ error: error.message }, 400);
+      const out: Record<string, string> = {};
+      for (const [z, ids] of Object.entries((data ?? {}) as Record<string, number[]>)) { let prev = 0; out[z] = ids.map((n) => { const d = n - prev; prev = n; return d; }).join(","); }
+      return json({ zones: out });
+    }
+    // 11 Dec: a call list around an address, only the zones picked (the main api's area_list has no zones)
+    if (b.action === "area_zoned") {
+      const zones = (Array.isArray(b.zones) ? b.zones : []).map((z: unknown) => String(z).toUpperCase().slice(0, 6)).filter(Boolean).slice(0, 20);
+      const { data, error } = await db.rpc("make_area_campaign", { p_property_id: Number(b.id), p_radius: Math.max(50, Math.min(1000, Math.round(Number(b.radius) || 800))), p_zones: zones.length ? zones : null });
+      if (error) return json({ error: error.message }, 400); if ((data as any)?.error) return json({ error: (data as any).error }, 400); return json(data);
+    }
     if (b.action === "fire") { if (!EVENTS.includes(String(b.event))) return json({ error: "Unknown event" }, 400); return json({ sent: await fire(String(b.event), b.data ?? {}) }); }
     if (b.action === "test") { if (!["zapier", "slack", "notion"].includes(kind)) return json({ error: "Unknown integration" }, 400);
       const it = await row(kind); if (it?.status !== "connected") return json({ error: "Turn it on first" }, 400);
