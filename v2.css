@@ -3756,3 +3756,11 @@ html button.zc82 b{font-weight:700}html button.zc82 span{color:var(--t2,#9ca3af)
 html button.zc82.on{background:#1d3a6b;border-color:#3b82f6}html button.zc82.on span,html button.zc82.on em{color:#cfe0ff}
 html button.zx82{margin-left:auto;background:none;border:0;color:#7fb0ff;font-size:13px;cursor:pointer;padding:0;width:auto;min-height:0}
 html .df82{padding:8px 12px 4px;border-top:1px solid var(--line2,#2a2f3a)}html .df82 .zc82 span{display:none}
+
+/* HAY-88: pipeline rows line up. The photo and name start at the same spot on every row (they were centred, so short
+   names sat further right) and a long name ends in … instead of being cut off */
+html .ltab3.l54 .lt3 .n3{justify-content:flex-start!important}
+html .ltab3.l54 .lt3 .n3 .nt42{flex:1 1 0;min-width:0;max-width:100%}
+html .ltab3.l54 .nn14{display:flex!important;flex-wrap:nowrap!important;align-items:center;max-width:100%;min-width:0;overflow:hidden}
+html .ltab3.l54 .nn14 b{flex:0 1 auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+html .ltab3.l15.l54 .ab15>.sp42{display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
