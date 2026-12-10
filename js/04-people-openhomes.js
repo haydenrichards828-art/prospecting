@@ -188,7 +188,7 @@ function impRows(rows){
     iDate=col(/enquir\w* ?date|^date|created|received|^when/), iNote=col(/message|comment|note|enquiry$|^enquiry ?text|^details/);
   const v=(r,i)=>i>=0?String(r[i]??'').trim():'';
   const out=rows.slice(hi+1).map(r=>{ const nm=[v(r,iFirst),v(r,iLast)].filter(Boolean).join(' ')||v(r,iName); const ph=[v(r,iMob),v(r,iPh)].find(x=>x.replace(/\D/g,'').length>=8)||'';
-    return {name:nm,phone:ph,email:v(r,iEm),enquired_on:impDate(v(r,iDate)),note:v(r,iNote)}; }).filter(x=>x.name||x.phone||x.email);
+    return {name:nm,phone:ph,email:v(r,iEm),enquired_on:impDate(v(r,iDate)),note:v(r,iNote)}; }).filter(x=>x.phone.replace(/\D/g,"").length>=8);
   S.imp=out; const wp=out.filter(x=>x.phone).length;
   $('#im_res').innerHTML=out.length?`<b>${out.length} people found</b>, ${wp} with a phone number.${out[0]?` First one reads as ${esc(out[0].name||'no name')}${out[0].phone?', '+esc(out[0].phone):''}.`:''}${iMob<0&&iPh<0?' <span style="color:var(--bad)">No phone column found.</span>':''}`:'No people found under the headings.';
   $('#im_go').disabled=!out.length; }
