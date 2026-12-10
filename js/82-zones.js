@@ -58,7 +58,7 @@
   for (const f of ['drawDropLayer', 'mapExtras3']) if (typeof window[f] === 'function') window[f] = (function(o){ return function(...a){ const r = o.apply(this, a); try { zoneOverlay(); } catch {} return r; }; })(window[f]);
   if (typeof window.drawDrops === 'function') window.drawDrops = (function(o){ return function(...a){ S.zl82L = null; const r = o.apply(this, a); [400, 1500, 4000].forEach(t => setTimeout(() => { try { zoneOverlay(); } catch {} }, t)); return r; }; })(window.drawDrops);
   if (typeof window.dfHTML5 === 'function') window.dfHTML5 = (function(o){ return function(){ const h = o.apply(this, arguments);
-    const row = `<div class="df82"><label class="dfr5"><input type="checkbox" ${S.zl82 ? 'checked' : ''} onchange="zl82(this.checked)"><span>Zoning and lot lines</span></label></div>`;
-    return h.replace(/<\/div>\s*$/, row + '</div>'); }; })(window.dfHTML5);
+    const row = `<label class="dfr5"><input type="checkbox" ${S.zl82 ? 'checked' : ''} onchange="zl82(this.checked)"><span>Zoning and lot lines</span></label>`;
+    return h.includes('class="dfb5x">') ? h.replace(/(<div class="dfb5x">[\s\S]*?)(<\/div><\/div>\s*$)/, `$1${row}$2`) : h.replace(/<\/div>\s*$/, row + '</div>'); }; })(window.dfHTML5);
   if (typeof window.dfActive5 === 'function') window.dfActive5 = (function(o){ return function(){ return o.apply(this, arguments) || !!S.zl82; }; })(window.dfActive5);
 })();
