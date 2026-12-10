@@ -53,24 +53,17 @@
     const ph = S.ib?.srv?.phone, mac = S.ib?.srv;
     if (x.error) return `<div class="in76"><div class="empty2">${ic2('warn', 28)}<b>Couldn't load integrations</b><small>${esc(x.error)}</small><button class="b2 pri" onclick="int76load().then(()=>viewSettings())">Try again</button></div></div>`;
     const feeds = (x.feeds || []).map(f => `<div class="fd76"><span class="dt76 ${f.ok ? 'ok' : f.last ? 'bad' : 'off'}"></span><span class="fl76"><b>${esc(f.label)}</b>${!f.ok && f.detail ? `<span>${esc(f.detail)}</span>` : ''}</span><span class="fa76">${f.last ? (f.ok ? 'Updated ' : f.late ? 'Late, last ran ' : 'Problem, ') + ago(f.last).toLowerCase() : 'Not running'}</span></div>`).join('');
-    return `<div class="in76"><p class="ih76">Connect Prospect to what you already use. Everything here works now, with nothing new to sign up for.</p>
+    return `<div class="in76">
       ${sec('Calendar and email',
         card('#e11d48', 'cal', 'Calendar', 'Appraisals, call backs and follow ups in Apple, Google or Outlook calendar', tog(cal.on, `int76flip('calendar',${!cal.on})`, 'Calendar'), 'int76cal()')
         + card('#2563eb', 'mail', 'Work email', 'The mailbox Hand over opens in, so it never goes from a personal one', tog(!!wm.addr, wm.addr ? `int76flip('workmail',false)` : 'int76mail()', 'Work email'), 'int76mail()'))}
       ${sec('Getting leads in',
-        card('#0d9488', 'send', 'Website enquiries', 'Enquiries from your website, Facebook or any form arrive as new leads', tog(lf.on, `int76flip('leadform',${!lf.on})`, 'Website enquiries'), 'int76form()')
-        + card('#d97706', 'plus', 'Import a file', 'RP Data, Pricefinder, CRM exports, CSV, Excel or PDF', '', 'setImport()')
-        + card('#16a34a', 'plus', 'Google Sheets', 'Bring leads in from a shared Google Sheet', '', 'setSheets()'))}
+        card('#0d9488', 'send', 'Website enquiries', 'Enquiries from your website, Facebook or any form arrive as new leads', tog(lf.on, `int76flip('leadform',${!lf.on})`, 'Website enquiries'), 'int76form()'))}
       ${sec('Phone',
         card('#7c3aed', 'user', 'Phone contacts', 'Your leads in your phone, so a call back shows who it is', '', 'int76vcf()')
         + card('#0284c7', 'phone', 'Texts from your phone', 'Replies to your texts come into Messages', tog(!!ph, 'phoneSetup()', 'Texts from your phone'), 'phoneSetup()')
         + card('#4f46e5', 'msg', 'iMessage on your Mac', 'Read and send iMessages from Prospect through your Mac', tog(!!(mac && mac.connected), 'set15Mac()', 'iMessage on your Mac'), 'set15Mac()'))}
-      ${sec('Reports and exports',
-        card('#15803d', 'chart', 'Spreadsheet export', 'Leads, appraisals and listings as a file for Excel or Numbers', '', 'int76csv()')
-        + card('#5e6ad2', 'flag', 'Linear', 'Problems reported from Support become Linear issues for your agents', tog(lin.on, 'int76linear()', 'Linear'), 'int76linear()'))}
-      ${sec('Keeping data up to date',
-        card('#dc2626', 'ban', 'Do Not Call Register', 'Checks every number before it goes on a list', tog(dn.on, 'int76dncr()', 'Do Not Call Register'), 'int76dncr()'))}
-      <div class="g2 fds76">${feeds}</div></div>`;
+      </div>`;
   }
 
   // ---------- Settings: an Integrations section like the others, its row opens the page ----------
@@ -85,7 +78,7 @@
       if (!m.querySelector('#row76')){
         const heads = [...m.querySelectorAll('.sth2')], data = heads.find(h => /^Data$/.test(h.textContent.trim()));
         const n = S.int76 && !S.int76.error ? onCount(S.int76) + ' on' : '';
-        const html = `<div class="sth2">Integrations</div><div class="g2">${row2('#0d9488', 'send', 'Integrations', 'Calendar, work email, website enquiries, contacts, exports and data feeds', `<span class="sv2">${n}${chev2()}</span>`, "set76('int')").replace(/^<(\w+)/, '<$1 id="row76"')}</div>`;
+        const html = `<div class="sth2">Integrations</div><div class="g2">${row2('#0d9488', 'send', 'Integrations', '', `<span class="sv2">${n}${chev2()}</span>`, "set76('int')").replace(/^<(\w+)/, '<$1 id="row76"')}</div>`;
         (data || heads[heads.length - 1])?.insertAdjacentHTML('beforebegin', html);
         if (!S.int76) load().then(() => { const v = document.querySelector('#row76 .sv2'); if (v && S.int76 && !S.int76.error) v.innerHTML = onCount(S.int76) + ' on' + chev2(); });
       }
