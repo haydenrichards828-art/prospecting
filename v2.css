@@ -3731,3 +3731,6 @@ html .bk76{align-items:center!important}
 html .bk76 h2{margin:0!important;line-height:36px}html .bk76{margin:18px 0 8px}
 /* 11 Dec, Hayden: the report box shows one border only; the title and detail fields inside it never draw their own */
 html .cb43 .tt43,html .cb43 .fd43,html .cb43 .tt43:focus,html .cb43 .fd43:focus,html .cb43 .tt43:focus-visible,html .cb43 .fd43:focus-visible{outline:none!important;border:0!important;box-shadow:none!important;background:transparent!important}
+/* 11 Dec: one border only, everywhere. A borderless field never rings itself; the box around it lights up (js/80-one-border.js) */
+html .nf80,html .nf80:focus,html .nf80:focus-visible{outline:none!important;box-shadow:none!important}
+html .fw80{border-color:#93c0ff!important}

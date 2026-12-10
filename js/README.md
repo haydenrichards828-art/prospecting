@@ -45,3 +45,4 @@ New work goes in a new numbered file (or the end of 14) rather than in the middl
 | 77-fresh.js | Always the newest version: a few seconds after opening, checks the live page once and reloads once if it lists newer files. Loads last so it sees every file (was 42-fresh.js, which shared its number with 42-standard.js) |
 
 Every file has its own number. tools/dead_code.js (step 11 of tools/check.sh) fails when two files share a number, two scripts declare the same global, or a new window.f replaces an older one without calling it (delete the old one instead of leaving it behind) (HAY-80).
+| 80-one-border.js | One border only: a borderless field never draws its own focus ring, the box around it lights up. Do not add per screen focus CSS for fields inside a bordered box |
