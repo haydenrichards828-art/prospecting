@@ -3925,3 +3925,10 @@ html #sheet.s70.p54 .lsub .tg23 .ta23{padding:0!important;width:28px;justify-con
 #sheet .nt7>.na73,#sheet .nt7>.ne67,#sheet .nt7>.nd46{height:24px!important;width:24px!important;min-height:0!important;margin:-4px 0!important;padding:0!important;display:inline-flex;align-items:center;justify-content:center}
 #sheet .nt7>time{line-height:16px}
 #sheet .nt7::before{top:3.5px}
+/* Note composer (js/85): one rounded box holding the note and the attach button */
+#sheet .cm85{display:flex;flex-direction:column;border:1px solid #2a313b;border-radius:8px!important;background:#161b22;margin-top:4px;cursor:text}
+#sheet .cm85 textarea#ln_body{border:0!important;border-left:0!important;outline:0!important;box-shadow:none!important;background:transparent!important;border-radius:8px 8px 0 0!important;padding:12px 14px 4px!important;min-height:52px!important;resize:none;font-size:14px;line-height:1.45}
+#sheet .cm85 .nc73{margin:0!important;padding:4px 8px 8px;cursor:default}
+#sheet .cm85 .nc73 button,html #sheet .cm85 .nc73 button{width:28px;height:28px;border:0!important;background:transparent!important;color:#8b95a3;border-radius:6px!important}
+#sheet .cm85 .nc73 button:hover{background:rgba(255,255,255,.07)!important;color:#e6e9ee}
+#sheet .cm85.fw80,#sheet .cm85:focus-within{border-color:#93c0ff}

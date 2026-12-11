@@ -18,7 +18,7 @@
     const open = !nb.querySelector('.nmore7');
     const ta = document.getElementById('ln_body'); const t = document.createElement('template'); t.innerHTML = notesBlock7(l);
     const fresh = t.content.firstElementChild; if (open) { fresh.querySelector('.nmore7')?.remove(); fresh.querySelectorAll('.nl7[hidden]').forEach(o => o.hidden = false); }
-    if (ta && ta.parentNode === nb) fresh.appendChild(ta); nb.replaceWith(fresh);
+    const keep = ta && (ta.closest('.cm85') || ta); if (keep && keep.parentNode === nb) fresh.appendChild(keep); nb.replaceWith(fresh);
     if (ta) ta.placeholder = (l.notes || []).length ? 'Add a note' : 'What did they say?'; }
 
   window.noteDel46 = {
