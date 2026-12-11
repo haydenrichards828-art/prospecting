@@ -206,7 +206,7 @@ body.h-dialer .wrap{padding-bottom:16px!important}
 <link rel="preload" href="js/01-base.js?v=485" as="script">
 <link rel="preload" href="js/02-calls.js?v=466" as="script">
 <link rel="preload" href="js/03-leads-pipeline-settings.js?v=450" as="script">
-<link rel="stylesheet" href="v2.css?v=575">
+<link rel="stylesheet" href="v2.css?v=576">
 <script>/* New look switch: ?look=old turns it off, ?look=new turns it on; remembered on this device */
 (function(){try{var q=new URLSearchParams(location.search).get('look');if(q)localStorage.setItem('look',q);if(localStorage.getItem('look')!=='old')document.documentElement.classList.add('nl')}catch(e){document.documentElement.classList.add('nl')}})();</script>
 <link rel="stylesheet" href="look.css?v=15">
@@ -702,7 +702,7 @@ async function record(id, o, cb){
   const apply = (v)=>{ if(window.markLocal6) markLocal6(id,v); copies().forEach(x=>x.today_outcome=v); (S.callbacks||[]).filter(x=>x.property_id===id).forEach(c=>{ c.today_outcome=v; c.done=!!v; });
     if(S.ov){ const d=v?1:-1; S.ov.today_calls+=d; if(o!=="no_answer") S.ov.today_connected+=d; if(o==="appraisal") S.ov.today_appraisals+=d; } };
   apply(o); delete notes[id];
-  if (navigator.vibrate) try{ navigator.vibrate(12); }catch{}
+  try{ if (window.buzz62) buzz62(o); else if (navigator.vibrate) navigator.vibrate(12); }catch{}   // HAY-62: js/83-buzz-pull.js picks the pattern
   const redraw = ()=>{ if (S.tab==="calls") { drawList(); drawProg(); if (S.dialer) scrollTo(0,0); } else render(); };
   redraw();
   try {
@@ -1451,7 +1451,7 @@ if (!DEMO && "serviceWorker" in navigator && location.protocol==="https:") navig
 <script src="js/48-listing-agents.js?v=422"></script>
 <script src="js/49-popups.js?v=422"></script>
 <script src="js/50-id4me.js?v=422"></script>
-<script src="js/51-support.js?v=552"></script>
+<script src="js/51-support.js?v=553"></script>
 <script src="js/52-call-board.js?v=472"></script>
 <script src="js/53-calls-list.js?v=436"></script>
 <script src="js/54-fold-groups.js?v=442"></script>
@@ -1483,6 +1483,7 @@ if (!DEMO && "serviceWorker" in navigator && location.protocol==="https:") navig
 <script src="js/80-one-border.js?v=1"></script>
 <script src="js/81-reference.js?v=1"></script>
 <script src="js/82-zones.js?v=6"></script>
+<script src="js/83-buzz-pull.js?v=1"></script>
 <script>
 // If one of the app's files failed to load (a dropped connection, or GitHub mid update), reload once instead of
 // showing a half working screen. A second failure in a row is left alone so it can't loop.

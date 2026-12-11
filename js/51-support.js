@@ -46,7 +46,9 @@ const NEWS43 = [
     small: [
       ['Data', 'Sales from the last four weeks were missing and are now in, so call lists and card drops know about every recent sale.', 'fix'],
       ['Calls', 'The first call tip and the Undo on Skip are gone from the call screen.'],
-      ['Calls', 'Booking an appraisal drops down a calendar with the hour under it, instead of a pop up.']] },
+      ['Calls', 'Booking an appraisal drops down a calendar with the hour under it, instead of a pop up.'],
+      ['Calls', 'On a phone, pull the call list down to refresh it.'],
+      ['Calls', 'On Android the phone gives a small buzz when a call is logged, and a longer one for a Lead or an Appraisal.']] },
   { date: '30 Nov to 6 Dec 2026', title: 'Support and handovers',
     intro: ['When a lead needs another team, you can now hand it over with everything they need to pick it up. The new Support tab puts help, quick fixes and a direct line to Hayden in one place.',
       'The call screen was also rebuilt so the person and the home sit side by side, with the street\'s sales right there while you talk.'],

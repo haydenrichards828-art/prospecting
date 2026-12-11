@@ -46,5 +46,6 @@ New work goes in a new numbered file (or the end of 14) rather than in the middl
 
 Every file has its own number. tools/dead_code.js (step 11 of tools/check.sh) fails when two files share a number, two scripts declare the same global, or a new window.f replaces an older one without calling it (delete the old one instead of leaving it behind) (HAY-80).
 | 80-one-border.js | One border only: a borderless field never draws its own focus ring, the box around it lights up. Do not add per screen focus CSS for fields inside a bordered box |
+| 83-buzz-pull.js | Phone buzz by result (light for everyday results, double for a Lead, longer for an Appraisal, Listed or Sold; record() calls buzz62), the page switch rises in (CSS on .pg54), and pull down to refresh the phone call list (HAY-62) |
 
 **Minimal text (Hayden, 11 Dec, a law):** labels only. No explanation lines, hints or helper sentences on any screen.

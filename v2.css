@@ -3514,7 +3514,7 @@ html #sheet.s70 .lhead>.lsub{flex:1 0 100%;order:9;width:100%;margin-top:8px}
 .pr71 em{font-style:normal;color:#6b7380;font-size:12px}.pr71>svg{color:#60a5fa}
 .pd71{flex:none;width:9px;height:9px;border-radius:50%;display:inline-block}
 .ps71{flex:none;position:relative;width:34px;height:20px;border-radius:999px;background:#3a414c;transition:background .15s}
-.ps71::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .15s}
+.ps71::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .15s cubic-bezier(.2,.8,.2,1)}
 .pr71.on .ps71{background:#2563eb}.pr71.on .ps71::after{transform:translateX(14px)}
 .pn71{color:#93c0ff}.pe71{padding:12px 8px;color:#8b93a1;font-size:13px;margin:0}
 @media (prefers-reduced-motion:reduce){.ps71,.ps71::after{transition:none}}
@@ -3767,3 +3767,15 @@ html .ltab3.l54 .nn14{display:flex!important;flex-wrap:nowrap!important;align-it
 html .ltab3.l54 .nn14 b{flex:0 1 auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 html .ltab3.l15.l54 .ab15>.sp42{display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 html .zn82{margin:2px 0 4px 28px;font-size:12px;color:var(--t2,#9ca3af)}
+/* HAY-62 (10 Dec): page switch fades and rises a touch; pull down to refresh the phone call list (js/83-buzz-pull.js) */
+#main.pg54{animation:pg62 .2s cubic-bezier(.2,.8,.2,1)}
+@keyframes pg62{from{opacity:0;transform:translateY(6px)}}
+@media (prefers-reduced-motion:reduce){#main.pg54{animation:pg54 .15s ease-out}}
+.ptr62{position:fixed;left:50%;z-index:60;width:40px;height:40px;display:grid;place-items:center;background:#232933;color:#60a5fa;border-radius:4px;box-shadow:0 2px 10px rgba(0,0,0,.45);pointer-events:none;transition:background-color .15s,color .15s}
+.ptr62 svg{transform:rotate(var(--r,0deg))}
+.ptr62.arm62{background:#2563eb;color:#fff}
+.ptr62.ok62{background:#16a34a;color:#fff}
+.ptr62.ok62 svg{animation:ok8 .2s cubic-bezier(.2,.8,.2,1)}
+.ptr62.go62{transition:transform .2s cubic-bezier(.2,.8,.2,1),opacity .15s ease-out,background-color .15s}
+@media (prefers-reduced-motion:no-preference){.ptr62.spin62 svg{animation:sp8 .6s linear infinite}}
+#main.ptrb62{transition:translate .2s cubic-bezier(.2,.8,.2,1)}
