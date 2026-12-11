@@ -47,13 +47,13 @@ function kind16(k){ const a = S.ad16; a.kind = k;
   const noteL = () => `<label class="fl2"><textarea id="ap_note" rows="1" data-grow placeholder="Notes" aria-label="Notes"></textarea></label>`;
   const tags = () => `<div class="fl2 aw16"><input id="ad_tag" list="ad_tl" maxlength="30" autocomplete="off" placeholder="Tags, press Enter" aria-label="Tags" onkeydown="AD16.tagKey(event)">
       <datalist id="ad_tl">${tagList20().map(t => `<option value="${esc(t)}">`).join('')}</datalist><div class="ch16 wrap tg20" id="ad_tags"></div></div>`;
-  const side = `<div class="ch16 sd16" id="ad_side">${[['seller', 'Selling'], ['buyer', 'Buying']].map(([v, l]) => `<button type="button" class="${a.side === v ? 'on' : ''}" onclick="AD16.side('${v}')">${l}</button>`).join('')}</div>`;
+  const side = `<div class="ch16 sd16" id="ad_side">${[['seller', 'Selling'], ['buyer', 'Buying'], ['both', 'Both']].map(([v, l]) => `<button type="button" class="${a.side === v ? 'on' : ''}" onclick="AD16.side('${v}')">${l}</button>`).join('')}</div>`;
   let h = '';
   if (k === 'callback') h = `<div class="fl2">Call them back in${chips('ad_when', LATER.map(([l, m]) => [m, l]), 'when', a.whenM, 'g4')}
       <label class="pd16"><span>Or pick a date</span><input type="date" id="ad_date" onchange="AD16.date(this.value)"></label></div>${note('Sold 12 Smith St in November, wants a check in')}`;
   if (k === 'lead' && a.side === 'seller') h = `<div class="gr16 ld20">${fu()}${tf()}${src()}</div><div class="gr16 nt16">${tags()}${noteL()}</div>`;
   // buyer: two fields per row so it fits on one screen
-  if (k === 'lead' && a.side === 'buyer') h = `<div class="gr16 bd20"><label class="fl2"><input id="ad_max" inputmode="decimal" placeholder="Budget up to" aria-label="Budget up to, like 900k"></label>
+  if (k === 'lead' && (a.side === 'buyer' || a.side === 'both')) h = `<div class="gr16 bd20"><label class="fl2"><input id="ad_max" inputmode="decimal" placeholder="Budget up to" aria-label="Budget up to, like 900k"></label>
       <div class="fl2 aw16"><input id="ad_subq" placeholder="Suburbs they want" aria-label="Suburbs they want" autocomplete="off" oninput="AD16.subq(this.value)"><div id="ad_subhits" class="qhits2"></div><div class="ch16 wrap" id="ad_subs"></div></div></div>
       <div class="gr16 bf16"><div class="fl2">Bedrooms${chips('ad_beds', [[1, '1+'], [2, '2+'], [3, '3+'], [4, '4+']], 'beds', a.beds, 'g4')}</div>${fu()}</div>
       <div class="gr16 b20">${tf()}${src()}</div><div class="gr16 nt16">${tags()}${noteL()}</div>`;
@@ -62,7 +62,7 @@ function kind16(k){ const a = S.ad16; a.kind = k;
   if (k === 'appraisal') h = when16() + src();
   if (k === 'listed' || k === 'sold') h = src();
   $('#ad_more').innerHTML = h; subs16(); tags20();
-  $('#ap_go').textContent = { callback: 'Add to call backs', lead: a.side === 'buyer' ? 'Add buyer lead' : 'Add seller lead', appraisal: 'Add to Appraisals', listed: 'Add to Listings', sold: 'Add to Sold' }[k];
+  $('#ap_go').textContent = { callback: 'Add to call backs', lead: a.side === 'buyer' ? 'Add buyer lead' : a.side === 'both' ? 'Add lead' : 'Add seller lead', appraisal: 'Add to Appraisals', listed: 'Add to Listings', sold: 'Add to Sold' }[k];
   const ao = $('#ap_addr'); if (ao) ao.placeholder = k === 'lead' && a.side === 'buyer' ? 'Address (optional)' : 'Address'; }
 // Appraisal time without typing (1 Dec): the browser's date box wanted mm/dd/yyyy typed in and wouldn't let you
 // delete. Now: tap a day (the next two weeks), tap a time, fine tune the minutes. Tap a picked day again to clear it.
@@ -149,9 +149,9 @@ async function save(){ const a = S.ad16, v = id => ($('#' + id)?.value || '').tr
   if (a.kind === 'lead'){ const kindL = a.side;
     if (!name && !phone && !addr) return phoneBad($('#ap_name'), 'Add a name, phone or address.');
     const src = SRC.find(s => s[0] === a.src);
-    const lead = { name: name || null, phone: phone ? phone.replace(/[^\d+]/g, '') : null, address: addr || null, suburb: sub || null, lead_type: kindL === 'buyer' ? 'Buyer' : 'Potential Vendor', source: src ? src[2] : null, temperature: 'Warm', follow_up: addDaysKey(a.fu) };
+    const lead = { name: name || null, phone: phone ? phone.replace(/[^\d+]/g, '') : null, address: addr || null, suburb: sub || null, lead_type: kindL === 'buyer' ? 'Buyer' : kindL === 'both' ? 'Buyer/Vendor' : 'Potential Vendor', source: src ? src[2] : null, temperature: 'Warm', follow_up: addDaysKey(a.fu || 3) };   // 11 Dec: everyone gets a follow up date
     if (a.tf) lead.timeframe = a.tf; tagAdd();
-    if (kindL === 'buyer'){ const buy = {}, mx = qaMoney(v('ad_max')); if (mx) buy.max = mx; if (a.beds) buy.beds = a.beds; if (a.subs.length) buy.suburbs = a.subs; if (Object.keys(buy).length) lead.buy = buy; }
+    if (kindL === 'buyer' || kindL === 'both'){ const buy = {}, mx = qaMoney(v('ad_max')); if (mx) buy.max = mx; if (a.beds) buy.beds = a.beds; if (a.subs.length) buy.suburbs = a.subs; if (Object.keys(buy).length) lead.buy = buy; }
     busy(true); try { const r = await api('save_lead', { lead, property_id: a.pid || undefined }); if (note) await api('lead_note', { id: r.id, body: note, follow_up: lead.follow_up });
       if (a.tags.length) try { await api('set_tags', { id: r.id, tags: a.tags }); } catch {}
       await loadLeads(); closeOv(); if (S.tab === 'leads') drawLeads(); if (S.tab === 'pipeline') render(); toast2(r.existing ? 'Already a lead, updated' : `Added ${name || addr || 'lead'}`, 'Open', () => openLead(r.id)); }

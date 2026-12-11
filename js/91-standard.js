@@ -81,14 +81,19 @@
   const day = k => k ? dayK3(k).replace(/^\w+ /, '') : '';
   const dayOf = iso => iso ? day(sydInput(new Date(iso)).slice(0, 10)) : '';
   const price = x => x.appr_low ? money(+x.appr_low) + (x.appr_high && +x.appr_high !== +x.appr_low ? ' to ' + money(+x.appr_high) : '') : '';
-  const tile = (ic, k, v, on, add) => `<button class="t91" onclick="${on}">${ic2(ic, 16)}<span><i>${esc(k)}</i><b class="${add ? 'add' : ''}">${esc(v)}</b></span></button>`;
+  const tile = (ic, k, v, on, add) => `<button class="t91" onclick="${on}">${ic2(ic, 16)}<span><i>${esc(k)}</i><b class="${add === 'od' ? 'od' : add ? 'add' : ''}">${esc(v)}</b></span></button>`;
   function section(l, x){ const pid = x.property_id, s = x.stage, src = SOURCES[x.source || 'calls'] || 'Other', t = [];
     if (s === 'appraisal'){
       t.push(x.appraised_on ? tile('appr', 'Appraised', day(x.appraised_on), `apprEdit39(${pid})`) : x.appt_at ? tile('cal', 'Booked', apptTxt2(x.appt_at), `ff40(${l.id},'ap')`) : tile('cal', 'Booked', 'Add time', `ff40(${l.id},'ap')`, 1));
-      t.push(tile('chart', 'Our price', price(x) || 'Add', `apprEdit39(${pid})`, !price(x)));
+      // 11 Dec: an appraisal whose time has passed with no result is flagged here as it is on the lists
+      const late = !x.appraised_on && window.apprNoResult39 && apprNoResult39(x);
+      t.push(late ? tile('chart', 'Result', 'Add the result', `apprEdit39(${pid})`, 'od') : tile('chart', 'Our price', price(x) || 'Add', `apprEdit39(${pid})`, !price(x)));
       if (x.appraised_on) t.push(tile('flag', 'Deciding by', x.decide_by ? day(x.decide_by) : 'Add', `apprEdit39(${pid})`, !x.decide_by));
     } else if (s === 'listed'){ const n = x.listed_at ? Math.max(0, Math.round((Date.now() - Date.parse(x.listed_at)) / 864e5)) : null;
-      t.push(tile('star', 'Listed', dayOf(x.listed_at) || 'Date not set', '')); t.push(tile('clock', 'On market', n == null ? 'Not known' : n === 1 ? '1 day' : n + ' days', ''));
+      // 11 Dec: a listing nobody has spoken to in a week is flagged, the same rule that makes it Overdue on Listings
+      const last = [l.last_contact, x.last_call && sydInput(new Date(x.last_call)).slice(0, 10)].filter(Boolean).sort().pop(), q = last ? Math.round((Date.now() - Date.parse(last + 'T12:00:00')) / 864e5) : null;
+      t.push(tile('star', 'On market', n == null ? 'Not known' : n === 1 ? '1 day' : n + ' days', ''));
+      t.push(tile('phone', 'Spoke', last ? ago14(last) : 'Not yet', '', q == null || q >= 7 ? 'od' : ''));
     } else { const at = x[{ sold: 'sold_at', withdrawn: 'withdrawn_at', listed_other: 'listed_other_at', lost: 'lost_at' }[s]];
       t.push(tile(s === 'sold' ? 'tag' : 'x', PLAB[s], dayOf(at) || 'Date not set', ''));
       if (s === 'sold' && x.listed_at) t.push(tile('star', 'Listed', dayOf(x.listed_at), '')); }

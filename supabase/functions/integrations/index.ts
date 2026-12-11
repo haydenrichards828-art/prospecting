@@ -243,6 +243,9 @@ Deno.serve(async (req) => {
     if (b.action === "fu_time") { const t = b.time == null || b.time === "" ? null : String(b.time);
       if (t !== null && !/^([01]\d|2[0-3]):[0-5]\d$/.test(t)) return json({ error: "Bad time" }, 400);
       const { error } = await db.from("leads").update({ follow_up_time: t }).eq("id", Number(b.id)); if (error) return json({ error: error.message }, 400); return json({ ok: true }); }
+    // 11 Dec: possible duplicates of one person, and merging two people into one (the database picks which to keep)
+    if (b.action === "dupes") { const { data, error } = await db.rpc("lead_dupes", { p_id: Number(b.id) }); if (error) return json({ error: error.message }, 400); return json({ rows: data ?? [] }); }
+    if (b.action === "merge") { const { data, error } = await db.rpc("merge_leads", { p_a: Number(b.a), p_b: Number(b.b) }); if (error) return json({ error: error.message }, 400); return json({ id: data }); }
     // 11 Dec: the zone of every home on the card drop map, ids delta packed ("5,3,1" means 5, 8, 9)
     if (b.action === "drop_zones") {
       const { data, error } = await db.rpc("drop_zones"); if (error) return json({ error: error.message }, 400);
