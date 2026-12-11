@@ -46,7 +46,7 @@ async function one([w,h,dev,n,f]){const p=await b.newPage({viewport:{width:w,hei
   const flt=e=>e.closest('#sheet,.sheet,.k-menu,.k-toast,.k-selbar,[role=dialog],#toast,.menu,.lsheet')||['fixed','absolute','sticky'].includes(getComputedStyle(e).position);
   for(const e of root.querySelectorAll('*')){const cs=getComputedStyle(e),r=e.getBoundingClientRect();
    if(!r.width||!r.height||cs.visibility==='hidden'||r.bottom<0||r.top>innerHeight||e.closest('.leaflet-container,.maplibregl-map,svg'))continue;
-   if(/gradient/.test(cs.backgroundImage)&&!e.matches('.k-wait,.k-st,.skel,[class*=skel]')&&r.width>16&&r.height>16){ai++;aiw.push('gradient')}
+   if(/gradient/.test(cs.backgroundImage)&&!e.matches('.k-wait,.skel,[class*=skel]')&&r.width>16&&r.height>16){ai++;aiw.push('gradient')}
    if(cs.boxShadow!=='none'&&!flt(e)){const sh=cs.boxShadow.split(/,(?![^(]*\))/).filter(x=>!/inset/.test(x)).map(x=>(x.match(/(-?[\d.]+)px/g)||[]).map(parseFloat)).filter(v=>v.length>=3&&v[2]>=6);if(sh.length){ai++;aiw.push('shadow')}}
    if(!e.matches('svg *'))for(const v of [cs.paddingTop,cs.paddingLeft,cs.marginTop,cs.rowGap,cs.columnGap]){const n=parseFloat(v);if(v&&v!=='normal'&&n>0&&n<=48&&!GRID.has(Math.round(n))){offgrid++;break}}
    const c=rgb(cs.backgroundColor);if(c){const [s,l]=sat(c);if(s>.45&&l>.25&&l<.75&&!seen.some(x=>x.contains(e))){seen.push(e);colour+=Math.max(0,Math.min(r.right,innerWidth)-Math.max(r.left,0))*Math.max(0,Math.min(r.bottom,innerHeight)-Math.max(r.top,0));}}

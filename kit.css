@@ -115,9 +115,6 @@ textarea.k-field{resize:none;display:block}select.k-field{height:44px;padding:0 
  .k-pop,.k-rise,.k-slide{animation:k-fadein var(--k-base) linear}@keyframes k-fadein{from{opacity:0}}.k-btn.busy::after{animation-duration:4s}}
 
 /* ---------- Stage icon (11 Dec): how far along a person is, read without words, like Linear's status circles ---------- */
-/* Drawn by kStage() in kit.js. An empty ring is a lead; the ring fills as the deal moves; Sold is a full circle with a tick. */
-.k-st{flex:none;width:16px;height:16px;display:inline-block;vertical-align:-3px}
-.k-stage{display:inline-flex;align-items:center;gap:6px;height:22px;font-size:12px;font-weight:600;color:var(--k-t2);white-space:nowrap}
 
 /* Chip: a small pressable property under a name (follow up, timeframe, price), like Linear's property pills. */
 .k-chip{display:inline-flex;align-items:center;gap:6px;height:28px;min-height:0!important;padding:0 10px!important;border:0!important;border-radius:2px!important;background:var(--k-row)!important;color:var(--k-t1)!important;font:inherit;font-size:13px!important;font-weight:600;cursor:pointer;white-space:nowrap}

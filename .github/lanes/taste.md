@@ -14,7 +14,7 @@ After the quizzes Hayden found the app had too much colour and text that was too
 
 ## Linear is the reference (11 Dec)
 Hayden named Linear as the app to learn from: "amazing UI and animations, very thoughtful". 53 screenshots of it are in docs/design/linear (list 16, record page 21, inbox 04, board 18, pickers 38, command menu 25, settings 41, empty 10, toast 40, selection bar 47, phone 50 to 52). Take from it:
-- Status read without words: our stage icon (kStage in kit.js) is a ring that fills as the deal moves, like Linear's status circles. Use it wherever a stage shows.
+- No stage icon. Hayden rejected the stage ring (a circle that fills as the deal moves, like Linear's status circles) on 11 Dec. Don't take Linear's status circles.
 - Mostly grey, colour only where it means something (kit.js KIT.COLOUR). One icon per meaning (KIT.ICON).
 - Rows on one line where they fit, with the details lined up in columns from row to row.
 - The same toolbar in the same place on every list; group labels with a count and a +.

@@ -2,8 +2,8 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Prospect kit</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="kit.css?v=2">
-<script src="kit.js?v=2"></script>
+<link rel="stylesheet" href="kit.css?v=3">
+<script src="kit.js?v=3"></script>
 <style>
 /* the catalogue's own layout, not part of the kit */
 body{margin:0;background:var(--k-page);color:var(--k-t1);font:14px/1.45 Inter,system-ui,sans-serif}
@@ -57,8 +57,6 @@ section h3{margin:0 0 6px;font-size:16px}section p{margin:0;color:var(--k-t2);fo
 <div class="demo split"><div class="k-empty" style="background:var(--k-row)"><b>No appraisals booked</b><button class="k-btn"><i data-i="plus"></i>Add one</button></div>
 <div><div class="k-err"><i data-i="warn"></i>Can't reach the server</div></div></div></section>
 
-<section><div><h3>Stage icon</h3><p>How far along a person is, readable without words, like Linear's status circles. The ring fills as the deal moves. <code>kStage('Listed')</code>, or <code>kStageTag()</code> for the icon and name.</p></div>
-<div class="demo"><div id="stages" style="display:flex;flex-wrap:wrap;gap:8px 20px"></div></div></section>
 
 <section><div><h3>Icon dictionary</h3><p>One meaning, one icon, everywhere. <code>KIT.ICON</code> in kit.js. An icon is never used for anything else.</p></div>
 <div class="demo"><div id="icons" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:2px"></div></div></section>
@@ -97,7 +95,6 @@ section h3{margin:0 0 6px;font-size:16px}section p{margin:0;color:var(--k-t2);fo
 const svg=(n,s=16)=>`<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${P[n]||''}"/></svg>`;
 const alias={help:'warn',drop:'mail',x:'x'};
 const fill=root=>root.querySelectorAll('[data-i]').forEach(e=>{const s=svg(P[e.dataset.i]?e.dataset.i:alias[e.dataset.i]||e.dataset.i);if(e.tagName==='I')e.outerHTML=s;else e.innerHTML=s;});
-document.getElementById('stages').innerHTML=Object.keys(KIT.STAGE).map(k=>kStageTag(k)).join('');
 document.getElementById('icons').innerHTML=Object.entries(KIT.ICON).map(([m,n])=>`<div class="k-row" style="min-height:44px;padding:6px 10px!important"><span class="k-tile" data-i="${n}"></span><span class="k-sub" style="color:var(--k-t1)">${m.replace(/_/g,' ')}</span></div>`).join('');
 document.getElementById('colours').innerHTML=Object.entries(KIT.COLOUR).map(([m,c])=>`<div class="k-row" style="min-height:44px;padding:6px 10px!important"><span style="width:20px;height:20px;border-radius:2px;background:${c};flex:none"></span><span class="k-sub" style="color:var(--k-t1)">${m.replace(/_/g,' ')}</span></div>`).join('');
 const menu=`<button class="on" style="--c:#7C3AED"><i data-i="na"></i>No answer<kbd>1</kbd></button><button style="--c:#ff9aa6"><i data-i="x"></i>Not selling<kbd>2</kbd></button><button style="--c:#ffc864"><i data-i="clock"></i>Call back<kbd>3</kbd></button><button style="--c:#93c0ff"><i data-i="lead"></i>Lead<kbd>4</kbd></button><button style="--c:#7ee2a8"><i data-i="appr"></i>Appraisal<kbd>5</kbd></button>`;
