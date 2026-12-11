@@ -4227,3 +4227,11 @@ html body .ltab3 .lt3 .nn14>.r91,html body .ltab3 .lt3 .nn14>.s91{margin-left:0!
 #sheet .dp92 svg{color:#fbbf24;flex:none}#sheet .dp92 span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#sheet .dp92 i{font-style:normal;color:#a3acb9}
 #sheet .dp92 button{height:28px;padding:0 12px;border-radius:6px;border:1px solid #3a4350;background:#1b2028;color:#eef1f5;font-size:12px;font-weight:600;cursor:pointer}
 #sheet.lsheet.t89m>.dp92{padding-left:24px!important;padding-right:24px!important}
+/* 11 Dec: the result tints, one set for the whole app (Hayden picked W3 on the colour compass: warmer, two steps more
+   saturated, with a lighter scarlet and burnt orange, since dark red goes burgundy and dark orange goes brown). One tint per meaning: nothing happened violet, bad red, call back amber, lead blue, win green, other grey. */
+:root{--tna:#4e058c;--tns:#8d1a1e;--tcb:#8e4208;--tld:#143090;--tap:#004924;--tgr:#383739}
+.bar2x>button[onclick*="'no_answer'"]{--t:var(--tna)}.bar2x>button[onclick*="'not_interested'"]{--t:var(--tns)}
+.bar2x>button[onclick*="'call_back'"]{--t:var(--tcb)}.bar2x>button[onclick*="'lead'"]{--t:var(--tld)}.bar2x>button[onclick*="'appraisal'"]{--t:var(--tap)}
+html body #main .bar2x.bar2x.bar2x>button[onclick],html body .bar2x.bar2x.bar2x.bar2x>button[onclick]{background:var(--t,var(--c))!important;border:0!important;color:#fff!important}
+html body #main .bar2x.bar2x.bar2x>button[onclick]:hover,html body .bar2x.bar2x.bar2x.bar2x>button[onclick]:hover{background:var(--t,var(--c))!important;filter:brightness(1.15)!important}
+html body #sheet .dl91 .a91{background:var(--tap)}html body #sheet .dl91 .a91.mid{background:var(--tgr)}html body #sheet .dl91 .a91.nd{background:var(--tna)}html body #sheet .dl91 .a91.bad{background:var(--tns)}

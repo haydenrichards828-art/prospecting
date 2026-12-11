@@ -131,7 +131,7 @@ export const Facts = ({ items, joined }: { items: Fact[]; joined?: boolean }) =>
 
 // ---- results: one joined bar, negatives left and positives right (hard rule) ----
 // Every result has one meaning, and each meaning one tint everywhere in the app (Hayden, 11 Dec: "tinting like this
-// is good", the call screen's results): white bold words, the icon in a light shade of the same colour.
+// is good", then W3 on the colour compass: warmer, two steps more saturated): white bold words, the icon in a light shade of the same colour.
 //   nothing (No answer, No decision) violet, bad (Not selling, Lost) red, later (Call back) amber,
 //   lead (Lead) blue, win (Appraisal, Listed with us, Sold) green, none (Other agency, Withdrawn) grey.
 export type Meaning = 'nothing' | 'bad' | 'later' | 'lead' | 'win' | 'none';
@@ -140,8 +140,8 @@ const r = stylex.create({
   alone: { marginTop: 0, borderRadius: radius.box },
   btn: { flex: '1 1 0', minWidth: 0, height: '40px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: space.s3, borderWidth: 0, color: '#fff', fontSize: size.sm, fontWeight: 700, cursor: 'pointer', whiteSpace: 'nowrap', transitionProperty: 'filter, transform', transitionDuration: motion.quick, transitionTimingFunction: motion.ease, ':hover': { filter: 'brightness(1.15)' }, ':active': { transform: 'scale(0.97)' } },
   tall: { height: '64px', flexDirection: 'column', gap: space.s2, fontSize: size.md },
-  nothing: { backgroundColor: '#382566', '--ic': '#cbb0f8' }, bad: { backgroundColor: '#4f232f', '--ic': '#e6aeb7' }, later: { backgroundColor: '#4b2d19', '--ic': '#e1ba9d' },
-  lead: { backgroundColor: '#1a3366', '--ic': '#a8c1f7' }, win: { backgroundColor: '#153d2b', '--ic': '#a1ccb1' }, none: { backgroundColor: color.raised, '--ic': color.text2 },
+  nothing: { backgroundColor: '#4e058c', '--ic': '#cbb0f8' }, bad: { backgroundColor: '#8d1a1e', '--ic': '#f5b3b0' }, later: { backgroundColor: '#8e4208', '--ic': '#f6c79d' },
+  lead: { backgroundColor: '#143090', '--ic': '#a8c1f7' }, win: { backgroundColor: '#004924', '--ic': '#a1ccb1' }, none: { backgroundColor: '#383739', '--ic': color.text2 },
   ic: { color: 'var(--ic)', display: 'flex' },
 });
 export type Result = { label: string; kind: Meaning; icon?: string };
