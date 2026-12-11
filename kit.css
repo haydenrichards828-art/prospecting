@@ -90,3 +90,50 @@ textarea.k-field{resize:none;display:block}select.k-field{height:44px;padding:0 
 .k-wait{height:56px;border-bottom:1px solid var(--k-line);background:linear-gradient(90deg,var(--k-row) 0 30%,transparent 30%) 16px 50%/60% 14px no-repeat}
 @media (max-width:899px){.k-row{min-height:60px}.k-tabs>button{height:48px;font-size:13px!important;flex-direction:column;gap:2px}}
 @media (prefers-reduced-motion:reduce){.k-row,.k-btn,.k-tabs>button,.k-seg>button{transition:none}}
+
+/* ---------- States (11 Dec): every interactive part has hover, pressed, focus, disabled, busy and done ---------- */
+/* Motion, after Linear and the evidence in ui-evidence: fast, ease-out, only transform and opacity move, colour changes are linear.
+   Exits are faster than entrances. Things she does a hundred times a day (logging a call, switching tabs) do not animate. */
+:root{--k-quick:120ms;--k-base:180ms;--k-slow:240ms;--k-out:cubic-bezier(.23,1,.32,1)}
+.k-btn,.k-tabs>button,.k-seg>button,button.k-row,.k-chip{transition:background-color var(--k-quick) linear,color var(--k-quick) linear,box-shadow var(--k-quick) linear,transform 100ms var(--k-out)}
+.k-btn:active,.k-seg>button:active,.k-chip:active{transform:scale(.97)}
+.k-btn:focus-visible,.k-tabs>button:focus-visible,.k-seg>button:focus-visible,button.k-row:focus-visible,.k-chip:focus-visible{outline:2px solid var(--k-accT)!important;outline-offset:2px}
+.k-btn:disabled,.k-btn[aria-disabled=true],.k-seg>button:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.k-btn.busy{color:transparent!important;position:relative;pointer-events:none}
+.k-btn.busy::after{content:"";position:absolute;left:50%;top:50%;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:999px;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;animation:k-spin 2s linear infinite}
+@keyframes k-spin{to{transform:rotate(1turn)}}
+/* Menus and pop overs grow out of what opened them; toasts rise a little; side panels slide in. Add the class when it opens. */
+.k-pop{transform-origin:var(--k-origin,top left);animation:k-pop var(--k-base) var(--k-out)}
+@keyframes k-pop{from{opacity:0;transform:scale(.97)}}
+.k-rise{animation:k-rise var(--k-base) var(--k-out)}
+@keyframes k-rise{from{opacity:0;transform:translateY(8px)}}
+.k-slide{animation:k-slide var(--k-slow) var(--k-out)}
+@keyframes k-slide{from{transform:translateX(24px);opacity:0}}
+.k-out{animation:k-fade var(--k-quick) linear forwards}
+@keyframes k-fade{to{opacity:0}}
+@media (prefers-reduced-motion:reduce){.k-btn:active,.k-seg>button:active,.k-chip:active{transform:none}
+ .k-pop,.k-rise,.k-slide{animation:k-fadein var(--k-base) linear}@keyframes k-fadein{from{opacity:0}}.k-btn.busy::after{animation-duration:4s}}
+
+/* ---------- Stage icon (11 Dec): how far along a person is, read without words, like Linear's status circles ---------- */
+/* Drawn by kStage() in kit.js. An empty ring is a lead; the ring fills as the deal moves; Sold is a full circle with a tick. */
+.k-st{flex:none;width:16px;height:16px;display:inline-block;vertical-align:-3px}
+.k-stage{display:inline-flex;align-items:center;gap:6px;height:22px;font-size:12px;font-weight:600;color:var(--k-t2);white-space:nowrap}
+
+/* Chip: a small pressable property under a name (follow up, timeframe, price), like Linear's property pills. */
+.k-chip{display:inline-flex;align-items:center;gap:6px;height:28px;min-height:0!important;padding:0 10px!important;border:0!important;border-radius:2px!important;background:var(--k-row)!important;color:var(--k-t1)!important;font:inherit;font-size:13px!important;font-weight:600;cursor:pointer;white-space:nowrap}
+.k-chip:hover{background:var(--k-seg-hover)!important}.k-chip svg{width:14px;height:14px;flex:none;color:var(--c,var(--k-t2))}
+.k-chip.empty{color:var(--k-t3)!important}
+
+/* Menu: dark list that grows out of its button; icon, words, the key on the right, a tick on the current choice. */
+.k-menu{min-width:220px;padding:4px;background:#1f252e;border-radius:4px;box-shadow:0 0 0 1px #2c333d,0 8px 24px rgba(0,0,0,.4)}
+.k-menu>button{width:100%;height:36px;min-height:0!important;display:flex;align-items:center;gap:10px;padding:0 10px!important;border:0!important;border-radius:2px!important;background:none!important;color:var(--k-t1)!important;font:inherit;font-size:14px!important;text-align:left;cursor:pointer}
+.k-menu>button:hover,.k-menu>button.on{background:var(--k-seg-hover)!important}.k-menu>button svg{width:16px;height:16px;flex:none;color:var(--c,var(--k-t2))}
+.k-menu kbd{margin-left:auto;font:inherit;font-size:12px;color:var(--k-t3)}.k-menu .k-tick{margin-left:auto;color:var(--k-accT)}
+
+/* Toast: small, bottom corner, one line and one action. */
+.k-toast{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 6px 0 14px;background:#2a303a;border-radius:4px;box-shadow:0 8px 24px rgba(0,0,0,.4);font-size:14px;color:var(--k-t1)}
+.k-toast svg{width:16px;height:16px;color:var(--k-greenT)}.k-toast .k-btn{height:32px}
+
+/* Selection bar: floats at the bottom when rows are ticked. */
+.k-selbar{display:inline-flex;align-items:center;gap:2px;padding:4px;background:#1f252e;border-radius:4px;box-shadow:0 0 0 1px #2c333d,0 8px 24px rgba(0,0,0,.4)}
+.k-selbar>b{padding:0 12px;font-size:14px}.k-selbar .k-btn{height:36px}

@@ -11,6 +11,10 @@
 //   empty    share of the main area with nothing in it (taste: maximum use of space)
 //   sizes    distinct text sizes on screen
 //   scroll   pixels the screen or any panel scrolls by (must be 0 unless the list is meant to scroll)
+//   ai       things that make a screen look generated: gradients, soft shadows under things that are not pop ups, ALL CAPS labels, arrows on links (kit.html, Never)
+//   loose    text that lines up with nothing else on the screen (a left edge used once): lower is tidier
+//   offgrid  paddings, margins and gaps outside the spacing set 0 2 4 6 8 10 12 14 16 18 20 24 32 40
+//   icons    different icon sizes on the screen
 const {chromium}=require(process.env.PW||'playwright');const fs=require('fs'),path=require('path');
 const out=process.argv[2]||'/tmp/gallery';fs.mkdirSync(out,{recursive:true});
 // reuse the design check's list of screens and pop ups so both tools always cover the same ground
@@ -38,11 +42,18 @@ async function one([w,h,dev,n,f]){const p=await b.newPage({viewport:{width:w,hei
   if(pop&&!document.querySelector('#ov.show'))return null;
   const rgb=c=>{const x=(c||'').match(/[\d.]+/g);return x&&(x.length<4||+x[3]>.6)?x.slice(0,3).map(Number):null};
   const sat=([r,g,b])=>{const mx=Math.max(r,g,b)/255,mn=Math.min(r,g,b)/255,l=(mx+mn)/2,d=mx-mn;return [l===0||l===1?0:d/(1-Math.abs(2*l-1)),l]};
-  let colour=0,words=0,outline=0,round=0;const sizes=new Set();const seen=[];
+  let colour=0,words=0,outline=0,round=0,ai=0,offgrid=0;const aiw=[];const sizes=new Set(),isz=new Set(),lefts=new Map();const seen=[];const GRID=new Set([0,2,4,6,8,10,12,14,16,18,20,24,32,40]);
+  const flt=e=>e.closest('#sheet,.sheet,.k-menu,.k-toast,.k-selbar,[role=dialog],#toast,.menu,.lsheet')||['fixed','absolute','sticky'].includes(getComputedStyle(e).position);
   for(const e of root.querySelectorAll('*')){const cs=getComputedStyle(e),r=e.getBoundingClientRect();
    if(!r.width||!r.height||cs.visibility==='hidden'||r.bottom<0||r.top>innerHeight||e.closest('.leaflet-container,.maplibregl-map,svg'))continue;
+   if(/gradient/.test(cs.backgroundImage)&&!e.matches('.k-wait,.k-st,.skel,[class*=skel]')&&r.width>16&&r.height>16){ai++;aiw.push('gradient')}
+   if(cs.boxShadow!=='none'&&!flt(e)){const sh=cs.boxShadow.split(/,(?![^(]*\))/).filter(x=>!/inset/.test(x)).map(x=>(x.match(/(-?[\d.]+)px/g)||[]).map(parseFloat)).filter(v=>v.length>=3&&v[2]>=6);if(sh.length){ai++;aiw.push('shadow')}}
+   if(!e.matches('svg *'))for(const v of [cs.paddingTop,cs.paddingLeft,cs.marginTop,cs.rowGap,cs.columnGap]){const n=parseFloat(v);if(v&&v!=='normal'&&n>0&&n<=48&&!GRID.has(Math.round(n))){offgrid++;break}}
    const c=rgb(cs.backgroundColor);if(c){const [s,l]=sat(c);if(s>.45&&l>.25&&l<.75&&!seen.some(x=>x.contains(e))){seen.push(e);colour+=Math.max(0,Math.min(r.right,innerWidth)-Math.max(r.left,0))*Math.max(0,Math.min(r.bottom,innerHeight)-Math.max(r.top,0));}}
    const own=[...e.childNodes].filter(x=>x.nodeType===3).map(x=>x.textContent).join(' ').trim();
+   if(own&&cs.textTransform==='uppercase'&&/[a-z]{3}/i.test(own)){ai++;aiw.push('caps')}
+   if(own&&/→|->|⟶/.test(own)&&e.closest('a,button')){ai++;aiw.push('arrow')}
+   if(own&&r.width>8&&!e.closest('svg,textarea,input')){const k=Math.round(r.left/2)*2;lefts.set(k,(lefts.get(k)||0)+1)}
    if(own){sizes.add(cs.fontSize);if(own.split(/\s+/).length>=9&&!e.closest('textarea,input,.tx15,.bb15,.ni43,.sp43s,.nt,.note2,[data-user-text]'))words++;}
    const bw=['Top','Right','Bottom','Left'].every(s=>parseFloat(cs['border'+s+'Width'])>0&&cs['border'+s+'Style']!=='none'&&!/, 0\)$/.test(cs['border'+s+'Color']));
    if(bw&&!c&&r.width>40&&r.height>24&&!e.matches('input,select,textarea'))outline++;
@@ -52,15 +63,17 @@ async function one([w,h,dev,n,f]){const p=await b.newPage({viewport:{width:w,hei
   for(let y=Math.max(R.top,0)+8;y<Math.min(R.bottom,innerHeight);y+=24)for(let x=Math.max(R.left,0)+8;x<Math.min(R.right,innerWidth);x+=24){pts++;
    const hit=[[0,0],[-10,0],[10,0],[0,-8],[0,8]].some(([dx,dy])=>isFull(document.elementFromPoint(x+dx,y+dy)));if(!hit)empty++;}
   let scroll=Math.max(0,document.documentElement.scrollHeight-innerHeight);for(const e of document.querySelectorAll('#app *')){const cs=getComputedStyle(e);if(/(auto|scroll)/.test(cs.overflowY)&&e.clientHeight>0){scroll=Math.max(scroll,e.scrollHeight-e.clientHeight)}}
-  return {colour:Math.round(100*colour/area),words,outline,round,empty:pts?Math.round(100*empty/pts):0,sizes:sizes.size,scroll}},pop);
+  for(const g of root.querySelectorAll('svg')){const q=g.getBoundingClientRect();if(q.width&&q.width<=64&&q.bottom>0&&q.top<innerHeight&&!g.closest('.leaflet-container,.maplibregl-map'))isz.add(Math.round(q.width))}
+  const loose=[...lefts.values()].filter(v=>v===1).length;
+  return {colour:Math.round(100*colour/area),words,outline,round,empty:pts?Math.round(100*empty/pts):0,sizes:sizes.size,scroll,ai,aiw:[...new Set(aiw)].join(' '),loose,offgrid,icons:isz.size}},pop);
  const file=`${dev}-${n.replace(':','-')}.png`;await p.screenshot({path:path.join(out,file)});await p.close();
  if(m)res.push({dev,n,file,...m});else errs.push(dev+' '+n+': pop up did not open');}
 const q=[...jobs];await Promise.all(Array.from({length:5},async()=>{while(q.length)await one(q.shift())}));await b.close();
 res.sort((a,b)=>a.dev.localeCompare(b.dev)||a.n.localeCompare(b.n));fs.writeFileSync(path.join(out,'taste.json'),JSON.stringify(res,null,1));
-const cell=r=>`<figure><img src="${r.file}" loading="lazy"><figcaption><b>${r.n}</b> colour ${r.colour}% · sentences ${r.words} · outlines ${r.outline} · round ${r.round} · empty ${r.empty}% · sizes ${r.sizes}${r.scroll?` · <em>scroll ${r.scroll}</em>`:''}</figcaption></figure>`;
+const cell=r=>`<figure><img src="${r.file}" loading="lazy"><figcaption><b>${r.n}</b> colour ${r.colour}% · sentences ${r.words} · outlines ${r.outline} · round ${r.round} · empty ${r.empty}% · sizes ${r.sizes}${r.ai?` · <em>AI look ${r.ai} (${r.aiw})</em>`:''} · loose edges ${r.loose} · off grid ${r.offgrid} · icon sizes ${r.icons}${r.scroll?` · <em>scroll ${r.scroll}</em>`:''}</figcaption></figure>`;
 fs.writeFileSync(path.join(out,'index.html'),`<!doctype html><meta charset=utf-8><title>Prospect gallery</title><style>body{background:#0a0c0f;color:#a3acb9;font:13px Inter,system-ui;margin:16px}h2{color:#f2f4f7}div{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:12px}div.p{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}figure{margin:0}img{width:100%;display:block;border:1px solid #232831}b{color:#f2f4f7}em{color:#ff9aa6}</style><h2>Computer</h2><div>${res.filter(r=>r.dev==='desktop').map(cell).join('')}</div><h2>Phone</h2><div class=p>${res.filter(r=>r.dev==='phone').map(cell).join('')}</div>`);
 const avg=k=>(res.reduce((a,r)=>a+r[k],0)/Math.max(1,res.length)).toFixed(1);
-console.log(`${res.length} pictures in ${out}. Averages: colour ${avg('colour')}%, sentences ${avg('words')}, outlines ${avg('outline')}, round corners ${avg('round')}, empty ${avg('empty')}%, text sizes ${avg('sizes')}`);
-for(const k of ['colour','words','outline','round','empty']){const t=[...res].sort((a,b)=>b[k]-a[k]).slice(0,6);console.log(`worst ${k}: `+t.map(r=>`${r.dev[0]} ${r.n} ${r[k]}`).join(', '))}
+console.log(`${res.length} pictures in ${out}. Averages: colour ${avg('colour')}%, sentences ${avg('words')}, outlines ${avg('outline')}, round corners ${avg('round')}, empty ${avg('empty')}%, text sizes ${avg('sizes')}, AI look ${avg('ai')}, loose edges ${avg('loose')}, off grid ${avg('offgrid')}, icon sizes ${avg('icons')}`);
+for(const k of ['colour','words','outline','round','empty','ai','loose','offgrid','icons']){const t=[...res].sort((a,b)=>b[k]-a[k]).slice(0,6);console.log(`worst ${k}: `+t.map(r=>`${r.dev[0]} ${r.n} ${r[k]}`).join(', '))}
 const sc=res.filter(r=>r.scroll>0);if(sc.length)console.log('scrolls: '+sc.map(r=>`${r.dev[0]} ${r.n} ${r.scroll}`).join(', '));
 if(errs.length)console.log('could not open: '+[...new Set(errs)].join(' | '));})();

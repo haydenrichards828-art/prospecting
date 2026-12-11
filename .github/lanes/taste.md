@@ -12,6 +12,19 @@ After the quizzes Hayden found the app had too much colour and text that was too
 - Build every screen from the kit: kit.css, drawn live at kit.html. Use its k- classes instead of writing new looks. If a screen needs a part the kit does not have, add it to the kit first.
 - Before and after: run `NOPOP=1 node tools/with_server.js node tools/gallery.js /tmp/g` and `node tools/taste_gate.js /tmp/g`. No screen may get worse (more sentences, outlines, rounded corners, emptier or more colourful).
 
+## Linear is the reference (11 Dec)
+Hayden named Linear as the app to learn from: "amazing UI and animations, very thoughtful". 53 screenshots of it are in docs/design/linear (list 16, record page 21, inbox 04, board 18, pickers 38, command menu 25, settings 41, empty 10, toast 40, selection bar 47, phone 50 to 52). Take from it:
+- Status read without words: our stage icon (kStage in kit.js) is a ring that fills as the deal moves, like Linear's status circles. Use it wherever a stage shows.
+- Mostly grey, colour only where it means something (kit.js KIT.COLOUR). One icon per meaning (KIT.ICON).
+- Rows on one line where they fit, with the details lined up in columns from row to row.
+- The same toolbar in the same place on every list; group labels with a count and a +.
+- Menus with the key on the right and a tick on the current choice; small toasts with one action; a selection bar when rows are ticked.
+- Motion that is fast and quiet (kit.css motion tokens). Nothing animates on actions done a hundred times a day.
+Keep Hayden's own picks where Linear differs: square edges, blue for the current tab, rows flat on the page rather than inside a raised panel.
+
+## Never (the look of an app made by AI)
+Gradients or glow, soft shadows under things that are not pop ups, rows of identical cards with an icon in a circle and a line of text, big rounded corners, ALL CAPS labels, arrows on links, helper sentences, things fading in for show, generic words ("Get started", "Need help?"), everything centred. tools/gallery.js counts these as "AI look" and the gate fails a screen that adds one.
+
 ## The overall feel (strong, consistent across every round)
 - Solid filled blocks, not outlines. Separate things with dark filled areas, not borders or lines.
 - Joined, segmented bars: groups of buttons, tabs, choices and strips sit side by side with thin 2px gaps, like one connected control.

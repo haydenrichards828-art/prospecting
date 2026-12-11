@@ -147,3 +147,31 @@ One screen at a time, before and after screenshots, Hayden picks between options
 6. Stats.
 
 The 20 percent that does 80 percent: the kit and the gate (stops drift on every screen at once), deleting sentences (owner rule, cheap, every screen), one tab bar (seen on almost every screen), removing placeholder boxes (on the most used lists).
+
+### The kit, second pass (11 December, evening)
+
+Hayden named Linear as the reference ("amazing UI and animations, very thoughtful") and asked for screens that are recognisable without words, polished, and not looking made by AI. Added:
+
+- **Linear screenshots**: the 53 from the 4 Dec audit are in docs/design/linear. What Prospect takes from them and what it keeps of Hayden's own picks is in .github/lanes/taste.md, "Linear is the reference".
+- **Icon dictionary** (kit.js `KIT.ICON`): 37 meanings, each with exactly one of the app's icons. Two clashes found and fixed: handover now has two arrows (was the team icon) and email an @ (was the card drop envelope); both added to P2 in js/01-base.js.
+- **Colour dictionary** (`KIT.COLOUR`): main and selected blue, overdue and danger red, today light blue, done green, waiting amber, the five call result colours, and the nine stage colours from the organisation standard. Everything else is grey.
+- **Stage icon** (`kStage`, `kStageTag`): a ring that fills as the deal moves (empty Lead, quarter Appraisal booked, half Appraisal done, three quarters Listed, full with a tick Sold; dashed Not ready, arrow Listed elsewhere, dot Purchased, slash Do not contact), after Linear's status circles.
+- **States**: hover, pressed (scales to 0.97), keyboard focus ring, disabled, busy (a slow spinner, about 2 seconds a turn, the speed that feels shortest to wait for), done (green with a tick).
+- **Motion tokens**: 120ms colour changes, 180ms menus and toasts, 240ms side panels, one ease-out curve, only transform and opacity move, exits faster than entrances, nothing animates on logging a call or switching tabs, reduced motion keeps only fades. Durations follow the common convention (ui-evidence: 100 to 300ms for UI), not a measured optimum.
+- **New parts**: chip, menu (key on the right, tick on the current choice), toast with one action, selection bar.
+- **Never list**: on kit.html and in taste.md.
+- **New gallery measures**: AI look (gradients, soft shadows under in-page things, ALL CAPS, arrows on links), loose edges (text lining up with nothing), off grid spacing, icon sizes. The gate fails on any rise. First findings: the call screen's empty photo box is a gradient placeholder and uses 7 icon sizes; Add a person (pipeline) has 32 loose edges; Stats 27.
+
+### Making improvements stick
+
+Design audits usually fail for five reasons: the list is long and nothing on it gets finished; fixes drift back as other changes land; every choice becomes an argument; the redesign is too big to ship; nobody can tell whether it got better. Prospect's answer to each:
+
+| Why audits fail | What Prospect does |
+| --- | --- |
+| Nothing gets finished | One screen at a time, each finished and pushed the same day, with before and after screenshots |
+| Fixes drift back | The kit (agents build from it) and the gate (check.sh step 14 fails when a screen gets worse) |
+| Arguments over taste | Hayden picks between two real options; his pick is final; the taste file records it |
+| Too big to ship | No big redesign: small changes behind the same check, each easy to undo |
+| No proof | The gallery's numbers before and after, and the consistency score, on every change |
+
+Still open, waiting for Hayden: a nightly run of the gallery on GitHub that opens a Linear issue when a screen gets worse (agents push straight to main, so today the gate only works when an agent remembers to run check.sh).

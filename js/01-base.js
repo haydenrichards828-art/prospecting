@@ -23,7 +23,9 @@ const P2={
  eye:'M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6', fire:'M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-4-1-6 1-9z', drop:'M12 3l6 8a6 6 0 1 1-12 0z'
 };
 const ic2=(n,s=20,c='currentColor')=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${P2[n]||''}"/></svg>`;
-P2.ext='M12 6h-6a2 2 0 0 0 -2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-6M11 13l9 -9M15 4h5v5';   // HAY-58: leaves the app (Google Maps)
+P2.ext='M12 6h-6a2 2 0 0 0 -2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-6M11 13l9 -9M15 4h5v5';
+// 11 Dec kit: one icon per meaning (kit.js KIT.ICON): handover gets two arrows, email an @, so neither shares with team or card drops
+P2.swap='M7 7h13M16 3l4 4-4 4M17 17H4M8 13l-4 4 4 4'; P2.at='M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0M16 12v1.5a2.5 2.5 0 0 0 5 0V12a9 9 0 1 0-3.5 7.1';   // HAY-58: leaves the app (Google Maps)
 const desk2=()=>matchMedia('(min-width:900px)').matches;
 const OUT2=[
  {o:'no_answer',lab:'No answer',bg:'var(--na)',icon:'na',key:'1'},
