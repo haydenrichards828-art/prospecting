@@ -57,11 +57,17 @@
       if (m.isStyleLoaded()) go(); else m.once('idle', go); return; }
     if (S.map && window.L){ if (!S.zl82L) S.zl82L = leafLayers(); (S.zl82L || []).forEach(l => { const on = S.map.hasLayer(l); if (want && !on) l.addTo(S.map); if (!want && on) S.map.removeLayer(l); }); } }
   if (typeof window.layReset5 === 'function') window.layReset5 = (function(o){ return function(...a){ S.zl82 = false; try { localStorage.setItem('dp_zl82', '0'); } catch {} const r = o.apply(this, a); try { zoneOverlay(); } catch {} return r; }; })(window.layReset5);
+  // 11 Dec (Hayden): Clear all turns everything off (pins, heat, streets, appraisals and listings, sales, zoning), it doesn't put the defaults back
+  window.clear82 = function(){ S.mx = Object.fromEntries(Object.keys(MX5_DEF).map(k => [k, false])); try { mxSave5(); } catch {}
+    S.dlays = new Set(); try { laySave5(); } catch {} S.stiers = new Set(STREET_KEYS); try { localStorage.removeItem('dp_stiers'); } catch {}
+    S.zl82 = false; try { localStorage.setItem('dp_zl82', '0'); } catch {}
+    try { drawDropLayer(); } catch {} try { mapExtras3(); } catch {} try { zoneOverlay(); } catch {} try { dfRefresh5(); } catch {} };
   window.zl82 = v => { S.zl82 = v; try { localStorage.setItem('dp_zl82', v ? '1' : '0'); } catch {} zoneOverlay(); try { dfRefresh5(); } catch {} };
   for (const f of ['drawDropLayer', 'mapExtras3']) if (typeof window[f] === 'function') window[f] = (function(o){ return function(...a){ const r = o.apply(this, a); try { zoneOverlay(); } catch {} return r; }; })(window[f]);
   if (typeof window.drawDrops === 'function') window.drawDrops = (function(o){ return function(...a){ S.zl82L = null; const r = o.apply(this, a); [400, 1500, 4000].forEach(t => setTimeout(() => { try { zoneOverlay(); } catch {} }, t)); return r; }; })(window.drawDrops);
-  if (typeof window.dfHTML5 === 'function') window.dfHTML5 = (function(o){ return function(){ const h = o.apply(this, arguments);
+  if (typeof window.dfHTML5 === 'function') window.dfHTML5 = (function(o){ return function(){ let h = o.apply(this, arguments);
     const row = `<label class="dfr5"><input type="checkbox" ${S.zl82 ? 'checked' : ''} onchange="zl82(this.checked)"><span>Zoning and lot lines</span></label>`;
+    h = h.replace(/onclick="S\.mx=\{\.\.\.MX5_DEF\};mxSave5\(\);layReset5\(\)"/, 'onclick="clear82()"');
     return h.includes('class="dfb5x">') ? h.replace(/(<div class="dfb5x">[\s\S]*?)(<\/div><\/div>\s*$)/, `$1${row}$2`) : h.replace(/<\/div>\s*$/, row + '</div>'); }; })(window.dfHTML5);
   if (typeof window.dfActive5 === 'function') window.dfActive5 = (function(o){ return function(){ return o.apply(this, arguments) || !!S.zl82; }; })(window.dfActive5);
 })();
