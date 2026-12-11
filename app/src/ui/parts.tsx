@@ -130,15 +130,33 @@ export const Facts = ({ items, joined }: { items: Fact[]; joined?: boolean }) =>
       <span><span {...stylex.props(t.label)}>{x.label}</span><span {...stylex.props(t.value, x.tone === 'add' && t.add, x.tone === 'bad' && t.bad, x.tone === 'today' && t.today, !x.value && t.add)}>{x.value || 'Add'}</span></span></button>)}</div>;
 
 // ---- results: one joined bar, negatives left and positives right (hard rule) ----
+// Every result has one meaning, and each meaning has one colour everywhere in the app:
+//   bad (Not selling, Lost) red, none (No answer, Other agency, No decision, Withdrawn) grey,
+//   later (Call back) amber, lead (Lead) violet, win (Appraisal, Listed with us, Sold) green.
+// How strong that colour shows is the scheme, one for the whole app (Hayden picks): full, tint or quiet.
+export type Meaning = 'bad' | 'none' | 'later' | 'lead' | 'win';
+export type Scheme = 'full' | 'tint' | 'quiet';
 const r = stylex.create({
   bar: { display: 'flex', gap: '2px', marginTop: '2px', borderBottomLeftRadius: radius.box, borderBottomRightRadius: radius.box, overflow: 'hidden' },
-  btn: { flex: '1 1 0', minWidth: 0, height: '36px', borderWidth: 0, backgroundColor: { default: color.raised, ':hover': color.raised2 }, color: color.text1, fontSize: size.sm, fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap', ...press },
-  bad: { color: color.redText },
-  win: { backgroundColor: { default: color.green, ':hover': color.green }, color: '#fff' },
+  alone: { marginTop: 0, borderRadius: radius.box },
+  tall: { height: '52px' },
+  btn: { flex: '1 1 0', minWidth: 0, height: '36px', borderWidth: 0, backgroundColor: color.raised, color: color.text1, fontSize: size.sm, fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap', transitionProperty: 'filter, transform', transitionDuration: motion.quick, transitionTimingFunction: motion.ease, ':hover': { filter: 'brightness(1.12)' }, ':active': { transform: 'scale(0.97)' } },
+  // full: the meaning colour fills the button
+  fullBad: { backgroundColor: '#b91c1c', color: '#fff' }, fullLater: { backgroundColor: '#b45309', color: '#fff' }, fullLead: { backgroundColor: '#6d28d9', color: '#fff' }, fullWin: { backgroundColor: '#15803d', color: '#fff' },
+  // tint: a dark tint of the meaning colour with the colour in the words
+  tintBad: { backgroundColor: '#3a1d22', color: '#fca5a5' }, tintLater: { backgroundColor: '#3a2a16', color: '#fcd34d' }, tintLead: { backgroundColor: '#2c2145', color: '#c4b5fd' }, tintWin: { backgroundColor: '#163322', color: '#86efac' },
+  // quiet: grey; the colour only in the words, and the win filled
+  quietBad: { color: '#f87171' }, quietLater: { color: '#fbbf24' }, quietLead: { color: '#c4b5fd' }, quietWin: { backgroundColor: '#15803d', color: '#fff' },
 });
-export type Result = { label: string; kind: 'bad' | 'mid' | 'win' };
-export const Results = ({ items }: { items: Result[] }) =>
-  <div {...stylex.props(r.bar)}>{items.map(x => <button key={x.label} {...stylex.props(r.btn, x.kind === 'bad' && r.bad, x.kind === 'win' && r.win)}>{x.label}</button>)}</div>;
+const PICK: Record<Scheme, Record<Exclude<Meaning, 'none'>, keyof typeof r>> = {
+  full: { bad: 'fullBad', later: 'fullLater', lead: 'fullLead', win: 'fullWin' },
+  tint: { bad: 'tintBad', later: 'tintLater', lead: 'tintLead', win: 'tintWin' },
+  quiet: { bad: 'quietBad', later: 'quietLater', lead: 'quietLead', win: 'quietWin' },
+};
+export type Result = { label: string; kind: Meaning };
+export const Results = ({ items, scheme = 'quiet', alone, tall }: { items: Result[]; scheme?: Scheme; alone?: boolean; tall?: boolean }) =>
+  <div {...stylex.props(r.bar, alone && r.alone)}>{items.map(x =>
+    <button key={x.label} {...stylex.props(r.btn, tall && r.tall, x.kind !== 'none' && r[PICK[scheme][x.kind]])}>{x.label}</button>)}</div>;
 
 // ---- notes ----
 const n = stylex.create({

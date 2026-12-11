@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Frame, Brand, NavItem, Grow } from './ui/parts';
 import { PipelineList, PersonPanel } from './screens/Pipeline';
 import { DEALS } from './data';
+import { Buttons } from './screens/Buttons';
 import { applyTheme, PRESETS } from './theme';
 
 type Tab = 'appraisal' | 'listed' | 'sold';
@@ -16,6 +17,7 @@ export default function App() {
   useEffect(() => { applyTheme(PRESETS[theme] || PRESETS.cool); }, [theme]);
   const go = (t: Tab) => { setTab(t); setOpen(first(t)); };
   const d = DEALS.find(x => x.id === open);
+  if (q.get('view') === 'buttons') return <Buttons />;
   return <Frame title={TITLE[tab]}
     side={<><Brand />
       <NavItem icon="phone" label="Calls" />
