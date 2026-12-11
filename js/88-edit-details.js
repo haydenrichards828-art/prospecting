@@ -1,0 +1,33 @@
+// Editing their details (11 Dec, Hayden: "we need to make the editing process better").
+// The pencil opens a small form: each box has its label (Name, Phone, Address, Suburb, Type, Source), and Save and Cancel
+// buttons, so it is clear when it is saved. Timeframe and motivation are left out here: What we know already has them.
+(function(){
+  const LAB = { d_name: 'Name', d_phone: 'Phone', d_address: 'Address', d_suburb: 'Suburb', d_lead_type: 'Type', d_source: 'Source' };
+  function form(){ const d = document.getElementById('deditor'); if (!d || d.dataset.f88) return; d.dataset.f88 = 1; d.classList.add('f88');
+    const g = document.createElement('div'); g.className = 'g88';
+    Object.entries(LAB).forEach(([id, lab]) => { const el = d.querySelector('#' + id); if (!el) return;
+      const w = document.createElement('label'); w.className = 'l88'; w.innerHTML = `<span>${lab}</span>`; w.append(el); el.removeAttribute('placeholder'); if (el.tagName === 'SELECT'){ const e0 = el.querySelector('option[value=""]'); if (e0) e0.textContent = 'Not set'; }
+      if (id === 'd_suburb'){ const sg = d.querySelector('.sugg2'); if (sg) w.append(sg); }
+      g.append(w); });
+    const rest = document.createElement('div'); rest.hidden = true;   // timeframe and motivation stay in the form data, just not shown
+    ['#d_timeframe', '#d_motivation'].forEach(s => { const e = d.querySelector(s); if (e) rest.append(e); });
+    d.querySelectorAll(':scope > .lrow2, :scope > .lrow3').forEach(r => { if (!r.querySelector('input:not([type=hidden]), select, textarea')) r.remove(); });
+    d.prepend(g); d.append(rest);
+    d.insertAdjacentHTML('beforeend', `<div class="b88"><button type="button" class="cn88" onclick="edit88.cancel()">Cancel</button><button type="button" class="sv88" onclick="edit88.save()">Save</button></div>`);
+    d.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.tagName === 'INPUT'){ e.preventDefault(); edit88.save(); } if (e.key === 'Escape'){ e.preventDefault(); e.stopPropagation(); edit88.cancel(); } }); }
+  const shut = () => { const d = document.getElementById('deditor'); if (d) d.hidden = true; const b = document.querySelector('#sheet .ed70'); if (b){ b.classList.remove('on'); b.setAttribute('aria-expanded', 'false'); } };
+  window.edit88 = {
+    cancel(){ try { const o = JSON.parse(S.olOrig.details); Object.entries(o).forEach(([k, v]) => { const e = document.getElementById('d_' + k); if (e) e.value = v || ''; }); } catch {} shut(); },
+    async save(){ const id = S.ol && S.ol.id, b = document.querySelector('#deditor .sv88'); if (!id || !b) return;
+      const p = document.getElementById('d_phone'), bad = p && window.phoneProblem && phoneProblem(p.value); if (bad){ toast(bad); p.focus(); return; }
+      const det = readDetails(); if (JSON.stringify(det) === S.olOrig.details){ shut(); return; }
+      b.disabled = true; b.textContent = 'Saving…';
+      try { await api('save_lead', { id, lead: det }); S.olOrig.details = JSON.stringify(det);
+        const l = (S.leads || []).find(x => x.id === id); if (l) Object.assign(l, det);
+        shut(); toast('Saved'); try { await loadLeads(); } catch {} openLead(id, { keepScroll: true }); if (S.tab === 'leads') drawLeads(); }
+      catch (e){ b.disabled = false; b.textContent = 'Save'; toast("Didn't save. " + e.message); } } };
+  window.openLead = (function(o){ return function(...a){ const r = o.apply(this, a); try { form(); } catch (e){ console.error(e); }
+    if (r && typeof r.then === 'function') r.then(() => { try { form(); } catch {} }, () => {}); return r; }; })(window.openLead);
+  // the pencil focuses Name when it opens
+  if (window.edit70) window.edit70 = (function(o){ return function(btn){ const r = o(btn); form(); const d = document.getElementById('deditor'); if (d && !d.hidden) setTimeout(() => d.querySelector('#d_name')?.focus(), 30); return r; }; })(window.edit70);
+})();
