@@ -5,12 +5,14 @@
 // no "Open Leads" line at the bottom: the column name with its count opens the full page.
 window.card3 = function(o){
   const short = t => String(t || '').replace(/\b(Mon|Tue|Wed|Thu|Fri|Sat|Sun),\s*/g, '').replace(/ overdue\b/, ' late').replace(/^Appraisal /, '');
-  const key = short(o.key), sub = short(o.sub).replace(/^(Booked [^,]+),\s*from .*$/, '$1');
+  // 11 Dec (Hayden): no status words on the cards: Overdue, Today, Book a time, Needs a result, days on market. Real dates and times stay.
+  const quiet = /^(overdue|today|book a time|set a time|needs a result|listed( today)?|\d+ days? on market|follow up (overdue|late|today))$/i;
+  const key = quiet.test(short(o.key).trim()) ? '' : short(o.key), sub = short(o.sub).replace(/^(Booked [^,]+),\s*from .*$/, '$1');
   const ph = o.photo ? `<span class="ph3">${ic2('house', 20)}<img src="${o.photo}" alt="" loading="lazy" decoding="async" onerror="this.parentNode.remove()"></span>` : '';
   const edge = o.cls === 'od' ? ' e59od' : o.cls === 'td' ? ' e59td' : '';
   return `<div class="cd3 c16 c59${edge}${ph ? ' p59' : ''}" onclick="if(!event.target.closest('.cb3,.cn3'))${esc(o.open)}">${ph}`
     + `<div class="cx3"><button class="cn3" onclick="${o.open}">${esc(o.name)}</button><span class="ca3">${esc(o.addr)}</span></div>`
-    + `<div class="cs59"><b class="${o.cls || ''}">${esc(key)}</b>${sub ? `<span>${esc(sub)}</span>` : ''}</div></div>`; };
+    + ((key || sub) ? `<div class="cs59">${key ? `<b class="${o.cls || ''}">${esc(key)}</b>` : ''}${sub ? `<span>${esc(sub)}</span>` : ''}</div>` : '') + '</div>'; };
 
 // Two line cards are shorter, so more of them fit a column (was 68px a card at least). The phone fills its column too.
 window.boardFit5 = function(){ try { const col = document.querySelector('.bd3 .bc3.ld'); if (!col) return false;
