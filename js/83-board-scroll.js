@@ -33,7 +33,7 @@
         const b = document.createElement('button'); b.className = 'so83'; b.type = 'button';
         b.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16M3 16l4 4 4-4M17 20V4M13 8l4-4 4 4"/></svg>';
         b.onclick = e => { e.stopPropagation(); const cur = ST[k] || OPTS[k][0][0];
-          pick71(b, { search: false, sel: cur, sections: [{ items: OPTS[k].map(([v, label, icon]) => ({ v, label, icon })) }], onPick: v => { ST[k] = v; try { localStorage.setItem('dp_sort83', JSON.stringify(ST)); } catch {} apply(); } }); };
+          pick71(b, { search: false, width: 196, small: true, sel: cur, sections: [{ items: OPTS[k].map(([v, label, icon]) => ({ v, label, icon })) }], onPick: v => { ST[k] = v; try { localStorage.setItem('dp_sort83', JSON.stringify(ST)); } catch {} apply(); } }); };
         add ? add.before(b) : h.append(b); }
       const how = ST[k] || OPTS[k][0][0], b2 = col.querySelector('.so83');
       if (b2){ const lab = (OPTS[k].find(o => o[0] === how) || OPTS[k][0])[1]; b2.setAttribute('aria-label', 'Sort: ' + lab); b2.title = 'Sort: ' + lab; b2.classList.toggle('on', how !== OPTS[k][0][0]); }

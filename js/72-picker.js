@@ -51,7 +51,7 @@
   function place(){
     const { el, anchor } = cur, r = anchor.getBoundingClientRect(), W = innerWidth, H = innerHeight;
     if (W < 600){ el.classList.add('bs71'); return; }
-    const w = Math.min(320, W - 16); el.style.width = w + 'px';
+    const w = Math.min(cur.o.width || 320, W - 16); el.style.width = w + 'px'; el.classList.toggle('sm71', !!cur.o.small);
     const below = H - r.bottom - 12, above = r.top - 12, up = below < 260 && above > below;
     el.style.left = Math.max(8, Math.min(r.left, W - w - 8)) + 'px';
     if (up){ el.style.bottom = (H - r.top + 6) + 'px'; el.style.maxHeight = above + 'px'; }

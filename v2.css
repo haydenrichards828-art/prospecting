@@ -3811,3 +3811,5 @@ html .bd3>.bc3::-webkit-scrollbar-track{background:#111419}
 html .bd3>.bc3::-webkit-scrollbar-thumb{background:#3a414c;border-radius:6px;border:2px solid #111419}
 html .bd3>.bc3::-webkit-scrollbar-thumb:hover{background:#4b5563}
 html .pi71{width:18px;height:18px;flex:none;display:inline-flex;align-items:center;justify-content:center;color:#9aa3b2}
+html .pk71.sm71 .pr71{min-height:32px;font-size:13px;gap:8px;padding:0 6px}
+html .pk71.sm71{border-radius:10px}
