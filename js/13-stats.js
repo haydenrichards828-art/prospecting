@@ -56,7 +56,7 @@ function st9Paint(d){ const m=$("#main"); if(!m||S.tab!=='insights') return;
     hm+=`<i title="${nm} ${hl(h)}: ${x.a} of ${x.n} answered" style="background:rgba(37,99,235,${(.18+v*.82).toFixed(2)})">${r>=top?Math.round(r*100)+'%':''}</i>`; }); });
   hm+='<span></span>'+hrs.map(h=>`<span class="dd">${hl(h)}</span>`).join('');
   const subs=d.suburbs||[], mx=Math.max(1,...subs.map(x=>x.ap));
-  const sub=subs.length?subs.map(x=>`<div><span>${esc(x.s)}</span><b>${x.ap}</b><small>${x.n?(x.ap/x.n*100).toFixed(1):'0'}</small><em><i style="width:${x.ap/mx*100}%"></i></em></div>`).join(''):'<p class="no9">No appraisals booked in this period yet.</p>';
+  const sub=subs.length?subs.map(x=>`<div><span>${esc(x.s)}</span><b>${x.ap}</b><em><i style="width:${x.ap/mx*100}%"></i></em></div>`).join(''):'<p class="no9">No appraisals booked in this period yet.</p>';
   m.classList.add('st9main');
   m.innerHTML=`<div class="s9">
    <div class="tp9"><div class="h9">Call results</div>
@@ -72,7 +72,7 @@ function st9Paint(d){ const m=$("#main"); if(!m||S.tab!=='insights') return;
      ${enough?`<div class="hm9">${hm}</div>
      <div class="sc9"><span>Fewer answered</span><i></i><span>More</span></div>`:`<div class="bt9"><b>${(d.heat_calls||0)} of 100 calls</b><em><i style="width:${Math.min(100,d.heat_calls||0)}%"></i></em><span>Shows the hours people pick up once 100 calls are logged, ${Math.max(0,100-(d.heat_calls||0))} to go</span></div>`}
     </div>
-    <div class="c9"><div class="h9">Appraisals by suburb<small>per 100</small></div><div class="sb9${subs.length>=4?' full':''}">${sub}</div></div>
+    <div class="c9"><div class="h9">Appraisals by suburb</div><div class="sb9${subs.length>=4?' full':''}">${sub}</div></div>
    </div></div>`;
   st9Dots(d); }
 function st9Dots(d){ const c=$('#dots9'); if(!c) return; const box=c.parentElement, W=box.clientWidth, Hh=box.clientHeight; if(!W||!Hh) return;

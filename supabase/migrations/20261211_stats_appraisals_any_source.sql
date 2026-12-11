@@ -1,0 +1,1 @@
+-- 11 Dec: stats_period suburbs now count every appraisal booked in the period (pipeline.appraisal_at), any source, not only ones traced to a call (applied live)
