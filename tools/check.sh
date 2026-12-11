@@ -15,5 +15,10 @@ echo "8. Typing stays fast on Safari"; bad=$(grep -o '[^{}]*:has([^{]*{' v2.css 
 echo "9. Fits short screens";  $W node tools/size_check.js || ok=0
 echo "10. Motion score (HAY-62, keep it at 100)"; $W node tools/motion_check.js | tail -12 | sed 's/^/   /'
 echo "11. No dead or clashing code (HAY-80)"; node tools/dead_code.js | tail -8 | sed 's/^/   /'; [ ${PIPESTATUS[0]} -eq 0 ] || ok=0
+echo "12. House photos whole (HAY-72)"; $W node tools/photo_check.js || ok=0
+echo "13. Changed files have new version numbers (HAY-72: an old saved copy kept a fixed bug on phones)"
+for f in $(git diff --name-only origin/main -- v2.css 'js/*.js' 2>/dev/null; git ls-files --others --exclude-standard -- 'js/*.js'); do
+  [ -f "$f" ] || continue; was=$(git show origin/main:index.html 2>/dev/null | grep -o "$f?v=[0-9]*"); now=$(grep -o "$f?v=[0-9]*" index.html)
+  if [ -z "$now" ]; then [ "$f" = js/README.md ] || { echo "   X $f is not loaded by index.html"; ok=0; }; elif [ "$was" = "$now" ]; then echo "   X $f changed but index.html still loads $now"; ok=0; fi; done; echo "   checked"
 echo "7. Version numbers";    grep -o '\(js/[0-9a-z-]*\.js\|v2\.css\)?v=[0-9]*' index.html | sed 's/.*?//' | sort | uniq -c
 [ $ok = 1 ] && echo "All checks passed." || { echo "Something failed above."; exit 1; }

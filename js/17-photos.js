@@ -8,6 +8,7 @@
 const TILE = 'https://maps.six.nsw.gov.au/arcgis/rest/services/public/NSW_Imagery/MapServer/tile/';
 const my = (la, z) => { const s = Math.sin(la * Math.PI / 180); return (0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)) * 256 * 2 ** z; };
 const mx = (lo, z) => (lo + 180) / 360 * 256 * 2 ** z;
+const SEEN = new Set([40, 48, 52, 56]);   // photo sizes in lists, fetched ahead (HAY-72, below)
 const EXPORT = 'https://maps.six.nsw.gov.au/arcgis/rest/services/public/NSW_Imagery/MapServer/export';
 const BLANK = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7#am16?';
 // The photo address points at an empty placeholder (no download) until it is swapped for tiles
@@ -24,6 +25,7 @@ function layout(p, W, H, dz = 0){ const hz0 = my(p.bb[1], 0) - my(p.bb[3], 0), s
     out.push({ url: `${TILE}${z}/${ty}/${tx}`, l: (tx * 256 - x0) * k / W * 100, t: (ty * 256 - y0) * k / H * 100, w: 256 * k / W * 100, h: 256 * k / H * 100 });
   return out; }
 function build(img){ if (img.dataset.am16) return; const p = parse(img.currentSrc || img.src); if (!p) return; const r = img.getBoundingClientRect(), W = r.width, H = r.height;
+  if (W && W === H && W <= 120) SEEN.add(Math.round(W));
   if (!W || !H){ if (!img.__ro16){ img.__ro16 = new ResizeObserver(() => { if (img.getBoundingClientRect().width){ img.__ro16.disconnect(); build(img); } }); img.__ro16.observe(img); } return; }
   img.dataset.am16 = 1;
   if (W > 720){ img.src = exportOf(img.src); return; }      // big photos: the drawn picture, sharp at that size
@@ -54,5 +56,18 @@ window.prefetchPhotos = (function(o){ return function(curId){ try {
   next.slice(0, 6).forEach(load);
   clearTimeout(window._pfIdle); window._pfIdle = setTimeout(() => { const go = () => next.slice(6).forEach(load); window.requestIdleCallback ? requestIdleCallback(go, { timeout: 4000 }) : go(); }, 1500);
 } catch { return o.apply(this, arguments); } }; })(window.prefetchPhotos);
-window.AM16 = { layout, parse };
+// Pipeline photos are fetched before they are needed (HAY-72): a few seconds after the app opens, and whenever the
+// pipeline or leads change, every lead, appraisal, listing and sold home has its tiles loaded quietly (6 at a time, when
+// the phone is idle). The tiles are kept on the device, so opening Pipeline shows every photo at once, even on weak signal.
+const warmed = new Set(), wq = []; let wRun = 0, wLast = null, wLastL = null;
+function pump(){ while (wRun < 6 && wq.length){ const u = wq.shift(); wRun++; const im = new Image(); im.decoding = 'async';
+  im.onload = im.onerror = () => { wRun--; (window.requestIdleCallback || setTimeout)(pump); }; im.src = u; } }
+function warm(){ try { if (navigator.connection && navigator.connection.saveData) return;
+  const rows = [...(S.pipe || []), ...(S.leads || [])]; if (S.pipe === wLast && S.leads === wLastL) return; wLast = S.pipe; wLastL = S.leads;
+  for (const x of rows){ const u = aerialUrl(x, PH_SMALL[0], PH_SMALL[1]), p = u && parse(u); if (!p) continue;
+    for (const s of SEEN) for (const dz of [2, 0]) for (const t of layout(p, s, s, dz)){ if (warmed.has(t.url) || warmed.size > 4000) continue; warmed.add(t.url); pf.add(t.url); wq.push(t.url); } }
+  pump(); } catch {} }
+setTimeout(async () => { if (!S.pipe && (S.token || DEMO)) try { S.pipe = (await api('pipeline')).rows || []; S.pipeAt = Date.now(); } catch {}   // the pipeline list itself, once, so its photos can load ahead
+  warm(); setInterval(warm, 15000); }, 5000);
+window.AM16 = { layout, parse, warm };
 })();
