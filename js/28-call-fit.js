@@ -61,7 +61,7 @@
   async function units(id, box){
     try { const rows = ucache[id] || (ucache[id] = window.DEMO_ON ? [{ unit: '5', d: '2025-10-10', price: 445000 }, { unit: '4', d: '2024-10-01', price: 449000 }, { unit: '2', d: '2021-02-05', price: 335000 }] : ((await int76('building_sales', { id })).rows || []));
       if (!box.isConnected) box = document.querySelector('.sales2'); if (!rows.length || !box || box.querySelector('.un28')) return;
-      box.insertAdjacentHTML('beforeend', `<div class="st28 un28"><span class="lab2">Other units</span><div class="str28">${rows.slice(0, 6).map(s => `<div><b>Unit ${esc(s.unit)}</b><em>${price2(s.price)}</em><small>${esc(mon(s.d))}</small></div>`).join('')}</div></div>`);
+      box.insertAdjacentHTML('beforeend', `<div class="st28 un28"><span class="lab2 h52"><i style="background:#7c3aed">${ic2('house', 14, '#fff')}</i>Other units</span><div class="str28">${rows.slice(0, 6).map(s => `<div><b>Unit ${esc(s.unit)}</b><em>${price2(s.price)}</em><small>${esc(mon(s.d))}</small></div>`).join('')}</div></div>`);
     } catch {} }
 
   window.units28 = units;
