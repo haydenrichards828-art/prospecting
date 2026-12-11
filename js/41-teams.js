@@ -523,7 +523,7 @@ window.view15 = (function(o){ return async function(...a){ const fa = document.a
   // on a computer, Scheduled texts moves from the bottom of the list to the top bar, so the list fits short screens
   if (!done && desk2()){ const sch = [...left.querySelectorAll('.sec')].find(x => /Scheduled texts/.test(x.textContent)), hd = !keep && wrap.querySelector('.ic .hd');
     if (sch && hd){ sch.remove(); const at = hd.querySelector(':scope > div:last-child:not(:first-child)');
-      const btn = `<button class="ob" title="Scheduled texts" onclick="S.msgOld=1;render()">${ic2('clock', 16)}Scheduled texts</button>`;
+      const btn = `<button class="ob" title="Scheduled texts" aria-label="Scheduled texts" onclick="S.msgOld=1;render()">${ic2('clock', 18)}</button>`;
       if (at) at.insertAdjacentHTML('beforeend', btn); else hd.insertAdjacentHTML('beforeend', btn); } }
   const nd = needs();
   if (needsBtn && !done){ if (keep) needsBtn.classList.remove('on');

@@ -48,5 +48,6 @@ Every file has its own number. tools/dead_code.js (step 11 of tools/check.sh) fa
 | 80-one-border.js | One border only: a borderless field never draws its own focus ring, the box around it lights up. Do not add per screen focus CSS for fields inside a bordered box |
 | 83-buzz-pull.js | Phone buzz by result (light for everyday results, double for a Lead, longer for an Appraisal, Listed or Sold; record() calls buzz62), the page switch rises in (CSS on .pg54), and pull down to refresh the phone call list (HAY-62) |
 | 84-filter-icon.js | Filter as one funnel tile (HAY-91): on Leads and Properties the Filter button leaves its row above the list and sits in the header next to Add (phone) or before search (computer), no words, blue with a count when on; the card drop map filter is a funnel too |
+| 85-icons-only.js | Icons instead of words (HAY-92): Skip, More, Add, Google Maps, Text, Hand over, Photo or file, Dropped, Scheduled texts, Map and List, and Tag are icon only, each with an aria-label and a hover title; the words stay for screen readers (.w92). Call results keep their words |
 
 **Minimal text (Hayden, 11 Dec, a law):** labels only. No explanation lines, hints or helper sentences on any screen.

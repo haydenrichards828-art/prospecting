@@ -148,7 +148,7 @@ window.drawBest = function(){
   const gs = dropGroups(S.dgroup).slice(0, 12); S._best = gs;
   el.innerHTML = gs.length ? gs.map((g, i) => { const [st, ...rest] = String(g.k).split(', '), sub = rest.join(', '), n = g.ids.length;
     return `<div class="bs14"><button class="bsm14" onclick="zoomBest(${i})" title="Show ${esc(g.k)} on the map"><span class="bsn14">${i + 1}</span><span class="bst14"><b>${esc(st)}</b><em>${sub ? esc(sub) + ', ' : ''}${n} letterbox${n === 1 ? '' : 'es'}</em></span></button>
-      <button class="bsd14" onclick="toggleDrop(S._best[${i}].ids,false)" aria-label="Mark ${esc(g.k)} dropped">${ic2('check', 16)}<span>Dropped</span></button></div>`; }).join('')
+      <button class="bsd14" onclick="toggleDrop(S._best[${i}].ids,false)" aria-label="Mark ${esc(g.k)} dropped" title="Dropped">${ic2('check', 20)}</button></div>`; }).join('')
     : `<p class="emptyline">Everything has been dropped in the last ${DROP_DAYS} days.</p>`; };
 
 // Tapping a street in the list (24 Nov): zoom to it and light it up, a thick blue line along the street

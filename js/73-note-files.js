@@ -106,7 +106,7 @@
 
   // the button under the note box, plus paste and drop
   function composer(lid){ const sh = document.getElementById('sheet'), ta = sh && sh.querySelector('#ln_body'); if (!ta || sh.querySelector('.nc73')) return;
-    ta.insertAdjacentHTML('afterend', `<div class="nc73"><button type="button" onclick="noteFiles73.pick(${+lid})">${CLIP}<span>Photo or file</span></button></div>`);
+    ta.insertAdjacentHTML('afterend', `<div class="nc73"><button type="button" onclick="noteFiles73.pick(${+lid})" aria-label="Photo or file" title="Photo or file">${CLIP}</button></div>`);
     ta.addEventListener('paste', e => { const fs = [...(e.clipboardData?.files || [])]; if (!fs.length) return; e.preventDefault(); add(lid, fs); });
     const box = ta.closest('.lcard') || ta;
     box.addEventListener('dragover', e => { if ([...(e.dataTransfer?.types || [])].includes('Files')){ e.preventDefault(); box.classList.add('dz73'); } });

@@ -168,7 +168,7 @@ const svUrl=r=>r.lat!=null?`https://www.google.com/maps/@?api=1&map_action=pano&
 const PH_SMALL=[240,240], PH_BIG=[640,440];
 function photo2(r,style,big,on=true){ const sz=big?PH_BIG:PH_SMALL, u=aerialUrl(r,sz[0],sz[1]);
   return `<div class="photo2" style="${style||''}" role="group" aria-label="Photo of ${esc(r.street_address||'the house')}">${u?`${on?`<img src="${u}" alt="" fetchpriority="high" decoding="async" onerror="this.remove()">`:''}<span class="pinm"></span>`:`<span style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--t3)">${ic2('house',big?32:20)}</span>`}
-   ${big?`${u?'<span class="credit">Imagery © NSW Spatial Services</span>':''}<a class="sv" href="${svUrl(r)}" target="_blank" rel="noopener" onclick="event.stopPropagation()" aria-label="Open in Google Maps">${ic2('ext',16)}Google Maps</a>`:''}</div>`; }
+   ${big?`${u?'<span class="credit">Imagery © NSW Spatial Services</span>':''}<a class="sv" href="${svUrl(r)}" target="_blank" rel="noopener" onclick="event.stopPropagation()" aria-label="Open in Google Maps" title="Google Maps">${ic2('ext',18)}</a>`:''}</div>`; }
 
 // ---------- shell ----------
 function ensureExtras(){

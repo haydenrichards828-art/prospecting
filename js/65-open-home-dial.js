@@ -62,7 +62,7 @@
         <textarea class="note2" id="note65" placeholder="Notes" aria-label="Notes" onchange="ohNote65(this.value)">${esc(c.note || '')}</textarea>
         <div class="bar2x">${RES.map(([k, t, col, ic], i) => `<button style="--c:${col}" onclick="ohAct65('${k}')"${c.outcome === k ? ' aria-pressed="true"' : ''}>${ic2(ic, 22)}<span>${t}</span><span class="k">${i + 1}</span></button>`).join('')}</div>
         <p class="ph65">${l.open_at ? 'Open ' + esc(ohWhen(l.open_at)) : '<b>No open home time set</b>'} · ${l.coming || 0} coming</p>
-        <div class="ends2"><button onclick="ohSkip65()">${ic2('skip', 18)}Skip<span class="k kb2">S</span></button>${c.phone && !c.dnc ? `<button class="tx65b" onclick="openUrl(smsLink('${esc(c.phone)}',ohText((S.erows||[]).find(x=>x.id===${c.id}))))">${ic2('msg', 18)}Invite</button>` : ''}<button onclick="eMore(${c.id})">${ic2('more', 18)}More<span class="k kb2">M</span></button></div>
+        <div class="ends2"><button class="i92" onclick="ohSkip65()" aria-label="Skip" title="Skip">${ic2('skip', 22)}<span class="k kb2">S</span></button>${c.phone && !c.dnc ? `<button class="tx65b" onclick="openUrl(smsLink('${esc(c.phone)}',ohText((S.erows||[]).find(x=>x.id===${c.id}))))">${ic2('msg', 18)}Invite</button>` : ''}<button class="i92" onclick="eMore(${c.id})" aria-label="More" title="More">${ic2('more', 22)}<span class="k kb2">M</span></button></div>
       </section>
       <section class="r65">
         <div class="cd65"><span class="lab2 h52"><i style="background:#0d9488">${ic2('house', 14)}</i>The open home</span>

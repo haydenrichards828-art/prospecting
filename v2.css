@@ -3895,3 +3895,19 @@ html #main .oh65 .r65{padding:14px 16px!important}
 html button.bkt2{display:inline-flex;align-items:center;gap:8px;background:none!important;border:0!important;box-shadow:none!important;padding:4px 8px 4px 4px!important;margin-left:-4px;border-radius:8px;color:#e7e9ee;cursor:pointer;min-height:0;width:auto}
 html button.bkt2:hover{background:#1b2029!important}
 html button.bkt2 .tabbtn{pointer-events:none}
+/* HAY-92: icons instead of words on buttons; the word stays for screen readers and as a hover title */
+.w92{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;white-space:nowrap!important}
+html .ends2 button.i92{justify-content:center!important;gap:0!important}
+html button.b2.pri[title="Add"]{aspect-ratio:1;width:auto!important;min-width:0!important;padding:0!important;justify-content:center!important;gap:0!important}
+html .photo2 a.sv[title="Google Maps"],html a.sv61[title="Google Maps"]{width:36px!important;height:36px!important;padding:0!important;justify-content:center!important;gap:0!important}
+html #sheet .lcta a.txt[title="Text"],html #sheet .lcta.two6>a.txt[title="Text"]{flex:none!important;width:48px!important;padding:0!important;justify-content:center!important;gap:0!important}
+html #sheet .lcta a.txt[title="Text"] i{margin:0!important}
+html #sheet .lcta .ho70{width:48px;padding:0!important;gap:0!important}
+html #sheet .nc73 button{width:32px;padding:0!important;justify-content:center;gap:0!important;border-radius:4px!important}
+html .bsd14[title="Dropped"]{width:36px;padding:0!important;justify-content:center;gap:0!important}
+@media (max-width:899px){html .bsd14[title="Dropped"]{width:44px}}
+html .ob[title="Scheduled texts"]{width:36px;padding:0!important;justify-content:center;gap:0!important}
+html .seg92>button{display:inline-flex!important;align-items:center;justify-content:center;min-width:44px;padding:0 12px!important}
+html #sheet.s70.p54 .lsub .tg23 .ta23 svg{display:none}
+html #sheet.s70.p54 .lsub .tg23 .ta23::after{content:""!important;width:14px;height:14px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 12V4h8l10 10-8 8zM7.5 8h.01'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 12V4h8l10 10-8 8zM7.5 8h.01'/%3E%3C/svg%3E") center/contain no-repeat}
+html #sheet.s70.p54 .lsub .tg23 .ta23{padding:0!important;width:28px;justify-content:center}

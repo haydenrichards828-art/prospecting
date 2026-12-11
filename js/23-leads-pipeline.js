@@ -51,7 +51,7 @@ function allTags(){ const n = new Map(); for (const l of [...(S.leads || []), ..
   return [...n.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])); }
 function tagChips(l){ const ts = l.tags || [];
   return ts.map(t => `<button class="tc23" onclick="tagDel23(${l.id},this.dataset.t)" data-t="${esc(t)}" aria-label="Remove tag ${esc(t)}">${esc(t)}${ic2('x', 14)}</button>`).join('') +
-    `<button class="ta23" onclick="tagAdd23(${l.id})">${ic2('plus', 14)}${ts.length ? 'Tag' : 'Add a tag'}</button>`; }
+    `<button class="ta23" onclick="tagAdd23(${l.id})" aria-label="Add a tag" title="Tag">${ic2('plus', 14)}${ts.length ? 'Tag' : 'Add a tag'}</button>`; }
 window.tagAdd23 = function(id){ const box = document.querySelector('#sheet .tg23'); if (!box) return;
   const have = new Set(((S.leads || []).find(x => x.id === id) || {}).tags || []);
   box.querySelector('.ta23')?.remove();

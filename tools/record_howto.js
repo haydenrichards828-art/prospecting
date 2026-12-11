@@ -72,7 +72,7 @@ const G={
    await h.say(3,'Type notes while you talk'); await h.click('textarea.note2',400); await h.type('Thinking of selling in spring');
    await h.say(4,'Tap what happened. No answer saves it and brings up the next person'); await h.click(h.btn('No answer','.bar2x button'),1800);
    await h.say(5,'Not selling works the same way'); await h.click(h.btn('Not selling','.bar2x button'),1800);
-   await h.say(6,'Skip moves on without saving anything'); await h.click(h.btn('Skip','.ends2 button'),1500); },
+   await h.say(6,'Skip moves on without saving anything'); await h.click(h.p.locator('.ends2 button[aria-label=Skip]').first(),1500); },
  'call-back':async h=>{ await calls(h);
    await h.say(1,'On the call screen, tap Call back'); await h.click(h.btn('Call back','.bar2x button'),1200);
    await h.say(2,'Pick when to ring them'); for(const t of ['Tomorrow 5pm','Next week']) await h.to(h.btn(t));

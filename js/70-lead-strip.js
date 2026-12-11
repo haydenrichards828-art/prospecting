@@ -39,7 +39,7 @@
       sub.insertAdjacentHTML('afterbegin', `<div class="l70"><button class="st70" onclick="lmenuGo('status')" title="Change status">${ic2('flag', 13)}<b>${esc(st)}</b>${ic2('down', 13)}</button></div>`);
       const left = sub.querySelector('.l70'), tg = sh.querySelector('.tg23');
       sh.querySelector('.lhead').append(sub); // full width under the name, not squeezed beside ⋯ and close
-      if (tg){ tg.classList.remove('e54'); if (!tg.querySelector('.ta23')) tg.insertAdjacentHTML('beforeend', `<button class="ta23" onclick="tagAdd23(${+id})"></button>`); left.append(tg); }
+      if (tg){ tg.classList.remove('e54'); if (!tg.querySelector('.ta23')) tg.insertAdjacentHTML('beforeend', `<button class="ta23" onclick="tagAdd23(${+id})" aria-label="Add a tag" title="Tag"></button>`); left.append(tg); }
     }
     const b = (fn, ic, t) => `<button onclick="${fn}">${ic2(ic, 16)}<span>${t}</span></button>`;
     // Send info and Refer were taken off (Hayden, 9 Dec); Hand over is the one way left to pass the lead on
@@ -47,7 +47,7 @@
     const cta = sh.querySelector('.lcta:not(.snd2)'); if (!cta) return;
     // Hand over sits to the right of Text (Hayden, 9 Dec); the empty row stays as the spot the editors open under
     cta.insertAdjacentHTML('afterend', `<div class="ac70"></div>`);
-    if (typeof hand41 === 'function' && !cta.querySelector('.ho70')) cta.insertAdjacentHTML('beforeend', `<button class="ho70" onclick="hand41(${+id})" title="Email this lead to someone">${ic2('send', 18)}<span>Hand over</span></button>`);
+    if (typeof hand41 === 'function' && !cta.querySelector('.ho70')) cta.insertAdjacentHTML('beforeend', `<button class="ho70" onclick="hand41(${+id})" title="Hand over" aria-label="Hand over">${ic2('send', 18)}</button>`);
     // a computer with nothing set up to make calls does nothing with a phone link, so say so and copy the number
     const call = cta.querySelector('a.call');
     // the phone icon already says call, so the button is just the number (Hayden, 9 Dec)

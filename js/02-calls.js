@@ -68,7 +68,7 @@ function drawCall2(){
     <label class="nw2"><span class="nsaved ns23" aria-live="polite">${note?'Saved':''}</span>
      <textarea class="note2" id="note2" data-note placeholder="Notes" aria-label="Notes" oninput="setNote(${id},this.value)">${esc(note)}</textarea></label>
     ${barHTML2(id)}
-    <div class="ends2"><button onclick="skip2(${id})">${ic2('skip',16)}Skip<span class="k kb2">S</span></button><button onclick="moreSheet2(${id})">${ic2('more',16)}More<span class="k kb2">M</span></button></div>
+    <div class="ends2"><button class="i92" onclick="skip2(${id})" aria-label="Skip" title="Skip">${ic2('skip',22)}<span class="k kb2">S</span></button><button class="i92" onclick="moreSheet2(${id})" aria-label="More" title="More">${ic2('more',22)}<span class="k kb2">M</span></button></div>
    </section>
    <section class="cr2">
     <div class="prop2"><div class="pcol2">${photo2(r,(r.extra&&Object.keys(r.extra).length?'height:clamp(140px,22vh,280px)':'height:clamp(170px,30vh,320px)')+';cursor:zoom-in',true,desk2()).replace('class="photo2"',`class="photo2" onclick="if(!event.target.closest('.sv'))bigPhoto(${id})"`)}${extraRows(r)}</div>
@@ -91,9 +91,9 @@ function drawCall2(){
     </div>
     <textarea class="pnote2" id="pnote2" data-note placeholder="Notes" aria-label="Notes" oninput="setNote(${id},this.value)" onfocus="typing2(true)" onblur="typing2(false)">${esc(note)}</textarea>
    </div>
-   <div class="pf2">${barHTML2(id)}<div class="ends2"><button onclick="skip2(${id})">${ic2('skip',16)}Skip</button><button onclick="moreSheet2(${id})">${ic2('more',16)}More</button></div></div>
+   <div class="pf2">${barHTML2(id)}<div class="ends2"><button class="i92" onclick="skip2(${id})" aria-label="Skip" title="Skip">${ic2('skip',22)}</button><button class="i92" onclick="moreSheet2(${id})" aria-label="More" title="More">${ic2('more',22)}</button></div></div>
   </div>`;
-  const acc=$("#acc2"); if(acc) acc.innerHTML=`${barHTML2(id,true)}<div class="accr2"><button class="askip" onmousedown="event.preventDefault()" onclick="document.activeElement.blur();document.body.classList.remove('typing');skip2(${id})">${ic2('skip',16)}Skip</button><button class="done" onmousedown="event.preventDefault()" onclick="document.activeElement.blur()">Done</button></div>`;
+  const acc=$("#acc2"); if(acc) acc.innerHTML=`${barHTML2(id,true)}<div class="accr2"><button class="askip" onmousedown="event.preventDefault()" onclick="document.activeElement.blur();document.body.classList.remove('typing');skip2(${id})" aria-label="Skip" title="Skip">${ic2('skip',20)}</button><button class="done" onmousedown="event.preventDefault()" onclick="document.activeElement.blur()">Done</button></div>`;
   markShown(id); prefetchPhotos(id);
 }
 // Load the next few people's photos in the background so they are already there when the card comes up

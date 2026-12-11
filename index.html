@@ -203,10 +203,10 @@ body.srch header nav{display:none}body.srch .hsearch{max-width:none;flex:1 1 aut
 @media (max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}}
 body.h-dialer .wrap{padding-bottom:16px!important}
 </style>
-<link rel="preload" href="js/01-base.js?v=487" as="script">
-<link rel="preload" href="js/02-calls.js?v=466" as="script">
-<link rel="preload" href="js/03-leads-pipeline-settings.js?v=450" as="script">
-<link rel="stylesheet" href="v2.css?v=594">
+<link rel="preload" href="js/01-base.js?v=488" as="script">
+<link rel="preload" href="js/02-calls.js?v=467" as="script">
+<link rel="preload" href="js/03-leads-pipeline-settings.js?v=451" as="script">
+<link rel="stylesheet" href="v2.css?v=595">
 <script>/* New look switch: ?look=old turns it off, ?look=new turns it on; remembered on this device */
 (function(){try{var q=new URLSearchParams(location.search).get('look');if(q)localStorage.setItem('look',q);if(localStorage.getItem('look')!=='old')document.documentElement.classList.add('nl')}catch(e){document.documentElement.classList.add('nl')}})();</script>
 <link rel="stylesheet" href="look.css?v=15">
@@ -1094,7 +1094,7 @@ function openLead(id, opts={}){
    <div class="lhead"><div style="flex:1;min-width:0"><h3>${esc(id?leadTitle(l):"New lead")}</h3>${id?`<div class="muted lsub"><span style="${dueIn(l.follow_up)<0?"color:var(--bad);font-weight:600":""}">${dueLabel(l.follow_up)}</span>${l.status&&l.status!=="Lead"?` · <b>${esc(l.status)}</b>`:""}</div>`:""}</div>
     <button class="lact ghost" onclick="closeOv();$('#sheet').classList.remove('lsheet');if(S.tab==='leads')drawLeads()" aria-label="Close"><i class="ti ti-x"></i></button></div>
    ${id&&(l.address||l.suburb||l.rp_link)?`<div class="laddr"><span>${esc([l.address,l.suburb].filter(Boolean).join(", "))}</span>${rpBtn(l.address,l.suburb,l.rp_link,"rpb big").replace(">RP<",">RP Data<")}</div>`:""}
-   ${id&&tel?`<div class="lcta"><a class="call" href="tel:${esc(tel)}"><i class="ti ti-phone"></i>Call ${esc(fmtPh2(l.phone))}</a><a class="txt" href="${smsLink(l.phone,"")}"><i class="ti ti-message"></i>Text</a></div>`:""}
+   ${id&&tel?`<div class="lcta"><a class="call" href="tel:${esc(tel)}"><i class="ti ti-phone"></i>Call ${esc(fmtPh2(l.phone))}</a><a class="txt" href="${smsLink(l.phone,"")}" aria-label="Text" title="Text"><i class="ti ti-message"></i></a></div>`:""}
    ${id?`<div class="lcta lstat">${l.status==="Listed"?`<button class="listedbtn on" disabled><i class="ti ti-star-filled"></i>Listed</button>`:`<button class="listedbtn" onclick="markLeadListed(${id})"><i class="ti ti-star"></i>Listed</button>`}</div>`:""}
    ${opts.fresh?`<div class="banner info" style="margin:8px 0 0;padding:8px 10px"><i class="ti ti-sparkles"></i><div>Added to Leads. Fill in what they want below, then Save.</div></div>`:""}
    ${id?`<div class="lcard"><textarea id="ln_body" rows="2" data-grow placeholder="What did they say?" class="lin"></textarea>
@@ -1403,20 +1403,20 @@ if (!DEMO && "serviceWorker" in navigator && location.protocol==="https:") navig
 </script>
 <!-- The new design, in load order. Each file wraps functions from the ones before it, so the order matters. -->
 <script src="js/00-format.js?v=422"></script>
-<script src="js/01-base.js?v=487"></script>
-<script src="js/02-calls.js?v=466"></script>
-<script src="js/03-leads-pipeline-settings.js?v=450"></script>
+<script src="js/01-base.js?v=488"></script>
+<script src="js/02-calls.js?v=467"></script>
+<script src="js/03-leads-pipeline-settings.js?v=451"></script>
 <script src="js/04-people-openhomes.js?v=485"></script>
 <script src="js/05-messages-sidebar.js?v=423"></script>
 <script src="js/06-fixes-20nov.js?v=424"></script>
-<script src="js/07-crm-callsheets.js?v=492"></script>
+<script src="js/07-crm-callsheets.js?v=493"></script>
 <script src="js/08-card-drops.js?v=450"></script>
 <script src="js/09-tracking-instant.js?v=424"></script>
 <script src="js/10-feel.js?v=522"></script>
 <script src="js/11-tracking-review.js?v=422"></script>
 <script src="js/12-needs-number-rail.js?v=437"></script>
 <script src="js/13-stats.js?v=424"></script>
-<script src="js/14-latest.js?v=493"></script>
+<script src="js/14-latest.js?v=494"></script>
 <script src="js/15-inbox.js?v=433"></script>
 <script src="js/16-glmap.js?v=487"></script>
 <script src="js/17-photos.js?v=425"></script>
@@ -1425,7 +1425,7 @@ if (!DEMO && "serviceWorker" in navigator && location.protocol==="https:") navig
 <script src="js/20-map-speed.js?v=426"></script>
 <script src="js/21-list-calls.js?v=422"></script>
 <script src="js/22-rail.js?v=426"></script>
-<script src="js/23-leads-pipeline.js?v=423"></script>
+<script src="js/23-leads-pipeline.js?v=424"></script>
 <script src="js/24-houses.js?v=422"></script>
 <script src="js/25-board-peek.js?v=422"></script>
 <script src="js/26-board-drag.js?v=422"></script>
@@ -1442,7 +1442,7 @@ if (!DEMO && "serviceWorker" in navigator && location.protocol==="https:") navig
 <script src="js/38-contacts.js?v=454"></script>
 <script src="js/39-appraisals.js?v=423"></script>
 <script src="js/40-facts.js?v=429"></script>
-<script src="js/41-teams.js?v=438"></script>
+<script src="js/41-teams.js?v=439"></script>
 <script src="js/42-standard.js?v=424"></script>
 <script src="js/43-called.js?v=422"></script>
 <script src="js/44-address-book.js?v=422"></script>
@@ -1457,23 +1457,23 @@ if (!DEMO && "serviceWorker" in navigator && location.protocol==="https:") navig
 <script src="js/54-fold-groups.js?v=442"></script>
 <script src="js/55-property-filters.js?v=456"></script>
 <script src="js/56-polish.js?v=447"></script>
-<script src="js/57-leads.js?v=549"></script>
+<script src="js/57-leads.js?v=550"></script>
 <script src="js/58-what-is-wrong.js?v=461"></script>
 <script src="js/59-listing-page.js?v=462"></script>
 <script src="js/60-messages-min.js?v=471"></script>
-<script src="js/61-block.js?v=485"></script>
+<script src="js/61-block.js?v=486"></script>
 <script src="js/62-drop-around.js?v=489"></script>
 <script src="js/63-stay.js?v=506"></script>
 <script src="js/64-alive.js?v=522"></script>
-<script src="js/65-open-home-dial.js?v=4"></script>
+<script src="js/65-open-home-dial.js?v=5"></script>
 <script src="js/66-keep-place.js?v=3"></script>
 <script src="js/67-edit-note.js?v=2"></script>
 <script src="js/68-under-offer.js?v=1"></script>
 <script src="js/69-properties-tab.js?v=1"></script>
-<script src="js/70-lead-strip.js?v=11"></script>
+<script src="js/70-lead-strip.js?v=12"></script>
 <script src="js/71-pipeline-board.js?v=3"></script>
 <script src="js/72-picker.js?v=8"></script>
-<script src="js/73-note-files.js?v=2"></script>
+<script src="js/73-note-files.js?v=3"></script>
 <script src="js/74-lead-size.js?v=1"></script>
 <script src="js/75-appt-drop.js?v=2"></script>
 <script src="js/76-integrations.js?v=6"></script>
@@ -1486,6 +1486,7 @@ if (!DEMO && "serviceWorker" in navigator && location.protocol==="https:") navig
 <script src="js/83-board-scroll.js?v=7"></script>
 <script src="js/83-buzz-pull.js?v=1"></script>
 <script src="js/84-filter-icon.js?v=1"></script>
+<script src="js/85-icons-only.js?v=1"></script>
 <script>
 // If one of the app's files failed to load (a dropped connection, or GitHub mid update), reload once instead of
 // showing a half working screen. A second failure in a row is left alone so it can't loop.

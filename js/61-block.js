@@ -140,7 +140,7 @@
 
   let cur = null;
   window.paint61 = function(){ const r = cur; if (!r) return; const fc = document.getElementById('fc61'); if (!fc) return; const d = cache[r.property_id] || (r._d61);
-    fc.innerHTML = `${facts(r, d)}<a class="b2 sv61" href="${svUrl(r)}" target="_blank" rel="noopener">${ic2('ext', 16)}Google Maps</a>`; };
+    fc.innerHTML = `${facts(r, d)}<a class="b2 sv61" href="${svUrl(r)}" target="_blank" rel="noopener" aria-label="Open in Google Maps" title="Google Maps">${ic2('ext', 18)}</a>`; };
   // HAY-58: the street photo shows first when Google has one; Street | Block switches in place, Google Maps is the only way out
   window.mode61 = function(st){ const ph = document.getElementById('mp61'); if (!ph) return; ph.classList.toggle('svm61', !!st);
     ph.querySelectorAll('.sw61 button').forEach((b, i) => { const on = (i === 0) === !!st; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }); };

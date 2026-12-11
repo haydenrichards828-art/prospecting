@@ -112,7 +112,7 @@ function pipeTable3(local){
   const GC=['od','td','','',''];
   const body=grouped?grouped.map(([g,xs])=>`<div class="lgb3 ${GC[GN.findIndex(z=>z[0]===g[0])]}"><i></i><b>${g[0]}</b><span>${xs.length}</span></div>`+xs.map(row).join('')).join(''):list.map(row).join('');
   $("#main").className='v2main';
-  $("#main").innerHTML=`<div class="pg2 pl3"><div class="ph2"><button class="b2 pri" onclick="openAddPipe()" aria-label="Add">${ic2('plus',20)}<span>Add</span></button></div>
+  $("#main").innerHTML=`<div class="pg2 pl3"><div class="ph2"><button class="b2 pri" onclick="openAddPipe()" aria-label="Add" title="Add">${ic2('plus',22)}</button></div>
    ${list.length?`<div class="ltab3 l15 l54 pt64">${head}${body}</div>`:`<div class="empty2">${ic2('house',32)}<b>${S.pst==='sold'?'Nothing sold yet':`No ${P[0].toLowerCase()} yet`}</b>${S.pst==='appraisal'?`<button class="b2 pri" onclick="go('calls')">${ic2('phone',20)}Start calling</button>`:`<button class="b2 pri" onclick="openAddPipe()">${ic2('plus',20)}Add</button>`}</div>`}</div>`;
 }
 // Pipeline page: Appraisals and Listings tables on desktop

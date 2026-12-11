@@ -10,7 +10,7 @@ const STATES=[
  ['calls',"go('calls');setView('call')"],
  ['call list',"go('calls');S.view='list';S.lsub='Thirroul';render()"],
  ['call back sheet',"go('calls');setView('call');setTimeout(()=>document.querySelector('.bar2x button:nth-child(3)')?.click(),300)"],
- ['more sheet',"go('calls');setView('call');setTimeout(()=>[...document.querySelectorAll('.ends2 button')].find(b=>/More/.test(b.textContent))?.click(),300)"],
+ ['more sheet',"go('calls');setView('call');setTimeout(()=>[...document.querySelectorAll('.ends2 button')].find(b=>/More/.test(b.getAttribute('aria-label')||b.textContent))?.click(),300)"],
  ['leads',"sideGo('leads')"],
  ['lead open',"sideGo('leads');setTimeout(()=>document.querySelector('.lt3:not(.h), .lead2, .g2 .r2')?.click(),400)"],
  ['add lead',"sideGo('leads');setTimeout(()=>document.querySelector('.hadd5, button[aria-label=Add]')?.click(),400)"],

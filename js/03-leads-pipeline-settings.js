@@ -7,7 +7,7 @@ function drawLeads(){
   const over=ls.filter(l=>dueIn(l.follow_up)!==null&&dueIn(l.follow_up)<0).length, D=desk2();
   const head=`<div class="ph2"><h1>Leads</h1>${over&&S.lview==='leads'?`<span class="flag2">${over} overdue</span>`:''}
     <div class="seg2" style="min-width:250px">${[['leads','Leads '+ls.length],['listings','Properties '+(S.listings||[]).length]].map(([k,l])=>`<button class="${S.lview===k?'on':''}" onclick="S.lview='${k}';drawLeads()">${l}</button>`).join('')}</div>
-    <button class="b2 pri" style="height:44px" onclick="${S.lview==='listings'?'openListing()':'openLead(null)'}" aria-label="Add">${ic2('plus',20)}<span class="hide-phone">Add</span></button></div>`;
+    <button class="b2 pri" style="height:44px" onclick="${S.lview==='listings'?'openListing()':'openLead(null)'}" aria-label="Add" title="Add">${ic2('plus',22)}</button></div>`;
   const m=$("#main"); m.className='v2main';
   if(S.lview==='listings'){ m.innerHTML=`<div class="pg2 oldin">${head}${listingsHTML()}</div>`; return; }
   if(!ls.length){ m.innerHTML=`<div class="pg2">${head}<div class="empty2">${ic2('users',32)}<b>No leads yet</b><button class="b2 pri" onclick="openLead(null)">${ic2('plus',20)}Add a lead</button></div></div>`; return; }
@@ -99,7 +99,7 @@ window.viewPipeline=async function(local){
   $("#main").innerHTML=`<div class="pp2">
    <div class="lh2 pph2"><h1>${PTITLE2[S.pst||'appraisal']||'Appraisals'}</h1>
     <div class="seg2 mini">${PTABS.map(k=>[k,PST[k]]).map(([k,v])=>`<button class="${S.pst===k?'on':''}" onclick="S.pst='${k}';viewPipeline(true)">${v[0]}</button>`).join('')}</div>
-    <button class="b2 pri" style="height:40px;margin-left:auto" onclick="openAddPipe()" aria-label="Add appraisal or listing">${ic2('plus',20)}<span class="addt">Add</span></button></div>
+    <button class="b2 pri" style="height:40px;margin-left:auto" onclick="openAddPipe()" aria-label="Add appraisal or listing" title="Add">${ic2('plus',22)}</button></div>
    <div class="lg4 h"><span></span><span>Owner</span><span>${PST[S.pst][1]}</span><span>Last bought</span><span></span></div>
    ${list.length?list.map(x=>{ const u=aerialUrl(x,PH_SMALL[0],PH_SMALL[1]), id=x.property_id;
      return `<div class="lg4" onclick="pipeSheet(${id})">

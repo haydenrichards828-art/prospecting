@@ -71,7 +71,7 @@
       const btn = `<button class="lm54" onclick="document.getElementById('lmenu2').hidden=true;tag54(${id})">${ic2('plus', 16)}<span>Add a tag</span></button>`;
       if (at && at.tagName === 'HR') at.insertAdjacentHTML('beforebegin', btn); else menu.insertAdjacentHTML('beforeend', btn); } }
   window.tag54 = function(id){ const tg = document.querySelector('#sheet .tg23'); if (!tg) return; tg.classList.remove('e54');
-    if (!tg.querySelector('.ta23')) tg.insertAdjacentHTML('beforeend', `<button class="ta23" onclick="tagAdd23(${id})"></button>`);
+    if (!tg.querySelector('.ta23')) tg.insertAdjacentHTML('beforeend', `<button class="ta23" onclick="tagAdd23(${id})" aria-label="Add a tag" title="Tag"></button>`);
     tagAdd23(id); };
   window.openLead = (function(o){ return function(id, ...a){ const r = o.call(this, id, ...a); try { panel(id); } catch (e){ console.error(e); }
     if (r && typeof r.then === 'function') r.then(() => { try { panel(id); } catch {} }, () => {}); return r; }; })(window.openLead);
