@@ -2,6 +2,21 @@
 // then one quiet line: Last spoke and Follow up. The status tag still opens the status picker; tags sit at the end of that line.
 (function(){
   const day = k => new Date(k + 'T00:00').toLocaleDateString('en-AU', { weekday: 'short', day: 'numeric', month: 'short' });
+  // the follow up date is a button (Hayden, 11 Dec): tap to pick Tomorrow, 1 week, 1 month or a date
+  function fuBtn(l){ const f = l.follow_up && String(l.follow_up).slice(0, 10), n = f ? dueIn(f) : null;
+    const t = !f ? 'Set a date' : n < 0 ? 'Overdue, ' + day(f) : n === 0 ? 'Today' : n === 1 ? 'Tomorrow' : day(f);
+    return `<button class="fu87 ${!f ? 'q87' : n < 0 ? 'od87' : n === 0 ? 'td87' : ''}" onclick="fu87(this)" aria-haspopup="menu">${ic2('cal', 14)}<b>${esc(t)}</b>${ic2('down', 13)}</button>`; }
+  async function setFu(key){ const o = S.ol; if (!o || !o.id) return; o.follow_up = key; await fuSave6();
+    const l = (S.leads || []).find(x => x.id === o.id) || o, b = document.querySelector('#sheet .fu87'); if (b) b.outerHTML = fuBtn({ follow_up: key });
+    const bs = [...document.querySelectorAll('#ln_fu button')]; bs.forEach(x => x.classList.remove('on'));
+    const i = { [addDaysKey(1)]: 0, [addDaysKey(7)]: 1, [addDaysKey(30)]: 2 }[key]; if (bs.length) (i != null ? bs[i] : bs[bs.length - 1]).classList.add('on'); }
+  window.fu87 = function(btn){
+    pick71(btn, { search: false, small: true, width: 200, sections: [{ items: [{ v: 1, label: 'Tomorrow', dot: false }, { v: 7, label: '1 week', dot: false }, { v: 30, label: '1 month', dot: false }, { v: 'pick', label: 'Pick a date', dot: false }] }],
+      onPick: v => { close71();
+        if (v !== 'pick') return setFu(addDaysKey(+v));
+        const d = document.createElement('input'); d.type = 'date'; d.style.cssText = 'position:fixed;opacity:0;width:1px;height:1px;left:' + btn.getBoundingClientRect().left + 'px;top:' + btn.getBoundingClientRect().bottom + 'px';
+        d.min = addDaysKey(0); document.body.append(d); d.onchange = () => { if (d.value) setFu(d.value); d.remove(); }; d.onblur = () => setTimeout(() => d.remove(), 300);
+        try { d.showPicker(); } catch { d.click(); } } }); };
   function head(){ const sh = document.getElementById('sheet'); if (!sh || !sh.classList.contains('lsheet')) return;
     const hd = sh.querySelector('.lhead'), left = hd && hd.firstElementChild; if (!left || left.querySelector('.h87')) return;
     const o = S.ol || {}, l = (S.leads || []).find(x => x.id === o.id); if (!l) return;
@@ -12,7 +27,7 @@
     const f = l.follow_up && String(l.follow_up).slice(0, 10), n = f ? dueIn(f) : null;
     const fu = !f ? 'Not set' : n < 0 ? 'Overdue, ' + day(f) : n === 0 ? 'Today' : n === 1 ? 'Tomorrow' : day(f);
     const m = document.createElement('div'); m.className = 'm87';
-    m.innerHTML = `<span>Last spoke <b>${esc(l.last_contact ? ago14(l.last_contact) : 'Not yet')}</b></span><span>Follow up <b class="${!f ? 'q87' : n < 0 ? 'od87' : 'bl87'}">${esc(fu)}</b></span>`;
+    m.innerHTML = `<span>Last spoke <b>${esc(l.last_contact ? ago14(l.last_contact) : 'Not yet')}</b></span><span>Follow up ${fuBtn(l)}</span>`;
     if (tg) m.append(tg);
     left.append(m); setTimeout(fit, 0);
     // top right: Call, Text, Hand over, close. No ⋯ menu (Hayden, 11 Dec)

@@ -34,7 +34,7 @@
     const exact = o.sections.some(s => s.items.some(i => i.label.toLowerCase() === q));
     const head = o.search === false ? '' : `<div class="ph71">${ic2('search', 16)}<input class="pq71" placeholder="${esc(o.placeholder || 'Search')}" value="${esc(cur.q)}" aria-label="Search">${o.multi && o.onClear ? `<button class="pc71" data-a="clear">Clear</button>` : ''}</div>`;
     const row = i => `<button class="pr71${isOn(i.v) ? ' on' : ''}" data-v="${esc(i.v)}" role="${o.multi ? 'switch' : 'option'}" aria-checked="${isOn(i.v)}">
-      ${i.icon ? `<span class="pi71">${ic2(i.icon, 16)}</span>` : `<i class="pd71" style="background:${i.dot || '#94a3b8'}"></i>`}<span>${esc(i.label)}</span>${i.n != null ? `<em>${i.n}</em>` : ''}
+      ${i.icon ? `<span class="pi71">${ic2(i.icon, 16)}</span>` : `${i.dot === false ? '' : `<i class="pd71" style="background:${i.dot || '#94a3b8'}"></i>`}`}<span>${esc(i.label)}</span>${i.n != null ? `<em>${i.n}</em>` : ''}
       ${o.multi ? '<b class="ps71"></b>' : (isOn(i.v) ? ic2('check', 16) : '')}</button>`;
     el.innerHTML = head + `<div class="pl71">${secs.map(s => (s.label ? `<div class="pt71">${esc(s.label)}</div>` : '') + s.items.map(row).join('')).join('')}
       ${o.create && q && !exact ? `<button class="pr71 pn71" data-a="create">${ic2('plus', 16)}<span>Add “${esc(cur.q.trim())}”</span></button>` : ''}

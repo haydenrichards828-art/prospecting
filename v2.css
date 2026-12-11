@@ -4022,3 +4022,12 @@ html #sheet .ft87 .dl87:hover{color:#f87171}
 html #sheet.nw87 .ac87 .cl87,html #sheet.nw87 .ac87 .tx87{display:none}
 html #sheet.nw87 .lcta .ho70{display:none!important}
 html #sheet.hd87 .h87{flex-wrap:nowrap}html #sheet.hd87 .h87 h3{min-width:0}
+/* follow up as a button in the header (js/87) */
+html #sheet .m87 .fu87{display:inline-flex;align-items:center;gap:6px;height:26px;min-height:0!important;margin-left:6px;padding:0 8px 0 9px!important;border-radius:6px!important;border:1px solid rgba(96,165,250,.28)!important;background:rgba(96,165,250,.08)!important;color:#93c0ff;font-size:13px;cursor:pointer}
+html #sheet .m87 .fu87 b{margin:0!important;color:inherit!important;font-weight:500}
+html #sheet .m87 .fu87 svg{opacity:.85;flex:none}
+html #sheet .m87 .fu87:hover{background:rgba(96,165,250,.16)!important;border-color:rgba(96,165,250,.45)!important}
+html #sheet .m87 .fu87.od87{color:#fca5a5;border-color:rgba(248,113,113,.35)!important;background:rgba(248,113,113,.1)!important}
+html #sheet .m87 .fu87.od87:hover{background:rgba(248,113,113,.18)!important}
+html #sheet .m87 .fu87.q87{color:#c4c9d2;border-style:dashed!important;border-color:#3a4350!important;background:transparent!important}
+html #sheet .m87>span{display:inline-flex;align-items:center}
