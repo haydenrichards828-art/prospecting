@@ -4204,3 +4204,7 @@ html #sheet.dl91on .m87 .ap87{display:none!important}
 @media (max-width:599px){#sheet .dl91 .t91{min-height:56px;padding:10px 12px}#sheet .dl91 .a91{height:32px;padding:0 12px}#sheet .dl91 .da91{margin-top:8px}}
 .lr42 .nm91{display:flex;align-items:center;gap:8px;flex-wrap:wrap;row-gap:4px}
 .lr42 .nt42b time{color:#8b95a3;font-weight:600;margin-right:4px}
+/* 11 Dec: a long name keeps its own line and the tags wrap under it, never on top of it */
+html body .ltab3 .lt3 .nn14{flex-wrap:wrap!important;row-gap:4px!important;column-gap:8px!important;overflow:visible!important;height:auto!important}
+html body .ltab3 .lt3 .nn14>b{flex:0 1 auto!important;min-width:0!important;max-width:100%!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important}
+html body .ltab3 .lt3 .nn14>.r91,html body .ltab3 .lt3 .nn14>.s91{margin-left:0!important}
