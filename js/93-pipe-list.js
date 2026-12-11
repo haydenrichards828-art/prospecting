@@ -99,7 +99,8 @@ html body #main .cl2 label.nw2 textarea.note2.note2.note2{height:auto!important;
 /* their street: stacked rows, the full address */
 html body #main .cr2 .str28.str28{display:flex!important;flex-direction:column!important;gap:2px!important}
 html body #main .cr2 .str28.str28>div{width:auto!important}html body #main .cr2 .str28.str28>div>b{white-space:nowrap;overflow:visible!important;text-overflow:clip!important}
-html body #main .cr2 .rm28.rm52>span .k93{font-style:normal;font-weight:500;color:#858e9c}
+html body #main .cr2 .rm28.rm52>span .k93{font-style:normal;font-weight:500;color:#858e9c;margin-right:6px}
+html body #main .cr2 .rm28.rm52>span{padding:0 6px!important;font-size:14px!important;min-width:0}
 html body #main .cr2 .xg2.xg2.xg2{height:auto!important;max-height:none!important;flex:none!important;display:grid!important;grid-template-columns:repeat(auto-fit,minmax(130px,1fr))!important;gap:1px!important;background:#232831!important;border-radius:8px!important;overflow:hidden;margin:12px 24px!important;padding:0!important;border:0!important}
 html body #main .cr2 .xg2.xg2.xg2>.xr2{display:flex!important;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;min-height:56px;padding:8px 12px!important;background:#1a1f26!important;border:0!important;border-radius:0!important;text-align:left;width:auto!important}
 html body #main .cr2 .xg2.xg2.xg2>.xr2:hover{background:#20262e!important}
@@ -127,12 +128,16 @@ html body #main .cl2 .nr52 .id52.id52:hover{background:#2a313c!important}`;
       g.querySelectorAll('.xr2').forEach(x => { const k = ((x.querySelector('span') || {}).textContent || '').trim(), v = ((x.querySelector('b') || {}).textContent || '').trim(), sub = ((x.querySelector('em') || {}).textContent || '').trim();
         if (k === 'Block' || k === 'Bought') return;
         const c = document.createElement('span'); c.className = 'v93'; c.title = [k, v, sub].filter(Boolean).join(' ');
-        if (k === 'Value'){ c.setAttribute('role', 'button'); c.tabIndex = 0; c.innerHTML = ic2('trend', 16) + esc('Value: ' + (/^add$/i.test(v) ? 'add' : v)); c.onclick = () => x.click(); top.appendChild(c); return; }
+        // Value and Land value are one cell (Hayden: they're too alike): her value when set, otherwise the land value
+        if (k === 'Value'){ c.setAttribute('role', 'button'); c.tabIndex = 0; c.dataset.v93 = /^add$/i.test(v) ? '' : v; c.onclick = () => x.click(); c.onkeydown = e => { if (e.key === 'Enter') x.click(); }; top.appendChild(c); return; }
+        if (k === 'Land value'){ top.dataset.land = v; return; }
         if (SHORT[k] || k === 'Heritage'){ const extra = k === 'Land value' && /%/.test(sub) ? ' ' + sub.split(' ')[0] : '';
           c.innerHTML = `<i class="k93">${esc(SHORT[k] || k)}</i>${esc(v)}<i class="k93">${esc(extra)}</i>`; }
         else { const w = k.split(' ').pop(); c.innerHTML = `<i class="k93">${esc(w[0].toUpperCase() + w.slice(1))}</i>${esc(sub || v)}`; }   // building work: "Pool approved"
         rest.push(c); });
-      if (rest.length){ const r2 = document.createElement('div'); r2.className = 'rm28 rm52 r293'; rest.forEach(c => r2.appendChild(c)); top.after(r2); }
+      const vc = top.querySelector('[data-v93]'); if (vc){ const own = vc.dataset.v93, land = top.dataset.land;
+        vc.innerHTML = own ? `<i class="k93">Value</i>${esc(own)}` : land ? `<i class="k93">Land</i>${esc(land)}` : `<i class="k93">Value</i>add`; if (!own && land) vc.title = 'Land value ' + land + '. Tap to add your value'; }
+      rest.forEach(c => top.appendChild(c));   // one row only (Hayden)
       g.classList.add('h93'); });
     document.querySelectorAll('#main .cl2 .ends2>button:first-child').forEach(b => { if (!b.querySelector('.sk93')) b.insertAdjacentHTML('beforeend', '<span class="sk93">Skip</span>'); }); }
   window.drawCall2 = (function(o){ return function(...a){ const r = o.apply(this, a); try { facts93(); } catch (e){ console.error(e); } return r; }; })(window.drawCall2);
