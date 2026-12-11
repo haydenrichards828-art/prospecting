@@ -4229,7 +4229,7 @@ html body .ltab3 .lt3 .nn14>.r91,html body .ltab3 .lt3 .nn14>.s91{margin-left:0!
 #sheet.lsheet.t89m>.dp92{padding-left:24px!important;padding-right:24px!important}
 /* 11 Dec: the result tints, one set for the whole app (Hayden picked W3 on the colour compass: warmer, two steps more
    saturated, with a lighter scarlet and burnt orange, since dark red goes burgundy and dark orange goes brown). One tint per meaning: nothing happened violet, bad red, call back amber, lead blue, win green, other grey. */
-:root{--acc:#352bca;--tna:#4d016f;--tns:#7b1f06;--tcb:#7c3f06;--tld:#1d287b;--tap:#2d4a14;--tgr:#3d2b1a}
+html:root:not(.x):not(.y){--acc:#352bca;--tna:#4d016f;--tns:#7b1f06;--tcb:#7c3f06;--tld:#1d287b;--tap:#2d4a14;--tgr:#3d2b1a}
 .bar2x>button[onclick*="'no_answer'"]{--t:var(--tna)}.bar2x>button[onclick*="'not_interested'"]{--t:var(--tns)}
 .bar2x>button[onclick*="'call_back'"]{--t:var(--tcb)}.bar2x>button[onclick*="'lead'"]{--t:var(--tld)}.bar2x>button[onclick*="'appraisal'"]{--t:var(--tap)}
 html body #main .bar2x.bar2x.bar2x>button[onclick],html body .bar2x.bar2x.bar2x.bar2x>button[onclick]{background:var(--t,var(--c))!important;border:0!important;color:#fff!important}
