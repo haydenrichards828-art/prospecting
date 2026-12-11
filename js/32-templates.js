@@ -20,14 +20,13 @@
       <label class="fl2">Name<input id="tn${t.id}" value="${esc(t.name)}" placeholder="Appraisal booked" autocomplete="off"></label>
       <label class="fl2">Message<textarea id="tb${t.id}" placeholder="Hi {first_name}, it's Marlowe from Dignam." oninput="tplFit32(this)">${esc(t.body)}</textarea></label>
       <div class="fi32" aria-label="Add a fill in">${FILL.map(([k, l]) => `<button type="button" onmousedown="event.preventDefault()" onclick="tplIns32(${t.id},'{${k}}')">${ic2('plus', 14)}${l}</button>`).join('')}</div>
-      <div id="ts32" class="st32"${/stop/i.test(t.body) ? ' hidden' : ''}>${ic2('warn', 14)}<span>Needs a STOP opt out</span><button type="button" onclick="tplIns32(${t.id},' Reply STOP to opt out.',1)">Add it</button></div>
       <div class="fl2">Sends<div class="sg32" role="radiogroup">${WHEN.map(([k, l]) => `<button type="button" role="radio" aria-checked="${k === t.default_delay}" class="${k === t.default_delay ? 'on' : ''}" onclick="tplWhen32(${t.id},'${k}',this)">${l}</button>`).join('')}</div><input type="hidden" id="td${t.id}" value="${esc(t.default_delay || 'now')}"></div>
       <div class="ab32">${id ? `<button class="b2 dl32" onclick="delTpl(${id})">Delete</button>` : ''}<button class="b2 ghost" onclick="setTemplates()">Back</button><button class="b2 pri" onclick="saveTpl(${t.id})">${id ? 'Save' : 'Add template'}</button></div></div>`);
-    const ta = $('#tb' + t.id); tplFit32(ta); ta.addEventListener('input', () => { const s = $('#ts32'); if (s) s.hidden = /stop/i.test(ta.value); });
+    const ta = $('#tb' + t.id); tplFit32(ta);
   };
   window.tplFit32 = ta => { ta.style.height = 'auto'; ta.style.height = Math.min(220, Math.max(96, ta.scrollHeight + 2)) + 'px'; };
-  window.tplIns32 = (id, txt, end) => { const ta = $('#tb' + id); if (!ta) return;
-    const a = end ? ta.value.length : ta.selectionStart ?? ta.value.length, b = end ? a : ta.selectionEnd ?? a;
+  window.tplIns32 = (id, txt) => { const ta = $('#tb' + id); if (!ta) return;
+    const a = ta.selectionStart ?? ta.value.length, b = ta.selectionEnd ?? a;
     ta.value = ta.value.slice(0, a) + txt + ta.value.slice(b); ta.focus(); ta.selectionStart = ta.selectionEnd = a + txt.length; ta.dispatchEvent(new Event('input')); };
   window.tplWhen32 = (id, k, b) => { $('#td' + id).value = k; b.parentElement.querySelectorAll('button').forEach(x => { const on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-checked', on); }); };
 })();

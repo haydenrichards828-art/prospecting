@@ -112,7 +112,7 @@ async function openEList(id){ S.elid=id; S.erows=null; paintEnquiry(); try{ S.er
 function eCounts(){ const L=(S.el||[]).find(x=>x.id===S.elid); if(!L) return; const r=S.erows||[];
   L.total=r.length; L.done=r.filter(c=>c.outcome&&c.outcome!=='no_answer').length; L.coming=r.filter(c=>c.outcome==='coming').length; L.maybe=r.filter(c=>c.outcome==='maybe').length; }
 function ohText(c){ const L=(S.el||[]).find(x=>x.id===S.elid)||{}, a=L.address||L.title||'the property';
-  return `Hi ${firstName(c.name)}, it's Marlowe from Dignam. Thanks for your enquiry on ${a}.${L.open_at?` We're open ${ohWhen(L.open_at)}, would you like to come through?`:''} Reply STOP to opt out.`; }
+  return `Hi ${firstName(c.name)}, it's Marlowe from Dignam. Thanks for your enquiry on ${a}.${L.open_at?` We're open ${ohWhen(L.open_at)}, would you like to come through?`:''}`; }
 function eMore(id){ const c=(S.erows||[]).find(x=>x.id===id); if(!c) return;
   openSheet2(esc(c.name||'Enquiry'),`${c.crm_note?`<p class="hint2">${esc(c.crm_note)}</p>`:''}
    <div class="g2">${c.phone&&!c.dnc?row2('var(--acc)','msg','Text an invite',esc(ohText(c)).slice(0,90)+'…',chev2(),`openUrl(smsLink('${esc(c.phone)}',ohText((S.erows||[]).find(x=>x.id===${id}))))`):''}

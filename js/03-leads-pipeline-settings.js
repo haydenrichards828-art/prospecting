@@ -213,7 +213,7 @@ function setSheets(){
 function setPw(){
   openSheet2('Change password',`<div class="fg2 one"><label><span>Current password</span><input type="password" id="p0" autocomplete="current-password"></label><label><span>New password, 10 or more characters</span><input type="password" id="p1" autocomplete="new-password"></label></div>
    <button class="b2 pri wide2b" onclick="changePw()">Change password</button>`); }
-async function saveTpl(id){ const body=$("#tb"+id).value; if(!/stop/i.test(body) && !(await uiAsk("This message has no STOP opt out. Save anyway?", {ok:"Save anyway"}))) return;
+async function saveTpl(id){ const body=$("#tb"+id).value;
   try{ await api("save_template",{id:id||null,name:$("#tn"+id).value,body,default_delay:$("#td"+id).value}); S.templates=(await api("templates")).rows||[]; toast(id?"Template saved":"Template added"); setTemplates(); }catch(e){toast(e.message);} }
 async function delTpl(id){ if(!(await uiAsk("Delete this template?", {ok:"Delete"}))) return; await api("delete_template",{id}); S.templates=(await api("templates")).rows||[]; setTemplates(); }
 

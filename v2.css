@@ -2390,9 +2390,6 @@ body.h-ls31 .pg2{padding:0 0 24px!important;max-width:none!important}
 .fi32{display:flex;flex-wrap:wrap;gap:6px;margin-top:-4px}
 .fi32 button{height:32px;min-height:0;display:inline-flex;align-items:center;gap:4px;padding:0 10px;border-radius:8px;border:1px solid color-mix(in srgb,var(--ld) 55%,#151a21);background:#162544;color:#93c0ff;font:inherit;font-size:13px;cursor:pointer}
 .fi32 button:hover{background:#1d3157}
-.st32{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:4px;background:color-mix(in srgb,var(--cb) 20%,#151a21);color:#ffc864;font-size:13px}
-.st32[hidden]{display:none}.st32 span{flex:1}
-.st32 button{height:24px;min-height:0;padding:0 10px;border-radius:4px;border:1px solid color-mix(in srgb,var(--cb) 55%,#151a21);background:none;color:#ffc864;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
 .sg32{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;padding:4px;border-radius:4px;background:#171b21;border:1px solid #232831}
 .sg32 button{height:32px;min-height:0;border:0;border-radius:4px;background:none;color:#a3acb9;font:inherit;font-size:13px;cursor:pointer}
 .sg32 button.on{background:#2a303a;color:#f2f4f7}
