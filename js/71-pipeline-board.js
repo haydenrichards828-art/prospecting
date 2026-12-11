@@ -7,6 +7,8 @@ window.card3 = function(o){
   const short = t => String(t || '').replace(/\b(Mon|Tue|Wed|Thu|Fri|Sat|Sun),\s*/g, '').replace(/ overdue\b/, ' late').replace(/^Appraisal /, '');
   // 11 Dec (Hayden): no status words on the cards: Overdue, Today, Book a time, Needs a result, days on market. Real dates and times stay.
   const quiet = /^(overdue|today|book a time|set a time|needs a result|listed( today)?|\d+ days? on market|follow up (overdue|late|today))$/i;
+  // 11 Dec (Hayden): lead cards show no date or Seller/Buyer on the right
+  if ('buyer' in o){ o = { ...o, key: '', sub: '' }; }
   const key = quiet.test(short(o.key).trim()) ? '' : short(o.key), sub = short(o.sub).replace(/^(Booked [^,]+),\s*from .*$/, '$1');
   const ph = o.photo ? `<span class="ph3">${ic2('house', 20)}<img src="${o.photo}" alt="" loading="lazy" decoding="async" onerror="this.parentNode.remove()"></span>` : '';
   const edge = o.cls === 'od' ? ' e59od' : o.cls === 'td' ? ' e59td' : '';
