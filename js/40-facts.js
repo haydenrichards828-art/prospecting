@@ -18,7 +18,8 @@
     if (l.lead_type === 'Past Appraisal' || l.status === 'Appraisal') return { t: 'Done', k: 1 };
     return { t: 'Not yet', k: 0 }; }
   const seller = l => l && l.id && l.lead_type !== 'Buyer';
-  window.factsKnown40 = l => [tfKnown(l), !!(l.motivation || '').trim(), !!+l.expect_price, !!appr(l).k].filter(Boolean).length;
+  window.factsKnown40 = l => [tfKnown(l), !!(l.motivation || '').trim(), !!+l.expect_price].filter(Boolean).length;   // 11 Dec: the appraisal is in the header now, not a fact
+  window.appr40 = l => appr(l);
 
   function block(l){ const a = appr(l), n = factsKnown40(l), op = S.ff40 === l.id ? S.ff40k : null;
     const tile = (k, lab, val, known, empty) => `<button class="ft40${known ? '' : ' un40'}${op === k ? ' on' : ''}" onclick="ff40(${l.id},'${k}')"><i>${lab}</i><b>${known ? esc(val) : empty || 'Add'}</b></button>`;
@@ -26,7 +27,7 @@
     if (op === 'tf') ed = `<div class="fe40 ch16 wrap">${TF.map(t => `<button class="${l.timeframe === t ? 'on' : ''}" onclick="fs40(${l.id},{timeframe:'${t}'})">${TFL[t]}</button>`).join('')}<button class="${l.timeframe === 'Unknown' ? 'on' : ''}" onclick="fs40(${l.id},{timeframe:'Unknown'})">Unknown</button></div>`;
     if (op === 'mo') ed = `<div class="fe40"><textarea id="ff_mo" rows="2" data-grow placeholder="Downsizing, moving for work, kids left home…">${esc(l.motivation || '')}</textarea><button class="primary" onclick="fs40(${l.id},{motivation:$('#ff_mo').value.trim()})">Save</button></div>`;
     if (op === 'pr') ed = `<div class="fe40"><input id="ff_price" inputmode="decimal" autocomplete="off" placeholder="$1.4m" value="${l.expect_price ? esc(showMoney35(+l.expect_price)) : ''}" onkeydown="if(event.key==='Enter')ffPrice40(${l.id})"><button class="primary" onclick="ffPrice40(${l.id})">Save</button></div>`;
-    return `<div class="ff40" id="ff40"><div class="fh40"><b>What we know</b><span class="${n === 4 ? 'all40' : ''}">${n} of 4</span></div><div class="fg40">
+    return `<div class="ff40" id="ff40"><div class="fh40"><b>What we know</b><span class="${n === 3 ? 'all40' : ''}">${n} of 3</span></div><div class="fg40">
       ${tile('tf', 'When they want to move', TFL[l.timeframe] || 'Unknown', tfKnown(l) || l.timeframe === 'Unknown')}${tile('mo', 'Why they would sell', (l.motivation || '').trim(), !!(l.motivation || '').trim())}
       ${tile('pr', 'Price they hope for', l.expect_price ? money(+l.expect_price) : '', !!+l.expect_price)}${tile('ap', 'Appraisal', a.t, !!a.k, l.property_id ? 'Book one' : 'Not yet')}</div>${ed}</div>`; }
   function paint(id){ const l = (S.leads || []).find(x => x.id === id), b = $('#ff40'); if (l && b){ b.outerHTML = block(l); window.facts54 && window.facts54(); window.buy70 && window.buy70(id); } const f = $('#ff_mo') || $('#ff_price'); if (f && matchMedia('(pointer:fine)').matches) f.focus(); }

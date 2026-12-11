@@ -18,6 +18,12 @@
     const f = String(o.follow_up || l.follow_up || '').slice(0, 10), tm = o.follow_up_time || l.follow_up_time, ok = f && f >= addDaysKey(0);
     apptDrop74(btn, { title: 'Follow up', label: 'Follow up', auto: true, iso: ok && tm ? sydToISO(f + 'T' + String(tm).slice(0, 5)) : undefined, day: ok && !tm ? f : undefined,
       go: v => { const s = sydInput(new Date(v)); setFu(s.slice(0, 10), s.slice(11, 16)); }, skip: d => setFu(d, null) }); };
+  // the appraisal sits by the follow up (Hayden, 11 Dec: it isn't something we know about them, it's something we book)
+  function apBtn(l){ const a = window.appr40 ? appr40(l) : { t: 'Not yet', k: 0 }, done = !!a.k;
+    const t = done ? String(a.t).replace(/^Booked:?\s*/, '') || 'Booked' : 'Book one';
+    return `<button class="ap87 ${done ? '' : 'q87'}" onclick="ff40(${+l.id},'ap')">${ic2('cal', 14)}<b>${esc(t.replace(/^set a time$/i, 'Set a time'))}</b></button>`; }
+  window.apRefresh87 = () => { const l = (S.leads || []).find(x => x.id === (S.ol || {}).id), b = document.querySelector('#sheet .ap87'); if (l && b) b.outerHTML = apBtn(l); };
+  setTimeout(() => { if (window.apptLeadGo40) window.apptLeadGo40 = (function(o){ return async function(...a){ const r = await o.apply(this, a); try { apRefresh87(); } catch {} return r; }; })(window.apptLeadGo40); }, 0);
   function head(){ const sh = document.getElementById('sheet'); if (!sh || !sh.classList.contains('lsheet')) return;
     const hd = sh.querySelector('.lhead'), left = hd && hd.firstElementChild; if (!left || left.querySelector('.h87')) return;
     const o = S.ol || {}, l = (S.leads || []).find(x => x.id === o.id); if (!l) return;
@@ -27,7 +33,7 @@
     left.prepend(row); if (ad) ad.classList.add('a87');
     const f = l.follow_up && String(l.follow_up).slice(0, 10), n = f ? dueIn(f) : null;
         const m = document.createElement('div'); m.className = 'm87';
-    m.innerHTML = `<span>Last spoke <b>${esc(l.last_contact ? ago14(l.last_contact) : 'Not yet')}</b></span><span>Follow up ${fuBtn(l)}</span>`;
+    m.innerHTML = `<span>Last spoke <b>${esc(l.last_contact ? ago14(l.last_contact) : 'Not yet')}</b></span><span>Follow up ${fuBtn(l)}</span><span>Appraisal ${apBtn(l)}</span>`;
     const tr = document.createElement('div'); tr.className = 'm87 tr87'; if (tg) tr.append(tg);   // tags on their own line
     (tg && tg.querySelector('.tc23') ? tr : m).insertAdjacentHTML('beforeend', `<button class="tga87" onclick="tag54(${+l.id})" aria-label="Add a tag">${ic2('plus', 12)}Tag</button>`);
     left.append(m, tr); setTimeout(fit, 0);
