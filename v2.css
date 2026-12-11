@@ -4127,3 +4127,21 @@ html body #sheet.lsheet .fg40 .ft40[onclick*="'ap'"]{display:none!important}
 body.h-ltab #sheet.lsheet.t89l>.lrow29{display:grid!important}
 body.h-ltab #sheet.lsheet.t89l .lc29.r{border-left:1px solid #232831!important;border-top:0!important}body.h-ltab #sheet.lsheet.t89l>.lrow29{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;width:100%}
 body.h-ltab #sheet.lsheet.t89l .lc29.l>*{padding-left:0!important}body.h-ltab #sheet.lsheet.t89l .lc29.r>*{padding-right:0!important;padding-left:20px!important}body.h-ltab #sheet.lsheet.t89l .lc29.l>*{padding-right:20px!important}
+/* header tidy (11 Dec): address and when they last spoke on one line, then one row of chips */
+html #sheet.hd87 .ar87{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:10px;row-gap:2px;margin-top:4px}
+html #sheet.hd87 .ar87 .a87{margin:0!important}
+html #sheet.hd87 .ls87{font-size:13px;color:#8b95a3}
+html #sheet.hd87 .ar87 .a87+.ls87::before{content:"·";margin-right:10px;color:#4b5565}
+html #sheet.hd87 .m87{gap:8px!important;margin-top:12px;align-items:center}
+html #sheet .m87 .fu87,html #sheet .m87 .ap87{margin-left:0!important;height:28px;padding:0 10px!important;gap:6px;border-radius:7px!important}
+html #sheet .m87 .k87{font-style:normal;color:#8b95a3;font-weight:400}
+html #sheet .m87 .fu87 .k87{color:rgba(147,192,255,.7)}
+html #sheet .m87 .ap87.q87 .k87{color:#8b95a3}
+html #sheet .m87 .tga87{height:28px!important}
+html #sheet .m87 .tg23{display:contents}
+html #sheet .m87 .tg23 .tc23{height:28px!important}
+html #sheet .m87 .tg23.e54 .ta23{display:none!important}
+html #sheet.hd87 .lhead{flex-wrap:wrap!important}html #sheet.hd87 .lhead>.m87{flex:1 0 100%;order:9;margin-top:12px}
+html body #sheet.hd87 .ar87 .had29.a87{display:inline!important;visibility:visible!important}html body #sheet.hd87 .laddr.moved29{display:none!important}
+html body #sheet.hd87.ad87 .laddr{display:none!important}
+html #sheet.hd87.nw87 .ar87 .a87+.ls87::before{display:none}html #sheet.hd87.nw87 .ar87{flex-direction:column;align-items:flex-start}

@@ -7,7 +7,7 @@
   const tmTxt = t => { if (!t) return ''; const [h, m] = String(t).split(':').map(Number); return (h % 12 || 12) + (m ? ':' + String(m).padStart(2, '0') : '') + (h < 12 ? 'am' : 'pm'); };
   function fuBtn(l){ const f = l.follow_up && String(l.follow_up).slice(0, 10), n = f ? dueIn(f) : null, tm = f && l.follow_up_time ? ', ' + tmTxt(l.follow_up_time) : '';
     const t = !f ? 'Set a date' : (n < 0 ? day(f) : n === 0 ? 'Today' : n === 1 ? 'Tomorrow' : day(f)) + tm;
-    return `<button class="fu87 ${!f ? 'q87' : n === 0 ? 'td87' : ''}" onclick="fu87(this)" aria-haspopup="dialog">${ic2('cal', 14)}<b>${esc(t)}</b>${ic2('down', 13)}</button>`; }
+    return `<button class="fu87 ${!f ? 'q87' : n === 0 ? 'td87' : ''}" onclick="fu87(this)" aria-haspopup="dialog" aria-label="Follow up ${esc(t)}">${ic2('cal', 14)}<i class="k87">Follow up</i><b>${esc(t)}</b>${ic2('down', 13)}</button>`; }
   // the follow up date saves as before; the time (or no time) saves through the integrations function
   async function setFu(key, time){ const o = S.ol; if (!o || !o.id) return; const l = (S.leads || []).find(x => x.id === o.id);
     o.follow_up = key; await fuSave6();
@@ -21,22 +21,26 @@
   // the appraisal sits by the follow up (Hayden, 11 Dec: it isn't something we know about them, it's something we book)
   function apBtn(l){ const a = window.appr40 ? appr40(l) : { t: 'Not yet', k: 0 }, done = !!a.k;
     const t = done ? String(a.t).replace(/^Booked:?\s*/, '') || 'Booked' : 'Book one';
-    return `<button class="ap87 ${done ? '' : 'q87'}" onclick="ff40(${+l.id},'ap')">${ic2('cal', 14)}<b>${esc(t.replace(/^set a time$/i, 'Set a time'))}</b></button>`; }
+    return `<button class="ap87 ${done ? '' : 'q87'}" onclick="ff40(${+l.id},'ap')">${ic2('house', 14)}<i class="k87">Appraisal</i><b>${esc(t.replace(/^set a time$/i, 'Set a time'))}</b></button>`; }
   window.apRefresh87 = () => { const l = (S.leads || []).find(x => x.id === (S.ol || {}).id), b = document.querySelector('#sheet .ap87'); if (l && b) b.outerHTML = apBtn(l); };
   setTimeout(() => { if (window.apptLeadGo40) window.apptLeadGo40 = (function(o){ return async function(...a){ const r = await o.apply(this, a); try { apRefresh87(); } catch {} return r; }; })(window.apptLeadGo40); }, 0);
   function head(){ const sh = document.getElementById('sheet'); if (!sh || !sh.classList.contains('lsheet')) return;
     const hd = sh.querySelector('.lhead'), left = hd && hd.firstElementChild; if (!left || left.querySelector('.h87')) return;
     const o = S.ol || {}, l = (S.leads || []).find(x => x.id === o.id); if (!l) return;
-    const h3 = left.querySelector('h3'), ed = left.querySelector('.ed70'), ad = left.querySelector('.had29'), sub = hd.querySelector('.lsub');
+    const h3 = left.querySelector('h3'), ed = left.querySelector('.ed70'), sub = hd.querySelector('.lsub');
+    let ad = left.querySelector('.had29');   // a phone has no address in the header yet: make it from the address line
+    if (!ad){ const la = sh.querySelector('.laddr'), t = la && la.textContent.trim(); if (t){ ad = document.createElement('span'); ad.className = 'had29'; ad.textContent = t; left.append(ad); sh.classList.add('ad87'); } }
     const st = sub && sub.querySelector('.st70'), tg = sub && sub.querySelector('.tg23'); if (!h3) return;
     const row = document.createElement('div'); row.className = 'h87'; row.append(h3); if (ed) row.append(ed); if (st) row.append(st);
     left.prepend(row); if (ad) ad.classList.add('a87');
     const f = l.follow_up && String(l.follow_up).slice(0, 10), n = f ? dueIn(f) : null;
         const m = document.createElement('div'); m.className = 'm87';
-    m.innerHTML = `<span>Last spoke <b>${esc(l.last_contact ? ago14(l.last_contact) : 'Not yet')}</b></span><span>Follow up ${fuBtn(l)}</span><span>Appraisal ${apBtn(l)}</span>`;
-    const tr = document.createElement('div'); tr.className = 'm87 tr87'; if (tg) tr.append(tg);   // tags on their own line
-    (tg && tg.querySelector('.tc23') ? tr : m).insertAdjacentHTML('beforeend', `<button class="tga87" onclick="tag54(${+l.id})" aria-label="Add a tag">${ic2('plus', 12)}Tag</button>`);
-    left.append(m, tr); setTimeout(fit, 0);
+    // 11 Dec (Hayden: tidy it up): when they last spoke sits by the address; follow up, appraisal and tags are one row of chips
+    const sp = document.createElement('span'); sp.className = 'ls87'; sp.textContent = l.last_contact ? 'Spoke ' + ago14(l.last_contact).toLowerCase() : 'Not spoken to yet';
+    const ar = document.createElement('div'); ar.className = 'ar87'; if (ad){ ad.before(ar); ar.append(ad); } else left.append(ar); ar.append(sp);
+    m.innerHTML = fuBtn(l) + apBtn(l); if (tg) m.append(tg);
+    m.insertAdjacentHTML('beforeend', `<button class="tga87" onclick="tag54(${+l.id})" aria-label="Add a tag">${ic2('plus', 12)}Tag</button>`);
+    hd.append(m); setTimeout(fit, 0);   // the chip row gets the full width under the buttons
     // top right: Call, Text, Hand over, close. No ⋯ menu (Hayden, 11 Dec)
     const cta = sh.querySelector('.lcta'), call = cta && cta.querySelector('a.call'), txt = cta && cta.querySelector('a.txt'), ho = cta && cta.querySelector('.ho70'), dw = hd.querySelector('.ldw2');
     if (dw && !hd.querySelector('.ac87')){ const ac = document.createElement('div'); ac.className = 'ac87';
