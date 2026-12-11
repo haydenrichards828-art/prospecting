@@ -83,3 +83,67 @@ Fifth pass (5 December): a home photo that has not loaded shows the grey house p
 Sixth pass (6 December): Messages uses the app palette (green tint for your bubbles, chips, counts and tags; avatars in the five result colours; blue send button; no bubble shadows; names 16, rows 14, message box 16 so iPhones do not zoom); the phone Messages list no longer runs off the right edge; red Delete buttons use the red result style (tint, red edge, light red text); three border greys only (#232831 lines, #2c333d controls, #636b79 inputs); #262c35 backgrounds and #2a4a7a edges merged into #2a303a and the blue result edge; switches turn blue when on; the selected lead has a full blue outline. Score 7.5 to 9.8 on desktop, 7.8 to 9.8 on phone.
 
 Seventh pass (9 December): joined bar segments use plain 2px corners (no half rounded ends); the last 8px corners on small things (search call button, chat bubbles, day chip, Handover box, Health rows) are 4px, sheets and panels keep 8px; odd gaps 1 3 5 9 11 snapped to 0 2 4 8 12 (fact strips on the call screen now have 2px joins); 18px icons are 16 (20 in tiles); Messages search and header buttons are 36 high; the phone call button is at most 56 high; one red (#ff9aa6) and one green (#7ee2a8) for text; chat bubbles use the accent tint #162544. Kept on purpose: the 34px phone number on a computer, the outcome bar tints and the 36px Handovers circle. The design check no longer counts drawings over 64px as icons. Score 7.4 to 8.6.
+
+## Design engagement (11 December)
+
+Hayden: "the functionality is getting really good but the design needs help". Every screen and pop up was photographed and measured on 11 Dec (pictures and numbers in docs/design/2026-12-11, contact sheets sheet-d* computer, sheet-p* phone, sheet-pop* pop ups).
+
+### The real problem: drift, not single screens
+
+Several agents restyle screens at the same time, each inventing its own parts. Measured, not guessed:
+
+| Measure | 20 Nov | 6 Dec | 9 Dec | 11 Dec | How |
+| --- | --- | --- | --- | --- | --- |
+| Consistency score | | 9.8 | 8.6 | 6.3 | tools/design_check.js |
+| `!important` | 428 | | | 3,596 | grep over v2.css, index.html, js |
+| Button classes | 13+ | | | 153 | distinct `<button class=` |
+| Tab and choice bar styles | | | | 16 | seg2, tb43, tb41, tb23, sg9, sg58 ... |
+| Backgrounds / border colours / text sizes | | | | 32 / 15 / 11 | design_check (standard 16 / 8 / 7) |
+
+A fixed screen drifts again the next day unless every agent builds from the same parts and a check stops a screen getting worse. So the set up comes first:
+
+- **The kit**: kit.css, drawn live at kit.html (also on the live site at /kit.html). Fourteen parts modelled on Settings, the screen Hayden named as the look to match: icon tile, page tabs, choice bar, row, group label, section heading, buttons (main, secondary, danger, done), text box, search, fact strip, count and tag, empty, error, loading.
+- **The gallery**: `node tools/with_server.js node tools/gallery.js <folder>` photographs all 95 screens and pop ups at 1440 and 390 wide and scores each against the taste file: full colour share, sentences, outline boxes, rounded corners, empty share, text sizes, scroll. index.html in the folder is a contact sheet for before and after.
+- **The taste gate**: tools/check.sh step 14 runs the gallery and `tools/taste_gate.js`, which fails if any screen gets worse than docs/design/taste-baseline.json. A new baseline is saved only after Hayden has seen the screenshots.
+- **The lane rules**: .github/lanes/screens.md and taste.md now point every screen agent at the kit and the gate, and taste.md opens with the 7 Dec correction (mellow like Settings) so it no longer contradicts itself.
+
+### Principles Prospect is judged by
+
+1. The call loop is sacred: nothing adds a tap or a line of reading between one call and the next.
+2. One kit, every screen: a part that exists in kit.css is never redrawn by hand.
+3. Flat and mellow: rows flat on the page, dark tiles with coloured icons, colour only for the main action, call results and status.
+4. Labels and data only: no sentences on screens (Hayden's minimal text law).
+5. Space earns its place: no empty boxes; an empty screen is one bold line and one blue button.
+
+### What is wrong, ranked (authority in brackets)
+
+Critical
+1. Drift (measured, above). Fix: the kit and the gate, then move screens onto the kit one at a time.
+
+High
+2. Desktop pipeline lists are mostly empty: Sold 95%, Listings 92%, Appraisals 91%, Search 85% of the main area holds nothing; a few rows sit at the top of a dark void (measured by the gallery; taste: maximum use of space). Fix to show Hayden side by side: list with the first person's panel open beside it, as Leads does, or a two column board.
+3. Grey house placeholder boxes on every Calls list and call sheet row, phone Appraisals and Listings rows, and the call screen photo (taste: "placeholder icons that carry no information" is a listed dislike; decision 8: no photos in lists). Fix: rows lose the empty square; the call screen shows the fact strip instead of a blank photo.
+4. Sentences on screens: Teams 15, Handed out 11, Handovers 10, Handover 8, Stock 6 on a computer; Settings ("A better call order is ready. Tested on past calls..."), Card drops ("Zooming may stutter on this computer..."), Group chats, Focus and Connect your Mac pop ups (owner rule: minimal text law). Fix: delete the lines, keep labels.
+5. Sixteen tab and choice bar styles: Support uses outlined pills, Messages uses small chips, Stats a grey segmented bar, Pipeline a joined bar (measured; taste: one joined tab bar). Fix: k-tabs and k-seg everywhere.
+6. The call screen notes box is an empty box filling half the left column on a computer (taste: large empty boxes). Call loop, so show options first: notes start at three lines and grow, the space goes to history and their street.
+
+Medium
+7. Pop up forms use outlined inputs (#636b79 border 948 times) instead of the dark field with a blue edge (taste). Fix: k-field in every sheet.
+8. Stats: a large grid of empty dots for a week with 9 calls; the year view becomes stripes (measured empty; taste). Fix: progress as filled blocks only up to the target, bars for results.
+9. Messages handover screens: small chip tabs, a Back text link with a gap on phones, wordy rows. Fix: k-tabs, k-row, labels only.
+10. Too many values: 11 text sizes (standard 7), 32 backgrounds (16), 15 border colours (8) (measured). Fixed as screens move onto the kit, not by snapping old CSS.
+
+Low
+11. Support What's new uses outlined, rounded image frames (gallery: outlines 3, round 3).
+
+### Order of work
+
+One screen at a time, before and after screenshots, Hayden picks between options where taste is open:
+1. Pipeline lists on a computer (Appraisals, Listings, Sold, Search): biggest empty space, no risk to the call loop.
+2. Messages handover screens: sentences and tabs.
+3. Calls list and call sheet rows: placeholder boxes.
+4. Pop up forms: kit fields.
+5. The call screen: options side by side first, because it is the call loop.
+6. Stats.
+
+The 20 percent that does 80 percent: the kit and the gate (stops drift on every screen at once), deleting sentences (owner rule, cheap, every screen), one tab bar (seen on almost every screen), removing placeholder boxes (on the most used lists).

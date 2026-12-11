@@ -1,0 +1,92 @@
+/* Prospect kit (11 Dec 2026): the one set of parts every screen is built from.
+   See kit.html for each part drawn live, and DESIGN.md "The kit" for when to use which.
+   Based on the Settings screen, which Hayden named as the look to match (7 Dec: mellow, dark tiles with the icon in colour,
+   full colour only for the main action, rows flat on the page, square edges, joined bars with 2px gaps, labels only).
+   Every class starts with k- so nothing here clashes with older styles. The app's older rules force corners and heights on
+   bare buttons with !important, so the few properties they fight are marked !important here too; nothing else is. */
+:root{--k-page:#111419;--k-row:#1a1f26;--k-seg:#1a1f26;--k-seg-hover:#262c35;--k-tile:#0a0c0f;--k-sec:#2a303a;--k-sec-hover:#363e4b;
+ --k-line:#232831;--k-t1:#f2f4f7;--k-t2:#a3acb9;--k-t3:#858e9c;--k-acc:#2563eb;--k-acc-hover:#3b75f0;--k-accT:#93c0ff;--k-acc-tint:#162544;
+ --k-red:#dc2626;--k-redT:#ff9aa6;--k-green:#16a34a;--k-greenT:#7ee2a8;--k-amber:#d97706;--k-amberT:#ffc864;--k-violet:#7c3aed;--k-teal:#0d9488}
+
+/* Icon tile. Dark square with the icon in its colour (everyday). Add .full for a main action: colour square, white icon. */
+.k-tile{flex:none;width:32px;height:32px;display:inline-flex;align-items:center;justify-content:center;border-radius:2px;background:var(--k-tile);color:var(--c,var(--k-accT))}
+.k-tile svg{width:16px;height:16px}
+.k-tile.full{background:var(--c,var(--k-acc));color:#fff}
+.k-tile.lg{width:44px;height:44px}.k-tile.lg svg{width:20px;height:20px}
+
+/* Page tabs: one joined bar at the top of a screen, the current page filled blue. One per screen. */
+.k-tabs{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:2px}
+.k-tabs>button,.k-seg>button{height:40px;min-height:0!important;padding:0 12px!important;display:inline-flex;align-items:center;justify-content:center;gap:8px;
+ border:0!important;border-radius:0!important;background:var(--k-seg)!important;color:var(--k-t2)!important;font:inherit;font-size:14px!important;font-weight:600;white-space:nowrap;cursor:pointer}
+.k-tabs>button:hover,.k-seg>button:hover{background:var(--k-seg-hover)!important;color:var(--k-t1)!important}
+.k-tabs>button[aria-selected=true],.k-tabs>button.on,.k-seg>button[aria-pressed=true],.k-seg>button.on{background:var(--k-acc)!important;color:#fff!important}
+.k-tabs>button:first-child,.k-seg>button:first-child{border-radius:2px 0 0 2px!important}.k-tabs>button:last-child,.k-seg>button:last-child{border-radius:0 2px 2px 0!important}
+.k-tabs svg,.k-seg svg{width:16px;height:16px;flex:none}
+
+/* Choice bar: pick one of a few options inside a form or panel. Same look as the tabs, 36 high. */
+.k-seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:2px}
+.k-seg>button{height:36px}
+
+/* Row: one thing in a list, flat on the page with a line under it (like Settings). Title 16, one small line under at most.
+   --k-edge gives a status colour on the left. Rows that open something are buttons. */
+.k-row{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:10px 16px!important;box-sizing:border-box;
+ border:0!important;border-bottom:1px solid var(--k-line)!important;border-radius:0!important;background:none!important;color:var(--k-t1)!important;font:inherit;text-align:left;box-shadow:inset 3px 0 0 var(--k-edge,transparent)}
+button.k-row{cursor:pointer}button.k-row:hover{background:var(--k-row)!important}
+.k-row[aria-current=true],.k-row.on{background:var(--k-row)!important;box-shadow:inset 3px 0 0 var(--k-acc)}
+.k-row .k-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.k-row .k-title{font-size:16px;line-height:22px;font-weight:600;color:var(--k-t1);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.k-row .k-sub{font-size:13px;line-height:18px;color:var(--k-t2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.k-row .k-end{flex:none;font-size:14px;color:var(--k-t2);display:flex;align-items:center;gap:8px}
+.k-row>svg:last-child{flex:none;width:16px;height:16px;color:var(--k-t3)}
+
+/* Group label: names the rows under it, with a count. Neutral by default; --k-edge colours its left edge (Overdue red, Today blue). */
+.k-group{display:flex;align-items:center;gap:8px;height:34px;padding:0 16px;background:var(--k-row);border-bottom:1px solid var(--k-line);
+ box-shadow:inset 3px 0 0 var(--k-edge,transparent);font-size:12px;font-weight:600;color:var(--k-t3)}
+.k-group .k-count{margin-left:auto}
+
+/* Section heading inside a screen or panel: tile, bold title, count on the right. */
+.k-head{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 16px}
+.k-head h2,.k-head .k-h{flex:1;margin:0!important;font-size:16px!important;line-height:22px!important;font-weight:700!important;color:var(--k-t1)}
+
+/* Buttons. Main: blue, one per view. Secondary: solid grey, never a bare text link. Danger: red edge and tint. Done: turns green with a tick. */
+.k-btn{height:44px;min-height:0!important;padding:0 18px!important;display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0!important;border-radius:2px!important;
+ background:var(--k-acc)!important;color:#fff!important;font:inherit;font-size:15px!important;font-weight:600;white-space:nowrap;cursor:pointer}
+.k-btn:hover{background:var(--k-acc-hover)!important}
+.k-btn.sec{background:var(--k-sec)!important;color:var(--k-t1)!important}.k-btn.sec:hover{background:var(--k-sec-hover)!important}
+.k-btn.danger{background:color-mix(in srgb,var(--k-red) 20%,#151a21)!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--k-red) 55%,#151a21);color:var(--k-redT)!important}
+.k-btn.done{background:var(--k-green)!important;color:#fff!important}
+.k-btn.icon{width:44px;padding:0!important}.k-btn.sm{height:36px;font-size:14px!important;padding:0 14px!important}.k-btn.sm.icon{width:36px}
+.k-btn svg{width:16px;height:16px;flex:none}
+.k-bar{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:2px}.k-bar>.k-btn{border-radius:0!important}
+
+/* Text box and search: dark filled, no border, blue left edge, the placeholder says what goes in. */
+.k-field{width:100%;box-sizing:border-box;min-height:44px;padding:11px 14px!important;border:0!important;border-left:3px solid var(--k-acc)!important;border-radius:0!important;
+ background:var(--k-tile)!important;color:var(--k-t1)!important;font:inherit;font-size:16px!important;line-height:22px;outline:none}
+textarea.k-field{resize:none;display:block}select.k-field{height:44px;padding:0 12px!important}
+.k-field:focus{box-shadow:inset 0 0 0 2px var(--k-accT)}
+.k-search{display:flex;align-items:center;gap:10px;height:36px;padding:0 12px;background:var(--k-tile);color:var(--k-t3);border-radius:2px;cursor:text}
+.k-search input{flex:1;min-width:0;height:34px;min-height:0!important;padding:0!important;border:0!important;background:none!important;color:var(--k-t1)!important;font:inherit;font-size:16px!important;outline:none}
+.k-search:focus-within{box-shadow:inset 0 0 0 2px var(--k-accT)}.k-search svg{width:16px;height:16px;flex:none}
+
+/* Fact strip: joined cells, each a tile and a bold value, no labels. */
+.k-facts{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:2px}
+.k-facts>div{display:flex;align-items:center;gap:10px;min-height:48px;padding:8px 12px;background:var(--k-row);font-size:16px;font-weight:700;color:var(--k-t1);min-width:0}
+
+/* Counts and tags. A count is a small grey pill; .alert makes it red (only for things that need her now). */
+.k-count{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 6px;box-sizing:border-box;border-radius:999px;background:var(--k-sec);color:var(--k-t1);font-size:12px;font-weight:700}
+.k-count.alert{background:var(--k-red);color:#fff}
+.k-tag{display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 8px;border-radius:2px;background:var(--k-tile);font-size:12px;font-weight:600;color:var(--c,var(--k-t2))}
+.k-tag::before{content:"";width:6px;height:6px;border-radius:999px;background:currentColor}
+
+/* Empty: one short bold line and one blue button, in the middle of the space it fills. */
+.k-empty{flex:1;min-height:160px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center}
+.k-empty b{font-size:16px;font-weight:700;color:var(--k-t1)}
+
+/* Error: solid red bar, icon and a few words. */
+.k-err{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 16px;background:var(--k-red);color:#fff;font-size:14px;font-weight:600}
+.k-err svg{width:16px;height:16px;flex:none}
+
+/* Loading: grey blocks in the shape of the rows. */
+.k-wait{height:56px;border-bottom:1px solid var(--k-line);background:linear-gradient(90deg,var(--k-row) 0 30%,transparent 30%) 16px 50%/60% 14px no-repeat}
+@media (max-width:899px){.k-row{min-height:60px}.k-tabs>button{height:48px;font-size:13px!important;flex-direction:column;gap:2px}}
+@media (prefers-reduced-motion:reduce){.k-row,.k-btn,.k-tabs>button,.k-seg>button{transition:none}}

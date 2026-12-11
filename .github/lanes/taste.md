@@ -5,6 +5,13 @@ A picture of what Hayden tends to like, built from his real decisions on the Pro
 
 Hayden is not a designer. He describes problems in plain words and expects you to supply the design. He judges by looking, so show him real screenshots or side by side options, never long explanations.
 
+## Read this first: the 7 Dec correction wins (written 11 Dec)
+After the quizzes Hayden found the app had too much colour and text that was too big. He wants screens mellow like the Settings tab. Where anything below says "bold" or "full colour", this wins:
+- Rows sit flat on the page with a line under each (like Settings), not lighter boxes on a darker page. No background behind a foreground.
+- Icon tiles are dark with the icon in colour. A full colour tile or button is only for the one main action on a view, and for call results and status.
+- Build every screen from the kit: kit.css, drawn live at kit.html. Use its k- classes instead of writing new looks. If a screen needs a part the kit does not have, add it to the kit first.
+- Before and after: run `NOPOP=1 node tools/with_server.js node tools/gallery.js /tmp/g` and `node tools/taste_gate.js /tmp/g`. No screen may get worse (more sentences, outlines, rounded corners, emptier or more colourful).
+
 ## The overall feel (strong, consistent across every round)
 - Solid filled blocks, not outlines. Separate things with dark filled areas, not borders or lines.
 - Joined, segmented bars: groups of buttons, tabs, choices and strips sit side by side with thin 2px gaps, like one connected control.
