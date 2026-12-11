@@ -77,7 +77,7 @@ function pipeTable3(local){
     else { chip=PST[x.stage]?PST[x.stage][1]:x.stage; line=day(x[PST[x.stage][2]]||x.updated_at); }
     return `<span class="ab15"><em class="tg14 pc44 ${cls}">${esc(chip)}</em>${line?`<i class="sp42">${esc(line)}</i>`:''}${x.notes?`<span>${esc(x.notes)}</span>`:''}</span>`; };
   const what={appraisal:'Appraisal',listed:'Listing',sold:'Sale'}[S.pst]||'Name';
-  const head=`<div class="lt3 h"><span>${what}</span><span>About them</span><span>${S.pst==='sold'?'':'Next'}</span><span></span></div>`;
+  const head=`<div class="lt3 h r93"><span class="n93">${what}</span><span class="a93">Address</span><span class="t93">Note</span><span class="nx54">${S.pst==='sold'?'Sold':'Next'}</span></div>`;
   // 4 Dec: who needs calling, grouped like Leads. Appraisals: no result yet is overdue, else the next follow up or the appraisal time.
   // Listings: the vendor is due a call a week after the last one (or a week after listing)
   const dueOf=x=>{ if(x.stage==='appraisal'){ if(window.apprNoResult39&&apprNoResult39(x)) return new Date(x.appt_at||x.updated_at); if(x.fu_at) return new Date(x.fu_at); if(x.appt_at) return new Date(x.appt_at); return null; }
@@ -104,11 +104,14 @@ function pipeTable3(local){
   // About them: their note on line one, when it was booked, listed or sold under it
   const since=x=>{ const d=x[PST[x.stage]?PST[x.stage][2]:'']||x.updated_at;
     return x.stage==='appraisal'?'Booked '+day(d):x.stage==='listed'?`Listed ${day(d)}, ${dom(x).toLowerCase()}`:x.stage==='sold'?'Sold '+day(d):(PST[x.stage]?PST[x.stage][1]+' ':'')+day(d); };
-  const row=x=>{ const u=aerialUrl(x,PH_SMALL[0],PH_SMALL[1]), id=x.property_id, b=bucket(x), [nx,nw,nc]=nextOf(x), nt=String(x.notes||'').trim();
-    return `<div class="lt3 e54${S.pst==='sold'?'n':b===0?'od':b===1?'td':'n'}${u?' ph54':''}" data-pid="${id}" onclick="pipeSheet(${id})"><span class="n3">${u?`<span class="th42"><img src="${u}" alt="" loading="lazy" onerror="const r=this.closest('.ph54');if(r)r.classList.remove('ph54');this.parentNode.remove()"></span>`:''}<span class="nt42"><span class="nn14"><b>${esc(pName(x)||'Owner unknown')}</b></span><em class="na14">${esc([x.street_address,x.suburb].filter(Boolean).join(', '))}</em></span></span>
-     <span class="ab15"><span class="${nt?'':'q15'}" title="${esc(nt)}">${esc(nt||'No notes yet')}</span><i class="sp42">${esc(since(x))}</i></span>
-     <span class="nx54 ${nc}"><b>${esc(nw)}</b><i>${esc(nx)}</i></span>
-     <span class="ac44">${PNEXT[x.stage].map(([s2,l],i)=>`<button class="${i===0&&!pBad(s2)?'go':''}" onclick="event.stopPropagation();setStage(${id},'${s2}')">${l}</button>`).join('')}</span></div>`; };
+  // 11 Dec (Hayden picked one line rows): the stage ring and name, the address, their note and what is next, lined up in columns.
+  // The Listed with us, Another agency and Lost buttons live in the person panel's deal section, which opens beside the list.
+  const stg=x=>x.stage==='appraisal'?(window.apprCard39&&apprCard39(x)?'Appraisal':'Appraisal Booked'):x.stage==='listed'?'Listed':x.stage==='sold'?'Sold':x.stage==='listed_other'?'Listed Elsewhere':'Not Ready';
+  const row=x=>{ const id=x.property_id, b=bucket(x), [nx,nw,nc]=nextOf(x), nt=String(x.notes||'').trim(), sold=x.stage==='sold';
+    return `<div class="lt3 r93 e54${S.pst==='sold'?'n':b===0?'od':b===1?'td':'n'}" data-pid="${id}" role="button" tabindex="0" onclick="pipeSheet(${id})" onkeydown="if(event.key==='Enter'){event.preventDefault();pipeSheet(${id})}"><span class="n93">${window.kStage?kStage(stg(x)):''}<b>${esc(pName(x)||'Owner unknown')}</b></span>
+     <span class="a93">${esc([x.street_address,x.suburb].filter(Boolean).join(', '))}</span>
+     <span class="t93" title="${esc(nt)}">${esc(nt)}</span>
+     <span class="nx54 ${sold?'':nc}">${sold?`<b>${esc(since(x).replace(/^Sold /,''))}</b>`:`<b>${esc(nw)}</b><i>${esc(nx)}</i>`}</span></div>`; };
   const GC=['od','td','','',''];
   const body=grouped?grouped.map(([g,xs])=>`<div class="lgb3 ${GC[GN.findIndex(z=>z[0]===g[0])]}"><i></i><b>${g[0]}</b><span>${xs.length}</span></div>`+xs.map(row).join('')).join(''):list.map(row).join('');
   $("#main").className='v2main';

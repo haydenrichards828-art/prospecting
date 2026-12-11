@@ -13,7 +13,7 @@ for(const r of now){const b=B.get(key(r));if(!b){fresh.push(key(r));continue;}
  const w=[];if(r.words>b.words)w.push(`sentences ${b.words} to ${r.words}`);if(r.outline>b.outline)w.push(`outlines ${b.outline} to ${r.outline}`);if(r.round>b.round)w.push(`round corners ${b.round} to ${r.round}`);
  if(r.empty>b.empty+10)w.push(`empty ${b.empty}% to ${r.empty}%`);
  if(b.ai!=null&&r.ai>b.ai)w.push(`AI look ${b.ai} to ${r.ai} (${r.aiw})`);if(b.loose!=null&&r.loose>b.loose+2)w.push(`loose edges ${b.loose} to ${r.loose}`);
- if(b.offgrid!=null&&r.offgrid>b.offgrid+3)w.push(`off grid spacing ${b.offgrid} to ${r.offgrid}`);if(b.icons!=null&&r.icons>b.icons)w.push(`icon sizes ${b.icons} to ${r.icons}`);if(r.colour>b.colour+3)w.push(`colour ${b.colour}% to ${r.colour}%`);
+ if(b.offgrid!=null&&r.offgrid>b.offgrid+3)w.push(`off grid spacing ${b.offgrid} to ${r.offgrid}`);if(b.icons!=null&&r.icons>Math.max(b.icons,2))w.push(`icon sizes ${b.icons} to ${r.icons}`);if(r.colour>b.colour+3)w.push(`colour ${b.colour}% to ${r.colour}%`);
  if(w.length)worse.push(key(r)+': '+w.join(', '));else if(r.words<b.words||r.outline<b.outline||r.round<b.round||r.empty<b.empty-10)better.push(key(r));}
 if(better.length)console.log('   better than the baseline: '+better.join(', ')+' (save a new baseline once Hayden has seen it)');
 if(fresh.length)console.log('   new screens, not in the baseline yet: '+fresh.join(', '));

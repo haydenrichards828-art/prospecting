@@ -1,0 +1,46 @@
+// 11 Dec, Hayden's picks for the pipeline lists (DESIGN.md, Design engagement):
+//  - group labels (Overdue, Today, Next 7 days...) on every list are quiet bars with a coloured left edge and the count, not solid colour
+//  - Appraisals, Listings and Sold rows are one line, lined up in columns (rows drawn in js/07-crm-callsheets.js, pipeTable3)
+//  - on a computer with room to dock (1200 wide and up), the first person opens beside the list when you arrive, so the page is never empty
+(function(){
+  const st = document.createElement('style'); st.id = 'css93'; st.textContent = `
+html.nl .ltab3 .lgb3,html .ltab3 .lgb3{background:var(--k-row)!important;box-shadow:inset 3px 0 0 var(--k-edge,transparent);border-bottom:1px solid var(--k-line)!important}
+html.nl .ltab3 .lgb3.od,html .ltab3 .lgb3.od{--k-edge:#ef4444;background:var(--k-row)!important}
+html.nl .ltab3 .lgb3.td,html .ltab3 .lgb3.td{--k-edge:#60a5fa;background:var(--k-row)!important}
+html .ltab3 .lgb3 i{display:none!important}
+html .ltab3 .lgb3 b{font-size:13px!important;font-weight:600!important;color:var(--k-t1)!important}
+html .ltab3 .lgb3>span{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 6px;box-sizing:border-box;border-radius:999px;background:var(--k-sec);color:var(--k-t1)!important;font-size:12px!important;font-weight:700}
+html .ltab3 .lgb3.od>span{background:#dc2626;color:#fff!important}
+/* one line rows */
+html .ltab3.pt64 .lt3.r93,html .ltab3.l15.l54.pt64 .lt3.r93:not(.h){display:grid!important;grid-template-columns:minmax(200px,1.15fr) minmax(170px,1fr) minmax(0,1.4fr) 250px!important;align-items:center;height:48px!important;min-height:48px!important;padding:0!important;cursor:pointer}
+html .ltab3.pt64 .lt3.r93.h{height:36px!important;min-height:36px!important;cursor:default}
+html .ltab3.pt64 .lt3.r93.h>span{font-size:13px;color:var(--k-t3);line-height:36px}
+html body .ltab3.l15.l54.pt64 .lt3.r93.r93.hid45,html body .ltab3.pt64 .lt3.r93.r93.r93.hid45{display:none!important}
+html .ltab3.l15.l54.pt64 .lt3.r93.sel{background:#162544!important;box-shadow:inset 3px 0 0 #2563eb!important}
+html .ltab3.pt64 .lt3.r93>span{display:flex!important;align-items:center;gap:10px;min-width:0;padding:0 16px!important;white-space:nowrap;overflow:hidden}
+html .ltab3.pt64 .lt3.r93>span>b,html .ltab3.pt64 .lt3.r93>span>i{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html .ltab3.pt64 .lt3.r93 .n93 b{font-size:15px;font-weight:600;color:var(--k-t1)}
+html .ltab3.pt64 .lt3.r93:not(.h) .a93,html .ltab3.pt64 .lt3.r93:not(.h) .t93{font-size:14px;color:var(--k-t2);text-overflow:ellipsis;display:block!important;line-height:48px}
+html .ltab3.pt64 .lt3.r93 .nx54{flex-direction:row!important;align-items:baseline!important;justify-content:flex-start!important;gap:8px!important;text-align:left!important}
+html .ltab3.pt64 .lt3.r93 .nx54 b{font-size:14px;font-weight:600}html .ltab3.pt64 .lt3.r93 .nx54 i{font-style:normal;font-size:13px;color:var(--k-t2)}
+html .ltab3.pt64 .lt3.r93:not(.h):hover{background:var(--k-row)}
+html .ltab3.pt64 .lt3.r93:focus-visible{outline:2px solid var(--k-accT);outline-offset:-2px}
+/* the person panel open beside: the note column makes way */
+@media(min-width:1200px){
+ html body.h-ltab:is(.h-lsheet,.h-dk64) .ltab3.pt64 .lt3.r93.r93{grid-template-columns:minmax(170px,1.1fr) minmax(140px,1fr) 250px!important}
+ html body.h-ltab:is(.h-lsheet,.h-dk64) .ltab3.pt64 .lt3.r93.r93>.t93{display:none!important}
+ html body.h-ltab:is(.h-lsheet,.h-dk64) .ltab3.pt64 .lt3.r93.r93>.n93,html body.h-ltab:is(.h-lsheet,.h-dk64) .ltab3.pt64 .lt3.r93.r93>.nx54{display:flex!important}
+ html body.h-ltab:is(.h-lsheet,.h-dk64) .ltab3.pt64 .lt3.r93.r93>.a93{display:block!important}
+}`;
+  document.head.appendChild(st);
+  // the open person's row is highlighted, whichever way it was opened
+  const mark = id => document.querySelectorAll('.ltab3.pt64 .lt3[data-pid]').forEach(x => x.classList.toggle('sel', +x.dataset.pid === id));
+  window.pipeSheet = (function(o){ return function(id, ...a){ const r = o.call(this, id, ...a); mark(id); return r; }; })(window.pipeSheet);
+  // open the first person once per visit to a list; closing the panel keeps it closed until she comes back to the list
+  S.auto93 = S.auto93 || {};
+  window.sideGo = (function(o){ return function(k, ...a){ if (k === 'appraisal' || k === 'listed' || k === 'sold') S.auto93[k] = 0; return o.call(this, k, ...a); }; })(window.sideGo);
+  window.viewPipeline = (function(o){ return async function(...a){ const r = await o.apply(this, a);
+    try { if (desk2() && innerWidth >= 1200 && S.pst !== 'board' && PST[S.pst] && !S.auto93[S.pst] && !document.querySelector('#ov.show')){
+        const first = document.querySelector('#main .ltab3.pt64 .lt3[data-pid]'); if (first){ S.auto93[S.pst] = 1; pipeSheet(+first.dataset.pid); } } } catch (e){ console.error(e); }
+    return r; }; })(window.viewPipeline);
+})();
