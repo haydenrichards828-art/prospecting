@@ -3860,3 +3860,16 @@ html .bd3 .bh3 .t59 em{display:none!important}
 /* 11 Dec: open home dial, back arrow with no box like every other back button; CRM notes keep their lines */
 html .oh65 button.bk65.bka,html button.bk65.bka{background:none!important;border:0!important;box-shadow:none!important;width:auto!important;height:auto!important;padding:6px!important;margin-left:-6px}
 html .oh65 .nt65{white-space:pre-line;font-size:14px}
+/* 11 Dec (Hayden): both dial screens the same size. The open home dial now matches the cold call screen:
+   same side padding, name 28px, line under it 20px, number bar 56px, notes 16px, result buttons 52px */
+html #main .oh65 .l65{padding:14px 31px 14px!important;gap:12px!important}
+html #main .oh65 .t65{height:24px;margin-bottom:-4px}
+html #main .oh65 .nm65{font-size:28px!important;line-height:31px!important}
+html #main .oh65 .sb65{font-size:20px!important;line-height:32px;margin:0!important;color:#a3acb9}
+html #main .oh65 a.num2{height:56px!important;min-height:56px!important;font-size:28px!important}
+html #main .oh65 a.num2 .k,html #main .oh65 a.num2 .kb2{font-size:12px!important;height:22px;min-width:22px}
+html #main .oh65 textarea.note2{font-size:16px!important}
+html #main .oh65 .bar2x button{height:52px!important;min-height:52px!important}
+html #main .oh65 .l65{position:relative}
+html #main .oh65 .t65{position:absolute;top:14px;right:31px;height:31px;margin:0;gap:10px;flex-direction:row-reverse;z-index:1}
+html #main .oh65 .r65{padding:14px 16px!important}
