@@ -38,7 +38,7 @@
         + (ho ? `<button class="ib87" onclick="hand41(${+l.id})" aria-label="Hand over" title="Hand over">${ho.innerHTML}</button>` : '');
       dw.before(ac); dw.style.setProperty('display', 'none', 'important'); sh.classList.add('ac87s'); }
     // what used to be in the ⋯ menu and isn't anywhere else: quiet links at the very bottom
-    if (!sh.querySelector('.ft87')) sh.insertAdjacentHTML('beforeend', `<div class="ft87"><button onclick="tag54(${+l.id})">Add a tag</button><button onclick="lmenuGo('refer')">Refer</button><button class="dl87" onclick="delLead23(${+l.id})">Delete lead</button></div>`);
+    if (!sh.querySelector('.ft87')) sh.insertAdjacentHTML('beforeend', `<div class="ft87"><button onclick="tag54(${+l.id})">${ic2('tag', 14)}Add a tag</button><button onclick="lmenuGo('refer')">${ic2('user', 14)}Refer</button><span class="sp87"></span><button class="dl87" onclick="delLead23(${+l.id})">${ic2('x', 14)}Delete lead</button></div>`);
     if (sub) sub.style.setProperty('display', 'none', 'important'); sh.classList.add('hd87'); }
   // a narrow panel (Leads page side panel, phone) keeps the big call bar; a wide one has Call at the top
   const fit = () => { const sh = document.getElementById('sheet'); if (sh && sh.classList.contains('hd87')) sh.classList.toggle('nw87', sh.clientWidth < 700); };

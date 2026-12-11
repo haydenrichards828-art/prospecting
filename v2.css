@@ -4071,3 +4071,11 @@ html #sheet .p288 a{display:inline-flex;align-items:center;gap:6px;height:30px;p
 html #sheet .p288 a:hover{background:#1f252e;color:#fff}
 html #sheet.lsheet .lcta:not(.snd2){flex-wrap:nowrap!important}html #sheet.lsheet .lcta:not(.snd2)>a.call{flex:1 1 0!important;min-width:0!important}
 @media (max-width:520px){html #sheet.lsheet .lcta:not(.snd2)>a.call+a.call,html #sheet.lsheet .lcta:not(.snd2)>a.call:has(+a.call){font-size:15px!important;padding:0 8px!important;gap:6px!important}html #sheet.lsheet .lcta:not(.snd2)>a.call:has(+a.call)>i,html #sheet.lsheet .lcta:not(.snd2)>a.call+a.call>i,html #sheet.lsheet .lcta:not(.snd2)>a.call:has(+a.call)>svg,html #sheet.lsheet .lcta:not(.snd2)>a.call+a.call>svg{display:none!important}}
+@keyframes fl70{0%{box-shadow:0 0 0 2px rgba(96,165,250,.6)}100%{box-shadow:0 0 0 2px rgba(96,165,250,0)}}html #sheet .fl70{animation:fl70 1.4s ease-out;border-radius:8px}
+/* bottom links with icons, Delete on its own at the right (11 Dec) */
+html #sheet .ft87{justify-content:flex-start;align-items:center;gap:2px;padding:12px 10px 16px}
+html #sheet .ft87 button{display:inline-flex;align-items:center;gap:7px}
+html #sheet .ft87 button svg{opacity:.8}
+html #sheet .ft87 .sp87{flex:1}
+html #sheet .ft87 .dl87{color:#a3acb9}
+html #sheet .ft87 .dl87:hover{background:rgba(248,113,113,.1)!important;color:#f87171}

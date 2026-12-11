@@ -12,13 +12,19 @@
   function buy(id){
     const sh = document.getElementById('sheet'); if (!sh || !sh.classList.contains('s70')) return;
     if (sh.querySelector('.by70')) return;
-    const r = sh.querySelector('.ldr4[data-k="buy"] b'), set = r && !r.classList.contains('none'), v = set ? r.textContent : 'Add';
-    const tile = `<button class="ft40 by70${set ? '' : ' un40'}" onclick="lmenuGo('buy')"><span class="fi54" style="color:#38bdf8">${ic2('house', 20)}</span><i>Wants to buy</i><b>${esc(v)}</b></button>`;
+    // 11 Dec (Hayden: it said Add while Looking to buy below was filled in): read what they want from the lead itself,
+    // show the budget, and when it is set go to Looking to buy instead of opening the form
+    const l = lead(id) || {}, b = l.buy || {}, set = typeof hasCriteria === 'function' && hasCriteria(b);
+    const bud = b.min && b.max ? `${money(b.min)} to ${money(b.max)}` : b.max ? `Up to ${money(b.max)}` : b.min ? `From ${money(b.min)}` : '';
+    const v = !set ? 'Add' : bud || [b.beds ? b.beds + '+ bed' : '', (b.types || [])[0] || ''].filter(Boolean).join(', ') || 'Set';
+    const tile = `<button class="ft40 by70${set ? '' : ' un40'}" onclick="${set ? 'buyGo70()' : "lmenuGo('buy')"}"><span class="fi54" style="color:#38bdf8">${ic2('house', 20)}</span><i>Wants to buy</i><b>${esc(v)}</b></button>`;
     const g = sh.querySelector('.fg40');
     if (g) g.insertAdjacentHTML('beforeend', tile);
     else sh.querySelector('.lcard')?.insertAdjacentHTML('beforebegin', `<div class="ff40 by70w"><div class="fg40">${tile}</div></div>`);
   }
   window.buy70 = buy;
+  window.buyGo70 = () => { const w = document.querySelector('#sheet #wview') || document.querySelector('#sheet #wview_box'); if (!w) return lmenuGo('buy');
+    w.scrollIntoView({ behavior: 'smooth', block: 'center' }); w.classList.remove('fl70'); void w.offsetWidth; w.classList.add('fl70'); };
   // a long answer (why they would sell, what they want) gets the full width instead of a tall narrow tile
   function wide(){ document.querySelectorAll('#sheet .fg40 .ft40').forEach(t => { const b = t.querySelector('b'); t.classList.toggle('lg70', !!b && b.textContent.trim().length > 26); }); }
   const f54 = window.facts54; window.facts54 = () => { f54 && f54(); wide(); };
