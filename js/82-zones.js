@@ -40,7 +40,9 @@
   // filtering out by zones"). NSW planning zones as coloured areas, and the lot boundaries once zoomed in. One switch.
   const EPI = 'https://mapprod3.environment.nsw.gov.au/arcgis/rest/services/Planning/EPI_Primary_Planning_Layers/MapServer/export';
   const CAD = 'https://portal.spatial.nsw.gov.au/server/rest/services/NSW_Land_Parcel_Property_Theme/FeatureServer/export';
-  const tileUrl = (base, layer, bbox) => `${base}?bbox=${bbox}&bboxSR=3857&imageSR=3857&size=256,256&format=png32&transparent=true&layers=show:${layer}&f=image`;
+  // tiles come through our server, which lets the map draw them (11 Dec: the NSW servers block the browser map)
+  const ZTU = (typeof API !== 'undefined' ? API : '').replace(/\/api$/, '/integrations');
+  const tileUrl = (base, layer, bbox) => `${ZTU}?zt=${layer === 2 ? 'epi' : 'cad'}&bbox=${bbox}`;
   try { S.zl82 = localStorage.getItem('dp_zl82') === '1'; } catch { S.zl82 = false; }
   const leafLayers = () => { if (!window.L) return null;
     const T = L.TileLayer.extend({ getTileUrl(c){ const n = 2 ** c.z, R = 20037508.342789244, w = 2 * R / n, x0 = -R + c.x * w, y1 = R - c.y * w; return tileUrl(this.options.base, this.options.layer, [x0, y1 - w, x0 + w, y1].map(v => v.toFixed(1)).join(',')); } });
@@ -54,6 +56,7 @@
           if (!want && has) m.removeLayer(id); } };
       if (m.isStyleLoaded()) go(); else m.once('idle', go); return; }
     if (S.map && window.L){ if (!S.zl82L) S.zl82L = leafLayers(); (S.zl82L || []).forEach(l => { const on = S.map.hasLayer(l); if (want && !on) l.addTo(S.map); if (!want && on) S.map.removeLayer(l); }); } }
+  if (typeof window.layReset5 === 'function') window.layReset5 = (function(o){ return function(...a){ S.zl82 = false; try { localStorage.setItem('dp_zl82', '0'); } catch {} const r = o.apply(this, a); try { zoneOverlay(); } catch {} return r; }; })(window.layReset5);
   window.zl82 = v => { S.zl82 = v; try { localStorage.setItem('dp_zl82', v ? '1' : '0'); } catch {} zoneOverlay(); try { dfRefresh5(); } catch {} };
   for (const f of ['drawDropLayer', 'mapExtras3']) if (typeof window[f] === 'function') window[f] = (function(o){ return function(...a){ const r = o.apply(this, a); try { zoneOverlay(); } catch {} return r; }; })(window[f]);
   if (typeof window.drawDrops === 'function') window.drawDrops = (function(o){ return function(...a){ S.zl82L = null; const r = o.apply(this, a); [400, 1500, 4000].forEach(t => setTimeout(() => { try { zoneOverlay(); } catch {} }, t)); return r; }; })(window.drawDrops);

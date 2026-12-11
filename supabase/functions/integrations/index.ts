@@ -199,11 +199,25 @@ async function fire(event: string, d: Record<string, unknown>) {
   return out;
 }
 
+const ZT: Record<string, string> = {
+  epi: "https://mapprod3.environment.nsw.gov.au/arcgis/rest/services/Planning/EPI_Primary_Planning_Layers/MapServer/export",
+  cad: "https://portal.spatial.nsw.gov.au/server/rest/services/NSW_Land_Parcel_Property_Theme/FeatureServer/export" };
+async function zoneTile(u: URL) {
+  const base = ZT[u.searchParams.get("zt") ?? ""], bb = (u.searchParams.get("bbox") ?? "").split(",").map(Number);
+  if (!base || bb.length !== 4 || bb.some((n) => !isFinite(n)) || bb[2] - bb[0] > 200000) return new Response("Bad tile", { status: 400, headers: cors });
+  const layer = u.searchParams.get("zt") === "epi" ? 2 : 9;
+  const r = await fetch(`${base}?bbox=${bb.map((n) => n.toFixed(1)).join(",")}&bboxSR=3857&imageSR=3857&size=256,256&format=png32&transparent=true&layers=show:${layer}&f=image`);
+  if (!r.ok) return new Response("Tile failed", { status: 502, headers: cors });
+  return new Response(await r.arrayBuffer(), { headers: { ...cors, "Content-Type": r.headers.get("content-type") ?? "image/png", "Cache-Control": "public, max-age=604800" } });
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: cors });
   const u = new URL(req.url);
   try {
     if (u.searchParams.get("cal")) return await calendar(u.searchParams.get("cal")!);
+    // 11 Dec: zoning and lot line map tiles, passed through so the browser map is allowed to draw them (NSW servers send no CORS)
+    if (u.searchParams.get("zt")) return await zoneTile(u);
     if (u.searchParams.get("lead")) return req.method === "POST" ? await enquiry(req, u.searchParams.get("lead")!) : json({ ok: true, note: "Send enquiries here with POST" });
     if (req.method !== "POST") return json({ error: "Not found" }, 404);
     const t = req.headers.get("x-session") ?? "";
