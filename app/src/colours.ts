@@ -1,8 +1,8 @@
 // Colours Hayden can change himself (11 Dec): the six result tints and the main blue. Defaults match the live app (WN);
 // changes are kept on this device and shared with the old version, and Copy gives the codes to make them everyone's.
 export const COLOURS = [
-  ['tna', 'No answer, No decision', '#530088'], ['tns', 'Not selling, Lost', '#8d1c13'], ['tcb', 'Call back', '#8d4300'],
-  ['tld', 'Lead', '#1a2f90'], ['tap', 'Appraisal, Listed, Sold', '#1e5724'], ['tgr', 'Other agency, Withdrawn', '#3e3630'], ['accent', 'Main blue', '#2563eb'],
+  ['tna', 'No answer, No decision', '#4d016f'], ['tns', 'Not selling, Lost', '#7b1f06'], ['tcb', 'Call back', '#7c3f06'],
+  ['tld', 'Lead', '#1d287b'], ['tap', 'Appraisal, Listed, Sold', '#2d4a14'], ['tgr', 'Other agency, Withdrawn', '#3d2b1a'], ['accent', 'Main blue', '#352bca'],
 ] as const;
 export const KEY = 'p_colours';
 export function saved(): Record<string, string> { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch { return {}; } }
