@@ -96,6 +96,7 @@
     return `<div class="dl91" data-pid="${pid}"><div class="dh91"><b>${esc(PLAB[s] || 'Deal')}</b><button class="sr91" onclick="src91(this,${pid})" title="Came from">From ${esc(src.toLowerCase())}${ic2('down', 12)}</button></div><div class="dg91">${t.join('')}</div>${acts ? `<div class="da91">${acts}</div>` : ''}</div>`; }
   function deal91(){ const sh = document.getElementById('sheet'); if (!sh || !sh.classList.contains('lsheet') || !S.ol) return;
     const l = person(S.ol.id), x = l && deal(l.property_id), old = sh.querySelector('.dl91');
+    if (!S.pipe && l && l.property_id && ON_DEAL.includes(l.status)){ S.pipe = []; api('pipeline').then(p => { S.pipe = p.rows || []; S.pipeAt = Date.now(); deal91(); }).catch(() => { S.pipe = null; }); }
     const show = !!(x && (S.olCtx91 === x.property_id || ON_DEAL.includes(l.status)));
     sh.classList.toggle('dl91on', show); paintStage();
     if (!show){ if (old) old.remove(); return; }
