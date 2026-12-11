@@ -3793,3 +3793,6 @@ header.top2 .ft82 i{top:-5px;right:-5px}
 @media (max-width:899px){.pg2 .ph2 .ft82{order:3}.pg2 .ph2>.b2.pri{order:4}}
 #dmap .mctl5 .dfb5.ic82{position:relative;width:40px;padding:0!important;justify-content:center}
 #dmap .mctl5 .dfb5.ic82 i{display:block!important;position:absolute;top:5px;right:5px;width:7px;height:7px;border-radius:50%;background:#5b9bff}
+/* HAY-93: back arrow sits in front of the page title, tight to it; on phones it reaches the left edge so the thumb target stays 44px */
+header.top2 .vbk5{order:-1;margin-right:-4px}
+@media (max-width:899px){html .ptop2 .vbk5{margin:-6px -6px -6px -14px!important;padding:0 6px 0 10px!important;min-width:44px;justify-content:center}}

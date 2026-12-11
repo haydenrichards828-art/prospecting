@@ -190,9 +190,9 @@ async function render(){
   closePop2();
   const v2tab=['calls','leads','insights','enquiry'].includes(S.tab)&&!S.searching;
   $("#app").innerHTML=`<div id="shell"><div class="panel">
-   <header class="top2">${tabBtn('tabbtn')}${vseg2()}${S.tab==='calls'?'<div class="tstats" id="tstats"></div>':''}
+   <header class="top2">${vseg2()}${tabBtn('tabbtn')}${S.tab==='calls'?'<div class="tstats" id="tstats"></div>':''}
     <label class="tsearch" style="${S.tab==='calls'?'':'margin-left:auto'}">${ic2('search',16)}<input id="hq" type="search" placeholder="Search everything" value="${esc(S.sq||'')}" oninput="v2search(this.value)" autocomplete="off" aria-label="Search names, numbers and addresses"></label></header>
-   <header class="ptop2">${tabBtn('ptabbtn')}${vseg2()}<div class="ps" id="pstats"></div><button class="ib3" onclick="togglePS()" aria-label="Search">${ic2(S.psearch?'x':'search',20)}</button></header>
+   <header class="ptop2">${vseg2()}${tabBtn('ptabbtn')}<div class="ps" id="pstats"></div><button class="ib3" onclick="togglePS()" aria-label="Search">${ic2(S.psearch?'x':'search',20)}</button></header>
    ${S.psearch?`<div class="psrch"><label class="tsearch">${ic2('search',16)}<input id="hq2" type="search" placeholder="Search everything" value="${esc(S.sq||'')}" oninput="v2search(this.value)" autocomplete="off" aria-label="Search"></label></div>`:''}
    <main id="main" class="v2main${v2tab?'':' old'}"><div class="sk6" role="status" aria-label="Loading"><i></i><i></i><i></i><i></i><i></i><i></i></div></main></div></div>`;
   ensureExtras(); document.body.classList.remove('typing');
