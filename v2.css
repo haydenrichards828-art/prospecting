@@ -3976,3 +3976,33 @@ html body .pb54{gap:3px}html body .pb54 i{width:10px!important;height:4px!import
 #sheet .nl7:not([hidden]):last-of-type>.nt7:last-child::before{background:#12161c;border-color:#4b5565}
 #sheet .nb7>.nl7:not([hidden]):first-of-type>.nt7:first-child::before{background:#93c0ff;border-color:#93c0ff}
 #sheet .nb7>.nl7+.nmore7+.nl7:not([hidden]){margin-top:14px}
+/* Lead header (js/87): name + status tag, address, one quiet line */
+html #sheet.hd87 .lhead{align-items:flex-start}
+html #sheet.hd87 .lhead>div:first-child{display:flex;flex-direction:column;align-items:flex-start;gap:0}
+html #sheet.hd87 .h87{display:flex;align-items:center;gap:10px;min-width:0;max-width:100%}
+html #sheet.hd87 .h87 h3{margin:0;font-size:22px!important;font-weight:650!important;letter-spacing:-.01em;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html #sheet.hd87 .h87 .st70{height:22px!important;min-height:0!important;padding:0 9px!important;border:0!important;border-radius:999px!important;background:rgba(96,165,250,.12)!important;color:#93c0ff!important;font-size:12px!important;font-weight:600!important;gap:4px;flex:none}
+html #sheet.hd87 .h87 .st70 svg{display:none}html #sheet.hd87 .h87 .st70 .pd71{display:none}
+html #sheet.hd87 .h87 .st70 b{font-weight:600}
+html #sheet.hd87 .h87 .st70:hover{background:rgba(96,165,250,.2)!important}
+html #sheet.hd87 .h87 .ed70{flex:none;opacity:.6}html #sheet.hd87 .h87 .ed70:hover{opacity:1}
+html #sheet.hd87 .a87{display:block!important;margin:4px 0 0!important;font-size:14px!important;font-weight:400!important;color:#a3acb9!important}
+html #sheet.hd87 .m87{display:flex;align-items:center;flex-wrap:wrap;gap:6px 18px;margin-top:10px;font-size:13px;color:#8b95a3}
+html #sheet.hd87 .m87 b{color:#eef1f5;font-weight:500;margin-left:4px}html #sheet.hd87 .m87 b.bl87{color:#93c0ff}html #sheet.hd87 .m87 b.od87{color:#f87171}html #sheet.hd87 .m87 b.q87{color:#8b95a3}
+html #sheet.hd87 .m87 .tg23{display:inline-flex;gap:6px;align-items:center;margin:0}
+html #sheet.hd87 .lhead>div:first-child{gap:0!important}
+html #sheet.hd87 .h87 .ed70{height:28px!important;min-height:0!important;width:28px!important;padding:0!important}
+html #sheet.hd87 .a87{line-height:20px!important}
+/* top right actions (js/87) */
+html #sheet .ac87{display:flex;align-items:center;gap:8px;flex:none}
+html #sheet .ac87 .cl87{display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 14px;border-radius:8px;background:#2563eb;color:#fff;font-size:14px;font-weight:600;text-decoration:none}
+html #sheet .ac87 .cl87:hover{background:#1d4ed8}
+html #sheet .ac87 .ib87{width:36px;height:36px;min-height:0!important;display:inline-grid;place-items:center;border-radius:8px;border:1px solid #2a313b!important;background:transparent!important;color:#c4c9d2;padding:0!important}
+html #sheet .ac87 .ib87:hover{background:#1f252e!important;color:#fff}
+html #sheet .ac87 .ib87 svg,html #sheet .ac87 .ib87 i{width:16px;height:16px;font-size:16px}
+@media (min-width:900px){html #sheet.ac87s .lcta{display:none!important}}
+@media (max-width:899px){html #sheet .ac87 .cl87,html #sheet .ac87 .tx87{display:none}html #sheet.ac87s .lcta .ho70{display:none!important}}
+/* Note box back under the notes; no count on the heading (11 Dec) */
+#sheet .nb7>.cm85{order:3!important;margin:14px 0 0!important}
+#sheet .nb7>.nh7>span{display:none}
+#sheet .nb7>.nl7{margin-bottom:0!important}#sheet .nb7>.cm85{margin-top:16px!important}
