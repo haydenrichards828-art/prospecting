@@ -23,14 +23,14 @@
     const o = S.ol || {}, l = (S.leads || []).find(x => x.id === o.id); if (!l) return;
     const h3 = left.querySelector('h3'), ed = left.querySelector('.ed70'), ad = left.querySelector('.had29'), sub = hd.querySelector('.lsub');
     const st = sub && sub.querySelector('.st70'), tg = sub && sub.querySelector('.tg23'); if (!h3) return;
-    const row = document.createElement('div'); row.className = 'h87'; row.append(h3); if (st) row.append(st); if (ed) row.append(ed);
+    const row = document.createElement('div'); row.className = 'h87'; row.append(h3); if (ed) row.append(ed); if (st) row.append(st);
     left.prepend(row); if (ad) ad.classList.add('a87');
     const f = l.follow_up && String(l.follow_up).slice(0, 10), n = f ? dueIn(f) : null;
         const m = document.createElement('div'); m.className = 'm87';
     m.innerHTML = `<span>Last spoke <b>${esc(l.last_contact ? ago14(l.last_contact) : 'Not yet')}</b></span><span>Follow up ${fuBtn(l)}</span>`;
-    if (tg) m.append(tg);
-    m.insertAdjacentHTML('beforeend', `<button class="tga87" onclick="tag54(${+l.id})" aria-label="Add a tag">${ic2('plus', 12)}Tag</button>`);
-    left.append(m); setTimeout(fit, 0);
+    const tr = document.createElement('div'); tr.className = 'm87 tr87'; if (tg) tr.append(tg);   // tags on their own line
+    (tg && tg.querySelector('.tc23') ? tr : m).insertAdjacentHTML('beforeend', `<button class="tga87" onclick="tag54(${+l.id})" aria-label="Add a tag">${ic2('plus', 12)}Tag</button>`);
+    left.append(m, tr); setTimeout(fit, 0);
     // top right: Call, Text, Hand over, close. No ⋯ menu (Hayden, 11 Dec)
     const cta = sh.querySelector('.lcta'), call = cta && cta.querySelector('a.call'), txt = cta && cta.querySelector('a.txt'), ho = cta && cta.querySelector('.ho70'), dw = hd.querySelector('.ldw2');
     if (dw && !hd.querySelector('.ac87')){ const ac = document.createElement('div'); ac.className = 'ac87';

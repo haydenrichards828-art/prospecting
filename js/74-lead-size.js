@@ -33,7 +33,7 @@
   function mount(){
     const ov = document.getElementById('ov'); if (!ov) return;
     if (!ov.querySelector('.rz73')){ const h = document.createElement('div'); h.className = 'rz73'; h.setAttribute('role', 'separator');
-      h.setAttribute('aria-orientation', 'vertical'); h.setAttribute('aria-label', 'Resize lead panel'); h.title = 'Drag to resize, double click to reset';
+      h.setAttribute('aria-orientation', 'vertical'); h.setAttribute('aria-label', 'Resize lead panel');
       h.addEventListener('pointerdown', drag); ov.appendChild(h); }
     const sh = document.getElementById('sheet'), x = sh && sh.classList.contains('lsheet') && sh.querySelector('.lhead .lact');
     if (x && !sh.querySelector('.fs73')) x.insertAdjacentHTML('beforebegin', `<button class="lact ghost fs73" onclick="full73()"></button>`);

@@ -4088,3 +4088,24 @@ html #sheet .b88 .sp88{flex:1}
 html #sheet .b88 .dl88{background:transparent!important;border:0!important;color:#f87171;padding:0 8px!important;font-weight:500!important}
 html #sheet .b88 .dl88:hover{background:rgba(248,113,113,.1)!important}
 html #sheet .m87 .tg23 .tc23{height:24px!important;min-height:0!important;padding:0 6px 0 10px!important;border-radius:999px!important;font-size:12px!important;font-weight:500!important;background:rgba(96,165,250,.1)!important;border:1px solid rgba(96,165,250,.25)!important;color:#93c0ff!important;gap:4px}html #sheet .m87 .tg23 .tc23 svg{width:11px;height:11px}
+/* Lead panel polish pass (11 Dec) */
+/* header icon buttons all quiet, only Call is solid */
+html #sheet .ac87 .ib87{border:0!important}
+html #sheet .ac87 .ib87,html #sheet .lhead>.lact{width:36px!important;height:36px!important;border-radius:8px!important;color:#a3acb9!important}
+html #sheet .ac87 .ib87:hover,html #sheet .lhead>.lact:hover{background:#1f252e!important;color:#fff!important}
+/* meta line: tags sit with the rest, a touch more air under it */
+html #sheet.hd87 .m87{row-gap:8px}
+html #sheet.hd87 .lhead{padding-bottom:14px!important}
+/* call bar: rounded, a little shorter, Text the same height */
+html #sheet.lsheet .lcta:not(.snd2){gap:8px!important}
+html #sheet.lsheet .lcta:not(.snd2)>a.call{height:46px!important;min-height:0!important;border-radius:8px!important;font-size:17px!important}
+html #sheet.lsheet .lcta:not(.snd2)>a.txt{height:46px!important;min-height:0!important;width:46px!important;border-radius:8px!important;background:#1c222a!important;border:1px solid #2a313b!important}
+/* section labels one style */
+html #sheet .fh40 b,html #sheet .nb7>.nh7,html #sheet .w2 .wl2{font-size:13px!important;font-weight:600!important;color:#a3acb9!important}
+html #sheet.hd87 .tr87{margin-top:8px}
+html #sheet.hd87 .h87{flex-wrap:wrap;row-gap:6px}
+html #sheet.hd87 .h87 h3{flex:0 1 auto}
+html #sheet.hd87.nw87 .h87 .st70{margin-top:0}
+html #sheet.hd87.nw87 .h87{align-items:center}
+html #sheet.hd87 .h87 .ed70{margin-left:-4px!important}
+html #sheet .tr87 .tg23.e54{display:none!important}html #sheet .tr87:not(:has(.tc23)):not(:has(input)){display:none}
