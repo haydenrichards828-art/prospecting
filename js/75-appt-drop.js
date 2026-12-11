@@ -22,6 +22,8 @@
 
   // o: { title, iso (start time, optional), go(iso), skip() (optional: No time yet), label ('Book' or 'Save') }
   function open(anchor, o){
+    // tapping the same button again closes it (HAY-103); a wheel that saves on its own saves first
+    if (cur && anchor && cur.anchor === anchor){ cur.o.auto ? book() : close(); return; }
     close();
     let k, h = 10, mi = 0;
     if (o.day) k = o.day;

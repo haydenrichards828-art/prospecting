@@ -602,7 +602,8 @@ const CHIP43 = [
 const chipVal43 = (c, s) => c.key === 'urg' ? (s.urg || 'normal') : c.key === 'screen' ? (s.screen || '') : s[c.key];
 function chip43(c, s){ const v = chipVal43(c, s), o = c.opts.find(x => x[0] === v);
   return `<button class="ch43${o ? '' : ' nil'}" aria-haspopup="menu" aria-label="${c.label}: ${o ? o[1] : 'not set'}" onclick="su43menu('${c.key}',this)" style="${o && o[3] ? `color:${o[3]}` : ''}">${o ? o[2] : dot43('#636d7e')}<span>${o ? o[1] : c.key === 'screen' ? 'Where' : c.label}</span></button>`; }
-window.su43menu = (key, btn) => { su43menuClose(); const c = CHIP43.find(x => x.key === key), s = st(), v = chipVal43(c, s), r = btn.getBoundingClientRect();
+window.su43menu = (key, btn) => { const was = document.getElementById('mn43') && mn43btn === btn; su43menuClose(); if (was) return;   // tapping the chip again closes it (HAY-103)
+  mn43btn = btn; const c = CHIP43.find(x => x.key === key), s = st(), v = chipVal43(c, s), r = btn.getBoundingClientRect();
   const m = document.createElement('div'); m.id = 'mn43'; m.className = 'mn43'; m.setAttribute('role', 'menu'); m.style.left = Math.min(r.left, innerWidth - 248) + 'px'; m.style.top = (r.bottom + 6) + 'px';
   m.innerHTML = `<div class="mh43">${c.label}</div>` + c.opts.map(o => `<button role="menuitemradio" aria-checked="${o[0] === v}" onclick="su43chose('${key}','${o[0].replace(/'/g, '')}')"><span class="mi">${o[2]}</span><span class="ml">${o[1]}</span>${o[0] === v ? ic2('check', 16) : ''}</button>`).join('');
   document.body.appendChild(m);
@@ -612,7 +613,8 @@ window.su43menu = (key, btn) => { su43menuClose(); const c = CHIP43.find(x => x.
   m.addEventListener('keydown', e => { const bs = [...m.querySelectorAll('button')], i = bs.indexOf(document.activeElement);
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp'){ e.preventDefault(); bs[(i + (e.key === 'ArrowDown' ? 1 : bs.length - 1)) % bs.length].focus(); } });
   setTimeout(() => document.addEventListener('pointerdown', su43menuOut, true), 0); };
-function su43menuOut(e){ if (!e.target.closest('#mn43')) su43menuClose(); }
+let mn43btn = null;
+function su43menuOut(e){ if (!e.target.closest('#mn43') && !(mn43btn && mn43btn.contains(e.target))) su43menuClose(); }
 window.su43menuClose = () => { document.getElementById('mn43')?.remove(); document.removeEventListener('pointerdown', su43menuOut, true); };
 window.su43chose = (key, v) => { su43menuClose(); const s = st(); s.title = document.getElementById('tt43')?.value ?? s.title; s.what = document.getElementById('wh43')?.value ?? s.what; s[key] = v; su43draw(); };
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.getElementById('mn43')){ e.stopPropagation(); su43menuClose(); } }, true);
