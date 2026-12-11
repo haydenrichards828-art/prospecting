@@ -19,7 +19,7 @@
   // the next thing to do about an appraisal, for cards and lists: [label, class]
   function next(x){ const today = todayKey();
     if (x.decide_by && x.decide_by < today) return [`Decision was due ${dayK3(x.decide_by).replace(/^\w+ /, '')}`, 'od'];
-    if (x.fu_at){ const n = dueIn(syd(x.fu_at)); return [n < 0 ? `Follow up ${-n} day${n === -1 ? '' : 's'} late` : n === 0 ? 'Follow up today' : n === 1 ? 'Follow up tomorrow' : 'Follow up ' + dayK3(syd(x.fu_at)).split(' ')[0], n < 0 ? 'od' : n === 0 ? 'td' : '']; }
+    if (x.fu_at){ const n = dueIn(syd(x.fu_at)); return [n < 0 ? 'Follow up overdue' : n === 0 ? 'Follow up today' : n === 1 ? 'Follow up tomorrow' : 'Follow up ' + dayK3(syd(x.fu_at)).split(' ')[0], n < 0 ? 'od' : n === 0 ? 'td' : '']; }
     if (+x.fu_step >= 4) return ['List, lose or set a date', 'td'];
     if (x.decide_by) return ['Deciding by ' + dayK3(x.decide_by).replace(/^\w+ /, ''), ''];
     return null; }

@@ -9,7 +9,7 @@
 (function(){
   const lead = id => (S.leads || []).find(x => x.id === id);
   const dueCls = l => { const n = dueIn(l.follow_up); return n === null ? 'q' : n < 0 ? 'od' : n === 0 ? 'td' : ''; };
-  const dueTxt = l => { const n = dueIn(l.follow_up); return n === null ? 'No date' : n < 0 ? `${-n} day${n === -1 ? '' : 's'} late` : n === 0 ? 'Today' : n === 1 ? 'Tomorrow' : dayK3(l.follow_up); };
+  const dueTxt = l => { const n = dueIn(l.follow_up); return n === null ? 'No date' : n < 0 ? 'Overdue' : n === 0 ? 'Today' : n === 1 ? 'Tomorrow' : dayK3(l.follow_up); };
   const nextTxt = l => { const a = String(l.next_action || '').trim(); return a ? a.charAt(0).toUpperCase() + a.slice(1).toLowerCase() : 'Follow up'; };
   const newTxt = n => `${ic2('house', 14)}${n} home${n > 1 ? 's' : ''} to send`;
   const newTip = 'Homes for sale that fit what they want, not sent to them yet';

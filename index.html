@@ -986,7 +986,7 @@ const SUBURBS=["Austinmer","Balgownie","Bellambi","Bulli","Coledale","Coniston",
 const todayKey=()=>sydInfo(new Date()).key;
 const addDaysKey=n=>sydInfo(new Date(Date.now()+n*864e5)).key;
 function dueIn(d){ if(!d) return null; const a=new Date(todayKey()+"T00:00:00Z"), b=new Date(d+"T00:00:00Z"); return Math.round((b-a)/864e5); }
-function dueLabel(d){ const n=dueIn(d); if(n===null) return "No follow up set"; if(n<0) return `${-n} day${n===-1?"":"s"} overdue`; if(n===0) return "Follow up today"; if(n===1) return "Tomorrow";
+function dueLabel(d){ const n=dueIn(d); if(n===null) return "No follow up set"; if(n<0) return "Overdue"; if(n===0) return "Follow up today"; if(n===1) return "Tomorrow";
   return new Date(d+"T12:00:00Z").toLocaleDateString("en-AU",{weekday:"short",day:"numeric",month:"short",timeZone:"UTC"}); }
 const money=v=>v==null||v===""?"":"$"+(v>=1e6?(Math.round(v/1e4)/100)+"m":Math.round(v/1e3)+"k");
 const leadTitle=l=>l.name||l.address||(l.phone?fmtPh2(l.phone):"")||"Unnamed lead";
@@ -1409,14 +1409,14 @@ if (!DEMO && "serviceWorker" in navigator && location.protocol==="https:") navig
 <script src="js/04-people-openhomes.js?v=485"></script>
 <script src="js/05-messages-sidebar.js?v=423"></script>
 <script src="js/06-fixes-20nov.js?v=424"></script>
-<script src="js/07-crm-callsheets.js?v=491"></script>
+<script src="js/07-crm-callsheets.js?v=492"></script>
 <script src="js/08-card-drops.js?v=450"></script>
 <script src="js/09-tracking-instant.js?v=424"></script>
 <script src="js/10-feel.js?v=522"></script>
 <script src="js/11-tracking-review.js?v=422"></script>
 <script src="js/12-needs-number-rail.js?v=437"></script>
 <script src="js/13-stats.js?v=423"></script>
-<script src="js/14-latest.js?v=492"></script>
+<script src="js/14-latest.js?v=493"></script>
 <script src="js/15-inbox.js?v=433"></script>
 <script src="js/16-glmap.js?v=487"></script>
 <script src="js/17-photos.js?v=424"></script>
@@ -1440,7 +1440,7 @@ if (!DEMO && "serviceWorker" in navigator && location.protocol==="https:") navig
 <script src="js/36-undo.js?v=423"></script>
 <script src="js/37-weak-spots.js?v=422"></script>
 <script src="js/38-contacts.js?v=454"></script>
-<script src="js/39-appraisals.js?v=422"></script>
+<script src="js/39-appraisals.js?v=423"></script>
 <script src="js/40-facts.js?v=429"></script>
 <script src="js/41-teams.js?v=438"></script>
 <script src="js/42-standard.js?v=423"></script>
@@ -1457,7 +1457,7 @@ if (!DEMO && "serviceWorker" in navigator && location.protocol==="https:") navig
 <script src="js/54-fold-groups.js?v=442"></script>
 <script src="js/55-property-filters.js?v=456"></script>
 <script src="js/56-polish.js?v=447"></script>
-<script src="js/57-leads.js?v=548"></script>
+<script src="js/57-leads.js?v=549"></script>
 <script src="js/58-what-is-wrong.js?v=461"></script>
 <script src="js/59-listing-page.js?v=462"></script>
 <script src="js/60-messages-min.js?v=471"></script>

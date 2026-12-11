@@ -200,7 +200,7 @@ const TORD14 = { Hot: 0, Warm: 1, Nurture: 2, Cold: 3 };
 window.leadsTable3 = function(ls){
   const G = [['Overdue', 'od', n => n !== null && n < 0], ['Today', 'td', n => n === 0], ['Next 7 days', '', n => n > 0 && n <= 7], ['Later', '', n => n > 7], ['No follow up date', '', n => n === null]];
   const addr = l => [l.address, l.suburb].filter(Boolean).join(', ');
-  const due = l => { const n = dueIn(l.follow_up); const t = n === null ? 'No date' : n < 0 ? `${-n} day${n === -1 ? '' : 's'} late` : n === 0 ? 'Today' : n === 1 ? 'Tomorrow' : dayK3(l.follow_up);
+  const due = l => { const n = dueIn(l.follow_up); const t = n === null ? 'No date' : n < 0 ? 'Overdue' : n === 0 ? 'Today' : n === 1 ? 'Tomorrow' : dayK3(l.follow_up);
     return `<b class="due3 ${n === null ? 'q' : n < 0 ? 'od' : n === 0 ? 'td' : ''}">${esc(t)}</b>`; };
   const btns = l => l.phone ? `<a href="${smsLink(l.phone, '')}" onclick="event.stopPropagation()" aria-label="Text ${esc(leadTitle(l))}" title="Text">${ic2('msg', 16)}</a><a class="call" href="tel:${esc(telOf(l.phone))}" onclick="event.stopPropagation()" aria-label="Call ${esc(leadTitle(l))}" title="Call">${ic2('phone', 16)}</a>` : '<i class="np14">No number</i>';
   const ord = (a, b) => (TORD14[a.temperature] ?? 1.5) - (TORD14[b.temperature] ?? 1.5) || (a.follow_up || '9999').localeCompare(b.follow_up || '9999');

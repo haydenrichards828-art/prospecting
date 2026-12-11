@@ -1,7 +1,7 @@
 // ---------- CRM look (20 Nov): Leads as a grouped table, the lead docked beside the list, Pipeline as a board ----------
 function ltype3(l){ return hasCriteria(l.buy)?'Buyer':'Seller'; }
 function dayK3(k){ return new Date(k+'T00:00:00').toLocaleDateString('en-AU',{weekday:'short',day:'numeric',month:'short'}); }
-function dueTxt3(l){ const n=dueIn(l.follow_up); const t=n===null?'No date':n<0?`${-n} day${n===-1?'':'s'} overdue`:n===0?'Today':dayK3(l.follow_up);
+function dueTxt3(l){ const n=dueIn(l.follow_up); const t=n===null?'No date':n<0?'Overdue':n===0?'Today':dayK3(l.follow_up);
   return `<b class="due3 ${n===null?'q':n<0?'od':n===0?'td':''}">${esc(t)}</b>`; }
 function nwm3(l){ const n=newMatches(l).length; return n?`<em class="nwm3">${n} new match${n>1?'es':''}</em>`:''; }
 // Leads page on desktop: the grouped table
@@ -22,7 +22,7 @@ async function board3(local){
   const apA=rows.filter(x=>x.stage==='appraisal'), liA=rows.filter(x=>x.stage==='listed'), soA=rows.filter(x=>x.stage==='sold').sort((a,b)=>String(b.sold_at||'').localeCompare(String(a.sold_at||''))), ap=apA.filter(x=>pm5(x,'ap')), li=liA.filter(x=>pm5(x,'ls'));
   const n=d=>dueIn(d);
   const lsf=lsFilter5(ls); const fit=k=>window.fit5?fit5(k):(S.bfit5||5); const lc=lsf.slice(0,fit('ld')).map(l=>{ const d=n(l.follow_up); return card3({buyer:hasCriteria(l.buy),photo:aerialUrl(l,PH_SMALL[0],PH_SMALL[1]),name:leadTitle(l),
-    key:d===null?'No date':d<0?`${-d} day${d===-1?'':'s'} overdue`:d===0?'Today':dayK3(l.follow_up),cls:d!==null&&d<0?'od':d===0?'td':'',sub:ltype3(l),
+    key:d===null?'No date':d<0?'Overdue':d===0?'Today':dayK3(l.follow_up),cls:d!==null&&d<0?'od':d===0?'td':'',sub:ltype3(l),
     addr:[l.address,l.suburb].filter(Boolean).join(', ')||(l.phone?fmtPh2(l.phone):''),open:`openLead(${l.id})`,
     acts:l.phone?`<a class="call" href="tel:${esc(telOf(l.phone))}" aria-label="Call">${ic2('phone',16)}</a>`:''}); });
   const pc=(x,key,cls,sub)=>card3({photo:aerialUrl(x,PH_SMALL[0],PH_SMALL[1]),name:pName(x)||'Owner unknown',key,cls,sub,addr:[x.street_address,x.suburb].filter(Boolean).join(', '),
@@ -89,7 +89,7 @@ function pipeTable3(local){
   // 9 Dec (Hayden: "make all the tabs in the pipeline more consistent"): Appraisals, Listings and Sold use the Leads
   // table itself. Same columns and widths (name, about them, next, then the result buttons), the same two line rows,
   // a house photo only when there is one, the same coloured group bars and the same left edge for when it is due.
-  const late=d=>{ if(!d) return ''; const n=Math.round((new Date(syd(d))-new Date(today))/864e5); return n<0?`${-n} day${n===-1?'':'s'} late`:n===0?'Today':n===1?'Tomorrow':day(d); };
+  const late=d=>{ if(!d) return ''; const n=Math.round((new Date(syd(d))-new Date(today))/864e5); return n<0?'Overdue':n===0?'Today':n===1?'Tomorrow':day(d); };
   const tm=d=>new Date(d).toLocaleString('en-AU',{timeZone:'Australia/Sydney',weekday:'short',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}).replace(/:00/,'');
   // Next: what to do on line one, when (or how late) on line two
   const nextOf=x=>{ const b=bucket(x), c=b===0?'od':b===1?'td':'';
