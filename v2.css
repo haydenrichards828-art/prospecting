@@ -3973,3 +3973,9 @@ html body #sheet.p54 .fg40 .ft40.un40 b{color:#7fb0f5!important;font-weight:500!
 html body #sheet.p54 .fg40 .ft40.lg70{grid-column:auto}
 html body #sheet.p54 .fh40{align-items:center}
 html body .pb54{gap:3px}html body .pb54 i{width:10px!important;height:4px!important;border-radius:2px}
+/* Notes newest first, the note box under the heading (11 Dec) */
+#sheet .nb7>.nh7{order:0}#sheet .nb7>.cm85{order:1;margin:0 0 14px!important}#sheet .nb7>.nl7,#sheet .nb7>.nmore7{order:2}
+#sheet .nb7>.nmore7{margin:12px 0 0 20px;align-self:flex-start}
+#sheet .nl7:not([hidden]):last-of-type>.nt7:last-child::before{background:#12161c;border-color:#4b5565}
+#sheet .nb7>.nl7:not([hidden]):first-of-type>.nt7:first-child::before{background:#93c0ff;border-color:#93c0ff}
+#sheet .nb7>.nl7+.nmore7+.nl7:not([hidden]){margin-top:14px}
