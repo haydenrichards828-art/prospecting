@@ -17,6 +17,8 @@
   window.close71 = close;
   // o: { sections: [{ label, items: [{ v, label, dot, n }] }], multi, sel: Set (multi) or value (single), search, create, onPick(v), onToggle(v, on), onClear }
   function open(anchor, o){
+    // tapping the same button again closes it (HAY-103)
+    if (cur && cur.anchor === anchor){ close(); return; }
     close(); const el = document.createElement('div'); el.className = 'pk71'; el.setAttribute('role', 'dialog');
     document.body.append(el); cur = { el, o, anchor, q: '' };
     draw(); place();
