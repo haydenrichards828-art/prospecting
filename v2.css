@@ -3840,3 +3840,19 @@ html .bd3>.bc3::-webkit-scrollbar-thumb:hover{background:#4b5563}
 html .pi71{width:18px;height:18px;flex:none;display:inline-flex;align-items:center;justify-content:center;color:#9aa3b2}
 html .pk71.sm71 .pr71{min-height:32px;font-size:13px;gap:8px;padding:0 6px}
 html .pk71.sm71{border-radius:10px}
+/* 11 Dec (Hayden): column headings organised like Linear. Name and count on the left; search, sort and add on the
+   right as three matching icon buttons. Search opens into a box when tapped or when it holds something. */
+html .bd3 .bh3{gap:2px!important}
+html .bd3 .bh3 .t59{margin-right:auto}
+html .bd3 .bh3 .bq5,html .bd3 .bh3 .so83,html .bd3 .bh3 .ad3{flex:0 0 32px!important;width:32px!important;height:32px!important;min-height:0!important;padding:0!important;margin:0!important;border:0!important;border-radius:8px!important;background:none!important;color:#9aa3b2!important;display:inline-flex!important;align-items:center;justify-content:center;box-shadow:none!important;cursor:pointer}
+html .bd3 .bh3 .bq5:hover,html .bd3 .bh3 .so83:hover,html .bd3 .bh3 .ad3:hover{background:#1f2530!important;color:#e7e9ee!important}
+html .bd3 .bh3 .so83.on{color:#7fb0ff!important}
+html .bd3 .bh3 .bq5 input{width:0!important;flex:0 0 0!important;opacity:0}
+html .bd3 .bh3 .bq5 .bx5{display:none!important}
+html .bd3 .bh3 .bq5:focus-within,html .bd3 .bh3 .bq5.has83{flex:1 1 auto!important;width:auto!important;justify-content:flex-start;gap:8px;padding:0 6px 0 10px!important;background:#1b2029!important;color:#93c0ff!important}
+html .bd3 .bh3 .bq5:focus-within input,html .bd3 .bh3 .bq5.has83 input{flex:1 1 auto!important;width:auto!important;opacity:1}
+html .bd3 .bh3 .bq5:focus-within .bx5,html .bd3 .bh3 .bq5.has83 .bx5{display:grid!important}
+html .bd3 .bh3:has(.bq5:focus-within) .t59 em,html .bd3 .bh3:has(.bq5.has83) .t59 em{display:none}
+html .bd3 .bh3 .bq5>svg{flex:none;width:16px!important;height:16px!important}
+html .bd3 .bh3 .bq5:not(:focus-within):not(.has83){background:none!important}
+html .bd3 .bc3 .bh3 button.ad3{background:none!important;border:0!important;box-shadow:none!important}html .bd3 .bc3 .bh3 button.ad3:hover{background:#1f2530!important}
