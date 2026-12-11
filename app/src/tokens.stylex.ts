@@ -1,0 +1,33 @@
+// The only values components may use. Colours point at the theme (theme.ts); sizes are the Prospect standard.
+import * as stylex from '@stylexjs/stylex';
+
+export const color = stylex.defineConsts({
+  bg: 'var(--p-bg)',
+  side: 'var(--p-side)',
+  surface: 'var(--p-surface)',
+  hover: 'var(--p-hover)',
+  raised: 'var(--p-raised)',
+  raised2: 'var(--p-raised2)',
+  line: 'var(--p-line)',
+  lineStrong: 'var(--p-lineStrong)',
+  text1: 'var(--p-text1)',
+  text2: 'var(--p-text2)',
+  text3: 'var(--p-text3)',
+  text4: 'var(--p-text4)',
+  accent: 'var(--p-accent)',
+  accentHover: 'var(--p-accentHover)',
+  accentText: 'var(--p-accentText)',
+  accentSoft: 'var(--p-accentSoft)',
+  red: 'var(--p-red)',
+  redText: 'var(--p-redText)',
+  green: 'var(--p-green)',
+  greenText: 'var(--p-greenText)',
+  amber: 'var(--p-amber)',
+  amberText: 'var(--p-amberText)',
+  violet: 'var(--p-violet)',
+  teal: 'var(--p-teal)',
+});
+export const size = stylex.defineConsts({ xs: '12px', sm: '13px', md: '14px', lg: '16px', xl: '20px', xxl: '28px' });
+export const space = stylex.defineConsts({ s1: '2px', s2: '4px', s3: '8px', s4: '12px', s5: '16px', s6: '24px', s7: '32px' });
+export const radius = stylex.defineConsts({ control: '4px', box: '8px' });
+export const motion = stylex.defineConsts({ ease: 'cubic-bezier(0.23, 1, 0.32, 1)', quick: '120ms', base: '180ms' });

@@ -50,7 +50,7 @@ Prospect is a calling and pipeline tool for one real estate prospector (Marlowe,
 
 ## Stack
 
-Static HTML, CSS and vanilla JavaScript on GitHub Pages, Supabase backend. No framework, no build step. Inter from Google Fonts.
+Static HTML, CSS and vanilla JavaScript on GitHub Pages, Supabase backend. No framework, no build step. Inter from Google Fonts. (11 Dec 2026: a rebuild in React and StyleX has started in `app/`, built into `v2/`, behind a switch; see docs/rebuild/PLAN.md. Until it replaces this app, this paragraph describes the live app.)
 
 ## Design system and mockups (20 November)
 

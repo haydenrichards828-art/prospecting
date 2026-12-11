@@ -1,0 +1,28 @@
+# Rebuilding Prospect the way Linear rebuilt Linear (started 11 Dec 2026)
+
+Hayden's call (11 Dec): rebuild the look **and** the code, behind a switch, and show colour options. Every feature keeps working exactly as it does now; the current app stays live for Marlowe until Hayden says the new one is ready.
+
+## What we copy from Linear
+| Linear did | Prospect does |
+|---|---|
+| Theme from three inputs (base, accent, contrast) in LCH, 98 variables down to 3 | `app/src/theme.ts`: every colour is generated from base, accent and contrast |
+| StyleX, styling contracts, no styling at a distance (fixed their post redesign regressions) | `app/` is React + StyleX. Parts own their look (`app/src/ui/parts.tsx`); screens pass data, never styles. Colours only from `tokens.stylex.ts` |
+| Concept first, then stress tests on the main views | Concept: Appraisals, Listings and Sold with the person panel (done). Stress tests next: Calls (call screen), Leads, Board, Messages, Stats, Settings |
+| Behaviour definitions for the main parts | One section per part below, written before each screen is built |
+| Feature flag and a one click toggle between old and new | The new app lives at `/v2/`; a switch in the current app and in the new one (Current app) |
+| Dimmer sidebar, fewer icons and dividers, warmer grey | Sidebar one step dimmer than the page; colour options cool (today) and warm, Hayden picks |
+| Ship in steps, dogfood, then roll out | Screen by screen: Hayden uses each one, then Marlowe gets the switch, then the new app becomes the default |
+
+## Order of work
+1. **Foundation** (done in the concept): theme, tokens, parts (frame, nav, group bar, row, panel, facts, results, notes).
+2. **Data**: the new app talks to the same Supabase `api` with the same sign in (`dp_token`), and has a demo mode with the same made up people.
+3. **Stress tests**: build each main screen once in the new parts, with demo data, before wiring it: Calls, Leads, Board, Messages, Stats, Settings, Support, Card drops, Stock.
+4. **Wire screen by screen**, each with a feature checklist taken from the current app's code, and a check that every action still works.
+5. **Switch** in the current app's Settings; Hayden first, then Marlowe.
+6. **Default** the new app; the old one stays reachable for a while, then retires.
+
+## Rules for any builder
+- Design and code change only; nothing added to or removed from what the app can do.
+- Hard rule: negatives left, positives right. No sentences on screens. Hayden's taste (`.github/lanes/taste.md`) wins over Linear's.
+- No raw colours, sizes or `!important` in `app/src`; add a token or a part instead.
+- Build: `cd app && npm install && npm run build` writes `../v2`. Commit both.
