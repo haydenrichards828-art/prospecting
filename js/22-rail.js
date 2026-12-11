@@ -29,7 +29,7 @@ function isOpen(k){ const o = S.r22o || (S.r22o = opened()); if (k in o) return 
 
 // which list is showing now
 function active(){
-  if (S.ohSel) return { key: 'oh:' + S.ohSel, sec: /^Neighbours, /.test(((S.el || []).find(x => x.id === S.ohSel) || {}).title || '') ? 'radius' : 'buyers' };
+  if (S.ohSel) return { key: 'oh:' + S.ohSel, sec: 'buyers' };
   if (S.nn8) return { key: 'nn' };
   if (S.lsub === 'Call backs') return { key: 'cb' };
   if (isLL()) return { key: 'll' };
@@ -52,8 +52,8 @@ function data22(){
   subs.sort((a, b) => a.best - b.best || a.name.localeCompare(b.name));
   const sol = (sel || []).filter(r => !r.campaign && (r.signals || []).includes('probate') && left(r)).length;
   const cbs = (S.callbacks || []).filter(c => !c.done);
-  const buyers = (S.el || []).filter(x => !x.archived && !/^Neighbours, /.test(x.title || '')), nbs = (S.el || []).filter(x => !x.archived && /^Neighbours, /.test(x.title || ''));
-  return { camps, subs, sol, ll: lls ? lls.filter(r => !r.callback && left(r)).length : null, cb: cbs.length, nn: (S.nn8rows || []).length, buyers, nbs };
+  const buyers = (S.el || []).filter(x => !x.archived);
+  return { camps, subs, sol, ll: lls ? lls.filter(r => !r.callback && left(r)).length : null, cb: cbs.length, nn: (S.nn8rows || []).length, buyers };
 }
 
 const cnt = n => n == null ? '' : `<span class="c22">${n}</span>`;
@@ -61,7 +61,7 @@ const cnt = n => n == null ? '' : `<span class="c22">${n}</span>`;
 window.campName = n => String(n || '').replace(/^(around|near)\s+/i, '');
 // why these people are on the list, shown under the list you are on (1 Dec)
 const WHY22 = { cb: 'Asked you to ring back', nn: 'Add a number to call them', sol: 'Deceased estates', ll: 'Owners who rent it out' };
-const why22 = (k, icon) => WHY22[k] || (k.startsWith('oh:') ? (/^Neighbours, /.test(((S.el || []).find(x => 'oh:' + x.id === k) || {}).title || '') ? 'Neighbours of this home' : 'Enquired on this home') : k.startsWith('g:') ? (icon === 'pin' ? 'Homes near this one' : '') : '');
+const why22 = (k, icon) => WHY22[k] || (k.startsWith('oh:') ? 'Enquired on this home' : k.startsWith('g:') ? (icon === 'pin' ? 'Homes near this one' : '') : '');
 function row(k, label, n, icon, cls){ const on = active().key === k, w = on ? why22(k, icon) : '';
   return `<button class="i22${on ? ' on' : ''}${w ? ' w22' : ''}${cls ? ' ' + cls : ''}" data-k="${esc(k)}"${on ? ' aria-current="true"' : ''} title="${esc(label)}">${icon ? ic2(icon, 16) : ''}<em>${esc(label)}${w ? `<small>${esc(w)}</small>` : ''}</em>${cnt(n)}</button>`; }
 function sec(k, label, total, kids, empty){ const o = isOpen(k), on = active().sec === k;
@@ -80,11 +80,11 @@ function subs22(all){ const cur = active().key, q = (S.subQ22 || '').trim().toLo
 // HAY-90 (10 Dec): a list with nobody left to call is hidden, unless it is the one you are on
 const has22 = (n, k) => n !== 0 || active().key === k || active().sec === k;
 function tree22(){ const d = data22(), sum = a => a.reduce((t, x) => t + x.n, 0);
-  const camps = d.camps.filter(c => has22(c.n, 'g:' + c.name)), buyers = d.buyers.filter(x => has22(Math.max(0, (x.total || 0) - (x.done || 0)), 'oh:' + x.id)), nbs = d.nbs.filter(x => has22(Math.max(0, (x.total || 0) - (x.done || 0)), 'oh:' + x.id));
+  const camps = d.camps.filter(c => has22(c.n, 'g:' + c.name)), buyers = d.buyers.filter(x => has22(Math.max(0, (x.total || 0) - (x.done || 0)), 'oh:' + x.id));
   return (d.cb ? row('cb', 'Call backs', (S.callbacks || []).filter(c => !c.done && !c.today_outcome).length, 'clock', 'l22') : '') +
     (SHOW_NN22 && d.nn ? row('nn', 'Needs a number', d.nn, 'phone', 'l22') : '') +   // hidden 11 Dec (Hayden); set SHOW_NN22 true to bring it back
     `<div class="g22">` +
-    (has22(sum(camps) + nbs.length, 'radius') ? sec('radius', 'Radius lists', sum(camps) + nbs.reduce((t, x) => t + Math.max(0, (x.total || 0) - (x.done || 0)), 0), [...nbs.map(x => row('oh:' + x.id, shortAddr(x.address || x.title.replace(/^Neighbours, /, '')), Math.max(0, (x.total || 0) - (x.done || 0)), 'pin')), ...camps.map(c => row('g:' + c.name, campName(c.name), c.n, 'pin'))], 'None yet. Make one with New call sheet.') : '') +
+    (has22(sum(camps), 'radius') ? sec('radius', 'Radius lists', sum(camps), camps.map(c => row('g:' + c.name, campName(c.name), c.n, 'pin')), 'None yet. Make one with New call sheet.') : '') +
     (has22(buyers.length, 'buyers') ? sec('buyers', 'Buyers', buyers.reduce((t, x) => t + Math.max(0, (x.total || 0) - (x.done || 0)), 0), buyers.map(x => row('oh:' + x.id, shortAddr(x.address || x.title), Math.max(0, (x.total || 0) - (x.done || 0)), 'house')), 'No open home lists. Import one with New call sheet.') : '') +
     (has22(sum(d.subs), 'suburbs') ? sec('suburbs', 'Suburbs', sum(d.subs), subs22(d.subs)) : '') +
     (has22(d.sol, 'sol') ? row('sol', 'Solicitors', d.sol, 'scale', 't22') : '') + (has22(d.ll, 'll') ? row('ll', 'Landlords', d.ll, 'key', 't22') : '') + `</div>`; }
