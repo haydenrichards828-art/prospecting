@@ -87,18 +87,19 @@
   // who else, deciding by. Listed: days on market and when we last spoke. Sold: when and how long it took. Results are one joined bar.
   const rel = iso => { const n = dueIn(sydInput(new Date(iso)).slice(0, 10)); return n === 0 ? 'Today' : n === 1 ? 'Tomorrow' : n === -1 ? 'Yesterday' : n > 1 ? `In ${n} days` : `${-n} days ago`; };
   const days = n => n === 1 ? '1 day' : n + ' days';
-  const RES = { listed: 'go', sold: 'go', appraisal: 'go', listed_other: 'mid', withdrawn: 'mid', lost: 'bad' };
+  const RES = { listed: 'go', sold: 'go', appraisal: 'go', listed_other: 'mid', withdrawn: 'mid', lost: 'bad' };   // PNEXT puts negatives left, positives right (a hard rule)
   function section(l, x){ const pid = x.property_id, s = x.stage, src = SOURCES[x.source || 'calls'] || 'Other', t = [], ap = `apprEdit39(${pid})`;
     if (s === 'appraisal' && !x.appraised_on){
-      const late = window.apprNoResult39 && apprNoResult39(x), at = x.appt_at;
-      t.push((at ? tile('cal', late ? 'Booked' : 'Booked, ' + rel(at).toLowerCase(), apptTxt2(at), `ff40(${l.id},'ap')`, rel(at) === 'Today' && !late ? 'td' : '') : tile('cal', 'Booked', 'Add time', `ff40(${l.id},'ap')`, 1)).replace('class="t91"', 'class="t91 bk"'));
-      t.push(tile('trend', 'Our estimate', x.value_est ? price2(+x.value_est) : 'Add', `valueSet23(${pid},'pipe')`, !x.value_est));
+      // done (their stage says so, or the time has passed) but no result yet: the result is what's needed, not the estimate
+      const at = x.appt_at, late = (window.apprNoResult39 && apprNoResult39(x)) || l.status === 'Appraisal';
+      if (at || !late) t.push((at ? tile('cal', late ? 'Booked' : 'Booked, ' + rel(at).toLowerCase(), apptTxt2(at), `ff40(${l.id},'ap')`, rel(at) === 'Today' && !late ? 'td' : '') : tile('cal', 'Booked', 'Add time', `ff40(${l.id},'ap')`, 1)).replace('class="t91"', 'class="t91 bk"'));
       if (late) t.push(tile('chart', 'Result', 'Add the result', ap, 'od'));
+      else t.push(tile('trend', 'Our estimate', x.value_est ? price2(+x.value_est) : 'Add', `valueSet23(${pid},'pipe')`, !x.value_est));
     } else if (s === 'appraisal'){
       const hope = +(l.expect_price || x.expect_price) || 0, top = +(x.appr_high || x.appr_low) || 0, over = hope && top && hope > top ? Math.round((hope - top) / top * 100) : 0;
       t.push(tile('chart', 'Our price', price(x) || 'Add', ap, !price(x)));
       // their price is already in What we know, so here it is the gap between it and ours (the usual reason an appraisal doesn't list)
-      t.push(tile('trend', 'Gap', !hope ? 'Add their price' : !top ? 'Add our price' : over ? `${price2(hope - top)} over (${over}%)` : 'Within our price', !hope ? `ff40(${l.id},'pr')` : ap, !hope || !top ? 1 : over > 10 ? 'od' : ''));
+      t.push(tile('trend', 'Gap', !hope ? 'Add their price' : !top ? 'Add our price' : over ? `+${price2(hope - top)} (${over}%)` : 'Within our price', !hope ? `ff40(${l.id},'pr')` : ap, !hope || !top ? 1 : over > 10 ? 'od' : ''));
       t.push(tile('users', 'Up against', x.rivals ? x.rivals.split(',').map(r => r.trim()).filter(Boolean).join(', ') : 'No one', ap));
       t.push(tile('flag', 'Deciding by', x.decide_by ? day(x.decide_by) : 'Add', ap, !x.decide_by ? 1 : x.decide_by < todayKey() ? 'od' : ''));
     } else if (s === 'listed'){ const n = x.listed_at ? Math.max(0, Math.round((Date.now() - Date.parse(x.listed_at)) / 864e5)) : null;
@@ -112,7 +113,7 @@
       if (s === 'sold' && x.listed_at) t.push(tile('star', 'On market', at ? days(Math.max(0, Math.round((Date.parse(at) - Date.parse(x.listed_at)) / 864e5))) : dayOf(x.listed_at), ''));
       else if (price(x)) t.push(tile('chart', 'Our price', price(x), '')); }
     const acts = (PNEXT[s] || []).map(([s2, lb]) => `<button class="a91 ${RES[s2] || 'go'}" onclick="setStage(${pid},'${s2}')">${esc(lb)}</button>`).join('');
-    return `<div class="dl91${acts ? ' ha91' : ''}" data-pid="${pid}"><div class="dh91"><b>${esc(PLAB[s] || 'Deal')}</b><button class="sr91" onclick="src91(this,${pid})" title="Came from">From ${esc(src.toLowerCase())}${ic2('down', 12)}</button></div><div class="dg91">${t.join('')}</div>${acts ? `<div class="da91">${acts}</div>` : ''}</div>`; }
+    return `<div class="dl91${acts ? ' ha91' : ''}" data-pid="${pid}"><div class="dh91"><b>${esc(PLAB[s] || 'Deal')}</b><button class="sr91" onclick="src91(this,${pid})" title="Came from">From ${esc(src.toLowerCase())}${ic2('down', 12)}</button></div><div class="dg91 n${Math.min(t.length, 4)}">${t.join('')}</div>${acts ? `<div class="da91">${acts}</div>` : ''}</div>`; }
   function deal91(){ const sh = document.getElementById('sheet'); if (!sh || !sh.classList.contains('lsheet') || !S.ol) return;
     const l = person(S.ol.id), x = l && deal(l.property_id), old = sh.querySelector('.dl91');
     if (!S.pipe && l && l.property_id && ON_DEAL.includes(l.status)){ S.pipe = []; api('pipeline').then(p => { S.pipe = p.rows || []; S.pipeAt = Date.now(); deal91(); }).catch(() => { S.pipe = null; }); }

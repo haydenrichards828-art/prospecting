@@ -14,6 +14,7 @@
 //   ai       things that make a screen look generated: gradients, soft shadows under things that are not pop ups, ALL CAPS labels, arrows on links (kit.html, Never)
 //   loose    text that lines up with nothing else on the screen (a left edge used once): lower is tidier
 //   offgrid  paddings, margins and gaps outside the spacing set 0 2 4 6 8 10 12 14 16 18 20 24 32 40
+//   order    rows of choices with a negative one (Lost, Cancel, Delete...) right of a positive one: a hard rule, must be 0
 //   icons    different icon sizes on the screen
 const {chromium}=require(process.env.PW||'playwright');const fs=require('fs'),path=require('path');
 const out=process.argv[2]||'/tmp/gallery';fs.mkdirSync(out,{recursive:true});
@@ -65,7 +66,12 @@ async function one([w,h,dev,n,f]){const p=await b.newPage({viewport:{width:w,hei
   let scroll=Math.max(0,document.documentElement.scrollHeight-innerHeight);for(const e of document.querySelectorAll('#app *')){const cs=getComputedStyle(e);if(/(auto|scroll)/.test(cs.overflowY)&&e.clientHeight>0){scroll=Math.max(scroll,e.scrollHeight-e.clientHeight)}}
   for(const g of root.querySelectorAll('svg')){const q=g.getBoundingClientRect();if(q.width&&q.width<=64&&q.bottom>0&&q.top<innerHeight&&!g.closest('.leaflet-container,.maplibregl-map'))isz.add(Math.round(q.width))}
   const loose=[...lefts.values()].filter(v=>v===1).length;
-  return {colour:Math.round(100*colour/area),words,outline,round,empty:pts?Math.round(100*empty/pts):0,sizes:sizes.size,scroll,ai,aiw:[...new Set(aiw)].join(' '),loose,offgrid,icons:isz.size}},pop);
+  // hard rule (Hayden, 11 Dec): in a row of choices the negative ones sit left of the positive ones
+  const NEG=/^(lost|cancel|delete|remove|withdrawn|another agency|no answer|not selling|can't make it|decline|discard|not now|no)$/i,POS=/^(save|listed with us|sold|book|book it|confirm|done|yes|send|appraisal|relisted|reopen|call back|lead|coming|accept|create|apply|list it|ok)$/i;
+  const order=[];for(const par of new Set([...document.querySelectorAll('button')].map(b=>b.parentElement))){if(!par)continue;
+   const bs=[...par.children].filter(b=>b.tagName==='BUTTON'&&b.offsetParent).map(b=>({t:(b.innerText||b.getAttribute('aria-label')||'').split('\n').map(x=>x.trim()).filter(Boolean).pop()||'',r:b.getBoundingClientRect()})).filter(b=>b.r.width);
+   for(const n of bs)for(const q of bs)if(NEG.test(n.t)&&POS.test(q.t)&&Math.abs(n.r.top-q.r.top)<6&&n.r.left>q.r.left)order.push(q.t+' before '+n.t);}
+  return {colour:Math.round(100*colour/area),words,outline,round,empty:pts?Math.round(100*empty/pts):0,sizes:sizes.size,scroll,ai,aiw:[...new Set(aiw)].join(' '),loose,offgrid,icons:isz.size,order:order.length,orderw:[...new Set(order)].join(', ')}},pop);
  const file=`${dev}-${n.replace(':','-')}.png`;await p.screenshot({path:path.join(out,file)});await p.close();
  if(m)res.push({dev,n,file,...m});else errs.push(dev+' '+n+': pop up did not open');}
 const q=[...jobs];await Promise.all(Array.from({length:5},async()=>{while(q.length)await one(q.shift())}));await b.close();

@@ -2,13 +2,13 @@
  {
   "dev": "desktop",
   "n": "appraisal",
-  "colour": 3,
+  "colour": 0,
   "words": 0,
   "outline": 0,
   "round": 0,
-  "empty": 91,
+  "empty": 89,
   "ai": 0,
-  "loose": 10,
+  "loose": 7,
   "offgrid": 0,
   "icons": 1
  },
@@ -275,13 +275,13 @@
  {
   "dev": "desktop",
   "n": "listed",
-  "colour": 3,
+  "colour": 0,
   "words": 0,
   "outline": 0,
   "round": 0,
-  "empty": 92,
+  "empty": 90,
   "ai": 0,
-  "loose": 8,
+  "loose": 6,
   "offgrid": 0,
   "icons": 1
  },
@@ -678,15 +678,15 @@
  {
   "dev": "desktop",
   "n": "pop:listedsheet",
-  "colour": 0,
+  "colour": 2,
   "words": 0,
-  "outline": 1,
-  "round": 0,
-  "empty": 29,
+  "outline": 2,
+  "round": 6,
+  "empty": 44,
   "ai": 0,
-  "loose": 3,
-  "offgrid": 0,
-  "icons": 2
+  "loose": 7,
+  "offgrid": 13,
+  "icons": 5
  },
  {
   "dev": "desktop",
@@ -899,15 +899,15 @@
  {
   "dev": "desktop",
   "n": "pop:pipesheet",
-  "colour": 0,
-  "words": 2,
-  "outline": 1,
-  "round": 0,
-  "empty": 8,
+  "colour": 2,
+  "words": 0,
+  "outline": 2,
+  "round": 6,
+  "empty": 38,
   "ai": 0,
-  "loose": 3,
-  "offgrid": 0,
-  "icons": 2
+  "loose": 8,
+  "offgrid": 13,
+  "icons": 5
  },
  {
   "dev": "desktop",
@@ -1098,9 +1098,9 @@
   "words": 0,
   "outline": 0,
   "round": 0,
-  "empty": 95,
+  "empty": 91,
   "ai": 0,
-  "loose": 2,
+  "loose": 4,
   "offgrid": 0,
   "icons": 0
  },
@@ -1913,15 +1913,15 @@
  {
   "dev": "phone",
   "n": "pop:listedsheet",
-  "colour": 0,
+  "colour": 7,
   "words": 0,
-  "outline": 1,
-  "round": 0,
-  "empty": 10,
+  "outline": 2,
+  "round": 6,
+  "empty": 22,
   "ai": 0,
-  "loose": 1,
-  "offgrid": 0,
-  "icons": 2
+  "loose": 7,
+  "offgrid": 7,
+  "icons": 4
  },
  {
   "dev": "phone",
@@ -2134,15 +2134,15 @@
  {
   "dev": "phone",
   "n": "pop:pipesheet",
-  "colour": 0,
-  "words": 2,
-  "outline": 1,
-  "round": 0,
-  "empty": 4,
+  "colour": 7,
+  "words": 0,
+  "outline": 2,
+  "round": 6,
+  "empty": 17,
   "ai": 0,
-  "loose": 1,
-  "offgrid": 0,
-  "icons": 2
+  "loose": 8,
+  "offgrid": 7,
+  "icons": 4
  },
  {
   "dev": "phone",

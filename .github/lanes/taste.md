@@ -5,6 +5,9 @@ A picture of what Hayden tends to like, built from his real decisions on the Pro
 
 Hayden is not a designer. He describes problems in plain words and expects you to supply the design. He judges by looking, so show him real screenshots or side by side options, never long explanations.
 
+## Hard rules (Hayden said "hard rule"; never break these)
+- Negative choices on the left, positive on the right. In any row of choices, Lost, Cancel, Delete, Withdrawn, Another agency, No answer and Not selling sit left of Save, Listed with us, Sold, Book, Confirm and the like (11 Dec). The pipeline results come from PNEXT in js/03-leads-pipeline-settings.js in that order. The gallery measures it (order) and step 14 fails any screen that breaks it.
+
 ## Read this first: the 7 Dec correction wins (written 11 Dec)
 After the quizzes Hayden found the app had too much colour and text that was too big. He wants screens mellow like the Settings tab. Where anything below says "bold" or "full colour", this wins:
 - Rows sit flat on the page with a line under each (like Settings), not lighter boxes on a darker page. No background behind a foreground.

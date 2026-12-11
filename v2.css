@@ -4147,7 +4147,9 @@ html body #sheet.hd87.ad87 .laddr{display:none!important}
 html #sheet.hd87.nw87 .ar87 .a87+.ls87::before{display:none}html #sheet.hd87.nw87 .ar87{flex-direction:column;align-items:flex-start}
 /* What we know: two rows of two (11 Dec). Each cell: icon, label above the answer. The 1px gaps are the lines. */
 html body #sheet.p54 .fg40{display:grid!important;grid-template-columns:1fr 1fr;gap:1px!important;background:#232a33!important}
-html body #sheet.p54 .fg40 .ft40{grid-template-columns:18px minmax(0,1fr)!important;grid-template-rows:auto auto!important;column-gap:10px!important;row-gap:2px!important;align-items:center!important;align-content:center!important;min-height:64px!important;padding:12px 14px!important;border:0!important;background:#161b22!important}
+html body #sheet.p54 .fg40 .ft40{grid-template-columns:18px minmax(0,1fr)!important;grid-template-rows:auto auto!important;column-gap:10px!important;row-gap:2px!important;align-items:center!important;align-content:center!important;min-height:52px!important;padding:7px 12px!important;border:0!important;background:#161b22!important}
+/* 11 Dec, space: the same height as the deal facts above, 48 on a phone */
+@media (max-width:599px){html body #sheet.p54 .fg40 .ft40{min-height:48px!important;padding:6px 10px!important}}
 html body #sheet.p54 .fg40 .ft40:hover{background:#1c222a!important}
 html body #sheet.p54 .fg40 .ft40 .fi54{grid-row:1/3!important;grid-column:1!important;align-self:center}
 html body #sheet.p54 .fg40 .ft40 i{grid-row:1!important;grid-column:2!important;font-size:12px!important}
@@ -4178,11 +4180,11 @@ html #sheet.hd87 .h87 .st70:hover{background:#2a313c!important}
 .cd3.r91c .cs59{display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:4px}
 .cd3.r91c .cs59 .r91{height:18px;font-size:11px;padding:0 7px}
 .pt91{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 2px}
-#sheet .dl91{margin:12px 0 0;padding:12px 0 0;border-top:1px solid #232831}
-#sheet .dl91 .dh91{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+#sheet .dl91{margin:0;padding-top:10px;padding-bottom:10px;border-top:1px solid #232831}
+#sheet .dl91 .dh91{display:flex;align-items:center;justify-content:space-between;height:24px;margin-bottom:6px}
 #sheet .dl91 .dh91 b{font-size:13px;font-weight:600;color:#a3acb9}
 #sheet .dl91 .dg91{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:#232a33;border:1px solid #232a33;border-radius:10px;overflow:hidden}
-#sheet .dl91 .t91{display:grid;grid-template-columns:18px minmax(0,1fr);column-gap:10px;align-items:center;min-height:64px;padding:12px 14px;border:0;border-radius:0;background:#161b22;color:inherit;text-align:left;cursor:pointer;font:inherit}
+#sheet .dl91 .t91{display:grid;grid-template-columns:18px minmax(0,1fr);column-gap:10px;align-items:center;min-height:52px;padding:7px 12px;border:0;border-radius:0;background:#161b22;color:inherit;text-align:left;cursor:pointer;font:inherit}
 #sheet .dl91 .t91:hover{background:#1c222a}
 #sheet .dl91 .t91[onclick=""]{cursor:default}#sheet .dl91 .t91[onclick=""]:hover{background:#161b22}
 #sheet .dl91 .t91 svg{color:#8b95a3}
@@ -4193,11 +4195,14 @@ html #sheet.hd87 .h87 .st70:hover{background:#2a313c!important}
 #sheet .dl91 .dg91 .t91:last-child:nth-child(odd){grid-column:1/-1}
 /* 11 Dec: the results are one joined bar in full colour (taste: result buttons), equal widths, square inside edges */
 #sheet .dl91 .da91{display:flex;gap:2px;margin-top:2px;border-radius:0 0 10px 10px;overflow:hidden}
-#sheet .dl91 .a91{flex:1 1 0;min-width:0;height:44px;padding:0 10px;border:0;border-radius:0!important;background:#15803d;color:#fff;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:filter .12s cubic-bezier(.23,1,.32,1),transform .12s cubic-bezier(.23,1,.32,1)}
+#sheet .dl91 .a91{flex:1 1 0;min-width:0;height:40px;padding:0 10px;border:0;border-radius:0!important;background:#15803d;color:#fff;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:filter .12s cubic-bezier(.23,1,.32,1),transform .12s cubic-bezier(.23,1,.32,1)}
 #sheet .dl91 .a91:hover{filter:brightness(1.12)}#sheet .dl91 .a91:active{transform:scale(.97)}#sheet .dl91 .a91:focus-visible{outline:2px solid #93c5fd;outline-offset:-2px}
 #sheet .dl91 .a91.mid{background:#3b4452}
 #sheet .dl91 .a91.bad{background:#b91c1c}
 #sheet .dl91.ha91 .dg91{border-radius:10px 10px 0 0}
+/* 11 Dec, space: three or fewer facts sit side by side in one row */
+#sheet .dl91 .dg91.n3{grid-template-columns:repeat(3,minmax(0,1fr))}#sheet .dl91 .dg91.n3 .t91:last-child:nth-child(odd){grid-column:auto}
+#sheet .dl91 .dg91.n1 .t91{grid-column:1/-1}
 @media (max-width:599px){#sheet .dl91 .t91.bk b{white-space:normal;line-height:1.25}}
 #sheet.dl91on .pm23{display:none!important}
 #sheet .dl91 .t91 b.td{color:#60a5fa}
@@ -4206,7 +4211,7 @@ html #sheet.dl91on .m87 .ap87{display:none!important}
 .lt3 .nn14>b{flex:none;max-width:100%;overflow:visible!important;text-overflow:clip!important}
 #sheet .dl91 .sr91{display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 6px;margin-right:-6px;border:0;border-radius:6px;background:transparent;color:#8b95a3;font-size:12px;font-weight:500;cursor:pointer}
 #sheet .dl91 .sr91:hover{background:#1c222a;color:#c4c9d2}
-@media (max-width:599px){#sheet .dl91 .t91{min-height:56px;padding:10px 12px}#sheet .dl91 .a91{height:44px}}
+@media (max-width:599px){#sheet .dl91 .t91{min-height:48px;padding:6px 10px}#sheet .dl91 .a91{height:40px}}
 .lr42 .nm91{display:flex;align-items:center;gap:8px;flex-wrap:wrap;row-gap:4px}
 .lr42 .nt42b time{color:#8b95a3;font-weight:600;margin-right:4px}
 /* 11 Dec: a long name keeps its own line and the tags wrap under it, never on top of it */

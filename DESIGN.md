@@ -175,3 +175,6 @@ Design audits usually fail for five reasons: the list is long and nothing on it 
 | No proof | The gallery's numbers before and after, and the consistency score, on every change |
 
 Nightly check (added 11 Dec, Hayden: "wait for me"): .github/workflows/taste.yml runs the gallery and the gate at 9pm Sydney; if any screen got worse, tools/taste_report.js opens one Linear issue in HAY with no Area label (or comments on the open one), listing the screens, tonight's averages and the day's commits. It catches regressions from agents that skipped check.sh.
+
+### Hard rule: negatives left, positives right (11 December)
+Hayden: "make the negative buttons on the left side and positives on the right make that a hard rule." In any row of choices, Lost, Cancel, Delete, Withdrawn, Another agency, No answer and Not selling sit left of Save, Listed with us, Sold, Book, Confirm. PNEXT (js/03) is in that order, so the deal results read Lost, Another agency, Listed with us and Withdrawn, Sold. The gallery counts any row that breaks it (`order`) and the taste gate fails it with no baseline allowance. On 11 Dec all 191 screens and pop ups passed after the deal bar was turned round.

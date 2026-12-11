@@ -87,7 +87,8 @@ async function restore2(i){ const x=S._rm[i]; if(!x) return;
 // Tabs: another agency's listing sits under Lost, but is kept apart so it never counts as one of ours
 const PST={appraisal:['Appraisals','Booked','appraisal_at'],listed:['Listed','Listed','listed_at'],sold:['Sold','Sold','sold_at'],withdrawn:['Withdrawn','Withdrawn','withdrawn_at'],lost:['Lost','Lost','lost_at'],listed_other:['Lost','Another agency','listed_other_at']};
 const PTABS=['appraisal','listed','sold','withdrawn','lost'], ptab=s=>s==='listed_other'?'lost':s;
-const PNEXT={appraisal:[['listed','Listed with us'],['listed_other','Another agency'],['lost','Lost']],listed:[['sold','Sold'],['withdrawn','Withdrawn']],withdrawn:[['listed','Relisted'],['listed_other','Another agency']],sold:[],lost:[['appraisal','Reopen']],listed_other:[['appraisal','Reopen']]};
+// Hard rule (Hayden, 11 Dec): negative choices on the left, positive on the right
+const PNEXT={appraisal:[['lost','Lost'],['listed_other','Another agency'],['listed','Listed with us']],listed:[['withdrawn','Withdrawn'],['sold','Sold']],withdrawn:[['listed_other','Another agency'],['listed','Relisted']],sold:[],lost:[['appraisal','Reopen']],listed_other:[['appraisal','Reopen']]};
 const pBad=s=>s==='lost'||s==='listed_other'||s==='withdrawn';
 function paintPipe(){ return window.viewPipeline(true); }
 window.viewPipeline=async function(local){
@@ -107,7 +108,7 @@ window.viewPipeline=async function(local){
       <div class="nm3"><b>${esc(pName(x)||'Owner unknown')}</b><span>${esc(x.street_address||'')}${x.suburb?', '+esc(x.suburb):''}</span>${x.notes?`<em class="pn4">${esc(x.notes)}</em>`:''}</div>
       <div class="bt3"><b>${esc(x.stage==='listed'&&(x[PST[x.stage][2]]||x.updated_at)?(n=>n<1?'Listed today':n+' day'+(n===1?'':'s')+' on market')(Math.floor((Date.now()-new Date(x[PST[x.stage][2]]||x.updated_at))/864e5)):when(x))}</b>${x.stage==='listed_other'?'<span>Another agency listed</span>':''}</div>
       <div class="bt3 pb4">${x.last_sale_date?`<b>${x.last_sale_price?esc(price2(x.last_sale_price)):'Price n/a'}</b><span>${String(x.last_sale_date).slice(0,4)}</span>`:'<span>No sale on record</span>'}</div>
-      <div class="ac4">${PNEXT[x.stage].map(([s2,l],i)=>`<button class="b2 ${i===0&&!pBad(s2)?'go4':''}" onclick="event.stopPropagation();setStage(${id},'${s2}')">${l}</button>`).join('')}</div></div>`; }).join('')
+      <div class="ac4">${PNEXT[x.stage].map(([s2,l],i,all)=>`<button class="b2 ${i===all.length-1&&!pBad(s2)?'go4':''}" onclick="event.stopPropagation();setStage(${id},'${s2}')">${l}</button>`).join('')}</div></div>`; }).join('')
    :`<div class="empty2">${ic2('house',32)}<b>No ${PST[S.pst][0].toLowerCase()} yet</b>${S.pst==='appraisal'?`<button class="b2 pri" onclick="go('calls')">${ic2('phone',20)}Start calling</button>`:''}</div>`}
   </div>`;
 };
