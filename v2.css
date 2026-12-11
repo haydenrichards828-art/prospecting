@@ -3857,3 +3857,6 @@ html .bd3 .bh3 .bq5>svg{flex:none;width:16px!important;height:16px!important}
 html .bd3 .bh3 .bq5:not(:focus-within):not(.has83){background:none!important}
 html .bd3 .bc3 .bh3 button.ad3{background:none!important;border:0!important;box-shadow:none!important}html .bd3 .bc3 .bh3 button.ad3:hover{background:#1f2530!important}
 html .bd3 .bh3 .t59 em{display:none!important}
+/* 11 Dec: open home dial, back arrow with no box like every other back button; CRM notes keep their lines */
+html .oh65 button.bk65.bka,html button.bk65.bka{background:none!important;border:0!important;box-shadow:none!important;width:auto!important;height:auto!important;padding:6px!important;margin-left:-6px}
+html .oh65 .nt65{white-space:pre-line;font-size:14px}

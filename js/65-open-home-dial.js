@@ -69,11 +69,11 @@
           <b class="ad65">${esc(addr)}</b>
           ${l.open_at ? `<p class="wh65">Open ${esc(ohWhen(l.open_at))}</p>` : `<p class="wh65 no">No time set yet, so the invite can't say when</p>`}
           <div class="ct65"><span style="--c:#7ee2a8"><b>${l.coming || 0}</b>Coming</span><span style="--c:var(--cbT)"><b>${l.maybe || 0}</b>Maybe</span><span><b>${left}</b>Left to call</span></div>
-          <div class="g2 bt65">${row2('#0d9488', 'cal', l.open_at ? 'Change the time' : 'Set the time', 'Add more enquiries, or finish this list', chev2(), `elSettings(${l.id})`)}</div></div>
+          <div class="g2 bt65">${row2('#0d9488', 'cal', l.open_at ? 'Change the time' : 'Set the time', '', chev2(), `elSettings(${l.id})`)}</div></div>
         <div class="cd65"><span class="lab2 h52"><i style="background:#2563eb">${ic2('msg', 14)}</i>Invite text</span>
           <p class="tx65">${esc(ohText(c))}</p>
           <div class="ib65">${c.phone && !c.dnc ? `<button class="b2 pri" onclick="openUrl(smsLink('${esc(c.phone)}',ohText((S.erows||[]).find(x=>x.id===${c.id}))))">${ic2('send', 16)}Text it</button>` : ''}<button class="b2" onclick="ohCopy65()">Copy</button></div></div>
-        ${c.crm_note ? `<div class="cd65"><span class="lab2 h52"><i style="background:#d97706">${ic2('search', 14)}</i>What they asked</span><p class="tx65">${esc(c.crm_note)}</p></div>` : ''}
+        ${c.crm_note ? `<div class="cd65"><span class="lab2 h52"><i style="background:#d97706">${ic2('search', 14)}</i>Notes</span><p class="tx65 nt65">${esc(c.crm_note)}</p></div>` : ''}
       </section></div>`;
     const n = document.getElementById('note65'); if (n) n.addEventListener('input', () => { const x = cur(); if (x) x.note = n.value; });
   }
