@@ -65,4 +65,13 @@ html .ltab3.pt64 .lt3.r93:focus-visible{outline:2px solid var(--k-accT);outline-
     toast2('No decision. Follow up ' + dayK3(fu).replace(/^\w+ /, ''), 'Undo', async () => { local(pl.status, pl.follow_up, px.stage, px.at); paint();
       try { await api('set_stage', { property_id: id, stage: px.stage }); await api('save_lead', { id: l.id, lead: { follow_up: pl.follow_up || null } }); } catch (e){ toast("Couldn't undo. " + e.message); } }); };
   })(window.setStage);
+
+  // 11 Dec (Hayden: "could we have old and new version on a toggle"): the rebuild (v2/) one tap away, and back from it
+  window.sideHTML = (function(o){ return function(...a){ const h = o.apply(this, a);
+    const b = `<button class="si2 nv93" onclick="location.href='v2/index.html'+(DEMO?'?demo=1':'')" title="New version">${ic2('star', 20)}<span>New version</span></button>`;
+    const i = h.lastIndexOf('<button class="si2'); return i > 0 && /Support/.test(h.slice(i, i + 400)) ? h.slice(0, i) + b + h.slice(i) : h + b; }; })(window.sideHTML);
+
+  // colours Hayden changes in the new version's Colours panel (kept on this device) show here too
+  try { const o = JSON.parse(localStorage.getItem('p_colours') || '{}'), r = document.documentElement.style;
+    ['tna', 'tns', 'tcb', 'tld', 'tap', 'tgr'].forEach(k => { if (o[k]) r.setProperty('--' + k, o[k]); }); if (o.accent) r.setProperty('--acc', o.accent); } catch {}
 })();
