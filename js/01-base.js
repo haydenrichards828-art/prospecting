@@ -179,7 +179,9 @@ function tabName(){ if(!S.searching&&S.tab==='pipeline') return PTITLE2[S.pst||'
 function hasDot(){ return (S.ov?.ready_texts||0)>0 || (S.leads||[]).some(l=>newMatches(l).length); }
 function tabBtn(id){ return `<span class="tabbtn" id="${id}">${tabName()}</span>`; }
 // Calls: the list needs no switch (tap anyone to start calling); the calling screen gets one way back to the list
-function vseg2(){ return S.tab==='calls'&&!S.searching&&S.view==='call'?`<button class="vbk5 bka" onclick="setView('list')" aria-label="Back to the list">${ic2('back',20)}</button>`:''; }
+// 11 Dec (Hayden): on a call the back arrow and the title are one button, so tapping either goes back to the list
+function vseg2(){ return ''; }
+function head2(id){ return S.tab==='calls'&&!S.searching&&S.view==='call'?`<button class="bkt2" id="${id}" onclick="setView('list')" aria-label="Back to the list">${ic2('back',20)}<span class="tabbtn">${tabName()}</span></button>`:tabBtn(id); }
 function setView(v){ S.view=v; S.dialer=v!=='list'; try{localStorage.setItem("dp_view",v)}catch{} if(v==='list') S.pick=null; render(); }
 function closePop2(){ $("#pop2")?.classList.remove('show'); $("#popscrim2")?.classList.remove('show'); }
 function v2search(v){ const m=$("#main"); if(m) m.className='v2main old'; if(!desk2()) S.psearch=S.psearch||!!v; hSearch(v); }
@@ -190,9 +192,9 @@ async function render(){
   closePop2();
   const v2tab=['calls','leads','insights','enquiry'].includes(S.tab)&&!S.searching;
   $("#app").innerHTML=`<div id="shell"><div class="panel">
-   <header class="top2">${vseg2()}${tabBtn('tabbtn')}${S.tab==='calls'?'<div class="tstats" id="tstats"></div>':''}
+   <header class="top2">${head2('tabbtn')}${S.tab==='calls'?'<div class="tstats" id="tstats"></div>':''}
     <label class="tsearch" style="${S.tab==='calls'?'':'margin-left:auto'}">${ic2('search',16)}<input id="hq" type="search" placeholder="Search everything" value="${esc(S.sq||'')}" oninput="v2search(this.value)" autocomplete="off" aria-label="Search names, numbers and addresses"></label></header>
-   <header class="ptop2">${vseg2()}${tabBtn('ptabbtn')}<div class="ps" id="pstats"></div><button class="ib3" onclick="togglePS()" aria-label="Search">${ic2(S.psearch?'x':'search',20)}</button></header>
+   <header class="ptop2">${head2('ptabbtn')}<div class="ps" id="pstats"></div><button class="ib3" onclick="togglePS()" aria-label="Search">${ic2(S.psearch?'x':'search',20)}</button></header>
    ${S.psearch?`<div class="psrch"><label class="tsearch">${ic2('search',16)}<input id="hq2" type="search" placeholder="Search everything" value="${esc(S.sq||'')}" oninput="v2search(this.value)" autocomplete="off" aria-label="Search"></label></div>`:''}
    <main id="main" class="v2main${v2tab?'':' old'}"><div class="sk6" role="status" aria-label="Loading"><i></i><i></i><i></i><i></i><i></i><i></i></div></main></div></div>`;
   ensureExtras(); document.body.classList.remove('typing');

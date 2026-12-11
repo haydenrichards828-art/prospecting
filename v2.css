@@ -3869,3 +3869,7 @@ html #main .oh65 .bar2x button{height:52px!important;min-height:52px!important}
 html #main .oh65 .l65{position:relative}
 html #main .oh65 .t65{position:absolute;top:14px;right:31px;height:31px;margin:0;gap:10px;flex-direction:row-reverse;z-index:1}
 html #main .oh65 .r65{padding:14px 16px!important}
+/* 11 Dec: back arrow and page title as one button */
+html button.bkt2{display:inline-flex;align-items:center;gap:8px;background:none!important;border:0!important;box-shadow:none!important;padding:4px 8px 4px 4px!important;margin-left:-4px;border-radius:8px;color:#e7e9ee;cursor:pointer;min-height:0;width:auto}
+html button.bkt2:hover{background:#1b2029!important}
+html button.bkt2 .tabbtn{pointer-events:none}
