@@ -20,6 +20,8 @@ export const color = stylex.defineConsts({
   accentHover: 'var(--p-accentHover)',
   accentText: 'var(--p-accentText)',
   accentSoft: 'var(--p-accentSoft)',
+  selected: 'var(--p-selected)',
+  selectedText: 'var(--p-selectedText)',
   nothing: 'var(--p-nothing)',
   nothingText: 'var(--p-nothingText)',
   bad: 'var(--p-bad)',

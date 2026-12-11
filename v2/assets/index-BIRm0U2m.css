@@ -222,10 +222,6 @@
   background-color: var(--p-accent);
 }
 
-.xod9vgf:not(#\#):not(#\#):not(#\#) {
-  background-color: var(--p-accentSoft);
-}
-
 .x1foj803:not(#\#):not(#\#):not(#\#) {
   background-color: var(--p-accentText);
 }
@@ -274,6 +270,10 @@
   background-color: var(--p-raised2);
 }
 
+.x1fb5z4g:not(#\#):not(#\#):not(#\#) {
+  background-color: var(--p-selected);
+}
+
 .x1yua5op:not(#\#):not(#\#):not(#\#) {
   background-color: var(--p-side);
 }
@@ -294,8 +294,8 @@
   box-shadow: 0 12px 32px var(--p-shade);
 }
 
-.x19utk9n:not(#\#):not(#\#):not(#\#) {
-  box-shadow: inset 2px 0 0 var(--p-accent);
+.x1muvnqs:not(#\#):not(#\#):not(#\#) {
+  box-shadow: inset 2px 0 0 var(--p-selectedText);
 }
 
 .x1iotiob:not(#\#):not(#\#):not(#\#) {
@@ -316,6 +316,10 @@
 
 .x1cvvrpb:not(#\#):not(#\#):not(#\#) {
   color: var(--p-onColour);
+}
+
+.xjpm6v7:not(#\#):not(#\#):not(#\#) {
+  color: var(--p-selectedText);
 }
 
 .x1481kwt:not(#\#):not(#\#):not(#\#) {
@@ -574,16 +578,16 @@
   background-color: var(--p-accentHover);
 }
 
-.x14r8qo1:hover:not(#\#):not(#\#):not(#\#) {
-  background-color: var(--p-accentSoft);
-}
-
 .x1eheps3:hover:not(#\#):not(#\#):not(#\#) {
   background-color: var(--p-hover);
 }
 
 .x1ob3rvn:hover:not(#\#):not(#\#):not(#\#) {
   background-color: var(--p-raised2);
+}
+
+.xey7plz:hover:not(#\#):not(#\#):not(#\#) {
+  background-color: var(--p-selected);
 }
 
 .xj73xd6:hover:not(#\#):not(#\#):not(#\#) {
