@@ -140,8 +140,8 @@ const r = stylex.create({
   alone: { marginTop: 0, borderRadius: radius.box },
   btn: { flex: '1 1 0', minWidth: 0, height: '40px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: space.s3, borderWidth: 0, color: '#fff', fontSize: size.sm, fontWeight: 700, cursor: 'pointer', whiteSpace: 'nowrap', transitionProperty: 'filter, transform', transitionDuration: motion.quick, transitionTimingFunction: motion.ease, ':hover': { filter: 'brightness(1.15)' }, ':active': { transform: 'scale(0.97)' } },
   tall: { height: '64px', flexDirection: 'column', gap: space.s2, fontSize: size.md },
-  nothing: { backgroundColor: '#4e058c', '--ic': '#cbb0f8' }, bad: { backgroundColor: '#8d1a1e', '--ic': '#f5b3b0' }, later: { backgroundColor: '#8e4208', '--ic': '#f6c79d' },
-  lead: { backgroundColor: '#143090', '--ic': '#a8c1f7' }, win: { backgroundColor: '#004924', '--ic': '#a1ccb1' }, none: { backgroundColor: '#383739', '--ic': color.text2 },
+  nothing: { backgroundColor: '#530088', '--ic': '#cbb0f8' }, bad: { backgroundColor: '#8d1c13', '--ic': '#f5b3b0' }, later: { backgroundColor: '#8d4300', '--ic': '#f6c79d' },
+  lead: { backgroundColor: '#1a2f90', '--ic': '#a8c1f7' }, win: { backgroundColor: '#1e5724', '--ic': '#a1ccb1' }, none: { backgroundColor: '#3e3630', '--ic': color.text2 },
   ic: { color: 'var(--ic)', display: 'flex' },
 });
 export type Result = { label: string; kind: Meaning; icon?: string };
