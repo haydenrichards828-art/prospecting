@@ -15,7 +15,7 @@
       return t.innerHTML; } catch (e){ return html; } }; })(window.notesBlock7);
   // One composer box (like Linear's comment box): the note area and the attach button inside one rounded box
   function wrap(){ const ta = document.querySelector('#sheet #ln_body'); if (!ta || ta.closest('.cm85')) return;
-    const c = document.createElement('div'); c.className = 'cm85'; ta.before(c); c.appendChild(ta);
+    ta.rows = 1; ta.style.height = ''; const c = document.createElement('div'); c.className = 'cm85'; ta.before(c); c.appendChild(ta);
     const bar = ta.parentNode.parentNode.querySelector(':scope > .nc73') || document.querySelector('#sheet .nc73'); if (bar) c.appendChild(bar);
     c.addEventListener('click', e => { if (e.target === c) ta.focus(); }); }
   window.openLead = (function(o){ return function(...a){ const r = o.apply(this, a); try { wrap(); } catch {}
