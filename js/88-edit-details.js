@@ -13,7 +13,7 @@
     ['#d_timeframe', '#d_motivation'].forEach(s => { const e = d.querySelector(s); if (e) rest.append(e); });
     d.querySelectorAll(':scope > .lrow2, :scope > .lrow3').forEach(r => { if (!r.querySelector('input:not([type=hidden]), select, textarea')) r.remove(); });
     d.prepend(g); d.append(rest);
-    d.insertAdjacentHTML('beforeend', `<div class="b88"><button type="button" class="cn88" onclick="edit88.cancel()">Cancel</button><button type="button" class="sv88" onclick="edit88.save()">Save</button></div>`);
+    d.insertAdjacentHTML('beforeend', `<div class="b88"><button type="button" class="dl88" onclick="delLead23(S.ol.id)">Delete lead</button><span class="sp88"></span><button type="button" class="cn88" onclick="edit88.cancel()">Cancel</button><button type="button" class="sv88" onclick="edit88.save()">Save</button></div>`);
     split();
     d.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.tagName === 'INPUT'){ e.preventDefault(); edit88.save(); } if (e.key === 'Escape'){ e.preventDefault(); e.stopPropagation(); edit88.cancel(); } }); }
   // a second owner and a second number (Hayden, 11 Dec): they share the name and phone boxes as "A & B" and "0412…, 0413…"

@@ -4080,3 +4080,11 @@ html #sheet .ft87 .sp87{flex:1}
 html #sheet .ft87 .dl87{color:#a3acb9}
 html #sheet .ft87 .dl87:hover{background:rgba(248,113,113,.1)!important;color:#f87171}
 html #sheet.hd87.nw87 .h87 h3{white-space:normal!important;overflow:visible!important;line-height:1.2!important}html #sheet.hd87.nw87 .h87{align-items:flex-start}html #sheet.hd87.nw87 .h87 .st70{margin-top:4px}
+/* Tag in the header line, Delete in the edit form (11 Dec) */
+html #sheet .m87 .tga87{display:inline-flex;align-items:center;gap:4px;height:24px;min-height:0!important;padding:0 8px!important;border:1px dashed #3a4350!important;border-radius:999px!important;background:transparent!important;color:#8b95a3;font-size:12px;font-weight:500!important}
+html #sheet .m87 .tga87:hover{color:#eef1f5;border-color:#5a6472!important}
+html #sheet .m87 .tg23.e54 .ta23{display:none!important}
+html #sheet .b88 .sp88{flex:1}
+html #sheet .b88 .dl88{background:transparent!important;border:0!important;color:#f87171;padding:0 8px!important;font-weight:500!important}
+html #sheet .b88 .dl88:hover{background:rgba(248,113,113,.1)!important}
+html #sheet .m87 .tg23 .tc23{height:24px!important;min-height:0!important;padding:0 6px 0 10px!important;border-radius:999px!important;font-size:12px!important;font-weight:500!important;background:rgba(96,165,250,.1)!important;border:1px solid rgba(96,165,250,.25)!important;color:#93c0ff!important;gap:4px}html #sheet .m87 .tg23 .tc23 svg{width:11px;height:11px}
