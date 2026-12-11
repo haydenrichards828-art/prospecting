@@ -3911,3 +3911,17 @@ html .seg92>button{display:inline-flex!important;align-items:center;justify-cont
 html #sheet.s70.p54 .lsub .tg23 .ta23 svg{display:none}
 html #sheet.s70.p54 .lsub .tg23 .ta23::after{content:""!important;width:14px;height:14px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 12V4h8l10 10-8 8zM7.5 8h.01'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 12V4h8l10 10-8 8zM7.5 8h.01'/%3E%3C/svg%3E") center/contain no-repeat}
 html #sheet.s70.p54 .lsub .tg23 .ta23{padding:0!important;width:28px;justify-content:center}
+/* Notes timeline (js/85, 11 Dec): a line and a dot per note; buttons on the date line so text runs full width */
+#sheet .nl7{position:relative;padding-left:20px}
+#sheet .nl7::before{content:"";position:absolute;left:4px;top:8px;bottom:8px;width:1px;background:#2a313b}
+#sheet .nt7{position:relative;row-gap:0}
+#sheet .nt7::before{content:"";position:absolute;left:-20px;top:4px;width:9px;height:9px;border-radius:50%;background:#12161c;border:1.5px solid #4b5565;box-sizing:border-box}
+#sheet .nl7:not([hidden]):last-of-type>.nt7:last-child::before{background:#93c0ff;border-color:#93c0ff}
+#sheet .nt7>time{grid-row:1;align-self:center;margin-bottom:4px}
+#sheet .nt7>p,#sheet .nt7>.nf73{grid-column:1/-1!important}
+#sheet .nt7>.na73,#sheet .nt7>.ne67,#sheet .nt7>.nd46{grid-row:1;align-self:center}
+#sheet .nt7 p a.tl85{color:#93c0ff;text-decoration:none;word-break:normal;white-space:nowrap}
+#sheet .nt7 p a.tl85:hover{text-decoration:underline}
+#sheet .nt7>.na73,#sheet .nt7>.ne67,#sheet .nt7>.nd46{height:24px!important;width:24px!important;min-height:0!important;margin:-4px 0!important;padding:0!important;display:inline-flex;align-items:center;justify-content:center}
+#sheet .nt7>time{line-height:16px}
+#sheet .nt7::before{top:3.5px}
