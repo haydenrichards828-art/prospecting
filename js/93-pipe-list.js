@@ -84,7 +84,10 @@ html body #main .cr2 .rm28.rm52{display:grid!important;grid-auto-flow:column;gri
 html body #main .cr2 .rm28.rm52>span{display:flex!important;align-items:center;justify-content:center;gap:8px;height:44px!important;background:#111419!important;font-size:15px!important;font-weight:600!important;color:#eef1f5!important;white-space:nowrap;border:0!important}
 html body #main .cr2 .rm28.rm52>span svg{color:#858e9c}
 html body #main .cr2 .rm28.rm52>span.v93{cursor:pointer}html body #main .cr2 .rm28.rm52>span.v93:hover{background:#1a1f27!important}
-html body #main .cr2 .xg2.v23g.h93{display:none!important}
+html body #main .cr2 .xg2.xg2.xg2{height:auto!important;max-height:none!important;flex:none!important;display:grid!important;grid-template-columns:repeat(auto-fit,minmax(130px,1fr))!important;gap:1px!important;background:#232831!important;border-radius:8px!important;overflow:hidden;margin:12px 24px!important;padding:0!important;border:0!important}
+html body #main .cr2 .xg2.xg2.xg2>.xr2{display:flex!important;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;min-height:56px;padding:8px 12px!important;background:#1a1f26!important;border:0!important;border-radius:0!important;text-align:left;width:auto!important}
+html body #main .cr2 .xg2.xg2.xg2>.xr2:hover{background:#20262e!important}
+html body #main .cr2 .xg2.xg2.xg2>.xr2>span{font-size:12px!important;color:#858e9c!important}html body #main .cr2 .xg2.xg2.xg2>.xr2>b{font-size:15px!important;font-weight:600!important}
 html body #main .cl2 a.num2{background:var(--acc)!important;border-radius:8px!important}
 html body #main .cl2 .bar2x.bar2x{gap:2px!important;border-radius:8px!important;overflow:hidden;flex:none}
 html body #main .cl2 .bar2x.bar2x>button{height:64px!important;display:flex!important;flex-direction:column!important;align-items:center;justify-content:center;gap:4px!important;font-size:14px!important;font-weight:700!important;border-radius:0!important}
@@ -94,12 +97,13 @@ html body #main .cl2 .ends2{display:grid!important;grid-template-columns:1fr 56p
 html body #main .cl2 .ends2>button{height:44px!important;width:auto!important;border:0!important;background:#232933!important;color:#eef1f5!important;display:flex!important;align-items:center;justify-content:center;gap:8px;font-size:14px;font-weight:600}
 html body #main .cl2 .ends2>button:first-child{border-radius:8px 0 0 8px!important}html body #main .cl2 .ends2>button:last-child{border-radius:0 8px 8px 0!important}
 html body #main .cl2 .ends2>button:hover{background:#2a313c!important}
-html body #main .cl2 .ends2 .sk93{margin-left:8px}`;
+html body #main .cl2 .ends2 .sk93{margin-left:8px}
+html body #main .cl2 .nr52{display:flex!important;gap:2px!important}
+html body #main .cl2 .nr52 a.num2{border-radius:8px 0 0 8px!important}html body #main .cl2 .nr52 a.num2:last-child{border-radius:8px!important}
+html body #main .cl2 .nr52 .id52.id52{border:0!important;border-radius:0 8px 8px 0!important;background:#232933!important;color:#eef1f5!important;align-self:stretch;height:auto!important;min-height:0!important}
+html body #main .cl2 .nr52 .id52.id52:hover{background:#2a313c!important}`;
   document.head.appendChild(cs);
-  function facts93(){ document.querySelectorAll('#main .cr2').forEach(cr => { const strip = cr.querySelector('.rm28.rm52'), btn = cr.querySelector('.xg2.v23g .v23t'); if (!strip || !btn || strip.querySelector('.v93')) return;
-    const val = (btn.querySelector('b') || {}).textContent || 'Add', c = document.createElement('span'); c.className = 'v93'; c.setAttribute('role', 'button'); c.tabIndex = 0;
-    c.innerHTML = ic2('trend', 16) + esc('Value: ' + (/^add$/i.test(val.trim()) ? 'add' : val.trim())); c.onclick = () => btn.click(); c.onkeydown = e => { if (e.key === 'Enter') btn.click(); };
-    strip.appendChild(c); btn.closest('.xg2').classList.add('h93'); });
+  function facts93(){
     document.querySelectorAll('#main .cl2 .ends2>button:first-child').forEach(b => { if (!b.querySelector('.sk93')) b.insertAdjacentHTML('beforeend', '<span class="sk93">Skip</span>'); }); }
   window.drawCall2 = (function(o){ return function(...a){ const r = o.apply(this, a); try { facts93(); } catch (e){ console.error(e); } return r; }; })(window.drawCall2);
   new MutationObserver(() => { try { facts93(); } catch {} }).observe(document.getElementById('main') || document.body, { childList: true, subtree: true });
