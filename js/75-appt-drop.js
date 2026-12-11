@@ -85,7 +85,7 @@
     el.onclick = e => { const r = e.target.closest('.wi74'); if (r){ const ci = [...el.querySelectorAll('.wc74')].indexOf(r.parentNode); return to(ci, +r.dataset.i, true); }
       const b = e.target.closest('button'); if (!b) return;
       if (b.dataset.a === 'go') return book();
-      if (b.dataset.a === 'skip'){ const f = cur.o.skip; close(); return f(); } };
+      if (b.dataset.a === 'skip'){ const f = cur.o.skip, d = cur.cols[0].v; close(); return f(d); } };   // the day picked goes with it (follow ups)
   }
 
   function place(){

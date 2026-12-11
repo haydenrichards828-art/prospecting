@@ -3,16 +3,20 @@
 (function(){
   const day = k => new Date(k + 'T00:00').toLocaleDateString('en-AU', { weekday: 'short', day: 'numeric', month: 'short' });
   // the follow up date is a button (Hayden, 11 Dec): tap to pick Tomorrow, 1 week, 1 month or a date
-  // a past date is just the date, no Overdue word and no red (HAY-102)
-  function fuBtn(l){ const f = l.follow_up && String(l.follow_up).slice(0, 10), n = f ? dueIn(f) : null;
-    const t = !f ? 'Set a date' : n < 0 ? day(f) : n === 0 ? 'Today' : n === 1 ? 'Tomorrow' : day(f);
-    return `<button class="fu87 ${!f ? 'q87' : n < 0 ? '' : n === 0 ? 'td87' : ''}" onclick="fu87(this)" aria-haspopup="menu">${ic2('cal', 14)}<b>${esc(t)}</b>${ic2('down', 13)}</button>`; }
-  async function setFu(key){ const o = S.ol; if (!o || !o.id) return; o.follow_up = key; await fuSave6();
-    const l = (S.leads || []).find(x => x.id === o.id) || o, b = document.querySelector('#sheet .fu87'); if (b) b.outerHTML = fuBtn({ follow_up: key });
-    const bs = [...document.querySelectorAll('#ln_fu button')]; bs.forEach(x => x.classList.remove('on'));
-    const i = { [addDaysKey(1)]: 0, [addDaysKey(7)]: 1, [addDaysKey(30)]: 2 }[key]; if (bs.length) (i != null ? bs[i] : bs[bs.length - 1]).classList.add('on'); }
-  window.fu87 = function(btn){ const o = S.ol || {}, l = (S.leads || []).find(x => x.id === o.id) || o, f = (o.follow_up || l.follow_up || '').slice(0, 10);
-    apptDrop74(btn, { title: 'Follow up', dateOnly: true, day: f && f >= addDaysKey(0) ? f : addDaysKey(1), label: 'Follow up', go: setFu }); };
+  const tmTxt = t => { if (!t) return ''; const [h, m] = String(t).split(':').map(Number); return (h % 12 || 12) + (m ? ':' + String(m).padStart(2, '0') : '') + (h < 12 ? 'am' : 'pm'); };
+  function fuBtn(l){ const f = l.follow_up && String(l.follow_up).slice(0, 10), n = f ? dueIn(f) : null, tm = f && l.follow_up_time ? ', ' + tmTxt(l.follow_up_time) : '';
+    const t = !f ? 'Set a date' : (n < 0 ? day(f) : n === 0 ? 'Today' : n === 1 ? 'Tomorrow' : day(f)) + tm;
+    return `<button class="fu87 ${!f ? 'q87' : n === 0 ? 'td87' : ''}" onclick="fu87(this)" aria-haspopup="dialog">${ic2('cal', 14)}<b>${esc(t)}</b>${ic2('down', 13)}</button>`; }
+  // the follow up date saves as before; the time (or no time) saves through the integrations function
+  async function setFu(key, time){ const o = S.ol; if (!o || !o.id) return; const l = (S.leads || []).find(x => x.id === o.id);
+    o.follow_up = key; await fuSave6();
+    try { if (!window.DEMO_ON) await int76('fu_time', { id: o.id, time: time || null }); if (l) l.follow_up_time = time || null; o.follow_up_time = time || null; } catch (e){ toast("Couldn't save the time. " + e.message); }
+    const b = document.querySelector('#sheet .fu87'); if (b) b.outerHTML = fuBtn({ follow_up: key, follow_up_time: time || null }); }
+  // the follow up button opens the same wheel as an appraisal: day, hour, minutes, AM or PM, and No time
+  window.fu87 = function(btn){ const o = S.ol || {}, l = (S.leads || []).find(x => x.id === o.id) || o;
+    const f = String(o.follow_up || l.follow_up || '').slice(0, 10), tm = o.follow_up_time || l.follow_up_time, ok = f && f >= addDaysKey(0);
+    apptDrop74(btn, { title: 'Follow up', label: 'Follow up', iso: ok && tm ? sydToISO(f + 'T' + String(tm).slice(0, 5)) : undefined, day: ok && !tm ? f : undefined,
+      go: v => { const s = sydInput(new Date(v)); setFu(s.slice(0, 10), s.slice(11, 16)); }, skip: d => setFu(d, null) }); };
   function head(){ const sh = document.getElementById('sheet'); if (!sh || !sh.classList.contains('lsheet')) return;
     const hd = sh.querySelector('.lhead'), left = hd && hd.firstElementChild; if (!left || left.querySelector('.h87')) return;
     const o = S.ol || {}, l = (S.leads || []).find(x => x.id === o.id); if (!l) return;
@@ -21,8 +25,7 @@
     const row = document.createElement('div'); row.className = 'h87'; row.append(h3); if (st) row.append(st); if (ed) row.append(ed);
     left.prepend(row); if (ad) ad.classList.add('a87');
     const f = l.follow_up && String(l.follow_up).slice(0, 10), n = f ? dueIn(f) : null;
-    const fu = !f ? 'Not set' : n < 0 ? day(f) : n === 0 ? 'Today' : n === 1 ? 'Tomorrow' : day(f);
-    const m = document.createElement('div'); m.className = 'm87';
+        const m = document.createElement('div'); m.className = 'm87';
     m.innerHTML = `<span>Last spoke <b>${esc(l.last_contact ? ago14(l.last_contact) : 'Not yet')}</b></span><span>Follow up ${fuBtn(l)}</span>`;
     if (tg) m.append(tg);
     left.append(m); setTimeout(fit, 0);

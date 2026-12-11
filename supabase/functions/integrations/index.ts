@@ -84,10 +84,12 @@ async function calendar(t: string) {
   }
   if (what.includes("followups")) {
     const from = sydDay(new Date(now - 7 * 864e5)), to = sydDay(new Date(now + 90 * 864e5));
-    const { data } = await db.from("leads").select("id, name, phone, address, suburb, follow_up, next_action, status").eq("agency_id", it.agency_id)
+    const { data } = await db.from("leads").select("id, name, phone, address, suburb, follow_up, follow_up_time, next_action, status").eq("agency_id", it.agency_id)
       .gte("follow_up", from).lte("follow_up", to).not("status", "in", "(Sold,Purchased,\"Listed Elsewhere\",\"Do Not Contact\")");
     for (const l of data ?? []) { const d = String(l.follow_up).replace(/-/g, ""), nx = new Date(Date.parse(l.follow_up + "T00:00:00Z") + 864e5).toISOString().slice(0, 10).replace(/-/g, "");
-      add(`fu-${l.id}-${d}`, [`DTSTART;VALUE=DATE:${d}`, `DTEND;VALUE=DATE:${nx}`, `SUMMARY:${icsEsc((l.next_action || "Follow up") + ": " + (l.name || l.address || "lead"))}`,
+      const tm = l.follow_up_time ? String(l.follow_up_time).slice(0, 5).replace(":", "") : "", te = tm ? String(+tm.slice(0, 2) * 60 + +tm.slice(2) + 15) : "";
+      const when = tm ? [`DTSTART;TZID=Australia/Sydney:${d}T${tm}00`, `DTEND;TZID=Australia/Sydney:${d}T${String(Math.min(23, Math.floor(+te / 60))).padStart(2, "0")}${String(+te % 60).padStart(2, "0")}00`] : [`DTSTART;VALUE=DATE:${d}`, `DTEND;VALUE=DATE:${nx}`];
+      add(`fu-${l.id}-${d}`, [...when, `SUMMARY:${icsEsc((l.next_action || "Follow up") + ": " + (l.name || l.address || "lead"))}`,
         `LOCATION:${icsEsc([l.address, l.suburb].filter(Boolean).join(", "))}`, `DESCRIPTION:${icsEsc([l.phone, l.status].filter(Boolean).join(", "))}`, "TRANSP:TRANSPARENT"]); }
   }
   const body = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Prospect//Calendar//EN", "CALSCALE:GREGORIAN", "METHOD:PUBLISH", "X-WR-CALNAME:Prospect",
@@ -237,6 +239,10 @@ Deno.serve(async (req) => {
     }
     // 11 Dec: the latest sale of every other unit in the same building
     if (b.action === "building_sales") { const { data, error } = await db.rpc("building_sales", { p_id: Number(b.id) }); if (error) return json({ error: error.message }, 400); return json({ rows: data ?? [] }); }
+    // 11 Dec: a follow up can have a time (null = no time); the date itself still saves through save_lead
+    if (b.action === "fu_time") { const t = b.time == null || b.time === "" ? null : String(b.time);
+      if (t !== null && !/^([01]\d|2[0-3]):[0-5]\d$/.test(t)) return json({ error: "Bad time" }, 400);
+      const { error } = await db.from("leads").update({ follow_up_time: t }).eq("id", Number(b.id)); if (error) return json({ error: error.message }, 400); return json({ ok: true }); }
     // 11 Dec: the zone of every home on the card drop map, ids delta packed ("5,3,1" means 5, 8, 9)
     if (b.action === "drop_zones") {
       const { data, error } = await db.rpc("drop_zones"); if (error) return json({ error: error.message }, 400);
