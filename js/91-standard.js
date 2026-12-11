@@ -87,7 +87,7 @@
   // who else, deciding by. Listed: days on market and when we last spoke. Sold: when and how long it took. Results are one joined bar.
   const rel = iso => { const n = dueIn(sydInput(new Date(iso)).slice(0, 10)); return n === 0 ? 'Today' : n === 1 ? 'Tomorrow' : n === -1 ? 'Yesterday' : n > 1 ? `In ${n} days` : `${-n} days ago`; };
   const days = n => n === 1 ? '1 day' : n + ' days';
-  const RES = { listed: 'go', sold: 'go', appraisal: 'go', listed_other: 'mid', withdrawn: 'mid', no_decision: 'mid', lost: 'bad' };   // PNEXT puts negatives left, positives right (a hard rule)
+  const RES = { listed: 'go', sold: 'go', appraisal: 'go', listed_other: 'mid', withdrawn: 'mid', no_decision: 'nd', lost: 'bad' };   // PNEXT puts negatives left, positives right (a hard rule)
   function section(l, x){ const pid = x.property_id, s = x.stage, src = SOURCES[x.source || 'calls'] || 'Other', t = [], ap = `apprEdit39(${pid})`;
     if (s === 'appraisal' && !x.appraised_on){
       // done (their stage says so, or the time has passed) but no result yet: the result is what's needed, not the estimate

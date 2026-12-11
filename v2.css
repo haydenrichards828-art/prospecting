@@ -4195,10 +4195,12 @@ html #sheet.hd87 .h87 .st70:hover{background:#2a313c!important}
 #sheet .dl91 .dg91 .t91:last-child:nth-child(odd){grid-column:1/-1}
 /* 11 Dec: the results are one joined bar in full colour (taste: result buttons), equal widths, square inside edges */
 #sheet .dl91 .da91{display:flex;gap:2px;margin-top:2px;border-radius:0 0 10px 10px;overflow:hidden}
-#sheet .dl91 .a91{flex:1 1 0;min-width:0;height:40px;padding:0 6px;border:0;border-radius:0!important;background:#15803d;color:#fff;font-size:13px;font-weight:600;line-height:1.15;cursor:pointer;white-space:normal;overflow:hidden;transition:filter .12s cubic-bezier(.23,1,.32,1),transform .12s cubic-bezier(.23,1,.32,1)}
+#sheet .dl91 .a91{flex:1 1 0;min-width:0;height:40px;padding:0 6px;border:0;border-radius:0!important;background:#153d2b;color:#fff;font-size:13px;font-weight:700;line-height:1.15;cursor:pointer;white-space:normal;overflow:hidden;transition:filter .12s cubic-bezier(.23,1,.32,1),transform .12s cubic-bezier(.23,1,.32,1)}
 #sheet .dl91 .a91:hover{filter:brightness(1.12)}#sheet .dl91 .a91:active{transform:scale(.97)}#sheet .dl91 .a91:focus-visible{outline:2px solid #93c5fd;outline-offset:-2px}
-#sheet .dl91 .a91.mid{background:#3b4452}
-#sheet .dl91 .a91.bad{background:#b91c1c}
+/* 11 Dec: the same tints as the call screen's results (Hayden: "tinting like this is good"): one colour per meaning */
+#sheet .dl91 .a91.mid{background:#2a303a}
+#sheet .dl91 .a91.nd{background:#382566}
+#sheet .dl91 .a91.bad{background:#4f232f}
 #sheet .dl91.ha91 .dg91{border-radius:10px 10px 0 0}
 /* 11 Dec, space: three or fewer facts sit side by side in one row */
 #sheet .dl91 .dg91.n3{grid-template-columns:repeat(3,minmax(0,1fr))}#sheet .dl91 .dg91.n3 .t91:last-child:nth-child(odd){grid-column:auto}
