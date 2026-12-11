@@ -14,7 +14,7 @@
   const open = c => !c.dnc && !!c.phone && (!c.outcome || c.outcome === 'no_answer');
   // who to call, in order: not tried yet first, then the ones who didn't answer
   const queue = () => rows().filter(c => open(c) && !c.outcome).concat(rows().filter(c => open(c) && c.outcome === 'no_answer'));
-  const RES = [['coming', 'Coming', 'var(--ap)', 'check'], ['maybe', 'Maybe', 'var(--cb)', 'clock'], ['no_answer', 'No answer', 'var(--na)', 'na'], ['not_coming', 'Can\'t make it', '#4b5565', 'cal'], ['not_looking', 'Not looking', 'var(--ns)', 'x']];
+  const RES = [['coming', 'Coming', 'var(--ap)', 'check'], ['maybe', 'Maybe', 'var(--cb)', 'clock'], ['no_answer', 'No answer', 'var(--na)', 'na'], ['not_coming', 'Can\'t make it', '#4b5565', 'cal'], ['not_looking', 'Not looking', 'var(--ns)', 'x']].reverse();   // 11 Dec (Hayden): Coming on the far right, Not looking on the left; keys 1 to 5 follow left to right
   const enq = c => c.enquired_on ? 'Enquired ' + new Date(c.enquired_on + 'T00:00').toLocaleDateString('en-AU', { day: 'numeric', month: 'short' }) : '';
   const ini = n => String(n || '?').split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('');
 
