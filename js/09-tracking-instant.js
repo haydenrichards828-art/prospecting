@@ -45,7 +45,7 @@ async function leadMove6(id,stage){ const l=(S.leads||[]).find(x=>x.id===id); if
   const t=$('#sheet .sh2 b'); if(t) t.textContent=`Move ${l.name||'this lead'} to ${where}`; const g=$('#ap_go'); if(g) g.textContent='Move to '+where;
   setTimeout(()=>{ const f=['#ap_no','#ap_st','#ap_sub'].map(s=>$(s)).find(i=>i&&!i.value); (f||$('#ap_go'))?.focus(); },80); }
 function leadMenu6(id){ const l=(S.leads||[]).find(x=>x.id===id); if(!l) return;   // the ⋯ menu is the status list: picking one moves them
-  const where={'Appraisal Booked':'Stays in Leads','Appraisal':'Moves to Appraisals','Listed':'Moves to Listings','Sold':'Moves to Sold','Purchased':'Leaves Leads and the call list','Listed Elsewhere':'Leaves Leads','Do Not Contact':'Leaves Leads and the call list'};
+  const where={'Appraisal Booked':'Moves to Appraisals','Appraisal':'Moves to Appraisals','Listed':'Moves to Listings','Sold':'Moves to Sold','Purchased':'Leaves Leads and the call list','Listed Elsewhere':'Leaves Leads','Do Not Contact':'Leaves Leads and the call list'};
   openSheet2(esc(l.name||'Lead'),`<div class="mm6s">${LST2.map(([v,t])=>`<button class="mm6${(l.status||'Lead')===v?' on':''}" onclick="leadStatus6(${id},'${v}')"><span><b>${t}</b>${where[v]?`<em>${where[v]}</em>`:''}</span>${(l.status||'Lead')===v?ic2('check',16):''}</button>`).join('')}
    <button class="mm6" onclick="closeOv();openLead(${id})"><span><b>Open lead</b><em>Notes, follow up and details</em></span>${ic2('chev',16)}</button></div>`); }
 async function leadStatus6(id,val){ const l=(S.leads||[]).find(x=>x.id===id); if(!l) return closeOv();
