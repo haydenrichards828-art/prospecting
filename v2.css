@@ -3779,3 +3779,17 @@ html .zn82{margin:2px 0 4px 28px;font-size:12px;color:var(--t2,#9ca3af)}
 .ptr62.go62{transition:transform .2s cubic-bezier(.2,.8,.2,1),opacity .15s ease-out,background-color .15s}
 @media (prefers-reduced-motion:no-preference){.ptr62.spin62 svg{animation:sp8 .6s linear infinite}}
 #main.ptrb62{transition:translate .2s cubic-bezier(.2,.8,.2,1)}
+
+/* HAY-91: Filter is a square funnel tile in the page header, next to Add (phone) or before search (computer). Blue with a count when filters are on */
+.ft82{position:relative;flex:none;width:44px;height:44px;min-height:0!important;padding:0!important;display:inline-grid!important;place-items:center;border:0!important;border-radius:4px!important;background:#2a303a!important;color:#93c0ff!important;cursor:pointer}
+.ft82:hover{background:#343b47!important}
+.ft82.on{background:var(--acc,#2563eb)!important;color:#fff!important}
+.ft82 i{position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;padding:0 5px;box-sizing:border-box;border-radius:9px;background:#ef4444;color:#fff;font-size:11px;font-weight:700;line-height:18px;font-style:normal;text-align:center}
+header.top2 .ft82{order:3;width:36px;height:36px}
+header.top2 .tabbtn~.ft82.lift5:not(.hc5){margin-left:auto}
+header.top2 .lift5.fqb2~.ft82.lift5:not(.hc5){margin-left:0}
+header.top2 .ft82~.tsearch{margin-left:0!important}
+header.top2 .ft82 i{top:-5px;right:-5px}
+@media (max-width:899px){.pg2 .ph2 .ft82{order:3}.pg2 .ph2>.b2.pri{order:4}}
+#dmap .mctl5 .dfb5.ic82{position:relative;width:40px;padding:0!important;justify-content:center}
+#dmap .mctl5 .dfb5.ic82 i{display:block!important;position:absolute;top:5px;right:5px;width:7px;height:7px;border-radius:50%;background:#5b9bff}

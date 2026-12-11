@@ -34,7 +34,7 @@ const NEWS43 = [
       text: 'When you pick A suburb, each suburb now shows how many streets and letterboxes its walk covers, so you can choose one that fits the time you have before you leave.',
       find: 'Card drops, Plan a walk, then A suburb', go: 'drops' },
     { title: 'Filter properties', img: ['filters-d', 'filters-p'], dp: true,
-      text: 'Properties has a Filters button, so you can match a buyer\'s brief without scrolling the whole list.',
+      text: 'Properties has a filter button, the funnel at the top, so you can match a buyer\'s brief without scrolling the whole list.',
       points: [['Price and size', 'Set a price range, land size, and the number of beds, baths and cars.'],
         ['Features', 'Pick must haves like a pool, views, a garage or single level.'],
         ['Words', 'Search any word, such as a street, waterfront or an agent\'s name.'],
@@ -148,7 +148,7 @@ const HOW43 = [
   ['Match buyers to homes', 'pipeline', [
     'Open Pipeline, Leads, then Properties.',
     'Green means a buyer lead matches that home. Ring them about it.',
-    'Tap Filters to match a buyer\'s brief.',
+    'Tap the funnel at the top to match a buyer\'s brief.',
     'Pick price, beds, features or any words, then show the homes.']],
   ['Plan a card drop walk', 'drops', [
     'Open Card drops and tap Plan a walk.',
