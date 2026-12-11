@@ -3,6 +3,7 @@
 (function(){
   const day = k => new Date(k + 'T00:00').toLocaleDateString('en-AU', { weekday: 'short', day: 'numeric', month: 'short' });
   // the follow up date is a button (Hayden, 11 Dec): tap to pick Tomorrow, 1 week, 1 month or a date
+  // a past date is just the date, no Overdue word and no red (HAY-102)
   const tmTxt = t => { if (!t) return ''; const [h, m] = String(t).split(':').map(Number); return (h % 12 || 12) + (m ? ':' + String(m).padStart(2, '0') : '') + (h < 12 ? 'am' : 'pm'); };
   function fuBtn(l){ const f = l.follow_up && String(l.follow_up).slice(0, 10), n = f ? dueIn(f) : null, tm = f && l.follow_up_time ? ', ' + tmTxt(l.follow_up_time) : '';
     const t = !f ? 'Set a date' : (n < 0 ? day(f) : n === 0 ? 'Today' : n === 1 ? 'Tomorrow' : day(f)) + tm;
