@@ -1,0 +1,1 @@
+-- 11 Dec: radius_open_home(campaign) and make_area_campaign now turn radius lists into open home lists of the neighbours (applied live; the 5 active radius lists were converted)
