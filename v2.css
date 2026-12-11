@@ -3636,24 +3636,20 @@ html .lf55r .lf55d svg:first-child{display:none}
 .ad74 button:hover:not(:disabled):not(.on){background:#303845}
 .ad74 button.on{background:#2563eb;color:#fff;font-weight:700}
 .ad74 button:disabled{background:none;color:#4b5462;cursor:default}
-.ah74{display:flex;align-items:center;gap:2px;margin-bottom:2px}
-.ah74 b{flex:1;text-align:center;font-size:15px}
-.ah74 button{width:36px;height:32px;display:grid;place-items:center;background:none}
-.aw74,.ag74,.at74{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
-.aw74 span{text-align:center;font-size:12px;color:#8b94a3;padding:2px 0}
-.ag74 button{height:34px;font-size:14px}
-.ag74 button.td74:not(.on){color:#60a5fa;font-weight:700}
-.at74{margin-top:6px}
-.at74 button{height:32px;font-size:13px}
-.am74{display:grid;grid-template-columns:repeat(4,1fr);gap:2px}
-.am74 button{height:30px;font-size:13px}
+.wh74{position:relative;display:flex;gap:2px;height:180px;background:#151a21;border-radius:2px;overflow:hidden}
+.wh74::before{content:"";position:absolute;left:0;right:0;top:72px;height:36px;background:#1e3a5f;pointer-events:none}
+.wc74{position:relative;flex:1;overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none;outline:0;-webkit-mask-image:linear-gradient(transparent,#000 30%,#000 70%,transparent);mask-image:linear-gradient(transparent,#000 30%,#000 70%,transparent)}
+.wc74::-webkit-scrollbar{display:none}
+.wc74>i{display:block;height:72px}
+.wc74.w074{flex:2.4}
+.wi74{height:36px;line-height:36px;text-align:center;scroll-snap-align:center;font-size:15px;color:#8b94a3;cursor:pointer;white-space:nowrap;font-variant-numeric:tabular-nums;user-select:none}
+.wi74.on{color:#fff;font-weight:700}
 .ab74{display:flex;gap:2px;margin-top:6px}
 .ab74 button{height:44px;display:flex;align-items:center;justify-content:center;gap:6px;font-size:14px;font-weight:700}
 .ab74 .sk74{flex:none;padding:0 12px;background:#3a414c}
 .ab74 .go74{flex:1;background:#2563eb;color:#fff}
 .ab74 .go74:hover{background:#1d4ed8!important}
-.bs74 .ag74 button{height:40px;font-size:15px}
-.bs74 .at74 button,.bs74 .am74 button{height:36px}
+.bs74 .wi74{font-size:17px}
 .bs74 .ab74 button{height:48px}
 /* Integrations tab in Settings (js/76-integrations.js), laid out like Linear's Settings, Integrations */
 .bk76{display:flex;align-items:center;gap:12px;padding:14px 16px 6px}.bk76 button{display:inline-flex;align-items:center;gap:4px;height:36px;padding:0 10px 0 6px;border:0;border-radius:8px;background:var(--btn);color:var(--t1);font:inherit;font-size:14px;font-weight:600;cursor:pointer}.bk76 h2{margin:0;font-size:20px;font-weight:800;color:#f2f4f7}

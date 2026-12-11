@@ -46,7 +46,7 @@ const NEWS43 = [
     small: [
       ['Data', 'Sales from the last four weeks were missing and are now in, so call lists and card drops know about every recent sale.', 'fix'],
       ['Calls', 'The first call tip and the Undo on Skip are gone from the call screen.'],
-      ['Calls', 'Booking an appraisal drops down a calendar with the hour under it, instead of a pop up.'],
+      ['Calls', 'Booking an appraisal drops down a time wheel, like on an iPhone, instead of a pop up.'],
       ['Calls', 'On a phone, pull the call list down to refresh it.'],
       ['Calls', 'On Android the phone gives a small buzz when a call is logged, and a longer one for a Lead or an Appraisal.']] },
   { date: '30 Nov to 6 Dec 2026', title: 'Support and handovers',
@@ -104,7 +104,7 @@ const HOW43 = [
     'Change the follow up if you need to, then close it and keep calling.']],
   ['Book an appraisal', 'calls', [
     'When they want a price, tap Appraisal (5).',
-    'A calendar drops down: tap the day, then the hour, then Book. No time books it without one.',
+    'A time wheel drops down: spin the day, hour and minutes, then tap Book. No time books it without one.',
     'A confirmation text is ready. Check it and pick when to send it: now, tomorrow or next week.',
     'Tap Open in Messages to send it. The appraisal is booked and the next person comes up.',
     'Your appraisals are under Pipeline, Appraisals.']],
