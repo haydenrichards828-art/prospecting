@@ -4118,3 +4118,12 @@ html #sheet .m87 .ap87 svg{color:#60a5fa;flex:none}
 html #sheet .m87 .ap87:hover{background:#1f252e!important}
 html #sheet .m87 .ap87.q87{color:#7fb0f5;border-style:dashed!important;border-color:#3a4350!important}
 html body #sheet.lsheet .fg40 .ft40[onclick*="'ap'"]{display:none!important}
+/* panel tiers (js/89): beside the Leads list the panel keeps the width it was dragged to, even with two columns */
+@media (min-width:1000px){body.h-ltab #ov.show #sheet.lsheet.two29{width:var(--lw73,460px)!important;max-width:none!important}}
+@media (min-width:600px){#sheet.lsheet.t89l>.lrow29{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:stretch;padding:0!important;border-bottom:0!important}
+  #sheet.lsheet.t89l .lc29{min-width:0;display:flex;flex-direction:column}#sheet.lsheet.t89l .lc29.r{border-left:1px solid #232831}}
+/* medium: a little more breathing room */
+#sheet.lsheet.t89m .lhead,#sheet.lsheet.t89m>.ff40,#sheet.lsheet.t89m>.nb7{padding-left:24px!important;padding-right:24px!important}
+body.h-ltab #sheet.lsheet.t89l>.lrow29{display:grid!important}
+body.h-ltab #sheet.lsheet.t89l .lc29.r{border-left:1px solid #232831!important;border-top:0!important}body.h-ltab #sheet.lsheet.t89l>.lrow29{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;width:100%}
+body.h-ltab #sheet.lsheet.t89l .lc29.l>*{padding-left:0!important}body.h-ltab #sheet.lsheet.t89l .lc29.r>*{padding-right:0!important;padding-left:20px!important}body.h-ltab #sheet.lsheet.t89l .lc29.l>*{padding-right:20px!important}
