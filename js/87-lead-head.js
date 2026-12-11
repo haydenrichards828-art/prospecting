@@ -24,6 +24,18 @@
     return `<button class="ap87 ${done ? '' : 'q87'}" onclick="ff40(${+l.id},'ap')">${ic2('house', 14)}<i class="k87">Appraisal</i><b>${esc(t.replace(/^set a time$/i, 'Set a time'))}</b></button>`; }
   window.apRefresh87 = () => { const l = (S.leads || []).find(x => x.id === (S.ol || {}).id), b = document.querySelector('#sheet .ap87'); if (l && b) b.outerHTML = apBtn(l); };
   setTimeout(() => { if (window.apptLeadGo40) window.apptLeadGo40 = (function(o){ return async function(...a){ const r = await o.apply(this, a); try { apRefresh87(); } catch {} return r; }; })(window.apptLeadGo40); }, 0);
+  // Seller or buyer, shown beside the status (Hayden, 11 Dec: it didn't show anywhere). Tap to change.
+  const TY = [['Potential Vendor', 'Seller', 'se87'], ['Buyer', 'Buyer', 'by87'], ['Buyer/Vendor', 'Buying and selling', 'bo87'], ['Investor', 'Investor', 'iv87'], ['Past Appraisal', 'Past appraisal', 'pa87'], ['Past Client', 'Past client', 'pa87'], ['Other', 'Other', 'pa87']];
+  const tyOf = v => TY.find(t => t[0] === v);
+  function tyBtn(l){ const t = tyOf(l.lead_type); return `<button class="ty87 ${t ? t[2] : 'q87'}" onclick="ty87(this)" aria-haspopup="menu" title="Seller or buyer">${esc(t ? t[1] : 'Seller or buyer?')}</button>`; }
+  window.ty87 = function(btn){ const id = (S.ol || {}).id, l = (S.leads || []).find(x => x.id === id); if (!l) return;
+    pick71(btn, { search: false, small: true, width: 220, sel: l.lead_type, sections: [{ items: TY.map(t => ({ v: t[0], label: t[1], dot: false })) }],
+      onPick: async v => { close71(); const prev = l.lead_type; if (v === prev) return; l.lead_type = v;
+        const sel = document.getElementById('d_lead_type'); if (sel) sel.value = v;
+        try { const o = JSON.parse(S.olOrig.details); o.lead_type = v; S.olOrig.details = JSON.stringify(o); } catch {}
+        btn.outerHTML = tyBtn(l);
+        try { await api('save_lead', { id, lead: { lead_type: v } }); toast2('Saved', 'Undo', async () => { l.lead_type = prev; await api('save_lead', { id, lead: { lead_type: prev } }); const b = document.querySelector('#sheet .ty87'); if (b) b.outerHTML = tyBtn(l); }); }
+        catch (e){ l.lead_type = prev; toast("Didn't save. " + e.message); const b = document.querySelector('#sheet .ty87'); if (b) b.outerHTML = tyBtn(l); } } }); };
   function head(){ const sh = document.getElementById('sheet'); if (!sh || !sh.classList.contains('lsheet')) return;
     const hd = sh.querySelector('.lhead'), left = hd && hd.firstElementChild; if (!left || left.querySelector('.h87')) return;
     const o = S.ol || {}, l = (S.leads || []).find(x => x.id === o.id); if (!l) return;
@@ -31,7 +43,7 @@
     let ad = left.querySelector('.had29');   // a phone has no address in the header yet: make it from the address line
     if (!ad){ const la = sh.querySelector('.laddr'), t = la && la.textContent.trim(); if (t){ ad = document.createElement('span'); ad.className = 'had29'; ad.textContent = t; left.append(ad); sh.classList.add('ad87'); } }
     const st = sub && sub.querySelector('.st70'), tg = sub && sub.querySelector('.tg23'); if (!h3) return;
-    const row = document.createElement('div'); row.className = 'h87'; row.append(h3); if (ed) row.append(ed); if (st) row.append(st);
+    const row = document.createElement('div'); row.className = 'h87'; row.append(h3); if (ed) row.append(ed); row.insertAdjacentHTML('beforeend', tyBtn(l)); if (st) row.append(st);
     left.prepend(row); if (ad) ad.classList.add('a87');
     const f = l.follow_up && String(l.follow_up).slice(0, 10), n = f ? dueIn(f) : null;
         const m = document.createElement('div'); m.className = 'm87';

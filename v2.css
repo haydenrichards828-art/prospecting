@@ -4153,3 +4153,12 @@ html body #sheet.p54 .fg40 .ft40 .fi54{grid-row:1/3!important;grid-column:1!impo
 html body #sheet.p54 .fg40 .ft40 i{grid-row:1!important;grid-column:2!important;font-size:12px!important}
 html body #sheet.p54 .fg40 .ft40 b,html body #sheet.p54 .fg40 .ft40.lg70 b{grid-row:2!important;grid-column:2!important;font-size:15px!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
 html body #sheet.p54 .fg40 .ft40.lg70{grid-column:auto!important}
+/* seller or buyer tag in the header (js/87) */
+html #sheet .h87 .ty87{flex:none;height:22px;min-height:0!important;padding:0 9px!important;border-radius:999px!important;font-size:12px!important;font-weight:600!important;border:0!important;cursor:pointer}
+html #sheet .ty87.se87{background:rgba(245,158,11,.14)!important;color:#fbbf24}
+html #sheet .ty87.by87{background:rgba(45,212,191,.13)!important;color:#5eead4}
+html #sheet .ty87.bo87{background:rgba(167,139,250,.15)!important;color:#c4b5fd}
+html #sheet .ty87.iv87{background:rgba(74,222,128,.12)!important;color:#86efac}
+html #sheet .ty87.pa87{background:rgba(148,163,184,.14)!important;color:#cbd5e1}
+html #sheet .ty87.q87{background:transparent!important;border:1px dashed #3a4350!important;color:#8b95a3;font-weight:500!important}
+html #sheet .ty87:hover{filter:brightness(1.2)}
