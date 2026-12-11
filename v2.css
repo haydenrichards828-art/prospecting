@@ -3803,3 +3803,10 @@ html .bd3>.bc3>.bh3{position:sticky!important;top:0;z-index:3;background:#111419
 html .bd3>.bc3>.bm3{display:none!important}
 html .bh3 .so83{flex:none;width:32px;height:32px;display:inline-flex;align-items:center;justify-content:center;border-radius:8px;background:none;border:0;color:#9aa3b2;cursor:pointer;padding:0;min-height:0}
 html .bh3 .so83:hover{background:#1b2029;color:#e7e9ee}html .bh3 .so83.on{color:#7fb0ff}
+/* 11 Dec (Hayden): no coloured strips on Pipeline cards; columns show a real scroll bar */
+html .bd3 .bc3 .cd3.c59.e59od,html .bd3 .bc3 .cd3.c59.e59td,html .bd3 .bc3 .cd3{box-shadow:none!important;border-left:0!important}
+html .bd3>.bc3{scrollbar-width:auto;scrollbar-color:#3a414c #111419;scrollbar-gutter:stable}
+html .bd3>.bc3::-webkit-scrollbar{width:10px}
+html .bd3>.bc3::-webkit-scrollbar-track{background:#111419}
+html .bd3>.bc3::-webkit-scrollbar-thumb{background:#3a414c;border-radius:6px;border:2px solid #111419}
+html .bd3>.bc3::-webkit-scrollbar-thumb:hover{background:#4b5563}
