@@ -62,7 +62,7 @@ function pipeTable3(local){
   const rows=S.pipe||[], list=rows.filter(x=>ptab(x.stage)===S.pst), P=PST[S.pst];
   const when=x=>{ const d=x[PST[x.stage][2]]||x.updated_at; return d?new Date(d).toLocaleDateString('en-AU',{timeZone:'Australia/Sydney',weekday:'short',day:'numeric',month:'short'}):''; };
   const key=x=>{ const r=window.apprCard39&&apprCard39(x); if(r) return `<span class="lb4"><b class="due3 ${r.cls}">${esc(r.key)}</b><i>${esc(r.sub)}</i></span>`; if(window.apprNoResult39&&apprNoResult39(x)) return `<b class="due3 od">Needs a result</b>`; if(x.stage==='appraisal'){ return x.appt_at?`<b class="due3">${esc(new Date(x.appt_at).toLocaleString('en-AU',{timeZone:'Australia/Sydney',weekday:'short',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}))}</b>`:`<b class="due3 td">Set a time</b>`; } return `<b class="due3">${esc(when(x))}</b>`; };
-  const sub=x=>x.stage==='appraisal'?when(x):(x.stage==='listed_other'?'Another agency':'');
+  const sub=x=>x.stage==='appraisal'?when(x):(x.stage==='listed_other'?'Another agency':x.stage==='no_decision'?'No decision':'');
   // 4 Dec: same layout as the Leads table. Photo, name and address on the left; a chip, one grey line and the note in the middle; buttons on the right
   const day=d=>d?new Date(d).toLocaleDateString('en-AU',{timeZone:'Australia/Sydney',weekday:'short',day:'numeric',month:'short'}):'';
   const dom=x=>{ const d=x[PST[x.stage][2]]||x.updated_at; if(!d) return ''; const n=Math.floor((Date.now()-new Date(d))/864e5); return n<1?'Listed today':n+' day'+(n===1?'':'s')+' on market'; };

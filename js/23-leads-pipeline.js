@@ -16,7 +16,7 @@ window.api = (function(o){ return async function(action, body = {}, ...a){ if (D
 window.api = (function(o){ return async function(action, body, ...a){ const r = await o(action, body, ...a);
   if (action === 'leads' && r) S.leadsMore = r.more || []; return r; }; })(window.api);
 const inList = id => (S.leads || []).some(x => x.id === id);
-const STAGE = { appraisal: 'Appraisals', listed: 'Listings', sold: 'Sold', withdrawn: 'Withdrawn', listed_other: 'Lost', lost: 'Lost' };
+const STAGE = { appraisal: 'Appraisals', listed: 'Listings', sold: 'Sold', withdrawn: 'Withdrawn', listed_other: 'Lost', lost: 'Lost', no_decision: 'No decision' };
 window.openLead = (function(o){ return function(id, opts){
   if (id && !inList(id)){
     const m = (S.leadsMore || []).find(x => x.id === id);

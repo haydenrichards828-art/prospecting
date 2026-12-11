@@ -110,7 +110,7 @@ const HOW43 = [
     'Your appraisals are under Pipeline, Appraisals.']],
   ['After an appraisal', 'pipeline', [
     'Open Pipeline, then Appraisals.',
-    'Tap how it went: Listed with us, Another agency or Lost.',
+    'Tap how it went: Lost, Another agency, No decision or Listed with us.',
     'Check it and confirm, for example Yes, listed.',
     'A listing moves to Listings.']],
   ['Text someone', 'calls', [

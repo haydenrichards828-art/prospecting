@@ -85,10 +85,10 @@ async function restore2(i){ const x=S._rm[i]; if(!x) return;
   toast('Back on the list from tomorrow'); removedSheet(); }
 // ---------- Appraisals and Listings: one tab per stage, tidy rows like the call list ----------
 // Tabs: another agency's listing sits under Lost, but is kept apart so it never counts as one of ours
-const PST={appraisal:['Appraisals','Booked','appraisal_at'],listed:['Listed','Listed','listed_at'],sold:['Sold','Sold','sold_at'],withdrawn:['Withdrawn','Withdrawn','withdrawn_at'],lost:['Lost','Lost','lost_at'],listed_other:['Lost','Another agency','listed_other_at']};
-const PTABS=['appraisal','listed','sold','withdrawn','lost'], ptab=s=>s==='listed_other'?'lost':s;
+const PST={appraisal:['Appraisals','Booked','appraisal_at'],listed:['Listed','Listed','listed_at'],sold:['Sold','Sold','sold_at'],withdrawn:['Withdrawn','Withdrawn','withdrawn_at'],lost:['Lost','Lost','lost_at'],listed_other:['Lost','Another agency','listed_other_at'],no_decision:['Lost','No decision','no_decision_at']};
+const PTABS=['appraisal','listed','sold','withdrawn','lost'], ptab=s=>s==='listed_other'||s==='no_decision'?'lost':s;
 // Hard rule (Hayden, 11 Dec): negative choices on the left, positive on the right
-const PNEXT={appraisal:[['lost','Lost'],['listed_other','Another agency'],['listed','Listed with us']],listed:[['withdrawn','Withdrawn'],['sold','Sold']],withdrawn:[['listed_other','Another agency'],['listed','Relisted']],sold:[],lost:[['appraisal','Reopen']],listed_other:[['appraisal','Reopen']]};
+const PNEXT={appraisal:[['lost','Lost'],['listed_other','Another agency'],['no_decision','No decision'],['listed','Listed with us']],listed:[['withdrawn','Withdrawn'],['sold','Sold']],withdrawn:[['listed_other','Another agency'],['listed','Relisted']],sold:[],lost:[['appraisal','Reopen']],listed_other:[['appraisal','Reopen']],no_decision:[['appraisal','Reopen']]};
 const pBad=s=>s==='lost'||s==='listed_other'||s==='withdrawn';
 function paintPipe(){ return window.viewPipeline(true); }
 window.viewPipeline=async function(local){

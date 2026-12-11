@@ -77,7 +77,7 @@
       return d.innerHTML; } catch { return h; } }; })(window.card3);
 
   // ---- one panel: an appraisal, listing or sale opens the person, with the deal at the top ----
-  const PLAB = { appraisal: 'Appraisal', listed: 'Listing', sold: 'Sold', withdrawn: 'Withdrawn', listed_other: 'Listed elsewhere', lost: 'Lost' };
+  const PLAB = { appraisal: 'Appraisal', listed: 'Listing', sold: 'Sold', withdrawn: 'Withdrawn', listed_other: 'Listed elsewhere', lost: 'Lost', no_decision: 'No decision' };
   const day = k => k ? dayK3(k).replace(/^\w+ /, '') : '';
   const dayOf = iso => iso ? day(sydInput(new Date(iso)).slice(0, 10)) : '';
   const price = x => x.appr_low ? money(+x.appr_low) + (x.appr_high && +x.appr_high !== +x.appr_low ? ' to ' + money(+x.appr_high) : '') : '';
@@ -87,7 +87,7 @@
   // who else, deciding by. Listed: days on market and when we last spoke. Sold: when and how long it took. Results are one joined bar.
   const rel = iso => { const n = dueIn(sydInput(new Date(iso)).slice(0, 10)); return n === 0 ? 'Today' : n === 1 ? 'Tomorrow' : n === -1 ? 'Yesterday' : n > 1 ? `In ${n} days` : `${-n} days ago`; };
   const days = n => n === 1 ? '1 day' : n + ' days';
-  const RES = { listed: 'go', sold: 'go', appraisal: 'go', listed_other: 'mid', withdrawn: 'mid', lost: 'bad' };   // PNEXT puts negatives left, positives right (a hard rule)
+  const RES = { listed: 'go', sold: 'go', appraisal: 'go', listed_other: 'mid', withdrawn: 'mid', no_decision: 'mid', lost: 'bad' };   // PNEXT puts negatives left, positives right (a hard rule)
   function section(l, x){ const pid = x.property_id, s = x.stage, src = SOURCES[x.source || 'calls'] || 'Other', t = [], ap = `apprEdit39(${pid})`;
     if (s === 'appraisal' && !x.appraised_on){
       // done (their stage says so, or the time has passed) but no result yet: the result is what's needed, not the estimate
@@ -108,7 +108,7 @@
       t.push(tile('star', 'On market', n == null ? 'Not known' : days(n), ''));
       t.push(tile('phone', 'Last spoke', last ? ago14(last) : 'Not yet', '', q == null || q >= 7 ? 'od' : ''));
       if (price(x)) t.push(tile('chart', 'Our price', price(x), ap));
-    } else { const at = x[{ sold: 'sold_at', withdrawn: 'withdrawn_at', listed_other: 'listed_other_at', lost: 'lost_at' }[s]];
+    } else { const at = x[{ sold: 'sold_at', withdrawn: 'withdrawn_at', listed_other: 'listed_other_at', lost: 'lost_at', no_decision: 'no_decision_at' }[s]];
       t.push(tile(s === 'sold' ? 'tag' : 'x', PLAB[s], dayOf(at) || 'Date not set', ''));
       if (s === 'sold' && x.listed_at) t.push(tile('star', 'On market', at ? days(Math.max(0, Math.round((Date.parse(at) - Date.parse(x.listed_at)) / 864e5))) : dayOf(x.listed_at), ''));
       else if (price(x)) t.push(tile('chart', 'Our price', price(x), '')); }

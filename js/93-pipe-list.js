@@ -46,4 +46,23 @@ html .ltab3.pt64 .lt3.r93:focus-visible{outline:2px solid var(--k-accT);outline-
     try { if (desk2() && innerWidth >= 1200 && S.pst !== 'board' && PST[S.pst] && !S.auto93[S.pst] && !document.querySelector('#ov.show')){
         const first = document.querySelector('#main .ltab3.pt64 .lt3[data-pid]'); if (first){ S.auto93[S.pst] = 1; pipeSheet(+first.dataset.pid); } } } catch (e){ console.error(e); }
     return r; }; })(window.viewPipeline);
+
+  // No decision (11 Dec, Hayden: "she got appraised and did nothing"): not Lost, not Another agency. The person goes back to
+  // Not ready with a follow up in 3 months (unless one is already booked) and the database moves the deal to no_decision
+  // (supabase/migrations/20261211_appraisal_no_decision.sql). Undo puts the appraisal back.
+  window.setStage = (function(o){ return async function(id, stage, ...a){
+    if (stage !== 'no_decision') return o.call(this, id, stage, ...a);
+    const x = (S.pipe || []).find(r => r.property_id === id), l = (x && x.lead_id && window.person91(x.lead_id)) || window.home91(id);
+    if (!x || !l) return toast("Couldn't find who this is");
+    const px = { stage: x.stage, at: x.no_decision_at }, pl = { status: l.status, follow_up: l.follow_up };
+    const fu = l.follow_up && l.follow_up > todayKey() ? l.follow_up : addDaysKey(91);
+    const local = (st, f, xs, at) => { [S.leads, S.leadsMore].forEach(arr => (arr || []).forEach(p => { if (p.id === l.id) Object.assign(p, { status: st, follow_up: f }); }));
+      if (S.ol && S.ol.id === l.id) Object.assign(S.ol, { status: st, follow_up: f }); x.stage = xs; x.no_decision_at = at; };
+    const paint = () => { try { if (S.tab === 'pipeline') paintPipe(); if (S.ol && S.ol.id === l.id) pipeSheet(id); } catch (e){ console.error(e); } };
+    local('Not Ready', fu, 'no_decision', new Date().toISOString()); paint();
+    try { await api('save_lead', { id: l.id, lead: { status: 'Not Ready', follow_up: fu } }); if (DEMO) await api('set_stage', { property_id: id, stage: 'no_decision' }); }
+    catch (e){ local(pl.status, pl.follow_up, px.stage, px.at); paint(); return toast("Didn't save. " + e.message); }
+    toast2('No decision. Follow up ' + dayK3(fu).replace(/^\w+ /, ''), 'Undo', async () => { local(pl.status, pl.follow_up, px.stage, px.at); paint();
+      try { await api('set_stage', { property_id: id, stage: px.stage }); await api('save_lead', { id: l.id, lead: { follow_up: pl.follow_up || null } }); } catch (e){ toast("Couldn't undo. " + e.message); } }); };
+  })(window.setStage);
 })();
