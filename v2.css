@@ -4006,3 +4006,19 @@ html #sheet .ac87 .ib87 svg,html #sheet .ac87 .ib87 i{width:16px;height:16px;fon
 #sheet .nb7>.cm85{order:3!important;margin:14px 0 0!important}
 #sheet .nb7>.nh7>span{display:none}
 #sheet .nb7>.nl7{margin-bottom:0!important}#sheet .nb7>.cm85{margin-top:16px!important}
+/* header: name row centred on the 36px buttons (11 Dec) */
+html #sheet.lsheet .lhead .ed70{height:28px!important;min-height:0!important;width:28px!important;padding:0!important;display:inline-grid;place-items:center;margin:0 0 0 2px!important}
+html #sheet.hd87 .lhead{align-items:flex-start!important}
+html #sheet.hd87 .h87{min-height:36px}
+html #sheet.hd87 .ac87,html #sheet.hd87 .lhead>.lact{align-self:flex-start;margin-top:0!important}
+html #sheet.lsheet:not(.hd87) .lhead>div:first-child{display:flex;align-items:center;min-height:36px}
+/* bottom links */
+html #sheet .ft87{display:flex;gap:4px;justify-content:flex-end;padding:14px 16px 18px;border-top:1px solid #1f252d;margin-top:8px}
+html #sheet .ft87 button{height:30px;min-height:0!important;padding:0 10px!important;border:0!important;background:transparent!important;color:#8b95a3;font-size:13px;font-weight:500!important;border-radius:6px!important}
+html #sheet .ft87 button:hover{background:#1c222a!important;color:#eef1f5}
+html #sheet .ft87 .dl87:hover{color:#f87171}
+/* narrow panel: big call bar stays, header keeps Hand over, expand, close */
+@media (min-width:900px){html #sheet.ac87s.nw87 .lcta:not([hidden]):not(.snd2){display:flex!important}}
+html #sheet.nw87 .ac87 .cl87,html #sheet.nw87 .ac87 .tx87{display:none}
+html #sheet.nw87 .lcta .ho70{display:none!important}
+html #sheet.hd87 .h87{flex-wrap:nowrap}html #sheet.hd87 .h87 h3{min-width:0}
