@@ -97,8 +97,8 @@ html body #main .cl2 label.nw2.nw2.nw2{flex:none!important;height:auto!important
 html body #main .cl2 .bar2x.bar2x{margin-top:auto!important}
 html body #main .cl2 label.nw2 textarea.note2.note2.note2{height:auto!important;min-height:84px!important;max-height:240px!important;field-sizing:content;flex:none!important;resize:none}
 /* their street: stacked rows, the full address */
-html body #main .cr2 .str28.str28{display:flex!important;flex-direction:column!important;gap:2px!important}
-html body #main .cr2 .str28.str28>div{width:auto!important}html body #main .cr2 .str28.str28>div>b{white-space:nowrap;overflow:visible!important;text-overflow:clip!important}
+html body #main .call2 .cr2 .st28 .str28.str28.str28{display:flex!important;flex-direction:column!important;gap:2px!important;grid-template-columns:none!important}
+html body #main .call2 .cr2 .st28 .str28.str28.str28>div{width:auto!important}html body #main .call2 .cr2 .st28 .str28.str28.str28>div>b{white-space:nowrap}
 html body #main .cr2 .rm28.rm52>span .k93{font-style:normal;font-weight:500;color:#858e9c;margin-right:6px}
 html body #main .cr2 .rm28.rm52>div.bb93{display:flex;align-items:center;justify-content:center;gap:18px;height:44px;background:#111419;padding:0 10px;white-space:nowrap}html body #main .cr2 .rm28.rm52 .bbi93{display:inline-flex;align-items:center;gap:6px;font-style:normal;font-size:15px;color:#eef1f5}html body #main .cr2 .rm28.rm52 .bbi93 svg{color:#858e9c;width:16px;height:16px}
 html body #main .cr2 .rm28.rm52>span{padding:0 6px!important;font-size:14px!important;min-width:0}
