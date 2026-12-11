@@ -38,6 +38,7 @@
       (ev.length ? '' : `<p class="hint28">No sales on record</p>`) +
       (ev.length <= 2 && !quiet ? `<div class="st28" data-id="${r.property_id}"><span class="lab2">Sold on their street</span><p class="hint28">Looking up…</p></div>` : '');
     if (ev.length <= 2 && !quiet) street(r.property_id, box, 3);
+    if (/\//.test(r.street_address || '') || r.unit) units(r.property_id, box);
     // no notes yet: the space under the map lists what has sold on their street instead (the map never changes size)
     if (quiet){ const c = cr.querySelector('.calls2'); if (c && !c.querySelector('.st28')){ c.insertAdjacentHTML('beforeend', `<div class="st28 wide28" data-id="${r.property_id}"><span class="lab2">Sold on their street</span><p class="hint28">Looking up…</p></div>`); street(r.property_id, c, 6); } }
     // a soft fade at the bottom while there are more sales below
@@ -55,6 +56,15 @@
         : `<p class="hint28">No sales on their street lately.</p>`;
     } catch { const el = box.querySelector(`.st28[data-id="${id}"]`); if (el) el.remove(); } }
 
+  // 11 Dec (Hayden): a unit shows what the other units in the building last sold for
+  const ucache = {};
+  async function units(id, box){
+    try { const rows = ucache[id] || (ucache[id] = window.DEMO_ON ? [{ unit: '5', d: '2025-10-10', price: 445000 }, { unit: '4', d: '2024-10-01', price: 449000 }, { unit: '2', d: '2021-02-05', price: 335000 }] : ((await int76('building_sales', { id })).rows || []));
+      if (!box.isConnected) box = document.querySelector('.sales2'); if (!rows.length || !box || box.querySelector('.un28')) return;
+      box.insertAdjacentHTML('beforeend', `<div class="st28 un28"><span class="lab2">Other units</span><div class="str28">${rows.slice(0, 6).map(s => `<div><b>Unit ${esc(s.unit)}</b><em>${price2(s.price)}</em><small>${esc(mon(s.d))}</small></div>`).join('')}</div></div>`);
+    } catch {} }
+
+  window.units28 = units;
   function notes(cr){
     const c = cr.querySelector('.calls2'); if (!c) return;
     const cards = c.querySelectorAll('.cc2');

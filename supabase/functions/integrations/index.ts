@@ -221,6 +221,8 @@ Deno.serve(async (req) => {
       await put(kind, { status: "connected", connected_at: new Date().toISOString(), settings: { token: token() } });
       return json(await list());
     }
+    // 11 Dec: the latest sale of every other unit in the same building
+    if (b.action === "building_sales") { const { data, error } = await db.rpc("building_sales", { p_id: Number(b.id) }); if (error) return json({ error: error.message }, 400); return json({ rows: data ?? [] }); }
     // 11 Dec: the zone of every home on the card drop map, ids delta packed ("5,3,1" means 5, 8, 9)
     if (b.action === "drop_zones") {
       const { data, error } = await db.rpc("drop_zones"); if (error) return json({ error: error.message }, 400);
