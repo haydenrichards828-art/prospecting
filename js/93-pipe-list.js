@@ -69,7 +69,7 @@ html .ltab3.pt64 .lt3.r93:focus-visible{outline:2px solid var(--k-accT);outline-
   // 11 Dec (Hayden: "could we have old and new version on a toggle"): the rebuild (v2/) one tap away, and back from it
   window.sideHTML = (function(o){ return function(...a){ const h = o.apply(this, a);
     const b = `<button class="si2 nv93" onclick="location.href='v2/index.html'+(DEMO?'?demo=1':'')" title="New version">${ic2('star', 20)}<span>New version</span></button>`;
-    const i = h.lastIndexOf('<button class="si2'); return i > 0 && /Support/.test(h.slice(i, i + 400)) ? h.slice(0, i) + b + h.slice(i) : h + b; }; })(window.sideHTML);
+    const i = h.lastIndexOf('<button class="si2'); const j = h.indexOf('Support'), k = j > 0 ? h.lastIndexOf('<button', j) : -1; return k > 0 ? h.slice(0, k) + b + h.slice(k) : h; }; })(window.sideHTML);   // only ever inside the sidebar, beside Support
 
   // colours Hayden changes in the new version's Colours panel (kept on this device) show here too
   try { const o = JSON.parse(localStorage.getItem('p_colours') || '{}'), r = document.documentElement.style;
