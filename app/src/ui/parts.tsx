@@ -16,7 +16,7 @@ const f = stylex.create({
   app: { display: 'grid', gridTemplateColumns: '216px minmax(0,1fr) auto', height: '100%', backgroundColor: color.bg, color: color.text1, fontSize: size.md },
   side: { backgroundColor: color.side, borderRightWidth: 1, borderRightStyle: 'solid', borderRightColor: color.line, display: 'flex', flexDirection: 'column', padding: space.s3, gap: space.s1, minHeight: 0 },
   brand: { display: 'flex', alignItems: 'center', gap: space.s3, height: '40px', paddingInline: space.s3, fontSize: size.lg, fontWeight: 700, marginBottom: space.s3 },
-  logo: { width: '22px', height: '22px', borderRadius: radius.control, backgroundColor: color.accent, display: 'grid', placeItems: 'center', color: '#fff' },
+  logo: { width: '22px', height: '22px', borderRadius: radius.control, backgroundColor: color.accent, display: 'grid', placeItems: 'center', color: color.onColour },
   nav: { display: 'flex', alignItems: 'center', gap: space.s4, height: '32px', paddingInline: space.s3, borderRadius: radius.control, borderWidth: 0, backgroundColor: { default: 'transparent', ':hover': color.hover }, color: color.text2, fontSize: size.md, fontWeight: 500, cursor: 'pointer', textAlign: 'left', width: '100%' },
   navSub: { paddingLeft: '34px' },
   navOn: { backgroundColor: { default: color.accentSoft, ':hover': color.accentSoft }, color: color.text1 },
@@ -25,7 +25,7 @@ const f = stylex.create({
   head: { display: 'flex', alignItems: 'center', gap: space.s4, height: '52px', paddingInline: space.s6, borderBottomWidth: 1, borderBottomStyle: 'solid', borderBottomColor: color.line, flexShrink: 0 },
   title: { fontSize: size.xl, fontWeight: 650, margin: 0, flexGrow: 1, letterSpacing: '-0.01em' },
   search: { display: 'flex', alignItems: 'center', gap: space.s3, height: '32px', width: '240px', paddingInline: space.s4, borderRadius: radius.control, backgroundColor: color.surface, color: color.text3, fontSize: size.sm },
-  addBtn: { width: '32px', height: '32px', display: 'grid', placeItems: 'center', borderRadius: radius.control, borderWidth: 0, backgroundColor: { default: color.accent, ':hover': color.accentHover }, color: '#fff', cursor: 'pointer', ...press },
+  addBtn: { width: '32px', height: '32px', display: 'grid', placeItems: 'center', borderRadius: radius.control, borderWidth: 0, backgroundColor: { default: color.accent, ':hover': color.accentHover }, color: color.onColour, cursor: 'pointer', ...press },
   body: { flexGrow: 1, overflow: 'auto', minHeight: 0 },
 });
 
@@ -55,14 +55,14 @@ const l = stylex.create({
   group: { display: 'flex', alignItems: 'center', gap: space.s3, height: '32px', paddingInline: space.s6, backgroundColor: color.surface, fontSize: size.sm, fontWeight: 600, borderBottomWidth: 1, borderBottomStyle: 'solid', borderBottomColor: color.line },
   edge: (c: string) => ({ boxShadow: `inset 3px 0 0 ${c}` }),
   count: { minWidth: '20px', height: '18px', paddingInline: space.s2, borderRadius: '9px', backgroundColor: color.raised, color: color.text2, fontSize: size.xs, fontWeight: 600, display: 'grid', placeItems: 'center' },
-  countHot: { backgroundColor: color.red, color: '#fff' },
+  countHot: { backgroundColor: color.late, color: color.onColour },
   row: { height: '44px', borderWidth: 0, borderBottomWidth: 1, borderBottomStyle: 'solid', borderBottomColor: color.line, backgroundColor: { default: 'transparent', ':hover': color.hover }, width: '100%', textAlign: 'left', cursor: 'pointer', fontSize: size.md },
   rowOn: { backgroundColor: { default: color.accentSoft, ':hover': color.accentSoft }, boxShadow: 'inset 2px 0 0 var(--p-accent)' },
   name: { fontWeight: 600, color: color.text1, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' },
   dim: { color: color.text2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' },
   next: { display: 'flex', gap: space.s3, alignItems: 'baseline', whiteSpace: 'nowrap', overflow: 'hidden' },
   nextWhen: { color: color.text3, fontSize: size.sm },
-  late: { color: color.redText },
+  late: { color: color.lateText },
 });
 export const ColHead = ({ cols }: { cols: string[] }) => <div {...stylex.props(l.cols, l.colHead)}>{cols.map(c => <span key={c}>{c}</span>)}</div>;
 export const GroupBar = ({ name, n, edge, hot }: { name: string; n: number; edge?: string; hot?: boolean }) =>
@@ -82,7 +82,7 @@ const p = stylex.create({
   tags: { display: 'flex', gap: space.s2, marginBlock: space.s2 },
   tag: { display: 'inline-flex', alignItems: 'center', gap: space.s2, height: '22px', paddingInline: space.s3, borderRadius: radius.control, backgroundColor: color.surface, fontSize: size.xs, fontWeight: 600, color: color.text2 },
   dot: (c: string) => ({ width: '6px', height: '6px', borderRadius: '3px', backgroundColor: c }),
-  role: { color: color.amberText },
+  role: { color: color.warnText },
   sub: { color: color.text2, fontSize: size.md },
   faint: { color: color.text3, fontSize: size.sm },
   close: { width: '28px', height: '28px', display: 'grid', placeItems: 'center', borderWidth: 0, borderRadius: radius.control, backgroundColor: { default: 'transparent', ':hover': color.hover }, color: color.text2, cursor: 'pointer' },
@@ -90,7 +90,7 @@ const p = stylex.create({
   chip: { display: 'inline-flex', alignItems: 'center', gap: space.s3, height: '28px', paddingInline: space.s4, borderWidth: 0, borderRadius: radius.control, backgroundColor: { default: color.surface, ':hover': color.hover }, color: color.text2, fontSize: size.sm, cursor: 'pointer' },
   chipVal: { color: color.text1, fontWeight: 500 },
   callRow: { display: 'grid', gridTemplateColumns: '1fr 44px', gap: space.s1, marginTop: space.s4 },
-  call: { height: '44px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: space.s3, borderWidth: 0, borderRadius: '8px 0 0 8px', backgroundColor: { default: color.accent, ':hover': color.accentHover }, color: '#fff', fontSize: size.lg, fontWeight: 650, fontVariantNumeric: 'tabular-nums', cursor: 'pointer', ...press },
+  call: { height: '44px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: space.s3, borderWidth: 0, borderRadius: '8px 0 0 8px', backgroundColor: { default: color.accent, ':hover': color.accentHover }, color: color.onColour, fontSize: size.lg, fontWeight: 650, fontVariantNumeric: 'tabular-nums', cursor: 'pointer', ...press },
   msg: { height: '44px', display: 'grid', placeItems: 'center', borderWidth: 0, borderRadius: '0 8px 8px 0', backgroundColor: { default: color.raised, ':hover': color.raised2 }, color: color.text1, cursor: 'pointer', ...press },
   section: { paddingInline: space.s6, paddingBlock: space.s5, borderTopWidth: 1, borderTopStyle: 'solid', borderTopColor: color.line, display: 'flex', flexDirection: 'column', gap: space.s3 },
   secHead: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', height: '20px' },
@@ -120,7 +120,7 @@ const t = stylex.create({
   label: { display: 'block', fontSize: size.xs, color: color.text3 },
   value: { display: 'block', fontSize: size.md, fontWeight: 500, color: color.text1, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' },
   add: { color: color.accentText },
-  bad: { color: color.redText },
+  bad: { color: color.lateText },
   today: { color: color.accentText },
 });
 export type Fact = { icon: string; label: string; value?: string; tone?: 'add' | 'bad' | 'today'; wide?: boolean };
@@ -138,10 +138,10 @@ export type Meaning = 'nothing' | 'bad' | 'later' | 'lead' | 'win' | 'none';
 const r = stylex.create({
   bar: { display: 'flex', gap: '2px', marginTop: '2px', borderBottomLeftRadius: radius.box, borderBottomRightRadius: radius.box, overflow: 'hidden' },
   alone: { marginTop: 0, borderRadius: radius.box },
-  btn: { flex: '1 1 0', minWidth: 0, height: '40px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: space.s3, borderWidth: 0, color: '#fff', fontSize: size.sm, fontWeight: 700, cursor: 'pointer', whiteSpace: 'nowrap', transitionProperty: 'filter, transform', transitionDuration: motion.quick, transitionTimingFunction: motion.ease, ':hover': { filter: 'brightness(1.15)' }, ':active': { transform: 'scale(0.97)' } },
+  btn: { flex: '1 1 0', minWidth: 0, height: '40px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: space.s3, borderWidth: 0, color: color.onColour, fontSize: size.sm, fontWeight: 700, cursor: 'pointer', whiteSpace: 'nowrap', transitionProperty: 'filter, transform', transitionDuration: motion.quick, transitionTimingFunction: motion.ease, ':hover': { filter: 'brightness(1.15)' }, ':active': { transform: 'scale(0.97)' } },
   tall: { height: '64px', flexDirection: 'column', gap: space.s2, fontSize: size.md },
-  nothing: { backgroundColor: 'var(--tna)', '--ic': '#cbb0f8' }, bad: { backgroundColor: 'var(--tns)', '--ic': '#f5b3b0' }, later: { backgroundColor: 'var(--tcb)', '--ic': '#f6c79d' },
-  lead: { backgroundColor: 'var(--tld)', '--ic': '#a8c1f7' }, win: { backgroundColor: 'var(--tap)', '--ic': '#a1ccb1' }, none: { backgroundColor: 'var(--tgr)', '--ic': color.text2 },
+  nothing: { backgroundColor: color.nothing, '--ic': color.nothingText }, bad: { backgroundColor: color.bad, '--ic': color.badText }, later: { backgroundColor: color.later, '--ic': color.laterText },
+  lead: { backgroundColor: color.lead, '--ic': color.leadText }, win: { backgroundColor: color.win, '--ic': color.winText }, none: { backgroundColor: color.none, '--ic': color.noneText },
   ic: { color: 'var(--ic)', display: 'flex' },
 });
 export type Result = { label: string; kind: Meaning; icon?: string };

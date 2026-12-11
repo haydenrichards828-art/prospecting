@@ -2,8 +2,8 @@
 import { DEALS, type Deal } from '../data';
 import { ColHead, GroupBar, Row, Panel, PanelTop, Section, Facts, Results, Notes, type Fact, type Result } from '../ui/parts';
 
-const GROUPS: [Deal['group'], string | undefined, boolean][] = [['Overdue', 'var(--p-red)', true], ['Today', 'var(--p-accent)', false], ['Next 7 days', undefined, false], ['Later', undefined, false], ['No date', undefined, false]];
-const STATUS: Record<string, string> = { 'Appraisal booked': 'var(--p-amber)', 'Appraisal done': 'var(--p-violet)', Listed: 'var(--p-green)', Sold: 'var(--p-teal)' };
+const GROUPS: [Deal['group'], string | undefined, boolean][] = [['Overdue', 'var(--p-late)', true], ['Today', 'var(--p-accent)', false], ['Next 7 days', undefined, false], ['Later', undefined, false], ['No date', undefined, false]];
+const STATUS: Record<string, string> = { 'Appraisal booked': 'var(--p-warn)', 'Appraisal done': 'var(--p-nothingText)', Listed: 'var(--p-done)', Sold: 'var(--p-doneText)' };
 
 function dealFacts(d: Deal): { title: string; facts: Fact[]; results: Result[] } {
   if (d.stage === 'appraisal' && !d.ourPrice) return { title: 'Appraisal', results: [{ label: 'Lost', kind: 'bad' }, { label: 'Other agency', kind: 'none' }, { label: 'No decision', kind: 'nothing' }, { label: 'Listed with us', kind: 'win' }],

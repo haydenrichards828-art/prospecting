@@ -26,15 +26,15 @@ const s = stylex.create({
   addr: { display: 'flex', alignItems: 'center', gap: space.s3, color: color.text2, fontSize: size.lg, marginTop: space.s2 },
   copy: { width: '28px', height: '28px', display: 'grid', placeItems: 'center', borderWidth: 0, borderRadius: radius.control, backgroundColor: { default: color.surface, ':hover': color.hover }, color: color.text2, cursor: 'pointer' },
   callRow: { display: 'grid', gridTemplateColumns: '1fr 56px', gap: '2px' },
-  call: { height: '56px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: space.s4, borderWidth: 0, borderRadius: '8px 0 0 8px', backgroundColor: { default: color.accent, ':hover': color.accentHover }, color: '#fff', fontSize: '28px', fontWeight: 700, fontVariantNumeric: 'tabular-nums', cursor: 'pointer' },
+  call: { height: '56px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: space.s4, borderWidth: 0, borderRadius: '8px 0 0 8px', backgroundColor: { default: color.accent, ':hover': color.accentHover }, color: color.onColour, fontSize: '28px', fontWeight: 700, fontVariantNumeric: 'tabular-nums', cursor: 'pointer' },
   look: { height: '56px', display: 'grid', placeItems: 'center', borderWidth: 0, borderRadius: '0 8px 8px 0', backgroundColor: { default: color.raised, ':hover': color.raised2 }, color: color.text1, cursor: 'pointer' },
   strip: { display: 'grid', gap: '1px', backgroundColor: color.line, borderRadius: radius.box, overflow: 'hidden' },
   reason: { display: 'flex', alignItems: 'center', gap: space.s4, height: '44px', paddingInline: space.s4, backgroundColor: color.surface, fontSize: size.md, fontWeight: 600 },
-  tile: { width: '24px', height: '24px', borderRadius: radius.control, display: 'grid', placeItems: 'center', backgroundColor: color.raised, color: color.amberText, flexShrink: 0 },
+  tile: { width: '24px', height: '24px', borderRadius: radius.control, display: 'grid', placeItems: 'center', backgroundColor: color.raised, color: color.warnText, flexShrink: 0 },
   grow: { flexGrow: 1, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' },
   blocks: { display: 'flex', gap: '2px' },
   block: { width: '10px', height: '6px', borderRadius: '1px', backgroundColor: color.raised2 },
-  blockOn: { backgroundColor: color.greenText },
+  blockOn: { backgroundColor: color.doneText },
   note: { minHeight: '72px', maxHeight: '220px', fieldSizing: 'content', resize: 'none', width: '100%', borderWidth: 0, borderRadius: radius.box, backgroundColor: color.surface, color: color.text1, padding: space.s4, fontSize: size.md, fontFamily: 'inherit', lineHeight: 1.45, outline: { default: 'none', ':focus-visible': `2px solid var(--p-accent)` } },
   spacer: { flexGrow: 1 },
   tail: { display: 'grid', gridTemplateColumns: '1fr 56px', gap: '2px' },
@@ -52,7 +52,7 @@ const s = stylex.create({
   lineDim: { color: color.text3, fontSize: size.sm, fontVariantNumeric: 'tabular-nums' },
   price: { fontWeight: 700, fontVariantNumeric: 'tabular-nums', minWidth: '64px', textAlign: 'right' },
   dash: { color: color.text4, height: '36px', display: 'flex', alignItems: 'center' },
-  amber: { color: color.amberText },
+  amber: { color: color.warnText },
 });
 
 const Sec = ({ title, children, empty }: { title: string; children: React.ReactNode; empty: boolean }) =>

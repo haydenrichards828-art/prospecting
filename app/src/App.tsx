@@ -17,7 +17,7 @@ export default function App() {
   const [theme, setTheme] = useState(q.get('theme') || 'cool');
   const first = (t: Tab) => DEALS.find(d => d.stage === t)?.id ?? null;
   const [open, setOpen] = useState<number | null>(first(tab));
-  useEffect(() => { applyTheme(PRESETS[theme] || PRESETS.cool); applyColours(); }, [theme]);
+  useEffect(() => { applyColours(); }, [theme]);
   const [edit, setEdit] = useState(false);
   const go = (t: Tab) => { setTab(t); setOpen(first(t)); };
   const d = DEALS.find(x => x.id === open);

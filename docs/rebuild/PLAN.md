@@ -26,3 +26,6 @@ Hayden's call (11 Dec): rebuild the look **and** the code, behind a switch, and 
 - Hard rule: negatives left, positives right. No sentences on screens. Hayden's taste (`.github/lanes/taste.md`) wins over Linear's.
 - No raw colours, sizes or `!important` in `app/src`; add a token or a part instead.
 - Build: `cd app && npm install && npm run build` writes `../v2`. Commit both.
+
+## The colour scheme (11 Dec)
+Like Linear: three settings (base, accent, contrast) make every grey, border and text shade, and a short list of meaning colours does the rest: nothing happened, bad, call back, lead, win, other, plus late, done and warning. Each meaning colour is one value; its lighter shade for words and icons is worked out from it. All of it lives in `app/src/theme.ts`. `tools/v2_colours.js` (step 15 of tools/check.sh) fails if any other file in `app/src` writes a colour.

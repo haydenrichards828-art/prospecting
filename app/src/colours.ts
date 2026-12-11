@@ -1,3 +1,4 @@
+import { applyTheme, PRESETS, MEANING } from './theme';
 // Colours Hayden can change himself (11 Dec): the six result tints and the main blue. Defaults match the live app (WN);
 // changes are kept on this device and shared with the old version, and Copy gives the codes to make them everyone's.
 export const COLOURS = [
@@ -6,9 +7,11 @@ export const COLOURS = [
 ] as const;
 export const KEY = 'p_colours';
 export function saved(): Record<string, string> { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch { return {}; } }
+const MEAN: Record<string, string> = { tna: 'nothing', tns: 'bad', tcb: 'later', tld: 'lead', tap: 'win', tgr: 'none' };
 export function applyColours(over = saved()) {
-  const r = document.documentElement.style;
-  for (const [k, , d] of COLOURS) { const v = over[k] || d; r.setProperty(k === 'accent' ? '--p-accent' : '--' + k, v); }
+  const m: Record<string, string> = { ...MEANING };
+  for (const [k, , d] of COLOURS) if (k !== 'accent') m[MEAN[k]] = over[k] || d;
+  applyTheme({ ...PRESETS.cool, accent: over.accent || PRESETS.cool.accent }, m);
 }
 export function setColour(k: string, v: string) { const o = saved(); o[k] = v; try { localStorage.setItem(KEY, JSON.stringify(o)); } catch {} applyColours(o); }
 export function resetColours() { try { localStorage.removeItem(KEY); } catch {} applyColours({}); }

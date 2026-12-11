@@ -17,6 +17,7 @@ echo "10. Motion score (HAY-62, keep it at 100)"; $W node tools/motion_check.js 
 echo "11. No dead or clashing code (HAY-80)"; node tools/dead_code.js | tail -8 | sed 's/^/   /'; [ ${PIPESTATUS[0]} -eq 0 ] || ok=0
 echo "12. House photos whole (HAY-72)"; $W node tools/photo_check.js || ok=0
 echo "14. Taste: no screen worse than docs/design/taste-baseline.json (kit.html, .github/lanes/taste.md)"; rm -rf /tmp/taste-now; NOPOP=1 $W node tools/gallery.js /tmp/taste-now >/dev/null 2>&1; node tools/taste_gate.js /tmp/taste-now || ok=0
+echo "15. Rebuild colours: only from app/src/theme.ts"; node tools/v2_colours.js || ok=0
 echo "13. Changed files have new version numbers (HAY-72: an old saved copy kept a fixed bug on phones)"
 for f in $(git diff --name-only origin/main -- v2.css 'js/*.js' 2>/dev/null; git ls-files --others --exclude-standard -- 'js/*.js'); do
   [ -f "$f" ] || continue; was=$(git show origin/main:index.html 2>/dev/null | grep -o "$f?v=[0-9]*"); now=$(grep -o "$f?v=[0-9]*" index.html)

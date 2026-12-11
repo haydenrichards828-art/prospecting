@@ -7,11 +7,11 @@ import { COLOURS, saved, setColour, resetColours, setShift, shifted, type Shift 
 
 const W = [-3, -2, -1, 0, 1, 2, 3], S = [-2, -1, 0, 1, 2, 3], L = [-2, -1, 0, 1, 2];
 const s = stylex.create({
-  box: { position: 'fixed', right: '16px', top: '64px', width: '460px', maxHeight: 'calc(100vh - 32px)', overflow: 'auto', padding: space.s4, borderRadius: radius.box, backgroundColor: color.raised, boxShadow: '0 12px 32px rgba(0,0,0,.5)', display: 'flex', flexDirection: 'column', gap: space.s3, zIndex: 10, color: color.text1 },
+  box: { position: 'fixed', right: '16px', top: '64px', width: '460px', maxHeight: 'calc(100vh - 32px)', overflow: 'auto', padding: space.s4, borderRadius: radius.box, backgroundColor: color.raised, boxShadow: `0 12px 32px ${color.shade}`, display: 'flex', flexDirection: 'column', gap: space.s3, zIndex: 10, color: color.text1 },
   head: { display: 'flex', justifyContent: 'space-between', fontSize: size.xs, color: color.text3, fontWeight: 600 },
   grid: { display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: '4px' },
   cell: { height: '30px', padding: '3px', display: 'grid', gridTemplateColumns: 'repeat(5,1fr)', gap: '1px', borderWidth: 2, borderStyle: 'solid', borderColor: 'transparent', borderRadius: radius.control, backgroundColor: color.surface, cursor: 'pointer' },
-  on: { borderColor: '#fff' },
+  on: { borderColor: color.onColour },
   sw: { borderRadius: '1px' },
   side: { display: 'flex', flexDirection: 'column', gap: '4px', fontSize: size.xs, color: color.text3 },
   light: { display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: '4px' },

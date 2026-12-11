@@ -1,35 +1,42 @@
-// One theme from three inputs, as Linear does it (base, accent, contrast), worked out in LCH so equal lightness looks
-// equal in every hue. Every colour in the app comes from here; components never write a colour of their own.
-import { converter, formatHex } from 'culori';
+// The whole colour scheme, as Linear does it: three settings make every grey (base, accent, contrast), plus a short
+// fixed list of colours that mean something. Each meaning colour is one setting; its lighter shade for words and icons
+// is worked out from it. Components never write a colour: they use tokens.stylex.ts, which points here.
+import { converter, formatHex, clampChroma } from 'culori';
 
-const lch = converter('lch');
+const lch = converter('lch'), okl = converter('oklch');
 export type ThemeInput = { base: string; accent: string; contrast: number };
-
 export const PRESETS: Record<string, ThemeInput> = {
-  cool: { base: '#171b21', accent: '#2563eb', contrast: 50 },   // today's Prospect
-  warm: { base: '#1a1918', accent: '#2563eb', contrast: 50 },   // Linear's 2026 direction: a warmer, less blue grey
+  cool: { base: '#171b21', accent: '#352bca', contrast: 50 },
+  warm: { base: '#1a1918', accent: '#352bca', contrast: 50 },
 };
+// meaning colours (Hayden's set, 11 Dec): results, and the alerts the app uses for late and done
+export const MEANING = {
+  nothing: '#4d016f', bad: '#7b1f06', later: '#7c3f06', lead: '#1d287b', win: '#2d4a14', none: '#3d2b1a',
+  late: '#dc2626', done: '#16a34a', warn: '#d97706',
+} as const;
 
 const clamp = (n: number, a: number, b: number) => Math.min(b, Math.max(a, n));
+// a light shade of a colour for words and icons on dark: same hue, lightness 82, a little colour
+const light = (h: string) => { const o = okl(h)!; return formatHex(clampChroma({ mode: 'oklch', l: 0.84, c: Math.min(0.12, (o.c ?? 0) * 0.9), h: o.h }, 'oklch')); };
 
-export function makeTheme({ base, accent, contrast }: ThemeInput): Record<string, string> {
+export function makeTheme({ base, accent, contrast }: ThemeInput, meaning: Record<string, string> = MEANING): Record<string, string> {
   const b = lch(base)!, a = lch(accent)!;
-  const k = 0.6 + (clamp(contrast, 0, 100) / 100) * 0.8;          // 0.6 to 1.4
+  const k = 0.6 + (clamp(contrast, 0, 100) / 100) * 0.8;
   const L = b.l, C = b.c ?? 0, H = b.h ?? 0;
   const at = (dl: number, cm = 1) => formatHex({ mode: 'lch', l: clamp(L + dl * k, 0, 100), c: C * cm, h: H });
   const txt = (l: number) => formatHex({ mode: 'lch', l: clamp(L + (l - L) * (0.85 + k * 0.15), 0, 100), c: Math.min(C, 4), h: H });
   const acc = (dl: number) => formatHex({ mode: 'lch', l: clamp(a.l + dl, 0, 100), c: a.c ?? 0, h: a.h ?? 0 });
-  return {
-    bg: at(0), side: at(-1.5), surface: at(3), hover: at(5), raised: at(8), raised2: at(13),
-    line: at(8, 0.8), lineStrong: at(15, 0.8),
-    text1: txt(95), text2: txt(72), text3: txt(56), text4: txt(42),
-    accent: acc(0), accentHover: acc(6), accentText: acc(22), accentSoft: formatHex({ mode: 'lch', l: L + 8 * k, c: 22, h: a.h ?? 0 }),
-    red: '#dc2626', redText: '#f87171', green: '#15803d', greenText: '#4ade80', amber: '#f59e0b', amberText: '#fbbf24', violet: '#a78bfa', teal: '#14b8a6',
+  const t: Record<string, string> = {
+    bg: at(0), side: at(-1.5), surface: at(3), hover: at(5), raised: at(8), raised2: at(13), line: at(8, 0.8), lineStrong: at(15, 0.8),
+    text1: txt(95), text2: txt(72), text3: txt(56), text4: txt(42), onColour: '#ffffff', shade: 'rgba(0,0,0,0.5)',
+    accent: acc(0), accentHover: acc(6), accentText: light(accent), accentSoft: formatHex({ mode: 'lch', l: L + 8 * k, c: 22, h: a.h ?? 0 }),
   };
+  for (const [n, h] of Object.entries(meaning)) { t[n] = h; t[n + 'Text'] = light(h); }
+  return t;
 }
 
-export function applyTheme(t: ThemeInput) {
-  const v = makeTheme(t), r = document.documentElement.style;
+export function applyTheme(t: ThemeInput, meaning?: Record<string, string>) {
+  const v = makeTheme(t, meaning), r = document.documentElement.style;
   for (const [k, c] of Object.entries(v)) r.setProperty('--p-' + k, c);
   r.setProperty('color-scheme', 'dark');
 }
