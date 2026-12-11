@@ -3737,17 +3737,44 @@ html .cb43 .tt43,html .cb43 .fd43,html .cb43 .tt43:focus,html .cb43 .fd43:focus,
 html .nf80,html .nf80:focus,html .nf80:focus-visible{outline:none!important;box-shadow:none!important}
 html .fw80{border-color:#93c0ff!important}
 /* 11 Dec: Reference tab in Support */
-html .rg81{columns:3 320px;column-gap:14px;padding:16px 0 24px}html .rf81{break-inside:avoid;margin:0 0 14px;display:inline-block;width:100%;box-sizing:border-box}
-html .rf81{background:var(--s1,#1b1f27);border:1px solid var(--bd,#2a2f3a);border-radius:14px;padding:16px 18px}
-html .rf81 h3{margin:0 0 12px;font-size:15px;font-weight:650;color:var(--t1,#e5e7eb)}
-html .rf81 .gd42{display:grid;gap:12px}
-html .rl81{display:grid;grid-template-columns:max-content 1fr;gap:9px 14px;margin:0;align-items:center}
-html .rl81 dt{margin:0;display:flex;gap:4px}html .rl81 dd{margin:0;color:var(--t2,#9ca3af);font-size:14px}
-html .ch81{display:inline-flex;align-items:center;gap:7px;font-size:14px;color:var(--t1,#e5e7eb);font-weight:550}
-html .ch81 i{width:9px;height:9px;border-radius:50%;background:var(--c,#6b7280)}
-html .rf81 kbd{min-width:22px;height:22px;padding:0 6px;display:inline-flex;align-items:center;justify-content:center;border-radius:6px;background:var(--s2,#262b35);border:1px solid var(--bd,#363c48);font:600 12px/1 inherit;color:var(--t1,#e5e7eb)}
-html .nt81{margin:10px 0 0;font-size:13px;color:var(--t2,#9ca3af)}
-@media (max-width:700px){html .rg81{columns:1;padding:12px 0}}
+/* HAY-95: Reference, one topic at a time, Settings style rows */
+.su43 .rf95{display:grid;grid-template-columns:256px minmax(0,1fr);gap:0 16px;max-width:1100px;align-items:start}
+.su43 .nv95{display:flex;flex-direction:column;gap:6px}
+.su43 .tp95{display:flex;flex-direction:column;gap:0}
+.su43 .tp95 button{display:flex;align-items:center;justify-content:flex-start!important;gap:10px;width:100%;height:40px;min-height:0;padding:0 10px;background:none;border:0;border-radius:2px;color:#d0d6e0;font:500 14px/1 inherit;text-align:left;cursor:pointer}
+.su43 .tp95 button:hover{background:#1a1f26}
+.su43 .tp95 button.on{background:#1e3a5f;color:#fff;font-weight:600}
+.su43 .ti95{flex:none;width:28px;height:28px;display:grid;place-items:center;background:#14181e;color:color-mix(in srgb,var(--c) 75%,#fff);border-radius:2px}
+.su43 .tp95 button.on .ti95{background:#0f1d33}
+.su43 .dt95{min-width:0;display:flex;flex-direction:column}
+.su43 .hd95{display:flex;align-items:center;gap:10px;height:40px;margin-bottom:6px}
+.su43 .hd95 h2{margin:0;font-size:17px;font-weight:650;color:#f2f4f7}
+.su43 .gh95{padding:14px 12px 6px;font-size:12px;font-weight:600;color:#858e9c;border-bottom:1px solid #232831}
+.su43 .rw95{display:grid;grid-template-columns:var(--mw,0px) 180px minmax(0,1fr);align-items:center;gap:4px 12px;min-height:44px;padding:6px 12px;border-left:4px solid var(--c);border-bottom:1px solid #232831}
+.su43 .rw95 b{grid-column:2;font-size:14px;font-weight:600;color:#f2f4f7}.su43 .rw95>span:not(.mk95):not(.kb95):not(.cp95){grid-column:3}
+.su43 .rw95 .mk95,.su43 .rw95 .kb95{grid-column:1}.su43 .rw95>.cp95{grid-column:2/-1}
+.su43 .ls95[style="--mw:0px"] .rw95{grid-template-columns:180px minmax(0,1fr)}.su43 .ls95[style="--mw:0px"] .rw95 b{grid-column:1}
+.su43 .ls95[style="--mw:0px"] .rw95>span:not(.mk95):not(.kb95):not(.cp95){grid-column:2}.su43 .ls95[style="--mw:0px"] .rw95>.cp95{grid-column:1/-1}
+.su43 .rw95>span:not(.mk95):not(.cp95){font-size:13px;color:#a3acb9}
+.su43 .mk95{flex:none;width:28px;height:28px;display:grid;place-items:center;border-radius:2px;background:var(--c);color:#fff}
+.su43 .nb95{font-size:14px;font-weight:700}
+.su43 .rw95 kbd{min-width:26px;height:26px;padding:0 7px;display:inline-flex;align-items:center;justify-content:center;border-radius:2px;background:#272d37;border:0;font:600 12px/1 inherit;color:#f2f4f7}
+.su43 .kb95{display:flex;gap:2px}
+.su43 .cp95{display:flex;flex-wrap:wrap;gap:2px}
+.su43 .cp95 i{font-style:normal;height:28px;display:inline-flex;align-items:center;padding:0 10px;background:#1a1f26;font-size:13px;font-weight:500;color:#d0d6e0}
+.su43 .no95{padding:24px 12px;font-size:15px;font-weight:600;color:#f2f4f7}
+@media (max-width:899px){
+ .su43 .tb43{grid-template-columns:repeat(5,minmax(0,1fr))!important}
+ .su43 .rf95{grid-template-columns:1fr;gap:8px}
+ .su43 .tp95{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px}
+ .su43 .tp95 button{flex-direction:column;justify-content:center!important;align-items:center;gap:3px;height:52px;padding:0 2px;background:#1a1f26;font-size:12px!important;white-space:nowrap}
+ .su43 .tp95 button .ti95{width:auto;height:auto;background:none!important}
+ .su43 .hd95{display:none}
+ .su43 .rw95{grid-template-columns:var(--mw,0px) minmax(0,1fr);gap:2px 10px;padding:7px 10px}.su43 .ls95[style*="150px"]{--mw:auto!important}
+ .su43 .rw95 b{min-width:0;grid-column:2}.su43 .rw95>span:not(.mk95):not(.kb95):not(.cp95){grid-column:2}.su43 .rw95>.cp95{grid-column:2}
+ .su43 .ls95[style="--mw:0px"] .rw95{grid-template-columns:minmax(0,1fr)}.su43 .ls95[style="--mw:0px"] .rw95 b,.su43 .ls95[style="--mw:0px"] .rw95>span:not(.mk95):not(.kb95):not(.cp95),.su43 .ls95[style="--mw:0px"] .rw95>.cp95{grid-column:1}
+ .su43 .rw95 .mk95,.su43 .rw95 .kb95{grid-column:1;grid-row:1/span 2;align-self:center;min-width:0}
+}
 /* 11 Dec: zoning chips (card drop map filter, call sheet around an address) */
 html .zw82{margin:10px 0 12px}
 html .zh82{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--t1,#e5e7eb);margin-bottom:7px}

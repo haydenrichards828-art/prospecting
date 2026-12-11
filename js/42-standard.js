@@ -15,5 +15,5 @@ const body = () => SD.map(([t, q, chips, note]) => `<div class="fl2 gf42"><span>
 window.setStandard41 = function(){ openSheet2('How people are sorted', `<div class="gd42 st42">${body()}</div>`); };
 
 // 11 Dec (Hayden): the reference lives in Support now, not Settings (js/81-reference.js)
-window.std42 = body;
+window.std42 = body; window.SD42 = SD;
 })();
