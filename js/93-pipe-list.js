@@ -100,6 +100,7 @@ html body #main .cl2 label.nw2 textarea.note2.note2.note2{height:auto!important;
 html body #main .cr2 .str28.str28{display:flex!important;flex-direction:column!important;gap:2px!important}
 html body #main .cr2 .str28.str28>div{width:auto!important}html body #main .cr2 .str28.str28>div>b{white-space:nowrap;overflow:visible!important;text-overflow:clip!important}
 html body #main .cr2 .rm28.rm52>span .k93{font-style:normal;font-weight:500;color:#858e9c;margin-right:6px}
+html body #main .cr2 .rm28.rm52>div.bb93{display:flex;align-items:center;justify-content:center;gap:18px;height:44px;background:#111419;padding:0 10px;white-space:nowrap}html body #main .cr2 .rm28.rm52 .bbi93{display:inline-flex;align-items:center;gap:6px;font-style:normal;font-size:15px;color:#eef1f5}html body #main .cr2 .rm28.rm52 .bbi93 svg{color:#858e9c;width:16px;height:16px}
 html body #main .cr2 .rm28.rm52>span{padding:0 6px!important;font-size:14px!important;min-width:0}
 html body #main .cr2 .xg2.xg2.xg2{height:auto!important;max-height:none!important;flex:none!important;display:grid!important;grid-template-columns:repeat(auto-fit,minmax(130px,1fr))!important;gap:1px!important;background:#232831!important;border-radius:8px!important;overflow:hidden;margin:12px 24px!important;padding:0!important;border:0!important}
 html body #main .cr2 .xg2.xg2.xg2>.xr2{display:flex!important;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;min-height:56px;padding:8px 12px!important;background:#1a1f26!important;border:0!important;border-radius:0!important;text-align:left;width:auto!important}
@@ -127,6 +128,7 @@ html body #main .cl2 .nr52 .id52.id52:hover{background:#2a313c!important}`;
       const SHORT = { 'Land value': 'Land', 'Rent guide': 'Rent', 'Rental': 'Rented' }, rest = [];
       g.querySelectorAll('.xr2').forEach(x => { const k = ((x.querySelector('span') || {}).textContent || '').trim(), v = ((x.querySelector('b') || {}).textContent || '').trim(), sub = ((x.querySelector('em') || {}).textContent || '').trim();
         if (k === 'Block' || k === 'Bought') return;
+        if (!['Value', 'Land value', 'Rent guide', 'Rental', 'Heritage'].includes(k)) return;   // building work (pool and the like) removed, Hayden 11 Dec
         const c = document.createElement('span'); c.className = 'v93'; c.title = [k, v, sub].filter(Boolean).join(' ');
         // Value and Land value are one cell (Hayden: they're too alike): her value when set, otherwise the land value
         if (k === 'Value'){ c.setAttribute('role', 'button'); c.tabIndex = 0; c.dataset.v93 = /^add$/i.test(v) ? '' : v; c.onclick = () => x.click(); c.onkeydown = e => { if (e.key === 'Enter') x.click(); }; top.appendChild(c); return; }
@@ -138,6 +140,11 @@ html body #main .cl2 .nr52 .id52.id52:hover{background:#2a313c!important}`;
       const vc = top.querySelector('[data-v93]'); if (vc){ const own = vc.dataset.v93, land = top.dataset.land;
         vc.innerHTML = own ? `<i class="k93">Value</i>${esc(own)}` : land ? `<i class="k93">Land</i>${esc(land)}` : `<i class="k93">Value</i>add`; if (!own && land) vc.title = 'Land value ' + land + '. Tap to add your value'; }
       rest.forEach(c => top.appendChild(c));   // one row only (Hayden)
+      // beds, baths and cars: one cell, icons and numbers only (Hayden)
+      const room = [...top.children].filter(x => !x.classList.contains('v93') && /\b(bed|bath|car)s?\b/i.test(x.textContent));
+      if (room.length > 1){ const one = document.createElement('div'); one.className = 'bb93'; one.title = room.map(x => x.textContent.trim()).join(', ');
+        one.innerHTML = room.map(x => `<i class="bbi93">${(x.querySelector('svg') || {}).outerHTML || ''}<b>${esc((x.textContent.match(/\d+/) || ['0'])[0])}</b></i>`).join('');
+        room[0].before(one); room.forEach(x => x.remove()); }
       g.classList.add('h93'); });
     document.querySelectorAll('#main .cl2 .ends2>button:first-child').forEach(b => { if (!b.querySelector('.sk93')) b.insertAdjacentHTML('beforeend', '<span class="sk93">Skip</span>'); }); }
   window.drawCall2 = (function(o){ return function(...a){ const r = o.apply(this, a); try { facts93(); } catch (e){ console.error(e); } return r; }; })(window.drawCall2);
