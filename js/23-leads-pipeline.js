@@ -60,7 +60,10 @@ window.tagAdd23 = function(id){ const box = document.querySelector('#sheet .tg23
   let done = false; const go = () => { if (done) return; done = true; const v = i.value.trim().replace(/\s+/g, ' '); if (v) tagSave(id, [...have, v]); else box.innerHTML = tagChips((S.leads || []).find(x => x.id === id) || { id }); };
   i.addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); go(); } if (e.key === 'Escape'){ e.preventDefault(); i.value = ''; go(); } });
   i.addEventListener('blur', () => setTimeout(go, 120)); };
-window.tagDel23 = function(id, t){ const l = (S.leads || []).find(x => x.id === id); if (!l) return; tagSave(id, (l.tags || []).filter(x => x !== t)); };
+window.tagDel23 = async function(id, t){ const l = (S.leads || []).find(x => x.id === id); if (!l) return; const before = [...(l.tags || [])];
+  await tagSave(id, before.filter(x => x !== t));
+  // 11 Dec (Hayden deleted one by accident): removing a tag can be undone
+  toast2(`Removed ${t}`, 'Undo', () => tagSave(id, before)); };
 window.tagSave23 = (...a) => tagSave(...a); window.allTags23 = () => allTags();
 async function tagSave(id, tags){ const l = (S.leads || []).find(x => x.id === id); if (!l) return;
   const seen = new Set(), clean = tags.map(t => String(t).trim().slice(0, 30)).filter(t => t && !seen.has(t.toLowerCase()) && seen.add(t.toLowerCase())).slice(0, 12);

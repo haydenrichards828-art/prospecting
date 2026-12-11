@@ -4108,5 +4108,5 @@ html #sheet.hd87 .h87 h3{flex:0 1 auto}
 html #sheet.hd87.nw87 .h87 .st70{margin-top:0}
 html #sheet.hd87.nw87 .h87{align-items:center}
 html #sheet.hd87 .h87 .ed70{margin-left:-4px!important}
-html #sheet .tr87 .tg23.e54{display:none!important}html #sheet .tr87:not(:has(.tc23)):not(:has(input)){display:none}
+html #sheet .tr87 .tg23.e54{display:none!important}html #sheet .tr87:not(:has(.tc23)):not(:has(input)):not(:has(.tga87)){display:none}
 #sheet .nl7::before{display:none!important}
