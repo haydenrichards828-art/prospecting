@@ -39,8 +39,8 @@
       { name: 'Minutes', items: MINS.map(x => [x, pad(x)]), v: mi },
       { name: 'AM or PM', items: [['am', 'AM'], ['pm', 'PM']], v: h < 12 ? 'am' : 'pm' }];
     if (o.dateOnly){ cur.cols = cur.cols.slice(0, 1); el.classList.add('do74'); }   // a day only (follow ups)
-    draw(); place();
-    cur.out = e => { if (!el.contains(e.target) && !(anchor && anchor.contains(e.target))) close(); };
+    draw(); cur.start = o.dateOnly ? cur.cols[0].v : iso(); if (o.auto) el.classList.add('au74'); place();
+    cur.out = e => { if (!el.contains(e.target) && !(anchor && anchor.contains(e.target))) o.auto ? book() : close(); };   // auto: no buttons, it saves when you click away
     cur.keys = e => { if (!cur) return; const n = { ArrowUp: -1, ArrowDown: 1 }[e.key];
       if (e.key === 'Escape'){ e.preventDefault(); e.stopImmediatePropagation(); close(); return; }
       if (e.key === 'Enter'){ e.preventDefault(); e.stopImmediatePropagation(); book(); return; }
@@ -52,7 +52,7 @@
 
   function hour24(){ return cur.cols[1].v; }
   function iso(){ return sydToISO(`${cur.cols[0].v}T${pad(hour24())}:${pad(cur.cols[2].v)}`); }
-  function book(){ if (!cur) return; const o = cur.o, v = o.dateOnly ? cur.cols[0].v : iso(); close(); o.go(v); }
+  function book(){ if (!cur) return; const o = cur.o, v = o.dateOnly ? cur.cols[0].v : iso(), same = o.auto && v === cur.start; close(); if (!same) o.go(v); }
   function label(){ const b = cur.el.querySelector('.go74 span'); if (b) b.textContent = cur.o.dateOnly ? `${cur.o.label || 'Set'} ${dayTxt(cur.cols[0].v)}` : `${cur.o.label || 'Book'} ${dayTxt(cur.cols[0].v)}, ${hl(hour24(), cur.cols[2].v)}`; }
 
   // move one wheel to row i (smooth when the person asked for it)

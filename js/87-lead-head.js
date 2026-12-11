@@ -16,7 +16,7 @@
   // the follow up button opens the same wheel as an appraisal: day, hour, minutes, AM or PM, and No time
   window.fu87 = function(btn){ const o = S.ol || {}, l = (S.leads || []).find(x => x.id === o.id) || o;
     const f = String(o.follow_up || l.follow_up || '').slice(0, 10), tm = o.follow_up_time || l.follow_up_time, ok = f && f >= addDaysKey(0);
-    apptDrop74(btn, { title: 'Follow up', label: 'Follow up', iso: ok && tm ? sydToISO(f + 'T' + String(tm).slice(0, 5)) : undefined, day: ok && !tm ? f : undefined,
+    apptDrop74(btn, { title: 'Follow up', label: 'Follow up', auto: true, iso: ok && tm ? sydToISO(f + 'T' + String(tm).slice(0, 5)) : undefined, day: ok && !tm ? f : undefined,
       go: v => { const s = sydInput(new Date(v)); setFu(s.slice(0, 10), s.slice(11, 16)); }, skip: d => setFu(d, null) }); };
   function head(){ const sh = document.getElementById('sheet'); if (!sh || !sh.classList.contains('lsheet')) return;
     const hd = sh.querySelector('.lhead'), left = hd && hd.firstElementChild; if (!left || left.querySelector('.h87')) return;
