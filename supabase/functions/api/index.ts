@@ -535,8 +535,8 @@ Deno.serve(async (req) => {
         if (!t || !p) return json({ error: "Template or property not found" }, 404);
         const fields = { first_name: firstName(p.owner_name), street: p.street ?? "", suburb: p.suburb ?? "", address: [p.house_number, p.street].filter(Boolean).join(" "), appt_date: b.appt_date ?? "", callback_date: b.callback_date ?? "" };
         let body = merge(t.body, fields);
-        // A message edited for this one person is sent as written (the template itself never changes); it always keeps an opt out
-        if (a !== "preview_message" && typeof b.body === "string" && b.body.trim()) { body = b.body.trim().slice(0, 600); if (!/\bSTOP\b/i.test(body)) body += " Reply STOP to opt out."; }
+        // A message edited for this one person is sent exactly as written (the template itself never changes)
+        if (a !== "preview_message" && typeof b.body === "string" && b.body.trim()) { body = b.body.trim().slice(0, 600); }
         if (a === "preview_message") return json({ body, phone: p.phone });
         if (b.sent_now) {   // sent from the phone's own Messages app just now: record it so it isn't queued again
           const { error } = await db.from("messages").insert({ property_id: p.id, template_id: t.id, body, send_at: new Date().toISOString(), status: "sent", consent_noted: !!b.consent });
