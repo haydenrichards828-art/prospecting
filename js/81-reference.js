@@ -8,7 +8,7 @@
   const TABS43 = window.TABS43; if (!TABS43) return;
   TABS43.splice(TABS43.findIndex(t => t[0] === 'news'), 0, ['ref', 'tag', 'Reference', 'Ref']);
   const OUTD = { no_answer: 'Next person comes up', not_interested: 'Not selling right now', call_back: 'Pick a time, it comes back then', lead: 'Becomes a lead to follow up', appraisal: 'Books it, adds to Pipeline' };
-  const NEXT = { Overdue: 'Past the date, call first', Today: 'Due today', 'This week': 'Due in the next 7 days', Later: 'Not due yet', 'No date': 'Needs a date' };
+  const NEXT = { Overdue: 'Past the date, call first', Today: 'Due today', 'Next 7 days': 'Due in the next 7 days', Later: 'Not due yet', 'No date': 'Needs a date' };
   // HAY-95 (Hayden: "it still doesnt really help with them learning maybe use screenshots from the app with arrows").
   // Each topic opens on a real screen (media/ref/<topic>.webp, made by tools/ref_shots.js in demo mode) with numbered
   // boxes on it and the same numbers beside it. Tap a number and only its box stays lit. Watch plays the How to video.
@@ -37,12 +37,12 @@
     return [
       ['calls', 'Call results', 'Calls', 'phone', '#3b82f6', [['Results', OUT2.map(o => [o.bg, o.lab, OUTD[o.o] || '', `<span class="mk95 full" style="--c:${o.bg}">${ic2(o.icon, 16)}</span>`])]]],
       ['pipe', 'Pipeline', 'Pipeline', 'house', '#0d9488', [
-        ['In order', [['var(--ld)', 'Lead', 'Wants to sell, follow up'], ['var(--ap)', 'Appraisal booked', 'Visit booked, follow up that day'], ['#64748b', 'Appraised', 'Been, waiting on them'], ['var(--lst)', 'Listed', 'For sale with us'], ['var(--sld)', 'Sold', 'Done']].map((x, i) => x.concat(`<span class="mk95 nb95" style="--c:${x[0]}">${i + 1}</span>`))],
-        ['Off the path', [['#4b5565', 'Not now', 'Not selling yet, comes back later'], ['#4b5565', 'Another agency', 'Went with someone else'], ['#4b5565', 'Withdrawn', 'Taken off the market'], ['var(--ns)', 'Do not call', 'Never called again']]]]],
+        ['In order', [['#60a5fa', 'Lead', 'Wants to sell, follow up'], ['#f59e0b', 'Appraisal booked', 'Visit booked, on Appraisals'], ['#a78bfa', 'Appraisal done', 'Been, waiting on them'], ['#22c55e', 'Listed', 'For sale with us'], ['#14b8a6', 'Sold', 'Done']].map((x, i) => x.concat(`<span class="mk95 nb95" style="--c:${x[0]}">${i + 1}</span>`))],
+        ['Off the path', [['#64748b', 'Not ready', 'Not selling yet, back in Leads'], ['#94a3b8', 'Listed elsewhere', 'Went with another agency'], ['#38bdf8', 'Purchased', 'Bought a home'], ['#ef4444', 'Do not contact', 'Never called again']]]]],
       ['person', 'Person details', 'Person', 'user', '#6366f1', [
         ['Next contact', f('Next contact').map(([l, c]) => [c || '#4b5565', l, NEXT[l] || ''])],
         ['Timeframe', [['#4b5565', '', '', chips(f('Timeframe'))]]],
-        ['Role', [['#4b5565', 'Seller', 'Why, price hoped'], ['#4b5565', 'Buyer', 'Budget, beds, suburbs'], ['#4b5565', 'Both', 'Selling and buying']]],
+        ['Role', [['#f59e0b', 'Seller', 'Why, price hoped'], ['#2dd4bf', 'Buyer', 'Budget, beds, suburbs'], ['#a78bfa', 'Buying and selling', 'Both'], ['#4ade80', 'Investor', ''], ['#94a3b8', 'Past client', ''], ['#94a3b8', 'Other', '']]],
         ['Source', [['#4b5565', '', '', chips(f('Source'))]]],
         ['Tags', [['#4b5565', 'Your own words', 'Anything else']]]]],
       ['open', 'Open home calls', 'Buyers', 'cal', '#d97706', [['Results', [['var(--ap)', 'Coming', 'Booked to come'], ['var(--cb)', 'Maybe', 'Call again closer'], ['#7C3AED', 'No answer', 'Try again'], ['#4b5565', "Can't make it", 'Ask about the next one'], ['#4b5565', 'Not looking', 'Off this list'], ['#4b5565', 'Bought', 'Found a home']]]]],

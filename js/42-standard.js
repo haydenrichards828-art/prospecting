@@ -2,10 +2,10 @@
 // Six questions, one field each. Read only, in Settings. Add a person now asks these itself.
 (function(){
 const SD = [
-  ['Stage', 'where they are', [['Lead','var(--ld)'],['Appraisal','var(--ap)'],['Listed','var(--lst)'],['Sold','var(--sld)'],['Not now'],['Another agency'],['Withdrawn'],['Do not call','var(--ns)']]],
-  ['Next contact', 'when to act', [['Overdue','var(--ns)'],['Today','var(--cb)'],['This week'],['Later'],['No date']]],
+  ['Stage', 'where they are', [['Lead','#60a5fa'],['Appraisal booked','#f59e0b'],['Appraisal done','#a78bfa'],['Listed','#22c55e'],['Sold','#14b8a6'],['Not ready','#64748b'],['Listed elsewhere','#94a3b8'],['Purchased','#38bdf8'],['Do not contact','#ef4444']]],
+  ['Next contact', 'when to act', [['Overdue','var(--ns)'],['Today','var(--cb)'],['Next 7 days'],['Later'],['No date']]],
   ['Timeframe', 'how ready', [['Now'],['0 to 1 month'],['1 to 3 months'],['3 to 6 months'],['6 to 12 months'],['12+ months'],['Unknown']]],
-  ['Role', 'what they want', [['Seller'],['Buyer'],['Both']], 'Seller: why, price hoped. Buyer: budget, beds, suburbs'],
+  ['Role', 'what they want', [['Seller'],['Buyer'],['Buying and selling'],['Investor'],['Past client'],['Other']]],
   ['Source', 'where from', [['Cold call'],['Open home'],['Card drop'],['Door knock'],['Referral'],['Database'],['Other']]],
   ['Tags', 'anything else', [['Your own words']]]];
 
