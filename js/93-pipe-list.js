@@ -85,6 +85,20 @@ html body #main .cr2 .rm28.rm52>span{display:flex!important;align-items:center;j
 html body #main .cr2 .rm28.rm52>span svg{color:#858e9c}
 html body #main .cr2 .rm28.rm52>span.v93{cursor:pointer}html body #main .cr2 .rm28.rm52>span.v93:hover{background:#1a1f27!important}
 html body #main .cr2 .xg2.xg2.xg2.xg2.h93{display:none!important}
+/* reasons: one full line each (icon, words, strength blocks at the end), never cut off */
+html body #main .cl2 .whyl2 .wl2.wl2{display:flex!important;flex-direction:column!important;gap:2px!important;border-radius:8px;overflow:hidden}
+html body #main .cl2 .whyl2 .wl2.wl2>.wc2{display:flex!important;flex-direction:row!important;align-items:center!important;gap:12px!important;min-height:44px!important;height:auto!important;padding:6px 12px!important;background:#1a1f26!important;border:0!important;width:auto!important}
+html body #main .cl2 .whyl2 .wl2.wl2>.wc2>.ti2{order:0;flex:none}
+html body #main .cl2 .whyl2 .wl2.wl2>.wc2>span:not(.ti2):not(.dt52){order:1;flex:1;min-width:0}
+html body #main .cl2 .whyl2 .wl2.wl2>.wc2 b{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;font-size:14px!important}
+html body #main .cl2 .whyl2 .wl2.wl2>.wc2>.dt52{order:2;flex:none;position:static!important}
+/* notes: three lines to start, grows as she types */
+html body #main .cl2 label.nw2.nw2.nw2{flex:none!important;height:auto!important;min-height:0!important}
+html body #main .cl2 .bar2x.bar2x{margin-top:auto!important}
+html body #main .cl2 label.nw2 textarea.note2.note2.note2{height:auto!important;min-height:84px!important;max-height:240px!important;field-sizing:content;flex:none!important;resize:none}
+/* their street: stacked rows, the full address */
+html body #main .cr2 .str28.str28{display:flex!important;flex-direction:column!important;gap:2px!important}
+html body #main .cr2 .str28.str28>div{width:auto!important}html body #main .cr2 .str28.str28>div>b{white-space:nowrap;overflow:visible!important;text-overflow:clip!important}
 html body #main .cr2 .rm28.rm52>span .k93{font-style:normal;font-weight:500;color:#858e9c}
 html body #main .cr2 .xg2.xg2.xg2{height:auto!important;max-height:none!important;flex:none!important;display:grid!important;grid-template-columns:repeat(auto-fit,minmax(130px,1fr))!important;gap:1px!important;background:#232831!important;border-radius:8px!important;overflow:hidden;margin:12px 24px!important;padding:0!important;border:0!important}
 html body #main .cr2 .xg2.xg2.xg2>.xr2{display:flex!important;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;min-height:56px;padding:8px 12px!important;background:#1a1f26!important;border:0!important;border-radius:0!important;text-align:left;width:auto!important}
