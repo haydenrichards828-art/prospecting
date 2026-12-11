@@ -35,7 +35,10 @@ html .ltab3.pt64 .lt3.r93:focus-visible{outline:2px solid var(--k-accT);outline-
   document.head.appendChild(st);
   // the open person's row is highlighted, whichever way it was opened
   const mark = id => document.querySelectorAll('.ltab3.pt64 .lt3[data-pid]').forEach(x => x.classList.toggle('sel', +x.dataset.pid === id));
-  window.pipeSheet = (function(o){ return function(id, ...a){ const r = o.call(this, id, ...a); mark(id); return r; }; })(window.pipeSheet);
+  // the people on deals arrive with the leads; until they have loaded, a deal would open its old sheet instead of the person panel
+  window.pipeSheet = (function(o){ return function(id, ...a){ const x = (S.pipe || []).find(p => p.property_id === id);
+    if (x && !x.lead_id && S.leadsMore === undefined && !window.home91(id)){ mark(id); return loadLeads().catch(() => {}).then(() => { const r = o.call(this, id, ...a); mark(id); return r; }); }
+    const r = o.call(this, id, ...a); mark(id); return r; }; })(window.pipeSheet);
   // open the first person once per visit to a list; closing the panel keeps it closed until she comes back to the list
   S.auto93 = S.auto93 || {};
   window.sideGo = (function(o){ return function(k, ...a){ if (k === 'appraisal' || k === 'listed' || k === 'sold') S.auto93[k] = 0; return o.call(this, k, ...a); }; })(window.sideGo);

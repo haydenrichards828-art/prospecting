@@ -4191,17 +4191,22 @@ html #sheet.hd87 .h87 .st70:hover{background:#2a313c!important}
 #sheet .dl91 .t91 b{font-size:15px;font-weight:500;color:#eef1f5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #sheet .dl91 .t91 b.add{color:#7fb0f5}
 #sheet .dl91 .dg91 .t91:last-child:nth-child(odd){grid-column:1/-1}
-#sheet .dl91 .da91{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
-#sheet .dl91 .a91{height:34px;padding:0 14px;border-radius:8px;border:1px solid #2f3742;background:#1b2028;color:#eef1f5;font-size:13px;font-weight:600;cursor:pointer}
-#sheet .dl91 .a91:hover{background:#222833}
-#sheet .dl91 .a91:first-child:not(.bad){background:#2563eb;border-color:#2563eb;color:#fff}
-#sheet .dl91 .a91.bad{color:#c4c9d2}
+/* 11 Dec: the results are one joined bar in full colour (taste: result buttons), equal widths, square inside edges */
+#sheet .dl91 .da91{display:flex;gap:2px;margin-top:2px;border-radius:0 0 10px 10px;overflow:hidden}
+#sheet .dl91 .a91{flex:1 1 0;min-width:0;height:44px;padding:0 10px;border:0;border-radius:0!important;background:#15803d;color:#fff;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:filter .12s cubic-bezier(.23,1,.32,1),transform .12s cubic-bezier(.23,1,.32,1)}
+#sheet .dl91 .a91:hover{filter:brightness(1.12)}#sheet .dl91 .a91:active{transform:scale(.97)}#sheet .dl91 .a91:focus-visible{outline:2px solid #93c5fd;outline-offset:-2px}
+#sheet .dl91 .a91.mid{background:#3b4452}
+#sheet .dl91 .a91.bad{background:#b91c1c}
+#sheet .dl91.ha91 .dg91{border-radius:10px 10px 0 0}
+@media (max-width:599px){#sheet .dl91 .t91.bk b{white-space:normal;line-height:1.25}}
+#sheet.dl91on .pm23{display:none!important}
+#sheet .dl91 .t91 b.td{color:#60a5fa}
 #sheet.lsheet.t89m>.dl91{padding-left:24px!important;padding-right:24px!important}
 html #sheet.dl91on .m87 .ap87{display:none!important}
 .lt3 .nn14>b{flex:none;max-width:100%;overflow:visible!important;text-overflow:clip!important}
 #sheet .dl91 .sr91{display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 6px;margin-right:-6px;border:0;border-radius:6px;background:transparent;color:#8b95a3;font-size:12px;font-weight:500;cursor:pointer}
 #sheet .dl91 .sr91:hover{background:#1c222a;color:#c4c9d2}
-@media (max-width:599px){#sheet .dl91 .t91{min-height:56px;padding:10px 12px}#sheet .dl91 .a91{height:32px;padding:0 12px}#sheet .dl91 .da91{margin-top:8px}}
+@media (max-width:599px){#sheet .dl91 .t91{min-height:56px;padding:10px 12px}#sheet .dl91 .a91{height:44px}}
 .lr42 .nm91{display:flex;align-items:center;gap:8px;flex-wrap:wrap;row-gap:4px}
 .lr42 .nt42b time{color:#8b95a3;font-weight:600;margin-right:4px}
 /* 11 Dec: a long name keeps its own line and the tags wrap under it, never on top of it */

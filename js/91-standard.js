@@ -81,24 +81,38 @@
   const day = k => k ? dayK3(k).replace(/^\w+ /, '') : '';
   const dayOf = iso => iso ? day(sydInput(new Date(iso)).slice(0, 10)) : '';
   const price = x => x.appr_low ? money(+x.appr_low) + (x.appr_high && +x.appr_high !== +x.appr_low ? ' to ' + money(+x.appr_high) : '') : '';
-  const tile = (ic, k, v, on, add) => `<button class="t91" onclick="${on}">${ic2(ic, 16)}<span><i>${esc(k)}</i><b class="${add === 'od' ? 'od' : add ? 'add' : ''}">${esc(v)}</b></span></button>`;
-  function section(l, x){ const pid = x.property_id, s = x.stage, src = SOURCES[x.source || 'calls'] || 'Other', t = [];
-    if (s === 'appraisal'){
-      t.push(x.appraised_on ? tile('appr', 'Appraised', day(x.appraised_on), `apprEdit39(${pid})`) : x.appt_at ? tile('cal', 'Booked', apptTxt2(x.appt_at), `ff40(${l.id},'ap')`) : tile('cal', 'Booked', 'Add time', `ff40(${l.id},'ap')`, 1));
-      // 11 Dec: an appraisal whose time has passed with no result is flagged here as it is on the lists
-      const late = !x.appraised_on && window.apprNoResult39 && apprNoResult39(x);
-      t.push(late ? tile('chart', 'Result', 'Add the result', `apprEdit39(${pid})`, 'od') : tile('chart', 'Our price', price(x) || 'Add', `apprEdit39(${pid})`, !price(x)));
-      if (x.appraised_on) t.push(tile('flag', 'Deciding by', x.decide_by ? day(x.decide_by) : 'Add', `apprEdit39(${pid})`, !x.decide_by));
+  const tile = (ic, k, v, on, add) => `<button class="t91" onclick="${on}">${ic2(ic, 16)}<span><i>${esc(k)}</i><b class="${add === 'od' || add === 'td' ? add : add ? 'add' : ''}">${esc(v)}</b></span></button>`;
+  // 11 Dec (Hayden: "make sure there's context, because things like booking and appraisals are needed if you are in appraisals"):
+  // the deal block says what matters at that stage. Booked: when, how far away, our estimate. Appraised: our price, their hope,
+  // who else, deciding by. Listed: days on market and when we last spoke. Sold: when and how long it took. Results are one joined bar.
+  const rel = iso => { const n = dueIn(sydInput(new Date(iso)).slice(0, 10)); return n === 0 ? 'Today' : n === 1 ? 'Tomorrow' : n === -1 ? 'Yesterday' : n > 1 ? `In ${n} days` : `${-n} days ago`; };
+  const days = n => n === 1 ? '1 day' : n + ' days';
+  const RES = { listed: 'go', sold: 'go', appraisal: 'go', listed_other: 'mid', withdrawn: 'mid', lost: 'bad' };
+  function section(l, x){ const pid = x.property_id, s = x.stage, src = SOURCES[x.source || 'calls'] || 'Other', t = [], ap = `apprEdit39(${pid})`;
+    if (s === 'appraisal' && !x.appraised_on){
+      const late = window.apprNoResult39 && apprNoResult39(x), at = x.appt_at;
+      t.push((at ? tile('cal', late ? 'Booked' : 'Booked, ' + rel(at).toLowerCase(), apptTxt2(at), `ff40(${l.id},'ap')`, rel(at) === 'Today' && !late ? 'td' : '') : tile('cal', 'Booked', 'Add time', `ff40(${l.id},'ap')`, 1)).replace('class="t91"', 'class="t91 bk"'));
+      t.push(tile('trend', 'Our estimate', x.value_est ? price2(+x.value_est) : 'Add', `valueSet23(${pid},'pipe')`, !x.value_est));
+      if (late) t.push(tile('chart', 'Result', 'Add the result', ap, 'od'));
+    } else if (s === 'appraisal'){
+      const hope = +(l.expect_price || x.expect_price) || 0, top = +(x.appr_high || x.appr_low) || 0, over = hope && top && hope > top ? Math.round((hope - top) / top * 100) : 0;
+      t.push(tile('chart', 'Our price', price(x) || 'Add', ap, !price(x)));
+      // their price is already in What we know, so here it is the gap between it and ours (the usual reason an appraisal doesn't list)
+      t.push(tile('trend', 'Gap', !hope ? 'Add their price' : !top ? 'Add our price' : over ? `${price2(hope - top)} over (${over}%)` : 'Within our price', !hope ? `ff40(${l.id},'pr')` : ap, !hope || !top ? 1 : over > 10 ? 'od' : ''));
+      t.push(tile('users', 'Up against', x.rivals ? x.rivals.split(',').map(r => r.trim()).filter(Boolean).join(', ') : 'No one', ap));
+      t.push(tile('flag', 'Deciding by', x.decide_by ? day(x.decide_by) : 'Add', ap, !x.decide_by ? 1 : x.decide_by < todayKey() ? 'od' : ''));
     } else if (s === 'listed'){ const n = x.listed_at ? Math.max(0, Math.round((Date.now() - Date.parse(x.listed_at)) / 864e5)) : null;
-      // 11 Dec: a listing nobody has spoken to in a week is flagged, the same rule that makes it Overdue on Listings
+      // a listing nobody has spoken to in a week is flagged, the same rule that makes it Overdue on Listings
       const last = [l.last_contact, x.last_call && sydInput(new Date(x.last_call)).slice(0, 10)].filter(Boolean).sort().pop(), q = last ? Math.round((Date.now() - Date.parse(last + 'T12:00:00')) / 864e5) : null;
-      t.push(tile('star', 'On market', n == null ? 'Not known' : n === 1 ? '1 day' : n + ' days', ''));
-      t.push(tile('phone', 'Spoke', last ? ago14(last) : 'Not yet', '', q == null || q >= 7 ? 'od' : ''));
+      t.push(tile('star', 'On market', n == null ? 'Not known' : days(n), ''));
+      t.push(tile('phone', 'Last spoke', last ? ago14(last) : 'Not yet', '', q == null || q >= 7 ? 'od' : ''));
+      if (price(x)) t.push(tile('chart', 'Our price', price(x), ap));
     } else { const at = x[{ sold: 'sold_at', withdrawn: 'withdrawn_at', listed_other: 'listed_other_at', lost: 'lost_at' }[s]];
       t.push(tile(s === 'sold' ? 'tag' : 'x', PLAB[s], dayOf(at) || 'Date not set', ''));
-      if (s === 'sold' && x.listed_at) t.push(tile('star', 'Listed', dayOf(x.listed_at), '')); }
-    const acts = (PNEXT[s] || []).map(([s2, lb]) => `<button class="a91${pBad(s2) ? ' bad' : ''}" onclick="setStage(${pid},'${s2}')">${esc(lb)}</button>`).join('');
-    return `<div class="dl91" data-pid="${pid}"><div class="dh91"><b>${esc(PLAB[s] || 'Deal')}</b><button class="sr91" onclick="src91(this,${pid})" title="Came from">From ${esc(src.toLowerCase())}${ic2('down', 12)}</button></div><div class="dg91">${t.join('')}</div>${acts ? `<div class="da91">${acts}</div>` : ''}</div>`; }
+      if (s === 'sold' && x.listed_at) t.push(tile('star', 'On market', at ? days(Math.max(0, Math.round((Date.parse(at) - Date.parse(x.listed_at)) / 864e5))) : dayOf(x.listed_at), ''));
+      else if (price(x)) t.push(tile('chart', 'Our price', price(x), '')); }
+    const acts = (PNEXT[s] || []).map(([s2, lb]) => `<button class="a91 ${RES[s2] || 'go'}" onclick="setStage(${pid},'${s2}')">${esc(lb)}</button>`).join('');
+    return `<div class="dl91${acts ? ' ha91' : ''}" data-pid="${pid}"><div class="dh91"><b>${esc(PLAB[s] || 'Deal')}</b><button class="sr91" onclick="src91(this,${pid})" title="Came from">From ${esc(src.toLowerCase())}${ic2('down', 12)}</button></div><div class="dg91">${t.join('')}</div>${acts ? `<div class="da91">${acts}</div>` : ''}</div>`; }
   function deal91(){ const sh = document.getElementById('sheet'); if (!sh || !sh.classList.contains('lsheet') || !S.ol) return;
     const l = person(S.ol.id), x = l && deal(l.property_id), old = sh.querySelector('.dl91');
     if (!S.pipe && l && l.property_id && ON_DEAL.includes(l.status)){ S.pipe = []; api('pipeline').then(p => { S.pipe = p.rows || []; S.pipeAt = Date.now(); deal91(); }).catch(() => { S.pipe = null; }); }

@@ -44,6 +44,14 @@
     return Object.values(by).sort((a,b)=>a.callback_at.localeCompare(b.callback_at));
   };
 
+  // Every demo deal has a person, as every live one does (11 Dec: 20 of 20 deals have a person on the same home)
+  const ST={listed:"Listed",sold:"Sold",listed_other:"Listed Elsewhere"};
+  function dealPeople(D){ if(!D.leads) return; let n=300;
+    (D.pipe||[]).forEach(x=>{ if(D.leads.some(l=>l.property_id===x.property_id)) return;
+      const st=x.stage==="appraisal"?(x.appraised_on||x.appr_low?"Appraisal":"Appraisal Booked"):ST[x.stage]||"Not Ready";
+      D.leads.push({id:n+x.property_id,name:x.owner_name,phone:fict(x.property_id),address:x.street_address,suburb:x.suburb,lat:x.lat,lng:x.lng,property_id:x.property_id,
+        status:st,lead_type:"Potential Vendor",temperature:"Warm",last_contact:new Date(Date.parse(x.updated_at||nowISO())).toLocaleDateString("en-CA",{timeZone:"Australia/Sydney"}),buy:{},
+        notes:x.notes?[{body:x.notes,at:x.updated_at||nowISO()}]:[]}); }); }
   window.demoApi=(function(orig){ return function(action,body){
     body=body||{};
     if(action==="undo_outcome"){ const D=window.__demo; setup(D);
@@ -83,7 +91,10 @@
       case "restore_removed": { const x=D.removed.find(y=>y.ref===body.ref); D.removed=D.removed.filter(y=>y.ref!==body.ref);
         if(x&&/^c/.test(x.ref)) D.log=D.log.filter(c=>"c"+c.id!==x.ref);
         return {ok:true}; }
-      case "leads": (D.leads||[]).forEach(l=>(l.notes||[]).forEach(n=>{ if(n.id==null) n.id=++seq; })); return r;   // every note needs an id so it can be deleted
+      case "leads": { dealPeople(D); (D.leads||[]).forEach(l=>(l.notes||[]).forEach(n=>{ if(n.id==null) n.id=++seq; }));   // every note needs an id so it can be deleted
+        // 11 Dec: as in the live app, the people on appraisals, listings and sales come back as "more", so a deal opens their panel
+        const shown=new Set((r.leads||[]).map(l=>l.id)), onDeal=new Set((D.pipe||[]).map(x=>x.property_id));
+        r.more=(D.leads||[]).filter(l=>l.property_id&&onDeal.has(l.property_id)&&!shown.has(l.id)); return r; }
       case "delete_lead_note": { const l=(D.leads||[]).find(x=>x.id===body.lead_id), n0=l?(l.notes||[]).length:0; if(l) l.notes=l.notes.filter(n=>n.id!==body.id); return {ok:true,deleted:l?n0-l.notes.length:0}; }
       case "change_password": case "logout": return {ok:true};
     }
