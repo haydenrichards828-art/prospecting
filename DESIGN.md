@@ -174,4 +174,4 @@ Design audits usually fail for five reasons: the list is long and nothing on it 
 | Too big to ship | No big redesign: small changes behind the same check, each easy to undo |
 | No proof | The gallery's numbers before and after, and the consistency score, on every change |
 
-Still open, waiting for Hayden: a nightly run of the gallery on GitHub that opens a Linear issue when a screen gets worse (agents push straight to main, so today the gate only works when an agent remembers to run check.sh).
+Nightly check (added 11 Dec, Hayden: "wait for me"): .github/workflows/taste.yml runs the gallery and the gate at 9pm Sydney; if any screen got worse, tools/taste_report.js opens one Linear issue in HAY with no Area label (or comments on the open one), listing the screens, tonight's averages and the day's commits. It catches regressions from agents that skipped check.sh.

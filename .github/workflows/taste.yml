@@ -1,0 +1,31 @@
+# Nightly design check (11 Dec): photographs every screen, runs the taste gate, and if any screen got worse than the saved
+# baseline opens one Linear issue in team HAY with no Area label, so it waits for Hayden. Runs at 9pm Sydney in summer
+# (10:00 UTC; 8pm in winter). Can also be run by hand from the Actions tab.
+name: Nightly design check
+on:
+  schedule:
+    - cron: '0 10 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  taste:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - name: Set up Playwright
+        run: npm i -g playwright@1 && npx -y playwright install --with-deps chromium
+      - name: Photograph every screen and run the gate
+        run: |
+          export PW=$(npm root -g)/playwright
+          NOPOP=1 node tools/with_server.js node tools/gallery.js /tmp/gallery | tee /tmp/gallery.txt
+          node tools/taste_gate.js /tmp/gallery | tee /tmp/gate.txt || true
+      - uses: actions/upload-artifact@v4
+        with: { name: gallery, path: /tmp/gallery, retention-days: 14 }
+      - name: Report to Linear if anything got worse
+        env:
+          LINEAR_API_KEY: ${{ secrets.LINEAR_API_KEY }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: node tools/taste_report.js /tmp/gate.txt /tmp/gallery
