@@ -206,7 +206,7 @@ body.h-dialer .wrap{padding-bottom:16px!important}
 <link rel="preload" href="js/01-base.js?v=488" as="script">
 <link rel="preload" href="js/02-calls.js?v=467" as="script">
 <link rel="preload" href="js/03-leads-pipeline-settings.js?v=452" as="script">
-<link rel="stylesheet" href="v2.css?v=643">
+<link rel="stylesheet" href="v2.css?v=647">
 <script>/* New look switch: ?look=old turns it off, ?look=new turns it on; remembered on this device */
 (function(){try{var q=new URLSearchParams(location.search).get('look');if(q)localStorage.setItem('look',q);if(localStorage.getItem('look')!=='old')document.documentElement.classList.add('nl')}catch(e){document.documentElement.classList.add('nl')}})();</script>
 <link rel="stylesheet" href="look.css?v=15">
@@ -354,14 +354,14 @@ async function runSearch(q, pre){
   if(AR){ res={...res,props:AR.props,leads:AR.leads}; calls2=AR.calls; AR.top=[...AR.calls.filter(r=>addrScore7(addrQ7(q),r.street_address,r.suburb)===0).map(r=>({c:r})),...AR.props.filter(p=>addrScore7(addrQ7(q),p.street_address,p.suburb)===0&&!AR.calls.some(c=>c.property_id===p.id)).map(p=>({p}))]; if(!AR.exact) miss=`<div class="card lead srow miss7" onclick="addMissing7('${esc(AR.label).replace(/'/g,"\\'")}','${esc(AR.suburb).replace(/'/g,"\\'")}')"><div class="lname" style="font-size:16px">${esc(AR.label)}${AR.suburb?", "+esc(AR.suburb):""} isn't on file</div><div class="addr">Tap to add it${AR.props.length||AR.calls.length?". Other homes at this address are below":""}</div></div>`; }
   S.sres={...res,calls:calls2}; const callsAll=calls; calls=calls2;
   const fmtPh=p=>esc(fmtPh2(p));
-  const row=(title,sub,tap,phone,tag)=>`<div class="card lead srow" onclick="${tap}"><div style="display:flex;gap:10px;align-items:center"><div style="flex:1;min-width:0"><div class="lname" style="font-size:16px">${esc(title)}${tag?` <span class="stag">${tag}</span>`:""}</div><div class="addr" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(sub)}</div></div>${phone?`<a class="lcall" href="tel:${esc(telOf(phone))}" onclick="event.stopPropagation()" aria-label="Call"><i class="ti ti-phone"></i></a>`:""}</div></div>`;
+  const row=(title,sub,tap,phone,tag)=>`<div class="card lead srow" onclick="${tap}"><div style="display:flex;gap:10px;align-items:center"><div style="flex:1;min-width:0"><div class="lname" style="font-size:16px">${esc(title)}${tag?(String(tag).startsWith("<")?" "+tag:` <span class="stag">${tag}</span>`):""}</div><div class="addr" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(sub)}</div></div>${phone?`<a class="lcall" href="tel:${esc(telOf(phone))}" onclick="event.stopPropagation()" aria-label="Call"><i class="ti ti-phone"></i></a>`:""}</div></div>`;
   // One list (HAY-10, 5 Dec): whatever matched (address, name or number), the exact home first, no headings. Each home shows once.
   const topIds=new Set((AR&&AR.top||[]).map(({c,p})=>c?c.property_id:p.id)); calls=calls.filter(r=>!topIds.has(r.property_id));
   const seen=new Set(topIds), seenA=new Set(), akey=(a,s)=>String(a||"").toLowerCase().replace(/[^a-z0-9\/]/g,"")+"|"+String(s||"").toLowerCase().trim(), onceA=(a,s)=>!a||(seenA.has(akey(a,s))?false:(seenA.add(akey(a,s)),true)), once=(pid,a,s)=>(!pid||(seen.has(pid)?false:(seen.add(pid),true)))&&onceA(a,s);
   (AR&&AR.top||[]).forEach(({c,p})=>c?onceA(c.street_address,c.suburb):onceA(p.street_address,p.suburb));
-  const callRow=r=>row(r.owner_name||"Owner unknown",[r.street_address,r.suburb,r.today_outcome?LABEL[r.today_outcome]:null].filter(Boolean).join(" · "),`openSearchProp(${r.property_id},true)`,r.phone,r.callback?"callback":"");
-  const propRow=p=>row(p.owner_name||`${p.street_address}`,[p.owner_name?p.street_address:null,p.suburb,p.phone?fmtPh(p.phone):null].filter(Boolean).join(" · "),`openSearchProp(${p.id})`,p.phone,p.is_lead?"lead":"");
-  const leadRow=l=>row(l.name||l.address||l.phone,[l.name?l.address:null,l.suburb,l.phone?fmtPh(l.phone):null].filter(Boolean).join(" · "),`openSearchLead(${l.id})`,l.phone,l.status&&l.status!=="Lead"?l.status.toLowerCase():"lead");
+  const callRow=r=>row(r.owner_name||"Owner unknown",[r.street_address,r.suburb,r.today_outcome?LABEL[r.today_outcome]:null].filter(Boolean).join(" · "),`openSearchProp(${r.property_id},true)`,r.phone,r.callback?"Call back":"");
+  const propRow=p=>row(p.owner_name||`${p.street_address}`,[p.owner_name?p.street_address:null,p.suburb,p.phone?fmtPh(p.phone):null].filter(Boolean).join(" · "),`openSearchProp(${p.id})`,p.phone,p.is_lead?(window.home91&&home91(p.id)?tags91(home91(p.id)):"Lead"):"");
+  const leadRow=l=>row(l.name||l.address||l.phone,[l.name?l.address:null,l.suburb,l.phone?fmtPh(l.phone):null].filter(Boolean).join(" · "),`openSearchLead(${l.id})`,l.phone,window.tags91?tags91(l):(l.status||"Lead"));
   const out=[...(AR&&AR.top||[]).map(({c,p})=>c?callRow(c):propRow(p))];
   res.leads.forEach(l=>{ if(once(l.property_id,l.address,l.suburb)) out.push(leadRow(l)); });
   calls.forEach(r=>{ if(once(r.property_id,r.street_address,r.suburb)) out.push(callRow(r)); });
@@ -978,7 +978,7 @@ const LO={
   timeframe:["Now","0–1 month","1–3 months","3–6 months","6–12 months","12+ months","Unknown"],
   next_action:["Call","Text","Email","Check In","Book Appraisal","Appraisal Booked","Confirm Appraisal","Appraisal Complete","Book Listing","Listing Booked"],
   source:["Cold Call","Just Listed","Just Sold","Open Home","Database","Referral","Door Knock","Card Drop","Social Media","Website"],
-  lead_type:["Potential Vendor","Buyer/Vendor","Buyer","Past Appraisal","Past Client","Investor","Other"],
+  lead_type:["Potential Vendor","Buyer","Buyer/Vendor","Investor","Past Client","Other"],
   types:["House","Apartment","Townhouse","Villa","Land"],
   musts:["No stairs","Granny flat","Pool","Ocean view","Double garage","Yard","Near school"]};
 const TEMP_COL={Hot:"#c5221f",Warm:"#f29900",Nurture:"#2b7bb9",Cold:"#8a94a3"};
@@ -1465,7 +1465,7 @@ if (!DEMO && "serviceWorker" in navigator && location.protocol==="https:") navig
 <script src="js/62-drop-around.js?v=489"></script>
 <script src="js/63-stay.js?v=506"></script>
 <script src="js/64-alive.js?v=522"></script>
-<script src="js/65-open-home-dial.js?v=5"></script>
+<script src="js/65-open-home-dial.js?v=6"></script>
 <script src="js/66-keep-place.js?v=3"></script>
 <script src="js/67-edit-note.js?v=2"></script>
 <script src="js/68-under-offer.js?v=1"></script>
@@ -1476,10 +1476,11 @@ if (!DEMO && "serviceWorker" in navigator && location.protocol==="https:") navig
 <script src="js/73-note-files.js?v=3"></script>
 <script src="js/85-notes-feed.js?v=4"></script>
 <script src="js/86-lead-polish.js?v=2"></script>
-<script src="js/87-lead-head.js?v=23"></script>
+<script src="js/87-lead-head.js?v=24"></script>
 <script src="js/88-edit-details.js?v=5"></script>
 <script src="js/89-panel-tiers.js?v=1"></script>
 <script src="js/90-one-stage.js?v=2"></script>
+<script src="js/91-standard.js?v=5"></script>
 <script src="js/74-lead-size.js?v=2"></script>
 <script src="js/75-appt-drop.js?v=6"></script>
 <script src="js/76-integrations.js?v=6"></script>

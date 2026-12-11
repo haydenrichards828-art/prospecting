@@ -25,7 +25,7 @@
   window.apRefresh87 = () => { const l = (S.leads || []).find(x => x.id === (S.ol || {}).id), b = document.querySelector('#sheet .ap87'); if (l && b) b.outerHTML = apBtn(l); };
   setTimeout(() => { if (window.apptLeadGo40) window.apptLeadGo40 = (function(o){ return async function(...a){ const r = await o.apply(this, a); try { apRefresh87(); } catch {} return r; }; })(window.apptLeadGo40); }, 0);
   // Seller or buyer, shown beside the status (Hayden, 11 Dec: it didn't show anywhere). Tap to change.
-  const TY = [['Potential Vendor', 'Seller', 'se87'], ['Buyer', 'Buyer', 'by87'], ['Buyer/Vendor', 'Buying and selling', 'bo87'], ['Investor', 'Investor', 'iv87'], ['Past Appraisal', 'Past appraisal', 'pa87'], ['Past Client', 'Past client', 'pa87'], ['Other', 'Other', 'pa87']];
+  const TY = [['Potential Vendor', 'Seller', 'se87'], ['Buyer', 'Buyer', 'by87'], ['Buyer/Vendor', 'Buying and selling', 'bo87'], ['Investor', 'Investor', 'iv87'], ['Past Client', 'Past client', 'pa87'], ['Other', 'Other', 'pa87']];
   const tyOf = v => TY.find(t => t[0] === v);
   function tyBtn(l){ const t = tyOf(l.lead_type); return `<button class="ty87 ${t ? t[2] : 'q87'}" onclick="ty87(this)" aria-haspopup="menu" title="Seller or buyer">${esc(t ? t[1] : 'Seller or buyer?')}</button>`; }
   window.ty87 = function(btn){ const id = (S.ol || {}).id, l = (S.leads || []).find(x => x.id === id); if (!l) return;

@@ -4162,3 +4162,45 @@ html #sheet .ty87.iv87{background:rgba(74,222,128,.12)!important;color:#86efac}
 html #sheet .ty87.pa87{background:rgba(148,163,184,.14)!important;color:#cbd5e1}
 html #sheet .ty87.q87{background:transparent!important;border:1px dashed #3a4350!important;color:#8b95a3;font-weight:500!important}
 html #sheet .ty87:hover{filter:brightness(1.2)}
+/* 11 Dec: the organisation standard (js/91). One role tag and one stage tag on every screen; the deal inside the person panel */
+.r91{display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:999px;font-size:12px;font-weight:600;font-style:normal;line-height:1;white-space:nowrap;vertical-align:middle;flex:none}
+.r91.se{background:rgba(245,158,11,.14);color:#fbbf24}.r91.by{background:rgba(45,212,191,.13);color:#5eead4}.r91.bo{background:rgba(167,139,250,.15);color:#c4b5fd}
+.r91.iv{background:rgba(74,222,128,.12);color:#86efac}.r91.ot{background:rgba(148,163,184,.14);color:#cbd5e1}
+.s91{display:inline-flex;align-items:center;gap:6px;height:20px;padding:0 8px;border-radius:999px;background:#222832;color:#dfe3e9;font-size:12px;font-weight:500;font-style:normal;line-height:1;white-space:nowrap;vertical-align:middle;flex:none}
+.s91 i{width:7px;height:7px;border-radius:50%;background:var(--c)}
+html #sheet.hd87 .h87 .st70{display:inline-flex!important;align-items:center;gap:6px;background:#222832!important;color:#dfe3e9!important;font-weight:500!important}
+html #sheet.hd87 .h87 .st70::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--c,#60a5fa);flex:none}
+html #sheet.hd87 .h87 .st70 b{font-weight:500!important}
+html #sheet.hd87 .h87 .st70:hover{background:#2a313c!important}
+.lt3 .nn14{display:flex;align-items:center;gap:8px;flex-wrap:wrap;row-gap:4px}
+.srow .lname .r91,.srow .lname .s91{margin-left:6px}
+.nm3 b .r91,.nm3 b .s91{margin-left:6px}
+.cd3.r91c .cs59{display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:4px}
+.cd3.r91c .cs59 .r91{height:18px;font-size:11px;padding:0 7px}
+.pt91{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 2px}
+#sheet .dl91{margin:12px 0 0;padding:12px 0 0;border-top:1px solid #232831}
+#sheet .dl91 .dh91{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+#sheet .dl91 .dh91 b{font-size:13px;font-weight:600;color:#a3acb9}
+#sheet .dl91 .dg91{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:#232a33;border:1px solid #232a33;border-radius:10px;overflow:hidden}
+#sheet .dl91 .t91{display:grid;grid-template-columns:18px minmax(0,1fr);column-gap:10px;align-items:center;min-height:64px;padding:12px 14px;border:0;border-radius:0;background:#161b22;color:inherit;text-align:left;cursor:pointer;font:inherit}
+#sheet .dl91 .t91:hover{background:#1c222a}
+#sheet .dl91 .t91[onclick=""]{cursor:default}#sheet .dl91 .t91[onclick=""]:hover{background:#161b22}
+#sheet .dl91 .t91 svg{color:#8b95a3}
+#sheet .dl91 .t91 span{display:flex;flex-direction:column;gap:2px;min-width:0}
+#sheet .dl91 .t91 i{font-style:normal;font-size:12px;color:#8b95a3}
+#sheet .dl91 .t91 b{font-size:15px;font-weight:500;color:#eef1f5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#sheet .dl91 .t91 b.add{color:#7fb0f5}
+#sheet .dl91 .dg91 .t91:last-child:nth-child(odd){grid-column:1/-1}
+#sheet .dl91 .da91{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+#sheet .dl91 .a91{height:34px;padding:0 14px;border-radius:8px;border:1px solid #2f3742;background:#1b2028;color:#eef1f5;font-size:13px;font-weight:600;cursor:pointer}
+#sheet .dl91 .a91:hover{background:#222833}
+#sheet .dl91 .a91:first-child:not(.bad){background:#2563eb;border-color:#2563eb;color:#fff}
+#sheet .dl91 .a91.bad{color:#c4c9d2}
+#sheet.lsheet.t89m>.dl91{padding-left:24px!important;padding-right:24px!important}
+html #sheet.dl91on .m87 .ap87{display:none!important}
+.lt3 .nn14>b{flex:none;max-width:100%;overflow:visible!important;text-overflow:clip!important}
+#sheet .dl91 .sr91{display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 6px;margin-right:-6px;border:0;border-radius:6px;background:transparent;color:#8b95a3;font-size:12px;font-weight:500;cursor:pointer}
+#sheet .dl91 .sr91:hover{background:#1c222a;color:#c4c9d2}
+@media (max-width:599px){#sheet .dl91 .t91{min-height:56px;padding:10px 12px}#sheet .dl91 .a91{height:32px;padding:0 12px}#sheet .dl91 .da91{margin-top:8px}}
+.lr42 .nm91{display:flex;align-items:center;gap:8px;flex-wrap:wrap;row-gap:4px}
+.lr42 .nt42b time{color:#8b95a3;font-weight:600;margin-right:4px}

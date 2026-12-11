@@ -24,7 +24,7 @@
     const last = c.dnc ? ['Do not call', 'var(--nsT)'] : o ? [o[0], o[2]] : null;
     return `<div class="lg3 oh65r${c.outcome && c.outcome !== 'no_answer' ? ' dn' : ''}" onclick="ohDial65(${c.id})" title="${esc(c.name || '')}">
       <div class="st3 ti65" aria-hidden="true">${esc(ini(nm.name))}</div>
-      <div class="nm3"><b>${esc(nm.name)}${c.lead_id ? ' <span class="stag">lead</span>' : ''}</b><span class="${c.phone ? '' : 'q65'}">${esc(sub)}</span></div>
+      <div class="nm3"><b>${esc(nm.name)}${c.lead_id ? ' ' + (window.person91 && person91(c.lead_id) ? tags91(person91(c.lead_id)) : '<span class="stag">Lead</span>') : ''}</b><span class="${c.phone ? '' : 'q65'}">${esc(sub)}</span></div>
       <div class="why3"><b class="wy4">${esc(ask || 'Enquired on this home')}</b><span class="wb4">${esc([enq(c), c.attempts > 1 ? c.attempts + ' tries' : ''].filter(Boolean).join(' · '))}</span></div>
       <div class="lc3">${last ? `<b style="color:${last[1]}">${esc(last[0])}</b><span>${c.attempts ? c.attempts + (c.attempts === 1 ? ' call' : ' calls') : ''}</span>` : ''}</div>
       <div class="ac3"><span class="ch3">${ic2('chev', 16)}</span></div></div>`; };
