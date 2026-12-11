@@ -3,9 +3,10 @@
 (function(){
   const day = k => new Date(k + 'T00:00').toLocaleDateString('en-AU', { weekday: 'short', day: 'numeric', month: 'short' });
   // the follow up date is a button (Hayden, 11 Dec): tap to pick Tomorrow, 1 week, 1 month or a date
+  // a past date is just the date, no Overdue word and no red (HAY-102)
   function fuBtn(l){ const f = l.follow_up && String(l.follow_up).slice(0, 10), n = f ? dueIn(f) : null;
-    const t = !f ? 'Set a date' : n < 0 ? 'Overdue, ' + day(f) : n === 0 ? 'Today' : n === 1 ? 'Tomorrow' : day(f);
-    return `<button class="fu87 ${!f ? 'q87' : n < 0 ? 'od87' : n === 0 ? 'td87' : ''}" onclick="fu87(this)" aria-haspopup="menu">${ic2('cal', 14)}<b>${esc(t)}</b>${ic2('down', 13)}</button>`; }
+    const t = !f ? 'Set a date' : n < 0 ? day(f) : n === 0 ? 'Today' : n === 1 ? 'Tomorrow' : day(f);
+    return `<button class="fu87 ${!f ? 'q87' : n < 0 ? '' : n === 0 ? 'td87' : ''}" onclick="fu87(this)" aria-haspopup="menu">${ic2('cal', 14)}<b>${esc(t)}</b>${ic2('down', 13)}</button>`; }
   async function setFu(key){ const o = S.ol; if (!o || !o.id) return; o.follow_up = key; await fuSave6();
     const l = (S.leads || []).find(x => x.id === o.id) || o, b = document.querySelector('#sheet .fu87'); if (b) b.outerHTML = fuBtn({ follow_up: key });
     const bs = [...document.querySelectorAll('#ln_fu button')]; bs.forEach(x => x.classList.remove('on'));
@@ -20,7 +21,7 @@
     const row = document.createElement('div'); row.className = 'h87'; row.append(h3); if (st) row.append(st); if (ed) row.append(ed);
     left.prepend(row); if (ad) ad.classList.add('a87');
     const f = l.follow_up && String(l.follow_up).slice(0, 10), n = f ? dueIn(f) : null;
-    const fu = !f ? 'Not set' : n < 0 ? 'Overdue, ' + day(f) : n === 0 ? 'Today' : n === 1 ? 'Tomorrow' : day(f);
+    const fu = !f ? 'Not set' : n < 0 ? day(f) : n === 0 ? 'Today' : n === 1 ? 'Tomorrow' : day(f);
     const m = document.createElement('div'); m.className = 'm87';
     m.innerHTML = `<span>Last spoke <b>${esc(l.last_contact ? ago14(l.last_contact) : 'Not yet')}</b></span><span>Follow up ${fuBtn(l)}</span>`;
     if (tg) m.append(tg);
