@@ -3796,3 +3796,8 @@ header.top2 .ft82 i{top:-5px;right:-5px}
 /* HAY-93: back arrow sits in front of the page title, tight to it; on phones it reaches the left edge so the thumb target stays 44px */
 header.top2 .vbk5{order:-1;margin-right:-4px}
 @media (max-width:899px){html .ptop2 .vbk5{margin:-6px -6px -6px -14px!important;padding:0 6px 0 10px!important;min-width:44px;justify-content:center}}
+/* 11 Dec (Hayden): every Pipeline column shows everyone and scrolls on its own; the heading stays put */
+@media (min-width:900px){html .bd3{height:calc(100dvh - 85px);min-height:0!important;flex-wrap:nowrap}}
+html .bd3>.bc3{overflow-y:auto;overscroll-behavior:contain;min-height:0;max-height:100%;scrollbar-width:thin;scrollbar-color:#2c333d transparent}
+html .bd3>.bc3>.bh3{position:sticky!important;top:0;z-index:3;background:#111419!important}
+html .bd3>.bc3>.bm3{display:none!important}
