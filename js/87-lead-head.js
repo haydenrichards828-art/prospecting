@@ -10,13 +10,8 @@
     const l = (S.leads || []).find(x => x.id === o.id) || o, b = document.querySelector('#sheet .fu87'); if (b) b.outerHTML = fuBtn({ follow_up: key });
     const bs = [...document.querySelectorAll('#ln_fu button')]; bs.forEach(x => x.classList.remove('on'));
     const i = { [addDaysKey(1)]: 0, [addDaysKey(7)]: 1, [addDaysKey(30)]: 2 }[key]; if (bs.length) (i != null ? bs[i] : bs[bs.length - 1]).classList.add('on'); }
-  window.fu87 = function(btn){
-    pick71(btn, { search: false, small: true, width: 200, sections: [{ items: [{ v: 1, label: 'Tomorrow', dot: false }, { v: 7, label: '1 week', dot: false }, { v: 30, label: '1 month', dot: false }, { v: 'pick', label: 'Pick a date', dot: false }] }],
-      onPick: v => { close71();
-        if (v !== 'pick') return setFu(addDaysKey(+v));
-        const d = document.createElement('input'); d.type = 'date'; d.style.cssText = 'position:fixed;opacity:0;width:1px;height:1px;left:' + btn.getBoundingClientRect().left + 'px;top:' + btn.getBoundingClientRect().bottom + 'px';
-        d.min = addDaysKey(0); document.body.append(d); d.onchange = () => { if (d.value) setFu(d.value); d.remove(); }; d.onblur = () => setTimeout(() => d.remove(), 300);
-        try { d.showPicker(); } catch { d.click(); } } }); };
+  window.fu87 = function(btn){ const o = S.ol || {}, l = (S.leads || []).find(x => x.id === o.id) || o, f = (o.follow_up || l.follow_up || '').slice(0, 10);
+    apptDrop74(btn, { title: 'Follow up', dateOnly: true, day: f && f >= addDaysKey(0) ? f : addDaysKey(1), label: 'Follow up', go: setFu }); };
   function head(){ const sh = document.getElementById('sheet'); if (!sh || !sh.classList.contains('lsheet')) return;
     const hd = sh.querySelector('.lhead'), left = hd && hd.firstElementChild; if (!left || left.querySelector('.h87')) return;
     const o = S.ol || {}, l = (S.leads || []).find(x => x.id === o.id); if (!l) return;

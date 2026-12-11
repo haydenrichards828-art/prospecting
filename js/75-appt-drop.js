@@ -24,8 +24,9 @@
   function open(anchor, o){
     close();
     let k, h = 10, mi = 0;
-    if (o.iso){ const s = sydInput(new Date(o.iso)); k = s.slice(0, 10); h = +s.slice(11, 13); mi = +s.slice(14, 16); mi = MINS.includes(mi) ? mi : Math.min(45, Math.round(mi / 15) * 15); }
-    else { const d = nextCallDay(1); k = d.key || addDays(todayKey(), d.k); }
+    if (o.day) k = o.day;
+    else if (o.iso){ const s = sydInput(new Date(o.iso)); k = s.slice(0, 10); h = +s.slice(11, 13); mi = +s.slice(14, 16); mi = MINS.includes(mi) ? mi : Math.min(45, Math.round(mi / 15) * 15); }
+    if (!k){ const d = nextCallDay(1); k = d.key || addDays(todayKey(), d.k); }
     const t = todayKey(), days = []; for (let i = 0; i < DAYS; i++) days.push(addDays(t, i));
     if (k < t) k = t; if (!days.includes(k)) days.push(k);
     const el = document.createElement('div'); el.className = 'ad74' + (innerWidth < 600 ? ' bs74' : ''); el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', o.title || 'Appraisal time');
@@ -37,6 +38,7 @@
       { name: 'Hour', items: [...Array(24).keys()].map(x => [x, String(x % 12 || 12)]), v: h },   // the whole day in order, so 11 then 12 then 1 turns AM into PM
       { name: 'Minutes', items: MINS.map(x => [x, pad(x)]), v: mi },
       { name: 'AM or PM', items: [['am', 'AM'], ['pm', 'PM']], v: h < 12 ? 'am' : 'pm' }];
+    if (o.dateOnly){ cur.cols = cur.cols.slice(0, 1); el.classList.add('do74'); }   // a day only (follow ups)
     draw(); place();
     cur.out = e => { if (!el.contains(e.target) && !(anchor && anchor.contains(e.target))) close(); };
     cur.keys = e => { if (!cur) return; const n = { ArrowUp: -1, ArrowDown: 1 }[e.key];
@@ -50,8 +52,8 @@
 
   function hour24(){ return cur.cols[1].v; }
   function iso(){ return sydToISO(`${cur.cols[0].v}T${pad(hour24())}:${pad(cur.cols[2].v)}`); }
-  function book(){ if (!cur) return; const o = cur.o, v = iso(); close(); o.go(v); }
-  function label(){ const b = cur.el.querySelector('.go74 span'); if (b) b.textContent = `${cur.o.label || 'Book'} ${dayTxt(cur.cols[0].v)}, ${hl(hour24(), cur.cols[2].v)}`; }
+  function book(){ if (!cur) return; const o = cur.o, v = o.dateOnly ? cur.cols[0].v : iso(); close(); o.go(v); }
+  function label(){ const b = cur.el.querySelector('.go74 span'); if (b) b.textContent = cur.o.dateOnly ? `${cur.o.label || 'Set'} ${dayTxt(cur.cols[0].v)}` : `${cur.o.label || 'Book'} ${dayTxt(cur.cols[0].v)}, ${hl(hour24(), cur.cols[2].v)}`; }
 
   // move one wheel to row i (smooth when the person asked for it)
   function to(c, i, smooth){ const col = cur.cols[c]; i = Math.max(0, Math.min(col.items.length - 1, i));
@@ -62,8 +64,8 @@
       const r = col.el.children[i + 1]; if (r){ r.classList.add('on'); r.setAttribute('aria-selected', 'true'); }
       col.v = it[0];
       const hc = cur.cols[1], ap = cur.cols[3];   // AM or PM follows the hour, and changing it moves the hour 12 either way
-      if (c === 1 && ap.el && ap.v !== (hc.v < 12 ? 'am' : 'pm')) to(3, hc.v < 12 ? 0 : 1, false);
-      if (c === 3 && hc.el && (hc.v < 12) !== (ap.v === 'am')) to(1, hc.v % 12 + (ap.v === 'pm' ? 12 : 0), false);
+      if (c === 1 && ap && ap.el && ap.v !== (hc.v < 12 ? 'am' : 'pm')) to(3, hc.v < 12 ? 0 : 1, false);
+      if (c === 3 && hc && hc.el && (hc.v < 12) !== (ap.v === 'am')) to(1, hc.v % 12 + (ap.v === 'pm' ? 12 : 0), false);
       label(); } }
 
   function draw(){
@@ -89,7 +91,7 @@
   function place(){
     const { el, anchor } = cur, W = innerWidth, H = innerHeight;
     if (W < 600) return;
-    const w = 336; el.style.width = w + 'px';
+    const w = cur.o.dateOnly ? 260 : 336; el.style.width = w + 'px';
     const r = anchor && anchor.isConnected ? anchor.getBoundingClientRect() : null;
     if (!r || !r.width){ el.style.left = Math.round((W - w) / 2) + 'px'; el.style.top = '12vh'; return; }
     const ht = el.offsetHeight, below = H - r.bottom - 8, above = r.top - 8, up = below < ht && above > below;

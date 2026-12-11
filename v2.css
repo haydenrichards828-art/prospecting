@@ -4031,3 +4031,6 @@ html #sheet .m87 .fu87.od87{color:#fca5a5;border-color:rgba(248,113,113,.35)!imp
 html #sheet .m87 .fu87.od87:hover{background:rgba(248,113,113,.18)!important}
 html #sheet .m87 .fu87.q87{color:#c4c9d2;border-style:dashed!important;border-color:#3a4350!important;background:transparent!important}
 html #sheet .m87>span{display:inline-flex;align-items:center}
+/* Follow up switch under the notes removed: the header button sets it (11 Dec) */
+html #sheet.hd87 .lcard>.lk2,html #sheet.hd87 #ln_fu{display:none!important}
+.ad74.do74 .wh74{grid-template-columns:1fr!important}
