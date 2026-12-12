@@ -323,7 +323,7 @@ function uiAsk(msg, opts={}){ return new Promise(res=>{
   if(opts.input!==undefined) setTimeout(()=>$("#askin").focus(),50);
 }); }
 async function api(action, body={}) {
-  if (DEMO) { await new Promise(r=>setTimeout(r,120)); return JSON.parse(JSON.stringify(demoApi(action, body))); }
+  if (DEMO) { await new Promise(r=>setTimeout(r,(window.__lat&&window.__lat[action])||120)); if (window.__offline) throw new Error("Can't reach the server. Check your signal."); if (window.__refuse&&window.__refuse[action]) throw new Error(window.__refuse[action]); return JSON.parse(JSON.stringify(demoApi(action, body))); }   // __lat, __offline, __refuse: test hooks (tools), demo only
   let r;
   try { r = await fetch(API, {method:"POST", headers:{"Content-Type":"application/json","x-session":S.token||""}, body:JSON.stringify({action,...body})}); }
   catch { throw new Error("Can't reach the server. Check your signal."); }
@@ -1405,6 +1405,7 @@ if (!DEMO && "serviceWorker" in navigator && location.protocol==="https:") navig
 </script>
 <!-- The new design, in load order. Each file wraps functions from the ones before it, so the order matters. -->
 <script src="js/00-format.js?v=422"></script>
+<script src="js/00-local.js?v=1"></script>
 <script src="js/01-base.js?v=650"></script>
 <script src="js/02-calls.js?v=467"></script>
 <script src="js/03-leads-pipeline-settings.js?v=454"></script>

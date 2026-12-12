@@ -6,6 +6,7 @@ way round, so keep the order. tools/PATCHES.md lists every wrapper and what it i
 
 | File | What is in it |
 |---|---|
+| 00-local.js | Local first (12 Dec): lead changes show at once and go to the server in order from a queue kept on the phone; with no signal they wait (a tile shows how many) and go when it is back, nothing undone or lost. Loads before every other file so it sits under all the api wrappers |
 | 01-base.js | Icons, small helpers, why each person is on the list, photos, the page shell and sheets |
 | 02-calls.js | The call screen, the call list and its keyboard keys |
 | 03-leads-pipeline-settings.js | Leads, demo data, Appraisals and Listings, Settings, the phone number safeguard |
