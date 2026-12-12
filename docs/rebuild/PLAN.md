@@ -19,6 +19,8 @@ Hayden's call (11 Dec): rebuild the look **and** the code, behind a switch, and 
    - Sizes and spacing (12 Dec, Hayden picked A Compact): rows 32, buttons and inputs 40, gaps between sections 12. In `box` in tokens.stylex.ts.
    - Icons (12 Dec, Hayden picked A Tiles): heading icons sit in a 20px coloured square with a white 13px line icon; fact icons are plain grey line icons. One line icon set, stroke 2.
    - Sidebar and top bar (12 Dec, Hayden picked C Mixed): sidebar one step darker than the page, no divider lines, icons kept on every item, blue top bar.
+   - States (12 Dec, Hayden's mix): normal solid grey; hover a thin grey outline; pressed turns solid blue; selected solid blue; keyboard focus a light blue ring inside; disabled hollow with an outline and faint text.
+   - Foundation complete 12 Dec. Next: stress tests (step 3).
 2. **Data**: the new app talks to the same Supabase `api` with the same sign in (`dp_token`), and has a demo mode with the same made up people.
 3. **Stress tests**: build each main screen once in the new parts, with demo data, before wiring it: Calls, Leads, Board, Messages, Stats, Settings, Support, Card drops, Stock.
 4. **Wire screen by screen**, each with a feature checklist taken from the current app's code, and a check that every action still works.
