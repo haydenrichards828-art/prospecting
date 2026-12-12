@@ -20,6 +20,10 @@ Hayden's call (11 Dec): rebuild the look **and** the code, behind a switch, and 
    - Icons (12 Dec, Hayden picked A Tiles): heading icons sit in a 20px coloured square with a white 13px line icon; fact icons are plain grey line icons. One line icon set, stroke 2.
    - Sidebar and top bar (12 Dec, Hayden picked C Mixed): sidebar one step darker than the page, no divider lines, icons kept on every item, blue top bar.
    - States (12 Dec, Hayden's mix): normal solid grey; hover a thin grey outline; pressed turns solid blue; selected solid blue; keyboard focus a light blue ring inside; disabled hollow with an outline and faint text.
+   - Corners (12 Dec, Hayden picked A Square): no rounding anywhere.
+   - Depth (12 Dec, Hayden picked A Blocks): areas are separated by darker filled blocks 2px apart, never by lines.
+   - Empty, loading, error (12 Dec, Hayden picked A Plain): empty is one short bold line plus one blue button; loading is grey blocks in the shape of the content; error is a solid red bar with a few words and Retry.
+   - Motion (12 Dec, Hayden picked Smooth): about 0.3 seconds for things opening and closing; nothing moves on its own.
    - Foundation complete 12 Dec. Next: stress tests (step 3).
 2. **Data**: the new app talks to the same Supabase `api` with the same sign in (`dp_token`), and has a demo mode with the same made up people.
 3. **Stress tests**: build each main screen once in the new parts, with demo data, before wiring it: Calls, Leads, Board, Messages, Stats, Settings, Support, Card drops, Stock.
