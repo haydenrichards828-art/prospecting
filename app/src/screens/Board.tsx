@@ -10,6 +10,7 @@ import { Icon, Menu, Tag, useAsk, type TagKind } from '../ui/parts';
 import { aerial, dayK3, dueIn, isDemo, money, send, toast, todayKey, type LeadStore, type Raw } from '../live';
 import { loadPipe, setStage, usePipe } from '../pipe';
 import type { Lead } from '../data';
+import { openAdd } from '../ui/addperson';
 
 type K = 'ld' | 'ap' | 'ls';
 export type Pick = { lead?: number; deal?: number };
@@ -114,7 +115,7 @@ export function Board({ store, pick, setPick, onGo }: { store: LeadStore; pick: 
       if (l.property_id) return setStage(l.property_id, stage, ask, () => store.refresh());
       const a = addrParts(l), where = stage === 'appraisal' ? 'Appraisals' : 'Listings';
       if (isDemo()) { toast('Moved to ' + where); return; }
-      if (!(a.house_number && a.street && a.suburb)) return oldApp(`lead=${c.id}&do=move-${stage}`);
+      if (!(a.house_number && a.street && a.suburb)) return openAdd({ kind: stage as 'appraisal' | 'listed', fill: { name: l.name, phone: l.phone, addr: [[a.house_number, a.street].filter(Boolean).join(' '), a.suburb && a.suburb.toLowerCase().replace(/\b\w/g, (x: string) => x.toUpperCase())].filter(Boolean).join(', '), suburb: a.suburb, lead_id: c.id, src: LSRC[l.source] || '' } });
       try { await send('add_pipeline', { ...a, owner_name: l.name || '', phone: l.phone || '', stage, source: LSRC[l.source] || 'other', lead_id: c.id }); toast('Moved to ' + where); store.refresh(); loadPipe(); }
       catch (e) { toast((e as Error).message); } return; }
     if (to === 'ld') { const x = c.x || {};
@@ -134,7 +135,7 @@ export function Board({ store, pick, setPick, onGo }: { store: LeadStore; pick: 
           <span {...stylex.props(b.grow)} />
           <button {...stylex.props(b.tile, (qOpen[k] || !!q[k]) && b.tileOn)} aria-label={find} title={find} aria-expanded={qOpen[k] || !!q[k]} onClick={() => { if (qOpen[k] || q[k]) { setQ({ ...q, [k]: '' }); setQOpen({ ...qOpen, [k]: false }); } else setQOpen({ ...qOpen, [k]: true }); }}><Icon name="search" /></button>
           <button {...stylex.props(b.tile, how !== OPTS[k][0][0] && b.tileOn)} aria-label={'Sort: ' + hl} title={'Sort: ' + hl} aria-haspopup="menu" onClick={e => setMenu({ k, at: e.currentTarget })}><Icon name="sort" /></button>
-          <button {...stylex.props(b.tile, b.add)} aria-label={'Add to ' + title} title={'Add to ' + title} onClick={() => oldApp('add=' + add)}><Icon name="plus" /></button>
+          <button {...stylex.props(b.tile, b.add)} aria-label={'Add to ' + title} title={'Add to ' + title} onClick={() => openAdd(add === 'lead' ? { kind: 'lead', side: 'seller' } : { kind: add as 'appraisal' | 'listed' })}><Icon name="plus" /></button>
         </div>
         {(qOpen[k] || !!q[k]) && <label {...stylex.props(b.find)}><Icon name="search" px={14} />
           <input autoFocus type="search" placeholder={find} value={q[k]} {...stylex.props(b.input)} onChange={e => setQ({ ...q, [k]: e.target.value })}

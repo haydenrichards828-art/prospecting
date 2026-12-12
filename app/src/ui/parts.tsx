@@ -30,7 +30,7 @@ const f = stylex.create({
   body: { flexGrow: 1, overflow: 'auto', minHeight: 0 },
 });
 
-export function Frame({ side, title, children, panel, actions, onBack }: { side: ReactNode; title: string; children: ReactNode; panel?: ReactNode; actions?: ReactNode; onBack?: () => void }) {
+export function Frame({ side, title, children, panel, actions, onBack, onAdd }: { side: ReactNode; title: string; children: ReactNode; panel?: ReactNode; actions?: ReactNode; onBack?: () => void; onAdd?: () => void }) {
   return <div {...stylex.props(f.app)}>
     <nav {...stylex.props(f.side)}>{side}</nav>
     <main {...stylex.props(f.main)}>
@@ -38,7 +38,7 @@ export function Frame({ side, title, children, panel, actions, onBack }: { side:
         {onBack ? <h1 {...stylex.props(f.title)}><button {...stylex.props(f.back)} onClick={onBack} aria-label="Back to the list"><Icon name="back" px={18} />{title}</button></h1> : <h1 {...stylex.props(f.title)}>{title}</h1>}
         {actions}
         <div {...stylex.props(f.search)}><Icon name="search" px={14} />Search everything</div>
-        <button {...stylex.props(f.addBtn)} aria-label="Add"><Icon name="plus" /></button>
+        <button {...stylex.props(f.addBtn)} aria-label="Add a person" title="Add a person" onClick={onAdd}><Icon name="plus" /></button>
       </header>
       <div {...stylex.props(f.body)}>{children}</div>
     </main>

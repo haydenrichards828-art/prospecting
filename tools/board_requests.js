@@ -36,7 +36,7 @@ const WRITES = /^(set_stage|add_pipeline|make_lead|lead_note|save_lead|set_value
     if (move.yes) await p.click(`button:has-text("${move.yes}")`).catch(() => {});
     if (move.undo) { await p.waitForTimeout(400); await p.click('button:has-text("Undo")', { timeout: 3000 }).catch(e => console.log('   (' + app + ' had no Undo: ' + e.message.split('\n')[0] + ')')); }
     await p.waitForTimeout(move.wait || 1200);
-    const url = left || p.url(); await c.close(); return { sent, url }; }
+    const url = left || p.url(), form = app === 'v2' ? await p.isVisible('[role=dialog] >> text="Move to Appraisals"').catch(() => false) : null; await c.close(); return { sent, url, form }; }
 
   const MOVES = [
     { name: 'a lead with an address to Appraisals (adds the home)', who: 'Nina Patel', from: 'ld', to: 'ap' },
@@ -53,5 +53,5 @@ const WRITES = /^(set_stage|add_pipeline|make_lead|lead_note|save_lead|set_value
     const same = JSON.stringify(o.sent) === JSON.stringify(n.sent);
     console.log(`  ${same ? 'ok  ' : 'FAIL'} ${m.name}: ${o.sent.length ? o.sent.map(x => x.action).join(', ') : 'nothing sent'}`);
     if (!same) { bad++; console.log('       current: ' + JSON.stringify(o.sent) + '\n       new:     ' + JSON.stringify(n.sent)); }
-    if (m.who === 'Jo Smith' && !/lead=\d+&do=move-appraisal/.test(n.url)) { bad++; console.log('  FAIL the new version should open the current app\'s move form, went to ' + n.url); } }
+    if (m.who === 'Jo Smith' && !n.form) { bad++; console.log('  FAIL the new version should open the move form for Jo Smith'); } }
   await b.close(); console.log(bad ? `   ${bad} board move(s) differ` : '   every board move sends the same as the current app'); process.exit(bad ? 1 : 0); })();

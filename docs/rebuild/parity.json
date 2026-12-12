@@ -5,9 +5,10 @@
   "from": "js/40-facts.js, js/46-delete-note.js, js/73-note-files.js"
  },
  "add_person": {
-  "status": "todo",
+  "status": "v2",
   "screen": "Add person",
-  "from": "js/04-people-openhomes.js, js/18-add-person.js"
+  "from": "js/04-people-openhomes.js, js/18-add-person.js",
+  "note": "Add person form (13 Dec)"
  },
  "add_pipeline": {
   "status": "v2",
@@ -328,9 +329,10 @@
   "from": "index.html"
  },
  "reminder": {
-  "status": "todo",
+  "status": "v2",
   "screen": "Add person",
-  "from": "js/04-people-openhomes.js"
+  "from": "js/04-people-openhomes.js",
+  "note": "Booked call backs added by hand: change the time or cancel (13 Dec)"
  },
  "remove_listing": {
   "status": "todo",
@@ -398,9 +400,10 @@
   "from": "index.html"
  },
  "search": {
-  "status": "todo",
+  "status": "v2",
   "screen": "Search",
-  "from": "js/06-fixes-20nov.js, js/07-crm-callsheets.js, js/09-tracking-instant.js, js/18-add-person.js, js/62-drop-around.js"
+  "from": "js/06-fixes-20nov.js, js/07-crm-callsheets.js, js/09-tracking-instant.js, js/18-add-person.js, js/62-drop-around.js",
+  "note": "The Add person form finds the house and spots a number already on a lead (13 Dec); the Search screen is still current"
  },
  "seen_matches": {
   "status": "v2",

@@ -20,6 +20,7 @@ const SCREENS = {
   // not rebuilt yet: listed so its work starts from the full list (the new version has no board, so every control is "?")
   'Board': { old: async p => { await p.evaluate(() => sideGo('board')); }, v2: 'board' },
   'Call screen': { old: async p => { await p.evaluate(() => setView('call')); }, v2: 'calls', v2open: async p => { await p.evaluate(() => { localStorage.setItem('dp_view', 'call'); }); await p.reload(); await p.waitForTimeout(1200); } },
+  'Add person': { old: async p => { await p.evaluate(() => AD16.open('seller')); }, oldScope: '#sheet', v2: 'leads', v2open: async p => { await p.click('header button[aria-label="Add a person"]'); }, v2Scope: '[role=dialog]' },
   'Call list': { old: async p => { await p.evaluate(() => setView('list')); }, v2: 'calls', v2open: async p => { await p.evaluate(() => { localStorage.setItem('dp_view', 'list'); }); await p.reload(); await p.waitForTimeout(1200); } },
 };
 async function grab(p, scope) { return p.evaluate(sc => { const root = sc ? document.querySelector(sc) : document;
@@ -30,10 +31,10 @@ async function grab(p, scope) { return p.evaluate(sc => { const root = sc ? docu
   for (const [name, s] of Object.entries(SCREENS)) {
     const o = await b.newPage({ viewport: { width: 1440, height: 900 } }); await o.route(/^https?:\/\/(?!localhost)/, r => r.abort());
     await o.goto('http://localhost:8765/index.html#demo'); await o.waitForTimeout(1800); await s.old(o); await o.waitForTimeout(900);
-    const oldC = [...new Set((await grab(o, name === 'Lead panel' ? '#sheet' : '#main')).map(shape))]; await o.close();
+    const oldC = [...new Set((await grab(o, s.oldScope || (name === 'Lead panel' ? '#sheet' : '#main'))).map(shape))]; await o.close();
     const n = await b.newPage({ viewport: { width: 1440, height: 900 } }); await n.route(/^https?:\/\/(?!localhost)/, r => r.abort());
     await n.goto(`http://localhost:8765/v2/index.html?tab=${s.v2}&demo=1`); await n.waitForTimeout(1200); if (s.v2open) { await s.v2open(n); await n.waitForTimeout(500); }
-    const newC = [...new Set((await grab(n, name === 'Lead panel' ? 'aside' : 'main')).map(shape))]; await n.close();
+    const newC = [...new Set((await grab(n, s.v2Scope || (name === 'Lead panel' ? 'aside' : 'main'))).map(shape))]; await n.close();
     out[name] = { oldC, newC }; }
   await b.close();
   const list = fs.existsSync(LIST) ? JSON.parse(fs.readFileSync(LIST, 'utf8')) : {}; let bad = 0, todo = 0;

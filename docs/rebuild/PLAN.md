@@ -57,6 +57,8 @@ controls matched, 7 drag cases send the same as the current app. Still in the cu
 (?add=lead|appraisal|listed), a deal with nobody on it (?home=ID), the move form for a lead with no address (&do=move-...),
 and the narrow screen edge tabs (comes with the phone layout).
 Calls (13 Dec): built, see docs/rebuild/calls.md for what is done and what still opens the current app.
+Add person (13 Dec): built (app/src/ui/addperson.tsx). Opens from the top bar +, the board's column adds, the call
+list, Booked call backs and a board move with no address. tools/add_requests.js (check 23): 6 cases match.
 Only real decisions go to Hayden: database changes, dropping anything, and design choices his taste profile doesn't settle
 (build the best guess, show him).
 
