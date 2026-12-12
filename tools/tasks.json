@@ -9,7 +9,7 @@
  },
  "desktop: Book an appraisal from a call": {
   "effort": 4,
-  "screens": 3
+  "screens": 2
  },
  "desktop: Book a call back": {
   "effort": 3,
@@ -28,12 +28,12 @@
   "screens": 1
  },
  "desktop: Move a lead to appraisals with the menu": {
-  "effort": 2,
+  "effort": 3,
   "screens": 2
  },
  "desktop: Plan a card drop walk": {
-  "effort": 2,
-  "screens": 1
+  "effort": 3,
+  "screens": 2
  },
  "phone: Log a no answer and move to the next call": {
   "effort": 2,
@@ -45,7 +45,7 @@
  },
  "phone: Book an appraisal from a call": {
   "effort": 4,
-  "screens": 3
+  "screens": 2
  },
  "phone: Book a call back": {
   "effort": 3,
@@ -60,7 +60,7 @@
   "screens": 2
  },
  "phone: Move a lead to appraisals with the menu": {
-  "effort": 2,
+  "effort": 3,
   "screens": 2
  }
 }
