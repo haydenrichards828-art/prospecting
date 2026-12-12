@@ -60,4 +60,5 @@ const extra: Lead[] = Array.from({ length: 34 }, (_, i) => {
     next: ['Follow up', 'Call', 'Book appraisal', 'Send homes'][i % 4], when: g === 'Overdue' ? (i % 9 ? `${(i % 9) + 1} days late` : '1 day late') : g === 'Today' ? 'Today' : g === 'Next 7 days' ? `${['Mon', 'Tue', 'Wed', 'Thu', 'Fri'][i % 5]} ${14 + (i % 5)} Dec` : 'Mar 2027',
     group: g, noteAt: `${(i % 27) + 1} Nov`, note: ['No answer, left a message.', 'Keen, waiting on the bank.', 'Asked for recent sales nearby.', 'Will decide after Christmas.'][i % 4], spoke: 'Spoke 2 weeks ago' };
 });
-export const LEADS: Lead[] = [...BASE, ...extra];
+// each made up lead's last note as a real note with an id, so the demo shows the same note buttons as real leads
+export const LEADS: Lead[] = [...BASE, ...extra].map(l => ({ ...l, notes: l.notes ?? (l.note ? [{ id: l.id * 100, at: l.noteAt || '', body: l.note }] : []) }));

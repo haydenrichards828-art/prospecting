@@ -39,6 +39,20 @@ Hayden's call (11 Dec): rebuild the look **and** the code, behind a switch, and 
 5. **Switch** in the current app's Settings; Hayden first, then Marlowe.
 6. **Default** the new app; the old one stays reachable for a while, then retires.
 
+## How nothing gets missed (13 Dec, Hayden: "how can we guarantee that you don't miss anything")
+
+Three lists that a program makes and checks, so it doesn't rely on memory:
+1. docs/rebuild/parity.json (tools/parity.js): every request the current app can send to the server, by screen, each marked
+   v2 (the new version sends it), current (still done in the current app), dropped (only with Hayden's yes) or todo. The check
+   fails when the current app sends something the list doesn't mention, or when something marked v2 isn't sent.
+2. docs/rebuild/controls.json (tools/controls.js): every button, link and box on each rebuilt screen of the current app, and
+   which control in the new version does its job. Fails when a current control has no match.
+3. Request tests: each action done in both apps sends the same thing, field by field (the /tmp tests of 13 Dec become tools/).
+What the lists can't see: controls behind a menu, or only shown in a state the demo doesn't reach (a lead with duplicates, a
+tag bar when no demo lead has tags). Each screen's work starts by reading its current code for those, and adds them by hand.
+Only real decisions go to Hayden: database changes, dropping anything, and design choices his taste profile doesn't settle
+(build the best guess, show him).
+
 ## Rules for any builder
 - Design and code change only; nothing added to or removed from what the app can do.
 - Hard rule: negatives left, positives right. No sentences on screens. Hayden's taste (`.github/lanes/taste.md`) wins over Linear's.

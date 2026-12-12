@@ -1,0 +1,31 @@
+{
+ "Leads list": {
+  "Overdue #": "v2: Overdue #",
+  "<person row>": "v2: <person row>",
+  "Today #": "v2: Today #",
+  "Next #days #": "v2: Next #days #",
+  "Later #": "v2: Later #"
+ },
+ "Lead panel": {
+  "Edit their details": "v2: Edit their details",
+  "Seller or buyer": "v2: Role: Seller. Change",
+  "Change status": "v2: Stage: Lead. Change",
+  "Hand over or refer": "v2: Hand over or refer",
+  "Full screen": "v2: Full screen",
+  "Close": "v2: Close",
+  "Follow up <day>": "v2: Follow up <day>",
+  "Appraisal Book one": "v2: Appraisal: Not yet",
+  "Add a tag": "v2: Tag",
+  "Call #": "v2: #",
+  "Text": "v2: Text them",
+  "Timeframe #\u2013#months": "v2: Timeframe #to #months",
+  "Motivation Has subdivided the block and wants to s": "v2: Motivation Has subdivided the block",
+  "Their price Add": "v2: Their price Add",
+  "Wants to buy Add": "v2: Wants to buy Add",
+  "Add a photo or file to this note": "v2: Add a photo or file to this note",
+  "Edit note": "v2: Edit note",
+  "Delete note": "v2: Delete note",
+  "Add a note": "v2: Add a note",
+  "Photo or file": "v2: Add a photo or file"
+ }
+}
