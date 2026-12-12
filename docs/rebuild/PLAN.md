@@ -28,7 +28,9 @@ Hayden's call (11 Dec): rebuild the look **and** the code, behind a switch, and 
    - Tags on a person (12 Dec, Hayden not sure; set to A Coloured blocks to match his taste for bold meaning colours, change if he dislikes it).
    - Numbers (12 Dec, Hayden picked C Short): every digit the same width, and prices shortened ($1.33m, $925k).
    - Phone menu (12 Dec, Hayden picked A): five tabs at the bottom (Calls, Leads, Pipeline, Board, More).
-   - Foundation complete 12 Dec. Next: stress tests (step 3).
+   - Foundation complete 12 Dec.
+   - Foundation applied to the shared parts (12 Dec): blue top bar with the page's buttons on it (the main one white, the rest a deeper blue), sidebar a step darker with no line, lists and the person panel as blocks 2px apart with no lines, square corners everywhere, tags as solid colour blocks.
+3. Stress tests, progress: Calls and the pipeline lists (11 Dec), Leads (12 Dec: one line rows 32 high, groups fit the screen with the arrow under a group, person panel beside the list, about 40 made up people). Next: Board, Messages, Stats, Settings, Support, Card drops, Stock. Next: stress tests (step 3).
 2. **Data**: the new app talks to the same Supabase `api` with the same sign in (`dp_token`), and has a demo mode with the same made up people.
 3. **Stress tests**: build each main screen once in the new parts, with demo data, before wiring it: Calls, Leads, Board, Messages, Stats, Settings, Support, Card drops, Stock.
 4. **Wire screen by screen**, each with a feature checklist taken from the current app's code, and a check that every action still works.
