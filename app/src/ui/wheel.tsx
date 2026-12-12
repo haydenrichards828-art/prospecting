@@ -21,7 +21,7 @@ const s = stylex.create({
   wheels: { position: 'relative', display: 'flex', gap: '2px', height: '180px', backgroundColor: color.side, overflow: 'hidden' },
   band: { position: 'absolute', left: 0, right: 0, top: '72px', height: '36px', backgroundColor: color.selected, pointerEvents: 'none' },
   col: { position: 'relative', flex: '1', overflowY: 'auto', scrollSnapType: 'y mandatory', scrollbarWidth: 'none', outline: 'none',
-    maskImage: 'linear-gradient(transparent, #000 30%, #000 70%, transparent)', WebkitMaskImage: 'linear-gradient(transparent, #000 30%, #000 70%, transparent)' },
+    maskImage: 'linear-gradient(transparent, currentColor 30%, currentColor 70%, transparent)', WebkitMaskImage: 'linear-gradient(transparent, currentColor 30%, currentColor 70%, transparent)' },
   day: { flex: '2.4' },
   pad: { display: 'block', height: '72px' },
   item: { height: '36px', lineHeight: '36px', textAlign: 'center', scrollSnapAlign: 'center', fontSize: '15px', color: color.text3, cursor: 'pointer', whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums', userSelect: 'none' },
