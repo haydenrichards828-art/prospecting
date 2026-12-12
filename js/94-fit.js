@@ -2,6 +2,8 @@
 // Leads, Appraisals and Listings on a computer: each open group shows as many people as fit the screen, the most
 // urgent group first (Overdue keeps the most), and a small arrow under a group shows the rest. Opening a group is the
 // one time the list may scroll; the arrow turns up to close it again. Same arrow as the call screen (js/93-pipe-list.js).
+// An open group shows only the arrow at the bottom (Hayden, 12 Dec: one dropdown, the bottom one); tapping its bar
+// still folds it, and a folded group keeps its chevron so it shows it opens.
 // Re-fits after every redraw, when a group bar is folded, and when the list changes size (a lead docked beside it).
 (function(){
   S.fit94 = S.fit94 || {};
@@ -70,6 +72,7 @@
 
   const st = document.createElement('style');
   st.textContent = `html body #main .ltab3>.cut94{display:none!important}
+html body #main .ltab3 .lgb3:not(.shut45) .cv45,html body #main .ltab3 .gh44:not(.shut45) .cv45{display:none!important}
 html body #main .ltab3>button.mr94{display:flex;align-items:center;justify-content:center;width:100%;height:20px;margin:2px 0 0;padding:0;border:0;border-radius:0;background:none;color:#8b95a3;cursor:pointer;min-height:0}
 html body #main .ltab3>button.mr94:hover{color:#eef1f5}
 html body #main .ltab3>button.mr94:focus-visible{outline:2px solid #93c0ff;outline-offset:-2px}`;

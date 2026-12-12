@@ -70,7 +70,7 @@ const l = stylex.create({
 export const ColHead = ({ cols }: { cols: string[] }) => <div {...stylex.props(l.cols, l.colHead)}>{cols.map(c => <span key={c}>{c}</span>)}</div>;
 export const GroupBar = ({ name, n, edge, hot, shut, onToggle }: { name: string; n: number; edge?: string; hot?: boolean; shut?: boolean; onToggle?: () => void }) =>
   <button {...stylex.props(l.group, edge ? l.edge(edge) : null)} onClick={onToggle} aria-expanded={!shut}>{name}<span {...stylex.props(l.count, hot && l.countHot)}>{n}</span>
-    {onToggle && <span {...stylex.props(l.chev, shut && l.chevShut)}><Icon name="down" /></span>}</button>;
+    {onToggle && shut && <span {...stylex.props(l.chev, l.chevShut)}><Icon name="down" /></span>}</button>;   // open groups use the arrow underneath only (Hayden, 12 Dec)
 export const Row = ({ name, place, next, when, late, on, onClick }: { name: string; place: string; next: string; when?: string; late?: boolean; on?: boolean; onClick: () => void }) =>
   <button {...stylex.props(l.cols, l.row, on && l.rowOn)} onClick={onClick}>
     <span {...stylex.props(l.name)}>{name}</span><span {...stylex.props(l.dim)}>{place}</span>
