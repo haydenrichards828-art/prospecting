@@ -22,10 +22,10 @@ const f = stylex.create({
   navOn: { backgroundColor: { default: color.selected, ':hover': color.selected }, color: color.selectedText },
   grow: { flexGrow: 1 },
   main: { display: 'flex', flexDirection: 'column', minWidth: 0, minHeight: 0 },
-  head: { display: 'flex', alignItems: 'center', gap: space.s3, height: '48px', paddingInline: space.s5, backgroundColor: color.accent, color: color.onColour, flexShrink: 0 },
+  head: { display: 'flex', alignItems: 'center', gap: space.s3, height: '48px', paddingInline: space.s5, backgroundColor: color.bg, color: color.text1, flexShrink: 0 },   // same as the page (Hayden, 12 Dec: the blue bar didn't look nice)
   title: { fontSize: size.xl, fontWeight: 600, margin: 0, flexGrow: 1, letterSpacing: '-0.02em' },
-  search: { display: 'flex', alignItems: 'center', gap: space.s3, height: '32px', width: '220px', paddingInline: space.s4, borderRadius: radius.control, backgroundColor: color.accentDeep, color: color.accentText, fontSize: size.sm },
-  addBtn: { width: '32px', height: '32px', display: 'grid', placeItems: 'center', borderRadius: radius.control, borderWidth: 0, backgroundColor: { default: color.accentDeep, ':hover': color.accentDeepHover }, color: color.onColour, cursor: 'pointer', ...press },
+  search: { display: 'flex', alignItems: 'center', gap: space.s3, height: '32px', width: '220px', paddingInline: space.s4, borderRadius: radius.control, backgroundColor: color.surface, color: color.text3, fontSize: size.sm },
+  addBtn: { width: '32px', height: '32px', display: 'grid', placeItems: 'center', borderRadius: radius.control, borderWidth: 0, backgroundColor: { default: color.accent, ':hover': color.accentHover }, color: color.onColour, cursor: 'pointer', ...press },
   body: { flexGrow: 1, overflow: 'auto', minHeight: 0 },
 });
 
@@ -174,11 +174,11 @@ const g = stylex.create({
 });
 export const Tag = ({ kind, children }: { kind: TagKind; children: ReactNode }) => <span {...stylex.props(g.tag, g[kind])}>{children}</span>;
 
-// ---- buttons on the blue top bar: the main one white, the rest a deeper blue; Filter shows how many are on ----
+// ---- buttons in the top bar: solid grey, the main one blue; Filter shows how many are on ----
 const hb = stylex.create({
-  btn: { display: 'inline-flex', alignItems: 'center', gap: space.s3, height: '32px', paddingInline: space.s4, borderWidth: 0, borderRadius: radius.control, backgroundColor: { default: color.accentDeep, ':hover': color.accentDeepHover }, color: color.onColour, fontSize: size.sm, fontWeight: 600, cursor: 'pointer', fontVariantNumeric: 'tabular-nums', ...press },
-  main: { backgroundColor: { default: color.onColour, ':hover': color.text1 }, color: color.accent },
-  n: { minWidth: '18px', height: '18px', display: 'grid', placeItems: 'center', backgroundColor: color.onColour, color: color.accent, fontSize: size.xs, fontWeight: 700 },
+  btn: { display: 'inline-flex', alignItems: 'center', gap: space.s3, height: '32px', paddingInline: space.s4, borderWidth: 0, borderRadius: radius.control, backgroundColor: { default: color.raised, ':hover': color.raised2 }, color: color.text1, fontSize: size.sm, fontWeight: 600, cursor: 'pointer', fontVariantNumeric: 'tabular-nums', ...press },
+  main: { backgroundColor: { default: color.accent, ':hover': color.accentHover }, color: color.onColour },
+  n: { minWidth: '18px', height: '18px', display: 'grid', placeItems: 'center', backgroundColor: color.accent, color: color.onColour, fontSize: size.xs, fontWeight: 700 },
 });
 export const HeadButton = ({ icon, label, main, count, onClick }: { icon: string; label: string; main?: boolean; count?: number; onClick?: () => void }) =>
   <button {...stylex.props(hb.btn, main && hb.main)} onClick={onClick}><Icon name={icon} px={14} />{label}{count ? <span {...stylex.props(hb.n)}>{count}</span> : null}</button>;

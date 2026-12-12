@@ -18,7 +18,7 @@ Hayden's call (11 Dec): rebuild the look **and** the code, behind a switch, and 
    - Type (12 Dec, Hayden picked B): four sizes only, 20 / 14 / 13 / 12. Headings weight 600 at -0.02em. In `size` in tokens.stylex.ts.
    - Sizes and spacing (12 Dec, Hayden picked A Compact): rows 32, buttons and inputs 40, gaps between sections 12. In `box` in tokens.stylex.ts.
    - Icons (12 Dec, Hayden picked A Tiles): heading icons sit in a 20px coloured square with a white 13px line icon; fact icons are plain grey line icons. One line icon set, stroke 2.
-   - Sidebar and top bar (12 Dec, Hayden picked C Mixed): sidebar one step darker than the page, no divider lines, icons kept on every item, blue top bar.
+   - Sidebar and top bar (12 Dec, Hayden picked C Mixed): sidebar one step darker than the page, no divider lines, icons kept on every item. Top bar: blue at first, then the same colour as the page (Hayden, 12 Dec: the blue didn't look nice), with no Call N due button (useless).
    - States (12 Dec, Hayden's mix): normal solid grey; hover a thin grey outline; pressed turns solid blue; selected solid blue; keyboard focus a light blue ring inside; disabled hollow with an outline and faint text.
    - Corners (12 Dec, Hayden picked A Square): no rounding anywhere.
    - Depth (12 Dec, Hayden picked A Blocks): areas are separated by darker filled blocks 2px apart, never by lines.
@@ -30,7 +30,7 @@ Hayden's call (11 Dec): rebuild the look **and** the code, behind a switch, and 
    - Phone menu (12 Dec, Hayden picked A): five tabs at the bottom (Calls, Leads, Pipeline, Board, More).
    - Foundation complete 12 Dec.
    - Alignment (12 Dec, Hayden: "what about alignment"): everything on a page starts 16px from its edge (title, column headings, group bars, rows, and the same inside the person panel); words inside a filled block start 12px in; sidebar sub items line up with their parent's words; every control in a row is the same height and centred. tools/v2_align.js (check.sh step 16) measures it.
-   - Foundation applied to the shared parts (12 Dec): blue top bar with the page's buttons on it (the main one white, the rest a deeper blue), sidebar a step darker with no line, lists and the person panel as blocks 2px apart with no lines, square corners everywhere, tags as solid colour blocks.
+   - Foundation applied to the shared parts (12 Dec): top bar the same colour as the page, its buttons solid grey and the main one (Add) blue, sidebar a step darker with no line, lists and the person panel as blocks 2px apart with no lines, square corners everywhere, tags as solid colour blocks.
 3. Stress tests, progress: Calls and the pipeline lists (11 Dec), Leads (12 Dec: one line rows 32 high, groups fit the screen with the arrow under a group, person panel beside the list, about 40 made up people). Next: Board, Messages, Stats, Settings, Support, Card drops, Stock. Next: stress tests (step 3).
 2. **Data**: the new app talks to the same Supabase `api` with the same sign in (`dp_token`), and has a demo mode with the same made up people.
 3. **Stress tests**: build each main screen once in the new parts, with demo data, before wiring it: Calls, Leads, Board, Messages, Stats, Settings, Support, Card drops, Stock.

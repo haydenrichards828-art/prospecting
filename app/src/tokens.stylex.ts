@@ -18,8 +18,6 @@ export const color = stylex.defineConsts({
   shade: 'var(--p-shade)',
   accent: 'var(--p-accent)',
   accentHover: 'var(--p-accentHover)',
-  accentDeep: 'var(--p-accentDeep)',
-  accentDeepHover: 'var(--p-accentDeepHover)',
   accentText: 'var(--p-accentText)',
   accentSoft: 'var(--p-accentSoft)',
   selected: 'var(--p-selected)',

@@ -36,4 +36,3 @@ export function LeadsList({ open, setOpen }: { open: number | null; setOpen: (id
   </div>;
 }
 
-export const dueCount = () => LEADS.filter(l => l.group === 'Overdue' || l.group === 'Today').length;

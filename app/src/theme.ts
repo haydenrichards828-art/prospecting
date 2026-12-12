@@ -30,7 +30,7 @@ export function makeTheme({ base, accent, contrast }: ThemeInput, meaning: Recor
     bg: at(0), side: at(-4),   // sidebar one step darker than the page (Hayden's C Mixed, 12 Dec)
      surface: at(3), hover: at(5), raised: at(8), raised2: at(13), line: at(8, 0.8), lineStrong: at(15, 0.8),
     text1: txt(95), text2: txt(72), text3: txt(56), text4: txt(42), onColour: '#ffffff', shade: 'rgba(0,0,0,0.5)',
-    accent: acc(0), accentHover: acc(6), accentDeep: acc(-9), accentDeepHover: acc(-4),   // boxes on the blue top bar
+    accent: acc(0), accentHover: acc(6),
      accentText: light(accent), accentSoft: '#162544', selected: '#162544', selectedText: '#93c0ff',   // selected tabs and rows: a true soft blue, as in the old version (Hayden, 11 Dec: blue, not violet)
   };
   for (const [n, h] of Object.entries(meaning)) { t[n] = h; t[n + 'Text'] = light(h); }

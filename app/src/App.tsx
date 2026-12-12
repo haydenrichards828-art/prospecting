@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Frame, Brand, NavItem, Grow, HeadButton } from './ui/parts';
-import { LeadsList, LeadPanel, dueCount } from './screens/Leads';
+import { LeadsList, LeadPanel } from './screens/Leads';
 import { LEADS } from './data';
 import { PipelineList, PersonPanel } from './screens/Pipeline';
 import { DEALS } from './data';
@@ -25,7 +25,7 @@ export default function App() {
   const d = DEALS.find(x => x.id === open), lead = tab === 'leads' ? LEADS.find(x => x.id === open) : undefined;
   if (q.get('view') === 'buttons') return <Buttons />;
   return <Frame title={TITLE[tab]}
-    actions={tab === 'leads' && <><HeadButton icon="phone" label={`Call ${dueCount()} due`} main /><HeadButton icon="filter" label="Filter" /></>}
+    actions={tab === 'leads' && <HeadButton icon="filter" label="Filter" />}
     side={<><Brand />
       <NavItem icon="phone" label="Calls" on={tab === 'calls'} onClick={() => go('calls')} />
       <NavItem icon="appr" label="Pipeline" />
