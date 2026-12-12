@@ -7,6 +7,8 @@ import { type LeadStore, type Raw, toast, isDemo } from '../live';
 import { handOver } from '../handover';
 import { DetailsForm, TYPES, type Det } from '../ui/details';
 import { NotesPanel } from '../ui/notes';
+import { Matches } from '../ui/matches';
+import { matchesFor, newMatches, hasCriteria, pitch, smsLink, type Match } from '../matches';
 import { TimeframeEdit, TextEdit, PriceEdit, BuyEdit, showMoney, type BuyRaw } from '../ui/factedit';
 import { TagPicker, dayKey } from '../ui/pickers';
 import { TimeWheel } from '../ui/wheel';
@@ -150,6 +152,16 @@ export function LeadPanel({ l, store, onClose }: { l: Lead; store?: LeadStore; o
   const buyRaw: BuyRaw = (r1.buy && typeof r1.buy === 'object' ? r1.buy : {}) as BuyRaw, hasBuy = isDemo() ? !!l.buy : Object.keys(buyRaw).length > 0;
   const known = [!!l.timeframe, !!l.motivation, !!l.theirPrice, hasBuy].filter(Boolean).length;
   async function saveFact(f: Raw, demo: Raw) { setFact(null); await store?.change(l.id, 'save_lead', { id: l.id, lead: f }, { raw: f, demo }); }
+  // matching Dignam homes (index.html mcard, js/03 rejectMatch): New marks homes they haven't been shown; opening the lead
+  // tells the server they've now been seen (seen_matches), as the current app does
+  const listings = store?.listings || [];
+  const matches = isDemo() ? [] : matchesFor(r1, listings);
+  const [fresh, setFresh] = useState<number[]>([]);
+  useEffect(() => { if (isDemo() || !listings.length) return; const ids = newMatches(store?.raw(l.id) || {}, listings).map(x => +x.t.id);
+    setFresh(ids); if (ids.length) { send('seen_matches', { id: l.id, ids }).catch(() => {}); } }, [l.id, listings.length]);   // eslint-disable-line react-hooks/exhaustive-deps
+  async function noToHome(m: Match) { const prev = (store?.raw(l.id)?.buy || {}) as Raw, buy = { ...prev, no: [...new Set([...(prev.no || []), +m.t.id])] };
+    if (await store?.change(l.id, 'save_lead', { id: l.id, lead: { buy } }, { raw: { buy } }))
+      toast("Removed. It won't show for them again", { label: 'Undo', run: () => { store?.change(l.id, 'save_lead', { id: l.id, lead: { buy: prev } }, { raw: { buy: prev } }); } }); }
   async function del() { setEditing(false); if (await store?.remove(l.id, l.name)) onClose(); }
   const stage = STAGES.find(x => x[0] === (l.stage || 'Lead')) || STAGES[0];
   function pickStage(v: string) { setMenu(null); if (v === (l.stage || 'Lead')) return;
@@ -176,6 +188,8 @@ export function LeadPanel({ l, store, onClose }: { l: Lead; store?: LeadStore; o
       {fact === 'buy' && <BuyEdit value={buyRaw} onCancel={() => setFact(null)} onSave={b => saveFact({ buy: b }, { wants: Object.keys(b).length ? 'Edited' : undefined })} />}
     </Section>
     {l.buy && fact !== 'buy' && <Section title="Looking to buy" aside={<SectionButton label="Edit" onClick={() => setFact('buy')} />}><BuyStrip b={l.buy} /></Section>}
+    {!isDemo() && hasCriteria(r1.buy) && fact !== 'buy' && <Section title="Matching Dignam homes"><Matches list={matches} fresh={fresh} loaded={listings.length > 0}
+      sms={r1.phone ? m => smsLink(r1.phone, pitch(r1, m.t)) : undefined} onNo={noToHome} /></Section>}
     <Section title="Notes"><NotesPanel notes={l.notes || []} urls={urls} onAdd={addNote} onEdit={editNote} onDelete={deleteNote} onFiles={addFiles} onRemoveFile={removeFile} /></Section>
     {menu?.kind === 'fu' && <TimeWheel at={menu.at} title="Follow up" auto iso={fuDay && fuTime ? sydToISO(`${fuDay}T${fuTime.slice(0, 5)}`) : undefined} day={fuDay && !fuTime ? fuDay : undefined}
       onClose={() => setMenu(null)} onGo={v => setFollowUp(v.slice(0, 10), v.slice(11, 16))} />}

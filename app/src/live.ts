@@ -2,6 +2,7 @@
 // and the same rules the current Leads list uses (js/14-latest.js, js/57-leads.js, js/87-lead-head.js), so every row
 // shows what it shows there. ?demo=1, or not signed in, uses the made up data.
 import { useEffect, useRef, useState } from 'react';
+import { newMatches } from './matches';
 import { LEADS, type Lead } from './data';
 
 const API = 'https://hywtghpfhhvbygunokca.supabase.co/functions/v1/api';
@@ -36,8 +37,8 @@ function tier(l: Raw, t: Raw) { const b = l.buy || {}, desc = String(t.descripti
   for (const m of b.musts || []) { if (m === 'Double garage' && t.cars != null && +t.cars >= 2) continue;
     const rx = MUST_RX[m] || new RegExp(m.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i'); if (desc && !rx.test(desc)) return 0; }
   const subs = (b.suburbs || []).map((x: string) => x.toLowerCase()); return !subs.length || subs.includes(String(t.suburb || '').toLowerCase()) ? 1 : 2; }
-const toSend = (l: Raw, listings: Raw[]) => { if (!hasCriteria(l.buy)) return 0; const seen = new Set((l.seen_listings || []).map(Number));
-  return listings.filter(t => tier(l, t) === 1 && !seen.has(+t.id)).length; };
+// homes to send: new in-area matches, leaving out any they said no to (the current app's newMatches)
+const toSend = (l: Raw, listings: Raw[]) => newMatches(l, listings).length; void tier;
 const TFS: Record<string, string> = { Now: 'Now', '0–1 month': '0–1 mth', '1–3 months': '1–3 mths', '3–6 months': '3–6 mths', '6–12 months': '6–12 mths', '12+ months': '12+ months' };
 const ROLE: Record<string, Lead['role']> = { 'Potential Vendor': 'Seller', Buyer: 'Buyer', 'Buyer/Vendor': 'Buying and selling', Investor: 'Investor', 'Past Client': 'Past client', Other: 'Other' };
 const TORD: Record<string, number> = { Hot: 0, Warm: 1, Nurture: 2, Cold: 3 };
@@ -68,7 +69,7 @@ export function toLead(r: Raw, listings: Raw[] = []): Lead {
 }
 
 export type Load<T> = { data: T | null; error: string | null; signedOut: boolean };
-export type LeadStore = Load<Lead[]> & { raw: (id: number) => Raw | undefined; change: (id: number, action: string, body: Raw, patch: Raw) => Promise<boolean>; remove: (id: number, label: string) => Promise<boolean>; refresh: () => void };
+export type LeadStore = Load<Lead[]> & { raw: (id: number) => Raw | undefined; change: (id: number, action: string, body: Raw, patch: Raw) => Promise<boolean>; remove: (id: number, label: string) => Promise<boolean>; refresh: () => void; listings: Raw[] };
 export type { Raw };
 
 // a change: shown at once, sent with a key so a resend never saves twice (api_ops), put back if the server says no
@@ -118,5 +119,5 @@ export function useLeads(): LeadStore {
     toast(`${label} deleted`, { label: 'Undo', run: async () => { try { await send('restore_trash', { id: r.trash_id }); setRows(x => x && { ...x, raw: [...x.raw, before] }); toast('Brought back'); }
       catch (e) { toast("Couldn't bring it back. " + (e as Error).message); } } });
     return true; }
-  return { ...st, raw, change, remove, refresh };
+  return { ...st, raw, change, remove, refresh, listings: rows?.listings || [] };
 }
