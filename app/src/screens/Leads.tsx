@@ -7,6 +7,7 @@ import { type LeadStore, type Raw, toast, isDemo } from '../live';
 import { handOver } from '../handover';
 import { DetailsForm, TYPES, type Det } from '../ui/details';
 import { NotesPanel } from '../ui/notes';
+import { TimeframeEdit, TextEdit, PriceEdit, BuyEdit, showMoney, type BuyRaw } from '../ui/factedit';
 import { FollowUpPicker, TagPicker, ApptPicker, dayKey } from '../ui/pickers';
 import { usePipe, loadPipe, appr, apptTxt, sydToISO, sydInput } from '../pipe';
 import { upload, usable, links, bare, type NoteFile } from '../notefiles';
@@ -14,7 +15,7 @@ import { upload, usable, links, bare, type NoteFile } from '../notefiles';
 import { send } from '../live';
 import type { Note } from '../data';
 import { type Lead } from '../data';
-import { Menu, TopChip, ToolButton, BuyStrip, GroupBar, LeadHead, LeadRow, Panel, PanelTop, Section, Facts, Empty, type LeadRowData } from '../ui/parts';
+import { Known, SectionButton, Menu, TopChip, ToolButton, BuyStrip, GroupBar, LeadHead, LeadRow, Panel, PanelTop, Section, Facts, Empty, type LeadRowData } from '../ui/parts';
 
 type G = Lead['group'];
 const GROUPS: [G, string | undefined, boolean][] = [['Overdue', 'var(--p-late)', true], ['Today', 'var(--p-accent)', false], ['Next 7 days', undefined, false], ['Later', undefined, false], ['No date', undefined, false]];
@@ -140,6 +141,13 @@ export function LeadPanel({ l, store, onClose }: { l: Lead; store?: LeadStore; o
     try { await send('add_note', { lead_id: l.id, body }); } catch { /* the booking stands; the note is a nicety */ }
     if (!ok) toast("Booked, but the lead didn't update"); else toast('Appraisal booked ' + when);
     loadPipe(); store?.refresh(); }
+  // What we know (js/40-facts.js): tap a tile to edit it under the tiles; each saves the moment it's picked or saved
+  const [fact, setFact] = useState<'tf' | 'mo' | 'pr' | 'buy' | null>(null);
+  const [was2, setWas2] = useState(l.id); if (was2 !== l.id) { setWas2(l.id); setFact(null); }
+  const TFS: Record<string, string> = { Now: 'Now', '0–1 month': '0–1 mth', '1–3 months': '1–3 mths', '3–6 months': '3–6 mths', '6–12 months': '6–12 mths', '12+ months': '12+ months', Unknown: 'Unknown' };
+  const buyRaw: BuyRaw = (r1.buy && typeof r1.buy === 'object' ? r1.buy : {}) as BuyRaw, hasBuy = isDemo() ? !!l.buy : Object.keys(buyRaw).length > 0;
+  const known = [!!l.timeframe, !!l.motivation, !!l.theirPrice, hasBuy].filter(Boolean).length;
+  async function saveFact(f: Raw, demo: Raw) { setFact(null); await store?.change(l.id, 'save_lead', { id: l.id, lead: f }, { raw: f, demo }); }
   async function del() { setEditing(false); if (await store?.remove(l.id, l.name)) onClose(); }
   const stage = STAGES.find(x => x[0] === (l.stage || 'Lead')) || STAGES[0];
   function pickStage(v: string) { setMenu(null); if (v === (l.stage || 'Lead')) return;
@@ -155,8 +163,17 @@ export function LeadPanel({ l, store, onClose }: { l: Lead; store?: LeadStore; o
     <PanelTop name={l.name} role={l.role} status={stage[1]} statusColor={stage[2]} address={[l.address, l.suburb].filter(Boolean).join(", ")} spoke={l.spoke} phone={l.phone} followUp={fuLabel} tags={l.tags} onClose={onClose}
       acts={{ extra: <TopChip icon="house" label="Appraisal" value={ap.t} onClick={apTap} />, onStatus: at => setMenu({ at, kind: 'stage' }), onRole: at => setMenu({ at, kind: 'role' }), onFollowUp: at => setMenu({ at, kind: 'fu' }), onTag: at => setMenu({ at, kind: 'tag' }), onRemoveTag: removeTag }} tools={<><ToolButton icon="pencil" label="Edit their details" menu={false} on={editing} onClick={() => setEditing(x => !x)} /><ToolButton icon="send" label="Hand over or refer" onClick={at => setMenu({ at, kind: 'pass' })} /></>} />
     {editing && <Section title="Their details"><DetailsForm start={draft || det} onSave={saveDet} onCancel={() => { setEditing(false); setDraft(null); }} onDelete={del} /></Section>}
-    <Section title="What we know"><Facts items={[{ icon: 'clock', label: 'Timeframe', value: l.timeframe }, { icon: 'flag', label: 'Motivation', value: l.motivation }, { icon: 'trend', label: 'Their price', value: l.theirPrice }, { icon: 'house', label: 'Wants to buy', value: l.wants }]} /></Section>
-    {l.buy && <Section title="Looking to buy"><BuyStrip b={l.buy} /></Section>}
+    <Section title="What we know" aside={<Known n={known} of={4} />}>
+      <Facts items={[{ icon: 'clock', label: 'Timeframe', value: l.timeframe, on: fact === 'tf', onClick: () => setFact(fact === 'tf' ? null : 'tf') },
+        { icon: 'flag', label: 'Motivation', value: l.motivation, on: fact === 'mo', onClick: () => setFact(fact === 'mo' ? null : 'mo') },
+        { icon: 'trend', label: 'Their price', value: l.theirPrice, on: fact === 'pr', onClick: () => setFact(fact === 'pr' ? null : 'pr') },
+        { icon: 'house', label: 'Wants to buy', value: l.wants, on: fact === 'buy', onClick: () => setFact(fact === 'buy' ? null : 'buy') }]} />
+      {fact === 'tf' && <TimeframeEdit value={r1.timeframe} onPick={v => saveFact({ timeframe: v }, { timeframe: TFS[v] })} />}
+      {fact === 'mo' && <TextEdit value={r1.motivation ?? l.motivation} placeholder="Downsizing, moving for work, kids left home…" onCancel={() => setFact(null)} onSave={v => saveFact({ motivation: v || null }, { motivation: v || undefined })} />}
+      {fact === 'pr' && <PriceEdit value={r1.expect_price ? +r1.expect_price : null} onCancel={() => setFact(null)} onSave={v => saveFact({ expect_price: v }, { theirPrice: showMoney(v) || undefined })} />}
+      {fact === 'buy' && <BuyEdit value={buyRaw} onCancel={() => setFact(null)} onSave={b => saveFact({ buy: b }, { wants: Object.keys(b).length ? 'Edited' : undefined })} />}
+    </Section>
+    {l.buy && fact !== 'buy' && <Section title="Looking to buy" aside={<SectionButton label="Edit" onClick={() => setFact('buy')} />}><BuyStrip b={l.buy} /></Section>}
     <Section title="Notes"><NotesPanel notes={l.notes || []} urls={urls} onAdd={addNote} onEdit={editNote} onDelete={deleteNote} onFiles={addFiles} onRemoveFile={removeFile} /></Section>
     {menu?.kind === 'fu' && <FollowUpPicker at={menu.at} day={fuDay} time={fuTime} onClose={() => setMenu(null)} onSave={(d, t) => setFollowUp(d, t)} />}
     {menu?.kind === 'appt' && <ApptPicker at={menu.at} onClose={() => setMenu(null)} onBook={book} />}

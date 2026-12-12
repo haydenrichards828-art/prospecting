@@ -105,7 +105,11 @@ const p = stylex.create({
   section: { paddingInline: space.s5, paddingBlock: space.s5, backgroundColor: color.bg, display: 'flex', flexDirection: 'column', gap: space.s3 },
   secHead: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', height: '20px' },
   secTitle: { fontSize: size.sm, fontWeight: 600, color: color.text2 },
-  secAside: { fontSize: size.xs, color: color.text3 },
+  secAside: { fontSize: size.xs, color: color.text3, display: 'flex', alignItems: 'center', gap: space.s2 },
+  pips: { display: 'flex', gap: '2px' },
+  pip: { width: '10px', height: '6px', backgroundColor: color.raised2 },
+  pipOn: { backgroundColor: color.winText },
+  secBtn: { height: '24px', paddingInline: space.s3, borderWidth: 0, backgroundColor: { default: color.surface, ':hover': color.hover }, color: color.accentText, fontSize: size.xs, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' },
 });
 // a chip in the panel's top row (Follow up, Appraisal): label then value
 export const TopChip = ({ icon, label, value, onClick }: { icon: string; label: string; value: string; onClick: (el: HTMLElement) => void }) =>
@@ -127,8 +131,11 @@ export function PanelTop({ name, role, status, statusColor, address, spoke, phon
     <div {...stylex.props(p.callRow)}><a {...stylex.props(p.call)} href={tel ? `tel:${tel}` : undefined}><Icon name="phone" px={18} />{phone || 'No number'}</a><a {...stylex.props(p.msg)} href={tel ? `sms:${tel}` : undefined} aria-label="Text them"><Icon name="msg" /></a></div>
   </div>;
 }
-export const Section = ({ title, aside, children }: { title: string; aside?: string; children: ReactNode }) =>
+export const Section = ({ title, aside, children }: { title: string; aside?: ReactNode; children: ReactNode }) =>
   <section {...stylex.props(p.section)}><div {...stylex.props(p.secHead)}><span {...stylex.props(p.secTitle)}>{title}</span>{aside && <span {...stylex.props(p.secAside)}>{aside}</span>}</div>{children}</section>;
+// how many of the four facts are known: a row of small blocks filling in, then the count (Hayden's taste: progress as blocks)
+export const Known = ({ n, of }: { n: number; of: number }) => <><span {...stylex.props(p.pips)} aria-hidden="true">{Array.from({ length: of }, (_, i) => <i key={i} {...stylex.props(p.pip, i < n && p.pipOn)} />)}</span>{n} of {of}</>;
+export const SectionButton = ({ label, onClick }: { label: string; onClick: () => void }) => <button {...stylex.props(p.secBtn)} onClick={onClick}>{label}</button>;
 export const Panel = ({ children }: { children: ReactNode }) => <aside {...stylex.props(p.panel)}>{children}</aside>;
 
 // ---- facts: boxed tiles (Hayden kept the boxes), icon, label, value ----
@@ -138,16 +145,17 @@ const t = stylex.create({
   joined: { borderBottomLeftRadius: 0, borderBottomRightRadius: 0 },
   tile: { display: 'grid', gridTemplateColumns: '16px minmax(0,1fr)', columnGap: space.s4, alignItems: 'center', minHeight: '52px', paddingBlock: space.s3, paddingInline: space.s4, borderWidth: 0, backgroundColor: { default: color.surface, ':hover': color.hover }, textAlign: 'left', cursor: 'pointer', color: color.text3 },
   wide: { gridColumn: '1 / -1' },
+  tileOn: { backgroundColor: { default: color.selected, ':hover': color.selected }, color: color.selectedText },
   label: { display: 'block', fontSize: size.xs, color: color.text3 },
   value: { display: 'block', fontSize: size.md, fontWeight: 500, color: color.text1, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' },
   add: { color: color.accentText },
   bad: { color: color.lateText },
   today: { color: color.accentText },
 });
-export type Fact = { icon: string; label: string; value?: string; tone?: 'add' | 'bad' | 'today'; wide?: boolean };
+export type Fact = { icon: string; label: string; value?: string; tone?: 'add' | 'bad' | 'today'; wide?: boolean; on?: boolean; onClick?: () => void };
 export const Facts = ({ items, joined }: { items: Fact[]; joined?: boolean }) =>
   <div {...stylex.props(t.grid, items.length === 3 && t.three, joined && t.joined)}>{items.map(x =>
-    <button key={x.label} {...stylex.props(t.tile, x.wide && t.wide)}><Icon name={x.icon} />
+    <button key={x.label} {...stylex.props(t.tile, x.wide && t.wide, x.on && t.tileOn)} onClick={x.onClick} aria-expanded={x.onClick ? !!x.on : undefined}><Icon name={x.icon} />
       <span><span {...stylex.props(t.label)}>{x.label}</span><span {...stylex.props(t.value, x.tone === 'add' && t.add, x.tone === 'bad' && t.bad, x.tone === 'today' && t.today, !x.value && t.add)}>{x.value || 'Add'}</span></span></button>)}</div>;
 
 // ---- results: one joined bar, negatives left and positives right (hard rule) ----

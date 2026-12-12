@@ -186,7 +186,7 @@
   padding-block: 4px;
 }
 
-.xykxnei:not(#\#):not(#\#) {
+.x1vvogim:not(#\#):not(#\#), .xykxnei:not(#\#):not(#\#) {
   padding-block: 8px;
 }
 
@@ -328,6 +328,10 @@
 
 .x11zm2lt:not(#\#):not(#\#):not(#\#) {
   background-color: var(--p-win);
+}
+
+.xb4hvzb:not(#\#):not(#\#):not(#\#) {
+  background-color: var(--p-winText);
 }
 
 .xl8spv7:not(#\#):not(#\#):not(#\#) {
@@ -660,6 +664,10 @@
   resize: none;
 }
 
+.x288g5:not(#\#):not(#\#):not(#\#) {
+  resize: vertical;
+}
+
 .xdpxx8g:not(#\#):not(#\#):not(#\#) {
   text-align: left;
 }
@@ -864,6 +872,10 @@
   height: 8px;
 }
 
+.xt7dq6l:not(#\#):not(#\#):not(#\#):not(#\#) {
+  height: auto;
+}
+
 .x1nrll8i:not(#\#):not(#\#):not(#\#):not(#\#) {
   left: 50%;
 }
@@ -970,6 +982,10 @@
 
 .xabe7o7:not(#\#):not(#\#):not(#\#):not(#\#) {
   padding-bottom: 2px;
+}
+
+.xukbf66:not(#\#):not(#\#):not(#\#):not(#\#) {
+  padding-left: 12px;
 }
 
 .x10de0yr:not(#\#):not(#\#):not(#\#):not(#\#) {
