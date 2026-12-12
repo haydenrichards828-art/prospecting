@@ -1,0 +1,39 @@
+// The backup paths, not just the main one (13 Dec, from Linear's March 2026 incident: the "off" path skipped a check
+// silently). 1. Demo mode in both versions never sends anything to the real server. 2. The new version with an expired
+// sign in shows "Signed out", never demo data passed off as real and never a blank screen. 3. A refused change in the new
+// version is put back and says so. 4. The current app with no signal keeps the change and queues it.
+const { chromium } = require(process.env.PW || 'playwright');
+const SB = /hywtghpfhhvbygunokca\.supabase\.co/;
+(async () => { const b = await chromium.launch(); let bad = 0; const say = (ok, m) => { console.log((ok ? '  ok   ' : '  FAIL ') + m); if (!ok) bad++; };
+  // 1. demo sends nothing
+  for (const [name, url] of [['current app demo', 'http://localhost:8765/index.html#demo'], ['new version demo', 'http://localhost:8765/v2/index.html?tab=leads&demo=1']]) {
+    const c = await b.newContext(); const p = await c.newPage(); const hits = [];
+    await c.route(SB, r => { hits.push(r.request().url()); r.abort(); }); await c.route(/maps\.six|nager/, r => r.abort());
+    await p.goto(url); await p.waitForTimeout(2500);
+    if (name.startsWith('current')) { await p.evaluate(() => { go('leads'); }); await p.waitForTimeout(800); }
+    say(hits.length === 0, `${name}: ${hits.length} calls to the real server`); await c.close(); }
+  // 2. expired sign in
+  { const c = await b.newContext(); await c.addInitScript(() => localStorage.setItem('dp_token', 'expired')); const p = await c.newPage();
+    await c.route(SB, r => r.fulfill({ status: 401, contentType: 'application/json', body: '{"error":"Not signed in"}' }));
+    await p.goto('http://localhost:8765/v2/index.html?tab=leads'); await p.waitForTimeout(1500);
+    const t = await p.evaluate(() => document.querySelector('main')?.innerText || '');
+    say(/Signed out/.test(t) && !/Nina Patel|Grace Holloway/.test(t), 'new version, expired sign in: shows Signed out, no demo people'); await c.close(); }
+  // 2b. server down
+  { const c = await b.newContext(); await c.addInitScript(() => localStorage.setItem('dp_token', 't')); const p = await c.newPage();
+    await c.route(SB, r => r.abort()); await p.goto('http://localhost:8765/v2/index.html?tab=leads'); await p.waitForTimeout(1500);
+    const t = await p.evaluate(() => document.querySelector('main')?.innerText || '');
+    say(/reach the server/i.test(t) && /Retry/.test(t) && !/Nina Patel/.test(t), 'new version, server unreachable: says so with Retry, no demo people'); await c.close(); }
+  // 3. refused change put back
+  { const c = await b.newContext(); await c.addInitScript(() => localStorage.setItem('dp_token', 't')); const p = await c.newPage();
+    const o = await b.newPage(); await o.goto('http://localhost:8765/index.html#demo'); await o.waitForTimeout(1500); const data = await o.evaluate(() => demoApi('leads', {})); await o.close();
+    await c.route(SB, async r => { const a = JSON.parse(r.request().postData()).action; r.fulfill(a === 'leads' ? { status: 200, contentType: 'application/json', body: JSON.stringify(data) } : { status: 400, contentType: 'application/json', body: '{"error":"No"}' }); });
+    await c.route(/maps\.six/, r => r.abort());
+    await p.goto('http://localhost:8765/v2/index.html?tab=leads'); await p.waitForTimeout(1500);
+    await p.click('main button:has-text("Nina Patel")'); await p.click('aside button[aria-label^="Stage"]'); await p.click('[role=menu] >> text=Not ready'); await p.waitForTimeout(700);
+    const chip = await p.innerText('aside button[aria-label^="Stage"]'), msg = await p.evaluate(() => document.querySelector('[role=status]')?.innerText || '');
+    say(chip.includes('Lead') && /Didn't save/.test(msg), 'new version, refused change: put back and says Didn\'t save'); await c.close(); }
+  // 4. current app offline: queued, not lost
+  { const p = await b.newPage(); await p.goto('http://localhost:8765/index.html#demo'); await p.waitForTimeout(1500);
+    const r = await p.evaluate(async () => { window.__offline = true; go('leads'); const id = S.leads[0].id; await api('lead_note', { id, body: 'offline test note' }); return { queued: window.local0 ? local0.count() : -1 }; });
+    say(r.queued >= 1, `current app offline: change kept in the queue (${r.queued} waiting)`); await p.close(); }
+  await b.close(); console.log(bad ? `${bad} backup path(s) failing` : '   every backup path holds'); process.exit(bad ? 1 : 0); })();
