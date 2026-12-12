@@ -52,3 +52,4 @@ Every file has its own number. tools/dead_code.js (step 11 of tools/check.sh) fa
 | 85-icons-only.js | Icons instead of words (HAY-92): Skip, More, Add, Google Maps, Text, Hand over, Photo or file, Dropped, Scheduled texts, Map and List, and Tag are icon only, each with an aria-label and a hover title; the words stay for screen readers (.w92). Call results keep their words |
 
 **Minimal text (Hayden, 11 Dec, a law):** labels only. No explanation lines, hints or helper sentences on any screen.
+| 94-fit.js | Lists that fit (12 Dec): on a computer Leads, Appraisals and Listings show as many people per group as fit the screen, Overdue first, with the call screen's small arrow under a group for the rest; opening a group is the only time the list scrolls |
