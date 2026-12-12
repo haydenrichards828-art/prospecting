@@ -59,7 +59,7 @@ export async function readLeadSheet(url: string, tabs = ["Master Leads", "Apprai
       const note = pick(h, r2, "Conversation / Notes", "Notes");
       out.push({ name, phone, address, suburb: pick(h, r2, "Suburb"), last_contact: sheetDate(pick(h, r2, "Last Contact") ?? ""), note,
         rp_link: rp && /^https?:/.test(rp) ? rp : null, motivation: pick(h, r2, "Motivation / Situation") ?? (rp && !/^https?:/.test(rp) ? rp : null),
-        follow_up: sheetDate(pick(h, r2, "Follow Up", "Next Follow-Up", "Next Follow Up") ?? ""), timeframe: pick(h, r2, "Timeframe"), temperature: pick(h, r2, "Temperature"),
+        follow_up: sheetDate(pick(h, r2, "Follow Up", "Next Follow Up", "Next Follow-Up") ?? ""), timeframe: pick(h, r2, "Timeframe"), temperature: pick(h, r2, "Temperature"),
         next_action: pick(h, r2, "Next Action"), status: pick(h, r2, "Status") ?? "Lead", source: pick(h, r2, "Lead Source") ?? (note === "Card Drop" ? "Letterbox Drop" : null),
         lead_type: tab === "Appraisal" && name ? "Past Appraisal" : "Potential Vendor" });
     }

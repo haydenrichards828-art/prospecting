@@ -97,6 +97,8 @@ window.act2=(function(orig){ return function(...a){ hint6done(); return orig.app
     if(action==='pipeline'&&S.tab==='pipeline') return viewPipeline();
     if(action==='overview'&&S.tab==='insights'){ S.ovFull=null; return viewInsights(); }
     if(action==='elists'&&typeof loadEl5==='function') return loadEl5(); }   // open home counts: show the fresh numbers, not the saved ones (2 Dec)
+  // a change made on another device (js/95-live.js) counts like a change here: the next read goes to the server
+  window.stale6=()=>{ wroteAt=Date.now(); };
   const orig=window.api;
   window.api=async function(action,body={},...rest){
     if(DEMO||!S.token) return orig.call(this,action,body,...rest);

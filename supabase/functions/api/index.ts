@@ -126,6 +126,7 @@ async function gz(req: Request, body: unknown) {
 }
 
 const authSeen = new Map<string, number>();
+let liveTopic: string | null = null;
 
 async function rpc(fn: string, args: Record<string, unknown> = {}) {
   const { data, error } = await db.rpc(fn, args);
@@ -318,6 +319,13 @@ Deno.serve(async (req) => {
         return json({ ...(s as Record<string, unknown>), pauses_today: pauses });
       }
       case "leads": return gz(req, await rpc("get_leads"));
+      // 12 Dec (live updates): the channel name and the public key the app needs to hear that something changed.
+      // The signals carry no data (js/95-live.js); the channel name is only given to a signed in app.
+      case "live": {
+        if (!liveTopic) { const { data } = await db.from("app_secrets").select("value").eq("name", "live_topic").maybeSingle(); liveTopic = data?.value ?? null; }
+        if (!liveTopic) return json({ error: "Live updates are off" }, 404);
+        return json({ topic: liveTopic, key: Deno.env.get("SUPABASE_ANON_KEY") });
+      }
       case "search": return json(await rpc("search_all", { q: String(b.q ?? "").slice(0, 100) }));
       case "addresses": return await addresses(req, b.have, b.contacts === true);
       case "seen_matches": {

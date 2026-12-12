@@ -53,3 +53,4 @@ Every file has its own number. tools/dead_code.js (step 11 of tools/check.sh) fa
 
 **Minimal text (Hayden, 11 Dec, a law):** labels only. No explanation lines, hints or helper sentences on any screen.
 | 94-fit.js | Lists that fit (12 Dec): on a computer Leads, Appraisals and Listings show as many people per group as fit the screen, Overdue first, with the call screen's small arrow under a group for the rest; opening a group is the only time the list scrolls |
+| 95-live.js | Live updates between devices (12 Dec): a change to leads, notes or the pipeline anywhere sends a signal with no data in it on a channel only a signed in app knows; each open copy reads that part again and redraws within about a second. Waits while someone is typing; leaves the call list alone |
