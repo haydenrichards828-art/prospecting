@@ -74,12 +74,14 @@ export type { Raw };
 
 // a change: shown at once, sent with a key so a resend never saves twice (api_ops), put back if the server says no
 const EDITS = new Set(['set_value', 'set_tags', 'delete_lead', 'delete_pipeline', 'restore_trash']);   // these live in the edits function
-const INTEG = new Set(['fu_time']);   // the integrations function
+const INTEG = new Set(['fu_time', 'building_sales']);   // the integrations function (its list and save go by name: send(x, b, { fn: 'integrations' }))
+const EXTRA = new Set(['street_update', 'referrals', 'save_partner', 'archive_partner', 'save_referral', 'log_send']);   // the extra function (the current app's api2)
 const NOTES = new Set(['edit_lead_note', 'add_note', 'upload_url', 'attach', 'unattach', 'files']);   // and these in the notes function
-export async function send(action: string, body: Raw, keepalive = false) {
-  const op = 'v' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+export async function send(action: string, body: Raw, opt: boolean | { keepalive?: boolean; fn?: string } = false) {
+  const op = 'v' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10), o = typeof opt === 'boolean' ? { keepalive: opt } : opt, keepalive = !!o.keepalive;
+  const fn = o.fn || (EDITS.has(action) ? 'edits' : NOTES.has(action) ? 'notes' : INTEG.has(action) ? 'integrations' : EXTRA.has(action) ? 'extra' : 'api');
   let r: Response;
-  try { r = await fetch(EDITS.has(action) ? API.replace(/\/api$/, '/edits') : NOTES.has(action) ? API.replace(/\/api$/, '/notes') : INTEG.has(action) ? API.replace(/\/api$/, '/integrations') : API, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-session': localStorage.getItem('dp_token') || '' }, body: JSON.stringify({ action, ...body, op }), keepalive }); }
+  try { r = await fetch(API.replace(/\/api$/, '/' + fn), { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-session': localStorage.getItem('dp_token') || '' }, body: JSON.stringify({ action, ...body, op }), keepalive }); }
   catch { throw new Error("Can't reach the server. Check your signal."); }
   const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || 'Something went wrong'); return j; }
 export type Act = { label: string; run: () => void };

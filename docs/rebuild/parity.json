@@ -51,12 +51,12 @@
   "from": "js/16-glmap.js"
  },
  "building_sales": {
-  "status": "todo",
+  "status": "v2",
   "screen": "Calls",
   "from": "js/28-call-fit.js"
  },
  "callbacks": {
-  "status": "todo",
+  "status": "v2",
   "screen": "Calls",
   "from": "index.html"
  },
@@ -141,9 +141,10 @@
   "from": "js/04-people-openhomes.js"
  },
  "elists": {
-  "status": "todo",
+  "status": "v2",
   "screen": "Open homes",
-  "from": "js/04-people-openhomes.js, js/07-crm-callsheets.js"
+  "from": "js/04-people-openhomes.js, js/07-crm-callsheets.js",
+  "note": "The call list rail counts the open home lists (13 Dec); the open home dialler itself is still current"
  },
  "files": {
   "status": "v2",
@@ -196,7 +197,7 @@
   "from": "js/00-local.js, index.html"
  },
  "list": {
-  "status": "todo",
+  "status": "v2",
   "screen": "Calls",
   "from": "js/22-rail.js, js/76-integrations.js, index.html"
  },
@@ -267,7 +268,7 @@
   "from": "js/76-integrations.js"
  },
  "outcome": {
-  "status": "todo",
+  "status": "v2",
   "screen": "Calls",
   "from": "js/03-leads-pipeline-settings.js, index.html"
  },
@@ -342,7 +343,7 @@
   "from": "js/03-leads-pipeline-settings.js"
  },
  "report_issue": {
-  "status": "todo",
+  "status": "v2",
   "screen": "Calls",
   "from": "js/02-calls.js, js/12-needs-number-rail.js, js/38-contacts.js, index.html"
  },
@@ -442,7 +443,7 @@
   "from": "js/18-add-person.js, js/23-leads-pipeline.js"
  },
  "set_value": {
-  "status": "todo",
+  "status": "v2",
   "screen": "Pipeline",
   "from": "js/23-leads-pipeline.js"
  },
@@ -457,7 +458,7 @@
   "from": "js/15-inbox.js"
  },
  "street_update": {
-  "status": "todo",
+  "status": "v2",
   "screen": "Calls",
   "from": "js/05-messages-sidebar.js, js/28-call-fit.js"
  },
@@ -477,7 +478,7 @@
   "from": "js/76-integrations.js"
  },
  "today": {
-  "status": "todo",
+  "status": "v2",
   "screen": "Calls",
   "from": "js/14-latest.js, index.html"
  },
@@ -487,12 +488,12 @@
   "from": "js/73-note-files.js"
  },
  "undo_outcome": {
-  "status": "todo",
+  "status": "v2",
   "screen": "Calls",
   "from": "js/03-leads-pipeline-settings.js, index.html"
  },
  "upcoming_callbacks": {
-  "status": "todo",
+  "status": "v2",
   "screen": "Calls",
   "from": "js/03-leads-pipeline-settings.js, js/11-tracking-review.js"
  },
@@ -502,9 +503,10 @@
   "from": "js/73-note-files.js"
  },
  "work_event": {
-  "status": "todo",
+  "status": "v2",
   "screen": "Calls",
-  "from": "js/52-call-board.js"
+  "from": "js/52-call-board.js",
+  "note": "Skip on the call screen (13 Dec); the other work events (phone logs) are still current"
  },
  "work_stats": {
   "status": "todo",

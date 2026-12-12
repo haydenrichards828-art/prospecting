@@ -6,7 +6,7 @@
   const q = new URLSearchParams(location.search), add = q.get('add'), home = +q.get('home'); if (!add && !home) return;
   history.replaceState(null, '', location.pathname + location.hash);
   let n = 0; const t = setInterval(async () => { if (++n > 40) return clearInterval(t); if (!S.token || typeof openAddPipe !== 'function') return;
-    clearInterval(t); try { if (add === 'lead') { go('leads'); openLead(null); } else if (add) { openAddPipe(add); }
+    clearInterval(t); try { if (add === 'lead') { go('leads'); openLead(null); } else if (add === 'call') { go('calls'); addPerson2(); } else if (add) { openAddPipe(add); }
       else { S.pst = 'board'; go('pipeline'); if (!S.pipe) S.pipe = (await api('pipeline')).rows || []; if (!S.leads) await loadLeads().catch(() => {}); pipeSheet(home); } } catch {} }, 250);
 })();
 (function(){
@@ -15,4 +15,20 @@
   let n = 0; const t = setInterval(async () => { if (++n > 40) return clearInterval(t); if (!S.token || typeof openLead !== 'function') return;
     clearInterval(t); try { if (!S.leads) await loadLeads(); go('leads'); await openLead(id); if (what === 'refer' && typeof lmenuGo === 'function') setTimeout(() => lmenuGo('refer'), 300);
       if (/^move-(appraisal|listed)$/.test(what || '')) { closeOv(); leadMove6(id, what.slice(5)); } } catch {} }, 250);
+})();
+
+// 13 Dec, Calls in the new version: ?call=ID&do=text|solicitor|edit opens that person on the call screen and then the
+// part not rebuilt yet; ?tab=settings or ?tab=calls&do=booked opens those screens.
+(function(){
+  const q = new URLSearchParams(location.search), call = +q.get('call'), tab = q.get('tab'), what = q.get('do'), el = +q.get('elist'); if (!call && !tab && !el && what !== 'newsheet') return;
+  history.replaceState(null, '', location.pathname + location.hash);
+  let n = 0; const t = setInterval(() => { if (++n > 60) return clearInterval(t); if (!S.token || typeof go !== 'function') return;
+    if (call && !(typeof queue === 'function' && queue().some(x => x.property_id === call))) return;
+    clearInterval(t); try {
+      if (tab === 'settings') return go('settings');
+      if (what === 'newsheet'){ go('calls'); return setTimeout(() => window.newSheet5 && newSheet5(), 300); }
+      if (el){ go('calls'); return setTimeout(() => window.openEList && openEList(el), 300); }
+      if (tab === 'calls' && what === 'booked') { go('calls'); return setTimeout(() => window.upcomingCB && upcomingCB(), 300); }
+      if (call){ go('calls'); open2(call); setTimeout(() => { if (what === 'text') textSheet2(call); else if (what === 'solicitor') addSolicitor(call); else if (what === 'edit') editContact2(call); }, 300); }
+    } catch {} }, 250);
 })();

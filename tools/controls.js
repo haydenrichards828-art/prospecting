@@ -19,6 +19,8 @@ const SCREENS = {
     v2: 'leads', v2open: async p => { await p.click('main button:has-text("Nina Patel")'); } },
   // not rebuilt yet: listed so its work starts from the full list (the new version has no board, so every control is "?")
   'Board': { old: async p => { await p.evaluate(() => sideGo('board')); }, v2: 'board' },
+  'Call screen': { old: async p => { await p.evaluate(() => setView('call')); }, v2: 'calls', v2open: async p => { await p.evaluate(() => { localStorage.setItem('dp_view', 'call'); }); await p.reload(); await p.waitForTimeout(1200); } },
+  'Call list': { old: async p => { await p.evaluate(() => setView('list')); }, v2: 'calls', v2open: async p => { await p.evaluate(() => { localStorage.setItem('dp_view', 'list'); }); await p.reload(); await p.waitForTimeout(1200); } },
 };
 async function grab(p, scope) { return p.evaluate(sc => { const root = sc ? document.querySelector(sc) : document;
   if (!root) return [];

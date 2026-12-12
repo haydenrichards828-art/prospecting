@@ -24,17 +24,18 @@ const f = stylex.create({
   main: { display: 'flex', flexDirection: 'column', minWidth: 0, minHeight: 0, overflow: 'hidden' },
   head: { display: 'flex', alignItems: 'center', gap: space.s3, height: '48px', paddingInline: space.s5, backgroundColor: color.bg, color: color.text1, flexShrink: 0 },   // same as the page (Hayden, 12 Dec: the blue bar didn't look nice)
   title: { fontSize: size.xl, fontWeight: 600, margin: 0, flexGrow: 1, letterSpacing: '-0.02em' },
+  back: { display: 'inline-flex', alignItems: 'center', gap: space.s3, height: '40px', marginLeft: '-6px', padding: 0, borderWidth: 0, backgroundColor: 'transparent', color: { default: color.text1, ':hover': color.accentText }, font: 'inherit', letterSpacing: 'inherit', cursor: 'pointer' },
   search: { display: 'flex', alignItems: 'center', gap: space.s3, height: '32px', width: '220px', paddingInline: space.s4, borderRadius: radius.control, backgroundColor: color.surface, color: color.text3, fontSize: size.sm },
   addBtn: { width: '32px', height: '32px', display: 'grid', placeItems: 'center', borderRadius: radius.control, borderWidth: 0, backgroundColor: { default: color.accent, ':hover': color.accentHover }, color: color.onColour, cursor: 'pointer', ...press },
   body: { flexGrow: 1, overflow: 'auto', minHeight: 0 },
 });
 
-export function Frame({ side, title, children, panel, actions }: { side: ReactNode; title: string; children: ReactNode; panel?: ReactNode; actions?: ReactNode }) {
+export function Frame({ side, title, children, panel, actions, onBack }: { side: ReactNode; title: string; children: ReactNode; panel?: ReactNode; actions?: ReactNode; onBack?: () => void }) {
   return <div {...stylex.props(f.app)}>
     <nav {...stylex.props(f.side)}>{side}</nav>
     <main {...stylex.props(f.main)}>
       <header {...stylex.props(f.head)}>
-        <h1 {...stylex.props(f.title)}>{title}</h1>
+        {onBack ? <h1 {...stylex.props(f.title)}><button {...stylex.props(f.back)} onClick={onBack} aria-label="Back to the list"><Icon name="back" px={18} />{title}</button></h1> : <h1 {...stylex.props(f.title)}>{title}</h1>}
         {actions}
         <div {...stylex.props(f.search)}><Icon name="search" px={14} />Search everything</div>
         <button {...stylex.props(f.addBtn)} aria-label="Add"><Icon name="plus" /></button>
@@ -193,10 +194,10 @@ const r = stylex.create({
   lead: { backgroundColor: color.lead, '--ic': color.leadText }, win: { backgroundColor: color.win, '--ic': color.winText }, none: { backgroundColor: color.none, '--ic': color.noneText },
   ic: { color: 'var(--ic)', display: 'flex' },
 });
-export type Result = { label: string; kind: Meaning; icon?: string };
+export type Result = { label: string; kind: Meaning; icon?: string; on?: () => void };
 export const Results = ({ items, alone, tall }: { items: Result[]; alone?: boolean; tall?: boolean }) =>
   <div {...stylex.props(r.bar, alone && r.alone)}>{items.map(x =>
-    <button key={x.label} {...stylex.props(r.btn, tall && r.tall, r[x.kind])}>{x.icon && <span {...stylex.props(r.ic)}><Icon name={x.icon} px={tall ? 20 : 15} /></span>}{x.label}</button>)}</div>;
+    <button key={x.label} {...stylex.props(r.btn, tall && r.tall, r[x.kind])} onClick={x.on}>{x.icon && <span {...stylex.props(r.ic)}><Icon name={x.icon} px={tall ? 20 : 15} /></span>}{x.label}</button>)}</div>;
 
 // ---- notes ----
 const n = stylex.create({
@@ -341,3 +342,32 @@ export function useAsk(): [ReactNode, (q: string, ok: string) => Promise<boolean
     </div></div>;
   return [node, ask];
 }
+
+// ---- a sheet: a centred box with a title, for choices that need more than a menu (call back times, More) ----
+const sh = stylex.create({
+  shade: { position: 'fixed', inset: 0, zIndex: 65, backgroundColor: color.shade, display: 'grid', placeItems: 'center' },
+  box: { width: 'min(440px, calc(100vw - 32px))', maxHeight: 'calc(100vh - 32px)', overflowY: 'auto', backgroundColor: color.bg, display: 'flex', flexDirection: 'column', gap: space.s1 },
+  head: { display: 'flex', alignItems: 'center', gap: space.s3, height: '48px', paddingLeft: space.s5, paddingRight: space.s1, backgroundColor: color.raised, flexShrink: 0 },
+  title: { flexGrow: 1, fontSize: size.md, fontWeight: 700, margin: 0, color: color.text1, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' },
+  x: { width: '44px', height: '44px', display: 'grid', placeItems: 'center', borderWidth: 0, borderRadius: radius.control, backgroundColor: { default: 'transparent', ':hover': color.raised2 }, color: color.text2, cursor: 'pointer', flexShrink: 0 },
+  body: { display: 'flex', flexDirection: 'column', gap: space.s1 },
+  row: { display: 'flex', alignItems: 'center', gap: space.s4, minHeight: '56px', paddingInline: space.s5, borderWidth: 0, backgroundColor: { default: color.surface, ':hover': color.hover }, color: color.text1, textAlign: 'left', cursor: 'pointer', fontFamily: 'inherit', width: '100%', ...press },
+  tile: { width: '28px', height: '28px', display: 'grid', placeItems: 'center', flexShrink: 0, color: color.onColour },
+  words: { display: 'flex', flexDirection: 'column', gap: space.s1, minWidth: 0, flexGrow: 1 },
+  t: { fontSize: size.md, fontWeight: 600 },
+  sub: { fontSize: size.sm, color: color.text2 },
+  chev: { color: color.text3, display: 'flex' },
+  nothing: { backgroundColor: color.nothing }, bad: { backgroundColor: color.bad }, later: { backgroundColor: color.later }, lead: { backgroundColor: color.lead }, win: { backgroundColor: color.win }, none: { backgroundColor: color.none }, plain: { backgroundColor: color.raised2 }, accent: { backgroundColor: color.accent },
+});
+export function Sheet({ title, onClose, onBack, children }: { title: string; onClose: () => void; onBack?: () => void; children: ReactNode }) {
+  useEffect(() => { const k = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.stopPropagation(); (onBack || onClose)(); } }; addEventListener('keydown', k, true); return () => removeEventListener('keydown', k, true); }, [onBack, onClose]);
+  return <div {...stylex.props(sh.shade)} onClick={onClose}>
+    <div role="dialog" aria-modal="true" aria-label={title} {...stylex.props(sh.box)} onClick={e => e.stopPropagation()}>
+      <div {...stylex.props(sh.head)}>{onBack && <button {...stylex.props(sh.x)} style={{ marginLeft: -14 }} aria-label="Back" onClick={onBack}><Icon name="back" /></button>}<h2 {...stylex.props(sh.title)}>{title}</h2><button {...stylex.props(sh.x)} aria-label="Close" onClick={onClose}><Icon name="x" /></button></div>
+      <div {...stylex.props(sh.body)}>{children}</div>
+    </div></div>;
+}
+export type Tone = Meaning | 'plain' | 'accent';
+export const SheetRow = ({ icon, tone = 'plain', title, sub, chev, onClick }: { icon: string; tone?: Tone; title: string; sub?: string; chev?: boolean; onClick: () => void }) =>
+  <button {...stylex.props(sh.row)} onClick={onClick}><span {...stylex.props(sh.tile, sh[tone])}><Icon name={icon} /></span>
+    <span {...stylex.props(sh.words)}><span {...stylex.props(sh.t)}>{title}</span>{sub && <span {...stylex.props(sh.sub)}>{sub}</span>}</span>{chev && <span {...stylex.props(sh.chev)}><Icon name="chev" /></span>}</button>;

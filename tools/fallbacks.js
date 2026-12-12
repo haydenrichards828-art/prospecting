@@ -6,7 +6,7 @@ const { chromium } = require(process.env.PW || 'playwright');
 const SB = /hywtghpfhhvbygunokca\.supabase\.co/;
 (async () => { const b = await chromium.launch(); let bad = 0; const say = (ok, m) => { console.log((ok ? '  ok   ' : '  FAIL ') + m); if (!ok) bad++; };
   // 1. demo sends nothing
-  for (const [name, url] of [['current app demo', 'http://localhost:8765/index.html#demo'], ['new version demo', 'http://localhost:8765/v2/index.html?tab=leads&demo=1']]) {
+  for (const [name, url] of [['current app demo', 'http://localhost:8765/index.html#demo'], ['new version demo', 'http://localhost:8765/v2/index.html?tab=leads&demo=1'], ['new version calls demo', 'http://localhost:8765/v2/index.html?tab=calls&demo=1'], ['new version board demo', 'http://localhost:8765/v2/index.html?tab=board&demo=1']]) {
     const c = await b.newContext(); const p = await c.newPage(); const hits = [];
     await c.route(SB, r => { hits.push(r.request().url()); r.abort(); }); await c.route(/maps\.six|nager/, r => r.abort());
     await p.goto(url); await p.waitForTimeout(2500);
