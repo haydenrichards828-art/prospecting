@@ -162,8 +162,9 @@ const n = stylex.create({
   body: { fontSize: size.md, color: color.text1, lineHeight: 1.45 },
   box: { display: 'flex', alignItems: 'center', height: '40px', paddingInline: space.s4, borderRadius: radius.box, backgroundColor: color.surface, color: color.text3, fontSize: size.md, marginTop: space.s2 },
 });
-export const Notes = ({ at, body }: { at?: string; body?: string }) => <>
-  {body && <div {...stylex.props(n.item)}><span {...stylex.props(n.meta)}><i {...stylex.props(n.dot)} /><span {...stylex.props(n.when)}>{at}</span></span><span {...stylex.props(n.body)}>{body}</span></div>}
+// newest first; every note the lead has (the current app shows them all)
+export const Notes = ({ at, body, list }: { at?: string; body?: string; list?: { at: string; body: string }[] }) => <>
+  {(list || (body ? [{ at: at || '', body }] : [])).map((x, i) => <div key={i} {...stylex.props(n.item)}><span {...stylex.props(n.meta)}><i {...stylex.props(n.dot)} /><span {...stylex.props(n.when)}>{x.at}</span></span><span {...stylex.props(n.body)}>{x.body}</span></div>)}
   <div {...stylex.props(n.box)}>Add a note</div></>;
 
 // ---- tags: solid colour blocks with white words (Hayden's pick A, 12 Dec) ----
@@ -201,14 +202,14 @@ const lr = stylex.create({
   when: { color: color.text3, fontSize: size.xs, fontWeight: 600, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap', marginRight: space.s3 },
   late: { color: color.lateText }, today: { color: color.accentText },
 });
-export type LeadRowData = { name: string; tag: TagKind; tagLabel: string; tags?: string[]; place: string; photo?: string; about?: string; meta: string;
+export type LeadRowData = { name: string; tag: TagKind; tagLabel: string; tags?: string[]; status?: string; send?: number; place: string; photo?: string; about?: string; meta: string;
   next: string; when?: string; tone?: 'late' | 'today'; noteAt?: string; note?: string };
 export const LeadHead = ({ wide }: { wide: boolean }) =>
   <div {...stylex.props(lr.cols, wide ? lr.four : lr.three, l.colHead)}><span>Lead</span>{wide && <span>About them</span>}<span>Next</span><span>Last note</span></div>;
 export const LeadRow = ({ d, edge, on, wide, onClick }: { d: LeadRowData; edge?: string; on?: boolean; wide: boolean; onClick: () => void }) =>
   <button {...stylex.props(lr.cols, wide ? lr.four : lr.three, lr.row, edge ? l.edge(edge) : null, on && lr.on)} onClick={onClick}>
     <span {...stylex.props(lr.who)}>{d.photo && <img {...stylex.props(lr.photo)} src={d.photo} alt="" />}
-      <span {...stylex.props(lr.stack)}><span {...stylex.props(lr.line)}><span {...stylex.props(lr.name)}>{d.name}</span><Tag kind={d.tag}>{d.tagLabel}</Tag></span>
+      <span {...stylex.props(lr.stack)}><span {...stylex.props(lr.line)}><span {...stylex.props(lr.name)}>{d.name}</span><Tag kind={d.tag}>{d.tagLabel}</Tag>{d.status && <Tag kind="plain">{d.status}</Tag>}{d.send ? <Tag kind="buyer">{d.send === 1 ? '1 home to send' : `${d.send} homes to send`}</Tag> : null}</span>
         {d.tags && d.tags.length > 0 && <span {...stylex.props(lr.line)}>{d.tags.map(t => <Tag key={t} kind="buyer">{t}</Tag>)}</span>}
         <span {...stylex.props(lr.dim)}>{d.place}</span></span></span>
     {wide && <span {...stylex.props(lr.stack)}>{d.about && <span {...stylex.props(lr.two)}>{d.about}</span>}<span {...stylex.props(lr.meta)}>{d.meta}</span></span>}

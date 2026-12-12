@@ -1,6 +1,6 @@
 // Demo people for the rebuild concept: the same made up people as the current demo (no real data, nothing is saved).
 export type Deal = {
-  id: number; name: string; role: 'Seller' | 'Buyer' | 'Buying and selling'; address: string; suburb: string; phone: string;
+  id: number; name: string; role: 'Seller' | 'Buyer' | 'Buying and selling' | 'Investor' | 'Past client' | 'Other'; address: string; suburb: string; phone: string;
   stage: 'appraisal' | 'listed' | 'sold'; status: string; spoke: string; note?: string; noteAt?: string;
   booked?: string; late?: boolean; estimate?: string; ourPrice?: string; gap?: string; gapBad?: boolean; rivals?: string; decideBy?: string;
   next: string; nextWhen?: string; group: 'Overdue' | 'Today' | 'Next 7 days' | 'Later' | 'No date';
@@ -27,9 +27,9 @@ export const DEALS: Deal[] = [
 
 // Leads (12 Dec): the current demo's people, plus enough made up ones to stress test a real sized list.
 export type Lead = {
-  id: number; name: string; role: 'Seller' | 'Buyer' | 'Buying and selling'; address: string; suburb: string; phone: string;
-  about: string; next: string; when?: string; group: 'Overdue' | 'Today' | 'Next 7 days' | 'Later';
-  noteAt?: string; note?: string; spoke: string; tags?: string[]; photo?: string; followUp?: string; timeframe?: string; motivation?: string; theirPrice?: string; wants?: string;
+  id: number; name: string; role: 'Seller' | 'Buyer' | 'Buying and selling' | 'Investor' | 'Past client' | 'Other'; address: string; suburb: string; phone: string;
+  about: string; next: string; when?: string; group: 'Overdue' | 'Today' | 'Next 7 days' | 'Later' | 'No date';
+  noteAt?: string; note?: string; spoke: string; tags?: string[]; photo?: string; temperature?: string; status?: string; send?: number; notes?: { at: string; body: string }[]; sortKey?: string; followUp?: string; timeframe?: string; motivation?: string; theirPrice?: string; wants?: string;
 };
 const BASE: Lead[] = [
   { id: 1, name: 'Grace Holloway', role: 'Seller', address: '9 Cliff Pde', suburb: 'Thirroul', phone: '0491 572 101', about: 'Consolidating assets, moving in with her partner in Sydney', next: 'Book appraisal', when: '3 days late', group: 'Overdue',

@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Frame, Brand, NavItem, Grow, HeadButton } from './ui/parts';
 import { LeadsList, LeadPanel } from './screens/Leads';
-import { LEADS } from './data';
+import { useLeads } from './live';
+import { Empty, Skeleton } from './ui/parts';
 import { PipelineList, PersonPanel } from './screens/Pipeline';
 import { DEALS } from './data';
 import { Buttons } from './screens/Buttons';
@@ -22,7 +23,8 @@ export default function App() {
   useEffect(() => { applyColours(); }, [theme]);
   const [edit, setEdit] = useState(false);
   const go = (t: Tab) => { setTab(t); setOpen(first(t)); };
-  const d = DEALS.find(x => x.id === open), lead = tab === 'leads' ? LEADS.find(x => x.id === open) : undefined;
+  const leads = useLeads();
+  const d = DEALS.find(x => x.id === open), lead = tab === 'leads' ? (leads.data || []).find(x => x.id === open) : undefined;
   if (q.get('view') === 'buttons') return <Buttons />;
   return <Frame title={TITLE[tab]}
     actions={tab === 'leads' && <HeadButton icon="filter" label="Filter" />}
@@ -40,6 +42,6 @@ export default function App() {
     </>}
     panel={tab === 'leads' ? lead && <LeadPanel l={lead} onClose={() => setOpen(null)} /> : tab !== 'calls' && d && <PersonPanel d={d} onClose={() => setOpen(null)} />}>
     {edit && <ColourEditor onClose={() => setEdit(false)} />}
-    {tab === 'calls' ? <CallScreen /> : tab === 'leads' ? <LeadsList open={open} setOpen={setOpen} /> : <PipelineList stage={tab} open={open} setOpen={setOpen} />}
+    {tab === 'calls' ? <CallScreen /> : tab === 'leads' ? (leads.data ? <LeadsList leads={leads.data} open={open} setOpen={setOpen} /> : leads.signedOut ? <Empty line="Signed out" action="Sign in" onClick={() => { location.href = '../index.html'; }} /> : leads.error ? <Empty line={leads.error} action="Retry" onClick={() => location.reload()} /> : <Skeleton rows={8} />) : <PipelineList stage={tab} open={open} setOpen={setOpen} />}
   </Frame>;
 }
