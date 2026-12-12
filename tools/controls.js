@@ -9,12 +9,16 @@
 const { chromium } = require(process.env.PW || 'playwright'); const fs = require('fs'), path = require('path');
 const LIST = path.join(__dirname, '../docs/rebuild/controls.json');
 // a row about a person (a name, then a role, an address with a comma) is one kind of control however many there are
-const shape = t => /^[A-Z][a-z]+ [A-Z][a-z]+ (Seller|Buyer|Buying|Investor|Past|Other)/.test(t.replace(/\s+/g, ' ')) ? '<person row>' : t.replace(/\s+/g, ' ').trim().replace(/\$[\d.,]+[mk]?/gi, '$#').replace(/\b\d[\d\s:]*\b/g, '#').replace(/\b(Mon|Tue|Wed|Thu|Fri|Sat|Sun)\b.*$/, '<day>').slice(0, 50);
+const NAME = /^[A-Z][a-z]+(?: [A-Z][a-z']+)+/;
+const shape = t => { t = t.replace(/\s+/g, ' ').trim(); if (NAME.test(t) && (/ (Seller|Buyer|Buying|Investor|Past|Other)\b/.test(t) || /\d|,/.test(t))) return '<person row>';
+  if (/^[A-Z][a-z]+ [A-Z][a-z']+$/.test(t)) return '<person name>'; return t.replace(/\s+/g, ' ').trim().replace(/\$[\d.,]+[mk]?/gi, '$#').replace(/\b\d[\d\s:]*\b/g, '#').replace(/\b(Mon|Tue|Wed|Thu|Fri|Sat|Sun)\b.*$/, '<day>').slice(0, 50); };
 // the screens, opened the same way in both apps (old: in its demo; v2: ?tab=...&demo=1)
 const SCREENS = {
   'Leads list': { old: async p => { await p.evaluate(() => sideGo('leads')); }, v2: 'leads' },
   'Lead panel': { old: async p => { await p.evaluate(() => sideGo('leads')); await p.waitForTimeout(500); await p.evaluate(() => openLead((S.leads || []).find(l => l.name === 'Nina Patel').id)); },
     v2: 'leads', v2open: async p => { await p.click('main button:has-text("Nina Patel")'); } },
+  // not rebuilt yet: listed so its work starts from the full list (the new version has no board, so every control is "?")
+  'Board': { old: async p => { await p.evaluate(() => sideGo('board')); }, v2: 'board' },
 };
 async function grab(p, scope) { return p.evaluate(sc => { const root = sc ? document.querySelector(sc) : document;
   if (!root) return [];

@@ -18,7 +18,7 @@
   "Add a tag": "v2: Tag",
   "Call #": "v2: #",
   "Text": "v2: Text them",
-  "Timeframe #\u2013#months": "v2: Timeframe #to #months",
+  "Timeframe #–#months": "v2: Timeframe #to #months",
   "Motivation Has subdivided the block and wants to s": "v2: Motivation Has subdivided the block",
   "Their price Add": "v2: Their price Add",
   "Wants to buy Add": "v2: Wants to buy Add",
@@ -27,5 +27,21 @@
   "Delete note": "v2: Delete note",
   "Add a note": "v2: Add a note",
   "Photo or file": "v2: Add a photo or file"
+ },
+ "Board": {
+  "Leads": "?",
+  "Find a lead": "?",
+  "Sort: Follow up date": "?",
+  "Add to Leads": "?",
+  "<person row>": "?",
+  "<person name>": "?",
+  "Appraisals": "?",
+  "Find an appraisal": "?",
+  "Sort: Appointment": "?",
+  "Add to Appraisals": "?",
+  "Listings": "?",
+  "Find a listing": "?",
+  "Sort: Days on market": "?",
+  "Add to Listings": "?"
  }
 }
