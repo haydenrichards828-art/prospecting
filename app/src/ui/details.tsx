@@ -21,16 +21,20 @@ const s = stylex.create({
   form: { display: 'flex', flexDirection: 'column', gap: space.s1 },
   grid: { display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0,1fr))', gap: space.s1 },
   wide: { gridColumn: '1 / -1' },
-  field: { display: 'flex', flexDirection: 'column', gap: space.s1, minWidth: 0 },
-  lab: { fontSize: size.xs, fontWeight: 600, color: color.text3, paddingInline: space.s4, paddingTop: space.s3, backgroundColor: color.surface },
-  box: { height: '36px', paddingInline: space.s4, borderWidth: 0, borderLeftWidth: '2px', borderLeftStyle: 'solid', borderLeftColor: { default: 'transparent', ':focus': color.accent }, outline: 'none',
-    backgroundColor: color.surface, color: color.text1, fontSize: size.md, fontFamily: 'inherit', minWidth: 0, width: '100%', boxSizing: 'border-box' },
+  field: { display: 'flex', flexDirection: 'column', minWidth: 0, backgroundColor: color.surface },
+  lab: { fontSize: size.xs, fontWeight: 600, color: color.text2, paddingInline: space.s4, paddingTop: space.s3, paddingBottom: space.s1, backgroundColor: color.surface },
+  // the box you type in is a darker well inside the block, with a grey left edge that turns blue when you're in it
+  // (Hayden, 13 Dec: it must be more obvious that you can type)
+  box: { height: '36px', paddingInline: space.s3, borderWidth: 0, borderLeftWidth: '3px', borderLeftStyle: 'solid', borderLeftColor: { default: color.lineStrong, ':hover': color.text3, ':focus': color.accent }, outline: 'none',
+    backgroundColor: { default: color.bg, ':focus': color.side }, color: color.text1, fontSize: size.md, fontFamily: 'inherit', minWidth: 0, width: '100%', boxSizing: 'border-box', cursor: 'text' },
+  pick: { cursor: 'pointer' },
+  well: { paddingInline: space.s3, paddingBottom: space.s3, backgroundColor: color.surface, display: 'flex', flexDirection: 'column', gap: space.s1 },
   bad: { borderLeftColor: color.bad },
-  err: { fontSize: size.xs, color: color.badText, paddingInline: space.s4, paddingBlock: space.s2, backgroundColor: color.surface },
-  pair: { display: 'flex', flexDirection: 'column', gap: space.s1, backgroundColor: color.surface },
+  err: { fontSize: size.xs, color: color.badText, paddingInline: space.s2, paddingBlock: space.s1 },
+  pair: { display: 'flex', flexDirection: 'column', backgroundColor: color.surface },
   row: { display: 'flex' },
-  add: { height: '28px', display: 'flex', alignItems: 'center', gap: space.s2, paddingInline: space.s4, borderWidth: 0, backgroundColor: { default: color.surface, ':hover': color.hover }, color: color.accentText, fontSize: size.xs, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' },
-  rm: { width: '36px', height: '36px', flexShrink: 0, display: 'grid', placeItems: 'center', borderWidth: 0, backgroundColor: { default: color.surface, ':hover': color.hover }, color: color.text3, cursor: 'pointer' },
+  add: { height: '28px', display: 'flex', alignItems: 'center', gap: space.s2, paddingInline: space.s2, borderWidth: 0, backgroundColor: { default: color.surface, ':hover': color.hover }, color: color.accentText, fontSize: size.xs, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' },
+  rm: { width: '36px', height: '36px', flexShrink: 0, display: 'grid', placeItems: 'center', borderWidth: 0, backgroundColor: { default: color.bg, ':hover': color.hover }, color: color.text3, cursor: 'pointer' },
   bar: { display: 'flex', gap: space.s1, marginTop: space.s3 },
   sp: { flexGrow: 1 },
   btn: { height: '40px', paddingInline: space.s5, borderWidth: 0, fontSize: size.md, fontWeight: 600, fontFamily: 'inherit', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: space.s3 },
@@ -59,13 +63,13 @@ export function DetailsForm({ start, onSave, onCancel, onDelete }: { start: Det;
       <button type="button" {...stylex.props(s.rm)} aria-label="Remove" onClick={() => setV(null)}><Icon name="x" px={14} /></button></div>;
   return <div {...stylex.props(s.form)} onKeyDown={keys}>
     <div {...stylex.props(s.grid)}>
-      <label {...stylex.props(s.field, s.pair)}><span {...stylex.props(s.lab)}>Name</span><input ref={first} {...stylex.props(s.box)} value={d.name} onChange={set('name')} autoComplete="off" />{extra(n2, setN2, 'Add owner')}</label>
-      <label {...stylex.props(s.field, s.pair)}><span {...stylex.props(s.lab)}>Phone</span><input ref={ph} {...stylex.props(s.box, !!err && s.bad)} value={d.phone} onChange={set('phone')} inputMode="tel" autoComplete="off" aria-invalid={!!err} />
-        {err && <span role="alert" {...stylex.props(s.err)}>{err}</span>}{extra(p2, setP2, 'Add number', true)}</label>
-      <label {...stylex.props(s.field)}><span {...stylex.props(s.lab)}>Address</span><input {...stylex.props(s.box)} value={d.address} onChange={set('address')} autoComplete="off" /></label>
-      <label {...stylex.props(s.field)}><span {...stylex.props(s.lab)}>Suburb</span><input {...stylex.props(s.box)} value={d.suburb} onChange={set('suburb')} autoComplete="off" /></label>
-      <label {...stylex.props(s.field)}><span {...stylex.props(s.lab)}>Type</span><select {...stylex.props(s.box)} value={d.lead_type} onChange={set('lead_type')}><option value="">Not set</option>{TYPES.map(([v, t]) => <option key={v} value={v}>{t}</option>)}</select></label>
-      <label {...stylex.props(s.field)}><span {...stylex.props(s.lab)}>Source</span><select {...stylex.props(s.box)} value={d.source} onChange={set('source')}><option value="">Not set</option>{SOURCES.map(v => <option key={v} value={v}>{v}</option>)}</select></label>
+      <label {...stylex.props(s.field, s.pair)}><span {...stylex.props(s.lab)}>Name</span><span {...stylex.props(s.well)}><input ref={first} {...stylex.props(s.box)} value={d.name} onChange={set('name')} autoComplete="off" />{extra(n2, setN2, 'Add owner')}</span></label>
+      <label {...stylex.props(s.field, s.pair)}><span {...stylex.props(s.lab)}>Phone</span><span {...stylex.props(s.well)}><input ref={ph} {...stylex.props(s.box, !!err && s.bad)} value={d.phone} onChange={set('phone')} inputMode="tel" autoComplete="off" aria-invalid={!!err} />
+        {err && <span role="alert" {...stylex.props(s.err)}>{err}</span>}{extra(p2, setP2, 'Add number', true)}</span></label>
+      <label {...stylex.props(s.field)}><span {...stylex.props(s.lab)}>Address</span><span {...stylex.props(s.well)}><input {...stylex.props(s.box)} value={d.address} onChange={set('address')} autoComplete="off" /></span></label>
+      <label {...stylex.props(s.field)}><span {...stylex.props(s.lab)}>Suburb</span><span {...stylex.props(s.well)}><input {...stylex.props(s.box)} value={d.suburb} onChange={set('suburb')} autoComplete="off" /></span></label>
+      <label {...stylex.props(s.field)}><span {...stylex.props(s.lab)}>Type</span><span {...stylex.props(s.well)}><select {...stylex.props(s.box, s.pick)} value={d.lead_type} onChange={set('lead_type')}><option value="">Not set</option>{TYPES.map(([v, t]) => <option key={v} value={v}>{t}</option>)}</select></span></label>
+      <label {...stylex.props(s.field)}><span {...stylex.props(s.lab)}>Source</span><span {...stylex.props(s.well)}><select {...stylex.props(s.box, s.pick)} value={d.source} onChange={set('source')}><option value="">Not set</option>{SOURCES.map(v => <option key={v} value={v}>{v}</option>)}</select></span></label>
     </div>
     <div {...stylex.props(s.bar)}>
       <button type="button" {...stylex.props(s.btn, sure ? s.redOn : s.red)} onClick={() => sure ? onDelete() : setSure(true)}>{sure ? 'Tap again to delete' : 'Delete lead'}</button>
