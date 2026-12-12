@@ -189,6 +189,28 @@ function stamp(v: unknown): string | null {
 const price = (v: unknown) => { if (v === null || v === "" || v === undefined) return ""; const n = Math.round(Number(v)); return Number.isFinite(n) && n > 0 && n < 1e9 ? n : ""; };
 const dateKey = (v: unknown) => typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : "";
 
+// Runs a keyed change once (see op in Deno.serve). A repeat waits for the first copy to finish and returns its answer.
+// Without the api_ops table it simply runs, as before.
+async function once(op: string, run: () => Promise<Response>): Promise<Response> {
+  for (let i = 0; i < 12; i++) {
+    const { error } = await db.from("api_ops").insert({ op });
+    if (!error) {
+      let res: Response;
+      try { res = await run(); } catch (e) { await db.from("api_ops").delete().eq("op", op); throw e; }
+      if (!res.ok) { await db.from("api_ops").delete().eq("op", op); return res; }
+      const out = await res.clone().json().catch(() => ({ ok: true }));
+      await db.from("api_ops").update({ result: out }).eq("op", op);
+      if (Math.random() < 0.01) await db.from("api_ops").delete().lt("at", new Date(Date.now() - 30 * 864e5).toISOString());
+      return json({ ...out, op_ok: true });
+    }
+    if (error.code !== "23505") return run();
+    const { data } = await db.from("api_ops").select("result").eq("op", op).maybeSingle();
+    if (data?.result) return json({ ...data.result, op_ok: true });
+    await new Promise((r) => setTimeout(r, 250));
+  }
+  return json({ error: "Still saving" }, 503);
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: cors });
   try {
@@ -239,6 +261,10 @@ Deno.serve(async (req) => {
     }
     if (a === "logout" || a === "change_password") authSeen.delete(token);
 
+    // 12 Dec (local first): a change sent from the phone's queue carries a key (op). The first copy runs; a resend, after
+    // the phone lost signal before the answer came back, gets the first answer instead of saving the change twice.
+    const op = typeof b.op === "string" && /^[A-Za-z0-9_-]{8,64}$/.test(b.op) ? b.op : "";
+    const route = async (): Promise<Response> => {
     switch (a) {
       case "list": return gz(req, { rows: await rpc("get_list", { p_type: b.type === "landlord" ? "landlord" : "seller" }) });
       case "callbacks": return json({ rows: await rpc("get_callbacks") });
@@ -595,6 +621,8 @@ Deno.serve(async (req) => {
       case "logout": { await rpc("auth_logout", { p_token: token }); return json({ ok: true }); }
       default: return json({ error: "Unknown action" }, 400);
     }
+    };
+    return op ? await once(op, route) : await route();
   } catch (e) {
     return json({ error: (e as Error).message }, 500);
   }
