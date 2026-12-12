@@ -16,6 +16,7 @@ Hayden's call (11 Dec): rebuild the look **and** the code, behind a switch, and 
 ## Order of work
 1. **Foundation**: colours (done 11 Dec), then in order: type, sizes and spacing, icons, sidebar and top bar, states. Each is chosen by Hayden from side by side options before any screen is rebuilt.
    - Type (12 Dec, Hayden picked B): four sizes only, 20 / 14 / 13 / 12. Headings weight 600 at -0.02em. In `size` in tokens.stylex.ts.
+   - Sizes and spacing (12 Dec, Hayden picked A Compact): rows 32, buttons and inputs 40, gaps between sections 12. In `box` in tokens.stylex.ts.
 2. **Data**: the new app talks to the same Supabase `api` with the same sign in (`dp_token`), and has a demo mode with the same made up people.
 3. **Stress tests**: build each main screen once in the new parts, with demo data, before wiring it: Calls, Leads, Board, Messages, Stats, Settings, Support, Card drops, Stock.
 4. **Wire screen by screen**, each with a feature checklist taken from the current app's code, and a check that every action still works.

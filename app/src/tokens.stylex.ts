@@ -44,5 +44,7 @@ export const color = stylex.defineConsts({
 // Type scale B (Hayden, 12 Dec): four sizes only. xl headings use weight 600 and -0.02em.
 export const size = stylex.defineConsts({ xs: '12px', sm: '13px', md: '14px', xl: '20px' });
 export const space = stylex.defineConsts({ s1: '2px', s2: '4px', s3: '8px', s4: '12px', s5: '16px', s6: '24px', s7: '32px' });
+// Sizes A Compact (Hayden, 12 Dec): rows 32, buttons and inputs 40, gaps between sections 12.
+export const box = stylex.defineConsts({ row: '32px', button: '40px', gap: '12px' });
 export const radius = stylex.defineConsts({ control: '4px', box: '8px' });
 export const motion = stylex.defineConsts({ ease: 'cubic-bezier(0.23, 1, 0.32, 1)', quick: '120ms', base: '180ms' });
