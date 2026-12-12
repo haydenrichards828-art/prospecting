@@ -25,15 +25,15 @@ const s = stylex.create({
   lab: { fontSize: size.xs, fontWeight: 600, color: color.text2, paddingInline: space.s4, paddingTop: space.s3, paddingBottom: space.s1, backgroundColor: color.surface },
   // the box you type in is a darker well inside the block, with a grey left edge that turns blue when you're in it
   // (Hayden, 13 Dec: it must be more obvious that you can type)
-  box: { height: '36px', paddingInline: space.s3, borderWidth: 0, borderLeftWidth: '3px', borderLeftStyle: 'solid', borderLeftColor: { default: color.lineStrong, ':hover': color.text3, ':focus': color.accent }, outline: 'none',
+  box: { height: '36px', paddingInline: '9px', borderWidth: 0, borderLeftWidth: '3px',   // 3 + 9: words 12px in, under the label borderLeftStyle: 'solid', borderLeftColor: { default: color.lineStrong, ':hover': color.text3, ':focus': color.accent }, outline: 'none',
     backgroundColor: { default: color.bg, ':focus': color.side }, color: color.text1, fontSize: size.md, fontFamily: 'inherit', minWidth: 0, width: '100%', boxSizing: 'border-box', cursor: 'text' },
-  pick: { cursor: 'pointer' },
-  well: { paddingInline: space.s3, paddingBottom: space.s3, backgroundColor: color.surface, display: 'flex', flexDirection: 'column', gap: space.s1 },
+  pick: { cursor: 'pointer', paddingLeft: '5px' },   // the browser adds about 4px inside a dropdown, so its words line up with the others
+  well: { paddingInline: 0, paddingBottom: 0, backgroundColor: color.surface, display: 'flex', flexDirection: 'column', gap: space.s1 },
   bad: { borderLeftColor: color.bad },
   err: { fontSize: size.xs, color: color.badText, paddingInline: space.s2, paddingBlock: space.s1 },
   pair: { display: 'flex', flexDirection: 'column', backgroundColor: color.surface },
   row: { display: 'flex' },
-  add: { height: '28px', display: 'flex', alignItems: 'center', gap: space.s2, paddingInline: space.s2, borderWidth: 0, backgroundColor: { default: color.surface, ':hover': color.hover }, color: color.accentText, fontSize: size.xs, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' },
+  add: { height: '28px', display: 'flex', alignItems: 'center', gap: space.s2, paddingInline: space.s4, borderWidth: 0, backgroundColor: { default: color.surface, ':hover': color.hover }, color: color.accentText, fontSize: size.xs, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' },
   rm: { width: '36px', height: '36px', flexShrink: 0, display: 'grid', placeItems: 'center', borderWidth: 0, backgroundColor: { default: color.bg, ':hover': color.hover }, color: color.text3, cursor: 'pointer' },
   bar: { display: 'flex', gap: space.s1, marginTop: space.s3 },
   sp: { flexGrow: 1 },

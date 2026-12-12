@@ -4,7 +4,9 @@
 // Fails when a left edge is off by a pixel or more. Usage: PW=/path/to/playwright node tools/with_server.js node tools/v2_align.js
 const { chromium } = require(process.env.PW || 'playwright');
 (async () => { const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 1280, height: 816 } }); let bad = 0;
-  const tx = () => p.evaluate(() => { window.__tx = el => { if (!el) return null; const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, { acceptNode: n => n.textContent.trim() ? 1 : 2 }); const n = w.nextNode(); if (!n) return null; const r = document.createRange(); r.selectNodeContents(n); return Math.round(r.getBoundingClientRect().left); }; });
+  const tx = () => p.evaluate(() => { window.__tx = el => { if (!el) return null; const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, { acceptNode: n => n.textContent.trim() ? 1 : 2 }); const n = w.nextNode(); if (!n) return null; const r = document.createRange(); r.selectNodeContents(n); return Math.round(r.getBoundingClientRect().left); };
+    // where the words start inside a box you type in (13 Dec): its left edge plus its border and padding
+    window.__in = el => { if (!el) return null; const c = getComputedStyle(el); return Math.round(el.getBoundingClientRect().left + parseFloat(c.borderLeftWidth) + parseFloat(c.paddingLeft)); }; });
   const same = (name, xs) => { const v = Object.values(xs).filter(x => x !== null); const ok = v.length > 1 && v.every(x => x === v[0]);
     if (!ok){ bad++; console.log(`   X ${name}: ${Object.entries(xs).map(([k, x]) => k + ' ' + x).join(', ')}`); } };
   for (const tab of ['leads', 'appraisal']){
@@ -14,8 +16,10 @@ const { chromium } = require(process.env.PW || 'playwright');
       const ml = Math.round(main.getBoundingClientRect().left), al = aside ? Math.round(aside.getBoundingClientRect().left) : null;
       return { ml, al,
         page: { title: __tx(main.querySelector('h1')), heading: __tx(main.querySelector('[class] > span')), group: __tx(main.querySelector('button[aria-expanded]')), row: __tx(main.querySelector('button[aria-expanded] ~ button, button[aria-expanded] + button')) },
-        panel: aside && { name: __tx(aside.querySelector('h2')), section: __tx(f(aside, 'section span', t => t === 'What we know' || t === 'Appraisal')), note: (() => { const ns = [...aside.querySelectorAll('section')].find(x => x.textContent.trim().startsWith('Notes')); return ns ? __tx(f(ns, 'span', t => t.length > 20)) : null; })() },
-        inBlock: aside && { box: __tx(f(aside, 'div', t => t === 'Add a note')) },
+        panel: aside && { name: __tx(aside.querySelector('h2')), section: __tx(f(aside, 'section span', t => t === 'What we know' || t === 'Appraisal')) },
+        // notes are blocks since 13 Dec: their words, and the add a note box's words, sit 12px in like every block
+        inBlock: aside && { note: (() => { const ns = [...aside.querySelectorAll('section')].find(x => x.textContent.trim().startsWith('Notes')); return ns ? __tx(f(ns, 'span', t => t.length > 20 && !t.includes('\n'))) : null; })(),
+          box: __in(aside.querySelector('textarea[aria-label="Add a note"], textarea[aria-label="What did they say?"]')) ?? __tx(f(aside, 'div', t => t === 'Add a note')) },
         side: { brand: __tx(document.querySelector('nav div')), item: __tx(f(document, 'nav button', t => t === 'Calls')), sub: __tx(f(document, 'nav button', t => t === 'Leads')) } }; });
     same(`${tab}: page edge (16px in)`, { edge: m.ml + 16, ...m.page });
     if (m.panel){ same(`${tab}: panel edge (16px in)`, { edge: m.al + 16, ...m.panel }); same(`${tab}: words inside a block (12px in)`, { edge: m.al + 28, ...m.inBlock }); }

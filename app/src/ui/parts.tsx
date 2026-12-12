@@ -158,7 +158,7 @@ export const Results = ({ items, alone, tall }: { items: Result[]; alone?: boole
 
 // ---- notes ----
 const n = stylex.create({
-  item: { display: 'flex', flexDirection: 'column', gap: space.s1 },
+  item: { display: 'flex', flexDirection: 'column', gap: space.s1, paddingBlock: space.s3, paddingInline: space.s4, backgroundColor: color.surface },   // a block, like the lead panel's notes
   meta: { display: 'flex', alignItems: 'center', gap: space.s3 },
   dot: { width: '6px', height: '6px', borderRadius: '3px', backgroundColor: color.accentText },
   when: { fontSize: size.xs, color: color.text3 },
