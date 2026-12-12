@@ -554,10 +554,6 @@
   transform: rotate(-90deg);
 }
 
-.x19jd1h0:not(#\#):not(#\#):not(#\#) {
-  transform: rotate(180deg);
-}
-
 .x1j3lbfd:not(#\#):not(#\#):not(#\#) {
   transition-duration: .12s;
 }
@@ -612,10 +608,6 @@
 
 .xwvpeky:hover:not(#\#):not(#\#):not(#\#) {
   background-color: var(--p-text1);
-}
-
-.x1npjk3s:hover:not(#\#):not(#\#):not(#\#) {
-  color: var(--p-text1);
 }
 
 .xj73xd6:hover:not(#\#):not(#\#):not(#\#) {

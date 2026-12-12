@@ -70,7 +70,7 @@ const l = stylex.create({
 export const ColHead = ({ cols }: { cols: string[] }) => <div {...stylex.props(l.cols, l.colHead)}>{cols.map(c => <span key={c}>{c}</span>)}</div>;
 export const GroupBar = ({ name, n, edge, hot, shut, onToggle }: { name: string; n: number; edge?: string; hot?: boolean; shut?: boolean; onToggle?: () => void }) =>
   <button {...stylex.props(l.group, edge ? l.edge(edge) : null)} onClick={onToggle} aria-expanded={!shut}>{name}<span {...stylex.props(l.count, hot && l.countHot)}>{n}</span>
-    {onToggle && shut && <span {...stylex.props(l.chev, l.chevShut)}><Icon name="down" /></span>}</button>;   // open groups use the arrow underneath only (Hayden, 12 Dec)
+    {onToggle && <span {...stylex.props(l.chev, shut && l.chevShut)}><Icon name="down" /></span>}</button>;
 export const Row = ({ name, place, next, when, late, on, onClick }: { name: string; place: string; next: string; when?: string; late?: boolean; on?: boolean; onClick: () => void }) =>
   <button {...stylex.props(l.cols, l.row, on && l.rowOn)} onClick={onClick}>
     <span {...stylex.props(l.name)}>{name}</span><span {...stylex.props(l.dim)}>{place}</span>
@@ -208,14 +208,6 @@ export const LeadRow = ({ d, edge, on, wide, onClick }: { d: LeadRowData; edge?:
     <span {...stylex.props(lr.next)}><b>{d.next}</b>{d.when && <span {...stylex.props(lr.when, d.tone === 'late' && lr.late, d.tone === 'today' && lr.today)}>{d.when}</span>}</span>
     {wide && <span {...stylex.props(lr.note)}>{d.noteAt && <span {...stylex.props(lr.when)}>{d.noteAt}</span>}<span {...stylex.props(lr.dim)}>{d.note || ''}</span></span>}
   </button>;
-
-// ---- the arrow under a group: shows the rest, then turns up to close it (same as the call screen) ----
-const ma = stylex.create({
-  btn: { display: 'flex', alignItems: 'center', justifyContent: 'center', width: '100%', height: '20px', marginTop: '2px', padding: 0, borderWidth: 0, backgroundColor: 'transparent', color: color.text3, cursor: 'pointer', ':hover': { color: color.text1 } },
-  up: { transform: 'rotate(180deg)' },
-});
-export const MoreArrow = ({ open, hidden, onClick }: { open: boolean; hidden: number; onClick: () => void }) =>
-  <button {...stylex.props(ma.btn)} onClick={onClick} aria-expanded={open} aria-label={open ? 'Show less' : `Show ${hidden} more`}><span {...stylex.props(open && ma.up)} style={{ display: 'flex' }}><Icon name="down" /></span></button>;
 
 // ---- loading and empty (Hayden's pick A: grey blocks in the shape of the content; one bold line and one blue button) ----
 const le = stylex.create({
