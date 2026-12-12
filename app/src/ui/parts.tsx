@@ -227,3 +227,26 @@ const le = stylex.create({
 export const Skeleton = ({ rows }: { rows: number }) => <div aria-busy="true">{Array.from({ length: rows }, (_, i) => <div key={i} {...stylex.props(le.skel)} />)}</div>;
 export const Empty = ({ line, action, onClick }: { line: string; action: string; onClick?: () => void }) =>
   <div {...stylex.props(le.empty)}><span {...stylex.props(le.emptyLine)}>{line}</span><button {...stylex.props(le.emptyBtn)} onClick={onClick}>{action}</button></div>;
+
+// ---- Looking to buy: the budget, then one joined strip of icon and number, then suburbs and must haves as rows
+//      with a coloured edge (Hayden's pick A, 12 Dec; no pills). Only what's filled in shows. ----
+const lb = stylex.create({
+  price: { fontSize: size.xl, fontWeight: 600, letterSpacing: '-0.02em', fontVariantNumeric: 'tabular-nums' },
+  strip: { display: 'grid', gridAutoFlow: 'column', gridAutoColumns: 'minmax(0,1fr)', gap: '2px' },
+  cell: { height: '52px', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: space.s1, backgroundColor: color.surface, color: color.text3, fontSize: size.md },
+  val: { color: color.text1, fontWeight: 700, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' },
+  row: { display: 'flex', alignItems: 'center', gap: space.s3, minHeight: '36px', paddingInline: space.s4, marginTop: '2px', backgroundColor: color.surface, fontSize: size.md },
+  where: { boxShadow: `inset 3px 0 0 ${color.lead}`, color: color.text1 },
+  must: { boxShadow: `inset 3px 0 0 ${color.win}`, color: color.text1 },
+  wi: { color: color.leadText, display: 'flex' }, mi: { color: color.winText, display: 'flex' },
+});
+export type Buy = { price?: string; beds?: number; baths?: number; cars?: number; type?: string; land?: number; suburbs?: string[]; musts?: string[] };
+export function BuyStrip({ b }: { b: Buy }) {
+  const cells = [b.beds && ['bed', `${b.beds}+`], b.baths && ['bath', `${b.baths}+`], b.cars && ['car', `${b.cars}+`], b.type && ['house', b.type], b.land && ['land', `${b.land}m²`]].filter(Boolean) as [string, string][];
+  return <>
+    {b.price && <div {...stylex.props(lb.price)}>{b.price}</div>}
+    {cells.length > 0 && <div {...stylex.props(lb.strip)}>{cells.map(([i, v]) => <div key={i} {...stylex.props(lb.cell)}><Icon name={i} /><span {...stylex.props(lb.val)}>{v}</span></div>)}</div>}
+    {b.suburbs && b.suburbs.length > 0 && <div {...stylex.props(lb.row, lb.where)}><span {...stylex.props(lb.wi)}><Icon name="pin" /></span>{b.suburbs.join(', ')}</div>}
+    {(b.musts || []).map(m => <div key={m} {...stylex.props(lb.row, lb.must)}><span {...stylex.props(lb.mi)}><Icon name="check" /></span>{m}</div>)}
+  </>;
+}

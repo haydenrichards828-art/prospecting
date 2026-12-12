@@ -298,6 +298,14 @@
   box-shadow: inset 2px 0 0 var(--p-selectedText);
 }
 
+.x75psf9:not(#\#):not(#\#):not(#\#) {
+  box-shadow: inset 3px 0 0 var(--p-lead);
+}
+
+.x1wmmjym:not(#\#):not(#\#):not(#\#) {
+  box-shadow: inset 3px 0 0 var(--p-win);
+}
+
 .x1iotiob:not(#\#):not(#\#):not(#\#) {
   box-shadow: var(--x-boxShadow);
 }
@@ -312,6 +320,10 @@
 
 .x1qxw9lb:not(#\#):not(#\#):not(#\#) {
   color: var(--p-lateText);
+}
+
+.x9533ny:not(#\#):not(#\#):not(#\#) {
+  color: var(--p-leadText);
 }
 
 .x1cvvrpb:not(#\#):not(#\#):not(#\#) {
@@ -340,6 +352,10 @@
 
 .x1ysbwwz:not(#\#):not(#\#):not(#\#) {
   color: var(--p-warnText);
+}
+
+.xuzzcma:not(#\#):not(#\#):not(#\#) {
+  color: var(--p-winText);
 }
 
 .x1u9t7x4:not(#\#):not(#\#):not(#\#) {
@@ -666,6 +682,10 @@
   height: 48px;
 }
 
+.xdd8jsf:not(#\#):not(#\#):not(#\#):not(#\#) {
+  height: 52px;
+}
+
 .xnnlda6:not(#\#):not(#\#):not(#\#):not(#\#) {
   height: 56px;
 }
@@ -728,6 +748,10 @@
 
 .x1us19tq:not(#\#):not(#\#):not(#\#):not(#\#) {
   min-height: 100%;
+}
+
+.xu0aao5:not(#\#):not(#\#):not(#\#):not(#\#) {
+  min-height: 36px;
 }
 
 .x1wiwyrm:not(#\#):not(#\#):not(#\#):not(#\#) {

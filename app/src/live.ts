@@ -59,7 +59,11 @@ export function toLead(r: Raw, listings: Raw[] = []): Lead {
     group: n === null ? 'No date' : n < 0 ? 'Overdue' : n === 0 ? 'Today' : n <= 7 ? 'Next 7 days' : 'Later',
     noteAt: note ? dayMon(note.at || note.created_at) : undefined, note: note ? String(note.body || '').replace(/\s+/g, ' ').trim() : 'No notes yet',
     followUp: r.follow_up ? dayK3(r.follow_up) : undefined, motivation: r.motivation || undefined, theirPrice: money(r.expect_price) || undefined,
-    wants: hasCriteria(r.buy) ? buyText(r.buy) : undefined, notes: (r.notes || []).map((x: Raw) => ({ at: dayMon(x.at || x.created_at), body: x.body })),
+    wants: hasCriteria(r.buy) ? buyText(r.buy) : undefined,
+    buy: hasCriteria(r.buy) ? (() => { const b = r.buy || {};
+      return { price: b.min && b.max ? `${money(b.min)} to ${money(b.max)}` : b.max ? `Up to ${money(b.max)}` : b.min ? `From ${money(b.min)}` : undefined,
+        beds: b.beds || undefined, baths: b.baths || undefined, cars: b.cars || undefined, type: (b.types || []).join('/') || undefined, land: b.land || undefined,
+        suburbs: b.suburbs || [], musts: [...(b.flat ? ['Flat block'] : []), ...(b.musts || [])] }; })() : undefined, notes: (r.notes || []).map((x: Raw) => ({ at: dayMon(x.at || x.created_at), body: x.body })),
     sortKey: `${TORD[r.temperature] ?? 1.5}|${r.follow_up || '9999'}` };
 }
 

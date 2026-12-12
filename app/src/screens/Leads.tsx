@@ -4,7 +4,7 @@
 // the fit to screen arrows under each group were janky, back to the original).
 import { useState } from 'react';
 import { type Lead } from '../data';
-import { GroupBar, LeadHead, LeadRow, Panel, PanelTop, Section, Facts, Notes, Empty, type LeadRowData } from '../ui/parts';
+import { BuyStrip, GroupBar, LeadHead, LeadRow, Panel, PanelTop, Section, Facts, Notes, Empty, type LeadRowData } from '../ui/parts';
 
 type G = Lead['group'];
 const GROUPS: [G, string | undefined, boolean][] = [['Overdue', 'var(--p-late)', true], ['Today', 'var(--p-accent)', false], ['Next 7 days', undefined, false], ['Later', undefined, false], ['No date', undefined, false]];
@@ -18,6 +18,7 @@ export function LeadPanel({ l, onClose }: { l: Lead; onClose: () => void }) {
   return <Panel>
     <PanelTop name={l.name} role={l.role} status="Lead" statusColor="var(--p-accentText)" address={[l.address, l.suburb].filter(Boolean).join(", ")} spoke={l.spoke} phone={l.phone} followUp={l.followUp} onClose={onClose} />
     <Section title="What we know"><Facts items={[{ icon: 'clock', label: 'Timeframe', value: l.timeframe }, { icon: 'flag', label: 'Motivation', value: l.motivation }, { icon: 'trend', label: 'Their price', value: l.theirPrice }, { icon: 'house', label: 'Wants to buy', value: l.wants }]} /></Section>
+    {l.buy && <Section title="Looking to buy"><BuyStrip b={l.buy} /></Section>}
     <Section title="Notes"><Notes at={l.noteAt} body={l.note} list={l.notes} /></Section>
   </Panel>;
 }

@@ -29,7 +29,7 @@ export const DEALS: Deal[] = [
 export type Lead = {
   id: number; name: string; role: 'Seller' | 'Buyer' | 'Buying and selling' | 'Investor' | 'Past client' | 'Other'; address: string; suburb: string; phone: string;
   about: string; next: string; when?: string; group: 'Overdue' | 'Today' | 'Next 7 days' | 'Later' | 'No date';
-  noteAt?: string; note?: string; spoke: string; tags?: string[]; photo?: string; temperature?: string; status?: string; send?: number; notes?: { at: string; body: string }[]; sortKey?: string; followUp?: string; timeframe?: string; motivation?: string; theirPrice?: string; wants?: string;
+  noteAt?: string; note?: string; spoke: string; tags?: string[]; photo?: string; temperature?: string; buy?: import('./ui/parts').Buy; status?: string; send?: number; notes?: { at: string; body: string }[]; sortKey?: string; followUp?: string; timeframe?: string; motivation?: string; theirPrice?: string; wants?: string;
 };
 const BASE: Lead[] = [
   { id: 1, name: 'Grace Holloway', role: 'Seller', address: '9 Cliff Pde', suburb: 'Thirroul', phone: '0491 572 101', about: 'Consolidating assets, moving in with her partner in Sydney', next: 'Book appraisal', when: '3 days late', group: 'Overdue',
@@ -39,7 +39,8 @@ const BASE: Lead[] = [
   { id: 3, name: 'Nina Patel', role: 'Seller', address: '5 Demo Ave', suburb: 'Austinmer', phone: '0491 572 983', about: 'Subdivided the block, selling with the DA approved', tags: ['Subdivide'], next: 'Follow up', when: '1 day late', group: 'Overdue',
     noteAt: '22 Nov', note: 'The block is being subdivided and she is looking for a builder.', spoke: 'Spoke 3 weeks ago', followUp: 'Fri 11 Dec', timeframe: '1 to 3 months', motivation: 'Has subdivided the block' },
   { id: 4, name: 'Sam Carter', role: 'Buying and selling', address: '12 Example St', suburb: 'Fairy Meadow', phone: '0491 571 266', about: '$1.2m to $1.5m, 3 bed, Balgownie, Tarrawanna', tags: ['Investor'], next: 'Call', when: '1 day late', group: 'Overdue',
-    noteAt: '12 Dec', note: 'Wants 3 bed with double garage. Budget $1.5m.', spoke: 'Not spoken to yet', followUp: 'Thu 10 Dec', motivation: 'Upsizing', wants: '$1.2m to $1.5m' },
+    noteAt: '12 Dec', note: 'Wants 3 bed with double garage. Budget $1.5m.', spoke: 'Not spoken to yet', followUp: 'Thu 10 Dec', motivation: 'Upsizing', wants: '$1.2m to $1.5m',
+    buy: { price: '$1.2m to $1.5m', beds: 3, baths: 2, cars: 2, type: 'House', land: 550, suburbs: ['Balgownie', 'Tarrawanna'], musts: ['Garage', 'Yard'] } },
   { id: 5, name: 'Pat Nguyen', role: 'Seller', address: '5 Sample Ave', suburb: 'Thirroul', phone: '0491 573 310', about: 'Partner keen to sell before winter', next: 'Confirm appraisal', when: 'Today', group: 'Today',
     noteAt: '9 Dec', note: 'Partner keen to sell before winter. Wants a price first.', spoke: 'Not spoken to yet', followUp: 'Today' },
   { id: 6, name: 'Alex Morgan', role: 'Buying and selling', address: '8 Demo Rd', suburb: 'Woonona', phone: '0491 574 020', about: 'Selling to buy closer to school', next: 'Send homes', when: 'Tue 15 Dec', group: 'Next 7 days',
