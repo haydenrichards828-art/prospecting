@@ -101,8 +101,13 @@ html body #main .call2 .cr2 .st28 .str28.str28.str28{display:flex!important;flex
 html body #main .call2 .cr2 .st28 .str28.str28.str28>div{width:auto!important}html body #main .call2 .cr2 .st28 .str28.str28.str28>div>b{white-space:nowrap}
 html body #main .cr2 .rm28.rm52>span .k93{font-style:normal;font-weight:500;color:#858e9c;margin-right:6px}
 html body #main .cr2 .rm28.rm52>div.bb93{display:flex;align-items:center;justify-content:center;gap:18px;height:44px;background:#111419;padding:0 10px;white-space:nowrap}html body #main .cr2 .rm28.rm52 .bbi93{display:inline-flex;align-items:center;gap:6px;font-style:normal;font-size:15px;color:#eef1f5}html body #main .cr2 .rm28.rm52 .bbi93 svg{color:#858e9c;width:16px;height:16px}
+html body #main .cr2 .lab2.h52 .ar93{margin-left:auto;display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 8px;border:0;border-radius:4px;background:#232933;color:#a3acb9;font-size:13px;font-weight:600;cursor:pointer}
+html body #main .cr2 .lab2.h52 .ar93:hover{background:#2a313c;color:#eef1f5}html body #main .cr2 .lab2.h52 .ar93 svg{transition:transform .18s cubic-bezier(.23,1,.32,1)}
+html body #main .cr2 .open93>.lab2.h52 .ar93 svg{transform:rotate(180deg)}
+html body #main .cr2 .lab2.h52{display:flex!important;align-items:center}
+html body #main .cr2 .shut93>.lab2.h52+*>div:nth-of-type(n+2){display:none!important}
 /* 12 Dec: the facts as boxes in a card, label above the value and a small line under (Hayden's photo) */
-html body #main .cr2 .rm28.rm52.rm52{margin:12px 24px!important;border-radius:8px!important;overflow:hidden;height:auto!important;border:0!important}
+html body #main .cr2 .rm28.rm52.rm52{margin:0!important;border-radius:0!important;overflow:hidden;height:auto!important;border:0!important}
 html body #main .cr2 .rm28.rm52.rm52>span,html body #main .cr2 .rm28.rm52.rm52>div.bb93{height:auto!important;min-height:72px;background:#1a1f26!important;padding:10px 16px!important}
 html body #main .cr2 .rm28.rm52.rm52>span.v93{flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;gap:2px!important;white-space:normal;min-width:0}
 html body #main .cr2 .rm28.rm52.rm52>span.v93 .k93{font-size:13px;margin:0}
@@ -130,6 +135,14 @@ html body #main .cl2 .nr52 .id52.id52{border:0!important;border-radius:0 8px 8px
 html body #main .cl2 .nr52 .id52.id52:hover{background:#2a313c!important}`;
   document.head.appendChild(cs);
   function facts93(){
+    // 12 Dec (Hayden): every group on the right (History, Sales, Their street...) shows its first line and an arrow, so
+    // the right side never scrolls unless she opens a group; an open group stays open for the next person
+    S.grp93 = S.grp93 || {};
+    document.querySelectorAll('#main .cr2 .lab2.h52').forEach(h => { if (h.dataset.g93) return; const list = h.nextElementSibling; if (!list) return;
+      const n = list.querySelectorAll(':scope>div').length, key = h.textContent.trim(); if (n < 2) return; h.dataset.g93 = 1;
+      h.insertAdjacentHTML('beforeend', `<button class="ar93" aria-label="Show all ${esc(key)}" aria-expanded="false"><span>${n}</span>${ic2('down', 16)}</button>`);
+      const box = h.parentElement, btn = h.querySelector('.ar93'), set = o => { box.classList.toggle('open93', o); box.classList.toggle('shut93', !o); btn.setAttribute('aria-expanded', o); };
+      set(!!S.grp93[key]); btn.onclick = e => { e.stopPropagation(); S.grp93[key] = !S.grp93[key]; set(S.grp93[key]); }; });
     // Hayden, 11 Dec: Block goes, Bought is already in Sales, Value joins beds, baths and cars, and the rest sit in a
     // second joined strip under it (short words, one line each)
     document.querySelectorAll('#main .cr2').forEach(cr => { const g = cr.querySelector('.xg2'), top = cr.querySelector('.rm28.rm52'); if (!g || !top || g.classList.contains('h93')) return;
