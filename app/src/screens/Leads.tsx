@@ -8,7 +8,8 @@ import { handOver } from '../handover';
 import { DetailsForm, TYPES, type Det } from '../ui/details';
 import { NotesPanel } from '../ui/notes';
 import { TimeframeEdit, TextEdit, PriceEdit, BuyEdit, showMoney, type BuyRaw } from '../ui/factedit';
-import { FollowUpPicker, TagPicker, ApptPicker, dayKey } from '../ui/pickers';
+import { TagPicker, dayKey } from '../ui/pickers';
+import { TimeWheel } from '../ui/wheel';
 import { usePipe, loadPipe, appr, apptTxt, sydToISO, sydInput } from '../pipe';
 import { upload, usable, links, bare, type NoteFile } from '../notefiles';
 
@@ -129,17 +130,18 @@ export function LeadPanel({ l, store, onClose }: { l: Lead; store?: LeadStore; o
     if (ap.k) return;
     if (!pid && !isDemo()) return toast('Link a house to this lead first: add it under Appraisals with +');
     setMenu({ at, kind: 'appt' }); }
-  async function book(local: string) {
-    setMenu(null); const iso = sydToISO(local), when = apptTxt(iso), fu = sydInput(new Date(iso)).slice(0, 10), body = `Appraisal booked for ${when}`;
-    if (isDemo()) { store?.change(l.id, 'x', {}, { demo: { stage: 'Appraisal Booked', next: 'Confirm appraisal', ...demoNotes([{ id: -Date.now(), at: 'Today', body }, ...(l.notes || [])]) } }); toast('Appraisal booked ' + when); return; }
+  async function book(local: string | null) {   // no time: booked now, the time added later (the current app's No time)
+    setMenu(null); const iso = local ? sydToISO(local) : '', when = iso ? apptTxt(iso) : '', fu = iso ? sydInput(new Date(iso)).slice(0, 10) : dayKey(1);
+    const body = iso ? `Appraisal booked for ${when}` : 'Appraisal booked, time not set yet';
+    if (isDemo()) { store?.change(l.id, 'x', {}, { demo: { stage: 'Appraisal Booked', next: 'Confirm appraisal', ...demoNotes([{ id: -Date.now(), at: 'Today', body }, ...(l.notes || [])]) } }); toast(iso ? 'Appraisal booked ' + when : 'Appraisal booked. Add the time from Appraisals'); return; }
     try {
       if (!deal || deal.stage !== 'appraisal') await send('set_stage', { property_id: pid, stage: 'appraisal' });
-      await send('set_appt', { property_id: pid, appt_at: iso });
+      if (iso) await send('set_appt', { property_id: pid, appt_at: iso });
     } catch (e) { toast("Couldn't book it. " + (e as Error).message); return; }
     const ok = await store?.change(l.id, 'lead_note', { id: l.id, body: '', status: 'Appraisal Booked', next_action: 'Confirm Appraisal', follow_up: fu },
       { raw: { status: 'Appraisal Booked', next_action: 'Confirm Appraisal', follow_up: fu } });
     try { await send('add_note', { lead_id: l.id, body }); } catch { /* the booking stands; the note is a nicety */ }
-    if (!ok) toast("Booked, but the lead didn't update"); else toast('Appraisal booked ' + when);
+    if (!ok) toast("Booked, but the lead didn't update"); else toast(iso ? 'Appraisal booked ' + when : 'Appraisal booked. Add the time from Appraisals');
     loadPipe(); store?.refresh(); }
   // What we know (js/40-facts.js): tap a tile to edit it under the tiles; each saves the moment it's picked or saved
   const [fact, setFact] = useState<'tf' | 'mo' | 'pr' | 'buy' | null>(null);
@@ -175,8 +177,9 @@ export function LeadPanel({ l, store, onClose }: { l: Lead; store?: LeadStore; o
     </Section>
     {l.buy && fact !== 'buy' && <Section title="Looking to buy" aside={<SectionButton label="Edit" onClick={() => setFact('buy')} />}><BuyStrip b={l.buy} /></Section>}
     <Section title="Notes"><NotesPanel notes={l.notes || []} urls={urls} onAdd={addNote} onEdit={editNote} onDelete={deleteNote} onFiles={addFiles} onRemoveFile={removeFile} /></Section>
-    {menu?.kind === 'fu' && <FollowUpPicker at={menu.at} day={fuDay} time={fuTime} onClose={() => setMenu(null)} onSave={(d, t) => setFollowUp(d, t)} />}
-    {menu?.kind === 'appt' && <ApptPicker at={menu.at} onClose={() => setMenu(null)} onBook={book} />}
+    {menu?.kind === 'fu' && <TimeWheel at={menu.at} title="Follow up" auto iso={fuDay && fuTime ? sydToISO(`${fuDay}T${fuTime.slice(0, 5)}`) : undefined} day={fuDay && !fuTime ? fuDay : undefined}
+      onClose={() => setMenu(null)} onGo={v => setFollowUp(v.slice(0, 10), v.slice(11, 16))} />}
+    {menu?.kind === 'appt' && <TimeWheel at={menu.at} title={`Appraisal with ${l.name.split(/\s*(?:&| and )\s*/)[0].split(' ')[0]}`} iso={deal?.appt_at} onClose={() => setMenu(null)} onGo={book} onSkip={() => book(null)} />}
     {menu?.kind === 'tag' && <TagPicker at={menu.at} have={tagsNow()} all={allTags} onClose={() => setMenu(null)} onAdd={addTag} />}
     {menu?.kind === 'role' && <Menu at={menu.at} onClose={() => setMenu(null)} onPick={setRole} items={TYPES.map(([v, label]) => ({ v, label, on: label === l.role }))} />}
     {menu && (menu.kind === 'stage' || menu.kind === 'pass') && <Menu at={menu.at} onClose={() => setMenu(null)} onPick={menu.kind === 'stage' ? pickStage : pass}

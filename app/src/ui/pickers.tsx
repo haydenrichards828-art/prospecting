@@ -31,20 +31,6 @@ export function Pop({ at, onClose, children, label }: { at: HTMLElement; onClose
 
 const TZ = 'Australia/Sydney';
 export const dayKey = (n: number) => { const d = new Date(Date.now() + n * 864e5); return d.toLocaleDateString('en-CA', { timeZone: TZ }); };
-const QUICK: [string, number][] = [['Today', 0], ['Tomorrow', 1], ['3 days', 3], ['1 week', 7], ['2 weeks', 14], ['1 month', 30]];
-
-export function FollowUpPicker({ at, day, time, onSave, onClose }: { at: HTMLElement; day?: string; time?: string; onSave: (day: string, time: string | null) => void; onClose: () => void }) {
-  const [d, setD] = useState(day && day >= dayKey(0) ? day : ''), [t, setT] = useState(time ? time.slice(0, 5) : '');
-  return <Pop at={at} onClose={onClose} label="Follow up">
-    <span {...stylex.props(s.title)}>Follow up</span>
-    <div {...stylex.props(s.quick)}>{QUICK.map(([label, n]) => { const k = dayKey(n); return <button key={label} {...stylex.props(s.q, d === k && s.qOn)} onClick={() => setD(k)}>{label}</button>; })}</div>
-    <div {...stylex.props(s.row)}><input type="date" aria-label="Date" {...stylex.props(s.box)} value={d} min={dayKey(0)} onChange={e => setD(e.target.value)} />
-      <input type="time" aria-label="Time" step={900} {...stylex.props(s.box)} value={t} onChange={e => setT(e.target.value)} /></div>
-    <div {...stylex.props(s.bar)}>{t && <button {...stylex.props(s.btn, s.grey)} onClick={() => setT('')}>No time</button>}<span {...stylex.props(s.sp)} />
-      <button {...stylex.props(s.btn, s.grey)} onClick={onClose}>Cancel</button><button {...stylex.props(s.btn, s.blue)} disabled={!d} onClick={() => d && onSave(d, t || null)}>Save</button></div>
-  </Pop>;
-}
-
 export function TagPicker({ at, have, all, onAdd, onClose }: { at: HTMLElement; have: string[]; all: string[]; onAdd: (t: string) => void; onClose: () => void }) {
   const [v, setV] = useState(''), i = useRef<HTMLInputElement>(null);
   useEffect(() => { i.current?.focus(); }, []);
@@ -58,15 +44,3 @@ export function TagPicker({ at, have, all, onAdd, onClose }: { at: HTMLElement; 
   </Pop>;
 }
 
-// booking an appraisal: a day (quick picks or any date) and a time, default 10am
-export function ApptPicker({ at, onBook, onClose }: { at: HTMLElement; onBook: (local: string) => void; onClose: () => void }) {
-  const [d, setD] = useState(dayKey(1)), [t, setT] = useState('10:00');
-  return <Pop at={at} onClose={onClose} label="Book an appraisal">
-    <span {...stylex.props(s.title)}>Book an appraisal</span>
-    <div {...stylex.props(s.quick)}>{QUICK.slice(0, 3).map(([label, n]) => { const k = dayKey(n); return <button key={label} {...stylex.props(s.q, d === k && s.qOn)} onClick={() => setD(k)}>{label}</button>; })}</div>
-    <div {...stylex.props(s.row)}><input type="date" aria-label="Date" {...stylex.props(s.box)} value={d} min={dayKey(0)} onChange={e => setD(e.target.value)} />
-      <input type="time" aria-label="Time" step={900} {...stylex.props(s.box)} value={t} onChange={e => setT(e.target.value)} /></div>
-    <div {...stylex.props(s.bar)}><span {...stylex.props(s.sp)} /><button {...stylex.props(s.btn, s.grey)} onClick={onClose}>Cancel</button>
-      <button {...stylex.props(s.btn, s.blue)} disabled={!d || !t} onClick={() => d && t && onBook(`${d}T${t}`)}>Book appraisal</button></div>
-  </Pop>;
-}
