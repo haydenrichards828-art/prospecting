@@ -4,6 +4,8 @@ export const ICONS: Record<string, string> = {
  "na": "M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2M16 3l5 5M21 3l-5 5",
  "x": "M6 6l12 12M18 6L6 18",
  "clip": "M21 12.5l-8.5 8.5a5 5 0 0 1-7-7l9-9a3.5 3.5 0 0 1 5 5l-9 9a2 2 0 0 1-3-3l8.5-8.5",
+ "grow": "M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5",
+ "shrink": "M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5",
  "bin": "M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3",
  "pencil": "M4 20h4L19 9l-4-4L4 16v4M14 6l4 4",
  "filter": "M3 5h18l-7 8v6l-4 2v-8z",

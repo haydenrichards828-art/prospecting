@@ -1,7 +1,7 @@
 // The parts every screen is built from. Each part owns its look; screens pass data, never styles (Linear's lesson:
 // styling from outside a part is how a design drifts). Colours, sizes and spacing come only from tokens.stylex.ts.
 import * as stylex from '@stylexjs/stylex';
-import type { ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { color, size, space, radius, motion } from '../tokens.stylex';
 import { ICONS } from './icons';
 
@@ -21,7 +21,7 @@ const f = stylex.create({
   navSub: { paddingLeft: '36px' },   // sub item words line up with their parent's words (icon 16 + gap 12 + padding 8)
   navOn: { backgroundColor: { default: color.selected, ':hover': color.selected }, color: color.selectedText },
   grow: { flexGrow: 1 },
-  main: { display: 'flex', flexDirection: 'column', minWidth: 0, minHeight: 0 },
+  main: { display: 'flex', flexDirection: 'column', minWidth: 0, minHeight: 0, overflow: 'hidden' },
   head: { display: 'flex', alignItems: 'center', gap: space.s3, height: '48px', paddingInline: space.s5, backgroundColor: color.bg, color: color.text1, flexShrink: 0 },   // same as the page (Hayden, 12 Dec: the blue bar didn't look nice)
   title: { fontSize: size.xl, fontWeight: 600, margin: 0, flexGrow: 1, letterSpacing: '-0.02em' },
   search: { display: 'flex', alignItems: 'center', gap: space.s3, height: '32px', width: '220px', paddingInline: space.s4, borderRadius: radius.control, backgroundColor: color.surface, color: color.text3, fontSize: size.sm },
@@ -79,7 +79,8 @@ export const Row = ({ name, place, next, when, late, on, onClick }: { name: stri
 
 // ---- the person panel ----
 const p = stylex.create({
-  panel: { width: '440px', backgroundColor: color.side, overflow: 'auto', display: 'flex', flexDirection: 'column', gap: '2px' },
+  panel: { position: 'relative', width: '460px', backgroundColor: color.side, overflow: 'auto', display: 'flex', flexDirection: 'column', gap: '2px' },
+  edge: { position: 'absolute', left: 0, top: 0, bottom: 0, width: '6px', cursor: 'col-resize', zIndex: 5, backgroundColor: { default: 'transparent', ':hover': color.accent } },
   top: { paddingBlock: space.s5, paddingInline: space.s5, display: 'flex', flexDirection: 'column', gap: space.s2, backgroundColor: color.bg },
   nameRow: { display: 'flex', alignItems: 'center', gap: space.s3 },
   name: { fontSize: size.xl, fontWeight: 600, letterSpacing: '-0.02em', margin: 0, flexGrow: 1 },
@@ -136,7 +137,26 @@ export const Section = ({ title, aside, children }: { title: string; aside?: Rea
 // how many of the four facts are known: a row of small blocks filling in, then the count (Hayden's taste: progress as blocks)
 export const Known = ({ n, of }: { n: number; of: number }) => <><span {...stylex.props(p.pips)} aria-hidden="true">{Array.from({ length: of }, (_, i) => <i key={i} {...stylex.props(p.pip, i < n && p.pipOn)} />)}</span>{n} of {of}</>;
 export const SectionButton = ({ label, onClick }: { label: string; onClick: () => void }) => <button {...stylex.props(p.secBtn)} onClick={onClick}>{label}</button>;
-export const Panel = ({ children }: { children: ReactNode }) => <aside {...stylex.props(p.panel)}>{children}</aside>;
+// The lead panel's size (the current app's js/74-lead-size.js): drag the left edge wider or narrower; dragged far enough
+// that the list would be squashed, it fills everything right of the side bar. Double click the edge for the normal 460px.
+// Full screen (the button beside X) does the same in one tap. Kept on this device.
+const K = 'dp_lw73', MIN = 380, ROOM = 360, STD = 460, SIDE = 216;
+let psz = { w: +(localStorage.getItem(K) || STD) || STD, full: localStorage.getItem(K + 'f') === '1' };
+const subs = new Set<() => void>();
+const setSize = (n: typeof psz) => { psz = n; try { localStorage.setItem(K, String(Math.round(n.w))); localStorage.setItem(K + 'f', n.full ? '1' : ''); } catch { /* private mode */ } subs.forEach(f => f()); };
+export function usePanelSize() { const [, tick] = useState(0); useEffect(() => { const f = () => tick(t => t + 1); subs.add(f); addEventListener('resize', f); return () => { subs.delete(f); removeEventListener('resize', f); }; }, []); return psz; }
+export const toggleFull = () => { const m = innerWidth - SIDE; setSize({ full: !psz.full, w: !psz.full || psz.w <= m - ROOM ? psz.w : STD }); };
+export function Panel({ children }: { children: ReactNode }) {
+  const sz = usePanelSize(), m = innerWidth - SIDE, part = Math.max(MIN, Math.min(sz.w, m - ROOM)), last = useRef(0);
+  function drag(e: React.PointerEvent<HTMLDivElement>) { if (e.button) return; e.preventDefault();
+    const now = Date.now(); if (now - last.current < 400) { last.current = 0; setSize({ w: STD, full: false }); return; } last.current = now;
+    const h = e.currentTarget; h.setPointerCapture(e.pointerId);
+    const mv = (ev: PointerEvent) => { const x = innerWidth - ev.clientX; setSize(x > m - ROOM ? { ...psz, full: true } : { w: Math.max(MIN, Math.round(x)), full: false }); };
+    const up = () => { h.removeEventListener('pointermove', mv); h.removeEventListener('pointerup', up); h.removeEventListener('pointercancel', up); };
+    h.addEventListener('pointermove', mv); h.addEventListener('pointerup', up); h.addEventListener('pointercancel', up); }
+  return <aside {...stylex.props(p.panel)} style={{ width: sz.full ? m : part }}>
+    <div {...stylex.props(p.edge)} role="separator" aria-orientation="vertical" aria-label="Resize lead panel" onPointerDown={drag} />{children}</aside>;
+}
 
 // ---- facts: boxed tiles (Hayden kept the boxes), icon, label, value ----
 const t = stylex.create({

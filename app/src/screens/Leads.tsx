@@ -18,7 +18,7 @@ import { upload, usable, links, bare, type NoteFile } from '../notefiles';
 import { send } from '../live';
 import type { Note } from '../data';
 import { type Lead } from '../data';
-import { Known, SectionButton, Menu, TopChip, ToolButton, BuyStrip, GroupBar, LeadHead, LeadRow, Panel, PanelTop, Section, Facts, Empty, type LeadRowData } from '../ui/parts';
+import { usePanelSize, toggleFull, Known, SectionButton, Menu, TopChip, ToolButton, BuyStrip, GroupBar, LeadHead, LeadRow, Panel, PanelTop, Section, Facts, Empty, type LeadRowData } from '../ui/parts';
 
 type G = Lead['group'];
 const GROUPS: [G, string | undefined, boolean][] = [['Overdue', 'var(--p-late)', true], ['Today', 'var(--p-accent)', false], ['Next 7 days', undefined, false], ['Later', undefined, false], ['No date', undefined, false]];
@@ -35,6 +35,7 @@ const STAGES: [string, string, string][] = [['Lead', 'Lead', 'var(--p-accentText
 const DEAL = ['Appraisal Booked', 'Appraisal', 'Listed', 'Sold', 'Listed Elsewhere'];   // stages that need their home on the board
 
 export function LeadPanel({ l, store, onClose }: { l: Lead; store?: LeadStore; onClose: () => void }) {
+  const full = usePanelSize().full;
   const allTags = [...new Set((store?.data || []).flatMap(x => x.tags || []))].sort((a, b) => a.localeCompare(b));
   const [menu, setMenu] = useState<{ at: HTMLElement; kind: 'stage' | 'pass' | 'role' | 'fu' | 'tag' | 'appt' } | null>(null);
   const [editing, setEditing] = useState(false), [draft, setDraft] = useState<Det | null>(null);
@@ -175,7 +176,7 @@ export function LeadPanel({ l, store, onClose }: { l: Lead; store?: LeadStore; o
     else location.href = `../index.html?lead=${l.id}&do=refer`; }
   return <Panel>
     <PanelTop name={l.name} role={l.role} status={stage[1]} statusColor={stage[2]} address={[l.address, l.suburb].filter(Boolean).join(", ")} spoke={l.spoke} phone={l.phone} followUp={fuLabel} tags={l.tags} onClose={onClose}
-      acts={{ extra: <TopChip icon="house" label="Appraisal" value={ap.t} onClick={apTap} />, onStatus: at => setMenu({ at, kind: 'stage' }), onRole: at => setMenu({ at, kind: 'role' }), onFollowUp: at => setMenu({ at, kind: 'fu' }), onTag: at => setMenu({ at, kind: 'tag' }), onRemoveTag: removeTag }} tools={<><ToolButton icon="pencil" label="Edit their details" menu={false} on={editing} onClick={() => setEditing(x => !x)} /><ToolButton icon="send" label="Hand over or refer" onClick={at => setMenu({ at, kind: 'pass' })} /></>} />
+      acts={{ extra: <TopChip icon="house" label="Appraisal" value={ap.t} onClick={apTap} />, onStatus: at => setMenu({ at, kind: 'stage' }), onRole: at => setMenu({ at, kind: 'role' }), onFollowUp: at => setMenu({ at, kind: 'fu' }), onTag: at => setMenu({ at, kind: 'tag' }), onRemoveTag: removeTag }} tools={<><ToolButton icon={full ? 'shrink' : 'grow'} label={full ? 'Make smaller' : 'Full screen'} menu={false} onClick={toggleFull} /><ToolButton icon="pencil" label="Edit their details" menu={false} on={editing} onClick={() => setEditing(x => !x)} /><ToolButton icon="send" label="Hand over or refer" onClick={at => setMenu({ at, kind: 'pass' })} /></>} />
     {editing && <Section title="Their details"><DetailsForm start={draft || det} onSave={saveDet} onCancel={() => { setEditing(false); setDraft(null); }} onDelete={del} /></Section>}
     <Section title="What we know" aside={<Known n={known} of={4} />}>
       <Facts items={[{ icon: 'clock', label: 'Timeframe', value: l.timeframe, on: fact === 'tf', onClick: () => setFact(fact === 'tf' ? null : 'tf') },
