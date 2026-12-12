@@ -101,7 +101,15 @@ html body #main .call2 .cr2 .st28 .str28.str28.str28{display:flex!important;flex
 html body #main .call2 .cr2 .st28 .str28.str28.str28>div{width:auto!important}html body #main .call2 .cr2 .st28 .str28.str28.str28>div>b{white-space:nowrap}
 html body #main .cr2 .rm28.rm52>span .k93{font-style:normal;font-weight:500;color:#858e9c;margin-right:6px}
 html body #main .cr2 .rm28.rm52>div.bb93{display:flex;align-items:center;justify-content:center;gap:18px;height:44px;background:#111419;padding:0 10px;white-space:nowrap}html body #main .cr2 .rm28.rm52 .bbi93{display:inline-flex;align-items:center;gap:6px;font-style:normal;font-size:15px;color:#eef1f5}html body #main .cr2 .rm28.rm52 .bbi93 svg{color:#858e9c;width:16px;height:16px}
-html body #main .cr2 .rm28.rm52>span{padding:0 6px!important;font-size:14px!important;min-width:0}
+/* 12 Dec: the facts as boxes in a card, label above the value and a small line under (Hayden's photo) */
+html body #main .cr2 .rm28.rm52.rm52{margin:12px 24px!important;border-radius:8px!important;overflow:hidden;height:auto!important;border:0!important}
+html body #main .cr2 .rm28.rm52.rm52>span,html body #main .cr2 .rm28.rm52.rm52>div.bb93{height:auto!important;min-height:72px;background:#1a1f26!important;padding:10px 16px!important}
+html body #main .cr2 .rm28.rm52.rm52>span.v93{flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;gap:2px!important;white-space:normal;min-width:0}
+html body #main .cr2 .rm28.rm52.rm52>span.v93 .k93{font-size:13px;margin:0}
+html body #main .cr2 .rm28.rm52.rm52>span.v93 b{font-size:18px;font-weight:700;color:#eef1f5}html body #main .cr2 .rm28.rm52.rm52>span.v93 b.add93{color:#93c0ff}
+html body #main .cr2 .rm28.rm52.rm52>span.v93 small{font-size:13px;color:#a3acb9;font-weight:400}
+html body #main .cr2 .rm28.rm52.rm52>span.v93:hover{background:#20262e!important}
+html body #main .cr2 .rm28.rm52.rm52>div.bb93 .bbi93{font-size:17px;font-weight:700}
 html body #main .cr2 .xg2.xg2.xg2{height:auto!important;max-height:none!important;flex:none!important;display:grid!important;grid-template-columns:repeat(auto-fit,minmax(130px,1fr))!important;gap:1px!important;background:#232831!important;border-radius:8px!important;overflow:hidden;margin:12px 24px!important;padding:0!important;border:0!important}
 html body #main .cr2 .xg2.xg2.xg2>.xr2{display:flex!important;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;min-height:56px;padding:8px 12px!important;background:#1a1f26!important;border:0!important;border-radius:0!important;text-align:left;width:auto!important}
 html body #main .cr2 .xg2.xg2.xg2>.xr2:hover{background:#20262e!important}
@@ -125,20 +133,20 @@ html body #main .cl2 .nr52 .id52.id52:hover{background:#2a313c!important}`;
     // Hayden, 11 Dec: Block goes, Bought is already in Sales, Value joins beds, baths and cars, and the rest sit in a
     // second joined strip under it (short words, one line each)
     document.querySelectorAll('#main .cr2').forEach(cr => { const g = cr.querySelector('.xg2'), top = cr.querySelector('.rm28.rm52'); if (!g || !top || g.classList.contains('h93')) return;
-      const SHORT = { 'Land value': 'Land', 'Rent guide': 'Rent', 'Rental': 'Rented' }, rest = [];
+      const SHORT = { 'Land value': 'Land value', 'Rent guide': 'Rent guide', 'Rental': 'Rental' }, rest = [];
       g.querySelectorAll('.xr2').forEach(x => { const k = ((x.querySelector('span') || {}).textContent || '').trim(), v = ((x.querySelector('b') || {}).textContent || '').trim(), sub = ((x.querySelector('em') || {}).textContent || '').trim();
         if (k === 'Block' || k === 'Bought') return;
         if (!['Value', 'Land value', 'Rent guide', 'Rental', 'Heritage'].includes(k)) return;   // building work (pool and the like) removed, Hayden 11 Dec
         const c = document.createElement('span'); c.className = 'v93'; c.title = [k, v, sub].filter(Boolean).join(' ');
         // Value and Land value are one cell (Hayden: they're too alike): her value when set, otherwise the land value
         if (k === 'Value'){ c.setAttribute('role', 'button'); c.tabIndex = 0; c.dataset.v93 = /^add$/i.test(v) ? '' : v; c.onclick = () => x.click(); c.onkeydown = e => { if (e.key === 'Enter') x.click(); }; top.appendChild(c); return; }
-        if (k === 'Land value'){ top.dataset.land = v; return; }
+        if (k === 'Land value'){ top.dataset.land = v; top.dataset.landSub = sub; return; }
         if (SHORT[k] || k === 'Heritage'){ const extra = k === 'Land value' && /%/.test(sub) ? ' ' + sub.split(' ')[0] : '';
-          c.innerHTML = `<i class="k93">${esc(SHORT[k] || k)}</i>${esc(v)}<i class="k93">${esc(extra)}</i>`; }
+          c.innerHTML = `<i class="k93">${esc(SHORT[k] || k)}</i><b>${esc(v)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}`; }
         else { const w = k.split(' ').pop(); c.innerHTML = `<i class="k93">${esc(w[0].toUpperCase() + w.slice(1))}</i>${esc(sub || v)}`; }   // building work: "Pool approved"
         rest.push(c); });
       const vc = top.querySelector('[data-v93]'); if (vc){ const own = vc.dataset.v93, land = top.dataset.land;
-        vc.innerHTML = own ? `<i class="k93">Value</i>${esc(own)}` : land ? `<i class="k93">Land</i>${esc(land)}` : `<i class="k93">Value</i>add`; if (!own && land) vc.title = 'Land value ' + land + '. Tap to add your value'; }
+        vc.innerHTML = own ? `<i class="k93">Value</i><b>${esc(own)}</b>` : land ? `<i class="k93">Land value</i><b>${esc(land)}</b>${top.dataset.landSub ? `<small>${esc(top.dataset.landSub)}</small>` : ''}` : `<i class="k93">Value</i><b class="add93">Add</b>`; if (!own && land) vc.title = 'Land value ' + land + '. Tap to add your value'; }
       rest.forEach(c => top.appendChild(c));   // one row only (Hayden)
       // beds, baths and cars: one cell, icons and numbers only (Hayden)
       const room = [...top.children].filter(x => !x.classList.contains('v93') && /\b(bed|bath|car)s?\b/i.test(x.textContent));
