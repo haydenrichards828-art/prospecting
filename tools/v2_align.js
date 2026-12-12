@@ -24,4 +24,13 @@ const { chromium } = require(process.env.PW || 'playwright');
     same(`${tab}: page edge (16px in)`, { edge: m.ml + 16, ...m.page });
     if (m.panel){ same(`${tab}: panel edge (16px in)`, { edge: m.al + 16, ...m.panel }); same(`${tab}: words inside a block (12px in)`, { edge: m.al + 28, ...m.inBlock }); }
     same(`${tab}: sidebar`, m.side); }
+  // the board (13 Dec): the page title, the first column's name and its first card's photo all start 16px in; a column's
+  // name and its cards' photos line up inside every column, and the search box's icon sits with them
+  { await p.goto('http://localhost:8765/v2/index.html?tab=board&demo=1'); await p.waitForTimeout(900); await tx();
+    await p.click('section[data-col=ap] button[aria-label="Find an appraisal"]'); await p.waitForTimeout(200);
+    const m = await p.evaluate(() => { const main = document.querySelector('main'), ml = Math.round(main.getBoundingClientRect().left), L = el => el ? Math.round(el.getBoundingClientRect().left) : null;
+      const cols = [...main.querySelectorAll('section[data-col]')].map(c => ({ edge: L(c) + 16, name: __tx(c.querySelector('div > button')), photo: L(c.querySelector('[role=button] img')) ?? __tx(c.querySelector('[role=button] span span')), find: L(c.querySelector('label svg')) }));
+      return { ml, title: __tx(main.querySelector('h1')), cols }; });
+    same('board: page edge (16px in)', { edge: m.ml + 16, title: m.title, column: m.cols[0].name, card: m.cols[0].photo });
+    m.cols.forEach((c, i) => same(`board: column ${i + 1} (16px in)`, c)); }
   console.log(bad ? `   ${bad} alignment problem${bad > 1 ? 's' : ''}` : '   everything lines up'); await b.close(); process.exit(bad ? 1 : 0); })();

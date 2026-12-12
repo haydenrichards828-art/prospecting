@@ -10,9 +10,10 @@
   "from": "js/04-people-openhomes.js, js/18-add-person.js"
  },
  "add_pipeline": {
-  "status": "todo",
+  "status": "v2",
   "screen": "Pipeline",
-  "from": "js/09-tracking-instant.js, js/18-add-person.js, index.html"
+  "from": "js/09-tracking-instant.js, js/18-add-person.js, index.html",
+  "note": "Board drag of a lead with a readable address (13 Dec). The add form itself still opens in the current app (?add=appraisal|listed) until Add person is rebuilt"
  },
  "addresses": {
   "status": "todo",
@@ -230,9 +231,10 @@
   "from": "index.html"
  },
  "make_lead": {
-  "status": "todo",
+  "status": "v2",
   "screen": "Leads",
-  "from": "js/03-leads-pipeline-settings.js, index.html"
+  "from": "js/03-leads-pipeline-settings.js, index.html",
+  "note": "Board drag of a deal with nobody on it to Leads (13 Dec)"
  },
  "mark_dropped": {
   "status": "todo",

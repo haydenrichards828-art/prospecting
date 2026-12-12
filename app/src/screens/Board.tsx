@@ -1,0 +1,222 @@
+// Pipeline board (13 Dec), rebuilt from the current one (js/07-crm-callsheets.js board3 and the modules that wrap it:
+// 08 search, 25 peek, 26 drag, 71 cards, 83 scroll and sort, 90 one stage, 91 role tags). Three columns, Leads, Appraisals
+// and Listings, each holding everyone in it and scrolling on its own. Each column has its search, its sort (kept per column
+// on this device, shared with the current app) and its add. A card opens the person. Drag a card to another column to
+// move them along; the requests are the current app's, word for word.
+import * as stylex from '@stylexjs/stylex';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { color, size, space, radius, motion } from '../tokens.stylex';
+import { Icon, Menu, Tag, useAsk, type TagKind } from '../ui/parts';
+import { aerial, dayK3, dueIn, isDemo, money, send, toast, todayKey, type LeadStore, type Raw } from '../live';
+import { loadPipe, setStage, usePipe } from '../pipe';
+import type { Lead } from '../data';
+
+type K = 'ld' | 'ap' | 'ls';
+export type Pick = { lead?: number; deal?: number };
+type Card = { k: K; id: number; name: string; addr: string; photo?: string; key: string; tone: '' | 'od' | 'td'; sub: string; role?: Lead['role']; lead?: Lead; x?: Raw; r?: Raw; find: string; digits: string };
+
+const TZ = 'Australia/Sydney';
+const ROLE: Record<string, Lead['role']> = { 'Potential Vendor': 'Seller', Buyer: 'Buyer', 'Buyer/Vendor': 'Buying and selling', Investor: 'Investor', 'Past Client': 'Past client', Other: 'Other' };
+const tagOf = (r: Lead['role']): TagKind => r === 'Seller' ? 'seller' : r === 'Buyer' ? 'buyer' : r === 'Buying and selling' ? 'both' : 'plain';
+const syd = (d: string | number) => new Date(d).toLocaleDateString('en-CA', { timeZone: TZ });
+const dd = (a: string | number, b: string | number) => Math.round((Date.parse(syd(a)) - Date.parse(syd(b))) / 864e5);
+const tm = (d: string) => new Date(d).toLocaleTimeString('en-AU', { timeZone: TZ, hour: 'numeric', minute: '2-digit' }).replace(':00', '').replace(/\s/g, '').toLowerCase();
+const noDay = (k: string) => dayK3(k).replace(/^\w+ /, '');
+// an appraisal's card line (js/07 apK and js/39 apprCard39): when it is, or once it has a result, what to do next and the price gap
+function apprLine(x: Raw): [string, '' | 'od' | 'td', string] {
+  if (x.appraised_on) {
+    const today = todayKey(), top = +(x.appr_high || x.appr_low) || 0, hope = +x.expect_price || 0;
+    let k: [string, '' | 'od' | 'td'] | null = null;
+    if (x.decide_by && x.decide_by < today) k = [`Decision was due ${noDay(x.decide_by)}`, 'od'];
+    else if (x.fu_at) { const n = dueIn(syd(x.fu_at)) ?? 0; k = [n < 0 ? 'Follow up overdue' : n === 0 ? 'Follow up today' : n === 1 ? 'Follow up tomorrow' : 'Follow up ' + dayK3(syd(x.fu_at)).split(' ')[0], n < 0 ? 'od' : n === 0 ? 'td' : '']; }
+    else if (+x.fu_step >= 4) k = ['List, lose or set a date', 'td'];
+    else if (x.decide_by) k = ['Deciding by ' + noDay(x.decide_by), ''];
+    const range = x.appr_low && x.appr_high && +x.appr_low !== +x.appr_high ? `${money(+x.appr_low)} to ${money(+x.appr_high)}` : (x.appr_high || x.appr_low) ? money(+(x.appr_high || x.appr_low)) : '';
+    const sub = top && hope ? (hope - top <= 0 ? 'Hope within our price' : `Hopes ${money(hope - top)} over`) : x.rivals ? 'Also ' + String(x.rivals).split(',')[0] : range;
+    return [...(k || ['Appraised ' + noDay(x.appraised_on), '']), sub] as [string, '' | 'od' | 'td', string]; }
+  if (x.appt_at ? Date.parse(x.appt_at) < Date.now() : Date.now() - Date.parse(x.appraisal_at || x.updated_at || 0) > 2 * 864e5) return ['Needs a result', 'od', ''];
+  if (!x.appt_at) return ['Book a time', 'td', ''];
+  const g = dd(x.appt_at, Date.now()), day = new Date(x.appt_at).toLocaleDateString('en-AU', { timeZone: TZ, day: 'numeric', month: 'short' });
+  return g < 0 ? ['Was ' + day, 'od', ''] : g === 0 ? ['Today ' + tm(x.appt_at), 'td', ''] : g === 1 ? ['Tomorrow ' + tm(x.appt_at), '', ''] : g < 7 ? [new Date(x.appt_at).toLocaleDateString('en-AU', { timeZone: TZ, weekday: 'short' }) + ' ' + tm(x.appt_at), '', ''] : [day + ' ' + tm(x.appt_at), '', ''];
+}
+// no status words on the cards (Hayden, 11 Dec): late, today, book a time and days on market show as the edge colour only
+const QUIET = /^(overdue|today|book a time|set a time|needs a result|was .*|listed( today)?|\d+ days? on market|follow up (overdue|late|today))$/i;
+
+// each column's orders (js/83-board-scroll.js), kept on this device under the same key as the current app
+const OPTS: Record<K, [string, string][]> = {
+  ld: [['due', 'Follow up date'], ['ready', 'Ready soonest'], ['new', 'Newest first'], ['name', 'Name A to Z'], ['name-d', 'Name Z to A'], ['sub', 'Suburb A to Z'], ['sub-d', 'Suburb Z to A']],
+  ap: [['due', 'Appointment'], ['price', 'Price high to low'], ['price-d', 'Price low to high'], ['name', 'Name A to Z'], ['name-d', 'Name Z to A'], ['sub', 'Suburb A to Z'], ['sub-d', 'Suburb Z to A']],
+  ls: [['dom', 'Days on market'], ['price', 'Price high to low'], ['price-d', 'Price low to high'], ['name', 'Name A to Z'], ['name-d', 'Name Z to A'], ['sub', 'Suburb A to Z'], ['sub-d', 'Suburb Z to A']] };
+const READY: Record<string, number> = { Now: 0, '0–1 month': 1, '0-1 month': 1, '1–3 months': 2, '1-3 months': 2, '3–6 months': 3, '3-6 months': 3, '6–12 months': 4, '6-12 months': 4, '12+ months': 5 };
+function sortKey(c: Card, how: string): string | number | null {
+  const l = c.r, x = c.x, t = (v: unknown) => { const s = String(v || '').trim(); return s ? s.toLowerCase() : null; };
+  if (how === 'name') { const real = c.name.trim(); return real && !/^\d/.test(real) && real !== 'Owner unknown' ? real.toLowerCase() : null; }
+  if (how === 'sub') return t(l ? l.suburb : x ? x.suburb : c.lead?.suburb);
+  if (how === 'new') { const d = Date.parse((l && l.created_at) || ''); return isNaN(d) ? null : -d; }
+  if (how === 'ready') return l && READY[l.timeframe] != null ? READY[l.timeframe] * 1e5 + (l.follow_up ? Date.parse(l.follow_up) / 864e5 % 1e5 : 99999) : null;
+  if (how === 'price') { const v = x ? +(x.expect_price || x.appr_high || x.appr_low || x.price) || 0 : 0; return v ? -v : null; }
+  if (how === 'dom') { const d = x ? Date.parse(x.listed_at || x.updated_at || '') : NaN; return isNaN(d) ? null : d; }
+  if (how === 'due') return (l ? l.follow_up : x ? x.appt_at : null) || null;
+  return null; }
+function sorted(cs: Card[], how: string) { const desc = how.endsWith('-d'), base = how.replace(/-d$/, ''), ks = new Map(cs.map(c => [c, sortKey(c, base)]));
+  return cs.slice().sort((a, b) => { const x = ks.get(a), y = ks.get(b); if (x == null || y == null) return x == y ? 0 : x == null ? 1 : -1; const r = x < y ? -1 : x > y ? 1 : 0; return desc ? -r : r; }); }
+let SORTS: Record<string, string> = {}; try { SORTS = JSON.parse(localStorage.getItem('dp_sort83') || '{}'); } catch { /* none saved */ }
+
+// a lead's address split the way the server wants a home (js/09 addrParts6)
+function addrParts(l: Raw): Raw { let a = String(l.address || '').trim(), sub = String(l.suburb || '').trim();
+  if (a.includes(',')) { const ps = a.split(','); a = ps[0].trim(); if (!sub) sub = ps.slice(1).join(',').trim(); }
+  const u = a.match(/^(?:unit\s*|u\s*)?(\d+[a-z]?)\s*\/\s*(\d+[a-z]?(?:-\d+[a-z]?)?)\s+(.+)$/i); if (u) return { unit: u[1], house_number: u[2], street: u[3], suburb: sub };
+  const n = a.match(/^(\d+[a-z]?(?:-\d+[a-z]?)?)\s+(.+)$/i); return n ? { house_number: n[1], street: n[2], suburb: sub } : { house_number: '', street: a, suburb: sub }; }
+const LSRC: Record<string, string> = { 'Card Drop': 'card_drop', 'Cold Call': 'calls', 'Just Listed': 'just_listed', 'Just Sold': 'just_sold', 'Open Home': 'open_home', Database: 'crm', Referral: 'referral', 'Door Knock': 'door_knock', 'Letterbox Drop': 'card_drop', 'Social Media': 'social', Website: 'website' };
+// the parts not rebuilt yet open in the current app (js/96-open-link.js), so nothing is lost on the way
+const oldApp = (q: string) => { location.href = '../index.html?' + q + (isDemo() ? '#demo' : ''); };
+const fmtPh = (p: string) => { const d = String(p).replace(/\D/g, ''); return d.length === 10 && d[0] === '0' ? `${d.slice(0, 4)} ${d.slice(4, 7)} ${d.slice(7)}` : p; };
+
+export function Board({ store, pick, setPick, onGo }: { store: LeadStore; pick: Pick; setPick: (p: Pick) => void; onGo: (tab: 'leads' | 'appraisal' | 'listed') => void }) {
+  const pipe = usePipe(), [askNode, ask] = useAsk();
+  const [q, setQ] = useState<Record<K, string>>({ ld: '', ap: '', ls: '' }), [qOpen, setQOpen] = useState<Record<K, boolean>>({ ld: false, ap: false, ls: false });
+  const [sorts, setSorts] = useState<Record<string, string>>(SORTS), [menu, setMenu] = useState<{ k: K; at: HTMLElement } | null>(null);
+  useEffect(() => { loadPipe(); }, []);
+  const people = useMemo(() => [...(store.data || []), ...store.more], [store.data, store.more]);
+  const personOf = (x: Raw) => { const all = store.all(); const r = (x.lead_id && all.find(l => l.id === x.lead_id)) || all.find(l => l.property_id === x.property_id);
+    return r ? { r, lead: people.find(p => p.id === r.id) } : null; };
+
+  const cards = useMemo(() => {
+    const ld: Card[] = (store.data || []).map(l => { const r = store.raw(l.id);
+      return { k: 'ld', id: l.id, name: l.name, addr: [l.address, l.suburb].filter(Boolean).join(', ') || (l.phone ? fmtPh(l.phone) : ''), photo: l.photo, key: '', sub: '',
+        tone: l.group === 'Overdue' ? 'od' : l.group === 'Today' ? 'td' : '', role: l.role, lead: l, r, find: [l.name, r?.name, r?.address ?? l.address, l.suburb].join(' ').toLowerCase(), digits: String(l.phone || '').replace(/\D/g, '') }; });
+    const base = isDemo() ? ld : ld.slice().sort((a, b) => String(a.r?.follow_up || '9999').localeCompare(String(b.r?.follow_up || '9999')));
+    const deal = (x: Raw, k: K): Card => { const who = personOf(x), first = (String(x.lead_name || x.owner_name || '').split(/\s*(?:\/|;)\s*/)[0] || '').replace(/\([^)]*\)/g, ' ').replace(/\b(?:Mr|Mrs|Ms|Miss|Dr)\b\.*/g, ' ').replace(/\s+/g, ' ').trim();
+      const [key, tone, sub] = k === 'ap' ? apprLine(x) : ['', '' as const, ''];
+      const role = who ? (who.r.lead_type ? ROLE[who.r.lead_type] : undefined) : x.demo ? 'Seller' : undefined;
+      return { k, id: x.property_id, name: x.lead_name || first || 'Owner unknown', addr: [x.street_address, x.suburb].filter(Boolean).join(', '), photo: aerial(x), key: QUIET.test(key.trim()) ? '' : key, tone, sub, role, x, r: who?.r, lead: who?.lead,
+        find: [x.owner_name, x.street_address, x.suburb].join(' ').toLowerCase(), digits: String(x.phone || '').replace(/\D/g, '') }; };
+    return { ld: base, ap: pipe.filter(x => x.stage === 'appraisal').map(x => deal(x, 'ap')), ls: pipe.filter(x => x.stage === 'listed').map(x => deal(x, 'ls')) };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [store.data, store.more, pipe]);
+
+  const shown = (k: K) => { const s = q[k].trim().toLowerCase(), d = s.replace(/\D/g, '');
+    const list = s ? cards[k].filter(c => c.find.includes(s) || (d.length >= 3 && c.digits.includes(d))) : cards[k];
+    return sorted(list, sorts[k] || OPTS[k][0][0]); };
+  const pickSort = (k: K, v: string) => { const n = { ...sorts, [k]: v }; setSorts(n); SORTS = n; try { localStorage.setItem('dp_sort83', JSON.stringify(n)); } catch { /* private mode */ } setMenu(null); };
+
+  // opening a card: a lead opens them; a deal opens the person on it (js/91 pipeSheet), or its own sheet in the current app
+  const open = (c: Card) => { if (c.k === 'ld') return setPick({ lead: c.id });
+    if (c.lead) return setPick({ lead: c.lead.id, deal: c.id });
+    if (isDemo()) return setPick({ deal: c.id });
+    oldApp('home=' + c.id); };
+
+  // a drop (js/07 drop3, js/09 leadMove6, js/18 the add form when the address can't be read)
+  async function drop(c: Card, to: K) {
+    if (c.k === to) return;
+    if (c.k === 'ld') { const l = c.r || {}, stage = to === 'ap' ? 'appraisal' : 'listed';
+      if (to !== 'ap' && to !== 'ls') return;
+      if (l.property_id) return setStage(l.property_id, stage, ask, () => store.refresh());
+      const a = addrParts(l), where = stage === 'appraisal' ? 'Appraisals' : 'Listings';
+      if (isDemo()) { toast('Moved to ' + where); return; }
+      if (!(a.house_number && a.street && a.suburb)) return oldApp(`lead=${c.id}&do=move-${stage}`);
+      try { await send('add_pipeline', { ...a, owner_name: l.name || '', phone: l.phone || '', stage, source: LSRC[l.source] || 'other', lead_id: c.id }); toast('Moved to ' + where); store.refresh(); loadPipe(); }
+      catch (e) { toast((e as Error).message); } return; }
+    if (to === 'ld') { const x = c.x || {};
+      if (x.lead_id) return setPick({ lead: x.lead_id });
+      if (isDemo()) return setPick({ deal: c.id });
+      try { const r = await send('make_lead', { property_id: c.id }); store.refresh(); setPick({ lead: r.lead_id }); } catch (e) { toast((e as Error).message); } return; }
+    return setStage(c.id, to === 'ap' ? 'appraisal' : 'listed', ask, () => store.refresh()); }
+
+  const drag = useDrag(drop);
+  const COLS: [K, string, string, string][] = [['ld', 'Leads', 'Find a lead', 'lead'], ['ap', 'Appraisals', 'Find an appraisal', 'appraisal'], ['ls', 'Listings', 'Find a listing', 'listed']];
+  return <div {...stylex.props(b.board)}>
+    {COLS.map(([k, title, find, add]) => { const list = shown(k), how = sorts[k] || OPTS[k][0][0], hl = (OPTS[k].find(o => o[0] === how) || OPTS[k][0])[1];
+      return <section key={k} data-col={k} {...stylex.props(b.col, drag.over === k && b.over)}>
+        <div {...stylex.props(b.head)}>
+          <button {...stylex.props(b.title)} onClick={() => onGo(k === 'ld' ? 'leads' : k === 'ap' ? 'appraisal' : 'listed')}>
+            {title}<em {...stylex.props(b.count)}>{cards[k].length}</em><Icon name="chev" px={14} /></button>
+          <span {...stylex.props(b.grow)} />
+          <button {...stylex.props(b.tile, (qOpen[k] || !!q[k]) && b.tileOn)} aria-label={find} title={find} aria-expanded={qOpen[k] || !!q[k]} onClick={() => { if (qOpen[k] || q[k]) { setQ({ ...q, [k]: '' }); setQOpen({ ...qOpen, [k]: false }); } else setQOpen({ ...qOpen, [k]: true }); }}><Icon name="search" /></button>
+          <button {...stylex.props(b.tile, how !== OPTS[k][0][0] && b.tileOn)} aria-label={'Sort: ' + hl} title={'Sort: ' + hl} aria-haspopup="menu" onClick={e => setMenu({ k, at: e.currentTarget })}><Icon name="sort" /></button>
+          <button {...stylex.props(b.tile, b.add)} aria-label={'Add to ' + title} title={'Add to ' + title} onClick={() => oldApp('add=' + add)}><Icon name="plus" /></button>
+        </div>
+        {(qOpen[k] || !!q[k]) && <label {...stylex.props(b.find)}><Icon name="search" px={14} />
+          <input autoFocus type="search" placeholder={find} value={q[k]} {...stylex.props(b.input)} onChange={e => setQ({ ...q, [k]: e.target.value })}
+            onKeyDown={e => { if (e.key === 'Escape') { setQ({ ...q, [k]: '' }); setQOpen({ ...qOpen, [k]: false }); } }} autoComplete="off" /></label>}
+        <div {...stylex.props(b.list)}>
+          {list.map(c => <CardView key={c.k + c.id} c={c} on={c.k === 'ld' ? pick.lead === c.id && !pick.deal : pick.deal === c.id} lifted={drag.card === c} onOpen={() => { if (!drag.justDropped()) open(c); }} onDown={e => drag.down(e, c)} />)}
+          {!list.length && <p {...stylex.props(b.none)}>{q[k] ? 'No one matches' : 'Nothing here yet'}</p>}
+        </div>
+      </section>; })}
+    {drag.ghost}
+    {menu && <Menu at={menu.at} items={OPTS[menu.k].map(([v, label]) => ({ v, label, on: (sorts[menu.k] || OPTS[menu.k][0][0]) === v }))} onPick={v => pickSort(menu.k, v)} onClose={() => setMenu(null)} />}
+    {askNode}
+  </div>;
+}
+
+function CardView({ c, on, lifted, ghost, onOpen, onDown }: { c: Card; on?: boolean; lifted?: boolean; ghost?: boolean; onOpen?: () => void; onDown?: (e: React.PointerEvent) => void }) {
+  return <div role="button" tabIndex={0} aria-label={`${c.name}, ${c.addr}${c.role ? ', ' + c.role : ''}`} {...stylex.props(b.card, c.tone === 'od' && b.late, c.tone === 'td' && b.today, on && b.on, lifted && b.src, ghost && b.ghost)}
+    onClick={onOpen} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onOpen?.(); } }} onPointerDown={onDown}>
+    {c.photo && <img {...stylex.props(b.photo)} src={c.photo} alt="" loading="lazy" decoding="async" draggable={false} onError={e => { (e.target as HTMLElement).style.display = 'none'; }} />}
+    <span {...stylex.props(b.stack)}><span {...stylex.props(b.name)}>{c.name}</span><span {...stylex.props(b.addr)}>{c.addr}</span></span>
+    {(c.key || c.sub || c.role) && <span {...stylex.props(b.right)}>
+      {c.key && <b {...stylex.props(b.key, c.tone === 'od' && b.keyLate, c.tone === 'td' && b.keyToday)}>{c.key}</b>}
+      {(c.sub || c.role) && <span {...stylex.props(b.line)}>{c.sub && <span {...stylex.props(b.sub)}>{c.sub}</span>}{c.role && <Tag kind={tagOf(c.role)}>{c.role}</Tag>}</span>}</span>}
+  </div>;
+}
+
+// drag (js/26-board-drag.js): the card lifts exactly where you grab it and follows one to one. Mouse: press and move.
+// Touch: press and hold a moment, then move (a quick swipe still scrolls). Let go over another column to move it there.
+function useDrag(onDrop: (c: Card, to: K) => void) {
+  const [st, setSt] = useState<{ card: Card; r: DOMRect; x0: number; y0: number; x: number; y: number; over: K | null } | null>(null);
+  const ref = useRef<{ card: Card; el: HTMLElement; pid: number; touch: boolean; x0: number; y0: number; live: boolean; timer?: number; over: K | null } | null>(null), skip = useRef(0);
+  const colAt = (x: number, y: number, from: K) => { const c = document.elementFromPoint(x, y)?.closest('[data-col]') as HTMLElement | null, k = c?.dataset.col as K | undefined; return k && k !== from ? k : null; };
+  useEffect(() => {
+    const lift = (x: number, y: number) => { const s = ref.current; if (!s) return; s.live = true; clearTimeout(s.timer); getSelection()?.removeAllRanges(); try { navigator.vibrate?.(8); } catch { /* none */ }
+      setSt({ card: s.card, r: s.el.getBoundingClientRect(), x0: s.x0, y0: s.y0, x, y, over: null }); };
+    const move = (e: PointerEvent) => { const s = ref.current; if (!s || e.pointerId !== s.pid) return;
+      if (!s.live) { const far = Math.hypot(e.clientX - s.x0, e.clientY - s.y0); if (s.touch ? far > 10 : far > 5) { if (s.touch) { clearTimeout(s.timer); ref.current = null; } else lift(e.clientX, e.clientY); } return; }
+      e.preventDefault(); s.over = colAt(e.clientX, e.clientY, s.card.k); setSt(p => p && { ...p, x: e.clientX, y: e.clientY, over: s.over }); };
+    const end = (e: PointerEvent, cancel = false) => { const s = ref.current; if (!s || e.pointerId !== s.pid) return; clearTimeout(s.timer); ref.current = null;
+      if (!s.live) return; e.preventDefault(); skip.current = performance.now(); setSt(null); if (!cancel && s.over) onDrop(s.card, s.over); };
+    const up = (e: PointerEvent) => end(e), cancel = (e: PointerEvent) => end(e, true);
+    const key = (e: KeyboardEvent) => { if (e.key === 'Escape' && ref.current?.live) { ref.current = null; setSt(null); } };
+    const tm = (e: TouchEvent) => { if (ref.current?.live) e.preventDefault(); };
+    addEventListener('pointermove', move, { passive: false }); addEventListener('pointerup', up); addEventListener('pointercancel', cancel); addEventListener('keydown', key);
+    document.addEventListener('touchmove', tm, { passive: false });
+    return () => { removeEventListener('pointermove', move); removeEventListener('pointerup', up); removeEventListener('pointercancel', cancel); removeEventListener('keydown', key); document.removeEventListener('touchmove', tm); }; }, [onDrop]);
+  const down = (e: React.PointerEvent, card: Card) => { if (ref.current || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    const touch = e.pointerType !== 'mouse'; ref.current = { card, el: e.currentTarget as HTMLElement, pid: e.pointerId, touch, x0: e.clientX, y0: e.clientY, live: false, over: null };
+    if (touch) { const x = e.clientX, y = e.clientY; ref.current.timer = window.setTimeout(() => { if (ref.current && !ref.current.live) { ref.current.live = true; setSt({ card, r: ref.current.el.getBoundingClientRect(), x0: x, y0: y, x, y, over: null }); try { navigator.vibrate?.(8); } catch { /* none */ } } }, 300); } };
+  const ghost = st && <div aria-hidden="true" {...stylex.props(b.float)} style={{ left: st.r.left, top: st.r.top, width: st.r.width, height: st.r.height, transform: `translate3d(${st.x - st.x0}px,${st.y - st.y0}px,0)` }}><CardView c={st.card} ghost /></div>;
+  return { down, ghost, card: st?.card, over: st?.over ?? null, justDropped: () => performance.now() - skip.current < 400 };
+}
+
+const b = stylex.create({
+  board: { display: 'grid', gridTemplateColumns: 'repeat(3, minmax(232px, 1fr))', gap: space.s1, height: '100%', minHeight: 0, overflowX: 'auto', overflowY: 'hidden', scrollSnapType: 'x mandatory', userSelect: 'none' },
+  col: { display: 'flex', flexDirection: 'column', minHeight: 0, minWidth: 0, scrollSnapAlign: 'start', transitionProperty: 'background-color', transitionDuration: motion.quick },
+  over: { backgroundColor: color.accentSoft },
+  head: { display: 'flex', alignItems: 'center', gap: space.s1, height: '40px', paddingLeft: space.s5, paddingRight: space.s1, backgroundColor: color.raised, flexShrink: 0 },
+  title: { display: 'inline-flex', alignItems: 'center', gap: space.s3, height: '40px', padding: 0, borderWidth: 0, backgroundColor: 'transparent', color: { default: color.text1, ':hover': color.accentText }, fontSize: size.md, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' },
+  count: { fontStyle: 'normal', fontSize: size.sm, fontWeight: 600, color: color.text3, fontVariantNumeric: 'tabular-nums' },
+  grow: { flexGrow: 1 },
+  tile: { width: '36px', height: '36px', display: 'grid', placeItems: 'center', borderWidth: 0, borderRadius: radius.control, backgroundColor: { default: color.raised2, ':hover': color.hover }, color: color.text1, cursor: 'pointer', flexShrink: 0 },
+  tileOn: { backgroundColor: { default: color.accent, ':hover': color.accentHover }, color: color.onColour },
+  add: { backgroundColor: { default: color.accent, ':hover': color.accentHover }, color: color.onColour },
+  find: { display: 'flex', alignItems: 'center', gap: space.s3, height: '40px', marginTop: space.s1, paddingLeft: space.s5, paddingRight: space.s4, backgroundColor: color.surface, boxShadow: `inset 3px 0 0 ${color.accent}`, color: color.text3, flexShrink: 0 },
+  input: { flexGrow: 1, minWidth: 0, height: '100%', borderWidth: 0, outline: 'none', backgroundColor: 'transparent', color: color.text1, fontSize: size.md, fontFamily: 'inherit' },
+  list: { flexGrow: 1, minHeight: 0, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: space.s1, paddingTop: space.s1, overscrollBehavior: 'contain' },
+  card: { display: 'flex', alignItems: 'center', gap: space.s4, height: '60px', flexShrink: 0, paddingInline: space.s5, backgroundColor: { default: color.surface, ':hover': color.hover }, cursor: 'pointer', touchAction: 'pan-y', outlineOffset: '-2px' },
+  late: { boxShadow: `inset 3px 0 0 ${color.late}` },
+  today: { boxShadow: `inset 3px 0 0 ${color.accent}` },
+  on: { backgroundColor: { default: color.selected, ':hover': color.selected } },
+  src: { opacity: 0.35 },
+  ghost: { backgroundColor: { default: color.raised2, ':hover': color.raised2 }, transform: 'scale(1.02)', cursor: 'grabbing' },
+  float: { position: 'fixed', zIndex: 80, pointerEvents: 'none', willChange: 'transform' },
+  photo: { width: '40px', height: '40px', flexShrink: 0, objectFit: 'cover', backgroundColor: color.raised },
+  stack: { display: 'flex', flexDirection: 'column', minWidth: 0, flexGrow: 1 },
+  name: { fontSize: size.md, fontWeight: 600, lineHeight: '20px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', color: color.text1 },
+  addr: { fontSize: size.sm, lineHeight: '18px', color: color.text2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' },
+  right: { display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: space.s1, maxWidth: '62%', minWidth: 0, flexShrink: 0, overflow: 'hidden' },
+  key: { fontSize: size.sm, fontWeight: 600, color: color.text1, whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' },
+  keyLate: { color: color.lateText }, keyToday: { color: color.accentText },
+  line: { display: 'flex', alignItems: 'center', gap: space.s3, minWidth: 0, maxWidth: '100%' },
+  sub: { fontSize: size.xs, color: color.text2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: '100%' },
+  none: { margin: 0, padding: space.s5, color: color.text3, fontSize: size.sm },
+});

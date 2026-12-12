@@ -29,4 +29,5 @@ echo "18. No database change file wipes linked tables (truncate, cascade, drop t
 for f in supabase/migrations/*.sql; do grep -qiE "^--.*ALLOW-DESTRUCTIVE" "$f" && continue; if grep -vE "^\s*--" "$f" | grep -qiE "truncate|on delete cascade|drop table|\bcascade\b"; then echo "   X $f"; ok=0; fi; done; echo "   checked"
 echo "19. Rebuild parity: every request the current app sends is done, still current, or dropped with Hayden's yes (tools/parity.js)"; node tools/parity.js || ok=0
 echo "20. Rebuild controls: every button on the rebuilt screens is matched in the new version (tools/controls.js)"; $W node tools/controls.js || ok=0
+echo "21. Board moves: each drag sends exactly what the current app sends, Undo included (tools/board_requests.js)"; $W node tools/board_requests.js || ok=0
 [ $ok = 1 ] && echo "All checks passed." || { echo "Something failed above."; exit 1; }

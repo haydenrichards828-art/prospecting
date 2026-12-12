@@ -1,7 +1,7 @@
 // Real data for the new version (12 Dec). Same server, same sign in as the current app (they share the page's storage),
 // and the same rules the current Leads list uses (js/14-latest.js, js/57-leads.js, js/87-lead-head.js), so every row
 // shows what it shows there. ?demo=1, or not signed in, uses the made up data.
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { newMatches } from './matches';
 import { LEADS, type Lead } from './data';
 
@@ -10,15 +10,15 @@ export const isDemo = () => new URLSearchParams(location.search).has('demo') || 
 
 type Raw = Record<string, any>;
 const TZ = 'Australia/Sydney';
-const todayKey = () => new Date().toLocaleDateString('en-CA', { timeZone: TZ });
-const dueIn = (d?: string | null) => !d ? null : Math.round((Date.parse(d + 'T00:00:00Z') - Date.parse(todayKey() + 'T00:00:00Z')) / 864e5);
-const money = (v: any) => v == null || v === '' ? '' : '$' + (v >= 1e6 ? Math.round(v / 1e4) / 100 + 'm' : Math.round(v / 1e3) + 'k');
+export const todayKey = () => new Date().toLocaleDateString('en-CA', { timeZone: TZ });
+export const dueIn = (d?: string | null) => !d ? null : Math.round((Date.parse(d + 'T00:00:00Z') - Date.parse(todayKey() + 'T00:00:00Z')) / 864e5);
+export const money = (v: any) => v == null || v === '' ? '' : '$' + (v >= 1e6 ? Math.round(v / 1e4) / 100 + 'm' : Math.round(v / 1e3) + 'k');
 const dayMon = (iso?: string) => !iso ? '' : new Date(iso).toLocaleDateString('en-AU', { timeZone: TZ, day: 'numeric', month: 'short' });
-const dayK3 = (k: string) => new Date(k + 'T00:00:00').toLocaleDateString('en-AU', { weekday: 'short', day: 'numeric', month: 'short' }).replace(',', '');
+export const dayK3 = (k: string) => new Date(k + 'T00:00:00').toLocaleDateString('en-AU', { weekday: 'short', day: 'numeric', month: 'short' }).replace(',', '');
 function ago(iso?: string) { if (!iso) return ''; const d = Math.floor((Date.now() - new Date(iso).getTime()) / 864e5);
   if (d <= 0) return 'today'; if (d === 1) return 'yesterday'; if (d < 7) return d + ' days ago'; if (d < 30) { const w = Math.round(d / 7); return w + (w === 1 ? ' week ago' : ' weeks ago'); }
   if (d < 365) { const m = Math.round(d / 30.4); return m + (m === 1 ? ' month ago' : ' months ago'); } const y = Math.round(d / 365); return y + (y === 1 ? ' year ago' : ' years ago'); }
-const hasCriteria = (b: Raw = {}) => !!(b.max || b.min || b.beds || b.baths || b.cars || (b.types || []).length || b.land || b.flat || (b.musts || []).length || (b.suburbs || []).length);
+export const hasCriteria = (b: Raw = {}) => !!(b.max || b.min || b.beds || b.baths || b.cars || (b.types || []).length || b.land || b.flat || (b.musts || []).length || (b.suburbs || []).length);
 function buyText(b: Raw = {}) { const p: string[] = [];
   if (b.max || b.min) p.push(b.min && b.max ? `${money(b.min)} to ${money(b.max)}` : b.max ? `up to ${money(b.max)}` : `from ${money(b.min)}`);
   if (b.beds) p.push(`${b.beds}+ bed`); if ((b.suburbs || []).length) p.push(b.suburbs.slice(0, 2).join(', ') + (b.suburbs.length > 2 ? ` +${b.suburbs.length - 2}` : ''));
@@ -43,7 +43,7 @@ const TFS: Record<string, string> = { Now: 'Now', '0–1 month': '0–1 mth', '1
 const ROLE: Record<string, Lead['role']> = { 'Potential Vendor': 'Seller', Buyer: 'Buyer', 'Buyer/Vendor': 'Buying and selling', Investor: 'Investor', 'Past Client': 'Past client', Other: 'Other' };
 const TORD: Record<string, number> = { Hot: 0, Warm: 1, Nurture: 2, Cold: 3 };
 // the house from above, as the current list shows it (NSW imagery)
-function aerial(r: Raw) { if (r.lat == null || r.lng == null) return undefined; const la = +r.lat, lo = +r.lng, vs = 0.00055, hs = vs / 0.829;
+export function aerial(r: Raw) { if (r.lat == null || r.lng == null) return undefined; const la = +r.lat, lo = +r.lng, vs = 0.00055, hs = vs / 0.829;
   return `https://maps.six.nsw.gov.au/arcgis/rest/services/public/NSW_Imagery/MapServer/export?bbox=${(lo - hs).toFixed(6)},${(la - vs).toFixed(6)},${(lo + hs).toFixed(6)},${(la + vs).toFixed(6)}&bboxSR=4326&imageSR=3857&size=240,240&format=jpg&f=image`; }
 
 export function toLead(r: Raw, listings: Raw[] = []): Lead {
@@ -69,17 +69,17 @@ export function toLead(r: Raw, listings: Raw[] = []): Lead {
 }
 
 export type Load<T> = { data: T | null; error: string | null; signedOut: boolean };
-export type LeadStore = Load<Lead[]> & { raw: (id: number) => Raw | undefined; change: (id: number, action: string, body: Raw, patch: Raw) => Promise<boolean>; remove: (id: number, label: string) => Promise<boolean>; refresh: () => void; listings: Raw[] };
+export type LeadStore = Load<Lead[]> & { raw: (id: number) => Raw | undefined; change: (id: number, action: string, body: Raw, patch: Raw) => Promise<boolean>; remove: (id: number, label: string) => Promise<boolean>; refresh: () => void; listings: Raw[]; more: Lead[]; all: () => Raw[] };
 export type { Raw };
 
 // a change: shown at once, sent with a key so a resend never saves twice (api_ops), put back if the server says no
 const EDITS = new Set(['set_value', 'set_tags', 'delete_lead', 'delete_pipeline', 'restore_trash']);   // these live in the edits function
 const INTEG = new Set(['fu_time']);   // the integrations function
 const NOTES = new Set(['edit_lead_note', 'add_note', 'upload_url', 'attach', 'unattach', 'files']);   // and these in the notes function
-export async function send(action: string, body: Raw) {
+export async function send(action: string, body: Raw, keepalive = false) {
   const op = 'v' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
   let r: Response;
-  try { r = await fetch(EDITS.has(action) ? API.replace(/\/api$/, '/edits') : NOTES.has(action) ? API.replace(/\/api$/, '/notes') : INTEG.has(action) ? API.replace(/\/api$/, '/integrations') : API, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-session': localStorage.getItem('dp_token') || '' }, body: JSON.stringify({ action, ...body, op }) }); }
+  try { r = await fetch(EDITS.has(action) ? API.replace(/\/api$/, '/edits') : NOTES.has(action) ? API.replace(/\/api$/, '/notes') : INTEG.has(action) ? API.replace(/\/api$/, '/integrations') : API, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-session': localStorage.getItem('dp_token') || '' }, body: JSON.stringify({ action, ...body, op }), keepalive }); }
   catch { throw new Error("Can't reach the server. Check your signal."); }
   const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || 'Something went wrong'); return j; }
 export type Act = { label: string; run: () => void };
@@ -87,7 +87,7 @@ let toastFn: (m: string, a?: Act) => void = () => {};
 export const onToast = (f: (m: string, a?: Act) => void) => { toastFn = f; };
 export const toast = (m: string, a?: Act) => toastFn(m, a);
 export function useLeads(): LeadStore {
-  const [rows, setRows] = useState<{ raw: Raw[]; listings: Raw[] } | null>(isDemo() ? null : null);
+  const [rows, setRows] = useState<{ raw: Raw[]; listings: Raw[]; more?: Raw[] } | null>(null);
   const [st, set] = useState<Load<Lead[]>>({ data: isDemo() ? LEADS : null, error: null, signedOut: false });
   const [tick, setTick] = useState(0);
   const refresh = () => setTick(t => t + 1);   // read the leads again quietly (a new note gets its id from the server this way)
@@ -96,17 +96,19 @@ export function useLeads(): LeadStore {
       .then(async r => { const j = await r.json().catch(() => ({})); if (gone) return;
         if (r.status === 401) return set({ data: null, error: null, signedOut: true });
         if (!r.ok) return tick ? undefined : set({ data: null, error: j.error || 'Server error', signedOut: false });
-        setRows({ raw: j.leads || [], listings: j.listings || [] }); })
+        setRows({ raw: j.leads || [], listings: j.listings || [], more: j.more || [] }); })
       .catch(() => { if (!gone && !tick) set({ data: null, error: "Can't reach the server", signedOut: false }); });
     return () => { gone = true; }; }, [tick]);
   useEffect(() => { if (rows) set({ data: rows.raw.map(x => toLead(x, rows.listings)).sort((a, b) => (a.sortKey || '').localeCompare(b.sortKey || '')), error: null, signedOut: false }); }, [rows]);
   // the latest rows, so an Undo pressed seconds later works from what's on screen now, not from when it was offered
   const now = useRef(rows); now.current = rows;
-  const raw = (id: number) => now.current?.raw.find(x => x.id === id);
+  // people who aren't on the Leads list (an appraisal, a listing, a past client) come back as 'more'; the board opens them too
+  const all = () => now.current ? [...now.current.raw, ...(now.current.more || [])] : [];
+  const raw = (id: number) => all().find(x => x.id === id);
   async function change(id: number, action: string, body: Raw, patch: Raw) {
     if (isDemo()) { set(s => ({ ...s, data: (s.data || []).map(l => l.id === id ? { ...l, ...patch.demo } : l) })); return true; }
-    const before = now.current?.raw.find(x => x.id === id); if (!now.current || !before) return false;
-    const lay = (p: Raw) => setRows(r => r && { ...r, raw: r.raw.map(x => x.id === id ? { ...x, ...p } : x) });
+    const before = raw(id); if (!now.current || !before) return false;
+    const lay = (p: Raw) => setRows(r => r && { ...r, raw: r.raw.map(x => x.id === id ? { ...x, ...p } : x), more: (r.more || []).map(x => x.id === id ? { ...x, ...p } : x) });
     lay(patch.raw || {});
     try { await send(action, body); return true; } catch (e) { lay(before); toast("Didn't save. " + (e as Error).message); return false; } }
   // delete: into the bin on the server (the same bin as the current app), with Undo to bring them back
@@ -119,5 +121,6 @@ export function useLeads(): LeadStore {
     toast(`${label} deleted`, { label: 'Undo', run: async () => { try { await send('restore_trash', { id: r.trash_id }); setRows(x => x && { ...x, raw: [...x.raw, before] }); toast('Brought back'); }
       catch (e) { toast("Couldn't bring it back. " + (e as Error).message); } } });
     return true; }
-  return { ...st, raw, change, remove, refresh, listings: rows?.listings || [] };
+  const more = useMemo(() => (rows?.more || []).map(x => toLead(x, rows?.listings)), [rows]);
+  return { ...st, raw, change, remove, refresh, listings: rows?.listings || [], more, all };
 }

@@ -47,9 +47,15 @@ Three lists that a program makes and checks, so it doesn't rely on memory:
    fails when the current app sends something the list doesn't mention, or when something marked v2 isn't sent.
 2. docs/rebuild/controls.json (tools/controls.js): every button, link and box on each rebuilt screen of the current app, and
    which control in the new version does its job. Fails when a current control has no match.
-3. Request tests: each action done in both apps sends the same thing, field by field (the /tmp tests of 13 Dec become tools/).
+3. Request tests: each action done in both apps sends the same thing, field by field. The board's is tools/board_requests.js
+   (check 21): both apps signed in to one fake server, the same card dragged to the same column, the requests compared.
 What the lists can't see: controls behind a menu, or only shown in a state the demo doesn't reach (a lead with duplicates, a
 tag bar when no demo lead has tags). Each screen's work starts by reading its current code for those, and adds them by hand.
+Board (13 Dec): built (app/src/screens/Board.tsx). Leads, Appraisals and Listings, every card, each column scrolls; search,
+sort (same saved choice as the current app) and add per column; drag between columns with the same 7 second Undo. All 17
+controls matched, 7 drag cases send the same as the current app. Still in the current app, opened by a link: the add forms
+(?add=lead|appraisal|listed), a deal with nobody on it (?home=ID), the move form for a lead with no address (&do=move-...),
+and the narrow screen edge tabs (comes with the phone layout).
 Only real decisions go to Hayden: database changes, dropping anything, and design choices his taste profile doesn't settle
 (build the best guess, show him).
 

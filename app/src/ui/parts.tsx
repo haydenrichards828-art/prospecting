@@ -319,3 +319,25 @@ export const Toast = ({ text, act, onDone }: { text: string; act?: { label: stri
   <div role="status" {...stylex.props(mn.toast, !!act && mn.toastAct)}>{text}{act && <button {...stylex.props(mn.undo)} onClick={() => { act.run(); onDone?.(); }}>{act.label}</button>}</div>;
 export const ToolButton = ({ icon, label, onClick, on, menu = true }: { icon: string; label: string; onClick: (el: HTMLElement) => void; on?: boolean; menu?: boolean }) =>
   <button {...stylex.props(p.tool, on && p.toolOn)} aria-label={label} title={label} aria-haspopup={menu ? 'menu' : undefined} aria-expanded={menu ? undefined : !!on} onClick={e => onClick(e.currentTarget)}><Icon name={icon} /></button>;
+
+// ---- a question before a change that matters (Hayden: pop ups are a centred box; negative on the left, positive on the right) ----
+const ak = stylex.create({
+  shade: { position: 'fixed', inset: 0, zIndex: 70, backgroundColor: color.shade, display: 'grid', placeItems: 'center' },
+  box: { width: 'min(360px, calc(100vw - 32px))', backgroundColor: color.raised, display: 'flex', flexDirection: 'column' },
+  q: { padding: space.s5, fontSize: size.md, fontWeight: 600, color: color.text1, lineHeight: 1.4 },
+  row: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: space.s1 },
+  btn: { height: '40px', borderWidth: 0, borderRadius: radius.control, fontSize: size.sm, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit', ...press },
+  no: { backgroundColor: { default: color.raised2, ':hover': color.hover }, color: color.text1 },
+  yes: { backgroundColor: { default: color.accent, ':hover': color.accentHover }, color: color.onColour },
+});
+export function useAsk(): [ReactNode, (q: string, ok: string) => Promise<boolean>] {
+  const [a, set] = useState<{ q: string; ok: string; done: (v: boolean) => void } | null>(null);
+  const ask = (q: string, ok: string) => new Promise<boolean>(done => set({ q, ok, done }));
+  const end = (v: boolean) => { a?.done(v); set(null); };
+  const node = a && <div {...stylex.props(ak.shade)} onClick={() => end(false)} onKeyDown={e => { if (e.key === 'Escape') end(false); }}>
+    <div role="alertdialog" aria-modal="true" aria-label={a.q} {...stylex.props(ak.box)} onClick={e => e.stopPropagation()}>
+      <div {...stylex.props(ak.q)}>{a.q}</div>
+      <div {...stylex.props(ak.row)}><button {...stylex.props(ak.btn, ak.no)} onClick={() => end(false)}>Cancel</button><button autoFocus {...stylex.props(ak.btn, ak.yes)} onClick={() => end(true)}>{a.ok}</button></div>
+    </div></div>;
+  return [node, ask];
+}

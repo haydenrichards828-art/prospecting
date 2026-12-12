@@ -4,6 +4,7 @@ import { LeadsList, LeadPanel } from './screens/Leads';
 import { useLeads, onToast, type Act } from './live';
 import { Empty, Skeleton, Toast } from './ui/parts';
 import { PipelineList, PersonPanel } from './screens/Pipeline';
+import { Board, type Pick } from './screens/Board';
 import { DEALS } from './data';
 import { Buttons } from './screens/Buttons';
 import { CallScreen } from './screens/Calls';
@@ -11,8 +12,8 @@ import { ColourEditor } from './screens/ColourEditor';
 import { applyColours } from './colours';
 import { applyTheme, PRESETS } from './theme';
 
-type Tab = 'calls' | 'leads' | 'appraisal' | 'listed' | 'sold';
-const TITLE: Record<Tab, string> = { calls: 'Calls', leads: 'Leads', appraisal: 'Appraisals', listed: 'Listings', sold: 'Sold' };
+type Tab = 'calls' | 'board' | 'leads' | 'appraisal' | 'listed' | 'sold';
+const TITLE: Record<Tab, string> = { calls: 'Calls', board: 'Pipeline', leads: 'Leads', appraisal: 'Appraisals', listed: 'Listings', sold: 'Sold' };
 
 export default function App() {
   const q = new URLSearchParams(location.search);
@@ -20,19 +21,21 @@ export default function App() {
   const [theme, setTheme] = useState(q.get('theme') || 'cool');
   const [msg, setMsg] = useState<{ m: string; a?: Act } | null>(null);
   useEffect(() => { let t = 0; onToast((m, a) => { setMsg({ m, a }); clearTimeout(t); t = window.setTimeout(() => setMsg(null), a ? 6000 : 3000); }); }, []);
-  const first = (t: Tab) => t === 'leads' ? null : DEALS.find(d => d.stage === t)?.id ?? null;
+  const first = (t: Tab) => t === 'leads' || t === 'board' ? null : DEALS.find(d => d.stage === t)?.id ?? null;
   const [open, setOpen] = useState<number | null>(first(tab));
   useEffect(() => { applyColours(); }, [theme]);
   const [edit, setEdit] = useState(false);
-  const go = (t: Tab) => { setTab(t); setOpen(first(t)); };
+  const [pick, setPick] = useState<Pick>({});
+  const go = (t: Tab) => { setTab(t); setOpen(first(t)); setPick({}); };
   const leads = useLeads();
-  const d = DEALS.find(x => x.id === open), lead = tab === 'leads' ? (leads.data || []).find(x => x.id === open) : undefined;
+  const who = (id?: number | null) => id == null ? undefined : (leads.data || []).find(x => x.id === id) || leads.more.find(x => x.id === id);
+  const d = DEALS.find(x => x.id === (tab === 'board' ? pick.deal : open)), lead = tab === 'leads' ? who(open) : tab === 'board' ? who(pick.lead) : undefined;
   if (q.get('view') === 'buttons') return <Buttons />;
   return <Frame title={TITLE[tab]}
     actions={tab === 'leads' && <HeadButton icon="filter" label="Filter" />}
     side={<><Brand />
       <NavItem icon="phone" label="Calls" on={tab === 'calls'} onClick={() => go('calls')} />
-      <NavItem icon="appr" label="Pipeline" />
+      <NavItem icon="appr" label="Pipeline" on={tab === 'board'} onClick={() => go('board')} />
       <NavItem label="Leads" sub on={tab === 'leads'} onClick={() => go('leads')} />
       <NavItem label="Appraisals" sub on={tab === 'appraisal'} onClick={() => go('appraisal')} />
       <NavItem label="Listings" sub on={tab === 'listed'} onClick={() => go('listed')} />
@@ -42,9 +45,9 @@ export default function App() {
       <NavItem icon="gear" label="Colours" onClick={() => setEdit(!edit)} />
       <NavItem icon="back" label="Old version" onClick={() => { location.href = '../index.html' + (new URLSearchParams(location.search).get('demo') ? '#demo' : ''); }} />
     </>}
-    panel={tab === 'leads' ? lead && <LeadPanel l={lead} store={leads} onClose={() => setOpen(null)} /> : tab !== 'calls' && d && <PersonPanel d={d} onClose={() => setOpen(null)} />}>
+    panel={lead ? <LeadPanel l={lead} store={leads} onClose={() => { setOpen(null); setPick({}); }} /> : tab !== 'calls' && tab !== 'leads' && d && <PersonPanel d={d} onClose={() => { setOpen(null); setPick({}); }} />}>
     {edit && <ColourEditor onClose={() => setEdit(false)} />}
     {msg && <Toast text={msg.m} act={msg.a} onDone={() => setMsg(null)} />}
-    {tab === 'calls' ? <CallScreen /> : tab === 'leads' ? (leads.data ? <LeadsList leads={leads.data} open={open} setOpen={setOpen} /> : leads.signedOut ? <Empty line="Signed out" action="Sign in" onClick={() => { location.href = '../index.html'; }} /> : leads.error ? <Empty line={leads.error} action="Retry" onClick={() => location.reload()} /> : <Skeleton rows={8} />) : <PipelineList stage={tab} open={open} setOpen={setOpen} />}
+    {tab === 'calls' ? <CallScreen /> : tab === 'board' ? (leads.data ? <Board store={leads} pick={pick} setPick={setPick} onGo={go} /> : leads.signedOut ? <Empty line="Signed out" action="Sign in" onClick={() => { location.href = '../index.html'; }} /> : leads.error ? <Empty line={leads.error} action="Retry" onClick={() => location.reload()} /> : <Skeleton rows={8} />) : tab === 'leads' ? (leads.data ? <LeadsList leads={leads.data} open={open} setOpen={setOpen} /> : leads.signedOut ? <Empty line="Signed out" action="Sign in" onClick={() => { location.href = '../index.html'; }} /> : leads.error ? <Empty line={leads.error} action="Retry" onClick={() => location.reload()} /> : <Skeleton rows={8} />) : <PipelineList stage={tab} open={open} setOpen={setOpen} />}
   </Frame>;
 }
