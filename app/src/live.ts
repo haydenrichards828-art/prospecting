@@ -73,11 +73,12 @@ export type { Raw };
 
 // a change: shown at once, sent with a key so a resend never saves twice (api_ops), put back if the server says no
 const EDITS = new Set(['set_value', 'set_tags', 'delete_lead', 'delete_pipeline', 'restore_trash']);   // these live in the edits function
+const INTEG = new Set(['fu_time']);   // the integrations function
 const NOTES = new Set(['edit_lead_note', 'add_note', 'upload_url', 'attach', 'unattach', 'files']);   // and these in the notes function
 export async function send(action: string, body: Raw) {
   const op = 'v' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
   let r: Response;
-  try { r = await fetch(EDITS.has(action) ? API.replace(/\/api$/, '/edits') : NOTES.has(action) ? API.replace(/\/api$/, '/notes') : API, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-session': localStorage.getItem('dp_token') || '' }, body: JSON.stringify({ action, ...body, op }) }); }
+  try { r = await fetch(EDITS.has(action) ? API.replace(/\/api$/, '/edits') : NOTES.has(action) ? API.replace(/\/api$/, '/notes') : INTEG.has(action) ? API.replace(/\/api$/, '/integrations') : API, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-session': localStorage.getItem('dp_token') || '' }, body: JSON.stringify({ action, ...body, op }) }); }
   catch { throw new Error("Can't reach the server. Check your signal."); }
   const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || 'Something went wrong'); return j; }
 export type Act = { label: string; run: () => void };

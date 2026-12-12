@@ -93,24 +93,35 @@ const p = stylex.create({
   toolOn: { backgroundColor: { default: color.accent, ':hover': color.accentHover }, color: color.onColour },
   tool: { width: '32px', height: '32px', display: 'grid', placeItems: 'center', borderWidth: 0, backgroundColor: 'transparent', color: color.text2, cursor: 'pointer', ':hover': { color: color.text1, backgroundColor: color.hover } },
   close: { width: '28px', height: '28px', display: 'grid', placeItems: 'center', borderWidth: 0, borderRadius: radius.control, backgroundColor: { default: 'transparent', ':hover': color.hover }, color: color.text2, cursor: 'pointer' },
-  chips: { display: 'flex', gap: space.s3, marginTop: space.s3 },
+  chips: { display: 'flex', flexWrap: 'wrap', gap: space.s1, marginTop: space.s3 },
+  bare: { padding: 0, borderWidth: 0, backgroundColor: 'transparent', cursor: 'pointer', display: 'inline-flex' },
+  tagChip: { cursor: 'default', color: color.text1, paddingRight: 0, gap: space.s1 },
+  tagX: { width: '28px', height: '28px', display: 'grid', placeItems: 'center', borderWidth: 0, backgroundColor: { default: 'transparent', ':hover': color.hover }, color: { default: color.text3, ':hover': color.text1 }, cursor: 'pointer', padding: 0 },
   chip: { display: 'inline-flex', alignItems: 'center', gap: space.s3, height: '28px', paddingInline: space.s4, borderWidth: 0, borderRadius: radius.control, backgroundColor: { default: color.surface, ':hover': color.hover }, color: color.text2, fontSize: size.sm, cursor: 'pointer' },
   chipVal: { color: color.text1, fontWeight: 500 },
   callRow: { display: 'grid', gridTemplateColumns: '1fr 44px', gap: space.s1, marginTop: space.s4 },
-  call: { height: '44px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: space.s3, borderWidth: 0, borderRadius: 0, backgroundColor: { default: color.accent, ':hover': color.accentHover }, color: color.onColour, fontSize: size.md, fontWeight: 650, fontVariantNumeric: 'tabular-nums', cursor: 'pointer', ...press },
-  msg: { height: '44px', display: 'grid', placeItems: 'center', borderWidth: 0, borderRadius: radius.control, backgroundColor: { default: color.raised, ':hover': color.raised2 }, color: color.text1, cursor: 'pointer', ...press },
+  call: { height: '44px', display: 'flex', alignItems: 'center', justifyContent: 'center', textDecoration: 'none', gap: space.s3, borderWidth: 0, borderRadius: 0, backgroundColor: { default: color.accent, ':hover': color.accentHover }, color: color.onColour, fontSize: size.md, fontWeight: 650, fontVariantNumeric: 'tabular-nums', cursor: 'pointer', ...press },
+  msg: { height: '44px', display: 'grid', placeItems: 'center', textDecoration: 'none', borderWidth: 0, borderRadius: radius.control, backgroundColor: { default: color.raised, ':hover': color.raised2 }, color: color.text1, cursor: 'pointer', ...press },
   section: { paddingInline: space.s5, paddingBlock: space.s5, backgroundColor: color.bg, display: 'flex', flexDirection: 'column', gap: space.s3 },
   secHead: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', height: '20px' },
   secTitle: { fontSize: size.sm, fontWeight: 600, color: color.text2 },
   secAside: { fontSize: size.xs, color: color.text3 },
 });
-export function PanelTop({ name, role, status, statusColor, address, spoke, phone, followUp, onClose, onStatus, tools }: { name: string; role: string; status: string; statusColor: string; address: string; spoke: string; phone: string; followUp?: string; onClose: () => void; onStatus?: (el: HTMLElement) => void; tools?: ReactNode }) {
+export type TopActs = { onStatus?: (el: HTMLElement) => void; onRole?: (el: HTMLElement) => void; onFollowUp?: (el: HTMLElement) => void; onTag?: (el: HTMLElement) => void; onRemoveTag?: (t: string) => void; extra?: ReactNode };
+export function PanelTop({ name, role, status, statusColor, address, spoke, phone, followUp, tags, onClose, tools, acts = {} }: { name: string; role: string; status: string; statusColor: string; address: string; spoke: string; phone: string; followUp?: string; tags?: string[]; onClose: () => void; tools?: ReactNode; acts?: TopActs }) {
+  const tel = phone.split(/\s*[,/;]\s*/)[0].replace(/[^\d+]/g, '');
   return <div {...stylex.props(p.top)}>
     <div {...stylex.props(p.nameRow)}><h2 {...stylex.props(p.name)}>{name}</h2>{tools}<button {...stylex.props(p.close)} aria-label="Close" onClick={onClose}><Icon name="x" /></button></div>
-    <div {...stylex.props(p.tags)}><Tag kind={role === 'Seller' ? 'seller' : role === 'Buyer' ? 'buyer' : role === 'Buying and selling' ? 'both' : 'plain'}>{role}</Tag><button {...stylex.props(p.tag, p.stBtn)} onClick={e => onStatus?.(e.currentTarget)} aria-haspopup="menu" aria-label={`Stage: ${status}. Change`}><i {...stylex.props(p.dot(statusColor))} />{status}</button></div>
+    <div {...stylex.props(p.tags)}>
+      <button {...stylex.props(p.bare)} onClick={e => acts.onRole?.(e.currentTarget)} aria-haspopup="menu" aria-label={`Role: ${role}. Change`}><Tag kind={role === 'Seller' ? 'seller' : role === 'Buyer' ? 'buyer' : role === 'Buying and selling' ? 'both' : 'plain'}>{role}</Tag></button>
+      <button {...stylex.props(p.tag, p.stBtn)} onClick={e => acts.onStatus?.(e.currentTarget)} aria-haspopup="menu" aria-label={`Stage: ${status}. Change`}><i {...stylex.props(p.dot(statusColor))} />{status}</button></div>
     <span {...stylex.props(p.sub)}>{address}</span><span {...stylex.props(p.faint)}>{spoke}</span>
-    <div {...stylex.props(p.chips)}><button {...stylex.props(p.chip)}><Icon name="cal" px={14} />Follow up <span {...stylex.props(p.chipVal)}>{followUp || 'Set a date'}</span></button><button {...stylex.props(p.chip)}><Icon name="plus" px={14} />Tag</button></div>
-    <div {...stylex.props(p.callRow)}><button {...stylex.props(p.call)}><Icon name="phone" px={18} />{phone}</button><button {...stylex.props(p.msg)} aria-label="Text them"><Icon name="msg" /></button></div>
+    <div {...stylex.props(p.chips)}>
+      <button {...stylex.props(p.chip)} onClick={e => acts.onFollowUp?.(e.currentTarget)} aria-haspopup="dialog"><Icon name="cal" px={14} />Follow up <span {...stylex.props(p.chipVal)}>{followUp || 'Set a date'}</span></button>
+      {acts.extra}
+      {(tags || []).map(t => <span key={t} {...stylex.props(p.chip, p.tagChip)}>{t}<button {...stylex.props(p.tagX)} aria-label={`Remove tag ${t}`} title="Remove" onClick={() => acts.onRemoveTag?.(t)}><Icon name="x" px={12} /></button></span>)}
+      <button {...stylex.props(p.chip)} onClick={e => acts.onTag?.(e.currentTarget)} aria-haspopup="dialog"><Icon name="plus" px={14} />Tag</button></div>
+    <div {...stylex.props(p.callRow)}><a {...stylex.props(p.call)} href={tel ? `tel:${tel}` : undefined}><Icon name="phone" px={18} />{phone || 'No number'}</a><a {...stylex.props(p.msg)} href={tel ? `sms:${tel}` : undefined} aria-label="Text them"><Icon name="msg" /></a></div>
   </div>;
 }
 export const Section = ({ title, aside, children }: { title: string; aside?: string; children: ReactNode }) =>

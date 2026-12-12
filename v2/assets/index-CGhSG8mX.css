@@ -202,6 +202,10 @@
   padding-inline: 16px;
 }
 
+.x15dofqo:not(#\#):not(#\#) {
+  padding-inline: 2px;
+}
+
 .x1wk2q6q:not(#\#):not(#\#) {
   padding-inline: 4px;
 }
@@ -406,12 +410,22 @@
   color: var(--p-winText);
 }
 
+.xntwwlm:not(#\#):not(#\#):not(#\#) {
+  --lightningcss-light: ;
+  --lightningcss-dark: initial;
+  color-scheme: dark;
+}
+
 .x1u9t7x4:not(#\#):not(#\#):not(#\#) {
   column-gap: 12px;
 }
 
 .x9yw310:not(#\#):not(#\#):not(#\#) {
   column-gap: 16px;
+}
+
+.xt0e3qv:not(#\#):not(#\#):not(#\#) {
+  cursor: default;
 }
 
 .x1ypdohk:not(#\#):not(#\#):not(#\#) {
@@ -518,6 +532,10 @@
   grid-template-columns: 1fr 1fr 1fr;
 }
 
+.x1o61qjw:not(#\#):not(#\#):not(#\#) {
+  grid-template-columns: 1fr 1fr;
+}
+
 .xsd0u32:not(#\#):not(#\#):not(#\#) {
   grid-template-columns: 1fr 44px;
 }
@@ -556,6 +574,10 @@
 
 .xnby9oq:not(#\#):not(#\#):not(#\#) {
   grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.x1wlfl8j:not(#\#):not(#\#):not(#\#) {
+  grid-template-columns: repeat(3, 1fr);
 }
 
 .x185a7wo:not(#\#):not(#\#):not(#\#) {
@@ -760,6 +782,10 @@
 
 .xkh64cj:not(#\#):not(#\#):not(#\#):not(#\#) {
   border-left-color: var(--p-lineStrong);
+}
+
+.x19ypqd9:not(#\#):not(#\#):not(#\#):not(#\#) {
+  border-left-style: solid;
 }
 
 .x1vo0akb:not(#\#):not(#\#):not(#\#):not(#\#) {
@@ -1008,6 +1034,10 @@
 
 .xgd8bvy:not(#\#):not(#\#):not(#\#):not(#\#) {
   width: 28px;
+}
+
+.xdzyupr:not(#\#):not(#\#):not(#\#):not(#\#) {
+  width: 300px;
 }
 
 .x1td3qas:not(#\#):not(#\#):not(#\#):not(#\#) {

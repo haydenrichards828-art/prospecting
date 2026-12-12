@@ -7,6 +7,7 @@ import { type LeadStore, type Raw, toast, isDemo } from '../live';
 import { handOver } from '../handover';
 import { DetailsForm, TYPES, type Det } from '../ui/details';
 import { NotesPanel } from '../ui/notes';
+import { FollowUpPicker, TagPicker, dayKey } from '../ui/pickers';
 import { upload, usable, links, bare, type NoteFile } from '../notefiles';
 
 import { send } from '../live';
@@ -29,7 +30,8 @@ const STAGES: [string, string, string][] = [['Lead', 'Lead', 'var(--p-accentText
 const DEAL = ['Appraisal Booked', 'Appraisal', 'Listed', 'Sold', 'Listed Elsewhere'];   // stages that need their home on the board
 
 export function LeadPanel({ l, store, onClose }: { l: Lead; store?: LeadStore; onClose: () => void }) {
-  const [menu, setMenu] = useState<{ at: HTMLElement; kind: 'stage' | 'pass' } | null>(null);
+  const allTags = [...new Set((store?.data || []).flatMap(x => x.tags || []))].sort((a, b) => a.localeCompare(b));
+  const [menu, setMenu] = useState<{ at: HTMLElement; kind: 'stage' | 'pass' | 'role' | 'fu' | 'tag' } | null>(null);
   const [editing, setEditing] = useState(false), [draft, setDraft] = useState<Det | null>(null);
   const [was, setWas] = useState(l.id); if (was !== l.id) { setWas(l.id); setEditing(false); setDraft(null); }   // another lead opened: the form closes
   const r0 = store?.raw(l.id);
@@ -92,6 +94,30 @@ export function LeadPanel({ l, store, onClose }: { l: Lead; store?: LeadStore; o
     if (!ok) return;
     toast(/^image/.test(f.type) ? 'Photo removed' : 'File removed', { label: 'Undo', run: () => { store?.change(l.id, 'attach', { lead_id: l.id, id: n.id, files: [bare(f)], keep_date: true },
       { raw: { notes: rawNotes().map(x => x.id === n.id ? { ...x, files: [...(x.files || []), bare(f)] } : x) }, demo: demoNotes((l.notes || []).map(x => x.id === n.id ? { ...x, files: [...(x.files || []), f] } : x)) }); } }); }
+  // follow up (js/87-lead-head.js): the day saves as a lead change, the time through the integrations function; Undo puts both back
+  const r1 = store?.raw(l.id) || {};
+  const fuDay: string | undefined = r1.follow_up ? String(r1.follow_up).slice(0, 10) : undefined, fuTime: string | undefined = r1.follow_up_time || undefined;
+  const tm = (t?: string | null) => { if (!t) return ''; const [h, m] = t.split(':').map(Number); return (h % 12 || 12) + (m ? ':' + String(m).padStart(2, '0') : '') + (h < 12 ? 'am' : 'pm'); };
+  const dayTxt = (d: string) => d === dayKey(0) ? 'Today' : d === dayKey(1) ? 'Tomorrow' : new Date(d + 'T00:00').toLocaleDateString('en-AU', { weekday: 'short', day: 'numeric', month: 'short' }).replace(',', '');
+  const fuLabel = isDemo() ? l.followUp : fuDay ? dayTxt(fuDay) + (fuTime ? ', ' + tm(fuTime) : '') : undefined;
+  async function setFollowUp(day: string | null, time: string | null, undo = true) {
+    const prev = { day: fuDay || null, time: fuTime || null }; setMenu(null);
+    const ok = await store?.change(l.id, 'save_lead', { id: l.id, lead: { follow_up: day } }, { raw: { follow_up: day, follow_up_time: time },
+      demo: { followUp: day ? dayTxt(day) + (time ? ', ' + tm(time) : '') : undefined } });
+    if (!ok) return;
+    if (!isDemo()) try { await send('fu_time', { id: l.id, time }); } catch (e) { toast("Couldn't save the time. " + (e as Error).message); }
+    if (undo) toast(day ? `Follow up saved for ${dayTxt(day)}` : 'Follow up cleared', prev.day ? { label: 'Undo', run: () => setFollowUp(prev.day, prev.time, false) } : undefined); }
+  // tags (js/23-leads-pipeline.js): saved through the edits function; removing one can be undone
+  const tagsNow = (): string[] => (store?.raw(l.id)?.tags as string[]) || l.tags || [];
+  async function saveTags(tags: string[]) { return store?.change(l.id, 'set_tags', { id: l.id, tags }, { raw: { tags }, demo: { tags } }); }
+  async function addTag(t: string) { setMenu(null); const have = tagsNow(); if (have.some(x => x.toLowerCase() === t.toLowerCase())) return; await saveTags([...have, t].slice(0, 12)); }
+  async function removeTag(t: string) { const before = tagsNow(); if (await saveTags(before.filter(x => x !== t))) toast(`Removed ${t}`, { label: 'Undo', run: () => { saveTags(before); } }); }
+  // Seller or buyer (js/87-lead-head.js ty87): Undo on the message
+  async function setRole(v: string) { setMenu(null); const prev = store?.raw(l.id)?.lead_type || (TYPES.find(t => t[1] === l.role) || [''])[0];
+    if (v === prev) return; const label = (TYPES.find(t => t[0] === v) || [v, v])[1] as Lead['role'];
+    const ok = await store?.change(l.id, 'save_lead', { id: l.id, lead: { lead_type: v } }, { raw: { lead_type: v }, demo: { role: label } });
+    if (ok) toast('Saved', { label: 'Undo', run: () => { const back = (TYPES.find(t => t[0] === prev) || [prev, l.role])[1] as Lead['role'];
+      store?.change(l.id, 'save_lead', { id: l.id, lead: { lead_type: prev || null } }, { raw: { lead_type: prev || null }, demo: { role: back } }); } }); }
   async function del() { setEditing(false); if (await store?.remove(l.id, l.name)) onClose(); }
   const stage = STAGES.find(x => x[0] === (l.stage || 'Lead')) || STAGES[0];
   function pickStage(v: string) { setMenu(null); if (v === (l.stage || 'Lead')) return;
@@ -104,13 +130,16 @@ export function LeadPanel({ l, store, onClose }: { l: Lead; store?: LeadStore; o
     if (v === 'hand') { const r = store?.raw(l.id); if (r) handOver(r); else toast('Hand over works with real leads'); }
     else location.href = `../index.html?lead=${l.id}&do=refer`; }
   return <Panel>
-    <PanelTop name={l.name} role={l.role} status={stage[1]} statusColor={stage[2]} address={[l.address, l.suburb].filter(Boolean).join(", ")} spoke={l.spoke} phone={l.phone} followUp={l.followUp} onClose={onClose}
-      onStatus={at => setMenu({ at, kind: 'stage' })} tools={<><ToolButton icon="pencil" label="Edit their details" menu={false} on={editing} onClick={() => setEditing(x => !x)} /><ToolButton icon="send" label="Hand over or refer" onClick={at => setMenu({ at, kind: 'pass' })} /></>} />
+    <PanelTop name={l.name} role={l.role} status={stage[1]} statusColor={stage[2]} address={[l.address, l.suburb].filter(Boolean).join(", ")} spoke={l.spoke} phone={l.phone} followUp={fuLabel} tags={l.tags} onClose={onClose}
+      acts={{ onStatus: at => setMenu({ at, kind: 'stage' }), onRole: at => setMenu({ at, kind: 'role' }), onFollowUp: at => setMenu({ at, kind: 'fu' }), onTag: at => setMenu({ at, kind: 'tag' }), onRemoveTag: removeTag }} tools={<><ToolButton icon="pencil" label="Edit their details" menu={false} on={editing} onClick={() => setEditing(x => !x)} /><ToolButton icon="send" label="Hand over or refer" onClick={at => setMenu({ at, kind: 'pass' })} /></>} />
     {editing && <Section title="Their details"><DetailsForm start={draft || det} onSave={saveDet} onCancel={() => { setEditing(false); setDraft(null); }} onDelete={del} /></Section>}
     <Section title="What we know"><Facts items={[{ icon: 'clock', label: 'Timeframe', value: l.timeframe }, { icon: 'flag', label: 'Motivation', value: l.motivation }, { icon: 'trend', label: 'Their price', value: l.theirPrice }, { icon: 'house', label: 'Wants to buy', value: l.wants }]} /></Section>
     {l.buy && <Section title="Looking to buy"><BuyStrip b={l.buy} /></Section>}
     <Section title="Notes"><NotesPanel notes={l.notes || []} urls={urls} onAdd={addNote} onEdit={editNote} onDelete={deleteNote} onFiles={addFiles} onRemoveFile={removeFile} /></Section>
-    {menu && <Menu at={menu.at} onClose={() => setMenu(null)} onPick={menu.kind === 'stage' ? pickStage : pass}
+    {menu?.kind === 'fu' && <FollowUpPicker at={menu.at} day={fuDay} time={fuTime} onClose={() => setMenu(null)} onSave={(d, t) => setFollowUp(d, t)} />}
+    {menu?.kind === 'tag' && <TagPicker at={menu.at} have={tagsNow()} all={allTags} onClose={() => setMenu(null)} onAdd={addTag} />}
+    {menu?.kind === 'role' && <Menu at={menu.at} onClose={() => setMenu(null)} onPick={setRole} items={TYPES.map(([v, label]) => ({ v, label, on: label === l.role }))} />}
+    {menu && (menu.kind === 'stage' || menu.kind === 'pass') && <Menu at={menu.at} onClose={() => setMenu(null)} onPick={menu.kind === 'stage' ? pickStage : pass}
       items={menu.kind === 'stage' ? STAGES.map(([v, label, dot]) => ({ v, label, dot, on: v === (l.stage || 'Lead') })) : [{ v: 'hand', label: 'Hand over to another team' }, { v: 'refer', label: 'Refer to an agent' }]} />}
   </Panel>;
 }
