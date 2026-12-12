@@ -29,6 +29,7 @@ Hayden's call (11 Dec): rebuild the look **and** the code, behind a switch, and 
    - Numbers (12 Dec, Hayden picked C Short): every digit the same width, and prices shortened ($1.33m, $925k).
    - Phone menu (12 Dec, Hayden picked A): five tabs at the bottom (Calls, Leads, Pipeline, Board, More).
    - Foundation complete 12 Dec.
+   - Alignment (12 Dec, Hayden: "what about alignment"): everything on a page starts 16px from its edge (title, column headings, group bars, rows, and the same inside the person panel); words inside a filled block start 12px in; sidebar sub items line up with their parent's words; every control in a row is the same height and centred. tools/v2_align.js (check.sh step 16) measures it.
    - Foundation applied to the shared parts (12 Dec): blue top bar with the page's buttons on it (the main one white, the rest a deeper blue), sidebar a step darker with no line, lists and the person panel as blocks 2px apart with no lines, square corners everywhere, tags as solid colour blocks.
 3. Stress tests, progress: Calls and the pipeline lists (11 Dec), Leads (12 Dec: one line rows 32 high, groups fit the screen with the arrow under a group, person panel beside the list, about 40 made up people). Next: Board, Messages, Stats, Settings, Support, Card drops, Stock. Next: stress tests (step 3).
 2. **Data**: the new app talks to the same Supabase `api` with the same sign in (`dp_token`), and has a demo mode with the same made up people.

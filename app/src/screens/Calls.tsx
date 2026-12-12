@@ -21,7 +21,7 @@ const RESULTS = [{ label: 'No answer', kind: 'nothing', icon: 'na' }, { label: '
 
 const s = stylex.create({
   page: { display: 'grid', gridTemplateColumns: 'minmax(0,1fr) minmax(0,1fr)', gap: '2px', height: '100%', minHeight: 0, backgroundColor: color.side },
-  left: { display: 'flex', flexDirection: 'column', gap: space.s5, padding: space.s6, minHeight: 0, backgroundColor: color.bg },
+  left: { display: 'flex', flexDirection: 'column', gap: space.s5, padding: space.s5, minHeight: 0, backgroundColor: color.bg },
   name: { fontSize: size.xl, fontWeight: 600, letterSpacing: '-0.02em', margin: 0, lineHeight: 1.1 },
   addr: { display: 'flex', alignItems: 'center', gap: space.s3, color: color.text2, fontSize: size.md, marginTop: space.s2 },
   copy: { width: '28px', height: '28px', display: 'grid', placeItems: 'center', borderWidth: 0, borderRadius: radius.control, backgroundColor: { default: color.surface, ':hover': color.hover }, color: color.text2, cursor: 'pointer' },
@@ -45,7 +45,7 @@ const s = stylex.create({
   facts: { display: 'grid', gridAutoFlow: 'column', gridAutoColumns: 'minmax(0,1fr)', gap: '2px', marginBottom: '2px' },
   fact: { display: 'flex', alignItems: 'center', justifyContent: 'center', gap: space.s3, height: '44px', backgroundColor: color.bg, fontSize: size.md, fontWeight: 600, whiteSpace: 'nowrap', color: color.text1 },
   factIc: { color: color.text3, display: 'flex' },
-  sec: { paddingInline: space.s6, paddingBlock: space.s5, marginBottom: '2px', backgroundColor: color.bg, display: 'flex', flexDirection: 'column', gap: space.s2 },
+  sec: { paddingInline: space.s5, paddingBlock: space.s5, marginBottom: '2px', backgroundColor: color.bg, display: 'flex', flexDirection: 'column', gap: space.s2 },
   secHead: { fontSize: size.sm, fontWeight: 600, color: color.text2, height: '24px', display: 'flex', alignItems: 'center' },
   line: { display: 'grid', gridTemplateColumns: 'minmax(0,1fr) auto auto', columnGap: space.s5, alignItems: 'center', height: '36px', fontSize: size.md, borderRadius: radius.control },
   lineMain: { fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' },
