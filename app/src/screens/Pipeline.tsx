@@ -18,7 +18,7 @@ function dealFacts(d: Deal): { title: string; facts: Fact[]; results: Result[] }
 export function PersonPanel({ d, onClose }: { d: Deal; onClose: () => void }) {
   const x = dealFacts(d);
   return <Panel>
-    <PanelTop name={d.name} role={d.role} status={d.status} statusColor={STATUS[d.status] || 'var(--p-text3)'} address={`${d.address}, ${d.suburb}`} spoke={d.spoke} phone={d.phone} followUp={d.followUp} onClose={onClose} />
+    <PanelTop name={d.name} role={d.role} status={d.status} statusColor={STATUS[d.status] || 'var(--p-text3)'} address={[d.address, d.suburb].filter(Boolean).join(", ")} spoke={d.spoke} phone={d.phone} followUp={d.followUp} onClose={onClose} />
     <Section title={x.title} aside="From calls"><div><Facts items={x.facts} joined={x.results.length > 0} />{x.results.length > 0 && <Results items={x.results} />}</div></Section>
     <Section title="What we know"><Facts items={[{ icon: 'clock', label: 'Timeframe', value: d.timeframe }, { icon: 'flag', label: 'Motivation', value: d.motivation }, { icon: 'trend', label: 'Their price', value: d.theirPrice }, { icon: 'house', label: 'Wants to buy', value: d.wants }]} /></Section>
     <Section title="Notes"><Notes at={d.noteAt} body={d.note} /></Section>

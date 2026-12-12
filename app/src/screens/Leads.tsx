@@ -16,7 +16,7 @@ const rowData = (l: Lead): LeadRowData => ({
 
 export function LeadPanel({ l, onClose }: { l: Lead; onClose: () => void }) {
   return <Panel>
-    <PanelTop name={l.name} role={l.role} status="Lead" statusColor="var(--p-accentText)" address={`${l.address}, ${l.suburb}`} spoke={l.spoke} phone={l.phone} followUp={l.followUp} onClose={onClose} />
+    <PanelTop name={l.name} role={l.role} status="Lead" statusColor="var(--p-accentText)" address={[l.address, l.suburb].filter(Boolean).join(", ")} spoke={l.spoke} phone={l.phone} followUp={l.followUp} onClose={onClose} />
     <Section title="What we know"><Facts items={[{ icon: 'clock', label: 'Timeframe', value: l.timeframe }, { icon: 'flag', label: 'Motivation', value: l.motivation }, { icon: 'trend', label: 'Their price', value: l.theirPrice }, { icon: 'house', label: 'Wants to buy', value: l.wants }]} /></Section>
     <Section title="Notes"><Notes at={l.noteAt} body={l.note} list={l.notes} /></Section>
   </Panel>;
