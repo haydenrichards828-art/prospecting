@@ -145,7 +145,7 @@
     t.setAttribute('aria-label', n + (n === 1 ? ' change' : ' changes') + ' waiting for signal');
     t.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2 2 20 20"/><path d="M5.8 8.2A6 6 0 0 0 7 20h10a5 5 0 0 0 2.3-.6"/><path d="M21.5 16.5A5 5 0 0 0 17 9h-1.3A8 8 0 0 0 9.6 4.3"/></svg><b>' + n + '</b>'; }
   const st = document.createElement('style');
-  st.textContent = '#q0{position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:9000;display:flex;align-items:center;gap:6px;height:32px;padding:0 10px;background:#2a313c;color:#eef1f5;font:600 13px/1 Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;pointer-events:none}@media (max-width:700px){#q0{bottom:calc(72px + env(safe-area-inset-bottom))}}';
+  st.textContent = '#q0{position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:9000;display:flex;align-items:center;gap:6px;height:32px;padding:0 10px;background:#2a313c;color:#eef1f5;font:600 13px/1 Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;pointer-events:none}@media (max-width:700px){#q0{bottom:calc(72px + env(safe-area-inset-bottom))}}';
   document.head.appendChild(st);
 
   // ---- the answer a caller gets for a change that is queued ----
