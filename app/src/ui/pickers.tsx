@@ -57,3 +57,16 @@ export function TagPicker({ at, have, all, onAdd, onClose }: { at: HTMLElement; 
     {!!sugg.length && <div {...stylex.props(s.sugg)}>{sugg.map(t => <button key={t} {...stylex.props(s.s1)} onClick={() => go(t)}>{t}</button>)}</div>}
   </Pop>;
 }
+
+// booking an appraisal: a day (quick picks or any date) and a time, default 10am
+export function ApptPicker({ at, onBook, onClose }: { at: HTMLElement; onBook: (local: string) => void; onClose: () => void }) {
+  const [d, setD] = useState(dayKey(1)), [t, setT] = useState('10:00');
+  return <Pop at={at} onClose={onClose} label="Book an appraisal">
+    <span {...stylex.props(s.title)}>Book an appraisal</span>
+    <div {...stylex.props(s.quick)}>{QUICK.slice(0, 3).map(([label, n]) => { const k = dayKey(n); return <button key={label} {...stylex.props(s.q, d === k && s.qOn)} onClick={() => setD(k)}>{label}</button>; })}</div>
+    <div {...stylex.props(s.row)}><input type="date" aria-label="Date" {...stylex.props(s.box)} value={d} min={dayKey(0)} onChange={e => setD(e.target.value)} />
+      <input type="time" aria-label="Time" step={900} {...stylex.props(s.box)} value={t} onChange={e => setT(e.target.value)} /></div>
+    <div {...stylex.props(s.bar)}><span {...stylex.props(s.sp)} /><button {...stylex.props(s.btn, s.grey)} onClick={onClose}>Cancel</button>
+      <button {...stylex.props(s.btn, s.blue)} disabled={!d || !t} onClick={() => d && t && onBook(`${d}T${t}`)}>Book appraisal</button></div>
+  </Pop>;
+}

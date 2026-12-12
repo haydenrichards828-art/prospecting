@@ -107,6 +107,9 @@ const p = stylex.create({
   secTitle: { fontSize: size.sm, fontWeight: 600, color: color.text2 },
   secAside: { fontSize: size.xs, color: color.text3 },
 });
+// a chip in the panel's top row (Follow up, Appraisal): label then value
+export const TopChip = ({ icon, label, value, onClick }: { icon: string; label: string; value: string; onClick: (el: HTMLElement) => void }) =>
+  <button {...stylex.props(p.chip)} onClick={e => onClick(e.currentTarget)} aria-haspopup="dialog" aria-label={`${label}: ${value}`}><Icon name={icon} px={14} />{label} <span {...stylex.props(p.chipVal)}>{value}</span></button>;
 export type TopActs = { onStatus?: (el: HTMLElement) => void; onRole?: (el: HTMLElement) => void; onFollowUp?: (el: HTMLElement) => void; onTag?: (el: HTMLElement) => void; onRemoveTag?: (t: string) => void; extra?: ReactNode };
 export function PanelTop({ name, role, status, statusColor, address, spoke, phone, followUp, tags, onClose, tools, acts = {} }: { name: string; role: string; status: string; statusColor: string; address: string; spoke: string; phone: string; followUp?: string; tags?: string[]; onClose: () => void; tools?: ReactNode; acts?: TopActs }) {
   const tel = phone.split(/\s*[,/;]\s*/)[0].replace(/[^\d+]/g, '');

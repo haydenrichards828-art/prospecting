@@ -7,13 +7,14 @@ import { type LeadStore, type Raw, toast, isDemo } from '../live';
 import { handOver } from '../handover';
 import { DetailsForm, TYPES, type Det } from '../ui/details';
 import { NotesPanel } from '../ui/notes';
-import { FollowUpPicker, TagPicker, dayKey } from '../ui/pickers';
+import { FollowUpPicker, TagPicker, ApptPicker, dayKey } from '../ui/pickers';
+import { usePipe, loadPipe, appr, apptTxt, sydToISO, sydInput } from '../pipe';
 import { upload, usable, links, bare, type NoteFile } from '../notefiles';
 
 import { send } from '../live';
 import type { Note } from '../data';
 import { type Lead } from '../data';
-import { Menu, ToolButton, BuyStrip, GroupBar, LeadHead, LeadRow, Panel, PanelTop, Section, Facts, Empty, type LeadRowData } from '../ui/parts';
+import { Menu, TopChip, ToolButton, BuyStrip, GroupBar, LeadHead, LeadRow, Panel, PanelTop, Section, Facts, Empty, type LeadRowData } from '../ui/parts';
 
 type G = Lead['group'];
 const GROUPS: [G, string | undefined, boolean][] = [['Overdue', 'var(--p-late)', true], ['Today', 'var(--p-accent)', false], ['Next 7 days', undefined, false], ['Later', undefined, false], ['No date', undefined, false]];
@@ -31,7 +32,7 @@ const DEAL = ['Appraisal Booked', 'Appraisal', 'Listed', 'Sold', 'Listed Elsewhe
 
 export function LeadPanel({ l, store, onClose }: { l: Lead; store?: LeadStore; onClose: () => void }) {
   const allTags = [...new Set((store?.data || []).flatMap(x => x.tags || []))].sort((a, b) => a.localeCompare(b));
-  const [menu, setMenu] = useState<{ at: HTMLElement; kind: 'stage' | 'pass' | 'role' | 'fu' | 'tag' } | null>(null);
+  const [menu, setMenu] = useState<{ at: HTMLElement; kind: 'stage' | 'pass' | 'role' | 'fu' | 'tag' | 'appt' } | null>(null);
   const [editing, setEditing] = useState(false), [draft, setDraft] = useState<Det | null>(null);
   const [was, setWas] = useState(l.id); if (was !== l.id) { setWas(l.id); setEditing(false); setDraft(null); }   // another lead opened: the form closes
   const r0 = store?.raw(l.id);
@@ -118,6 +119,27 @@ export function LeadPanel({ l, store, onClose }: { l: Lead; store?: LeadStore; o
     const ok = await store?.change(l.id, 'save_lead', { id: l.id, lead: { lead_type: v } }, { raw: { lead_type: v }, demo: { role: label } });
     if (ok) toast('Saved', { label: 'Undo', run: () => { const back = (TYPES.find(t => t[0] === prev) || [prev, l.role])[1] as Lead['role'];
       store?.change(l.id, 'save_lead', { id: l.id, lead: { lead_type: prev || null } }, { raw: { lead_type: prev || null }, demo: { role: back } }); } }); }
+  // the appraisal button (js/40-facts.js ff40 and apptLeadGo40): books the home's deal and moves the lead with it
+  const pipe = usePipe(), pid = r1.property_id as number | undefined, deal = pid ? pipe.find(x => x.property_id === pid) : undefined;
+  const ap = isDemo() ? { t: l.stage === 'Appraisal Booked' ? 'Booked' : 'Not yet', k: l.stage === 'Appraisal Booked' } : appr(r1, deal);
+  function apTap(at: HTMLElement) {
+    if (deal && deal.stage === 'appraisal' && !deal.appt_at && !deal.appraised_on) return setMenu({ at, kind: 'appt' });
+    if (deal) { location.href = `../index.html?lead=${l.id}`; return; }   // the deal sheet isn't rebuilt yet: the current app shows it
+    if (ap.k) return;
+    if (!pid && !isDemo()) return toast('Link a house to this lead first: add it under Appraisals with +');
+    setMenu({ at, kind: 'appt' }); }
+  async function book(local: string) {
+    setMenu(null); const iso = sydToISO(local), when = apptTxt(iso), fu = sydInput(new Date(iso)).slice(0, 10), body = `Appraisal booked for ${when}`;
+    if (isDemo()) { store?.change(l.id, 'x', {}, { demo: { stage: 'Appraisal Booked', next: 'Confirm appraisal', ...demoNotes([{ id: -Date.now(), at: 'Today', body }, ...(l.notes || [])]) } }); toast('Appraisal booked ' + when); return; }
+    try {
+      if (!deal || deal.stage !== 'appraisal') await send('set_stage', { property_id: pid, stage: 'appraisal' });
+      await send('set_appt', { property_id: pid, appt_at: iso });
+    } catch (e) { toast("Couldn't book it. " + (e as Error).message); return; }
+    const ok = await store?.change(l.id, 'lead_note', { id: l.id, body: '', status: 'Appraisal Booked', next_action: 'Confirm Appraisal', follow_up: fu },
+      { raw: { status: 'Appraisal Booked', next_action: 'Confirm Appraisal', follow_up: fu } });
+    try { await send('add_note', { lead_id: l.id, body }); } catch { /* the booking stands; the note is a nicety */ }
+    if (!ok) toast("Booked, but the lead didn't update"); else toast('Appraisal booked ' + when);
+    loadPipe(); store?.refresh(); }
   async function del() { setEditing(false); if (await store?.remove(l.id, l.name)) onClose(); }
   const stage = STAGES.find(x => x[0] === (l.stage || 'Lead')) || STAGES[0];
   function pickStage(v: string) { setMenu(null); if (v === (l.stage || 'Lead')) return;
@@ -131,12 +153,13 @@ export function LeadPanel({ l, store, onClose }: { l: Lead; store?: LeadStore; o
     else location.href = `../index.html?lead=${l.id}&do=refer`; }
   return <Panel>
     <PanelTop name={l.name} role={l.role} status={stage[1]} statusColor={stage[2]} address={[l.address, l.suburb].filter(Boolean).join(", ")} spoke={l.spoke} phone={l.phone} followUp={fuLabel} tags={l.tags} onClose={onClose}
-      acts={{ onStatus: at => setMenu({ at, kind: 'stage' }), onRole: at => setMenu({ at, kind: 'role' }), onFollowUp: at => setMenu({ at, kind: 'fu' }), onTag: at => setMenu({ at, kind: 'tag' }), onRemoveTag: removeTag }} tools={<><ToolButton icon="pencil" label="Edit their details" menu={false} on={editing} onClick={() => setEditing(x => !x)} /><ToolButton icon="send" label="Hand over or refer" onClick={at => setMenu({ at, kind: 'pass' })} /></>} />
+      acts={{ extra: <TopChip icon="house" label="Appraisal" value={ap.t} onClick={apTap} />, onStatus: at => setMenu({ at, kind: 'stage' }), onRole: at => setMenu({ at, kind: 'role' }), onFollowUp: at => setMenu({ at, kind: 'fu' }), onTag: at => setMenu({ at, kind: 'tag' }), onRemoveTag: removeTag }} tools={<><ToolButton icon="pencil" label="Edit their details" menu={false} on={editing} onClick={() => setEditing(x => !x)} /><ToolButton icon="send" label="Hand over or refer" onClick={at => setMenu({ at, kind: 'pass' })} /></>} />
     {editing && <Section title="Their details"><DetailsForm start={draft || det} onSave={saveDet} onCancel={() => { setEditing(false); setDraft(null); }} onDelete={del} /></Section>}
     <Section title="What we know"><Facts items={[{ icon: 'clock', label: 'Timeframe', value: l.timeframe }, { icon: 'flag', label: 'Motivation', value: l.motivation }, { icon: 'trend', label: 'Their price', value: l.theirPrice }, { icon: 'house', label: 'Wants to buy', value: l.wants }]} /></Section>
     {l.buy && <Section title="Looking to buy"><BuyStrip b={l.buy} /></Section>}
     <Section title="Notes"><NotesPanel notes={l.notes || []} urls={urls} onAdd={addNote} onEdit={editNote} onDelete={deleteNote} onFiles={addFiles} onRemoveFile={removeFile} /></Section>
     {menu?.kind === 'fu' && <FollowUpPicker at={menu.at} day={fuDay} time={fuTime} onClose={() => setMenu(null)} onSave={(d, t) => setFollowUp(d, t)} />}
+    {menu?.kind === 'appt' && <ApptPicker at={menu.at} onClose={() => setMenu(null)} onBook={book} />}
     {menu?.kind === 'tag' && <TagPicker at={menu.at} have={tagsNow()} all={allTags} onClose={() => setMenu(null)} onAdd={addTag} />}
     {menu?.kind === 'role' && <Menu at={menu.at} onClose={() => setMenu(null)} onPick={setRole} items={TYPES.map(([v, label]) => ({ v, label, on: label === l.role }))} />}
     {menu && (menu.kind === 'stage' || menu.kind === 'pass') && <Menu at={menu.at} onClose={() => setMenu(null)} onPick={menu.kind === 'stage' ? pickStage : pass}
