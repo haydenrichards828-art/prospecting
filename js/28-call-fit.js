@@ -47,12 +47,15 @@
 
   // recent sales on their street: something to talk about when the home itself has little history
   const cache = {};
+  // 12 Dec (Hayden): sales at the same address show as one line ("2 sales", lowest to highest price)
+  function merge(rows){ const m = new Map(); rows.forEach(s => { const a = String(s.addr || '').replace(/,.*$/, ''), k = a.toLowerCase().replace(/\s+/g, ' ').trim(); if (!m.has(k)){ const g = []; g.a = a; m.set(k, g); } m.get(k).push(s); }); return [...m.values()]; }
   async function street(id, box, n){
     try {
       const rows = cache[id] || (cache[id] = ((await api2('street_update', { property_id: id })).rows || []));
       const el = box.querySelector(`.st28[data-id="${id}"]`); if (!el || !el.isConnected) return;
       el.querySelector('.hint28').outerHTML = rows.length
-        ? `<div class="str28">${rows.slice(0, n || 4).map(s => `<div><b>${esc(String(s.addr || '').replace(/,.*$/, ''))}</b><em>${s.price ? price2(s.price) : 'Undisclosed'}</em><small>${esc(mon(s.d))}</small></div>`).join('')}</div>`
+        ? `<div class="str28">${merge(rows).slice(0, n || 4).map(g => { const ps = g.map(s => s.price).filter(Boolean), lo = Math.min(...ps), hi = Math.max(...ps);
+            return `<div><b>${esc(g.a)}</b><em>${!ps.length ? 'Undisclosed' : lo === hi ? price2(lo) : price2(lo) + ' to ' + price2(hi)}</em><small>${g.length > 1 ? g.length + ' sales · ' : ''}${esc(mon(g[0].d))}</small></div>`; }).join('')}</div>`
         : `<p class="hint28">No sales on their street lately.</p>`;
     } catch { const el = box.querySelector(`.st28[data-id="${id}"]`); if (el) el.remove(); } }
 

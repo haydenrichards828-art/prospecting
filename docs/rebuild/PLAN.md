@@ -24,6 +24,10 @@ Hayden's call (11 Dec): rebuild the look **and** the code, behind a switch, and 
    - Depth (12 Dec, Hayden picked A Blocks): areas are separated by darker filled blocks 2px apart, never by lines.
    - Empty, loading, error (12 Dec, Hayden picked A Plain): empty is one short bold line plus one blue button; loading is grey blocks in the shape of the content; error is a solid red bar with a few words and Retry.
    - Motion (12 Dec, Hayden picked Smooth): about 0.3 seconds for things opening and closing; nothing moves on its own.
+   - Filters (12 Dec, Hayden picked C): one Filter button beside search that opens a menu; it shows how many filters are on ("Filter · 2").
+   - Tags on a person (12 Dec, Hayden not sure; set to A Coloured blocks to match his taste for bold meaning colours, change if he dislikes it).
+   - Numbers (12 Dec, Hayden picked C Short): every digit the same width, and prices shortened ($1.33m, $925k).
+   - Phone menu (12 Dec, Hayden picked A): five tabs at the bottom (Calls, Leads, Pipeline, Board, More).
    - Foundation complete 12 Dec. Next: stress tests (step 3).
 2. **Data**: the new app talks to the same Supabase `api` with the same sign in (`dp_token`), and has a demo mode with the same made up people.
 3. **Stress tests**: build each main screen once in the new parts, with demo data, before wiring it: Calls, Leads, Board, Messages, Stats, Settings, Support, Card drops, Stock.
