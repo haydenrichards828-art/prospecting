@@ -72,3 +72,8 @@ Its ID and secret go in the Edge Function secrets `GOOGLE_CLIENT_ID` and `GOOGLE
 `google_drive_refresh_token` and the setup code is deleted.
 
 The monthly restore test schedule (`monthly_restore_test`) was added 26 Nov.
+
+Connected 13 Dec 2026 (Google project "Prospest", app published in production, Drive API on). Each month on the 2nd at about
+3:10am Sydney (`monthly_offsite_check`), the function is called with `{"verify":true}`: it downloads the newest copy from Drive,
+checks it is byte for byte the same as the file in storage and that it opens as a backup with tables. Result in `run_log`,
+job `offsite_check`. First check 13 Dec: matched, 50 tables, 58,439 rows.

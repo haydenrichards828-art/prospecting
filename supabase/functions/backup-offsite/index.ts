@@ -6,7 +6,7 @@
 //   1. A Google OAuth client (Web application) whose redirect URI is this function's URL exactly.
 //      Its ID and secret go in the GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET function secrets
 //      (or app_secrets rows google_client_id / google_client_secret).
-//   2. Open  <this URL>?connect=<setup code>  (the code is a one time row in app_secrets, google_setup_code),
+//   2. Open  <this URL>?connect=<setup code>  (the code is a one time row in app_secrets, google_setup_code, written as code|expiry),
 //      sign in to Google and allow. The connection is stored as google_drive_refresh_token, the code is deleted.
 // Scope is drive.file only: Prospect can see and change only the files and folder it made itself, nothing else in Drive.
 import { createClient } from "npm:@supabase/supabase-js@2";
@@ -100,6 +100,37 @@ async function copyNewest(): Promise<string> {
   return `${name} (${kb} KB)`;
 }
 
+// HAY-32: secrets are compared in constant time, so response timing gives nothing away
+function eqSecret(a: string, b: string) {
+  const x = new TextEncoder().encode(a), y = new TextEncoder().encode(b);
+  let d = x.length ^ y.length;
+  for (let i = 0; i < Math.max(x.length, y.length); i++) d |= (x[i] ?? 0) ^ (y[i] ?? 0);
+  return d === 0;
+}
+
+// Monthly check (13 Dec): downloads the newest copy in Drive and confirms it is byte for byte the same as the file in
+// storage, and that it opens (gunzips and reads as a backup with tables). Result in run_log, job offsite_check.
+async function sha(b: Uint8Array) { return [...new Uint8Array(await crypto.subtle.digest("SHA-256", b))].map((x) => x.toString(16).padStart(2, "0")).join(""); }
+async function verifyNewest(): Promise<string> {
+  const tok = await accessToken();
+  const folder = await secret("google_drive_folder_id");
+  if (!folder) throw new Error("no Drive folder yet");
+  const q = encodeURIComponent(`'${folder}' in parents and trashed = false`);
+  const files = (((await (await drive(tok, `/drive/v3/files?q=${q}&fields=files(id,name)&pageSize=1000`)).json()).files ?? []) as { id: string; name: string }[])
+    .filter((f) => NAME_RE.test(f.name)).sort((a, z) => a.name.localeCompare(z.name));
+  const f = files.pop(); if (!f) throw new Error("no backup files in Drive");
+  const inDrive = new Uint8Array(await (await drive(tok, `/drive/v3/files/${f.id}?alt=media`)).arrayBuffer());
+  const { data: blob, error } = await db.storage.from("backups").download(f.name);
+  if (error || !blob) throw new Error(`${f.name} is in Drive but no longer in storage, so it can't be compared`);
+  const inStore = new Uint8Array(await blob.arrayBuffer());
+  const [a, b] = await Promise.all([sha(inDrive), sha(inStore)]);
+  if (a !== b) throw new Error(`${f.name}: the Drive copy differs from storage (${inDrive.length} vs ${inStore.length} bytes)`);
+  const doc = JSON.parse(new TextDecoder().decode(new Uint8Array(await new Response(new Blob([inDrive]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer())));
+  const tables = Object.keys(doc.tables ?? {}).length, rows = Object.values(doc.tables ?? {}).reduce((n: number, t) => n + (Array.isArray(t) ? t.length : 0), 0);
+  if (!tables) throw new Error(`${f.name}: the Drive copy opens but has no tables`);
+  return `${f.name}: Drive copy matches storage byte for byte and opens (${tables} tables, ${rows} rows); ${files.length + 1} nights in Drive`;
+}
+
 Deno.serve(async (req) => {
   const url = new URL(req.url);
   try {
@@ -108,7 +139,8 @@ Deno.serve(async (req) => {
     if (connect !== null) {
       const want = await secret("google_setup_code");
       const [code, until] = (want ?? "").split("|");
-      if (!code || connect !== code || (until && Date.now() > Date.parse(until))) return text("This setup link has expired or was already used. Ask Claude for a new one.", 403);
+      // HAY-32: the code must carry an expiry, so a forgotten link cannot be used later
+      if (!code || !until || !eqSecret(connect, code) || !(Date.now() <= Date.parse(until))) return text("This setup link has expired or was already used. Ask Claude for a new one.", 403);
       const c = await client();
       if (!c) return text("Almost there: the Google client ID and secret haven't been added yet (step 3 of the setup).", 400);
       const state = crypto.randomUUID();
@@ -120,7 +152,7 @@ Deno.serve(async (req) => {
     // Step 2: Google sends Hayden back here after he allows access
     if (url.searchParams.has("state")) {
       const [st, until] = ((await secret("google_oauth_state")) ?? "").split("|");
-      if (!st || url.searchParams.get("state") !== st || Date.now() > Date.parse(until)) return text("That sign in didn't match or took too long. Open the setup link again.", 403);
+      if (!st || !until || !eqSecret(url.searchParams.get("state") ?? "", st) || !(Date.now() <= Date.parse(until))) return text("That sign in didn't match or took too long. Open the setup link again.", 403);
       await dropSecret("google_oauth_state");
       if (url.searchParams.get("error")) return text("Google access wasn't allowed, so nothing was connected. Open the setup link again to retry.", 400);
       const c = await client();
@@ -137,7 +169,13 @@ Deno.serve(async (req) => {
     }
     // Nightly run from the schedule
     const key = await secret("cron_key");
-    if (!key || req.headers.get("x-cron-key") !== key) return json({ error: "Forbidden" }, 403);
+    if (!key || !eqSecret(req.headers.get("x-cron-key") ?? "", key)) return json({ error: "Forbidden" }, 403);
+    const body = await req.json().catch(() => ({}));
+    if (body.verify) {
+      try { const d = await verifyNewest(); await db.from("run_log").insert({ job: "offsite_check", ok: true, detail: d.slice(0, 300) }); return json({ ok: true, checked: d }); }
+      catch (e) { const m = (e as Error).message === "not_connected" ? "Google Drive not connected" : (e as Error).message;
+        await db.from("run_log").insert({ job: "offsite_check", ok: false, detail: m.slice(0, 300) }); return json({ ok: false, error: m }, 500); }
+    }
     try {
       return json({ ok: true, copied: await copyNewest() });
     } catch (e) {
