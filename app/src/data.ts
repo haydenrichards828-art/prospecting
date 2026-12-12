@@ -29,7 +29,7 @@ export const DEALS: Deal[] = [
 export type Lead = {
   id: number; name: string; role: 'Seller' | 'Buyer' | 'Buying and selling' | 'Investor' | 'Past client' | 'Other'; address: string; suburb: string; phone: string;
   about: string; next: string; when?: string; group: 'Overdue' | 'Today' | 'Next 7 days' | 'Later' | 'No date';
-  noteAt?: string; note?: string; spoke: string; tags?: string[]; photo?: string; temperature?: string; buy?: import('./ui/parts').Buy; status?: string; send?: number; notes?: { at: string; body: string }[]; sortKey?: string; followUp?: string; timeframe?: string; motivation?: string; theirPrice?: string; wants?: string;
+  noteAt?: string; note?: string; spoke: string; tags?: string[]; photo?: string; temperature?: string; buy?: import('./ui/parts').Buy; status?: string; stage?: string; home?: boolean; send?: number; notes?: { at: string; body: string }[]; sortKey?: string; followUp?: string; timeframe?: string; motivation?: string; theirPrice?: string; wants?: string;
 };
 const BASE: Lead[] = [
   { id: 1, name: 'Grace Holloway', role: 'Seller', address: '9 Cliff Pde', suburb: 'Thirroul', phone: '0491 572 101', about: 'Consolidating assets, moving in with her partner in Sydney', next: 'Book appraisal', when: '3 days late', group: 'Overdue',

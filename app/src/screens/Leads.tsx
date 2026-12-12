@@ -3,8 +3,10 @@
 // Each group bar folds and unfolds its group (Overdue and Today start open); a long list scrolls (Hayden, 12 Dec:
 // the fit to screen arrows under each group were janky, back to the original).
 import { useState } from 'react';
+import { type LeadStore, toast, isDemo } from '../live';
+import { handOver } from '../handover';
 import { type Lead } from '../data';
-import { BuyStrip, GroupBar, LeadHead, LeadRow, Panel, PanelTop, Section, Facts, Notes, Empty, type LeadRowData } from '../ui/parts';
+import { Menu, ToolButton, BuyStrip, GroupBar, LeadHead, LeadRow, Panel, PanelTop, Section, Facts, Notes, Empty, type LeadRowData } from '../ui/parts';
 
 type G = Lead['group'];
 const GROUPS: [G, string | undefined, boolean][] = [['Overdue', 'var(--p-late)', true], ['Today', 'var(--p-accent)', false], ['Next 7 days', undefined, false], ['Later', undefined, false], ['No date', undefined, false]];
@@ -14,12 +16,32 @@ const rowData = (l: Lead): LeadRowData => ({
   place: [l.address, l.suburb].filter(Boolean).join(', '), about: l.about, meta: [l.timeframe, l.spoke].filter(Boolean).join(' · '),
   next: l.next, when: l.when, tone: l.group === 'Overdue' ? 'late' : l.group === 'Today' ? 'today' : undefined, noteAt: l.noteAt, note: l.note });
 
-export function LeadPanel({ l, onClose }: { l: Lead; onClose: () => void }) {
+// the stages, their words and colours, as the current app has them (js/05-messages-sidebar.js LST2, js/91-standard.js STC)
+const STAGES: [string, string, string][] = [['Lead', 'Lead', 'var(--p-accentText)'], ['Appraisal Booked', 'Appraisal booked', 'var(--p-laterText)'], ['Appraisal', 'Appraisal done', 'var(--p-nothingText)'],
+  ['Listed', 'Listed', 'var(--p-winText)'], ['Sold', 'Sold', 'var(--p-doneText)'], ['Purchased', 'Purchased', 'var(--p-leadText)'], ['Listed Elsewhere', 'Listed elsewhere', 'var(--p-text3)'],
+  ['Not Ready', 'Not ready', 'var(--p-text3)'], ['Do Not Contact', 'Do not contact', 'var(--p-badText)']];
+const DEAL = ['Appraisal Booked', 'Appraisal', 'Listed', 'Sold', 'Listed Elsewhere'];   // stages that need their home on the board
+
+export function LeadPanel({ l, store, onClose }: { l: Lead; store?: LeadStore; onClose: () => void }) {
+  const [menu, setMenu] = useState<{ at: HTMLElement; kind: 'stage' | 'pass' } | null>(null);
+  const stage = STAGES.find(x => x[0] === (l.stage || 'Lead')) || STAGES[0];
+  function pickStage(v: string) { setMenu(null); if (v === (l.stage || 'Lead')) return;
+    // no home linked: the current app opens the add a home form first (js/90-one-stage.js); that form isn't rebuilt yet
+    if (DEAL.includes(v) && !l.home && !isDemo()) { location.href = `../index.html?lead=${l.id}`; return; }
+    const r = store?.raw(l.id);
+    store?.change(l.id, 'lead_note', { id: l.id, body: '', status: v, next_action: r?.next_action ?? null }, { raw: { status: v }, demo: { stage: v } });
+    toast(`Moved to ${STAGES.find(x => x[0] === v)?.[1]}`); }
+  function pass(v: string) { setMenu(null);
+    if (v === 'hand') { const r = store?.raw(l.id); if (r) handOver(r); else toast('Hand over works with real leads'); }
+    else location.href = `../index.html?lead=${l.id}&do=refer`; }
   return <Panel>
-    <PanelTop name={l.name} role={l.role} status="Lead" statusColor="var(--p-accentText)" address={[l.address, l.suburb].filter(Boolean).join(", ")} spoke={l.spoke} phone={l.phone} followUp={l.followUp} onClose={onClose} />
+    <PanelTop name={l.name} role={l.role} status={stage[1]} statusColor={stage[2]} address={[l.address, l.suburb].filter(Boolean).join(", ")} spoke={l.spoke} phone={l.phone} followUp={l.followUp} onClose={onClose}
+      onStatus={at => setMenu({ at, kind: 'stage' })} tools={<ToolButton icon="send" label="Hand over or refer" onClick={at => setMenu({ at, kind: 'pass' })} />} />
     <Section title="What we know"><Facts items={[{ icon: 'clock', label: 'Timeframe', value: l.timeframe }, { icon: 'flag', label: 'Motivation', value: l.motivation }, { icon: 'trend', label: 'Their price', value: l.theirPrice }, { icon: 'house', label: 'Wants to buy', value: l.wants }]} /></Section>
     {l.buy && <Section title="Looking to buy"><BuyStrip b={l.buy} /></Section>}
     <Section title="Notes"><Notes at={l.noteAt} body={l.note} list={l.notes} /></Section>
+    {menu && <Menu at={menu.at} onClose={() => setMenu(null)} onPick={menu.kind === 'stage' ? pickStage : pass}
+      items={menu.kind === 'stage' ? STAGES.map(([v, label, dot]) => ({ v, label, dot, on: v === (l.stage || 'Lead') })) : [{ v: 'hand', label: 'Hand over to another team' }, { v: 'refer', label: 'Refer to an agent' }]} />}
   </Panel>;
 }
 

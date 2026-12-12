@@ -34,6 +34,10 @@
   --ic: var(--p-winText);
 }
 
+.x10a8y8t:not(#\#) {
+  inset: 0;
+}
+
 .x1ghz6dp:not(#\#) {
   margin: 0;
 }
@@ -84,6 +88,10 @@
 
 .x18zih8k:not(#\#):not(#\#) {
   border-radius: 3px;
+}
+
+.x12oqio5:not(#\#):not(#\#) {
+  border-radius: 4px;
 }
 
 .xur7f20:not(#\#):not(#\#) {
@@ -164,6 +172,10 @@
 
 .xzjznmr:not(#\#):not(#\#) {
   padding-block: 16px;
+}
+
+.x1ltn1kv:not(#\#):not(#\#) {
+  padding-block: 4px;
 }
 
 .xykxnei:not(#\#):not(#\#) {
@@ -570,6 +582,10 @@
   transform: rotate(-90deg);
 }
 
+.xuuh30:not(#\#):not(#\#):not(#\#) {
+  transform: translateX(-50%);
+}
+
 .x1j3lbfd:not(#\#):not(#\#):not(#\#) {
   transition-duration: .12s;
 }
@@ -602,6 +618,18 @@
   z-index: 10;
 }
 
+.x1ygf0dq:not(#\#):not(#\#):not(#\#) {
+  z-index: 49;
+}
+
+.xa9119d:not(#\#):not(#\#):not(#\#) {
+  z-index: 50;
+}
+
+.x1aciyhk:not(#\#):not(#\#):not(#\#) {
+  z-index: 60;
+}
+
 .xpq4m8r:hover:not(#\#):not(#\#):not(#\#) {
   background-color: var(--p-accentHover);
 }
@@ -618,6 +646,10 @@
   background-color: var(--p-selected);
 }
 
+.x1npjk3s:hover:not(#\#):not(#\#):not(#\#) {
+  color: var(--p-text1);
+}
+
 .xj73xd6:hover:not(#\#):not(#\#):not(#\#) {
   filter: brightness(1.15);
 }
@@ -632,6 +664,10 @@
 
 .xjppbhk:not(#\#):not(#\#):not(#\#):not(#\#), .x1jwcgxp:not(#\#):not(#\#):not(#\#):not(#\#) {
   border-bottom-right-radius: 0;
+}
+
+.xy58vm5:not(#\#):not(#\#):not(#\#):not(#\#) {
+  bottom: 24px;
 }
 
 .x5yr21d:not(#\#):not(#\#):not(#\#):not(#\#) {
@@ -696,6 +732,14 @@
 
 .xols6we:not(#\#):not(#\#):not(#\#):not(#\#) {
   height: 6px;
+}
+
+.xdk7pt:not(#\#):not(#\#):not(#\#):not(#\#) {
+  height: 8px;
+}
+
+.x1nrll8i:not(#\#):not(#\#):not(#\#):not(#\#) {
+  left: 50%;
 }
 
 .xjpr12u:not(#\#):not(#\#):not(#\#):not(#\#) {
@@ -778,6 +822,10 @@
   min-width: 20px;
 }
 
+.x12rczxh:not(#\#):not(#\#):not(#\#):not(#\#) {
+  min-width: 220px;
+}
+
 .x4m7ku4:not(#\#):not(#\#):not(#\#):not(#\#) {
   min-width: 64px;
 }
@@ -840,4 +888,8 @@
 
 .x1v4s8kt:not(#\#):not(#\#):not(#\#):not(#\#) {
   width: 6px;
+}
+
+.x1xc55vz:not(#\#):not(#\#):not(#\#):not(#\#) {
+  width: 8px;
 }

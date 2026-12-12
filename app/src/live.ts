@@ -50,7 +50,7 @@ export function toLead(r: Raw, listings: Raw[] = []): Lead {
   const role = ROLE[r.lead_type] || (hasCriteria(r.buy) ? 'Buyer' : 'Seller');
   return {
     id: r.id, name: r.name || r.address || r.phone || 'Unnamed lead', role, address: r.name ? r.address || '' : '', suburb: r.suburb || '', phone: r.phone || '',
-    tags: Array.isArray(r.tags) ? r.tags : [], photo: aerial(r), temperature: r.temperature, status: r.status === 'Not Ready' ? 'Not ready' : undefined, send: toSend(r, listings),
+    tags: Array.isArray(r.tags) ? r.tags : [], photo: aerial(r), temperature: r.temperature, status: r.status === 'Not Ready' ? 'Not ready' : undefined, stage: r.status || 'Lead', home: !!r.property_id, send: toSend(r, listings),
     about: (() => { const w = hasCriteria(r.buy) ? buyText(r.buy) : '', m = String(r.motivation || '').replace(/\s+/g, ' ').trim();
       return role === 'Buyer' ? w : role === 'Buying and selling' ? [w, m].filter(Boolean).join(' · ') : m || (ROLE[r.lead_type] ? '' : w); })(),
     timeframe: TFS[r.timeframe] || undefined, spoke: r.last_contact ? 'Spoke ' + ago(r.last_contact) : 'Not spoken to yet',
@@ -68,15 +68,37 @@ export function toLead(r: Raw, listings: Raw[] = []): Lead {
 }
 
 export type Load<T> = { data: T | null; error: string | null; signedOut: boolean };
-export function useLeads(): Load<Lead[]> {
-  const [s, set] = useState<Load<Lead[]>>({ data: isDemo() ? LEADS : null, error: null, signedOut: false });
+export type LeadStore = Load<Lead[]> & { raw: (id: number) => Raw | undefined; change: (id: number, action: string, body: Raw, patch: Raw) => Promise<void> };
+export type { Raw };
+
+// a change: shown at once, sent with a key so a resend never saves twice (api_ops), put back if the server says no
+export async function send(action: string, body: Raw) {
+  const op = 'v' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+  let r: Response;
+  try { r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-session': localStorage.getItem('dp_token') || '' }, body: JSON.stringify({ action, ...body, op }) }); }
+  catch { throw new Error("Can't reach the server. Check your signal."); }
+  const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || 'Something went wrong'); return j; }
+let toastFn: (m: string) => void = () => {};
+export const onToast = (f: (m: string) => void) => { toastFn = f; };
+export const toast = (m: string) => toastFn(m);
+export function useLeads(): LeadStore {
+  const [rows, setRows] = useState<{ raw: Raw[]; listings: Raw[] } | null>(isDemo() ? null : null);
+  const [st, set] = useState<Load<Lead[]>>({ data: isDemo() ? LEADS : null, error: null, signedOut: false });
   useEffect(() => { if (isDemo()) return; let gone = false;
     fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-session': localStorage.getItem('dp_token') || '' }, body: JSON.stringify({ action: 'leads' }) })
       .then(async r => { const j = await r.json().catch(() => ({})); if (gone) return;
         if (r.status === 401) return set({ data: null, error: null, signedOut: true });
         if (!r.ok) return set({ data: null, error: j.error || 'Server error', signedOut: false });
-        set({ data: (j.leads || []).map((x: Raw) => toLead(x, j.listings || [])).sort((a: Lead, b: Lead) => (a.sortKey || '').localeCompare(b.sortKey || '')), error: null, signedOut: false }); })
+        setRows({ raw: j.leads || [], listings: j.listings || [] }); })
       .catch(() => { if (!gone) set({ data: null, error: "Can't reach the server", signedOut: false }); });
     return () => { gone = true; }; }, []);
-  return s;
+  useEffect(() => { if (rows) set({ data: rows.raw.map(x => toLead(x, rows.listings)).sort((a, b) => (a.sortKey || '').localeCompare(b.sortKey || '')), error: null, signedOut: false }); }, [rows]);
+  const raw = (id: number) => rows?.raw.find(x => x.id === id);
+  async function change(id: number, action: string, body: Raw, patch: Raw) {
+    if (isDemo()) { set(s => ({ ...s, data: (s.data || []).map(l => l.id === id ? { ...l, ...patch.demo } : l) })); return; }
+    const before = rows?.raw.find(x => x.id === id); if (!rows || !before) return;
+    const lay = (p: Raw) => setRows(r => r && { ...r, raw: r.raw.map(x => x.id === id ? { ...x, ...p } : x) });
+    lay(patch.raw || {});
+    try { await send(action, body); } catch (e) { lay(before); toast("Didn't save. " + (e as Error).message); } }
+  return { ...st, raw, change };
 }

@@ -89,6 +89,8 @@ const p = stylex.create({
   role: { color: color.warnText },
   sub: { color: color.text2, fontSize: size.md },
   faint: { color: color.text3, fontSize: size.sm },
+  stBtn: { borderWidth: 0, cursor: 'pointer', color: color.text1, fontFamily: 'inherit', ':hover': { backgroundColor: color.raised2 } },
+  tool: { width: '32px', height: '32px', display: 'grid', placeItems: 'center', borderWidth: 0, backgroundColor: 'transparent', color: color.text2, cursor: 'pointer', ':hover': { color: color.text1, backgroundColor: color.hover } },
   close: { width: '28px', height: '28px', display: 'grid', placeItems: 'center', borderWidth: 0, borderRadius: radius.control, backgroundColor: { default: 'transparent', ':hover': color.hover }, color: color.text2, cursor: 'pointer' },
   chips: { display: 'flex', gap: space.s3, marginTop: space.s3 },
   chip: { display: 'inline-flex', alignItems: 'center', gap: space.s3, height: '28px', paddingInline: space.s4, borderWidth: 0, borderRadius: radius.control, backgroundColor: { default: color.surface, ':hover': color.hover }, color: color.text2, fontSize: size.sm, cursor: 'pointer' },
@@ -101,10 +103,10 @@ const p = stylex.create({
   secTitle: { fontSize: size.sm, fontWeight: 600, color: color.text2 },
   secAside: { fontSize: size.xs, color: color.text3 },
 });
-export function PanelTop({ name, role, status, statusColor, address, spoke, phone, followUp, onClose }: { name: string; role: string; status: string; statusColor: string; address: string; spoke: string; phone: string; followUp?: string; onClose: () => void }) {
+export function PanelTop({ name, role, status, statusColor, address, spoke, phone, followUp, onClose, onStatus, tools }: { name: string; role: string; status: string; statusColor: string; address: string; spoke: string; phone: string; followUp?: string; onClose: () => void; onStatus?: (el: HTMLElement) => void; tools?: ReactNode }) {
   return <div {...stylex.props(p.top)}>
-    <div {...stylex.props(p.nameRow)}><h2 {...stylex.props(p.name)}>{name}</h2><button {...stylex.props(p.close)} aria-label="Close" onClick={onClose}><Icon name="x" /></button></div>
-    <div {...stylex.props(p.tags)}><Tag kind={role === 'Seller' ? 'seller' : role === 'Buyer' ? 'buyer' : role === 'Buying and selling' ? 'both' : 'plain'}>{role}</Tag><span {...stylex.props(p.tag)}><i {...stylex.props(p.dot(statusColor))} />{status}</span></div>
+    <div {...stylex.props(p.nameRow)}><h2 {...stylex.props(p.name)}>{name}</h2>{tools}<button {...stylex.props(p.close)} aria-label="Close" onClick={onClose}><Icon name="x" /></button></div>
+    <div {...stylex.props(p.tags)}><Tag kind={role === 'Seller' ? 'seller' : role === 'Buyer' ? 'buyer' : role === 'Buying and selling' ? 'both' : 'plain'}>{role}</Tag><button {...stylex.props(p.tag, p.stBtn)} onClick={e => onStatus?.(e.currentTarget)} aria-haspopup="menu" aria-label={`Stage: ${status}. Change`}><i {...stylex.props(p.dot(statusColor))} />{status}</button></div>
     <span {...stylex.props(p.sub)}>{address}</span><span {...stylex.props(p.faint)}>{spoke}</span>
     <div {...stylex.props(p.chips)}><button {...stylex.props(p.chip)}><Icon name="cal" px={14} />Follow up <span {...stylex.props(p.chipVal)}>{followUp || 'Set a date'}</span></button><button {...stylex.props(p.chip)}><Icon name="plus" px={14} />Tag</button></div>
     <div {...stylex.props(p.callRow)}><button {...stylex.props(p.call)}><Icon name="phone" px={18} />{phone}</button><button {...stylex.props(p.msg)} aria-label="Text them"><Icon name="msg" /></button></div>
@@ -250,3 +252,24 @@ export function BuyStrip({ b }: { b: Buy }) {
     {(b.musts || []).map(m => <div key={m} {...stylex.props(lb.row, lb.must)}><span {...stylex.props(lb.mi)}><Icon name="check" /></span>{m}</div>)}
   </>;
 }
+
+// ---- a small menu under a button (stage picker, hand over) and a short message at the bottom ----
+const mn = stylex.create({
+  menu: { position: 'fixed', zIndex: 50, minWidth: '220px', paddingBlock: space.s2, backgroundColor: color.raised, display: 'flex', flexDirection: 'column' },
+  item: { display: 'flex', alignItems: 'center', gap: space.s4, height: '36px', paddingInline: space.s4, borderWidth: 0, backgroundColor: { default: 'transparent', ':hover': color.raised2 }, color: color.text1, fontSize: size.md, textAlign: 'left', cursor: 'pointer', fontFamily: 'inherit' },
+  on: { fontWeight: 700 },
+  dot: (c: string) => ({ width: '8px', height: '8px', borderRadius: '4px', backgroundColor: c, flexShrink: 0 }),
+  shade: { position: 'fixed', inset: 0, zIndex: 49 },
+  toast: { position: 'fixed', left: '50%', bottom: '24px', transform: 'translateX(-50%)', zIndex: 60, paddingInline: space.s5, height: '40px', display: 'flex', alignItems: 'center', backgroundColor: color.raised2, color: color.text1, fontSize: size.sm, fontWeight: 600 },
+});
+export type MenuItem = { v: string; label: string; dot?: string; on?: boolean };
+export function Menu({ at, items, onPick, onClose }: { at: HTMLElement; items: MenuItem[]; onPick: (v: string) => void; onClose: () => void }) {
+  const r = at.getBoundingClientRect(), left = Math.min(r.left, innerWidth - 236);
+  return <><div {...stylex.props(mn.shade)} onClick={onClose} />
+    <div role="menu" {...stylex.props(mn.menu)} style={{ top: r.bottom + 4, left }} onKeyDown={e => { if (e.key === 'Escape') onClose(); }}>
+      {items.map(x => <button key={x.v} role="menuitem" autoFocus={x.on} {...stylex.props(mn.item, x.on && mn.on)} onClick={() => onPick(x.v)}>{x.dot && <i {...stylex.props(mn.dot(x.dot))} />}{x.label}</button>)}
+    </div></>;
+}
+export const Toast = ({ text }: { text: string }) => <div role="status" {...stylex.props(mn.toast)}>{text}</div>;
+export const ToolButton = ({ icon, label, onClick }: { icon: string; label: string; onClick: (el: HTMLElement) => void }) =>
+  <button {...stylex.props(p.tool)} aria-label={label} title={label} aria-haspopup="menu" onClick={e => onClick(e.currentTarget)}><Icon name={icon} /></button>;
