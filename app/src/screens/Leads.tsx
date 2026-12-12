@@ -3,11 +3,14 @@
 // Each group bar folds and unfolds its group (Overdue and Today start open); a long list scrolls (Hayden, 12 Dec:
 // the fit to screen arrows under each group were janky, back to the original).
 import { useState } from 'react';
-import { type LeadStore, toast, isDemo } from '../live';
+import { type LeadStore, type Raw, toast, isDemo } from '../live';
 import { handOver } from '../handover';
 import { DetailsForm, TYPES, type Det } from '../ui/details';
+import { NotesPanel } from '../ui/notes';
+import { send } from '../live';
+import type { Note } from '../data';
 import { type Lead } from '../data';
-import { Menu, ToolButton, BuyStrip, GroupBar, LeadHead, LeadRow, Panel, PanelTop, Section, Facts, Notes, Empty, type LeadRowData } from '../ui/parts';
+import { Menu, ToolButton, BuyStrip, GroupBar, LeadHead, LeadRow, Panel, PanelTop, Section, Facts, Empty, type LeadRowData } from '../ui/parts';
 
 type G = Lead['group'];
 const GROUPS: [G, string | undefined, boolean][] = [['Overdue', 'var(--p-late)', true], ['Today', 'var(--p-accent)', false], ['Next 7 days', undefined, false], ['Later', undefined, false], ['No date', undefined, false]];
@@ -36,6 +39,29 @@ export function LeadPanel({ l, store, onClose }: { l: Lead; store?: LeadStore; o
     const lead = Object.fromEntries(Object.entries(d).map(([k, v]) => [k, v || null]));   // an empty box saves as blank, as the current app does
     const ok = await store?.change(l.id, 'save_lead', { id: l.id, lead }, { raw: lead, demo: { name: d.name || d.address || d.phone || 'Unnamed lead', phone: d.phone, address: d.name ? d.address : '', suburb: d.suburb, role: (TYPES.find(t => t[0] === d.lead_type) || [0, l.role])[1] } });
     if (ok) toast('Saved'); else { setDraft(d); setEditing(true); } }   // refused: the form comes back with what was typed
+  // notes: the same requests as the current app (lead_note to add, the notes function to edit, delete_lead_note to delete)
+  const rawNotes = (): Raw[] => (store?.raw(l.id)?.notes || []) as Raw[];
+  const now = () => new Date().toISOString(), today = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Australia/Sydney' });
+  const demoNotes = (list: Note[]) => ({ notes: list, note: list[0]?.body || 'No notes yet', noteAt: list[0]?.at });
+  async function addNote(body: string) {
+    const ok = await store?.change(l.id, 'lead_note', { id: l.id, body }, { raw: { notes: [{ at: now(), body }, ...rawNotes()], last_contact: today() },
+      demo: demoNotes([{ id: -Date.now(), at: 'Today', body }, ...(l.notes || [])]) });
+    if (ok && !isDemo()) store?.refresh();   // the new note gets its id, so it can be edited straight away
+    return !!ok; }
+  async function editNote(n: Note, body: string) {
+    if (!body) { toast("A note can't be empty. Delete it instead"); return false; }
+    const r = rawNotes().find(x => x.id === n.id) || {};
+    return !!(await store?.change(l.id, 'edit_lead_note', { lead_id: l.id, id: n.id, body }, { raw: { notes: [{ ...r, body, at: now() }, ...rawNotes().filter(x => x.id !== n.id)] },
+      demo: demoNotes([{ ...n, body, at: 'Today' }, ...(l.notes || []).filter(x => x.id !== n.id)]) })); }
+  async function deleteNote(n: Note) {
+    const r = rawNotes().find(x => x.id === n.id) || {};
+    const ok = await store?.change(l.id, 'delete_lead_note', { id: n.id, lead_id: l.id }, { raw: { notes: rawNotes().filter(x => x.id !== n.id) },
+      demo: demoNotes((l.notes || []).filter(x => x.id !== n.id)) });
+    if (!ok) return;
+    toast('Note deleted', { label: 'Undo', run: async () => {
+      if (isDemo()) { store?.change(l.id, 'x', {}, { demo: demoNotes([n, ...(l.notes || []).filter(x => x.id !== n.id)]) }); return; }
+      try { await send('add_note', { lead_id: l.id, body: r.body || '', at: r.at || r.created_at, files: (r.files || []).map(({ path, name, type }: Raw) => ({ path, name, type })) }); store?.refresh(); toast('Note back'); }
+      catch (e) { toast("Couldn't bring it back. " + (e as Error).message); } } }); }
   async function del() { setEditing(false); if (await store?.remove(l.id, l.name)) onClose(); }
   const stage = STAGES.find(x => x[0] === (l.stage || 'Lead')) || STAGES[0];
   function pickStage(v: string) { setMenu(null); if (v === (l.stage || 'Lead')) return;
@@ -53,7 +79,7 @@ export function LeadPanel({ l, store, onClose }: { l: Lead; store?: LeadStore; o
     {editing && <Section title="Their details"><DetailsForm start={draft || det} onSave={saveDet} onCancel={() => { setEditing(false); setDraft(null); }} onDelete={del} /></Section>}
     <Section title="What we know"><Facts items={[{ icon: 'clock', label: 'Timeframe', value: l.timeframe }, { icon: 'flag', label: 'Motivation', value: l.motivation }, { icon: 'trend', label: 'Their price', value: l.theirPrice }, { icon: 'house', label: 'Wants to buy', value: l.wants }]} /></Section>
     {l.buy && <Section title="Looking to buy"><BuyStrip b={l.buy} /></Section>}
-    <Section title="Notes"><Notes at={l.noteAt} body={l.note} list={l.notes} /></Section>
+    <Section title="Notes"><NotesPanel notes={l.notes || []} onAdd={addNote} onEdit={editNote} onDelete={deleteNote} /></Section>
     {menu && <Menu at={menu.at} onClose={() => setMenu(null)} onPick={menu.kind === 'stage' ? pickStage : pass}
       items={menu.kind === 'stage' ? STAGES.map(([v, label, dot]) => ({ v, label, dot, on: v === (l.stage || 'Lead') })) : [{ v: 'hand', label: 'Hand over to another team' }, { v: 'refer', label: 'Refer to an agent' }]} />}
   </Panel>;

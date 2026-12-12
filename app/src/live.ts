@@ -63,20 +63,21 @@ export function toLead(r: Raw, listings: Raw[] = []): Lead {
     buy: hasCriteria(r.buy) ? (() => { const b = r.buy || {};
       return { price: b.min && b.max ? `${money(b.min)} to ${money(b.max)}` : b.max ? `Up to ${money(b.max)}` : b.min ? `From ${money(b.min)}` : undefined,
         beds: b.beds || undefined, baths: b.baths || undefined, cars: b.cars || undefined, type: (b.types || []).join('/') || undefined, land: b.land || undefined,
-        suburbs: b.suburbs || [], musts: [...(b.flat ? ['Flat block'] : []), ...(b.musts || [])] }; })() : undefined, notes: (r.notes || []).map((x: Raw) => ({ at: dayMon(x.at || x.created_at), body: x.body })),
+        suburbs: b.suburbs || [], musts: [...(b.flat ? ['Flat block'] : []), ...(b.musts || [])] }; })() : undefined, notes: (r.notes || []).map((x: Raw) => ({ id: x.id, iso: x.at || x.created_at, at: dayMon(x.at || x.created_at), body: x.body || '', files: (x.files || []).length || undefined })),
     sortKey: `${TORD[r.temperature] ?? 1.5}|${r.follow_up || '9999'}` };
 }
 
 export type Load<T> = { data: T | null; error: string | null; signedOut: boolean };
-export type LeadStore = Load<Lead[]> & { raw: (id: number) => Raw | undefined; change: (id: number, action: string, body: Raw, patch: Raw) => Promise<boolean>; remove: (id: number, label: string) => Promise<boolean> };
+export type LeadStore = Load<Lead[]> & { raw: (id: number) => Raw | undefined; change: (id: number, action: string, body: Raw, patch: Raw) => Promise<boolean>; remove: (id: number, label: string) => Promise<boolean>; refresh: () => void };
 export type { Raw };
 
 // a change: shown at once, sent with a key so a resend never saves twice (api_ops), put back if the server says no
 const EDITS = new Set(['set_value', 'set_tags', 'delete_lead', 'delete_pipeline', 'restore_trash']);   // these live in the edits function
+const NOTES = new Set(['edit_lead_note', 'add_note', 'upload_url', 'attach', 'unattach', 'files']);   // and these in the notes function
 export async function send(action: string, body: Raw) {
   const op = 'v' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
   let r: Response;
-  try { r = await fetch(EDITS.has(action) ? API.replace(/\/api$/, '/edits') : API, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-session': localStorage.getItem('dp_token') || '' }, body: JSON.stringify({ action, ...body, op }) }); }
+  try { r = await fetch(EDITS.has(action) ? API.replace(/\/api$/, '/edits') : NOTES.has(action) ? API.replace(/\/api$/, '/notes') : API, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-session': localStorage.getItem('dp_token') || '' }, body: JSON.stringify({ action, ...body, op }) }); }
   catch { throw new Error("Can't reach the server. Check your signal."); }
   const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || 'Something went wrong'); return j; }
 export type Act = { label: string; run: () => void };
@@ -86,14 +87,16 @@ export const toast = (m: string, a?: Act) => toastFn(m, a);
 export function useLeads(): LeadStore {
   const [rows, setRows] = useState<{ raw: Raw[]; listings: Raw[] } | null>(isDemo() ? null : null);
   const [st, set] = useState<Load<Lead[]>>({ data: isDemo() ? LEADS : null, error: null, signedOut: false });
+  const [tick, setTick] = useState(0);
+  const refresh = () => setTick(t => t + 1);   // read the leads again quietly (a new note gets its id from the server this way)
   useEffect(() => { if (isDemo()) return; let gone = false;
     fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-session': localStorage.getItem('dp_token') || '' }, body: JSON.stringify({ action: 'leads' }) })
       .then(async r => { const j = await r.json().catch(() => ({})); if (gone) return;
         if (r.status === 401) return set({ data: null, error: null, signedOut: true });
-        if (!r.ok) return set({ data: null, error: j.error || 'Server error', signedOut: false });
+        if (!r.ok) return tick ? undefined : set({ data: null, error: j.error || 'Server error', signedOut: false });
         setRows({ raw: j.leads || [], listings: j.listings || [] }); })
-      .catch(() => { if (!gone) set({ data: null, error: "Can't reach the server", signedOut: false }); });
-    return () => { gone = true; }; }, []);
+      .catch(() => { if (!gone && !tick) set({ data: null, error: "Can't reach the server", signedOut: false }); });
+    return () => { gone = true; }; }, [tick]);
   useEffect(() => { if (rows) set({ data: rows.raw.map(x => toLead(x, rows.listings)).sort((a, b) => (a.sortKey || '').localeCompare(b.sortKey || '')), error: null, signedOut: false }); }, [rows]);
   const raw = (id: number) => rows?.raw.find(x => x.id === id);
   async function change(id: number, action: string, body: Raw, patch: Raw) {
@@ -112,5 +115,5 @@ export function useLeads(): LeadStore {
     toast(`${label} deleted`, { label: 'Undo', run: async () => { try { await send('restore_trash', { id: r.trash_id }); setRows(x => x && { ...x, raw: [...x.raw, before] }); toast('Brought back'); }
       catch (e) { toast("Couldn't bring it back. " + (e as Error).message); } } });
     return true; }
-  return { ...st, raw, change, remove };
+  return { ...st, raw, change, remove, refresh };
 }

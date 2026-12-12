@@ -166,6 +166,10 @@
   overflow: hidden;
 }
 
+.xp59q4u:not(#\#):not(#\#) {
+  padding-block: 10px;
+}
+
 .x16lny52:not(#\#):not(#\#) {
   padding-block: 12px;
 }
@@ -204,6 +208,10 @@
 
 .x1ku5rj1:not(#\#):not(#\#) {
   place-items: center;
+}
+
+.x1hl2dhg:not(#\#):not(#\#) {
+  text-decoration: none;
 }
 
 .x6oomhx:focus-visible:not(#\#):not(#\#) {
@@ -550,6 +558,10 @@
   justify-content: center;
 }
 
+.x13a6bvl:not(#\#):not(#\#):not(#\#) {
+  justify-content: flex-end;
+}
+
 .x1qughib:not(#\#):not(#\#):not(#\#) {
   justify-content: space-between;
 }
@@ -572,6 +584,10 @@
 
 .xl1xv1r:not(#\#):not(#\#):not(#\#) {
   object-fit: cover;
+}
+
+.xj0a0fe:not(#\#):not(#\#):not(#\#) {
+  overflow-wrap: anywhere;
 }
 
 .xixxii4:not(#\#):not(#\#):not(#\#) {
@@ -628,6 +644,10 @@
 
 .xuxw1ft:not(#\#):not(#\#):not(#\#) {
   white-space: nowrap;
+}
+
+.x126k92a:not(#\#):not(#\#):not(#\#) {
+  white-space: pre-wrap;
 }
 
 .x1n327nk:not(#\#):not(#\#):not(#\#) {
@@ -806,7 +826,7 @@
   margin-top: 12px;
 }
 
-.xr9ek0c:not(#\#):not(#\#):not(#\#):not(#\#) {
+.x135uqk9:not(#\#):not(#\#):not(#\#):not(#\#), .xr9ek0c:not(#\#):not(#\#):not(#\#):not(#\#) {
   margin-top: 2px;
 }
 
@@ -836,6 +856,10 @@
 
 .xu0aao5:not(#\#):not(#\#):not(#\#):not(#\#) {
   min-height: 36px;
+}
+
+.x1ba4aug:not(#\#):not(#\#):not(#\#):not(#\#) {
+  min-height: 40px;
 }
 
 .x1wiwyrm:not(#\#):not(#\#):not(#\#):not(#\#) {
