@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Frame, Brand, NavItem, Grow, HeadButton } from './ui/parts';
 import { LeadsList, LeadPanel } from './screens/Leads';
-import { useLeads, onToast } from './live';
+import { useLeads, onToast, type Act } from './live';
 import { Empty, Skeleton, Toast } from './ui/parts';
 import { PipelineList, PersonPanel } from './screens/Pipeline';
 import { DEALS } from './data';
@@ -18,8 +18,8 @@ export default function App() {
   const q = new URLSearchParams(location.search);
   const [tab, setTab] = useState<Tab>((q.get('tab') as Tab) || 'calls');
   const [theme, setTheme] = useState(q.get('theme') || 'cool');
-  const [msg, setMsg] = useState('');
-  useEffect(() => { let t = 0; onToast(m => { setMsg(m); clearTimeout(t); t = window.setTimeout(() => setMsg(''), 3000); }); }, []);
+  const [msg, setMsg] = useState<{ m: string; a?: Act } | null>(null);
+  useEffect(() => { let t = 0; onToast((m, a) => { setMsg({ m, a }); clearTimeout(t); t = window.setTimeout(() => setMsg(null), a ? 6000 : 3000); }); }, []);
   const first = (t: Tab) => t === 'leads' ? null : DEALS.find(d => d.stage === t)?.id ?? null;
   const [open, setOpen] = useState<number | null>(first(tab));
   useEffect(() => { applyColours(); }, [theme]);
@@ -44,7 +44,7 @@ export default function App() {
     </>}
     panel={tab === 'leads' ? lead && <LeadPanel l={lead} store={leads} onClose={() => setOpen(null)} /> : tab !== 'calls' && d && <PersonPanel d={d} onClose={() => setOpen(null)} />}>
     {edit && <ColourEditor onClose={() => setEdit(false)} />}
-    {msg && <Toast text={msg} />}
+    {msg && <Toast text={msg.m} act={msg.a} onDone={() => setMsg(null)} />}
     {tab === 'calls' ? <CallScreen /> : tab === 'leads' ? (leads.data ? <LeadsList leads={leads.data} open={open} setOpen={setOpen} /> : leads.signedOut ? <Empty line="Signed out" action="Sign in" onClick={() => { location.href = '../index.html'; }} /> : leads.error ? <Empty line={leads.error} action="Retry" onClick={() => location.reload()} /> : <Skeleton rows={8} />) : <PipelineList stage={tab} open={open} setOpen={setOpen} />}
   </Frame>;
 }

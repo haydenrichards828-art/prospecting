@@ -90,6 +90,7 @@ const p = stylex.create({
   sub: { color: color.text2, fontSize: size.md },
   faint: { color: color.text3, fontSize: size.sm },
   stBtn: { borderWidth: 0, cursor: 'pointer', color: color.text1, fontFamily: 'inherit', ':hover': { backgroundColor: color.raised2 } },
+  toolOn: { backgroundColor: { default: color.accent, ':hover': color.accentHover }, color: color.onColour },
   tool: { width: '32px', height: '32px', display: 'grid', placeItems: 'center', borderWidth: 0, backgroundColor: 'transparent', color: color.text2, cursor: 'pointer', ':hover': { color: color.text1, backgroundColor: color.hover } },
   close: { width: '28px', height: '28px', display: 'grid', placeItems: 'center', borderWidth: 0, borderRadius: radius.control, backgroundColor: { default: 'transparent', ':hover': color.hover }, color: color.text2, cursor: 'pointer' },
   chips: { display: 'flex', gap: space.s3, marginTop: space.s3 },
@@ -260,6 +261,8 @@ const mn = stylex.create({
   on: { fontWeight: 700 },
   dot: (c: string) => ({ width: '8px', height: '8px', borderRadius: '4px', backgroundColor: c, flexShrink: 0 }),
   shade: { position: 'fixed', inset: 0, zIndex: 49 },
+  toastAct: { paddingRight: 0, gap: space.s5 },
+  undo: { height: '40px', paddingInline: space.s5, borderWidth: 0, backgroundColor: { default: color.accent, ':hover': color.accentHover }, color: color.onColour, fontSize: size.sm, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' },
   toast: { position: 'fixed', left: '50%', bottom: '24px', transform: 'translateX(-50%)', zIndex: 60, paddingInline: space.s5, height: '40px', display: 'flex', alignItems: 'center', backgroundColor: color.raised2, color: color.text1, fontSize: size.sm, fontWeight: 600 },
 });
 export type MenuItem = { v: string; label: string; dot?: string; on?: boolean };
@@ -270,6 +273,7 @@ export function Menu({ at, items, onPick, onClose }: { at: HTMLElement; items: M
       {items.map(x => <button key={x.v} role="menuitem" autoFocus={x.on} {...stylex.props(mn.item, x.on && mn.on)} onClick={() => onPick(x.v)}>{x.dot && <i {...stylex.props(mn.dot(x.dot))} />}{x.label}</button>)}
     </div></>;
 }
-export const Toast = ({ text }: { text: string }) => <div role="status" {...stylex.props(mn.toast)}>{text}</div>;
-export const ToolButton = ({ icon, label, onClick }: { icon: string; label: string; onClick: (el: HTMLElement) => void }) =>
-  <button {...stylex.props(p.tool)} aria-label={label} title={label} aria-haspopup="menu" onClick={e => onClick(e.currentTarget)}><Icon name={icon} /></button>;
+export const Toast = ({ text, act, onDone }: { text: string; act?: { label: string; run: () => void }; onDone?: () => void }) =>
+  <div role="status" {...stylex.props(mn.toast, !!act && mn.toastAct)}>{text}{act && <button {...stylex.props(mn.undo)} onClick={() => { act.run(); onDone?.(); }}>{act.label}</button>}</div>;
+export const ToolButton = ({ icon, label, onClick, on, menu = true }: { icon: string; label: string; onClick: (el: HTMLElement) => void; on?: boolean; menu?: boolean }) =>
+  <button {...stylex.props(p.tool, on && p.toolOn)} aria-label={label} title={label} aria-haspopup={menu ? 'menu' : undefined} aria-expanded={menu ? undefined : !!on} onClick={e => onClick(e.currentTarget)}><Icon name={icon} /></button>;

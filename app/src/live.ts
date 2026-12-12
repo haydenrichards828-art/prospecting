@@ -68,19 +68,21 @@ export function toLead(r: Raw, listings: Raw[] = []): Lead {
 }
 
 export type Load<T> = { data: T | null; error: string | null; signedOut: boolean };
-export type LeadStore = Load<Lead[]> & { raw: (id: number) => Raw | undefined; change: (id: number, action: string, body: Raw, patch: Raw) => Promise<void> };
+export type LeadStore = Load<Lead[]> & { raw: (id: number) => Raw | undefined; change: (id: number, action: string, body: Raw, patch: Raw) => Promise<boolean>; remove: (id: number, label: string) => Promise<boolean> };
 export type { Raw };
 
 // a change: shown at once, sent with a key so a resend never saves twice (api_ops), put back if the server says no
+const EDITS = new Set(['set_value', 'set_tags', 'delete_lead', 'delete_pipeline', 'restore_trash']);   // these live in the edits function
 export async function send(action: string, body: Raw) {
   const op = 'v' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
   let r: Response;
-  try { r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-session': localStorage.getItem('dp_token') || '' }, body: JSON.stringify({ action, ...body, op }) }); }
+  try { r = await fetch(EDITS.has(action) ? API.replace(/\/api$/, '/edits') : API, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-session': localStorage.getItem('dp_token') || '' }, body: JSON.stringify({ action, ...body, op }) }); }
   catch { throw new Error("Can't reach the server. Check your signal."); }
   const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || 'Something went wrong'); return j; }
-let toastFn: (m: string) => void = () => {};
-export const onToast = (f: (m: string) => void) => { toastFn = f; };
-export const toast = (m: string) => toastFn(m);
+export type Act = { label: string; run: () => void };
+let toastFn: (m: string, a?: Act) => void = () => {};
+export const onToast = (f: (m: string, a?: Act) => void) => { toastFn = f; };
+export const toast = (m: string, a?: Act) => toastFn(m, a);
 export function useLeads(): LeadStore {
   const [rows, setRows] = useState<{ raw: Raw[]; listings: Raw[] } | null>(isDemo() ? null : null);
   const [st, set] = useState<Load<Lead[]>>({ data: isDemo() ? LEADS : null, error: null, signedOut: false });
@@ -95,10 +97,20 @@ export function useLeads(): LeadStore {
   useEffect(() => { if (rows) set({ data: rows.raw.map(x => toLead(x, rows.listings)).sort((a, b) => (a.sortKey || '').localeCompare(b.sortKey || '')), error: null, signedOut: false }); }, [rows]);
   const raw = (id: number) => rows?.raw.find(x => x.id === id);
   async function change(id: number, action: string, body: Raw, patch: Raw) {
-    if (isDemo()) { set(s => ({ ...s, data: (s.data || []).map(l => l.id === id ? { ...l, ...patch.demo } : l) })); return; }
-    const before = rows?.raw.find(x => x.id === id); if (!rows || !before) return;
+    if (isDemo()) { set(s => ({ ...s, data: (s.data || []).map(l => l.id === id ? { ...l, ...patch.demo } : l) })); return true; }
+    const before = rows?.raw.find(x => x.id === id); if (!rows || !before) return false;
     const lay = (p: Raw) => setRows(r => r && { ...r, raw: r.raw.map(x => x.id === id ? { ...x, ...p } : x) });
     lay(patch.raw || {});
-    try { await send(action, body); } catch (e) { lay(before); toast("Didn't save. " + (e as Error).message); } }
-  return { ...st, raw, change };
+    try { await send(action, body); return true; } catch (e) { lay(before); toast("Didn't save. " + (e as Error).message); return false; } }
+  // delete: into the bin on the server (the same bin as the current app), with Undo to bring them back
+  async function remove(id: number, label: string) {
+    if (isDemo()) { const gone = st.data?.find(l => l.id === id); set(s => ({ ...s, data: (s.data || []).filter(l => l.id !== id) }));
+      toast(`${label} deleted`, { label: 'Undo', run: () => gone && set(s => ({ ...s, data: [...(s.data || []), gone] })) }); return true; }
+    const before = rows?.raw.find(x => x.id === id); if (!rows || !before) return false;
+    let r: Raw; try { r = await send('delete_lead', { id }); } catch (e) { toast("Couldn't delete. " + (e as Error).message); return false; }
+    setRows(x => x && { ...x, raw: x.raw.filter(y => y.id !== id) });
+    toast(`${label} deleted`, { label: 'Undo', run: async () => { try { await send('restore_trash', { id: r.trash_id }); setRows(x => x && { ...x, raw: [...x.raw, before] }); toast('Brought back'); }
+      catch (e) { toast("Couldn't bring it back. " + (e as Error).message); } } });
+    return true; }
+  return { ...st, raw, change, remove };
 }

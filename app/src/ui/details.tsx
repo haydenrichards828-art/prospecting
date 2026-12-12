@@ -1,0 +1,77 @@
+// Edit their details: the same boxes the current app has (js/88-edit-details.js): Name and a second owner, Phone and a
+// second number, Address, Suburb, Type, Source. Delete on the left, Cancel then Save on the right (Hayden's rule).
+import * as stylex from '@stylexjs/stylex';
+import { useEffect, useRef, useState } from 'react';
+import { color, size, space } from '../tokens.stylex';
+import { Icon } from './parts';
+
+export const TYPES: [string, string][] = [['Potential Vendor', 'Seller'], ['Buyer', 'Buyer'], ['Buyer/Vendor', 'Buying and selling'], ['Investor', 'Investor'], ['Past Client', 'Past client'], ['Other', 'Other']];
+export const SOURCES = ['Cold Call', 'Just Listed', 'Just Sold', 'Open Home', 'Database', 'Referral', 'Door Knock', 'Card Drop', 'Social Media', 'Website'];
+export type Det = { name: string; phone: string; address: string; suburb: string; lead_type: string; source: string };
+
+// the same check the current app makes before a phone number is saved (js/03 phoneProblem)
+export function phoneProblem(p: string) { const v = String(p || '').trim(); if (!v) return null;
+  if (!/\d/.test(v)) return 'The phone box has no number in it.';
+  if (/[A-Za-z]{2}/.test(v)) return 'The phone box has words in it. Names go in the name box.';
+  const d = v.replace(/\D/g, '').length; if (d < 8) return 'That phone number is too short.'; if (d > 24) return 'That phone number is too long.'; return null; }
+const splitName = (v: string) => { const p = String(v || '').split(/\s*(?:&|\band\b)\s*/i).map(x => x.trim()).filter(Boolean); return p.length === 2 ? p : [String(v || '').trim(), '']; };
+const splitPh = (v: string) => { const p = String(v || '').split(/\s*[,/;]\s*/).map(x => x.trim()).filter(Boolean); return p.length > 1 ? [p[0], p[1]] : [String(v || '').trim(), '']; };
+
+const s = stylex.create({
+  form: { display: 'flex', flexDirection: 'column', gap: space.s1 },
+  grid: { display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0,1fr))', gap: space.s1 },
+  wide: { gridColumn: '1 / -1' },
+  field: { display: 'flex', flexDirection: 'column', gap: space.s1, minWidth: 0 },
+  lab: { fontSize: size.xs, fontWeight: 600, color: color.text3, paddingInline: space.s4, paddingTop: space.s3, backgroundColor: color.surface },
+  box: { height: '36px', paddingInline: space.s4, borderWidth: 0, borderLeftWidth: '2px', borderLeftStyle: 'solid', borderLeftColor: { default: 'transparent', ':focus': color.accent }, outline: 'none',
+    backgroundColor: color.surface, color: color.text1, fontSize: size.md, fontFamily: 'inherit', minWidth: 0, width: '100%', boxSizing: 'border-box' },
+  bad: { borderLeftColor: color.bad },
+  err: { fontSize: size.xs, color: color.badText, paddingInline: space.s4, paddingBlock: space.s2, backgroundColor: color.surface },
+  pair: { display: 'flex', flexDirection: 'column', gap: space.s1, backgroundColor: color.surface },
+  row: { display: 'flex' },
+  add: { height: '28px', display: 'flex', alignItems: 'center', gap: space.s2, paddingInline: space.s4, borderWidth: 0, backgroundColor: { default: color.surface, ':hover': color.hover }, color: color.accentText, fontSize: size.xs, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' },
+  rm: { width: '36px', height: '36px', flexShrink: 0, display: 'grid', placeItems: 'center', borderWidth: 0, backgroundColor: { default: color.surface, ':hover': color.hover }, color: color.text3, cursor: 'pointer' },
+  bar: { display: 'flex', gap: space.s1, marginTop: space.s3 },
+  sp: { flexGrow: 1 },
+  btn: { height: '40px', paddingInline: space.s5, borderWidth: 0, fontSize: size.md, fontWeight: 600, fontFamily: 'inherit', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: space.s3 },
+  grey: { backgroundColor: { default: color.raised, ':hover': color.raised2 }, color: color.text1 },
+  blue: { backgroundColor: { default: color.accent, ':hover': color.accentHover }, color: color.onColour },
+  red: { backgroundColor: { default: color.raised, ':hover': color.bad }, color: color.badText },
+  redOn: { backgroundColor: { default: color.bad, ':hover': color.bad }, color: color.onColour },
+});
+
+export function DetailsForm({ start, onSave, onCancel, onDelete }: { start: Det; onSave: (d: Det) => void; onCancel: () => void; onDelete: () => void }) {
+  const [n1, n2s] = splitName(start.name), [p1, p2s] = splitPh(start.phone);
+  const [d, setD] = useState({ ...start, name: n1, phone: p1 });
+  const [n2, setN2] = useState<string | null>(n2s || null), [p2, setP2] = useState<string | null>(p2s || null);
+  const [err, setErr] = useState(''), [sure, setSure] = useState(false);
+  const first = useRef<HTMLInputElement>(null), ph = useRef<HTMLInputElement>(null);
+  useEffect(() => { first.current?.focus(); }, []);
+  useEffect(() => { if (!sure) return; const t = setTimeout(() => setSure(false), 3000); return () => clearTimeout(t); }, [sure]);
+  const set = (k: keyof Det) => (e: { target: { value: string } }) => { setD(x => ({ ...x, [k]: e.target.value })); if (k === 'phone') setErr(''); };
+  function save() { const out: Det = { ...d, name: [d.name.trim(), (n2 || '').trim()].filter(Boolean).join(' & '), phone: [d.phone.trim(), (p2 || '').trim()].filter(Boolean).join(', '),
+      address: d.address.trim(), suburb: d.suburb.trim() };
+    const bad = phoneProblem(out.phone); if (bad) { setErr(bad); ph.current?.focus(); return; } onSave(out); }
+  const keys = (e: React.KeyboardEvent) => { if (e.key === 'Escape') { e.preventDefault(); onCancel(); } if (e.key === 'Enter' && (e.target as HTMLElement).tagName === 'INPUT') { e.preventDefault(); save(); } };
+  const extra = (v: string | null, setV: (x: string | null) => void, add: string, tel?: boolean) => v === null
+    ? <button type="button" {...stylex.props(s.add)} onClick={() => setV('')}><Icon name="plus" px={12} />{add}</button>
+    : <div {...stylex.props(s.row)}><input {...stylex.props(s.box)} value={v} onChange={e => setV(e.target.value)} aria-label={add} inputMode={tel ? 'tel' : undefined} autoComplete="off" autoFocus={v === ''} />
+      <button type="button" {...stylex.props(s.rm)} aria-label="Remove" onClick={() => setV(null)}><Icon name="x" px={14} /></button></div>;
+  return <div {...stylex.props(s.form)} onKeyDown={keys}>
+    <div {...stylex.props(s.grid)}>
+      <label {...stylex.props(s.field, s.pair)}><span {...stylex.props(s.lab)}>Name</span><input ref={first} {...stylex.props(s.box)} value={d.name} onChange={set('name')} autoComplete="off" />{extra(n2, setN2, 'Add owner')}</label>
+      <label {...stylex.props(s.field, s.pair)}><span {...stylex.props(s.lab)}>Phone</span><input ref={ph} {...stylex.props(s.box, !!err && s.bad)} value={d.phone} onChange={set('phone')} inputMode="tel" autoComplete="off" aria-invalid={!!err} />
+        {err && <span role="alert" {...stylex.props(s.err)}>{err}</span>}{extra(p2, setP2, 'Add number', true)}</label>
+      <label {...stylex.props(s.field)}><span {...stylex.props(s.lab)}>Address</span><input {...stylex.props(s.box)} value={d.address} onChange={set('address')} autoComplete="off" /></label>
+      <label {...stylex.props(s.field)}><span {...stylex.props(s.lab)}>Suburb</span><input {...stylex.props(s.box)} value={d.suburb} onChange={set('suburb')} autoComplete="off" /></label>
+      <label {...stylex.props(s.field)}><span {...stylex.props(s.lab)}>Type</span><select {...stylex.props(s.box)} value={d.lead_type} onChange={set('lead_type')}><option value="">Not set</option>{TYPES.map(([v, t]) => <option key={v} value={v}>{t}</option>)}</select></label>
+      <label {...stylex.props(s.field)}><span {...stylex.props(s.lab)}>Source</span><select {...stylex.props(s.box)} value={d.source} onChange={set('source')}><option value="">Not set</option>{SOURCES.map(v => <option key={v} value={v}>{v}</option>)}</select></label>
+    </div>
+    <div {...stylex.props(s.bar)}>
+      <button type="button" {...stylex.props(s.btn, sure ? s.redOn : s.red)} onClick={() => sure ? onDelete() : setSure(true)}>{sure ? 'Tap again to delete' : 'Delete lead'}</button>
+      <span {...stylex.props(s.sp)} />
+      <button type="button" {...stylex.props(s.btn, s.grey)} onClick={onCancel}>Cancel</button>
+      <button type="button" {...stylex.props(s.btn, s.blue)} onClick={save}>Save</button>
+    </div>
+  </div>;
+}

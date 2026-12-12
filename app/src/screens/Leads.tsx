@@ -5,6 +5,7 @@
 import { useState } from 'react';
 import { type LeadStore, toast, isDemo } from '../live';
 import { handOver } from '../handover';
+import { DetailsForm, TYPES, type Det } from '../ui/details';
 import { type Lead } from '../data';
 import { Menu, ToolButton, BuyStrip, GroupBar, LeadHead, LeadRow, Panel, PanelTop, Section, Facts, Notes, Empty, type LeadRowData } from '../ui/parts';
 
@@ -24,6 +25,18 @@ const DEAL = ['Appraisal Booked', 'Appraisal', 'Listed', 'Sold', 'Listed Elsewhe
 
 export function LeadPanel({ l, store, onClose }: { l: Lead; store?: LeadStore; onClose: () => void }) {
   const [menu, setMenu] = useState<{ at: HTMLElement; kind: 'stage' | 'pass' } | null>(null);
+  const [editing, setEditing] = useState(false), [draft, setDraft] = useState<Det | null>(null);
+  const [was, setWas] = useState(l.id); if (was !== l.id) { setWas(l.id); setEditing(false); setDraft(null); }   // another lead opened: the form closes
+  const r0 = store?.raw(l.id);
+  const det: Det = r0 ? { name: r0.name || '', phone: r0.phone || '', address: r0.address || '', suburb: r0.suburb || '', lead_type: r0.lead_type || '', source: r0.source === 'Letterbox Drop' ? 'Card Drop' : r0.source || '' }
+    : { name: l.name, phone: l.phone, address: l.address, suburb: l.suburb, lead_type: (TYPES.find(t => t[1] === l.role) || [''])[0], source: '' };
+  async function saveDet(d: Det) {
+    if (JSON.stringify(d) === JSON.stringify(det)) { setEditing(false); return; }
+    setEditing(false); setDraft(null);
+    const lead = Object.fromEntries(Object.entries(d).map(([k, v]) => [k, v || null]));   // an empty box saves as blank, as the current app does
+    const ok = await store?.change(l.id, 'save_lead', { id: l.id, lead }, { raw: lead, demo: { name: d.name || d.address || d.phone || 'Unnamed lead', phone: d.phone, address: d.name ? d.address : '', suburb: d.suburb, role: (TYPES.find(t => t[0] === d.lead_type) || [0, l.role])[1] } });
+    if (ok) toast('Saved'); else { setDraft(d); setEditing(true); } }   // refused: the form comes back with what was typed
+  async function del() { setEditing(false); if (await store?.remove(l.id, l.name)) onClose(); }
   const stage = STAGES.find(x => x[0] === (l.stage || 'Lead')) || STAGES[0];
   function pickStage(v: string) { setMenu(null); if (v === (l.stage || 'Lead')) return;
     // no home linked: the current app opens the add a home form first (js/90-one-stage.js); that form isn't rebuilt yet
@@ -36,7 +49,8 @@ export function LeadPanel({ l, store, onClose }: { l: Lead; store?: LeadStore; o
     else location.href = `../index.html?lead=${l.id}&do=refer`; }
   return <Panel>
     <PanelTop name={l.name} role={l.role} status={stage[1]} statusColor={stage[2]} address={[l.address, l.suburb].filter(Boolean).join(", ")} spoke={l.spoke} phone={l.phone} followUp={l.followUp} onClose={onClose}
-      onStatus={at => setMenu({ at, kind: 'stage' })} tools={<ToolButton icon="send" label="Hand over or refer" onClick={at => setMenu({ at, kind: 'pass' })} />} />
+      onStatus={at => setMenu({ at, kind: 'stage' })} tools={<><ToolButton icon="pencil" label="Edit their details" menu={false} on={editing} onClick={() => setEditing(x => !x)} /><ToolButton icon="send" label="Hand over or refer" onClick={at => setMenu({ at, kind: 'pass' })} /></>} />
+    {editing && <Section title="Their details"><DetailsForm start={draft || det} onSave={saveDet} onCancel={() => { setEditing(false); setDraft(null); }} onDelete={del} /></Section>}
     <Section title="What we know"><Facts items={[{ icon: 'clock', label: 'Timeframe', value: l.timeframe }, { icon: 'flag', label: 'Motivation', value: l.motivation }, { icon: 'trend', label: 'Their price', value: l.theirPrice }, { icon: 'house', label: 'Wants to buy', value: l.wants }]} /></Section>
     {l.buy && <Section title="Looking to buy"><BuyStrip b={l.buy} /></Section>}
     <Section title="Notes"><Notes at={l.noteAt} body={l.note} list={l.notes} /></Section>
