@@ -1,7 +1,7 @@
 // Real data for the new version (12 Dec). Same server, same sign in as the current app (they share the page's storage),
 // and the same rules the current Leads list uses (js/14-latest.js, js/57-leads.js, js/87-lead-head.js), so every row
 // shows what it shows there. ?demo=1, or not signed in, uses the made up data.
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { LEADS, type Lead } from './data';
 
 const API = 'https://hywtghpfhhvbygunokca.supabase.co/functions/v1/api';
@@ -63,7 +63,7 @@ export function toLead(r: Raw, listings: Raw[] = []): Lead {
     buy: hasCriteria(r.buy) ? (() => { const b = r.buy || {};
       return { price: b.min && b.max ? `${money(b.min)} to ${money(b.max)}` : b.max ? `Up to ${money(b.max)}` : b.min ? `From ${money(b.min)}` : undefined,
         beds: b.beds || undefined, baths: b.baths || undefined, cars: b.cars || undefined, type: (b.types || []).join('/') || undefined, land: b.land || undefined,
-        suburbs: b.suburbs || [], musts: [...(b.flat ? ['Flat block'] : []), ...(b.musts || [])] }; })() : undefined, notes: (r.notes || []).map((x: Raw) => ({ id: x.id, iso: x.at || x.created_at, at: dayMon(x.at || x.created_at), body: x.body || '', files: (x.files || []).length || undefined })),
+        suburbs: b.suburbs || [], musts: [...(b.flat ? ['Flat block'] : []), ...(b.musts || [])] }; })() : undefined, notes: (r.notes || []).map((x: Raw) => ({ id: x.id, iso: x.at || x.created_at, at: dayMon(x.at || x.created_at), body: x.body || '', files: (x.files || []).length ? x.files : undefined })),
     sortKey: `${TORD[r.temperature] ?? 1.5}|${r.follow_up || '9999'}` };
 }
 
@@ -98,10 +98,12 @@ export function useLeads(): LeadStore {
       .catch(() => { if (!gone && !tick) set({ data: null, error: "Can't reach the server", signedOut: false }); });
     return () => { gone = true; }; }, [tick]);
   useEffect(() => { if (rows) set({ data: rows.raw.map(x => toLead(x, rows.listings)).sort((a, b) => (a.sortKey || '').localeCompare(b.sortKey || '')), error: null, signedOut: false }); }, [rows]);
-  const raw = (id: number) => rows?.raw.find(x => x.id === id);
+  // the latest rows, so an Undo pressed seconds later works from what's on screen now, not from when it was offered
+  const now = useRef(rows); now.current = rows;
+  const raw = (id: number) => now.current?.raw.find(x => x.id === id);
   async function change(id: number, action: string, body: Raw, patch: Raw) {
     if (isDemo()) { set(s => ({ ...s, data: (s.data || []).map(l => l.id === id ? { ...l, ...patch.demo } : l) })); return true; }
-    const before = rows?.raw.find(x => x.id === id); if (!rows || !before) return false;
+    const before = now.current?.raw.find(x => x.id === id); if (!now.current || !before) return false;
     const lay = (p: Raw) => setRows(r => r && { ...r, raw: r.raw.map(x => x.id === id ? { ...x, ...p } : x) });
     lay(patch.raw || {});
     try { await send(action, body); return true; } catch (e) { lay(before); toast("Didn't save. " + (e as Error).message); return false; } }
@@ -109,7 +111,7 @@ export function useLeads(): LeadStore {
   async function remove(id: number, label: string) {
     if (isDemo()) { const gone = st.data?.find(l => l.id === id); set(s => ({ ...s, data: (s.data || []).filter(l => l.id !== id) }));
       toast(`${label} deleted`, { label: 'Undo', run: () => gone && set(s => ({ ...s, data: [...(s.data || []), gone] })) }); return true; }
-    const before = rows?.raw.find(x => x.id === id); if (!rows || !before) return false;
+    const before = now.current?.raw.find(x => x.id === id); if (!now.current || !before) return false;
     let r: Raw; try { r = await send('delete_lead', { id }); } catch (e) { toast("Couldn't delete. " + (e as Error).message); return false; }
     setRows(x => x && { ...x, raw: x.raw.filter(y => y.id !== id) });
     toast(`${label} deleted`, { label: 'Undo', run: async () => { try { await send('restore_trash', { id: r.trash_id }); setRows(x => x && { ...x, raw: [...x.raw, before] }); toast('Brought back'); }

@@ -2,11 +2,13 @@
 // as blocks 2px apart, a coloured left edge for when each lead is due, coloured tag blocks, short even width numbers.
 // Each group bar folds and unfolds its group (Overdue and Today start open); a long list scrolls (Hayden, 12 Dec:
 // the fit to screen arrows under each group were janky, back to the original).
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { type LeadStore, type Raw, toast, isDemo } from '../live';
 import { handOver } from '../handover';
 import { DetailsForm, TYPES, type Det } from '../ui/details';
 import { NotesPanel } from '../ui/notes';
+import { upload, usable, links, bare, type NoteFile } from '../notefiles';
+
 import { send } from '../live';
 import type { Note } from '../data';
 import { type Lead } from '../data';
@@ -62,6 +64,34 @@ export function LeadPanel({ l, store, onClose }: { l: Lead; store?: LeadStore; o
       if (isDemo()) { store?.change(l.id, 'x', {}, { demo: demoNotes([n, ...(l.notes || []).filter(x => x.id !== n.id)]) }); return; }
       try { await send('add_note', { lead_id: l.id, body: r.body || '', at: r.at || r.created_at, files: (r.files || []).map(({ path, name, type }: Raw) => ({ path, name, type })) }); store?.refresh(); toast('Note back'); }
       catch (e) { toast("Couldn't bring it back. " + (e as Error).message); } } }); }
+  // photos and files on notes (js/73-note-files.js): links last a day, so they're fetched each time a lead opens
+  const [urls, setUrls] = useState<Record<string, string>>({});
+  const hasFiles = (l.notes || []).some(n => n.files?.length);
+  useEffect(() => { let gone = false; setUrls({}); if (hasFiles) links(l.id).then(u => { if (!gone) setUrls(u); }).catch(() => {}); return () => { gone = true; }; }, [l.id, hasFiles]);
+  async function addFiles(list: FileList | File[], typed: string, n?: Note) {
+    const { files, error } = usable(list); if (error) { toast(error); return false; }
+    toast(files.length > 1 ? `Adding ${files.length} files…` : /^image/.test(files[0].type) ? 'Adding the photo…' : 'Adding the file…');
+    try {
+      const up: NoteFile[] = []; for (const f of files) up.push(await upload(l.id, f));
+      setUrls(u => ({ ...u, ...Object.fromEntries(up.map(f => [f.path, f.url!])) }));
+      if (n) {
+        const r = rawNotes().find(x => x.id === n.id) || {};
+        const ok = await store?.change(l.id, 'attach', { lead_id: l.id, id: n.id, files: up.map(bare) }, { raw: { notes: [{ ...r, files: [...(r.files || []), ...up.map(bare)], at: now() }, ...rawNotes().filter(x => x.id !== n.id)] },
+          demo: demoNotes([{ ...n, files: [...(n.files || []), ...up], at: 'Today' }, ...(l.notes || []).filter(x => x.id !== n.id)]) });
+        if (ok) toast('Added to the note'); return !!ok; }
+      const ok = await store?.change(l.id, 'add_note', { lead_id: l.id, body: typed, files: up.map(bare) }, { raw: { notes: [{ at: now(), body: typed, files: up.map(bare) }, ...rawNotes()] },
+        demo: demoNotes([{ id: -Date.now(), at: 'Today', body: typed, files: up }, ...(l.notes || [])]) });
+      if (ok) { toast('Note saved'); if (!isDemo()) store?.refresh(); } return !!ok;
+    } catch (e) { toast("Couldn't add that. " + (e as Error).message); return false; } }
+  async function removeFile(n: Note, f: NoteFile) {
+    const left = (n.files || []).filter(x => x.path !== f.path);
+    if (!left.length && !n.body.trim()) return deleteNote(n);   // the only thing on the note: the note goes, with Undo
+    const r = rawNotes().find(x => x.id === n.id) || {};
+    const ok = await store?.change(l.id, 'unattach', { lead_id: l.id, id: n.id, path: f.path }, { raw: { notes: rawNotes().map(x => x.id === n.id ? { ...r, files: (r.files || []).filter((y: Raw) => y.path !== f.path) } : x) },
+      demo: demoNotes((l.notes || []).map(x => x.id === n.id ? { ...x, files: left } : x)) });
+    if (!ok) return;
+    toast(/^image/.test(f.type) ? 'Photo removed' : 'File removed', { label: 'Undo', run: () => { store?.change(l.id, 'attach', { lead_id: l.id, id: n.id, files: [bare(f)], keep_date: true },
+      { raw: { notes: rawNotes().map(x => x.id === n.id ? { ...x, files: [...(x.files || []), bare(f)] } : x) }, demo: demoNotes((l.notes || []).map(x => x.id === n.id ? { ...x, files: [...(x.files || []), f] } : x)) }); } }); }
   async function del() { setEditing(false); if (await store?.remove(l.id, l.name)) onClose(); }
   const stage = STAGES.find(x => x[0] === (l.stage || 'Lead')) || STAGES[0];
   function pickStage(v: string) { setMenu(null); if (v === (l.stage || 'Lead')) return;
@@ -79,7 +109,7 @@ export function LeadPanel({ l, store, onClose }: { l: Lead; store?: LeadStore; o
     {editing && <Section title="Their details"><DetailsForm start={draft || det} onSave={saveDet} onCancel={() => { setEditing(false); setDraft(null); }} onDelete={del} /></Section>}
     <Section title="What we know"><Facts items={[{ icon: 'clock', label: 'Timeframe', value: l.timeframe }, { icon: 'flag', label: 'Motivation', value: l.motivation }, { icon: 'trend', label: 'Their price', value: l.theirPrice }, { icon: 'house', label: 'Wants to buy', value: l.wants }]} /></Section>
     {l.buy && <Section title="Looking to buy"><BuyStrip b={l.buy} /></Section>}
-    <Section title="Notes"><NotesPanel notes={l.notes || []} onAdd={addNote} onEdit={editNote} onDelete={deleteNote} /></Section>
+    <Section title="Notes"><NotesPanel notes={l.notes || []} urls={urls} onAdd={addNote} onEdit={editNote} onDelete={deleteNote} onFiles={addFiles} onRemoveFile={removeFile} /></Section>
     {menu && <Menu at={menu.at} onClose={() => setMenu(null)} onPick={menu.kind === 'stage' ? pickStage : pass}
       items={menu.kind === 'stage' ? STAGES.map(([v, label, dot]) => ({ v, label, dot, on: v === (l.stage || 'Lead') })) : [{ v: 'hand', label: 'Hand over to another team' }, { v: 'refer', label: 'Refer to an agent' }]} />}
   </Panel>;

@@ -26,7 +26,7 @@ export const DEALS: Deal[] = [
 ];
 
 // Leads (12 Dec): the current demo's people, plus enough made up ones to stress test a real sized list.
-export type Note = { id?: number; at: string; iso?: string; body: string; files?: number };
+export type Note = { id?: number; at: string; iso?: string; body: string; files?: import('./notefiles').NoteFile[] };
 export type Lead = {
   id: number; name: string; role: 'Seller' | 'Buyer' | 'Buying and selling' | 'Investor' | 'Past client' | 'Other'; address: string; suburb: string; phone: string;
   about: string; next: string; when?: string; group: 'Overdue' | 'Today' | 'Next 7 days' | 'Later' | 'No date';

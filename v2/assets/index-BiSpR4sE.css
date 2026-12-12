@@ -222,6 +222,10 @@
   text-decoration: none;
 }
 
+.x1bvjpef:not(#\#):not(#\#) {
+  text-decoration: underline;
+}
+
 .x6oomhx:focus-visible:not(#\#):not(#\#) {
   outline: 2px solid var(--p-accent);
 }
@@ -304,6 +308,10 @@
 
 .x1fb5z4g:not(#\#):not(#\#):not(#\#) {
   background-color: var(--p-selected);
+}
+
+.xvn51jt:not(#\#):not(#\#):not(#\#) {
+  background-color: var(--p-shade);
 }
 
 .x1yua5op:not(#\#):not(#\#):not(#\#) {
@@ -594,12 +602,36 @@
   object-fit: cover;
 }
 
+.xlo7yli:not(#\#):not(#\#):not(#\#) {
+  outline-color: var(--p-accent);
+}
+
+.x2ssjo2:not(#\#):not(#\#):not(#\#) {
+  outline-offset: -2px;
+}
+
+.x107h2d7:not(#\#):not(#\#):not(#\#) {
+  outline-style: dashed;
+}
+
+.x1de99jn:not(#\#):not(#\#):not(#\#) {
+  outline-width: 2px;
+}
+
 .xj0a0fe:not(#\#):not(#\#):not(#\#) {
   overflow-wrap: anywhere;
 }
 
+.x10l6tqk:not(#\#):not(#\#):not(#\#) {
+  position: absolute;
+}
+
 .xixxii4:not(#\#):not(#\#):not(#\#) {
   position: fixed;
+}
+
+.x1n2onr6:not(#\#):not(#\#):not(#\#) {
+  position: relative;
 }
 
 .xtt52l0:not(#\#):not(#\#):not(#\#) {
@@ -616,6 +648,10 @@
 
 .xlyipyv:not(#\#):not(#\#):not(#\#) {
   text-overflow: ellipsis;
+}
+
+.xrys4gj:not(#\#):not(#\#):not(#\#) {
+  text-underline-offset: 2px;
 }
 
 .x9tu13d:not(#\#):not(#\#):not(#\#) {
@@ -850,6 +886,10 @@
   max-height: calc(100vh - 32px);
 }
 
+.x193iq5w:not(#\#):not(#\#):not(#\#):not(#\#) {
+  max-width: 100%;
+}
+
 .x2lwn1j:not(#\#):not(#\#):not(#\#):not(#\#) {
   min-height: 0;
 }
@@ -914,16 +954,32 @@
   padding-left: 5px;
 }
 
+.x1r8w32:not(#\#):not(#\#):not(#\#):not(#\#) {
+  padding-left: 8px;
+}
+
 .x1xpa7k:not(#\#):not(#\#):not(#\#):not(#\#) {
   padding-right: 0;
+}
+
+.x1m2p0i2:not(#\#):not(#\#):not(#\#):not(#\#) {
+  padding-right: 32px;
 }
 
 .xoeak1y:not(#\#):not(#\#):not(#\#):not(#\#) {
   padding-top: 8px;
 }
 
+.x3m8u43:not(#\#):not(#\#):not(#\#):not(#\#) {
+  right: 0;
+}
+
 .xn5hqff:not(#\#):not(#\#):not(#\#):not(#\#) {
   right: 16px;
+}
+
+.x13vifvy:not(#\#):not(#\#):not(#\#):not(#\#) {
+  top: 0;
 }
 
 .x1imwcls:not(#\#):not(#\#):not(#\#):not(#\#) {
@@ -976,6 +1032,10 @@
 
 .x1useyqa:not(#\#):not(#\#):not(#\#):not(#\#) {
   width: 48px;
+}
+
+.x1fu8urw:not(#\#):not(#\#):not(#\#):not(#\#) {
+  width: 64px;
 }
 
 .x1v4s8kt:not(#\#):not(#\#):not(#\#):not(#\#) {

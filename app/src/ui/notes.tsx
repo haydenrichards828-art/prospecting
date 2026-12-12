@@ -7,6 +7,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { color, size, space } from '../tokens.stylex';
 import { Icon } from './parts';
 import type { Note } from '../data';
+import type { NoteFile } from '../notefiles';
 
 const s = stylex.create({
   list: { display: 'flex', flexDirection: 'column', gap: space.s1 },
@@ -14,7 +15,16 @@ const s = stylex.create({
   meta: { display: 'flex', alignItems: 'center', gap: space.s3, height: '24px' },
   dot: { width: '6px', height: '6px', borderRadius: '3px', backgroundColor: color.accentText, flexShrink: 0 },
   when: { fontSize: size.xs, fontWeight: 600, color: color.text3, flexGrow: 1 },
-  files: { fontSize: size.xs, color: color.text3 },
+  thumbs: { display: 'flex', flexWrap: 'wrap', gap: space.s1 },
+  thumb: { position: 'relative', width: '64px', height: '64px', backgroundColor: color.raised, display: 'block' },
+  img: { width: '64px', height: '64px', objectFit: 'cover', display: 'block' },
+  chip: { position: 'relative', display: 'inline-flex', alignItems: 'center', gap: space.s2, height: '32px', paddingLeft: space.s3, paddingRight: '32px', backgroundColor: color.raised, color: color.text1, fontSize: size.sm, textDecoration: 'none', maxWidth: '100%' },
+  chipName: { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
+  x: { position: 'absolute', top: 0, right: 0, width: '24px', height: '24px', display: 'grid', placeItems: 'center', borderWidth: 0, backgroundColor: { default: color.shade, ':hover': color.bad }, color: color.onColour, cursor: 'pointer', padding: 0 },
+  link: { color: color.accentText, textDecoration: 'underline', textUnderlineOffset: '2px' },
+  drop: { outlineWidth: '2px', outlineStyle: 'dashed', outlineColor: color.accent, outlineOffset: '-2px' },
+  composeRow: { display: 'flex', gap: space.s1, alignItems: 'flex-start' },
+  clip: { width: '40px', height: '40px', flexShrink: 0, display: 'grid', placeItems: 'center', borderWidth: 0, backgroundColor: { default: color.raised, ':hover': color.raised2 }, color: color.text1, cursor: 'pointer' },
   tool: { width: '28px', height: '24px', display: 'grid', placeItems: 'center', borderWidth: 0, backgroundColor: { default: 'transparent', ':hover': color.hover }, color: { default: color.text3, ':hover': color.text1 }, cursor: 'pointer' },
   body: { fontSize: size.md, color: color.text1, lineHeight: 1.45, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' },
   tel: { color: color.accentText, textDecoration: 'none', fontWeight: 600 },
@@ -38,14 +48,29 @@ function Grow({ value, onChange, label, autoFocus, onKey }: { value: string; onC
 }
 
 // phone numbers become call links, the same pattern the current app uses
-const PH = /((?:\+?61\s?|0)(?:4\d{2}|[2378])[\s.]?\d{3,4}[\s.]?\d{3,4})\b/g;
+// and web links open in a new tab, shown without https:// and www
+const RX = /((?:\+?61\s?|0)(?:4\d{2}|[2378])[\s.]?\d{3,4}[\s.]?\d{3,4})\b|\b(https?:\/\/[^\s<]+[^\s<.,;:!?)\]'"]|www\.[^\s<]+[^\s<.,;:!?)\]'"])/g;
 function withPhones(t: string): ReactNode[] {
   const out: ReactNode[] = []; let last = 0;
-  for (const m of t.matchAll(PH)) { out.push(t.slice(last, m.index)); out.push(<a key={m.index} {...stylex.props(s.tel)} href={`tel:${m[1].replace(/[^\d+]/g, '')}`}>{m[1]}</a>); last = (m.index || 0) + m[1].length; }
+  for (const m of t.matchAll(RX)) { out.push(t.slice(last, m.index)); const k = m.index;
+    if (m[1]) out.push(<a key={k} {...stylex.props(s.tel)} href={`tel:${m[1].replace(/[^\d+]/g, '')}`}>{m[1]}</a>);
+    else { const u = m[2], href = /^www\./.test(u) ? 'https://' + u : u; out.push(<a key={k} {...stylex.props(s.link)} href={href} target="_blank" rel="noopener noreferrer">{u.replace(/^https?:\/\/(www\.)?/, '').replace(/^www\./, '').slice(0, 60)}</a>); }
+    last = (m.index || 0) + m[0].length; }
   out.push(t.slice(last)); return out;
 }
 
-export function NotesPanel({ notes, onAdd, onEdit, onDelete }: { notes: Note[]; onAdd: (body: string) => Promise<boolean>; onEdit: (n: Note, body: string) => Promise<boolean>; onDelete: (n: Note) => void }) {
+function Files({ files, urls, onRemove }: { files: NoteFile[]; urls: Record<string, string>; onRemove: (f: NoteFile) => void }) {
+  return <div {...stylex.props(s.thumbs)}>{files.map(f => { const url = f.url || urls[f.path], x = <button {...stylex.props(s.x)} aria-label={`Remove ${f.name}`} title="Remove" onClick={e => { e.preventDefault(); onRemove(f); }}><Icon name="x" px={12} /></button>;
+    return /^image\//.test(f.type)
+      ? <a key={f.path} {...stylex.props(s.thumb)} href={url || undefined} target="_blank" rel="noopener noreferrer" aria-label={f.name}>{url && <img {...stylex.props(s.img)} src={url} alt={f.name} loading="lazy" />}{x}</a>
+      : <a key={f.path} {...stylex.props(s.chip)} href={url || undefined} target="_blank" rel="noopener noreferrer"><Icon name="clip" px={14} /><span {...stylex.props(s.chipName)}>{f.name}</span>{x}</a>; })}</div>;
+}
+function pick(go: (fs: FileList) => void) { const i = document.createElement('input'); i.type = 'file'; i.accept = 'image/*,application/pdf'; i.multiple = true; i.onchange = () => i.files && go(i.files); i.click(); }
+
+export function NotesPanel({ notes, urls = {}, onAdd, onEdit, onDelete, onFiles, onRemoveFile }: { notes: Note[]; urls?: Record<string, string>; onAdd: (body: string) => Promise<boolean>; onEdit: (n: Note, body: string) => Promise<boolean>; onDelete: (n: Note) => void;
+  onFiles: (files: FileList | File[], typed: string, note?: Note) => Promise<boolean>; onRemoveFile: (n: Note, f: NoteFile) => void }) {
+  const [over, setOver] = useState(false);
+  async function files(fs: FileList | File[], n?: Note) { const typed = n ? '' : draft.trim(); if (!n) setDraft(''); const ok = await onFiles(fs, typed, n); if (!ok && !n) setDraft(typed); }
   const [draft, setDraft] = useState(''), [edit, setEdit] = useState<{ key: string; body: string } | null>(null), [all, setAll] = useState(false), [busy, setBusy] = useState(false);
   const key = (n: Note, i: number) => String(n.id ?? 'x' + i);
   const shown = all ? notes : notes.slice(0, 3);
@@ -56,16 +81,19 @@ export function NotesPanel({ notes, onAdd, onEdit, onDelete }: { notes: Note[]; 
     {shown.map((n, i) => { const k = key(n, i), on = edit?.key === k;
       return <div key={k} {...stylex.props(s.item)}>
         <span {...stylex.props(s.meta)}><i {...stylex.props(s.dot)} /><span {...stylex.props(s.when)}>{n.at}</span>
-          {n.files ? <span {...stylex.props(s.files)}>{n.files} file{n.files > 1 ? 's' : ''}</span> : null}
-          {n.id != null && !on && <><button {...stylex.props(s.tool)} aria-label="Edit note" title="Edit note" onClick={() => setEdit({ key: k, body: n.body })}><Icon name="pencil" px={14} /></button>
+          {n.id != null && !on && <><button {...stylex.props(s.tool)} aria-label="Add a photo or file to this note" title="Add a photo or file" onClick={() => pick(fs => files(fs, n))}><Icon name="clip" px={14} /></button><button {...stylex.props(s.tool)} aria-label="Edit note" title="Edit note" onClick={() => setEdit({ key: k, body: n.body })}><Icon name="pencil" px={14} /></button>
             <button {...stylex.props(s.tool)} aria-label="Delete note" title="Delete note" onClick={() => onDelete(n)}><Icon name="bin" px={14} /></button></>}</span>
         {on ? <><Grow value={edit!.body} onChange={v => setEdit({ key: k, body: v })} label="Edit note" autoFocus onKey={saveKey(() => save(n), () => setEdit(null))} />
           <div {...stylex.props(s.bar)}><button {...stylex.props(s.btn, s.grey)} onClick={() => setEdit(null)}>Cancel</button><button {...stylex.props(s.btn, s.blue)} onClick={() => save(n)}>Save</button></div></>
-          : <span {...stylex.props(s.body)}>{withPhones(n.body)}</span>}
+          : n.body.trim() && <span {...stylex.props(s.body)}>{withPhones(n.body)}</span>}
+        {!!n.files?.length && <Files files={n.files} urls={urls} onRemove={f => onRemoveFile(n, f)} />}
       </div>; })}
     {!all && notes.length > 3 && <button {...stylex.props(s.more)} onClick={() => setAll(true)}>Show {notes.length - 3} earlier note{notes.length - 3 > 1 ? 's' : ''}</button>}
-    <div {...stylex.props(s.compose)}>
-      <Grow value={draft} onChange={setDraft} label={notes.length ? 'Add a note' : 'What did they say?'} onKey={saveKey(add)} />
+    <div {...stylex.props(s.compose, over && s.drop)} onDragOver={e => { if ([...e.dataTransfer.types].includes('Files')) { e.preventDefault(); setOver(true); } }}
+      onDragLeave={e => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setOver(false); }} onDrop={e => { setOver(false); if (e.dataTransfer.files.length) { e.preventDefault(); files(e.dataTransfer.files); } }}
+      onPaste={e => { const fs = [...e.clipboardData.files]; if (fs.length) { e.preventDefault(); files(fs); } }}>
+      <div {...stylex.props(s.composeRow)}><Grow value={draft} onChange={setDraft} label={notes.length ? 'Add a note' : 'What did they say?'} onKey={saveKey(add)} />
+        <button {...stylex.props(s.clip)} aria-label="Add a photo or file" title="Photo or file" onClick={() => pick(fs => files(fs))}><Icon name="clip" px={16} /></button></div>
       {draft.trim() && <div {...stylex.props(s.bar)}><button {...stylex.props(s.btn, s.grey)} onClick={() => setDraft('')}>Clear</button><button {...stylex.props(s.btn, s.blue)} onClick={add}>Save note</button></div>}
     </div>
   </div>;
