@@ -10,7 +10,8 @@ type G = Lead['group'];
 const GROUPS: [G, string | undefined, boolean][] = [['Overdue', 'var(--p-late)', true], ['Today', 'var(--p-accent)', false], ['Next 7 days', undefined, false], ['Later', undefined, false]];
 
 const rowData = (l: Lead): LeadRowData => ({
-  name: l.name, tag: l.role === 'Seller' ? 'seller' : l.role === 'Buyer' ? 'buyer' : 'both', tagLabel: l.role, about: l.about,
+  name: l.name, tag: l.role === 'Seller' ? 'seller' : l.role === 'Buyer' ? 'buyer' : 'both', tagLabel: l.role, tags: l.tags, photo: l.photo,
+  place: `${l.address}, ${l.suburb}`, about: l.about, meta: [l.timeframe, l.spoke].filter(Boolean).join(' · '),
   next: l.next, when: l.when, tone: l.group === 'Overdue' ? 'late' : l.group === 'Today' ? 'today' : undefined, noteAt: l.noteAt, note: l.note });
 
 export function LeadPanel({ l, onClose }: { l: Lead; onClose: () => void }) {

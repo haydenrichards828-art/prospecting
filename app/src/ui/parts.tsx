@@ -183,31 +183,37 @@ const hb = stylex.create({
 export const HeadButton = ({ icon, label, main, count, onClick }: { icon: string; label: string; main?: boolean; count?: number; onClick?: () => void }) =>
   <button {...stylex.props(hb.btn, main && hb.main)} onClick={onClick}><Icon name={icon} px={14} />{label}{count ? <span {...stylex.props(hb.n)}>{count}</span> : null}</button>;
 
-// ---- a lead row: one line, blocks 2px apart, coloured left edge for when it's due ----
+// ---- a lead row: everything the current app shows (Hayden, 12 Dec: one line rows dropped the notes, tags and photo) ----
 const lr = stylex.create({
   cols: { display: 'grid', alignItems: 'center', columnGap: space.s5, paddingInline: space.s5 },
-  four: { gridTemplateColumns: 'minmax(200px,1.15fr) minmax(150px,1.1fr) minmax(220px,1fr) minmax(200px,1.5fr)' },
-  two: { gridTemplateColumns: 'minmax(180px,1fr) minmax(200px,0.9fr)' },
-  row: { height: '32px', marginTop: '2px', borderWidth: 0, backgroundColor: { default: color.surface, ':hover': color.hover }, width: '100%', textAlign: 'left', cursor: 'pointer', fontSize: size.md, color: color.text1 },
+  four: { gridTemplateColumns: 'minmax(230px,1.2fr) minmax(180px,1.1fr) minmax(150px,0.7fr) minmax(220px,1.5fr)' },
+  three: { gridTemplateColumns: 'minmax(200px,1fr) minmax(130px,0.6fr) minmax(180px,1fr)' },
+  row: { minHeight: '64px', paddingBlock: space.s4, marginTop: '2px', borderWidth: 0, backgroundColor: { default: color.surface, ':hover': color.hover }, width: '100%', textAlign: 'left', cursor: 'pointer', fontSize: size.md, color: color.text1 },
   on: { backgroundColor: { default: color.selected, ':hover': color.selected } },
-  who: { display: 'flex', alignItems: 'center', gap: space.s3, minWidth: 0 },
+  who: { display: 'flex', alignItems: 'center', gap: space.s4, minWidth: 0 },
+  photo: { width: '48px', height: '48px', flexShrink: 0, objectFit: 'cover', backgroundColor: color.raised },
+  stack: { display: 'flex', flexDirection: 'column', gap: space.s1, minWidth: 0 },
+  line: { display: 'flex', alignItems: 'center', gap: space.s3, flexWrap: 'wrap', minWidth: 0 },
   name: { fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' },
-  dim: { color: color.text2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', fontSize: size.sm },
-  next: { display: 'flex', gap: space.s3, alignItems: 'baseline', whiteSpace: 'nowrap', overflow: 'hidden' },
-  when: { color: color.text3, fontSize: size.xs, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap', flexShrink: 0 },
-  late: { color: color.lateText },
-  today: { color: color.accentText },
-  note: { display: 'flex', gap: space.s3, alignItems: 'baseline', minWidth: 0 },
+  dim: { color: color.text2, fontSize: size.sm, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' },
+  two: { display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden', lineHeight: 1.4 },
+  meta: { color: color.text3, fontSize: size.xs, fontVariantNumeric: 'tabular-nums' },
+  when: { color: color.text3, fontSize: size.xs, fontWeight: 600, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap', marginRight: space.s3 },
+  late: { color: color.lateText }, today: { color: color.accentText },
 });
-export type LeadRowData = { name: string; tag: TagKind; tagLabel: string; about: string; next: string; when?: string; tone?: 'late' | 'today'; noteAt?: string; note?: string };
+export type LeadRowData = { name: string; tag: TagKind; tagLabel: string; tags?: string[]; place: string; photo?: string; about?: string; meta: string;
+  next: string; when?: string; tone?: 'late' | 'today'; noteAt?: string; note?: string };
 export const LeadHead = ({ wide }: { wide: boolean }) =>
-  <div {...stylex.props(lr.cols, wide ? lr.four : lr.two, l.colHead)}><span>Lead</span>{wide && <span>About them</span>}<span>Next</span>{wide && <span>Last note</span>}</div>;
+  <div {...stylex.props(lr.cols, wide ? lr.four : lr.three, l.colHead)}><span>Lead</span>{wide && <span>About them</span>}<span>Next</span><span>Last note</span></div>;
 export const LeadRow = ({ d, edge, on, wide, onClick }: { d: LeadRowData; edge?: string; on?: boolean; wide: boolean; onClick: () => void }) =>
-  <button {...stylex.props(lr.cols, wide ? lr.four : lr.two, lr.row, edge ? l.edge(edge) : null, on && lr.on)} onClick={onClick}>
-    <span {...stylex.props(lr.who)}><span {...stylex.props(lr.name)}>{d.name}</span><Tag kind={d.tag}>{d.tagLabel}</Tag></span>
-    {wide && <span {...stylex.props(lr.dim)}>{d.about}</span>}
-    <span {...stylex.props(lr.next)}><b>{d.next}</b>{d.when && <span {...stylex.props(lr.when, d.tone === 'late' && lr.late, d.tone === 'today' && lr.today)}>{d.when}</span>}</span>
-    {wide && <span {...stylex.props(lr.note)}>{d.noteAt && <span {...stylex.props(lr.when)}>{d.noteAt}</span>}<span {...stylex.props(lr.dim)}>{d.note || ''}</span></span>}
+  <button {...stylex.props(lr.cols, wide ? lr.four : lr.three, lr.row, edge ? l.edge(edge) : null, on && lr.on)} onClick={onClick}>
+    <span {...stylex.props(lr.who)}>{d.photo && <img {...stylex.props(lr.photo)} src={d.photo} alt="" />}
+      <span {...stylex.props(lr.stack)}><span {...stylex.props(lr.line)}><span {...stylex.props(lr.name)}>{d.name}</span><Tag kind={d.tag}>{d.tagLabel}</Tag></span>
+        {d.tags && d.tags.length > 0 && <span {...stylex.props(lr.line)}>{d.tags.map(t => <Tag key={t} kind="buyer">{t}</Tag>)}</span>}
+        <span {...stylex.props(lr.dim)}>{d.place}</span></span></span>
+    {wide && <span {...stylex.props(lr.stack)}>{d.about && <span {...stylex.props(lr.two)}>{d.about}</span>}<span {...stylex.props(lr.meta)}>{d.meta}</span></span>}
+    <span {...stylex.props(lr.stack)}><b>{d.next}</b>{d.when && <span {...stylex.props(lr.meta, d.tone === 'late' && lr.late, d.tone === 'today' && lr.today)}>{d.when}</span>}</span>
+    <span {...stylex.props(lr.two)}>{d.noteAt && <span {...stylex.props(lr.when)}>{d.noteAt}</span>}{d.note || ''}</span>
   </button>;
 
 // ---- loading and empty (Hayden's pick A: grey blocks in the shape of the content; one bold line and one blue button) ----

@@ -29,16 +29,16 @@ export const DEALS: Deal[] = [
 export type Lead = {
   id: number; name: string; role: 'Seller' | 'Buyer' | 'Buying and selling'; address: string; suburb: string; phone: string;
   about: string; next: string; when?: string; group: 'Overdue' | 'Today' | 'Next 7 days' | 'Later';
-  noteAt?: string; note?: string; spoke: string; followUp?: string; timeframe?: string; motivation?: string; theirPrice?: string; wants?: string;
+  noteAt?: string; note?: string; spoke: string; tags?: string[]; photo?: string; followUp?: string; timeframe?: string; motivation?: string; theirPrice?: string; wants?: string;
 };
 const BASE: Lead[] = [
   { id: 1, name: 'Grace Holloway', role: 'Seller', address: '9 Cliff Pde', suburb: 'Thirroul', phone: '0491 572 101', about: 'Consolidating assets, moving in with her partner in Sydney', next: 'Book appraisal', when: '3 days late', group: 'Overdue',
     noteAt: '10 Sept', note: 'Has two properties. Selling the one in Thirroul first, tenanted until March.', spoke: 'Spoke 3 months ago', followUp: 'Wed 9 Dec', timeframe: 'Now', motivation: 'Consolidating' },
   { id: 2, name: 'Owen Fraser', role: 'Seller', address: '46 Example Rd', suburb: 'Thirroul', phone: '0491 572 455', about: 'Wants to downsize', next: 'Confirm appraisal', when: '2 days late', group: 'Overdue',
     noteAt: '29 Nov', note: 'No answer, sent a text message.', spoke: 'Spoke 2 weeks ago', followUp: 'Thu 10 Dec', timeframe: '0 to 1 month', motivation: 'Downsizing' },
-  { id: 3, name: 'Nina Patel', role: 'Seller', address: '5 Demo Ave', suburb: 'Austinmer', phone: '0491 572 983', about: 'Subdivided the block, selling with the DA approved', next: 'Follow up', when: '1 day late', group: 'Overdue',
+  { id: 3, name: 'Nina Patel', role: 'Seller', address: '5 Demo Ave', suburb: 'Austinmer', phone: '0491 572 983', about: 'Subdivided the block, selling with the DA approved', tags: ['Subdivide'], next: 'Follow up', when: '1 day late', group: 'Overdue',
     noteAt: '22 Nov', note: 'The block is being subdivided and she is looking for a builder.', spoke: 'Spoke 3 weeks ago', followUp: 'Fri 11 Dec', timeframe: '1 to 3 months', motivation: 'Has subdivided the block' },
-  { id: 4, name: 'Sam Carter', role: 'Buying and selling', address: '12 Example St', suburb: 'Fairy Meadow', phone: '0491 571 266', about: '$1.2m to $1.5m, 3 bed, Balgownie, Tarrawanna', next: 'Call', when: '1 day late', group: 'Overdue',
+  { id: 4, name: 'Sam Carter', role: 'Buying and selling', address: '12 Example St', suburb: 'Fairy Meadow', phone: '0491 571 266', about: '$1.2m to $1.5m, 3 bed, Balgownie, Tarrawanna', tags: ['Investor'], next: 'Call', when: '1 day late', group: 'Overdue',
     noteAt: '12 Dec', note: 'Wants 3 bed with double garage. Budget $1.5m.', spoke: 'Not spoken to yet', followUp: 'Thu 10 Dec', motivation: 'Upsizing', wants: '$1.2m to $1.5m' },
   { id: 5, name: 'Pat Nguyen', role: 'Seller', address: '5 Sample Ave', suburb: 'Thirroul', phone: '0491 573 310', about: 'Partner keen to sell before winter', next: 'Confirm appraisal', when: 'Today', group: 'Today',
     noteAt: '9 Dec', note: 'Partner keen to sell before winter. Wants a price first.', spoke: 'Not spoken to yet', followUp: 'Today' },
