@@ -45,8 +45,8 @@ export function PipelineList({ stage, store, pick, setPick }: { stage: 'appraisa
   const what = stage === 'appraisal' ? 'Appraisal' : stage === 'listed' ? 'Listing' : 'Sale';
   const row = (x: Raw) => { const [nx, nw, nc] = nextOf(x), b = bucket(x), on = pick.deal === x.property_id, since = day(x[PST[x.stage]?.[2]] || x.updated_at);
     return <button key={x.property_id} {...stylex.props(p.row, cols, on && p.on, stage !== 'sold' && b === 0 && p.lateEdge, stage !== 'sold' && b === 1 && p.todayEdge)} onClick={() => open(x)}>
-      <b {...stylex.props(p.cell)}>{pName(x) || 'Owner unknown'}</b><span {...stylex.props(p.cell, p.dim)}>{[x.street_address, x.suburb].filter(Boolean).join(', ')}</span>
-      {hasNote && <span {...stylex.props(p.cell, p.dim)} title={x.notes || ''}>{x.notes || ''}</span>}
+      <b {...stylex.props(p.cell)}>{pName(x) || 'Owner unknown'}</b><span {...stylex.props(p.cell, p.dim, p.wide)}>{[x.street_address, x.suburb].filter(Boolean).join(', ')}</span>
+      {hasNote && <span {...stylex.props(p.cell, p.dim, p.wide)} title={x.notes || ''}>{x.notes || ''}</span>}
       <span {...stylex.props(p.next)}>{stage === 'sold' ? <b>{since}</b> : <><b {...stylex.props(nc === 'od' && p.lateT, nc === 'td' && p.todayT)}>{nw}</b><i {...stylex.props(p.dim)}>{nx}</i></>}</span></button>; };
   return <div>
     <div {...stylex.props(p.head, cols)}>{[what, 'Address', ...(hasNote ? ['Note'] : []), stage === 'sold' ? 'Sold' : 'Next'].map(c => <span key={c}>{c}</span>)}</div>
@@ -80,11 +80,13 @@ export function DealPanel({ x, store, onClose, onLead }: { x: Raw; store: LeadSt
 }
 
 const p = stylex.create({
-  row: { display: 'grid', gridTemplateColumns: 'minmax(180px,1.15fr) minmax(160px,1fr) minmax(0,1.4fr) 230px', alignItems: 'center', columnGap: space.s5, width: '100%', height: '48px', marginTop: '2px', paddingInline: space.s5, borderWidth: 0,
+  row: { display: 'grid', gridTemplateColumns: { default: 'minmax(180px,1.15fr) minmax(160px,1fr) minmax(0,1.4fr) 230px', '@media (max-width: 599px)': 'minmax(0,1fr) auto' }, alignItems: 'center', columnGap: space.s5, width: '100%', height: '48px', marginTop: '2px', paddingInline: space.s5, borderWidth: 0,
     backgroundColor: { default: color.surface, ':hover': color.hover }, color: color.text1, textAlign: 'left', cursor: 'pointer', fontFamily: 'inherit', fontSize: size.md },
   on: { backgroundColor: { default: color.selected, ':hover': color.selected } },
-  noNote: { gridTemplateColumns: 'minmax(180px,1.15fr) minmax(160px,1.6fr) 230px' },
-  head: { display: 'grid', gridTemplateColumns: 'minmax(180px,1.15fr) minmax(160px,1fr) minmax(0,1.4fr) 230px', columnGap: space.s5, alignItems: 'center', height: '28px', paddingInline: space.s5, fontSize: size.xs, color: color.text3, fontWeight: 500 },
+  noNote: { gridTemplateColumns: { default: 'minmax(180px,1.15fr) minmax(160px,1.6fr) 230px', '@media (max-width: 599px)': 'minmax(0,1fr) auto' } },
+  // phone (13 Dec): rows are the name and the next step, like Leads; the address and note show in the panel
+  wide: { display: { default: null, '@media (max-width: 599px)': 'none' } },
+  head: { display: { default: 'grid', '@media (max-width: 599px)': 'none' }, gridTemplateColumns: 'minmax(180px,1.15fr) minmax(160px,1fr) minmax(0,1.4fr) 230px', columnGap: space.s5, alignItems: 'center', height: '28px', paddingInline: space.s5, fontSize: size.xs, color: color.text3, fontWeight: 500 },
   lateEdge: { boxShadow: `inset 3px 0 0 ${color.late}` }, todayEdge: { boxShadow: `inset 3px 0 0 ${color.accent}` },
   cell: { whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', minWidth: 0 },
   dim: { color: color.text2, fontSize: size.sm, fontStyle: 'normal' },

@@ -121,7 +121,7 @@ const s = stylex.create({
   page: { display: 'flex', flexDirection: 'column', gap: space.s4, height: '100%', minHeight: 0, overflowY: { default: null, '@media (max-width: 700px)': 'auto' }, padding: { default: space.s5, '@media (max-width: 700px)': space.s3 }, boxSizing: 'border-box', transitionProperty: 'opacity', transitionDuration: '150ms' },
   busy: { opacity: 0.6 },
   no: { color: color.text2 },
-  top: { display: 'flex', alignItems: 'center', gap: space.s4, flexShrink: 0 },
+  top: { display: 'flex', alignItems: 'center', gap: space.s4, flexShrink: 0, flexWrap: { default: 'nowrap', '@media (max-width: 599px)': 'wrap' }, rowGap: space.s2 },
   h: { margin: 0, fontSize: size.md, fontWeight: 700 },
   grow: { flexGrow: 1, minWidth: 0 },
   nav: { display: 'flex', alignItems: 'center', gap: '2px' },

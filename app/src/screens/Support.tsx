@@ -205,8 +205,8 @@ function News({ onGo }: { onGo: (tab: string) => void }) {
 
 const s = stylex.create({
   page: { display: 'flex', flexDirection: 'column', height: '100%', minHeight: 0, gap: space.s3, padding: space.s4, boxSizing: 'border-box' },
-  tabs: { display: 'flex', gap: '2px', flexShrink: 0 },
-  tab: { height: '40px', paddingInline: space.s4, display: 'flex', alignItems: 'center', gap: space.s2, borderWidth: 0, backgroundColor: { default: color.surface, ':hover': color.hover }, color: color.text2, fontSize: size.md, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' },
+  tabs: { display: 'flex', gap: '2px', flexShrink: 0, overflowX: 'auto', scrollbarWidth: 'none' },   // phone: the tabs slide sideways, never wrap
+  tab: { height: '40px', paddingInline: space.s4, flexShrink: 0, whiteSpace: 'nowrap', display: 'flex', alignItems: 'center', gap: space.s2, borderWidth: 0, backgroundColor: { default: color.surface, ':hover': color.hover }, color: color.text2, fontSize: size.md, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' },
   tabOn: { backgroundColor: { default: color.accent, ':hover': color.accent }, color: color.onColour },
   body: { flexGrow: 1, minHeight: 0 },
   two: { display: 'grid', gridTemplateColumns: { default: 'minmax(260px, 340px) 1fr', '@media (max-width: 700px)': 'minmax(0,1fr)' }, gap: space.s4, height: '100%', minHeight: 0 },

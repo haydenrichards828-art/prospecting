@@ -27,6 +27,7 @@ echo "7. Version numbers";    grep -o '\(js/[0-9a-z-]*\.js\|v2\.css\)?v=[0-9]*' 
 echo "17. Backup paths hold: demo sends nothing, expired sign in, server down, refused change, no signal, server replay copies (tools/fallbacks.js)"; $W node tools/fallbacks.js || ok=0
 echo "18. No database change file wipes linked tables (truncate, cascade, drop table need Hayden's yes and an ALLOW line)"
 for f in supabase/migrations/*.sql; do grep -qiE "^--.*ALLOW-DESTRUCTIVE" "$f" && continue; if grep -vE "^\s*--" "$f" | grep -qiE "truncate|on delete cascade|drop table|\bcascade\b"; then echo "   X $f"; ok=0; fi; done; echo "   checked"
+echo "18b. New version fits a phone: nothing past the edge or cut off on any screen (tools/v2_phone.js)"; $W node tools/v2_phone.js /tmp/v2phone || ok=0
 echo "19. Rebuild parity: every request the current app sends is done, still current, or dropped with Hayden's yes (tools/parity.js)"; node tools/parity.js || ok=0
 echo "20. Rebuild controls: every button on the rebuilt screens is matched in the new version (tools/controls.js)"; $W node tools/controls.js || ok=0
 echo "21. Board moves: each drag sends exactly what the current app sends, Undo included (tools/board_requests.js)"; $W node tools/board_requests.js || ok=0
