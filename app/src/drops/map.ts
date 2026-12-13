@@ -6,7 +6,7 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 import { MAP } from '../theme';
 import { API, isDemo, send, toast, type Raw } from '../live';
 import { loadPipe, pipeNow } from '../pipe';
-import { D, V, STREET_TIERS, dropRows, isDropped, isDroppedAt, hDropped, leftIds, sval, streetTier, toggleDrop, type Group } from './data';
+import { byId, D, V, STREET_TIERS, dropRows, isDropped, isDroppedAt, hDropped, leftIds, sval, streetTier, toggleDrop, type Group } from './data';
 
 // light mode: no graphics chip (remote desktop, acceleration off) draws at 1x with no heat map
 export const GL = (() => { let light = false, ok = true;
@@ -95,8 +95,8 @@ function blds(m: GLMap) { if (isDemo() || m.getSource('bld')) return;
   let mt = 0; m.on('movestart', () => clearTimeout(mt)); m.on('moveend', () => { clearTimeout(mt); mt = window.setTimeout(() => { if (!m.isMoving()) { bstate(); prefetch(m); } }, 120); }); prefetch(m); }
 const vst = new Map<number, number>(), vsth = new Map<number, boolean>();
 function bstate(all = false) { const m = S.m; if (!m || !m.getSource('bld') || m.getZoom() < 14.8) return; const best = new Set(dropRows().filter(x => !isDropped(x)).map(x => x.id));
-  for (const f of m.querySourceFeatures('bld', { sourceLayer: 'b' })) { if (f.id == null || !f.properties.p) continue; const p = String(f.properties.p).split(',').map(Number), d = p.every(hDropped), b = !d && p.some(x => best.has(x)), h = !d && p.some(x => hiIds.has(x)), v = (d ? 1 : 0) | (b ? 2 : 0) | (h ? 4 : 0);
-    if (vst.get(+f.id) !== v || all) { m.setFeatureState({ source: 'bld', sourceLayer: 'b', id: f.id }, { d, b, h }); vst.set(+f.id, v); } }
+  for (const f of m.querySourceFeatures('bld', { sourceLayer: 'b' })) { if (f.id == null || !f.properties.p) continue; const p = String(f.properties.p).split(',').map(Number), d = p.every(hDropped), b = !d && p.some(x => best.has(x)), g = !d && p.some(x => gIds.has(x)), h = !d && !g && p.some(x => hiIds.has(x)), v = (d ? 1 : 0) | (b ? 2 : 0) | (h ? 4 : 0) | (g ? 8 : 0);
+    if (vst.get(+f.id) !== v || all) { m.setFeatureState({ source: 'bld', sourceLayer: 'b', id: f.id }, { d: d || g, b, h }); vst.set(+f.id, v); } }
   for (const f of m.querySourceFeatures('bld', { sourceLayer: 'h' })) { if (f.id == null) continue; const d = hDropped(+f.id); if (vsth.get(+f.id) !== d || all) { m.setFeatureState({ source: 'bld', sourceLayer: 'h', id: f.id }, { d }); vsth.set(+f.id, d); } } }
 const pre = new Set<string>();
 function prefetch(m: GLMap) { if (m.getZoom() < 12.5) return; const b = m.getBounds(), w = b.getEast() - b.getWest(), h = b.getNorth() - b.getSouth();
@@ -127,7 +127,7 @@ export async function mountMap(el: HTMLElement, askFn: (q: string, ok: string) =
   new ResizeObserver(() => { try { if (host.offsetWidth && host.isConnected && host.parentElement?.id !== 'dp-park') { lastSize = [host.offsetWidth, host.offsetHeight]; m.resize(); } } catch { /* gone */ } }).observe(host);
   m.on('load', () => { if (S.m !== m) return;
     m.addSource('streets', { type: 'geojson', data: streetFeatures(), tolerance: .6, maxzoom: 15 }); m.addSource('pins', { type: 'geojson', data: pinFeatures(), maxzoom: 14 });
-    for (const id of ['hi', 'hh', 'ext', 'walk', 'paint', 'plive', 'ppts']) m.addSource(id, { type: 'geojson', data: FC() });
+    for (const id of ['hi', 'hh', 'ext', 'walk', 'green', 'glive']) m.addSource(id, { type: 'geojson', data: FC() });
     const H = MAP.heat; m.addLayer({ id: 'heat', type: 'heatmap', source: 'pins', filter: ['==', ['get', 'd'], 0], maxzoom: 19, paint: { 'heatmap-weight': ['max', .15, ['get', 't']], 'heatmap-intensity': ['interpolate', ['linear'], ['zoom'], 10, .6, 16, 1.6],
       'heatmap-radius': ['interpolate', ['exponential', 1.6], ['zoom'], 10, 10, 13, 22, 16, 44, 18, 90], 'heatmap-color': ['interpolate', ['linear'], ['heatmap-density'], 0, H[0], .15, H[1], .35, H[2], .55, H[3], .75, H[4], 1, H[5]], 'heatmap-opacity': .8 } });
     m.addLayer({ id: 'streets', type: 'line', source: 'streets', layout: { 'line-cap': 'round', 'line-join': 'round', 'line-sort-key': ['get', 'rank'] }, paint: { 'line-color': ['match', ['get', 'tier'], 'most', MAP.most, 'likely', MAP.likely, 'some', MAP.some, 'done', MAP.done, MAP.rest], 'line-opacity': ['match', ['get', 'tier'], 'rest', .45, 'done', .8, .9], 'line-width': zw(1) } });
@@ -142,15 +142,14 @@ export async function mountMap(el: HTMLElement, askFn: (q: string, ok: string) =
     m.addLayer({ id: 'walk-casing', type: 'line', source: 'walk', filter: ['==', ['get', 'k'], 'route'], layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': MAP.walkCase, 'line-width': ['interpolate', ['linear'], ['zoom'], 13, 6, 17, 10] } });
     m.addLayer({ id: 'walk-line', type: 'line', source: 'walk', filter: ['==', ['get', 'k'], 'route'], layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': MAP.walkLine, 'line-width': ['interpolate', ['linear'], ['zoom'], 13, 3.5, 17, 6] } });
     m.addLayer({ id: 'ext-dot', type: 'circle', source: 'ext', paint: { 'circle-radius': ['get', 'r'], 'circle-color': ['get', 'c'], 'circle-stroke-color': ['get', 'sc'], 'circle-stroke-width': ['get', 'sw'] } });
-    const PL: Ex = { 'line-color': MAP.painted, 'line-width': ['interpolate', ['linear'], ['zoom'], 13, 8, 16, 18, 18, 30] };
-    m.addLayer({ id: 'paint', type: 'line', source: 'paint', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { ...PL, 'line-opacity': .45 } });
-    m.addLayer({ id: 'plive', type: 'line', source: 'plive', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { ...PL, 'line-opacity': .7 } });
-    m.addLayer({ id: 'ppts', type: 'circle', source: 'ppts', paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 13, 5, 16, 9, 18, 12], 'circle-color': MAP.painted, 'circle-stroke-color': MAP.white, 'circle-stroke-width': 2 } });
-    paintSetup(m); showPaint();
+    // the green stretch of each street that has been dropped, drawn on the street like the coloured streets (Hayden, 13 Dec)
+    m.addLayer({ id: 'green', type: 'line', source: 'green', layout: { 'line-cap': 'butt', 'line-join': 'round' }, paint: { 'line-color': MAP.painted, 'line-width': zw(1.3) } });
+    m.addLayer({ id: 'glive', type: 'line', source: 'glive', layout: { 'line-cap': 'butt', 'line-join': 'round' }, paint: { 'line-color': MAP.painted, 'line-width': zw(1.6) } });
+    slideSetup(m);
     m.addLayer({ id: 'hh', type: 'circle', source: 'hh', paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 13, 6, 16, 11, 18, 14], 'circle-color': ['case', ['==', ['get', 'd'], 1], MAP.painted, MAP.pin], 'circle-stroke-color': MAP.white, 'circle-stroke-width': 2 } });
     m.addLayer({ id: 'hh-n', type: 'symbol', source: 'hh', minzoom: 14.5, layout: { 'text-field': ['get', 'n'], 'text-font': ['Noto Sans Medium'], 'text-size': 11, 'text-allow-overlap': true }, paint: { 'text-color': MAP.white } });
     sync(); extras();
-    m.on('click', e => { if (PAINT.on) return; const layers = ['hh', 'pins', 'ext-dot', 'bld-fill', 'bld-loose', 'streets-hit'].filter(id => m.getLayer(id) && m.getLayoutProperty(id, 'visibility') !== 'none');
+    m.on('click', e => { if (Date.now() - slidEnd < 400) return; const layers = ['hh', 'pins', 'ext-dot', 'bld-fill', 'bld-loose', 'streets-hit'].filter(id => m.getLayer(id) && m.getLayoutProperty(id, 'visibility') !== 'none');
       const hit = m.queryRenderedFeatures([[e.point.x - 6, e.point.y - 6], [e.point.x + 6, e.point.y + 6]], { layers });
       const hh = hit.find(h => h.layer.id === 'hh'); if (hh) { toggleDrop([+hh.properties.id], hh.properties.d === 1); return; }
       if (HL.on) { const st = hit.find(h => h.layer.id === 'streets-hit'); let x = st ? D.streets[st.properties.i] : null;
@@ -178,6 +177,7 @@ export function sync() { const m = S.m; if (!m || !m.getSource('pins')) return; 
   const shown = [...V.tiers]; m.setFilter('streets', ['in', ['get', 'tier'], ['literal', shown]]); m.setFilter('streets-hit', ['in', ['get', 'tier'], ['literal', shown]]);
   m.setFilter('streets-done', ['all', ['==', ['get', 'tier'], 'done'], ['in', 'done', ['literal', shown]]]);
   if (HL.on && !S.walk) { m.setLayoutProperty('streets-hit', 'visibility', 'visible'); m.setFilter('streets-hit', null); }   // Highlight: every street can be tapped, shown or not
+  (m.getSource('green') as GeoJSONSource | undefined)?.setData(greenFeatures());
   bstate(true); houses(); }
 const k = (v: number) => v >= 1e6 ? '$' + (v / 1e6).toFixed(2).replace(/0$/, '').replace(/\.0$/, '') + 'm' : '$' + Math.round(v / 1e3) + 'k';
 export const extraCounts = () => ({ pipe: (S.pipe || []).filter(x => x.lat != null && ['appraisal', 'listed'].includes(x.stage)).length, sales: S.sales ? S.sales.length : null });
@@ -209,7 +209,7 @@ function houses() { const m = S.m, src = m?.getSource('hh') as GeoJSONSource | u
   if (!k) { hiIds = new Set(); src.setData(FC()); bstate(true); return; }
   const one = D.streets.filter(st => `${st.street}, ${st.suburb}` === k), ids = new Set<number>(one.flatMap(st => st.ids || [])), rows = ids.size ? D.drops.filter(x => ids.has(x.id)) : focusRowsFor(k);
   hiIds = new Set(rows.map(x => x.id)); bstate(true);
-  src.setData(FC(rows.filter(x => x.lat != null).map(x => ({ type: 'Feature', properties: { id: x.id, d: isDropped(x) ? 1 : 0, n: [x.unit && x.unit + '/', x.house_number].filter(Boolean).join('') }, geometry: { type: 'Point', coordinates: [x.lng, x.lat] } })))); }
+  src.setData(FC(rows.filter(x => x.lat != null).map(x => ({ type: 'Feature', properties: { id: x.id, d: isDropped(x) || gIds.has(x.id) ? 1 : 0, n: [x.unit && x.unit + '/', x.house_number].filter(Boolean).join('') }, geometry: { type: 'Point', coordinates: [x.lng, x.lat] } })))); }
 const focusRowsFor = (k: string) => { const [st, sub] = k.split(', '); return D.drops.filter(x => x.street === st && (x.suburb === sub || /^around /.test(sub || ''))); };
 let hiCb: ((i: number) => void) | null = null; export const onHi = (f: (i: number) => void) => { hiCb = f; };
 export function zoomTo(g: Group, i: number, fit = true) { const m = S.m; if (!m) return; HL.k = g.k.includes(', ') ? g.k : null; houses();
@@ -232,34 +232,48 @@ export const fitStop = (a: number[], b: number[]) => S.m?.fitBounds([[Math.min(a
 export const resizeMap = () => { try { S.m?.resize(); } catch { /* hidden */ } };
 export { isDroppedAt };
 
-// Paint (Hayden, 13 Dec): drag along a street and it fills green as you go, and the houses along what you painted turn
-// green and are marked dropped when you let go (Undo puts them back). What you painted stays on the map on this device
-// for 60 days, the same time a drop counts for.
-const PK = 'dp_paint';
-type Stroke = { at: number; p: number[][] };
-const strokes = (): Stroke[] => { try { return (JSON.parse(localStorage.getItem(PK) || '[]') as Stroke[]).filter(x => Date.now() - x.at < 60 * 864e5); } catch { return []; } };
-function showPaint() { (S.m?.getSource('paint') as GeoJSONSource | undefined)?.setData(FC(strokes().map(x => ({ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: x.p } })))); }
-export const PAINT = { on: false };
-export function paintMode(on: boolean) { PAINT.on = on; const m = S.m; if (!m) return; if (on) { m.dragPan.disable(); m.getCanvas().style.cursor = 'crosshair'; } else { m.dragPan.enable(); m.getCanvas().style.cursor = ''; } }
-const NEAR = 28;   // metres from the painted line that count as on it (a letterbox sits a few metres back from the kerb)
-function paintSetup(m: GLMap) { let line: number[][] | null = null, got = new Map<number, Raw>();
-  const live = () => { (m.getSource('plive') as GeoJSONSource).setData(FC(line && line.length > 1 ? [{ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: line } }] : []));
-    (m.getSource('ppts') as GeoJSONSource).setData(FC([...got.values()].map(x => ({ type: 'Feature', properties: {}, geometry: { type: 'Point', coordinates: [x.lng, x.lat] } })))); };
-  const add = (ll: { lng: number; lat: number }) => { if (!line) return; const last = line[line.length - 1]; line.push([ll.lng, ll.lat]);
-    const a = last || [ll.lng, ll.lat], b = [ll.lng, ll.lat], pad = 0.0005;
-    const lo = [Math.min(a[0], b[0]) - pad, Math.min(a[1], b[1]) - pad], hi = [Math.max(a[0], b[0]) + pad, Math.max(a[1], b[1]) + pad];
-    for (const x of dropRows()) { if (x.lat == null || got.has(x.id) || isDropped(x) || x.lng < lo[0] || x.lng > hi[0] || x.lat < lo[1] || x.lat > hi[1]) continue;
-      if (segDist([x.lng, x.lat], a, b) <= NEAR) got.set(x.id, x); }
-    live(); };
-  const start = (e: Raw) => { if (!PAINT.on) return; e.preventDefault?.(); line = []; got = new Map(); add(e.lngLat); };
-  const move = (e: Raw) => { if (PAINT.on && line) add(e.lngLat); };
-  const end = () => { if (!line) return; const l = line, ids = [...got.keys()]; line = null; got = new Map(); live();
-    if (l.length > 1) { try { localStorage.setItem(PK, JSON.stringify([...strokes(), { at: Date.now(), p: l.map(q => [+q[0].toFixed(6), +q[1].toFixed(6)]) }])); } catch { /* full */ } showPaint(); }
-    if (ids.length) toggleDrop(ids, false, ask); };
+// Slide along a street (Hayden, 13 Dec: "think of it like the street is a slider"). With Highlight on, press on a street
+// and drag along it: the street fills green from where you pressed to where your finger is, either way, and the houses on
+// that stretch turn green. Letting go marks them dropped (Undo puts them back). A quick tap still just highlights the street.
+// The green on the map always comes from what is dropped, so every device shows the same: each run of dropped houses next
+// to each other along a street is drawn as a green stretch of that street.
+type Path = { c: number[][]; at: number[] };   // a street line and the distance in metres to each point along it
+const mx = (lat: number) => Math.cos(lat * Math.PI / 180) * 111320, MY = 111320;
+function pathOf(c: number[][]): Path { const at = [0]; for (let i = 1; i < c.length; i++) { const k = mx(c[i][1]); at.push(at[i - 1] + Math.hypot((c[i][0] - c[i - 1][0]) * k, (c[i][1] - c[i - 1][1]) * MY)); } return { c, at }; }
+// where a point falls along a path (metres from its start) and how far off the line it is
+function proj(P: Path, p: number[]) { let best = { s: 0, d: Infinity }; const k = mx(p[1]);
+  for (let i = 1; i < P.c.length; i++) { const a = P.c[i - 1], b = P.c[i], ax = (a[0] - p[0]) * k, ay = (a[1] - p[1]) * MY, dx = (b[0] - a[0]) * k, dy = (b[1] - a[1]) * MY, L = dx * dx + dy * dy;
+    const t = L ? Math.max(0, Math.min(1, -(ax * dx + ay * dy) / L)) : 0, d = Math.hypot(ax + t * dx, ay + t * dy); if (d < best.d) best = { s: P.at[i - 1] + t * (P.at[i] - P.at[i - 1]), d }; }
+  return best; }
+// the part of a path between two distances along it
+function slice(P: Path, s0: number, s1: number) { const lo = Math.max(0, Math.min(s0, s1)), hi = Math.min(P.at[P.at.length - 1], Math.max(s0, s1)), out: number[][] = [];
+  const pt = (s: number) => { for (let i = 1; i < P.c.length; i++) if (s <= P.at[i] || i === P.c.length - 1) { const f = P.at[i] === P.at[i - 1] ? 0 : (s - P.at[i - 1]) / (P.at[i] - P.at[i - 1]), a = P.c[i - 1], b = P.c[i]; return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f]; } return P.c[0]; };
+  out.push(pt(lo)); for (let i = 0; i < P.c.length; i++) if (P.at[i] > lo && P.at[i] < hi) out.push(P.c[i]); out.push(pt(hi)); return out; }
+// the houses of a street, each placed on the nearest of its lines
+const OFF = 70, PAD = 6;
+function placed(st: Raw) { const b = byId(), ps: Path[] = (st.paths || []).filter((c: number[][]) => c && c.length > 1).map(pathOf), out: { x: Raw; pi: number; s: number }[] = [];
+  for (const id of st.ids || []) { const x = b.get(id); if (!x || x.lat == null) continue; let bi = -1, bp = { s: 0, d: Infinity };
+    ps.forEach((P, i) => { const q = proj(P, [x.lng, x.lat]); if (q.d < bp.d) { bp = q; bi = i; } }); if (bi >= 0 && bp.d <= OFF) out.push({ x, pi: bi, s: bp.s }); }
+  return { ps, out }; }
+function greenFeatures() { const f: Raw[] = [], b = byId();
+  for (const st of D.streets) { if (!(st.ids || []).some((id: number) => { const x = b.get(id); return x && isDropped(x); })) continue; const { ps, out } = placed(st);
+    ps.forEach((P, pi) => { const hs = out.filter(o => o.pi === pi).sort((a, c) => a.s - c.s); let run: typeof hs = [];
+      const flush = () => { if (run.length) f.push({ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: slice(P, run[0].s - PAD, run[run.length - 1].s + PAD) } }); run = []; };
+      for (const h of hs) { if (isDropped(h.x)) run.push(h); else flush(); } flush(); }); }
+  return FC(f); }
+let slidEnd = 0, gIds = new Set<number>();
+function slideSetup(m: GLMap) { let cur: { P: Path; s0: number; hs: { x: Raw; s: number }[]; moved: boolean; px: { x: number; y: number } } | null = null;
+  const live = (fc: Ex) => (m.getSource('glive') as GeoJSONSource).setData(fc);
+  const start = (e: Raw) => { if (!HL.on || S.walk) return; const pt = e.point, hit = m.queryRenderedFeatures([[pt.x - 10, pt.y - 10], [pt.x + 10, pt.y + 10]], { layers: ['streets-hit'] })[0]; if (!hit) return;
+    const st = D.streets[hit.properties.i]; if (!st) return; const { ps, out } = placed(st), p = [e.lngLat.lng, e.lngLat.lat];
+    let pi = 0, bp = { s: 0, d: Infinity }; ps.forEach((P, i) => { const q = proj(P, p); if (q.d < bp.d) { bp = q; pi = i; } }); if (!ps[pi]) return;
+    m.dragPan.disable(); cur = { P: ps[pi], s0: bp.s, hs: out.filter(o => o.pi === pi), moved: false, px: pt };
+    if (HL.k !== `${st.street}, ${st.suburb}`) zoomTo({ k: `${st.street}, ${st.suburb}`, n: st.n, avg: 0, ids: st.ids || [], pts: [] }, -1, false); };
+  const move = (e: Raw) => { if (!cur) return; if (!cur.moved && Math.hypot(e.point.x - cur.px.x, e.point.y - cur.px.y) < 6) return; cur.moved = true;
+    const s1 = proj(cur.P, [e.lngLat.lng, e.lngLat.lat]).s, lo = Math.min(cur.s0, s1), hi = Math.max(cur.s0, s1);
+    gIds = new Set(cur.hs.filter(h => h.s >= lo - PAD && h.s <= hi + PAD && !isDropped(h.x)).map(h => h.x.id));
+    live(FC([{ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: slice(cur.P, cur.s0, s1) } }])); houses(); };
+  const end = () => { if (!cur) return; const moved = cur.moved, ids = [...gIds]; cur = null; gIds = new Set(); m.dragPan.enable(); live(FC());
+    if (!moved) return; slidEnd = Date.now(); houses(); if (ids.length) toggleDrop(ids, false, ask); };
   m.on('mousedown', start); m.on('mousemove', move); m.on('mouseup', end);
-  m.on('touchstart', e => { if (PAINT.on && (e.originalEvent as TouchEvent).touches.length === 1) start(e); }); m.on('touchmove', move); m.on('touchend', end); m.on('touchcancel', end); }
-// metres from point p to the segment a to b (all [lng, lat]), flat earth is fine at street size
-function segDist(p: number[], a: number[], b: number[]) { const k = Math.cos(p[1] * Math.PI / 180) * 111320, K = 111320;
-  const ax = (a[0] - p[0]) * k, ay = (a[1] - p[1]) * K, bx = (b[0] - p[0]) * k, by = (b[1] - p[1]) * K, dx = bx - ax, dy = by - ay, L = dx * dx + dy * dy;
-  const t = L ? Math.max(0, Math.min(1, -(ax * dx + ay * dy) / L)) : 0; return Math.hypot(ax + t * dx, ay + t * dy); }
-export function clearPaint() { try { localStorage.removeItem(PK); } catch { /* private */ } showPaint(); }
+  m.on('touchstart', e => { if ((e.originalEvent as TouchEvent).touches.length === 1) start(e); }); m.on('touchmove', move); m.on('touchend', end); m.on('touchcancel', end); }
