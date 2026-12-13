@@ -177,7 +177,7 @@ export function sync() { const m = S.m; if (!m || !m.getSource('pins')) return; 
   const shown = [...V.tiers]; m.setFilter('streets', ['in', ['get', 'tier'], ['literal', shown]]); m.setFilter('streets-hit', ['in', ['get', 'tier'], ['literal', shown]]);
   m.setFilter('streets-done', ['all', ['==', ['get', 'tier'], 'done'], ['in', 'done', ['literal', shown]]]);
   if (HL.on && !S.walk) { m.setLayoutProperty('streets-hit', 'visibility', 'visible'); m.setFilter('streets-hit', null); }   // Highlight: every street can be tapped, shown or not
-  (m.getSource('dropline') as GeoJSONSource | undefined)?.setData(FC([...greenFeatures().features, ...strokeFC()]));
+  (m.getSource('dropline') as GeoJSONSource | undefined)?.setData(FC(joinGaps([...greenFeatures().features, ...strokeFC()])));
   bstate(true); houses(); }
 const k = (v: number) => v >= 1e6 ? '$' + (v / 1e6).toFixed(2).replace(/0$/, '').replace(/\.0$/, '') + 'm' : '$' + Math.round(v / 1e3) + 'k';
 export const extraCounts = () => ({ pipe: (S.pipe || []).filter(x => x.lat != null && ['appraisal', 'listed'].includes(x.stage)).length, sales: S.sales ? S.sales.length : null });
@@ -269,35 +269,48 @@ let slidEnd = 0, gIds = new Set<number>();
 const PK = 'dp_paint2', KEEP = 60 * 864e5;
 type Stroke = { at: number; p: number[][] };
 const strokes = (): Stroke[] => { try { return (JSON.parse(localStorage.getItem(PK) || '[]') as Stroke[]).filter(x => Date.now() - x.at < KEEP); } catch { return []; } };
+// close ends join up (Hayden, 13 Dec: "if they are close the gap should be filled"): any two green line ends within 30 m
+// of each other are drawn joined, so a corner or a lifted finger leaves no hole
+function joinGaps(fs: Raw[]) { const ends: { p: number[]; i: number }[] = []; fs.forEach((f, i) => { const c = f.geometry.coordinates; if (c.length > 1) { ends.push({ p: c[0], i }, { p: c[c.length - 1], i }); } });
+  const out: Raw[] = []; const m2 = (a: number[], b: number[]) => Math.hypot((a[0] - b[0]) * mx(a[1]), (a[1] - b[1]) * MY);
+  for (let a = 0; a < ends.length; a++) for (let b = a + 1; b < ends.length; b++) { if (ends[a].i === ends[b].i || Math.abs(ends[a].p[1] - ends[b].p[1]) > 0.0003) continue; const d = m2(ends[a].p, ends[b].p); if (d > 0.5 && d <= 30) out.push({ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: [ends[a].p, ends[b].p] } }); }
+  return [...fs, ...out]; }
 const strokeFC = () => strokes().map(x => ({ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: x.p } }));
-type Home = { ids: number[]; pt: number[] };
+type Home = { ids: number[]; pt: number[]; fid?: number | string; layer?: 'b' | 'h' };
 function homesInView(m: GLMap): Home[] { const out: Home[] = [], seen = new Set<string>();
-  if (m.getSource('bld')) { for (const f of m.querySourceFeatures('bld', { sourceLayer: 'b' })) { if (!f.properties.p) continue; const k = String(f.properties.p); if (seen.has(k)) continue; seen.add(k);
+  if (m.getSource('bld')) { for (const f of m.querySourceFeatures('bld', { sourceLayer: 'b' })) { if (!f.properties.p || f.id == null) continue; const k = String(f.properties.p); if (seen.has(k)) continue; seen.add(k);
       const r = ((f.geometry as Raw).coordinates || [])[0] || []; if (!r.length) continue; const c = r.reduce((a: number[], q: number[]) => [a[0] + q[0] / r.length, a[1] + q[1] / r.length], [0, 0]);
-      out.push({ ids: k.split(',').map(Number), pt: c }); }
-    for (const f of m.querySourceFeatures('bld', { sourceLayer: 'h' })) { if (f.id == null || seen.has('h' + f.id)) continue; seen.add('h' + f.id); out.push({ ids: [+f.id], pt: (f.geometry as Raw).coordinates }); } }
-  const have = new Set(out.flatMap(h => h.ids)); for (const x of D.drops) if (x.lat != null && !have.has(x.id)) out.push({ ids: [x.id], pt: [x.lng, x.lat] });   // the drop list too (and the demo, which has no house shapes)
+      out.push({ ids: k.split(',').map(Number), pt: c, fid: f.id, layer: 'b' }); }
+    for (const f of m.querySourceFeatures('bld', { sourceLayer: 'h' })) { if (f.id == null || seen.has('h' + f.id)) continue; seen.add('h' + f.id); out.push({ ids: [+f.id], pt: (f.geometry as Raw).coordinates, fid: f.id, layer: 'h' }); } }
+  const have = new Set(out.flatMap(h => h.ids)); for (const x of D.drops) if (x.lat != null && !have.has(x.id)) out.push({ ids: [x.id], pt: [x.lng, x.lat] });
   return out; }
+// Smooth dragging (Hayden, 13 Dec: "janky"): the finger is followed once per screen frame, the houses beside each road are
+// worked out once per road, and only houses newly reached are coloured, instead of redoing everything on every move.
 function slideSetup(m: GLMap) {
-  let cur: { homes: Home[]; segs: { P: Path; lo: number; hi: number }[]; last: { P: Path; s: number } | null; moved: boolean; px: { x: number; y: number }; paths: Map<string, Path> } | null = null;
+  type Seg = { P: Path; lo: number; hi: number; near: { h: Home; s: number }[] };
+  let cur: { homes: Home[]; segs: Seg[]; last: Path | null; moved: boolean; px: { x: number; y: number }; paths: Map<string, Path>; nearBy: Map<Path, { h: Home; s: number }[]>; done: Set<Home>; ids: Set<number> } | null = null, raf = 0, pend: Raw | null = null;
   const live = () => { const f: Raw[] = cur ? cur.segs.filter(g => g.hi > g.lo).map(g => ({ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: slice(g.P, g.lo, g.hi) } })) : [];
-    (m.getSource('glive') as GeoJSONSource).setData(FC(f)); };
-  // the road under the finger: the nearest scored street line within a few metres of the point
+    (m.getSource('glive') as GeoJSONSource).setData(FC(joinGaps(f))); };
   const roadAt = (e: Raw) => { if (!cur) return null; const pt = e.point, hit = m.queryRenderedFeatures([[pt.x - 14, pt.y - 14], [pt.x + 14, pt.y + 14]], { layers: ['streets-hit'] }), p = [e.lngLat.lng, e.lngLat.lat];
     let best: { P: Path; s: number; d: number } | null = null;
     for (const h of hit) { const st = D.streets[h.properties.i]; if (!st) continue; (st.paths || []).forEach((c: number[][], j: number) => { if (!c || c.length < 2) return; const key = h.properties.i + ':' + j;
       let P = cur!.paths.get(key); if (!P) { P = pathOf(c); cur!.paths.set(key, P); } const q = proj(P, p); if (!best || q.d < best.d) best = { P, s: q.s, d: q.d }; }); }
     return best as { P: Path; s: number; d: number } | null; };
-  const near = () => { if (!cur) return; const ids = new Set<number>();
-    for (const g of cur.segs) for (const h of cur.homes) { const q = proj(g.P, h.pt); if (q.d <= 40 && q.s >= g.lo - 8 && q.s <= g.hi + 8) h.ids.forEach(id => { if (!hDropped(id)) ids.add(id); }); }
-    gIds = ids; bstate(true); houses(); };
-  const start = (e: Raw) => { if (!HL.on || S.walk) return; cur = { homes: [], segs: [], last: null, moved: false, px: e.point, paths: new Map() };
-    const r = roadAt(e); if (!r) { cur = null; return; } m.dragPan.disable(); cur.homes = homesInView(m); cur.last = { P: r.P, s: r.s }; cur.segs.push({ P: r.P, lo: r.s, hi: r.s }); };
-  const move = (e: Raw) => { if (!cur) return; if (!cur.moved && Math.hypot(e.point.x - cur.px.x, e.point.y - cur.px.y) < 6) return; cur.moved = true;
-    const r = roadAt(e); if (!r) return; const g = cur.segs[cur.segs.length - 1];
-    if (cur.last && r.P === cur.last.P) { g.lo = Math.min(g.lo, r.s); g.hi = Math.max(g.hi, r.s); } else cur.segs.push({ P: r.P, lo: r.s, hi: r.s });
-    cur.last = { P: r.P, s: r.s }; live(); near(); };
-  const end = () => { if (!cur) return; const c = cur, ids = [...gIds]; cur = null; gIds = new Set(); m.dragPan.enable();
+  // the houses within 40 m of a road, each with where it sits along it (once per road)
+  const nearOf = (P: Path) => { let n = cur!.nearBy.get(P); if (n) return n; const xs = P.c.map(q => q[0]), ys = P.c.map(q => q[1]), pad = 0.0006;
+    const lo = [Math.min(...xs) - pad, Math.min(...ys) - pad], hi = [Math.max(...xs) + pad, Math.max(...ys) + pad]; n = [];
+    for (const h of cur!.homes) { if (h.pt[0] < lo[0] || h.pt[0] > hi[0] || h.pt[1] < lo[1] || h.pt[1] > hi[1]) continue; const q = proj(P, h.pt); if (q.d <= 40) n.push({ h, s: q.s }); }
+    cur!.nearBy.set(P, n); return n; };
+  const colour = (g: Seg) => { if (!cur) return; for (const o of g.near) { if (cur.done.has(o.h) || o.s < g.lo - 8 || o.s > g.hi + 8) continue; cur.done.add(o.h); let any = false;
+      for (const id of o.h.ids) if (!hDropped(id)) { cur.ids.add(id); any = true; }
+      if (any && o.h.fid != null && m.getSource('bld')) m.setFeatureState({ source: 'bld', sourceLayer: o.h.layer!, id: o.h.fid }, { d: true }); } };
+  const frame = () => { raf = 0; const e = pend; pend = null; if (!cur || !e) return; const r = roadAt(e); if (!r) return; let g = cur.segs[cur.segs.length - 1];
+    if (cur.last === r.P) { g.lo = Math.min(g.lo, r.s); g.hi = Math.max(g.hi, r.s); } else { g = { P: r.P, lo: r.s, hi: r.s, near: nearOf(r.P) }; cur.segs.push(g); }
+    cur.last = r.P; colour(g); live(); };
+  const start = (e: Raw) => { if (!HL.on || S.walk) return; cur = { homes: [], segs: [], last: null, moved: false, px: e.point, paths: new Map(), nearBy: new Map(), done: new Set(), ids: new Set() };
+    const r = roadAt(e); if (!r) { cur = null; return; } m.dragPan.disable(); cur.homes = homesInView(m); cur.last = r.P; cur.segs.push({ P: r.P, lo: r.s, hi: r.s, near: nearOf(r.P) }); };
+  const move = (e: Raw) => { if (!cur) return; if (!cur.moved && Math.hypot(e.point.x - cur.px.x, e.point.y - cur.px.y) < 6) return; cur.moved = true; pend = e; if (!raf) raf = requestAnimationFrame(frame); };
+  const end = () => { if (!cur) return; if (pend) { cancelAnimationFrame(raf); frame(); } const c = cur, ids = [...c.ids]; cur = null; m.dragPan.enable();
     if (!c.moved) { live(); return; } slidEnd = Date.now();
     const lines = c.segs.filter(g => g.hi - g.lo > 3).map(g => ({ at: Date.now(), p: slice(g.P, g.lo, g.hi).map(q => [+q[0].toFixed(6), +q[1].toFixed(6)]) }));
     live(); doStep({ lines, ids }); };
