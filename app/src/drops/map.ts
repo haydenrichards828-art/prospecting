@@ -127,7 +127,7 @@ export async function mountMap(el: HTMLElement, askFn: (q: string, ok: string) =
   new ResizeObserver(() => { try { if (host.offsetWidth && host.isConnected && host.parentElement?.id !== 'dp-park') { lastSize = [host.offsetWidth, host.offsetHeight]; m.resize(); } } catch { /* gone */ } }).observe(host);
   m.on('load', () => { if (S.m !== m) return;
     m.addSource('streets', { type: 'geojson', data: streetFeatures(), tolerance: .6, maxzoom: 15 }); m.addSource('pins', { type: 'geojson', data: pinFeatures(), maxzoom: 14 });
-    for (const id of ['hi', 'hh', 'ext', 'walk', 'green', 'glive']) m.addSource(id, { type: 'geojson', data: FC() });
+    for (const id of ['hi', 'hh', 'ext', 'walk', 'dropline', 'glive']) m.addSource(id, { type: 'geojson', data: FC() });
     const H = MAP.heat; m.addLayer({ id: 'heat', type: 'heatmap', source: 'pins', filter: ['==', ['get', 'd'], 0], maxzoom: 19, paint: { 'heatmap-weight': ['max', .15, ['get', 't']], 'heatmap-intensity': ['interpolate', ['linear'], ['zoom'], 10, .6, 16, 1.6],
       'heatmap-radius': ['interpolate', ['exponential', 1.6], ['zoom'], 10, 10, 13, 22, 16, 44, 18, 90], 'heatmap-color': ['interpolate', ['linear'], ['heatmap-density'], 0, H[0], .15, H[1], .35, H[2], .55, H[3], .75, H[4], 1, H[5]], 'heatmap-opacity': .8 } });
     m.addLayer({ id: 'streets', type: 'line', source: 'streets', layout: { 'line-cap': 'round', 'line-join': 'round', 'line-sort-key': ['get', 'rank'] }, paint: { 'line-color': ['match', ['get', 'tier'], 'most', MAP.most, 'likely', MAP.likely, 'some', MAP.some, 'done', MAP.done, MAP.rest], 'line-opacity': ['match', ['get', 'tier'], 'rest', .45, 'done', .8, .9], 'line-width': zw(1) } });
@@ -143,7 +143,7 @@ export async function mountMap(el: HTMLElement, askFn: (q: string, ok: string) =
     m.addLayer({ id: 'walk-line', type: 'line', source: 'walk', filter: ['==', ['get', 'k'], 'route'], layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': MAP.walkLine, 'line-width': ['interpolate', ['linear'], ['zoom'], 13, 3.5, 17, 6] } });
     m.addLayer({ id: 'ext-dot', type: 'circle', source: 'ext', paint: { 'circle-radius': ['get', 'r'], 'circle-color': ['get', 'c'], 'circle-stroke-color': ['get', 'sc'], 'circle-stroke-width': ['get', 'sw'] } });
     // the green stretch of each street that has been dropped, drawn on the street like the coloured streets (Hayden, 13 Dec)
-    m.addLayer({ id: 'green', type: 'line', source: 'green', layout: { 'line-cap': 'butt', 'line-join': 'round' }, paint: { 'line-color': MAP.painted, 'line-width': zw(1.3) } });
+    m.addLayer({ id: 'dropline', type: 'line', source: 'dropline', layout: { 'line-cap': 'butt', 'line-join': 'round' }, paint: { 'line-color': MAP.painted, 'line-width': zw(1.3) } });
     m.addLayer({ id: 'glive', type: 'line', source: 'glive', layout: { 'line-cap': 'butt', 'line-join': 'round' }, paint: { 'line-color': MAP.painted, 'line-width': zw(1.6) } });
     slideSetup(m);
     m.addLayer({ id: 'hh', type: 'circle', source: 'hh', paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 13, 6, 16, 11, 18, 14], 'circle-color': ['case', ['==', ['get', 'd'], 1], MAP.painted, MAP.pin], 'circle-stroke-color': MAP.white, 'circle-stroke-width': 2 } });
@@ -177,7 +177,7 @@ export function sync() { const m = S.m; if (!m || !m.getSource('pins')) return; 
   const shown = [...V.tiers]; m.setFilter('streets', ['in', ['get', 'tier'], ['literal', shown]]); m.setFilter('streets-hit', ['in', ['get', 'tier'], ['literal', shown]]);
   m.setFilter('streets-done', ['all', ['==', ['get', 'tier'], 'done'], ['in', 'done', ['literal', shown]]]);
   if (HL.on && !S.walk) { m.setLayoutProperty('streets-hit', 'visibility', 'visible'); m.setFilter('streets-hit', null); }   // Highlight: every street can be tapped, shown or not
-  (m.getSource('green') as GeoJSONSource | undefined)?.setData(greenFeatures());
+  (m.getSource('dropline') as GeoJSONSource | undefined)?.setData(greenFeatures());
   bstate(true); houses(); }
 const k = (v: number) => v >= 1e6 ? '$' + (v / 1e6).toFixed(2).replace(/0$/, '').replace(/\.0$/, '') + 'm' : '$' + Math.round(v / 1e3) + 'k';
 export const extraCounts = () => ({ pipe: (S.pipe || []).filter(x => x.lat != null && ['appraisal', 'listed'].includes(x.stage)).length, sales: S.sales ? S.sales.length : null });
