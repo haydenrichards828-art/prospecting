@@ -122,7 +122,10 @@ function TargetsSheet({ s, onClose }: { s: Raw; onClose: () => void }) {
   const [v, setV] = useState<Raw>({ daily_target: s.daily_target ?? 100, target_rate: s.target_rate ?? 3, seller_list_size: s.seller_list_size ?? '', landlord_list_size: s.landlord_list_size ?? '',
     quiet_start: String(s.quiet_start || '08:00').slice(0, 5), quiet_end: String(s.quiet_end || '20:00').slice(0, 5), control_pct: Math.round((s.control_pct || 0) * 100), require_dncr_wash: !!s.require_dncr_wash });
   const f = (key: string, label: string, type = 'number', step?: string) => <Field label={label}><input {...stylex.props(k.in)} type={type} step={step} value={v[key]} onChange={e => setV(x => ({ ...x, [key]: e.target.value }))} /></Field>;
-  const save = async () => { const out = { seller_list_size: +v.seller_list_size, landlord_list_size: +v.landlord_list_size, control_pct: Math.min(50, Math.max(0, +v.control_pct)) / 100, require_dncr_wash: v.require_dncr_wash,
+  // a blank box, or settings that never loaded, must not save a 0 (13 Dec: an empty sheet set the call list to 0 people)
+  const num = (x: unknown) => x === '' || x == null || !isFinite(+x) ? undefined : +x;
+  const save = async () => { if (s.seller_list_size == null) return toast("Settings haven't loaded yet. Try again in a moment.");
+    const out = { seller_list_size: num(v.seller_list_size), landlord_list_size: num(v.landlord_list_size), control_pct: Math.min(50, Math.max(0, +v.control_pct)) / 100, require_dncr_wash: v.require_dncr_wash,
     quiet_start: v.quiet_start, quiet_end: v.quiet_end, daily_target: Math.max(1, +v.daily_target || 100), target_rate: Math.max(0.5, +v.target_rate || 3) };
     if (await saveSettings(out, 'Settings saved')) onClose(); };
   return <Sheet title="List and targets" onClose={onClose}>
