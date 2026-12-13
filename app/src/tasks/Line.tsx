@@ -82,7 +82,7 @@ export function StepLine({ f, onOpen, openId }: { f: Flow; onOpen: (id: string) 
 function Block({ f, x, t, on, onOpen, grip }: { f: Flow; x: Step; t: string; on: boolean; onOpen: () => void; grip?: ReactNode }) {
   const ed = useEd(), k = look(x, f.steps), late = overdue(x, f.steps), files = (x.files || []).length, checks = x.checks || [];
   const what = ed.tpl ? [x.needs_doc && 'Needs a file', x.needs_date && 'Needs a date', x.due_days && `Due ${x.due_days} day${x.due_days > 1 ? 's' : ''} after it's ready`].filter(Boolean).join(' · ')
-    : k === 'stuck' ? <span {...stylex.props(l.bad)}>{x.reason || 'Stuck'}</span> : late ? <span {...stylex.props(l.bad)}>Overdue</span>
+    : k === 'stuck' ? (x.reason || 'Stuck') : late ? ''
     : k === 'needsfile' ? <span {...stylex.props(l.warn)}>Needs a file</span> : k === 'waiting' ? 'Waiting' : k === 'skipped' ? 'Skipped' : '';
   return <div role="button" tabIndex={0} {...stylex.props(l.block, l[('e_' + t) as 'e_done'], on && l.blockOn)} onClick={onOpen} onKeyDown={e => { if (e.key === 'Enter') onOpen(); }}>
     <div {...stylex.props(l.words)}>
@@ -138,7 +138,7 @@ const l = stylex.create({
   faint: { color: color.text3, fontWeight: 500 }, doneName: { color: color.text2, fontWeight: 500 },
   sub: { display: 'flex', alignItems: 'center', gap: space.s1, fontSize: size.xs, color: color.text3, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', minHeight: '16px' },
   clip: { display: 'inline-flex', alignItems: 'center', gap: '2px', marginLeft: space.s2 },
-  bad: { color: color.badText, fontWeight: 600 }, warn: { color: color.warnText, fontWeight: 600 },
+  bad: { color: color.text3 }, warn: { color: color.text3 },
   addStage: { display: 'flex', alignItems: 'center', gap: space.s2, height: '36px', marginLeft: '40px', paddingInline: space.s2, borderWidth: 0, backgroundColor: { default: 'transparent', ':hover': color.hover }, color: color.text3, fontSize: size.sm, fontFamily: 'inherit', cursor: 'pointer', alignSelf: 'flex-start' },
   thin: { width: '2px', left: '13px', backgroundColor: color.line },
   aboveA: { top: 0, height: '16px' }, belowA: { top: '16px', bottom: 0 }, dotAtA: { position: 'absolute', top: '16px', left: '14px', transform: 'translate(-50%, -50%)' },

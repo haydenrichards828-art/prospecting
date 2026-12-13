@@ -90,7 +90,7 @@ export function TaskRow({ f, s: x, onOpen }: { f: Flow; s: Step; onOpen: () => v
   return <div role="button" tabIndex={0} {...stylex.props(s.task, bad && s.taskBad)} onClick={onOpen} onKeyDown={e => { if (e.key === 'Enter') onOpen(); }}>
     <CircleButton f={f} s={x} px={22} />
     <span {...stylex.props(s.taskWords)}><span {...stylex.props(s.taskName, finished(x) && s.taskDone)}>{x.name}</span>
-      <span {...stylex.props(s.taskSub)}>{loose ? 'Single task' : f.address || f.name}{k === 'stuck' ? <b {...stylex.props(s.badT)}> · {x.reason || 'Stuck'}</b> : late ? <b {...stylex.props(s.badT)}> · Overdue</b> : null}
+      <span {...stylex.props(s.taskSub)}>{loose ? 'Single task' : f.address || f.name}{k === 'stuck' ? ` · ${x.reason || 'Stuck'}` : null}
         {(x.checks || []).length > 0 && ` · ${(x.checks || []).filter(c => c.done).length} of ${(x.checks || []).length}`}</span></span>
     <NameChip name={x.who} />{stepCal(f, x)}
   </div>;
@@ -161,12 +161,12 @@ const s = stylex.create({
   taskWords: { display: 'flex', flexDirection: 'column', gap: '2px', minWidth: 0, flexGrow: 1 },
   taskName: { fontSize: size.md, fontWeight: 600, color: color.text1, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }, taskDone: { color: color.text2, fontWeight: 500 },
   taskSub: { fontSize: size.xs, color: color.text3, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' },
-  badT: { color: color.badText, fontWeight: 600 },
+  badT: { color: color.text3 },
   fb: { display: 'flex', flexDirection: 'column', gap: space.s2, paddingBlock: space.s3, paddingLeft: space.s4, paddingRight: space.s4, backgroundColor: { default: color.surface, ':hover': color.hover }, cursor: 'pointer', outline: 'none' },
   fb_ok: {}, fb_warn: {}, fb_bad: {}, fb_done: {},
   fbTop: { display: 'flex', alignItems: 'center', gap: space.s3, minWidth: 0 },
   fbName: { fontSize: size.md, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }, fbType: { fontSize: size.xs, color: color.text3, whiteSpace: 'nowrap' },
   fbOwners: { display: { default: 'flex', '@media (max-width: 700px)': 'none' }, gap: space.s1 },
-  fbH: { fontSize: size.xs, whiteSpace: 'nowrap' }, h_ok: { color: color.text3 }, h_warn: { color: color.warnText }, h_bad: { color: color.badText }, h_done: { color: color.text3 },
+  fbH: { fontSize: size.xs, whiteSpace: 'nowrap' }, h_ok: { color: color.text3 }, h_warn: { color: color.text3 }, h_bad: { color: color.text3 }, h_done: { color: color.text3 },
   fbNext: { fontSize: size.xs, color: color.text3, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', minHeight: '16px' },
 });
