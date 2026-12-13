@@ -9,6 +9,7 @@ import { useCalls } from '../calls/store';
 import { LABEL, fmtPh } from '../calls/logic';
 import { openAdd } from '../ui/addperson';
 import { smsLink } from '../matches';
+import { AreaSheet } from '../calls/area';
 import { sWords, sHay, sHit, addrQ, addrScore, addrRank, searchApi, localRes, checkBook, demoBook, type Res } from '../search/core';
 
 const telOf = (p: string) => (String(p || '').split(/\s*[,/;]\s*/)[0] || '').replace(/[^\d+]/g, '');
@@ -71,6 +72,7 @@ export function SearchResults({ q, store, onLead, onListing }: { q: string; stor
 
 // a home from the call list or the address book: call, text, or make them a lead
 function PropSheet({ x, onClose, onLead }: { x: Raw; onClose: () => void; onLead: (id: number) => void }) {
+  const [area, setArea] = useState(false);
   const r = x.r, p = x.p, d = r ? { pid: r.property_id, name: r.owner_name, phone: r.phone, addr: r.street_address, suburb: r.suburb, lead: false, why: whyLine(r), out: r.today_outcome } : { pid: p.id, name: p.owner_name, phone: p.phone, addr: p.street_address, suburb: p.suburb, lead: p.is_lead, why: '', out: null };
   const make = async () => { if (isDemo()) return toast('Made a lead'); try { const res = await send('make_lead', { property_id: d.pid }); onLead(res.lead_id); } catch (e) { toast((e as Error).message); } };
   return <Sheet title={d.name || 'Owner unknown'} onClose={onClose}>
@@ -79,6 +81,8 @@ function PropSheet({ x, onClose, onLead }: { x: Raw; onClose: () => void; onLead
       {d.out && <span {...stylex.props(s.good)}>Called today: {LABEL[d.out]}</span>}</div>
     {d.phone ? <a {...stylex.props(s.call)} href={'tel:' + telOf(d.phone)}><Icon name="phone" />{fmtPh(d.phone)}</a> : <span {...stylex.props(s.dim)}>No phone number yet</span>}
     <div {...stylex.props(s.pair)}>{d.phone && <a {...stylex.props(s.btn)} href={smsLink(d.phone, '')}><Icon name="msg" />Text</a>}<button {...stylex.props(s.btn, s.blue)} onClick={make}><Icon name="lead" />{d.lead ? 'Open lead' : 'Make lead'}</button></div>
+    <button {...stylex.props(s.btn)} onClick={() => setArea(true)}><Icon name="pin" />Call sheet around here</button>
+    {area && <AreaSheet pid={d.pid} onClose={() => { setArea(false); onClose(); }} onBack={() => setArea(false)} />}
   </Sheet>;
 }
 

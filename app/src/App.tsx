@@ -10,6 +10,7 @@ import { TextHost } from './ui/textsheet';
 import { LaterHost, openLater } from './ui/later';
 import { refreshCalls, useCalls } from './calls/store';
 import { Reminders } from './ui/reminders';
+import { known } from './calls/openhomes';
 import { loadPipe, usePipe } from './pipe';
 import { Buttons } from './screens/Buttons';
 import { CallsScreen, CallProgress } from './screens/Calls';
@@ -43,6 +44,8 @@ export default function App() {
   const leads = useLeads(), cnav = useNav(), pipe = usePipe(), cnavCalls = useCalls();
   const allLeads = useMemo(() => leads.all(), [leads.data, leads.more]);   // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { const t = startTodayPoll(); return () => clearInterval(t); }, []);
+  useEffect(() => { known.listings = leads.listings; }, [leads.listings]);
+  useEffect(() => { const f = (e: Event) => toLead((e as CustomEvent).detail); addEventListener('v2lead', f); return () => removeEventListener('v2lead', f); });
   const toLead = (id: number) => { leads.refresh(); setSq(''); setTab('leads'); setPick({ lead: id }); };
   const who = (id?: number | null) => id == null ? undefined : (leads.data || []).find(x => x.id === id) || leads.more.find(x => x.id === id);
   const lead = tab === 'calls' || tab === 'messages' || tab === 'settings' || tab === 'stats' || tab === 'support' ? undefined : who(pick.lead), dealRow = !lead && pick.deal ? pipe.find(x => x.property_id === pick.deal) : undefined;

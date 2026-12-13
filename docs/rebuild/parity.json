@@ -28,17 +28,17 @@
     "note": "current app never shows the banner (js/06 anchor .ph2 is gone, a bug); v2 shows it at the top of Settings"
   },
   "area_list": {
-    "status": "todo",
+    "status": "v2",
     "screen": "Call sheets",
     "from": "js/07-crm-callsheets.js"
   },
   "area_preview": {
-    "status": "todo",
+    "status": "v2",
     "screen": "Call sheets",
     "from": "js/07-crm-callsheets.js, js/62-drop-around.js"
   },
   "area_zoned": {
-    "status": "todo",
+    "status": "v2",
     "screen": "Call sheets",
     "from": "js/82-zones.js"
   },
@@ -114,12 +114,12 @@
     "from": "js/92-organised.js"
   },
   "econtact": {
-    "status": "todo",
+    "status": "v2",
     "screen": "Calls",
     "from": "js/36-undo.js, js/65-open-home-dial.js"
   },
   "econtact_lead": {
-    "status": "todo",
+    "status": "v2",
     "screen": "Open homes",
     "from": "js/04-people-openhomes.js"
   },
@@ -129,17 +129,17 @@
     "from": "js/67-edit-note.js"
   },
   "elist": {
-    "status": "todo",
+    "status": "v2",
     "screen": "Open homes",
     "from": "js/04-people-openhomes.js, js/07-crm-callsheets.js"
   },
   "elist_import": {
-    "status": "todo",
+    "status": "v2",
     "screen": "Open homes",
     "from": "js/04-people-openhomes.js"
   },
   "elist_set": {
-    "status": "todo",
+    "status": "v2",
     "screen": "Open homes",
     "from": "js/04-people-openhomes.js"
   },

@@ -8,6 +8,8 @@ import { Icon, Results, Sheet, SheetRow, Empty, Skeleton, useAsk } from '../ui/p
 import { TimeWheel } from '../ui/wheel';
 import { openAdd } from '../ui/addperson';
 import { EditContact } from '../calls/contact';
+import { ElistPane, OhDial, ImportSheet, demoElists } from '../calls/openhomes';
+import { AreaSheet } from '../calls/area';
 import { openText } from '../ui/textsheet';
 import { openLater } from '../ui/later';
 import { isDemo, send, toast } from '../live';
@@ -25,7 +27,9 @@ function curCall(c: Calls) { const all = callQ(c); if (nav.pick) { const p = all
 export function CallsScreen({ onLead }: { onLead: (id: number) => void }) {
   const c = useCalls();
   if (!c.loaded) return c.signedOut ? <Empty line="Signed out" action="Sign in" onClick={() => oldApp('')} /> : c.error ? <Empty line={c.error} action="Retry" onClick={() => refreshCalls(true)} /> : <Skeleton rows={8} />;
-  return nav.view === 'list' ? <CallList c={c} /> : <CallOne c={c} onLead={onLead} />;
+  demoElists(c);
+  if (nav.elist != null && nav.ohd != null) return <OhDial c={c} />;
+  return nav.view === 'list' || nav.elist != null ? <CallList c={c} /> : <CallOne c={c} onLead={onLead} />;
 }
 // the header numbers: today's calls of the daily target, and appraisals (js/09 drawProg)
 export function CallProgress() { const c = useCalls(); if (!c.ov) return null; const tg = c.ov.settings?.daily_target || 100;
@@ -203,6 +207,7 @@ const Sec = ({ icon, tone, title, n, children }: { icon: string; tone: 'accent' 
 // ---- the list: pick who to call (js/02 drawList2, js/22 the rail as one list with dropdowns) ----
 const R22 = 'dp_r22';
 function Rail({ c }: { c: Calls }) {
+  const [newSheet, setNewSheet] = useState(false), [finOpen, setFinOpen] = useState(false);
   const [, tick] = useState(0), [q, setQ] = useState('');
   const sel = c.type === 'seller' ? c.rows : (c.byType.seller || []), lls = c.type === 'landlord' ? c.rows : c.byType.landlord;
   const left = (r: Raw) => !r.today_outcome && !nav.skipped.has(r.property_id);
@@ -211,13 +216,13 @@ function Rail({ c }: { c: Calls }) {
     const k = r.suburb || 'Suburb unknown', x = sb.get(k) || { n: 0, best: 1e9 }; if (left(r)) x.n++; x.best = Math.min(x.best, r.rank ?? 1e9); sb.set(k, x); }
   const subs = [...sb.entries()].sort((a, b) => a[1].best - b[1].best || a[0].localeCompare(b[0]));
   const sol = sel.filter(r => !r.campaign && (r.signals || []).includes('probate') && left(r)).length, ll = lls ? lls.filter(r => !r.callback && left(r)).length : null;
-  const cbN = c.callbacks.filter(x => !x.done && !x.today_outcome).length, buyers = c.el.filter(x => !x.archived), bl = (x: Raw) => Math.max(0, (x.total || 0) - (x.done || 0));
-  const act = nav.lsub === 'Call backs' ? 'cb' : c.type === 'landlord' ? 'll' : nav.lsub === SOL_GROUP ? 'sol' : 'g:' + nav.lsub, actSec = act.startsWith('g:') ? (camps.has(nav.lsub || '') ? 'radius' : 'suburbs') : '';
+  const cbN = c.callbacks.filter(x => !x.done && !x.today_outcome).length, buyers = c.el.filter(x => !x.archived), fin = c.el.filter(x => x.archived), bl = (x: Raw) => Math.max(0, (x.total || 0) - (x.done || 0));
+  const act = nav.elist != null ? 'oh' : nav.lsub === 'Call backs' ? 'cb' : c.type === 'landlord' ? 'll' : nav.lsub === SOL_GROUP ? 'sol' : 'g:' + nav.lsub, actSec = act.startsWith('g:') ? (camps.has(nav.lsub || '') ? 'radius' : 'suburbs') : '';
   let open: Record<string, boolean> = {}; try { open = JSON.parse(localStorage.getItem(R22) || '{}') || {}; } catch { /* none */ }
   const isOpen = (k: string) => k in open ? !!open[k] : actSec === k;
   const toggle = (k: string) => { open[k] = !isOpen(k); try { localStorage.setItem(R22, JSON.stringify(open)); } catch { /* private */ } tick(t => t + 1); };
   const has = (n: number | null, k: string) => n !== 0 || act === k || actSec === k;
-  const go = (k: string) => { if (k === 'cb') return setNav({ lsub: 'Call backs' });
+  const go = (k: string) => { nav.elist = null; nav.ohd = null; if (k === 'cb') return setNav({ lsub: 'Call backs' });
     if (k === 'sol') { nav.focus = null; nav.lsub = SOL_GROUP; return c.type === 'seller' ? setNav({}) : setType('seller'); }
     if (k === 'll') { nav.focus = null; nav.lsub = LL; return c.type === 'landlord' ? setNav({}) : setType('landlord'); }
     setQ(''); nav.focus = null; nav.lsub = k.slice(2); return c.type === 'seller' ? setNav({}) : setType('seller'); };
@@ -229,11 +234,13 @@ function Rail({ c }: { c: Calls }) {
   const campList = [...camps.entries()].filter(([k, n]) => has(n, 'g:' + k)), sum = (a: number[]) => a.reduce((t, x) => t + x, 0);
   const subTop = (() => { const ql = q.trim().toLowerCase(); if (ql) return subs.filter(([k]) => k.toLowerCase().includes(ql)); const top = subs.filter(([, x]) => x.n > 0).slice(0, 8), on = subs.find(([k]) => 'g:' + k === act); if (on && !top.includes(on)) top.push(on); return top; })();
   return <nav {...stylex.props(s.rail)} aria-label="Lists">
-    <div {...stylex.props(s.railTop)}><button {...stylex.props(s.blue, s.railNew)} onClick={() => oldApp('do=newsheet')}><Icon name="plus" />New call sheet</button><button {...stylex.props(s.tileBtn)} aria-label="Add a person" title="Add a person" onClick={() => openAdd({ kind: 'callback' })}><Icon name="lead" /></button></div>
+    <div {...stylex.props(s.railTop)}><button {...stylex.props(s.blue, s.railNew)} onClick={() => setNewSheet(true)}><Icon name="plus" />New call sheet</button><button {...stylex.props(s.tileBtn)} aria-label="Add a person" title="Add a person" onClick={() => openAdd({ kind: 'callback' })}><Icon name="lead" /></button></div>
     {c.callbacks.some(x => !x.done) && <Row k="cb" label="Call backs" n={cbN} icon="clock" list />}
     <Booked c={c} />
     {has(sum(campList.map(x => x[1])), 'radius') && campList.length > 0 && <Sec k="radius" label="Radius lists" n={sum(campList.map(x => x[1]))}>{campList.map(([k, n]) => <Row key={k} k={'g:' + k} label={campName(k)} n={n} icon="pin" />)}</Sec>}
-    {buyers.length > 0 && has(sum(buyers.map(bl)), 'buyers') && <Sec k="buyers" label="Buyers" n={sum(buyers.map(bl))}>{buyers.filter(x => bl(x) > 0).map(x => <button key={x.id} {...stylex.props(s.railB)} onClick={() => oldApp('elist=' + x.id)}><Icon name="house" px={14} /><span {...stylex.props(s.grow)}>{String(x.address || x.title || '').replace(/,.*$/, '')}</span><span {...stylex.props(s.railN)}>{bl(x)}</span></button>)}</Sec>}
+    {(buyers.length > 0 || fin.length > 0) && <Sec k="buyers" label="Buyers" n={sum(buyers.map(bl))}>{[...buyers.filter(x => bl(x) > 0 || nav.elist === x.id), ...(finOpen ? fin : [])].map(x => <button key={x.id} {...stylex.props(s.railB, nav.elist === x.id && s.railOn)} aria-current={nav.elist === x.id || undefined} onClick={() => setNav({ elist: x.id, ohd: null })}><Icon name="house" px={14} /><span {...stylex.props(s.grow)}>{String(x.address || x.title || '').replace(/,.*$/, '')}</span><span {...stylex.props(s.railN)}>{x.archived ? x.coming || 0 : bl(x)}</span></button>)}
+      {fin.length > 0 && <button {...stylex.props(s.railB)} aria-expanded={finOpen} onClick={() => { setFinOpen(!finOpen); }}><Icon name={finOpen ? 'down' : 'chev'} px={14} /><span {...stylex.props(s.grow)}>Finished open homes</span><span {...stylex.props(s.railN)}>{fin.length}</span></button>}</Sec>}
+    {newSheet && <NewSheet c={c} onClose={() => setNewSheet(false)} />}
     {has(sum(subs.map(x => x[1].n)), 'suburbs') && <Sec k="suburbs" label="Suburbs" n={sum(subs.map(x => x[1].n))}>
       {subs.length > 8 && <input type="search" placeholder="Find a suburb" aria-label="Find a suburb" value={q} onChange={e => setQ(e.target.value)} {...stylex.props(s.subQ)} autoComplete="off" />}
       {subTop.map(([k, x]) => <Row key={k} k={'g:' + k} label={k} n={x.n} />)}{q && !subTop.length && <span {...stylex.props(s.dash, s.railPad)}>No suburb matches</span>}</Sec>}
@@ -286,7 +293,7 @@ function CallList({ c }: { c: Calls }) {
   if (!all.length && !c.el.length) return <Empty line="No list yet for today" action="Build it now" onClick={buildNow} />;
   return <div {...stylex.props(s.list)}>
     <Rail c={c} />
-    <div {...stylex.props(s.lm)}>
+    {nav.elist != null ? <ElistPane c={c} id={nav.elist} s0={s} /> : <div {...stylex.props(s.lm)}>
       {left > 0 && <button {...stylex.props(s.go)} onClick={start}><Icon name="phone" px={20} /><b {...stylex.props(s.grow, s.left0)}>Start calling</b><span>{left} left</span></button>}
       <div {...stylex.props(s.rows)} aria-label="Call list">
         {rows.map((r, ix) => { const ws = r.callback ? 'Call back ' + dayMon(r.callback_at) : (whyRows(r)[0]?.text || ''), [lt, ls] = last(r), u = aerialUrl(r, 240, 240);
@@ -299,8 +306,19 @@ function CallList({ c }: { c: Calls }) {
               <span {...stylex.props(s.dim)}><Icon name="chev" /></span></button></div>; })}
         {!rows.length && <p {...stylex.props(s.dash, s.railPad)}>Nobody left here today</p>}
       </div>
-    </div>
+    </div>}
   </div>;
+}
+
+// New call sheet (js/07 newSheet5): around an address, or open home enquiries from the CRM
+function NewSheet({ c, onClose }: { c: Calls; onClose: () => void }) {
+  const [k, setK] = useState<'' | 'area' | 'oh'>('');
+  if (k === 'oh') return <ImportSheet c={c} onClose={onClose} />;
+  if (k === 'area') return <AreaSheet onClose={onClose} onBack={() => setK('')} />;
+  return <Sheet title="New call sheet" onClose={onClose}>
+    <SheetRow icon="pin" tone="accent" title="Around an address" sub="Everyone with a number nearby" chev onClick={() => setK('area')} />
+    <SheetRow icon="house" tone="win" title="Open home enquiries" sub="Import the CRM export for a listing" chev onClick={() => setK('oh')} />
+  </Sheet>;
 }
 
 const s = stylex.create({

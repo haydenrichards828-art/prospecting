@@ -9,7 +9,9 @@
   },
   "dependencies": {
     "@stylexjs/stylex": "0.19.2",
+    "@types/leaflet": "^1.9.12",
     "culori": "4.0.2",
+    "leaflet": "^1.9.4",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   },

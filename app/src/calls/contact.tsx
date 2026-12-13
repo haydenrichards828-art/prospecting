@@ -13,13 +13,17 @@ export function EditContact({ r, onClose }: { r: Raw; onClose: () => void }) {
   const c = useCalls(), [v, setV] = useState({ n: r.owner_name || '', p: fmtPh(r.owner_phone || r.phone || ''), n2: r.owner2_name || '', p2: fmtPh(r.phone2 || '') }), [bad, setBad] = useState<{ k: string; m: string } | null>(null), [busy, setBusy] = useState(false);
   const f = (k: keyof typeof v, ph: string, tel?: boolean) => <input {...stylex.props(s.in, bad?.k === k && s.bad)} placeholder={ph} aria-label={ph} inputMode={tel ? 'tel' : undefined} autoComplete="off" autoFocus={k === 'n'} value={v[k]}
     onChange={e => { setBad(null); setV(x => ({ ...x, [k]: e.target.value })); }} onBlur={() => tel && v[k] && !phoneProblem(v[k]) && setV(x => ({ ...x, [k]: fmtPh(x[k]) }))} />;
-  const save = async () => { const n = v.n.trim(), p = v.p.trim(), n2 = v.n2.trim(), p2 = v.p2.trim(), e = phoneProblem(p), e2 = phoneProblem(p2);
+  const save = async () => { const prev = { owner_name: r.owner_name || '', phone: r.owner_phone || r.phone || '', owner2_name: r.owner2_name || '', phone2: r.phone2 || '' }, n = v.n.trim(), p = v.p.trim(), n2 = v.n2.trim(), p2 = v.p2.trim(), e = phoneProblem(p), e2 = phoneProblem(p2);
     if (e) return setBad({ k: 'p', m: e }); if (e2) return setBad({ k: 'p2', m: e2 }); if (!n && !p) return setBad({ k: 'n', m: 'Add a name or a phone number.' });
     setBusy(true); try { if (!isDemo()) await send('save_contact', { property_id: r.property_id, owner_name: n, phone: p, owner2_name: n2, phone2: p2 }); }
     catch (err) { setBusy(false); return setBad({ k: /second/i.test((err as Error).message) ? 'p2' : 'p', m: (err as Error).message }); }
     const nz = (x: string) => x.replace(/\D/g, '').replace(/^61(\d{9})$/, '0$1'), ph = nz(p), ph2 = nz(p2);
     [...c.rows, ...c.callbacks].filter(x => x.property_id === r.property_id).forEach(x => { x.owner_name = n || null; x.phone = ph || null; x.owner_phone = ph || null; x.owner2_name = n2 || null; x.phone2 = ph2 && ph2 !== ph ? ph2 : null; });
-    tell(); toast('Saved'); onClose(); };
+    tell(); onClose();
+    // Undo saves the old ones back, unless a number was added to someone with none (that moves them onto today's list, which can't be taken back)
+    if (!prev.phone && ph) { toast('Saved'); return; }
+    toast('Saved', { label: 'Undo', run: async () => { try { if (!isDemo()) await send('save_contact', { property_id: r.property_id, ...prev }); } catch (e2) { return toast((e2 as Error).message); }
+      [...c.rows, ...c.callbacks].filter(x => x.property_id === r.property_id).forEach(x => { x.owner_name = prev.owner_name || null; x.phone = prev.phone || null; if ('owner_phone' in x) x.owner_phone = prev.phone || null; x.owner2_name = prev.owner2_name || null; x.phone2 = prev.phone2 || null; }); tell(); toast('Undone'); } }); };
   return <Sheet title="Names and phones" onClose={onClose}>
     <div {...stylex.props(s.g)}>{f('n', 'Name')}{f('p', 'Phone', true)}{f('n2', 'Second owner')}{f('p2', 'Their phone', true)}</div>
     {bad && <div {...stylex.props(s.err)} role="alert"><Icon name="warn" />{bad.m}</div>}
