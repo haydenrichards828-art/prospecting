@@ -6,7 +6,7 @@
 import * as stylex from '@stylexjs/stylex';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { color, size, space, radius, motion } from '../tokens.stylex';
-import { Icon, Menu, Tag, useAsk, type TagKind } from '../ui/parts';
+import { Icon, Menu, TagRow, useAsk, type TagKind } from '../ui/parts';
 import { aerial, dayK3, dueIn, isDemo, money, send, toast, todayKey, type LeadStore, type Raw } from '../live';
 import { loadPipe, setStage, usePipe } from '../pipe';
 import type { Lead } from '../data';
@@ -151,10 +151,11 @@ function CardView({ c, on, lifted, ghost, onOpen, onDown }: { c: Card; on?: bool
   return <div role="button" tabIndex={0} aria-label={`${c.name}, ${c.addr}${c.role ? ', ' + c.role : ''}`} {...stylex.props(b.card, c.tone === 'od' && b.late, c.tone === 'td' && b.today, on && b.on, lifted && b.src, ghost && b.ghost)}
     onClick={onOpen} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onOpen?.(); } }} onPointerDown={onDown}>
     {c.photo && <img {...stylex.props(b.photo)} src={c.photo} alt="" loading="lazy" decoding="async" draggable={false} onError={e => { (e.target as HTMLElement).style.display = 'none'; }} />}
-    <span {...stylex.props(b.stack)}><span {...stylex.props(b.name)}>{c.name}</span><span {...stylex.props(b.addr)}>{c.addr}</span></span>
-    {(c.key || c.sub || c.role) && <span {...stylex.props(b.right)}>
+    <span {...stylex.props(b.stack)}><span {...stylex.props(b.name)}>{c.name}</span><span {...stylex.props(b.addr)}>{c.addr}</span>
+      <TagRow items={[...(c.role ? [{ kind: tagOf(c.role), label: c.role }] : []), ...(c.lead?.tags || []).map(t => ({ kind: 'own' as const, label: t }))]} /></span>
+    {(c.key || c.sub) && <span {...stylex.props(b.right)}>
       {c.key && <b {...stylex.props(b.key, c.tone === 'od' && b.keyLate, c.tone === 'td' && b.keyToday)}>{c.key}</b>}
-      {(c.sub || c.role) && <span {...stylex.props(b.line)}>{c.sub && <span {...stylex.props(b.sub)}>{c.sub}</span>}{c.role && <Tag kind={tagOf(c.role)}>{c.role}</Tag>}</span>}</span>}
+      {c.sub && <span {...stylex.props(b.line)}><span {...stylex.props(b.sub)}>{c.sub}</span></span>}</span>}
   </div>;
 }
 
@@ -199,7 +200,7 @@ const b = stylex.create({
   find: { display: 'flex', alignItems: 'center', gap: space.s3, height: '40px', marginTop: space.s1, paddingLeft: space.s5, paddingRight: space.s4, backgroundColor: color.surface, boxShadow: `inset 3px 0 0 ${color.accent}`, color: color.text3, flexShrink: 0 },
   input: { flexGrow: 1, minWidth: 0, height: '100%', borderWidth: 0, outline: 'none', backgroundColor: 'transparent', color: color.text1, fontSize: size.md, fontFamily: 'inherit' },
   list: { flexGrow: 1, minHeight: 0, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: space.s1, paddingTop: space.s1, overscrollBehavior: 'contain' },
-  card: { display: 'flex', alignItems: 'center', gap: space.s4, height: '60px', flexShrink: 0, paddingInline: space.s5, backgroundColor: { default: color.surface, ':hover': color.hover }, cursor: 'pointer', touchAction: 'pan-y', outlineOffset: '-2px' },
+  card: { display: 'flex', alignItems: 'center', gap: space.s4, minHeight: '60px', paddingBlock: space.s2, flexShrink: 0, paddingInline: space.s5, backgroundColor: { default: color.surface, ':hover': color.hover }, cursor: 'pointer', touchAction: 'pan-y', outlineOffset: '-2px' },
   late: { boxShadow: `inset 3px 0 0 ${color.late}` },
   today: { boxShadow: `inset 3px 0 0 ${color.accent}` },
   on: { backgroundColor: { default: color.selected, ':hover': color.selected } },

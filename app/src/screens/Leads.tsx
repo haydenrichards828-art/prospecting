@@ -31,7 +31,8 @@ const GROUPS: [G, string | undefined, boolean][] = [['Overdue', 'var(--p-late)',
 const rowData = (l: Lead): LeadRowData => ({
   name: l.name, tag: l.role === 'Seller' ? 'seller' : l.role === 'Buyer' ? 'buyer' : l.role === 'Buying and selling' ? 'both' : 'plain', tagLabel: l.role, tags: l.tags, photo: l.photo, status: l.status, send: l.send,
   place: [l.address, l.suburb].filter(Boolean).join(', '), about: l.about, meta: [l.timeframe, l.spoke].filter(Boolean).join(' · '),
-  next: l.next, when: l.when, tone: l.group === 'Overdue' ? 'late' : l.group === 'Today' ? 'today' : undefined, noteAt: l.noteAt, note: l.note });
+  next: l.next, when: l.group === 'Overdue' ? undefined : l.when,   // no "days late" (Hayden, 13 Dec): the Overdue group says it
+  tone: l.group === 'Overdue' ? 'late' : l.group === 'Today' ? 'today' : undefined, noteAt: l.noteAt, note: l.note });
 
 // the stages, their words and colours, as the current app has them (js/05-messages-sidebar.js LST2, js/91-standard.js STC)
 const STAGES: [string, string, string][] = [['Lead', 'Lead', 'var(--p-accentText)'], ['Appraisal Booked', 'Appraisal booked', 'var(--p-laterText)'], ['Appraisal', 'Appraisal done', 'var(--p-nothingText)'],
@@ -218,7 +219,7 @@ export function LeadPanel({ l, store, onClose: close, ctx, onOpen }: { l: Lead; 
     {menu?.kind === 'fu' && <TimeWheel at={menu.at} title="Follow up" auto iso={fuDay && fuTime ? sydToISO(`${fuDay}T${fuTime.slice(0, 5)}`) : undefined} day={fuDay && !fuTime ? fuDay : undefined}
       onClose={() => setMenu(null)} onGo={v => setFollowUp(v.slice(0, 10), v.slice(11, 16))} />}
     {menu?.kind === 'appt' && <TimeWheel at={menu.at} title={`Appraisal with ${l.name.split(/\s*(?:&| and )\s*/)[0].split(' ')[0]}`} iso={deal?.appt_at} onClose={() => setMenu(null)} onGo={book} onSkip={() => book(null)} />}
-    {menu?.kind === 'tag' && <TagPicker at={menu.at} have={tagsNow()} all={allTags} onClose={() => setMenu(null)} onAdd={addTag} />}
+    {menu?.kind === 'tag' && <TagPicker at={menu.at} have={tagsNow()} all={allTags} onClose={() => setMenu(null)} onSet={tags => { saveTags(tags); }} />}
     {menu?.kind === 'role' && <Menu at={menu.at} onClose={() => setMenu(null)} onPick={setRole} items={TYPES.map(([v, label]) => ({ v, label, on: label === l.role }))} />}
     {menu && (menu.kind === 'stage' || menu.kind === 'pass') && <Menu at={menu.at} onClose={() => setMenu(null)} onPick={menu.kind === 'stage' ? pickStage : pass}
       items={menu.kind === 'stage' ? STAGES.map(([v, label, dot]) => ({ v, label, dot, on: v === (l.stage || 'Lead') })) : [{ v: 'send', label: 'Send info' }, { v: 'hand', label: 'Hand over to another team' }, { v: 'refer', label: 'Refer to an agent' }]} />}

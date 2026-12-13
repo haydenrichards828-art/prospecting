@@ -22,14 +22,14 @@ const s = stylex.create({
   grid: { display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0,1fr))', gap: space.s1 },
   wide: { gridColumn: '1 / -1' },
   field: { display: 'flex', flexDirection: 'column', minWidth: 0, backgroundColor: color.surface },
-  lab: { fontSize: size.xs, fontWeight: 600, color: color.text2, paddingInline: space.s4, paddingTop: space.s3, paddingBottom: space.s1, backgroundColor: color.surface },
+  lab: { fontSize: size.xs, fontWeight: 600, color: color.text2, paddingInline: space.s4, paddingTop: space.s3, paddingBottom: 0, backgroundColor: color.surface },
   // the box you type in is a darker well inside the block, with a grey left edge that turns blue when you're in it
   // (Hayden, 13 Dec: it must be more obvious that you can type)
-  box: { height: '36px', paddingInline: '9px', borderWidth: 0, borderLeftWidth: '3px',   // 3 + 9: words 12px in, under the label borderLeftStyle: 'solid', borderLeftColor: { default: color.lineStrong, ':hover': color.text3, ':focus': color.accent }, outline: 'none',
-    backgroundColor: { default: color.bg, ':focus': color.side }, color: color.text1, fontSize: size.md, fontFamily: 'inherit', minWidth: 0, width: '100%', boxSizing: 'border-box', cursor: 'text' },
+  box: { height: '40px', paddingInline: space.s4, borderWidth: 0, outline: 'none',   // one block with its label (Hayden, 13 Dec): blue edge only while typing
+    backgroundColor: { default: color.surface, ':hover': color.raised, ':focus': color.raised }, boxShadow: { default: 'none', ':focus': `inset 3px 0 0 ${color.accent}` }, color: color.text1, fontSize: size.md, fontFamily: 'inherit', minWidth: 0, width: '100%', boxSizing: 'border-box', cursor: 'text' },
   pick: { cursor: 'pointer', paddingLeft: '5px' },   // the browser adds about 4px inside a dropdown, so its words line up with the others
   well: { paddingInline: 0, paddingBottom: 0, backgroundColor: color.surface, display: 'flex', flexDirection: 'column', gap: space.s1 },
-  bad: { borderLeftColor: color.bad },
+  bad: { boxShadow: `inset 3px 0 0 ${color.bad}` },
   err: { fontSize: size.xs, color: color.badText, paddingInline: space.s2, paddingBlock: space.s1 },
   pair: { display: 'flex', flexDirection: 'column', backgroundColor: color.surface },
   row: { display: 'flex' },

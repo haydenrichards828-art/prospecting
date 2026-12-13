@@ -154,7 +154,7 @@ export function PanelTop({ name, role, status, statusColor, address, spoke, phon
     <div {...stylex.props(p.chips)}>
       <button {...stylex.props(p.chip)} onClick={e => acts.onFollowUp?.(e.currentTarget)} aria-haspopup="dialog"><Icon name="cal" px={14} />Follow up <span {...stylex.props(p.chipVal)}>{followUp || 'Set a date'}</span></button>
       {acts.extra}
-      {(tags || []).map(t => <span key={t} {...stylex.props(p.chip, p.tagChip)}>{t}<button {...stylex.props(p.tagX)} aria-label={`Remove tag ${t}`} title="Remove" onClick={() => acts.onRemoveTag?.(t)}><Icon name="x" px={12} /></button></span>)}
+      {(tags || []).map(t => <button key={t} {...stylex.props(p.bare)} aria-label={`Tag ${t}. Change tags`} onClick={e => acts.onTag?.(e.currentTarget)}><Tag kind="own">{t}</Tag></button>)}
       <button {...stylex.props(p.chip)} onClick={e => acts.onTag?.(e.currentTarget)} aria-haspopup="dialog"><Icon name="plus" px={14} />Tag</button></div>
     <div {...stylex.props(p.callRow)}><a {...stylex.props(p.call)} href={tel ? `tel:${tel}` : undefined}><Icon name="phone" px={18} />{phone || 'No number'}</a><a {...stylex.props(p.msg)} href={tel ? `sms:${tel}` : undefined} aria-label="Text them"><Icon name="msg" /></a></div>
   </div>;
@@ -242,11 +242,23 @@ export const Notes = ({ at, body, list }: { at?: string; body?: string; list?: {
 
 // ---- tags: solid colour blocks with white words (Hayden's pick A, 12 Dec) ----
 export type TagKind = 'seller' | 'buyer' | 'both' | 'plain';
+// Tags (Hayden, 13 Dec, pick D1, then the Linear way): a grey pill with a coloured dot and the name, in a row under the
+// address. Two show in full; more than that fold into one pill with their dots overlapping and "+3 tags".
 const g = stylex.create({
-  tag: { display: 'inline-flex', alignItems: 'center', height: '20px', paddingInline: space.s3, fontSize: size.xs, fontWeight: 600, color: color.onColour, whiteSpace: 'nowrap', flexShrink: 0 },
-  seller: { backgroundColor: color.later }, buyer: { backgroundColor: color.lead }, both: { backgroundColor: color.nothing }, plain: { backgroundColor: color.raised2 },
+  tag: { display: 'inline-flex', alignItems: 'center', gap: '6px', height: '22px', paddingLeft: '8px', paddingRight: '9px', borderRadius: '11px', backgroundColor: color.raised2,
+    color: color.text1, fontSize: size.xs, fontWeight: 600, whiteSpace: 'nowrap', flexShrink: 0 },
+  dot: { width: '8px', height: '8px', borderRadius: '50%', flexShrink: 0 },
+  stackDot: { boxShadow: `0 0 0 1.5px ${color.raised2}`, marginLeft: '-3px' },
+  dots: { display: 'inline-flex', alignItems: 'center', paddingLeft: '3px' },
+  seller: { backgroundColor: color.laterText }, buyer: { backgroundColor: color.leadText }, both: { backgroundColor: color.nothingText }, plain: { backgroundColor: color.text3 }, own: { backgroundColor: color.winText },
+  row: { display: 'flex', alignItems: 'center', gap: space.s1, minWidth: 0, overflow: 'hidden', marginTop: '2px' },
 });
-export const Tag = ({ kind, children }: { kind: TagKind; children: ReactNode }) => <span {...stylex.props(g.tag, g[kind])}>{children}</span>;
+export type TagDot = TagKind | 'own';
+export const Tag = ({ kind, children }: { kind: TagDot; children: ReactNode }) => <span {...stylex.props(g.tag)}><i {...stylex.props(g.dot, g[kind])} />{children}</span>;
+export function TagRow({ items, show = 2 }: { items: { kind: TagDot; label: string }[]; show?: number }) { if (!items.length) return null;
+  const full = items.length <= show + 1 ? items : items.slice(0, show), rest = items.slice(full.length);
+  return <span {...stylex.props(g.row)}>{full.map((x, i) => <Tag key={x.label + i} kind={x.kind}>{x.label}</Tag>)}
+    {rest.length > 0 && <span {...stylex.props(g.tag)} title={rest.map(x => x.label).join(', ')}><span {...stylex.props(g.dots)}>{rest.slice(0, 4).map((x, i) => <i key={i} {...stylex.props(g.dot, g[x.kind], g.stackDot)} style={{ zIndex: 10 - i }} />)}</span>+{rest.length} tags</span>}</span>; }
 
 // ---- buttons in the top bar: solid grey, the main one blue; Filter shows how many are on ----
 const hb = stylex.create({
@@ -283,9 +295,9 @@ export const LeadHead = ({ wide }: { wide: boolean }) =>
 export const LeadRow = ({ d, edge, on, wide, onClick }: { d: LeadRowData; edge?: string; on?: boolean; wide: boolean; onClick: () => void }) =>
   <button {...stylex.props(lr.cols, wide ? lr.four : lr.three, lr.row, edge ? l.edge(edge) : null, on && lr.on)} onClick={onClick}>
     <span {...stylex.props(lr.who)}>{d.photo && <img {...stylex.props(lr.photo)} src={d.photo} alt="" />}
-      <span {...stylex.props(lr.stack)}><span {...stylex.props(lr.line)}><span {...stylex.props(lr.name)}>{d.name}</span><Tag kind={d.tag}>{d.tagLabel}</Tag>{d.status && <Tag kind="plain">{d.status}</Tag>}{d.send ? <Tag kind="buyer">{d.send === 1 ? '1 home to send' : `${d.send} homes to send`}</Tag> : null}</span>
-        {d.tags && d.tags.length > 0 && <span {...stylex.props(lr.line)}>{d.tags.map(t => <Tag key={t} kind="buyer">{t}</Tag>)}</span>}
-        <span {...stylex.props(lr.dim)}>{d.place}</span></span></span>
+      <span {...stylex.props(lr.stack)}><span {...stylex.props(lr.name)}>{d.name}</span>
+        <span {...stylex.props(lr.dim)}>{d.place}</span>
+        <TagRow items={[{ kind: d.tag, label: d.tagLabel }, ...(d.status ? [{ kind: 'plain' as const, label: d.status }] : []), ...(d.send ? [{ kind: 'buyer' as const, label: d.send === 1 ? '1 home to send' : `${d.send} homes to send` }] : []), ...(d.tags || []).map(t => ({ kind: 'own' as const, label: t }))]} /></span></span>
     {wide && <span {...stylex.props(lr.stack, lr.hideN)}>{d.about && <span {...stylex.props(lr.two)}>{d.about}</span>}<span {...stylex.props(lr.meta)}>{d.meta}</span></span>}
     <span {...stylex.props(lr.stack)}><b>{d.next}</b>{d.when && <span {...stylex.props(lr.meta, d.tone === 'late' && lr.late, d.tone === 'today' && lr.today)}>{d.when}</span>}</span>
     <span {...stylex.props(lr.two, lr.hideN)}>{d.noteAt && <span {...stylex.props(lr.when)}>{d.noteAt}</span>}{d.note || ''}</span>
