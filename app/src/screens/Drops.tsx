@@ -65,8 +65,7 @@ function MapView({ ask, onAround }: { ask: (q: string, ok: string) => Promise<bo
   </div>; }
 const changed = () => !(V.lays.size === 1 && V.lays.has('pins')) || V.tiers.size < STREET_KEYS.length || V.mx.sales || !V.mx.pipe;
 function BestRow({ g, i, on, ask }: { g: Group; i: number; on: boolean; ask: (q: string, ok: string) => Promise<boolean> }) { const [st, ...rest] = g.k.split(', '), sub = rest.join(', '), n = g.ids.length;
-  return <div {...stylex.props(s.br)}><button {...stylex.props(s.bm, on && s.bmOn)} onClick={() => zoomTo(g, i)} title={`Show ${g.k} on the map`}><span {...stylex.props(s.rank, i < 3 && s.rankTop)}>{i + 1}</span>
-    <span {...stylex.props(s.min, s.grow)}><b {...stylex.props(s.ell, s.block)}>{st}</b><span {...stylex.props(s.dim, s.ell, s.block)}>{sub ? sub + ', ' : ''}{n} letterbox{n === 1 ? '' : 'es'}</span></span></button>
+  return <div {...stylex.props(s.br)}><button {...stylex.props(s.bm, on && s.bmOn)} onClick={() => zoomTo(g, i)} title={`Show ${g.k} on the map`}><span {...stylex.props(s.min, s.grow)}><b {...stylex.props(s.ell, s.block)}>{st}</b><span {...stylex.props(s.dim, s.ell, s.block)}>{sub ? sub + ', ' : ''}{n} letterbox{n === 1 ? '' : 'es'}</span></span></button>
     <button {...stylex.props(s.tick)} aria-label={`Mark ${g.k} dropped`} title="Dropped" onClick={() => toggleDrop(g.ids, false, ask)}><Icon name="check" px={20} /></button></div>; }
 
 function Filters({ onClose }: { onClose: () => void }) { useDrops(); const [, t] = useState(0); const c = extraCounts();
