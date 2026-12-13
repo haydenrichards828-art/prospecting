@@ -16,8 +16,8 @@
 
   function person(x, t){ const l = x.l, w = why(l), chk = x.m.unknown && x.m.unknown.length ? 'Check ' + x.m.unknown.join(', ') : '';
     return `<div class="p58"><button class="pn58" onclick="openLead(${l.id})"><b>${esc(leadTitle(l))}</b><span>${esc(w || (l.phone ? fmtPh2(l.phone) : 'No phone'))}</span>${chk ? `<i>${esc(chk)}</i>` : ''}</button>
-      <div class="pa58">${l.phone ? `<a class="c58" href="tel:${esc(telOf(l.phone))}" onclick="return hoursOk(event)" aria-label="Call ${esc(leadTitle(l))}" title="Call">${ic2('phone', 16)}</a><a class="t58" href="${smsLink(l.phone, pitch(l, t))}" aria-label="Text ${esc(leadTitle(l))}" title="Text them this home">${ic2('msg', 16)}</a>` : ''}
-      <button class="x58" onclick="rejectMatch(${l.id},${+t.id},'listing')" aria-label="Remove ${esc(leadTitle(l))} from this home" title="Not a match for them">${ic2('x', 16)}</button></div></div>`; }
+      <div class="pa58"><button class="x58" onclick="rejectMatch(${l.id},${+t.id},'listing')" aria-label="Remove ${esc(leadTitle(l))} from this home" title="Not a match for them">${ic2('x', 16)}</button>
+      ${l.phone ? `<a class="t58" href="${smsLink(l.phone, pitch(l, t))}" aria-label="Text ${esc(leadTitle(l))}" title="Text them this home">${ic2('msg', 16)}</a><a class="c58" href="tel:${esc(telOf(l.phone))}" onclick="return hoursOk(event)" aria-label="Call ${esc(leadTitle(l))}" title="Call">${ic2('phone', 16)}</a>` : ''}</div></div>`; }
 
   // every photo from the Dignam listing (links to Dignam's own image host, nothing copied)
   const photos = t => { const s = t.src || {}, a = Array.isArray(s.photos) ? s.photos.filter(Boolean) : []; return a.length ? a : t.photo ? [t.photo] : []; };

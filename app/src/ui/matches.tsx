@@ -33,9 +33,9 @@ export function Matches({ list, fresh, sms, onNo, loaded }: { list: Match[]; fre
       {t.photo ? <img {...stylex.props(s.ph)} src={t.photo} alt="" loading="lazy" /> : <span {...stylex.props(s.noPh)}><Icon name="house" /></span>}
       <span {...stylex.props(s.txt)}><span {...stylex.props(s.addr)}>{fresh.includes(+t.id) && <span {...stylex.props(s.nw)}>New</span>}{t.address}{t.suburb ? `, ${t.suburb}` : ''}</span>
         <span {...stylex.props(s.line)}>{x.tier === 2 ? 'Other area · ' : ''}{listingLine(t)}{x.unknown.length ? ` · check ${x.unknown.join(', ')}` : ''}</span></span>
+      <button {...stylex.props(s.act, s.bad)} aria-label="They don't like this home" title="They don't like this home" onClick={() => onNo(x)}><Icon name="bin" /></button>
       {t.url && <a {...stylex.props(s.act)} href={t.url} target="_blank" rel="noopener noreferrer" aria-label="Open listing" title="Open listing"><Icon name="eye" /></a>}
       {sms && <a {...stylex.props(s.act)} href={sms(x)} aria-label="Text them this home" title="Text them this home"><Icon name="msg" /></a>}
-      <button {...stylex.props(s.act, s.bad)} aria-label="They don't like this home" title="They don't like this home" onClick={() => onNo(x)}><Icon name="bin" /></button>
     </div>; };
   const first = m1.length ? m1.slice(0, 5) : [], rest = m1.slice(5);
   return <div {...stylex.props(s.list)}>
