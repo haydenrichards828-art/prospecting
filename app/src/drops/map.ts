@@ -97,7 +97,7 @@ const vst = new Map<number, number>(), vsth = new Map<number, boolean>();
 function bstate(all = false) { const m = S.m; if (!m || !m.getSource('bld') || m.getZoom() < 14.8) return; const best = new Set(dropRows().filter(x => !isDropped(x)).map(x => x.id));
   for (const f of m.querySourceFeatures('bld', { sourceLayer: 'b' })) { if (f.id == null || !f.properties.p) continue; const p = String(f.properties.p).split(',').map(Number), d = p.every(hDropped), b = !d && p.some(x => best.has(x)), g = !d && p.some(x => gIds.has(x)), h = !d && !g && p.some(x => hiIds.has(x)), v = (d ? 1 : 0) | (b ? 2 : 0) | (h ? 4 : 0) | (g ? 8 : 0);
     if (vst.get(+f.id) !== v || all) { m.setFeatureState({ source: 'bld', sourceLayer: 'b', id: f.id }, { d: d || g, b, h }); vst.set(+f.id, v); } }
-  for (const f of m.querySourceFeatures('bld', { sourceLayer: 'h' })) { if (f.id == null) continue; const d = hDropped(+f.id); if (vsth.get(+f.id) !== d || all) { m.setFeatureState({ source: 'bld', sourceLayer: 'h', id: f.id }, { d }); vsth.set(+f.id, d); } } }
+  for (const f of m.querySourceFeatures('bld', { sourceLayer: 'h' })) { if (f.id == null) continue; const d = hDropped(+f.id) || gIds.has(+f.id); if (vsth.get(+f.id) !== d || all) { m.setFeatureState({ source: 'bld', sourceLayer: 'h', id: f.id }, { d }); vsth.set(+f.id, d); } } }
 const pre = new Set<string>();
 function prefetch(m: GLMap) { if (m.getZoom() < 12.5) return; const b = m.getBounds(), w = b.getEast() - b.getWest(), h = b.getNorth() - b.getSouth();
   const W = Math.max(150.70, b.getWest() - w), E = Math.min(150.98, b.getEast() + w), N = Math.min(-34.23, b.getNorth() + h), So = Math.max(-34.62, b.getSouth() - h); if (W >= E || So >= N) return;
@@ -143,8 +143,8 @@ export async function mountMap(el: HTMLElement, askFn: (q: string, ok: string) =
     m.addLayer({ id: 'walk-line', type: 'line', source: 'walk', filter: ['==', ['get', 'k'], 'route'], layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': MAP.walkLine, 'line-width': ['interpolate', ['linear'], ['zoom'], 13, 3.5, 17, 6] } });
     m.addLayer({ id: 'ext-dot', type: 'circle', source: 'ext', paint: { 'circle-radius': ['get', 'r'], 'circle-color': ['get', 'c'], 'circle-stroke-color': ['get', 'sc'], 'circle-stroke-width': ['get', 'sw'] } });
     // the green stretch of each street that has been dropped, drawn on the street like the coloured streets (Hayden, 13 Dec)
-    m.addLayer({ id: 'dropline', type: 'line', source: 'dropline', layout: { 'line-cap': 'butt', 'line-join': 'round' }, paint: { 'line-color': MAP.painted, 'line-width': zw(1.3) } });
-    m.addLayer({ id: 'glive', type: 'line', source: 'glive', layout: { 'line-cap': 'butt', 'line-join': 'round' }, paint: { 'line-color': MAP.painted, 'line-width': zw(1.6) } });
+    m.addLayer({ id: 'dropline', type: 'line', source: 'dropline', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': MAP.painted, 'line-width': ['interpolate', ['linear'], ['zoom'], 12, 4, 16, 9, 18, 14] } });
+    m.addLayer({ id: 'glive', type: 'line', source: 'glive', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': MAP.painted, 'line-width': ['interpolate', ['linear'], ['zoom'], 12, 4, 16, 9, 18, 14] } });
     slideSetup(m);
     m.addLayer({ id: 'hh', type: 'circle', source: 'hh', paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 13, 6, 16, 11, 18, 14], 'circle-color': ['case', ['==', ['get', 'd'], 1], MAP.painted, MAP.pin], 'circle-stroke-color': MAP.white, 'circle-stroke-width': 2 } });
     m.addLayer({ id: 'hh-n', type: 'symbol', source: 'hh', minzoom: 14.5, layout: { 'text-field': ['get', 'n'], 'text-font': ['Noto Sans Medium'], 'text-size': 11, 'text-allow-overlap': true }, paint: { 'text-color': MAP.white } });
@@ -177,7 +177,7 @@ export function sync() { const m = S.m; if (!m || !m.getSource('pins')) return; 
   const shown = [...V.tiers]; m.setFilter('streets', ['in', ['get', 'tier'], ['literal', shown]]); m.setFilter('streets-hit', ['in', ['get', 'tier'], ['literal', shown]]);
   m.setFilter('streets-done', ['all', ['==', ['get', 'tier'], 'done'], ['in', 'done', ['literal', shown]]]);
   if (HL.on && !S.walk) { m.setLayoutProperty('streets-hit', 'visibility', 'visible'); m.setFilter('streets-hit', null); }   // Highlight: every street can be tapped, shown or not
-  (m.getSource('dropline') as GeoJSONSource | undefined)?.setData(greenFeatures());
+  (m.getSource('dropline') as GeoJSONSource | undefined)?.setData(FC([...greenFeatures().features, ...strokeFC()]));
   bstate(true); houses(); }
 const k = (v: number) => v >= 1e6 ? '$' + (v / 1e6).toFixed(2).replace(/0$/, '').replace(/\.0$/, '') + 'm' : '$' + Math.round(v / 1e3) + 'k';
 export const extraCounts = () => ({ pipe: (S.pipe || []).filter(x => x.lat != null && ['appraisal', 'listed'].includes(x.stage)).length, sales: S.sales ? S.sales.length : null });
@@ -262,18 +262,45 @@ function greenFeatures() { const f: Raw[] = [], b = byId();
       for (const h of hs) { if (isDropped(h.x)) run.push(h); else flush(); } flush(); }); }
   return FC(f); }
 let slidEnd = 0, gIds = new Set<number>();
-function slideSetup(m: GLMap) { let cur: { P: Path; s0: number; hs: { x: Raw; s: number }[]; moved: boolean; px: { x: number; y: number } } | null = null;
-  const live = (fc: Ex) => (m.getSource('glive') as GeoJSONSource).setData(fc);
-  const start = (e: Raw) => { if (!HL.on || S.walk) return; const pt = e.point, hit = m.queryRenderedFeatures([[pt.x - 10, pt.y - 10], [pt.x + 10, pt.y + 10]], { layers: ['streets-hit'] })[0]; if (!hit) return;
-    const st = D.streets[hit.properties.i]; if (!st) return; const { ps, out } = placed(st), p = [e.lngLat.lng, e.lngLat.lat];
-    let pi = 0, bp = { s: 0, d: Infinity }; ps.forEach((P, i) => { const q = proj(P, p); if (q.d < bp.d) { bp = q; pi = i; } }); if (!ps[pi]) return;
-    m.dragPan.disable(); cur = { P: ps[pi], s0: bp.s, hs: out.filter(o => o.pi === pi), moved: false, px: pt };
-    if (HL.k !== `${st.street}, ${st.suburb}`) zoomTo({ k: `${st.street}, ${st.suburb}`, n: st.n, avg: 0, ids: st.ids || [], pts: [] }, -1, false); };
+// Drag along the roads to colour them (Hayden, 13 Dec): with Highlight on, press on a street and drag. The road under your
+// finger turns green as you go, following the road round corners and onto the next street, and every house beside the
+// green road turns green too, not only the ones on the drop list (card drops go in every letterbox). Letting go marks them
+// all dropped, with Undo. A tap still highlights the street. What was coloured stays green on this device for 60 days.
+const PK = 'dp_paint2', KEEP = 60 * 864e5;
+type Stroke = { at: number; p: number[][] };
+const strokes = (): Stroke[] => { try { return (JSON.parse(localStorage.getItem(PK) || '[]') as Stroke[]).filter(x => Date.now() - x.at < KEEP); } catch { return []; } };
+const strokeFC = () => strokes().map(x => ({ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: x.p } }));
+type Home = { ids: number[]; pt: number[] };
+function homesInView(m: GLMap): Home[] { const out: Home[] = [], seen = new Set<string>();
+  if (m.getSource('bld')) { for (const f of m.querySourceFeatures('bld', { sourceLayer: 'b' })) { if (!f.properties.p) continue; const k = String(f.properties.p); if (seen.has(k)) continue; seen.add(k);
+      const r = ((f.geometry as Raw).coordinates || [])[0] || []; if (!r.length) continue; const c = r.reduce((a: number[], q: number[]) => [a[0] + q[0] / r.length, a[1] + q[1] / r.length], [0, 0]);
+      out.push({ ids: k.split(',').map(Number), pt: c }); }
+    for (const f of m.querySourceFeatures('bld', { sourceLayer: 'h' })) { if (f.id == null || seen.has('h' + f.id)) continue; seen.add('h' + f.id); out.push({ ids: [+f.id], pt: (f.geometry as Raw).coordinates }); } }
+  const have = new Set(out.flatMap(h => h.ids)); for (const x of D.drops) if (x.lat != null && !have.has(x.id)) out.push({ ids: [x.id], pt: [x.lng, x.lat] });   // the drop list too (and the demo, which has no house shapes)
+  return out; }
+function slideSetup(m: GLMap) {
+  let cur: { homes: Home[]; segs: { P: Path; lo: number; hi: number }[]; last: { P: Path; s: number } | null; moved: boolean; px: { x: number; y: number }; paths: Map<string, Path> } | null = null;
+  const live = () => { const f: Raw[] = cur ? cur.segs.filter(g => g.hi > g.lo).map(g => ({ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: slice(g.P, g.lo, g.hi) } })) : [];
+    (m.getSource('glive') as GeoJSONSource).setData(FC(f)); };
+  // the road under the finger: the nearest scored street line within a few metres of the point
+  const roadAt = (e: Raw) => { if (!cur) return null; const pt = e.point, hit = m.queryRenderedFeatures([[pt.x - 14, pt.y - 14], [pt.x + 14, pt.y + 14]], { layers: ['streets-hit'] }), p = [e.lngLat.lng, e.lngLat.lat];
+    let best: { P: Path; s: number; d: number } | null = null;
+    for (const h of hit) { const st = D.streets[h.properties.i]; if (!st) continue; (st.paths || []).forEach((c: number[][], j: number) => { if (!c || c.length < 2) return; const key = h.properties.i + ':' + j;
+      let P = cur!.paths.get(key); if (!P) { P = pathOf(c); cur!.paths.set(key, P); } const q = proj(P, p); if (!best || q.d < best.d) best = { P, s: q.s, d: q.d }; }); }
+    return best as { P: Path; s: number; d: number } | null; };
+  const near = () => { if (!cur) return; const ids = new Set<number>();
+    for (const g of cur.segs) for (const h of cur.homes) { const q = proj(g.P, h.pt); if (q.d <= 40 && q.s >= g.lo - 8 && q.s <= g.hi + 8) h.ids.forEach(id => { if (!hDropped(id)) ids.add(id); }); }
+    gIds = ids; bstate(true); houses(); };
+  const start = (e: Raw) => { if (!HL.on || S.walk) return; cur = { homes: [], segs: [], last: null, moved: false, px: e.point, paths: new Map() };
+    const r = roadAt(e); if (!r) { cur = null; return; } m.dragPan.disable(); cur.homes = homesInView(m); cur.last = { P: r.P, s: r.s }; cur.segs.push({ P: r.P, lo: r.s, hi: r.s }); };
   const move = (e: Raw) => { if (!cur) return; if (!cur.moved && Math.hypot(e.point.x - cur.px.x, e.point.y - cur.px.y) < 6) return; cur.moved = true;
-    const s1 = proj(cur.P, [e.lngLat.lng, e.lngLat.lat]).s, lo = Math.min(cur.s0, s1), hi = Math.max(cur.s0, s1);
-    gIds = new Set(cur.hs.filter(h => h.s >= lo - PAD && h.s <= hi + PAD && !isDropped(h.x)).map(h => h.x.id));
-    live(FC([{ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: slice(cur.P, cur.s0, s1) } }])); houses(); };
-  const end = () => { if (!cur) return; const moved = cur.moved, ids = [...gIds]; cur = null; gIds = new Set(); m.dragPan.enable(); live(FC());
-    if (!moved) return; slidEnd = Date.now(); houses(); if (ids.length) toggleDrop(ids, false, ask); };
+    const r = roadAt(e); if (!r) return; const g = cur.segs[cur.segs.length - 1];
+    if (cur.last && r.P === cur.last.P) { g.lo = Math.min(g.lo, r.s); g.hi = Math.max(g.hi, r.s); } else cur.segs.push({ P: r.P, lo: r.s, hi: r.s });
+    cur.last = { P: r.P, s: r.s }; live(); near(); };
+  const end = () => { if (!cur) return; const c = cur, ids = [...gIds]; cur = null; gIds = new Set(); m.dragPan.enable();
+    if (!c.moved) { live(); return; } slidEnd = Date.now();
+    const lines = c.segs.filter(g => g.hi - g.lo > 3).map(g => ({ at: Date.now(), p: slice(g.P, g.lo, g.hi).map(q => [+q[0].toFixed(6), +q[1].toFixed(6)]) }));
+    if (lines.length) { try { localStorage.setItem(PK, JSON.stringify([...strokes(), ...lines])); } catch { /* full */ } }
+    live(); sync(); if (ids.length) toggleDrop(ids, false, ask); };
   m.on('mousedown', start); m.on('mousemove', move); m.on('mouseup', end);
   m.on('touchstart', e => { if ((e.originalEvent as TouchEvent).touches.length === 1) start(e); }); m.on('touchmove', move); m.on('touchend', end); m.on('touchcancel', end); }
