@@ -41,4 +41,5 @@ echo "29. Stock sends what the current app sends (tools/stock_requests.js)"; $W 
 echo "30. Search sends what the current app sends (tools/search_requests.js)"; $W node tools/search_requests.js || ok=0
 echo "31. Support sends what the current app sends (tools/support_requests.js)"; $W node tools/support_requests.js || ok=0
 echo "32. Open homes and call sheets send what the current app sends (tools/openhome_requests.js)"; $W node tools/openhome_requests.js || ok=0
+echo "33. Live updates read what the current app reads (tools/live_requests.js)"; $W node tools/live_requests.js || ok=0
 [ $ok = 1 ] && echo "All checks passed." || { echo "Something failed above."; exit 1; }

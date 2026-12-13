@@ -34,6 +34,7 @@ export function later(msg: string, run: (keep: boolean) => Promise<void>, undo: 
   const w: Wait = { run, t: 0 }; Q.push(w); w.t = window.setTimeout(() => go(w), 7000);
   toast(msg, { label: 'Undo', run: () => { const i = Q.indexOf(w); if (i < 0) { toast('Too late to undo, that has saved'); return; } Q.splice(i, 1); clearTimeout(w.t); undo(); toast('Undone'); } }); }
 export const flush = () => Q.slice().forEach(w => go(w));
+export const pending = () => Q.length;   // changes still waiting their Undo time
 addEventListener('pagehide', () => Q.slice().forEach(w => go(w, true)));
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') Q.slice().forEach(w => go(w, true)); });
 

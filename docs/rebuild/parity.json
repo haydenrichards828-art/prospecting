@@ -212,7 +212,7 @@
     "from": "js/33-health.js"
   },
   "live": {
-    "status": "todo",
+    "status": "v2",
     "screen": "Messages",
     "from": "js/95-live.js"
   },

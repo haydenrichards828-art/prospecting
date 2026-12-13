@@ -11,6 +11,7 @@ import { LaterHost, openLater } from './ui/later';
 import { refreshCalls, useCalls } from './calls/store';
 import { Reminders } from './ui/reminders';
 import { known } from './calls/openhomes';
+import { startLive, stopLive } from './realtime';
 import { loadPipe, usePipe } from './pipe';
 import { Buttons } from './screens/Buttons';
 import { CallsScreen, CallProgress } from './screens/Calls';
@@ -45,6 +46,7 @@ export default function App() {
   const allLeads = useMemo(() => leads.all(), [leads.data, leads.more]);   // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { const t = startTodayPoll(); return () => clearInterval(t); }, []);
   useEffect(() => { known.listings = leads.listings; }, [leads.listings]);
+  useEffect(() => { startLive(t => { if (t === 'leads') leads.refresh(); else loadPipe(); }); });
   useEffect(() => { const f = (e: Event) => toLead((e as CustomEvent).detail); addEventListener('v2lead', f); return () => removeEventListener('v2lead', f); });
   const toLead = (id: number) => { leads.refresh(); setSq(''); setTab('leads'); setPick({ lead: id }); };
   const who = (id?: number | null) => id == null ? undefined : (leads.data || []).find(x => x.id === id) || leads.more.find(x => x.id === id);

@@ -11,6 +11,7 @@ import { useCalls, refreshCalls, autodial } from '../calls/store';
 import { people } from '../calls/logic';
 import { box, ib, whenTxt } from '../messages/store';
 import { WhenSheet, GroupsSheet } from '../messages/settings';
+import { stopLive } from '../realtime';
 import { PhoneSetup, MacSetup } from './Messages';
 
 type Hue = 'later' | 'bad' | 'win' | 'accent' | 'lead' | 'done' | 'grey' | 'warn';
@@ -43,7 +44,7 @@ export function SettingsScreen({ onGo }: { onGo: (to: 'booked' | 'scheduled') =>
   const flip = () => { const v = !ad; setAd(v); try { localStorage.setItem('dp_autodial', v ? '1' : '0'); } catch { /* private */ } toast(v ? 'Auto dial is on' : 'Auto dial is off'); };
   const regen = async () => { if (!(await ask("Rebuild today's list now? It takes about a minute.", 'Rebuild'))) return; toast('Building list');
     try { const r = isDemo() ? { rows: 0 } : await send('regenerate', {}); toast(r.rows >= 0 ? `List rebuilt (${r.rows} new)` : 'Build failed, see Insights'); refreshCalls(); } catch (e) { toast((e as Error).message); } };
-  const signOut = async () => { try { if (!isDemo()) await send('logout', {}); } catch { /* signed out anyway */ }
+  const signOut = async () => { stopLive(); try { if (!isDemo()) await send('logout', {}); } catch { /* signed out anyway */ }
     try { Object.keys(localStorage).filter(x => x === 'dp_token' || x === 'dp_calls' || x === 'dp_live' || x.startsWith('dp_c6_')).forEach(x => localStorage.removeItem(x)); } catch { /* private */ }
     location.href = '../index.html'; };
   const vote = async (yes: boolean) => { try { await (yes ? send('approve_version', { version: pend.version }) : send('reject_version', { version: pend.version })); } catch (e) { return toast((e as Error).message); }
