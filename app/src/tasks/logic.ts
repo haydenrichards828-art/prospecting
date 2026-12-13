@@ -3,20 +3,27 @@
 // step sits one row below the lowest row it waits for, so steps that can happen at once share a row.
 export type WFile = { path: string; name: string; type?: string; size?: number; at?: string; url?: string };
 export type Step = { id: string; name: string; who?: string; waits?: string[]; state?: string; note?: string; reason?: string; done_at?: string; ready_at?: string;
-  needs_doc?: boolean; due_days?: number; files?: WFile[] };
+  needs_doc?: boolean; due_days?: number; files?: WFile[]; stage?: string; checks?: Check[]; needs_date?: boolean; date?: string };
+// small items inside a step (Hayden, 13 Dec): ticking them fills the step's circle
+export type Check = { id: string; name: string; done?: boolean };
 export type Act = { at: string; what: string; step?: string; detail?: string };
 export type Flow = { id: number; name: string; icon: string; address?: string | null; property_id?: number | null; template_id?: number | null; steps: Step[]; status: string;
   started_at: string; done_at?: string | null; updated_at?: string; activity?: Act[]; files?: WFile[] };
 export type Tpl = { id: number; key?: string | null; name: string; icon: string; steps: Step[]; sort?: number };
 // what a step looks like now: needsfile is a ready step that can't be ticked until a file is on it
-export type Look = 'done' | 'skipped' | 'stuck' | 'ready' | 'needsfile' | 'waiting';
+export type Look = 'done' | 'skipped' | 'stuck' | 'doing' | 'ready' | 'needsfile' | 'waiting';
 export const finished = (s: Step) => s.state === 'done' || s.state === 'skipped';
 export function look(s: Step, all: Step[]): Look {
   if (s.state === 'done' || s.state === 'skipped' || s.state === 'stuck') return s.state;
   const open = (s.waits || []).every(w => { const x = all.find(y => y.id === w); return !x || finished(x); });
   if (!open) return 'waiting';
+  if (s.state === 'doing') return 'doing';
   return s.needs_doc && !(s.files || []).length ? 'needsfile' : 'ready'; }
-export const isReady = (k: Look) => k === 'ready' || k === 'needsfile';
+export const isReady = (k: Look) => k === 'ready' || k === 'needsfile' || k === 'doing';
+// how full a step's circle is: done is full; a checklist fills it as items are ticked; doing with no checklist is half
+export function fill(s: Step, all: Step[]): number { const k = look(s, all); if (k === 'done') return 1; if (k === 'waiting' || k === 'skipped') return 0;
+  const c = s.checks || []; if (c.length) { const n = c.filter(x => x.done).length / c.length; return k === 'doing' ? Math.max(0.5, Math.min(n, 0.9)) : Math.min(n, 0.9); }
+  return k === 'doing' ? 0.5 : 0; }
 export function rows(steps: Step[]): Step[][] {
   const by = new Map(steps.map(s => [s.id, s])), lv = new Map<string, number>();
   const level = (s: Step, seen = new Set<string>()): number => { if (lv.has(s.id)) return lv.get(s.id)!; if (seen.has(s.id)) return 1; seen.add(s.id);
@@ -25,7 +32,10 @@ export function rows(steps: Step[]): Step[][] {
 export const rowOf = (steps: Step[]) => { const m = new Map<string, number>(); rows(steps).forEach((r, i) => r.forEach(s => m.set(s.id, i + 1))); return m; };
 export const progress = (f: Flow) => f.steps.filter(finished).length;
 // due: so many days after the step became ready
-export const dueAt = (s: Step) => s.due_days && s.ready_at ? +new Date(s.ready_at) + s.due_days * 864e5 : null;
+// or, for a step with a date (a booking, or a single task's due date), the end of that day
+export const dateOf = (d: string) => new Date(d.length > 10 ? d : d + 'T12:00:00');
+export const dueAt = (s: Step) => s.date ? new Date(s.date.length > 10 ? s.date : s.date + 'T23:59:00').getTime() : s.due_days && s.ready_at ? +new Date(s.ready_at) + s.due_days * 864e5 : null;
+export const stageName = (r: Step[], i: number) => r.find(x => x.stage)?.stage || `Stage ${i + 1}`;
 export const overdue = (s: Step, all: Step[]) => { const d = dueAt(s); return !!d && isReady(look(s, all)) && d < Date.now(); };
 const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 export function dueText(s: Step) { const d = dueAt(s); if (!d) return ''; const day = new Date(d), today = new Date(); today.setHours(0, 0, 0, 0);
@@ -46,6 +56,13 @@ export function people(flows: Flow[]) { const m = new Map<string, { who: string;
     const p = m.get(k) || { who, ready: 0, overdue: 0, stuck: 0 }; const lk = look(s, f.steps);
     if (lk === 'stuck') p.stuck++; else if (isReady(lk)) { if (overdue(s, f.steps)) p.overdue++; else p.ready++; } m.set(k, p); }
   return [...m.values()].sort((a, b) => (b.stuck + b.overdue) - (a.stuck + a.overdue) || b.ready - a.ready || a.who.localeCompare(b.who)); }
-export const ACT: Record<string, string> = { started: 'Started', done: 'Done', skipped: 'Skipped', stuck: 'Stuck', reopened: 'Reopened', 'given to': 'Given to', 'file added': 'File added',
+export const ACT: Record<string, string> = { doing: 'Started', open: 'Reopened', started: 'Started', done: 'Done', skipped: 'Skipped', stuck: 'Urgent', reopened: 'Reopened', 'given to': 'Given to', 'file added': 'File added',
   'file removed': 'File removed', 'steps changed': 'Steps changed', 'brought back': 'Brought back' };
 export const ICONS = ['star', 'camera', 'flag', 'house', 'appr', 'trend', 'key', 'check', 'cal', 'mail', 'phone', 'users'];
+
+// stages decide the order (Hayden, 14 Dec: no Blocked by): every step in a stage waits for every step in the stage before,
+// and takes that stage's name. Used after a step or a stage is dragged somewhere new.
+export type Stage = { name?: string; steps: Step[] };
+export const stagesOf = (steps: Step[]): Stage[] => rows(steps).map(r => ({ name: r.find(x => x.stage)?.stage, steps: r }));
+export function fromStages(gs: Stage[]): Step[] { const out: Step[] = [], live = gs.filter(g => g.steps.length);
+  live.forEach((g, i) => { const prev = i ? live[i - 1].steps.map(x => x.id) : []; for (const x of g.steps) out.push({ ...x, waits: prev, stage: g.name || undefined }); }); return out; }

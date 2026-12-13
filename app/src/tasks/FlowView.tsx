@@ -1,79 +1,70 @@
-// One workflow, as a Linear project page: pills for Overview, Steps, Files and Activity across the top, the page on
-// the left and its properties, progress and people down the right. Overview shows the steps as a flow chart, each row
-// of steps side by side with lines to the steps that wait on them; lines turn green once the step they come from is done.
+// One workflow (Hayden's picks, 13 Dec): the stages as a line of dots in the top bar, a joined tab bar, then the steps
+// on a line down the left with the step you pick open on the right. Table, Chart, Files and Activity are the other
+// tabs. A template opens on this same screen to be edited, with Save in place of the workflow's buttons.
 import * as stylex from '@stylexjs/stylex';
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { color, size, space } from '../tokens.stylex';
-import { Icon, Back, Bin, useAsk } from '../ui/parts';
+import { Icon, Back, useAsk } from '../ui/parts';
 import { toast } from '../live';
-import { setSteps, archiveFlow, addFile, removeFile, openFile } from './store';
-import { look, rows, progress, overdue, dueText, dueAt, newId, ago, when, dayOf, isReady, finished, ACT, type Flow, type Step, type Look, type WFile } from './logic';
-import { Pills, StatusButton, StatusIcon, StatusCell, Avatar, Chip, Ring, u } from './ui';
+import { setSteps, archiveFlow, addFile, removeFile, openFile, saveTpl } from './store';
+import { look, rows, overdue, dueText, dueAt, newId, ago, when, isReady, finished, stageName, type Flow, type Step, type Look, type WFile } from './logic';
+import { Pop, StatusButton, StatusIcon, StatusCell, Avatar, Chip, NameChip, u } from './ui';
+import { StepLine, ActLine } from './Line';
+import { EdCtx, type Ed } from './ed';
 import { StepPanel } from './StepPanel';
 
-type View = 'table' | 'chart' | 'files' | 'activity';
+type View = 'steps' | 'table' | 'chart' | 'files' | 'activity';
 export const health = (f: Flow): { label: string; tone: 'done' | 'bad' | 'warn' | 'ok' } => f.status === 'done' ? { label: 'Done', tone: 'done' }
-  : f.steps.some(s => s.state === 'stuck') ? { label: 'Stuck', tone: 'bad' } : f.steps.some(s => overdue(s, f.steps)) ? { label: 'Overdue', tone: 'warn' } : { label: 'On track', tone: 'ok' };
+  : f.steps.some(s => s.state === 'stuck') ? { label: 'Urgent', tone: 'bad' } : f.steps.some(s => overdue(s, f.steps)) ? { label: 'Overdue', tone: 'warn' } : { label: 'On track', tone: 'ok' };
+const wide = () => typeof matchMedia !== 'undefined' && matchMedia('(min-width: 900px)').matches;
+function useWide() { const [w, setW] = useState(wide); useEffect(() => { const m = matchMedia('(min-width: 900px)'), f = () => setW(m.matches); m.addEventListener('change', f); return () => m.removeEventListener('change', f); }, []); return w; }
+// the step to show first: stuck, then overdue, then under way, then ready, then the first
+const firstStep = (f: Flow) => { const L = (x: Step) => look(x, f.steps);
+  return (f.steps.find(x => L(x) === 'stuck') || f.steps.find(x => overdue(x, f.steps)) || f.steps.find(x => L(x) === 'doing') || f.steps.find(x => isReady(L(x))) || f.steps[0])?.id || null; };
 
-export function FlowView({ f, onBack, openStep }: { f: Flow; onBack: () => void; openStep?: string | null }) {
-  const [view, setView] = useState<View>(() => (localStorage.getItem('dp_tview2') as View) || 'table'), [open, setOpen] = useState<string | null>(openStep || null), [stuckNow, setStuckNow] = useState(false), [askNode, ask] = useAsk();
-  const [title, setTitle] = useState(f.name);
-  const files = [...(f.files || []).map(x => ({ x, step: null as Step | null })), ...f.steps.flatMap(s => (s.files || []).map(x => ({ x, step: s })))];
-  const remove = async () => { if (!await ask(`Remove ${f.name}${f.address ? ' for ' + f.address : ''}?`, 'Remove')) return; archiveFlow(f); onBack(); toast('Workflow removed', { label: 'Undo', run: () => archiveFlow(f, true) }); };
-  const h = health(f), pct = Math.round(progress(f) / Math.max(1, f.steps.length) * 100), step = open ? f.steps.find(s => s.id === open) : null;
-  return <div {...stylex.props(s.wrap)}>
-    <div {...stylex.props(s.top)}>
-      <Back onClick={onBack} label="Back to all workflows" px={14}>Workflows</Back><span {...stylex.props(s.sep)}>›</span>
-      <span {...stylex.props(s.crumbHere)}><Icon name={f.icon} px={14} />{f.address || f.name}</span>
-      <Pills on={view} set={v => { setView(v); try { localStorage.setItem('dp_tview2', v); } catch { /* */ } }} items={[{ v: 'table', label: 'Table' }, { v: 'chart', label: 'Chart' }, { v: 'files', label: 'Files', n: files.length }, { v: 'activity', label: 'Activity' }]} />
-      <span {...stylex.props(u.grow)} />
-      <Bin onClick={remove} label="Remove this workflow" px={15} />
-    </div>
-    <div {...stylex.props(s.cols)}>
-      <div {...stylex.props(s.main)}>
-        <div {...stylex.props(s.hero)}>
-          <span {...stylex.props(s.icon)}><Icon name={f.icon} px={18} /></span>
-          <div {...stylex.props(s.heroWords)}><h1 {...stylex.props(s.h1)}>{f.address || f.name}</h1>
-            <input {...stylex.props(s.summary)} value={title} maxLength={120} aria-label="Workflow name" onChange={e => setTitle(e.target.value)} onBlur={() => { const n = title.trim(); if (n && n !== f.name) setSteps(f, f.steps, n); else setTitle(f.name); }} onKeyDown={e => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur(); }} /></div>
-          <div {...stylex.props(s.chips)}>
-            <span {...stylex.props(s.hChip, s[('h_' + h.tone) as 'h_ok'])}><i {...stylex.props(s.dot, s[('d_' + h.tone) as 'd_ok'])} />{h.label}</span>
-            <span {...stylex.props(s.hChip)}><Ring pct={pct} />{progress(f)} of {f.steps.length}</span>
-            <span {...stylex.props(s.hChip)}><Icon name="clock" px={12} />{f.status === 'done' ? 'Finished ' + ago(f.done_at) : `Day ${dayOf(f)}`}</span>
-          </div>
-        </div>
-        {view === 'table' && <TableView f={f} onOpen={id => { setStuckNow(false); setOpen(id); }} onStuck={id => { setStuckNow(true); setOpen(id); }} openId={open} />}
-        {view === 'chart' && <Chart f={f} onOpen={setOpen} />}
-        {view === 'files' && <Files f={f} files={files} />}
-        {view === 'activity' && <Activity f={f} />}
-      </div>
-      <Props f={f} pct={pct} h={h} />
-    </div>
-    {step && <StepPanel key={step.id + (stuckNow ? 's' : '')} f={f} x={step} stuckNow={stuckNow} onClose={() => { setOpen(null); setStuckNow(false); }} />}
-    {askNode}
-  </div>;
+// the stages as a line of dots (Hayden's pick for progress): green done, blue the stage it's on, grey to come
+export function StageDots({ f, max }: { f: Flow; max?: number }) {
+  const rs = rows(f.steps), cur = rs.findIndex(r => !r.every(finished)), at = cur < 0 ? rs.length : cur;
+  return <span {...stylex.props(s.sd)} style={max ? { maxWidth: max } : undefined} aria-label={cur < 0 ? 'All stages done' : `Stage ${at + 1} of ${rs.length}, ${stageName(rs[at], at)}`}>
+    {rs.map((r, i) => <span key={i} {...stylex.props(s.sdPart, i === 0 && s.sdFirst)}>{i > 0 && <i {...stylex.props(s.sdLine, i <= at && s.sdLineDone)} />}
+      <i title={stageName(r, i)} {...stylex.props(s.sdDot, i < at && s.sdDone, i === at && s.sdNow)} /></span>)}</span>;
 }
 
-// the right hand column, as on a Linear project: properties, progress, who has what
-function Props({ f, pct, h }: { f: Flow; pct: number; h: ReturnType<typeof health> }) {
-  const ppl = new Map<string, { n: number; done: number }>(); for (const x of f.steps) { const k = x.who || 'Anyone'; const p = ppl.get(k) || { n: 0, done: 0 }; p.n++; if (finished(x)) p.done++; ppl.set(k, p); }
-  const ready = f.steps.filter(x => isReady(look(x, f.steps))).length;
-  return <aside {...stylex.props(s.props)} aria-label="Properties">
-    <div {...stylex.props(s.box)}>
-      <span {...stylex.props(u.lab)}>Properties</span>
-      <div {...stylex.props(s.kv)}><span {...stylex.props(s.k)}>Status</span><span {...stylex.props(s.v)}><i {...stylex.props(s.dot, s[('d_' + h.tone) as 'd_ok'])} />{h.label}</span>
-        <span {...stylex.props(s.k)}>Started</span><span {...stylex.props(s.v)}>{when(f.started_at)}</span>
-        <span {...stylex.props(s.k)}>Address</span><span {...stylex.props(s.v)}>{f.address || '—'}</span></div>
+export function FlowView({ f, onBack, openStep, tpl, onSaveTpl, onFull }: { f: Flow; onBack: () => void; openStep?: string | null; tpl?: boolean; onSaveTpl?: (f: Flow) => Promise<boolean>; onFull?: (step: string) => void }) {
+  const big = useWide(), view: View = 'steps', [more, setMore] = useState<HTMLElement | null>(null);
+  const [open, setOpen] = useState<string | null>(openStep || (big ? firstStep(f) : null)), [stuckNow, setStuckNow] = useState(false), [askNode, ask] = useAsk();
+  // a template is edited here too; its changes stay on this page until Save
+  const [draft, setDraft] = useState<Flow | null>(tpl ? f : null), F = draft || f, [title, setTitle] = useState(f.name), [busy, setBusy] = useState(false);
+  const ed: Ed = tpl ? { tpl: true, save: (_f, steps, name) => setDraft(d => ({ ...(d || f), steps, name: name || (d || f).name })) } : { tpl: false, save: (ff, steps, name) => { setSteps(ff, steps, name); } };
+  const files = [...(F.files || []).map(x => ({ x, step: null as Step | null })), ...F.steps.flatMap(s => (s.files || []).map(x => ({ x, step: s })))];
+  const remove = () => { archiveFlow(F); onBack(); toast('Workflow removed', { label: 'Undo', run: () => archiveFlow(F, true) }); };
+  const asTpl = async () => { const t = await saveTpl({ name: F.name, icon: F.icon, steps: F.steps.map(({ state: _s, done_at: _d, ready_at: _r, files: _f, reason: _re, date: _dt, ...x }) => ({ ...x, checks: x.checks?.map(c => ({ id: c.id, name: c.name })) })) }); if (t) toast(`Saved as the ${t.name} template`); };
+  const h = health(F), step = open ? F.steps.find(s => s.id === open) : null, rs = rows(F.steps), cur = rs.findIndex(r => !r.every(finished));
+  const owners = [...new Set(F.steps.map(x => (x.who || '').trim()).filter(Boolean))];
+  const panel = step && <StepPanel key={step.id + (stuckNow ? 's' : '')} f={F} x={step} stuckNow={stuckNow} inline={big && view === 'steps'} onFull={!tpl && onFull ? () => onFull(step.id) : undefined} onClose={() => { setOpen(null); setStuckNow(false); }} />;
+  return <EdCtx.Provider value={ed}><div {...stylex.props(s.wrap)}>
+    <div {...stylex.props(s.top)}>
+      <Back onClick={onBack} label={tpl ? 'Back to templates' : 'Back to all workflows'} px={14}>{tpl ? 'Templates' : 'Workflows'}</Back>
+      {tpl ? <input {...stylex.props(s.tplName)} value={title} maxLength={80} aria-label="Template name" onChange={e => { setTitle(e.target.value); setDraft(d => ({ ...(d || f), name: e.target.value })); }} />
+        : <span {...stylex.props(s.crumbHere)}><b>{F.address || F.name}</b>{F.address && <span {...stylex.props(s.dimT)}>{F.name}</span>}</span>}
+      <span {...stylex.props(u.grow)} />
+      {!tpl && <><StageDots f={F} max={260} /><span {...stylex.props(s.dimT, s.hideI)}>{F.status === 'done' ? 'Finished ' + ago(F.done_at) : `${cur < 0 ? rs.length : cur + 1} of ${rs.length}`}</span>
+        <span {...stylex.props(s.hChip, s[('h_' + h.tone) as 'h_ok'])}>{h.label}</span></>}
+      {tpl ? <><button {...stylex.props(u.btn)} onClick={onBack}>Cancel</button><button {...stylex.props(u.btn, u.btnAcc)} disabled={busy} onClick={async () => { setBusy(true); const ok = await onSaveTpl?.(F); setBusy(false); if (ok) onBack(); }}>{busy ? 'Saving' : 'Save'}</button></>
+        : <button {...stylex.props(u.x)} aria-label="More" title="More" onClick={e => setMore(e.currentTarget)}><Icon name="more" px={16} /></button>}
+      {more && <Pop at={more} onClose={() => setMore(null)} onPick={v => v === 'tpl' ? asTpl() : remove()} items={[{ v: 'tpl', label: 'Save as a template', icon: <Icon name="copy" px={14} /> }, { v: 'rm', label: 'Remove this workflow', icon: <Icon name="bin" px={14} /> }]} />}
     </div>
-    <div {...stylex.props(s.box)}>
-      <span {...stylex.props(u.lab)}>Progress</span>
-      <div {...stylex.props(s.prog)}><Ring pct={pct} px={36} /><div><b {...stylex.props(s.big)}>{pct}%</b><div {...stylex.props(s.dimT)}>{progress(f)} of {f.steps.length} steps · {ready} ready</div></div></div>
-      {[...ppl.entries()].map(([who, p]) => <div key={who} {...stylex.props(s.person)}><Avatar name={who === 'Anyone' ? undefined : who} /><span {...stylex.props(s.pName)}>{who}</span><span {...stylex.props(s.dimT)}>{p.done}/{p.n}</span></div>)}
-    </div>
-    <div {...stylex.props(s.box)}>
-      <span {...stylex.props(u.lab)}>Activity</span>
-      {[...(f.activity || [])].reverse().slice(0, 4).map((a, i) => <div key={i} {...stylex.props(s.actMini)}><span>{ACT[a.what] || a.what}{a.step ? ' · ' + a.step : ''}</span><span {...stylex.props(s.dimT)}>{when(a.at)}</span></div>)}
-    </div>
-  </aside>;
+    {view === 'steps' ? <div {...stylex.props(s.split)}>
+        <div {...stylex.props(s.lineCol, big && s.lineColBig)}><StepLine f={F} openId={open} onOpen={id => { setStuckNow(false); if (!big && onFull) onFull(id); else setOpen(id); }} /></div>
+        {big && <div {...stylex.props(s.detail)}>{panel || <div {...stylex.props(u.empty)}>Pick a step</div>}</div>}</div>
+      : <div {...stylex.props(s.main)}>
+        {view === 'table' && <TableView f={F} onOpen={id => { setStuckNow(false); setOpen(id); }} onStuck={id => { setStuckNow(true); setOpen(id); }} openId={open} />}
+        {view === 'chart' && <Chart f={F} onOpen={setOpen} />}
+        {view === 'files' && <Files f={F} files={files} />}
+        {view === 'activity' && <div {...stylex.props(s.actWrap)}><ActLine acts={[...(F.activity || [])].reverse()} /></div>}</div>}
+    {(!big || view !== 'steps') && panel}
+    {askNode}
+  </div></EdCtx.Provider>;
 }
 
 function Chart({ f, onOpen }: { f: Flow; onOpen: (id: string) => void }) {
@@ -100,18 +91,18 @@ function Chart({ f, onOpen }: { f: Flow; onOpen: (id: string) => void }) {
       </div>; })}</div>)}
   </div>;
 }
-const nodeTag = (x: Step, lk: Look, late: boolean) => lk === 'stuck' ? <span {...stylex.props(s.tagBad)}>Stuck</span> : late ? <span {...stylex.props(s.tagBad)}>Overdue</span>
+const nodeTag = (x: Step, lk: Look, late: boolean) => lk === 'stuck' ? <span {...stylex.props(s.tagBad)}>Urgent</span> : late ? <span {...stylex.props(s.tagBad)}>Overdue</span>
   : lk === 'needsfile' ? <span {...stylex.props(s.tagWarn)}><Icon name="clip" px={11} />File</span> : lk === 'done' ? <span {...stylex.props(s.tag)}>{ago(x.done_at)}</span>
   : lk === 'ready' && dueText(x) ? <span {...stylex.props(s.tag)}>{dueText(x).replace(/^due /, '')}</span> : null;
 
 // Table (from Asana, monday.com, Trello and Notion, which all lay a listing out this way): the steps grouped by stage,
-// a stage being the steps that can happen at the same time, with Owner, a solid Status cell, Due, Blocked by and Files.
+// a stage being the steps that can happen at the same time, with Owner, a solid Status cell, Due and Files.
 function TableView({ f, onOpen, onStuck, openId }: { f: Flow; onOpen: (id: string) => void; onStuck: (id: string) => void; openId: string | null }) {
   const [adding, setAdding] = useState<number | null>(null), [n, setN] = useState(''), rs = rows(f.steps);
   const add = (stage: number) => { const name = n.trim(); if (!name) return; const before = rs[stage - 1] || [];
     setSteps(f, [...f.steps, { id: newId(f.steps), name, who: '', waits: before.map(x => x.id) }]); setN(''); };
   return <div {...stylex.props(s.table)} role="table" aria-label="Steps">
-    <div {...stylex.props(s.tr, s.th)} role="row"><span>Step</span><span>Owner</span><span>Status</span><span {...stylex.props(s.hideN)}>Due</span><span {...stylex.props(s.hideN)}>Blocked by</span><span {...stylex.props(s.hideN)}>Files</span></div>
+    <div {...stylex.props(s.tr, s.th)} role="row"><span>Step</span><span>Owner</span><span>Status</span><span {...stylex.props(s.hideN)}>Due</span><span {...stylex.props(s.hideN)}>Files</span></div>
     {[...rs, []].map((r, i) => (r.length > 0 || adding === i) && <div key={i} role="rowgroup">
       {r.length > 0 && <div {...stylex.props(s.stage)}><b>Stage {i + 1}</b><span {...stylex.props(s.dimT)}>{r.length > 1 ? `${r.length} at the same time` : ''}</span><span {...stylex.props(u.grow)} />
         <span {...stylex.props(s.dimT)}>{r.filter(finished).length}/{r.length}</span><button {...stylex.props(u.groupAdd)} aria-label={`Add a step to stage ${i + 1}`} onClick={() => setAdding(i)}><Icon name="plus" px={14} /></button></div>}
@@ -121,7 +112,7 @@ function TableView({ f, onOpen, onStuck, openId }: { f: Flow; onOpen: (id: strin
           <span {...stylex.props(s.ownerCell)}><Avatar name={x.who} /><span {...stylex.props(s.ellip, !x.who && s.mute)}>{x.who || 'Anyone'}</span></span>
           <span {...stylex.props(s.statusCell)}><StatusCell f={f} s={x} onStuck={() => onStuck(x.id)} /></span>
           <span {...stylex.props(s.hideN, s.ellip, late && s.badT)}>{look(x, f.steps) === 'done' ? ago(x.done_at) : late ? new Date(dueAt(x)!).toLocaleDateString('en-AU', { weekday: 'short', day: 'numeric', month: 'short' }) : dueText(x).replace(/^due /, '') || '—'}</span>
-          <span {...stylex.props(s.hideN, s.ellip, s.mute)}>{ws.length ? ws.map(w => w.name).join(', ') : '—'}</span>
+          
           <span {...stylex.props(s.hideN, s.mute)}>{(x.files || []).length ? <><Icon name="clip" px={12} /> {(x.files || []).length}</> : x.needs_doc ? <span {...stylex.props(s.warnT)}>Needed</span> : '—'}</span>
         </div>; })}
       {adding === i && <div {...stylex.props(s.tr, s.td)}><span {...stylex.props(s.nameCell)}><StatusIcon k="waiting" /><input {...stylex.props(u.ghostIn)} autoFocus value={n} maxLength={120} placeholder="Step name, then Enter"
@@ -144,16 +135,22 @@ function Files({ f, files }: { f: Flow; files: { x: WFile; step: Step | null }[]
   </div>;
 }
 
-function Activity({ f }: { f: Flow }) {
-  const list = [...(f.activity || [])].reverse();
-  return <div>{list.map((a, i) => <div key={i} {...stylex.props(u.row, s.actRow)}>
-    <span {...stylex.props(s.actDot, a.what === 'done' && s.aDone, a.what === 'stuck' && s.aBad)} />
-    <span {...stylex.props(u.rowName)}><b>{ACT[a.what] || a.what}</b>{a.step ? ' · ' + a.step : ''}{a.detail ? ' · ' + a.detail : ''}</span><span {...stylex.props(u.grow)} /><span {...stylex.props(u.due, s.actWhen)}>{when(a.at)}</span></div>)}
-    {!list.length && <div {...stylex.props(u.empty)}>Nothing yet</div>}</div>;
-}
-
 const s = stylex.create({
-  wrap: { display: 'flex', flexDirection: 'column', flexGrow: 1, minHeight: 0, minWidth: 0 },
+  wrap: { display: 'flex', flexDirection: 'column', flexGrow: 1, minHeight: 0, minWidth: 0, height: '100%' },
+  tabsRow: { display: 'flex', alignItems: 'center', gap: space.s3, paddingInline: space.s3, paddingBlock: space.s2, flexShrink: 0 },
+  owners: { display: { default: 'flex', '@media (max-width: 900px)': 'none' }, gap: space.s1 },
+  split: { display: 'flex', flexGrow: 1, minHeight: 0 },
+  lineCol: { flexGrow: 1, minWidth: 0, overflowY: 'auto', paddingTop: space.s2 },
+  lineColBig: { flexGrow: 0, width: 'min(560px, 48%)', flexShrink: 0, borderRightWidth: '1px', borderRightStyle: 'solid', borderRightColor: color.line },
+  detail: { flexGrow: 1, minWidth: 0, minHeight: 0, display: 'flex', flexDirection: 'column' },
+  actWrap: { padding: space.s4 },
+  tplName: { flexGrow: 1, minWidth: 0, height: '32px', paddingInline: space.s2, borderWidth: 0, outline: 'none', backgroundColor: { default: 'transparent', ':focus': color.surface }, color: color.text1, fontSize: size.md, fontWeight: 700, fontFamily: 'inherit' },
+  sd: { display: { default: 'flex', '@media (max-width: 700px)': 'none' }, alignItems: 'center', flexGrow: 1, minWidth: '80px' },
+  sdPart: { display: 'flex', alignItems: 'center', flexGrow: 1 }, sdFirst: { flexGrow: 0 },
+  sdLine: { flexGrow: 1, height: '3px', backgroundColor: color.lineStrong, display: 'block', minWidth: '6px' }, sdLineDone: { backgroundColor: color.done },
+  sdDot: { width: '10px', height: '10px', borderRadius: '50%', flexShrink: 0, display: 'block', backgroundColor: color.bg, boxShadow: `inset 0 0 0 2px ${color.lineStrong}` },
+  sdDone: { backgroundColor: color.done, boxShadow: 'none' }, sdNow: { backgroundColor: color.text1, boxShadow: 'none', width: '12px', height: '12px' },
+  hideI: { display: { default: 'inline', '@media (max-width: 700px)': 'none' } },
   top: { display: 'flex', alignItems: 'center', gap: space.s3, height: '44px', paddingInline: space.s4, borderBottomWidth: '1px', borderBottomStyle: 'solid', borderBottomColor: color.line, flexShrink: 0, minWidth: 0 },
   sep: { color: color.text4 },
   crumbHere: { display: { default: 'inline-flex', '@media (max-width: 700px)': 'none' }, alignItems: 'center', gap: space.s2, fontSize: size.sm, fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', marginRight: space.s4, minWidth: 0 },
@@ -162,7 +159,7 @@ const s = stylex.create({
   hero: { display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: space.s4, paddingInline: space.s5, paddingTop: space.s5, paddingBottom: space.s4 },
   heroWords: { display: 'flex', flexDirection: 'column', gap: '2px', minWidth: 0, flexGrow: 1 },
   table: { display: 'flex', flexDirection: 'column', paddingInline: space.s5, paddingBottom: space.s6 },
-  tr: { display: 'grid', gridTemplateColumns: { default: 'minmax(220px, 2.4fr) minmax(120px, 1fr) 120px 96px minmax(120px, 1.4fr) 64px', '@media (max-width: 700px)': 'minmax(0, 1fr) 40px 96px' }, alignItems: 'center', columnGap: space.s4, minHeight: '36px', paddingInline: space.s3, fontSize: size.sm },
+  tr: { display: 'grid', gridTemplateColumns: { default: 'minmax(220px, 2.4fr) minmax(120px, 1fr) 120px 96px 64px', '@media (max-width: 700px)': 'minmax(0, 1fr) 40px 96px' }, alignItems: 'center', columnGap: space.s4, minHeight: '36px', paddingInline: space.s3, fontSize: size.sm },
   th: { minHeight: '32px', color: color.text3, fontSize: size.xs, fontWeight: 600, borderBottomWidth: '1px', borderBottomStyle: 'solid', borderBottomColor: color.line },
   td: { borderBottomWidth: '1px', borderBottomStyle: 'solid', borderBottomColor: color.line, cursor: 'pointer', backgroundColor: { default: 'transparent', ':hover': color.hover }, outline: 'none' },
   trOn: { backgroundColor: { default: color.selected, ':hover': color.selected } },

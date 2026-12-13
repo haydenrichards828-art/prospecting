@@ -33,7 +33,7 @@ const s = stylex.create({
 });
 
 type Col = { name: string; items: [string | number, string][] };
-export function TimeWheel({ at, title, iso, day, auto, label = 'Book', onGo, onSkip, onClose }: { at: HTMLElement; title: string; iso?: string; day?: string; auto?: boolean; label?: string;
+export function TimeWheel({ at, title, iso, day, auto, fresh, label = 'Book', onGo, onSkip, onClose }: { at: HTMLElement; title: string; iso?: string; day?: string; auto?: boolean; fresh?: boolean; label?: string;
   onGo: (localSydney: string) => void; onSkip?: (day: string) => void; onClose: () => void }) {
   const today = sydInput(new Date()).slice(0, 10);
   const start = (() => { let k = day, h = 10, mi = 0;
@@ -59,7 +59,7 @@ export function TimeWheel({ at, title, iso, day, auto, label = 'Book', onGo, onS
     if (c === 1 && (+n[1] < 12 ? 'am' : 'pm') !== n[3]) { n[3] = +n[1] < 12 ? 'am' : 'pm'; requestAnimationFrame(() => els.current[3]?.scrollTo({ top: (n[3] === 'am' ? 0 : 1) * ROW })); }
     if (c === 3 && (+n[1] < 12) !== (n[3] === 'am')) { n[1] = +n[1] % 12 + (n[3] === 'pm' ? 12 : 0); requestAnimationFrame(() => els.current[1]?.scrollTo({ top: +n[1] * ROW })); }
     vr.current = n; setV(n); }
-  const save = () => { const x = local(); if (auto && x === first.current) return onClose(); onGo(x); };
+  const save = () => { const x = local(); if (auto && !fresh && x === first.current) return onClose(); onGo(x); };
 
   useLayoutEffect(() => { cols.forEach((_, c) => els.current[c]?.scrollTo({ top: idx(c) * ROW })); }, []);   // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { const k = (e: KeyboardEvent) => { const n = ({ ArrowUp: -1, ArrowDown: 1 } as Record<string, number>)[e.key];
