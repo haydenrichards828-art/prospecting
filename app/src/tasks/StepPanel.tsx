@@ -14,7 +14,7 @@ import { ActLine } from './Line';
 import { StageDots } from './FlowView';
 import { useEd } from './ed';
 
-export function StepPanel({ f, x, onClose, onOpenFlow, stuckNow, inline, focus }: { f: Flow; x: Step; onClose: () => void; onOpenFlow?: () => void; stuckNow?: boolean; inline?: boolean; focus?: boolean }) {
+export function StepPanel({ f, x, onClose, onOpenFlow, stuckNow, inline, focus, onFull }: { f: Flow; x: Step; onClose: () => void; onOpenFlow?: () => void; stuckNow?: boolean; inline?: boolean; focus?: boolean; onFull?: () => void }) {
   const ed = useEd(), lk = look(x, f.steps), late = overdue(x, f.steps), pick = useRef<HTMLInputElement>(null);
   const [menu, setMenu] = useState<{ at: HTMLElement; kind: 'who' | 'waits' } | null>(null), [stuck, setStuck] = useState(!!stuckNow), [reason, setReason] = useState('');
   const [name, setName] = useState(x.name), [note, setNote] = useState(x.note || ''), [who, setWho] = useState(''), [due, setDue] = useState(x.due_days ? String(x.due_days) : ''), [chk, setChk] = useState('');
@@ -33,7 +33,8 @@ export function StepPanel({ f, x, onClose, onOpenFlow, stuckNow, inline, focus }
   const head = <div {...stylex.props(s.head)}>
     {!inline && <><button {...stylex.props(s.crumb)} onClick={onOpenFlow} disabled={!onOpenFlow}><Icon name={f.icon} px={14} /><span {...stylex.props(s.crumbT)}>{f.address || f.name}</span></button><span {...stylex.props(s.sep)}>›</span></>}
     <span {...stylex.props(s.crumbT, s.dim)}>{si >= 0 ? (rs[si].some(y => y.stage) ? `${stageName(rs[si], si)} · Stage ${si + 1}` : `Stage ${si + 1}`) : ''}</span>
-    <span {...stylex.props(u.grow)} />{!inline && <button {...stylex.props(u.x)} aria-label="Close" onClick={onClose}><Icon name="x" px={16} /></button>}</div>;
+    <span {...stylex.props(u.grow)} />{onFull && <button {...stylex.props(u.x)} aria-label="Full screen" title="Full screen" onClick={onFull}><Icon name="grow" px={15} /></button>}
+    {!inline && <button {...stylex.props(u.x)} aria-label="Close" onClick={onClose}><Icon name="x" px={16} /></button>}</div>;
   const body = <div {...stylex.props(s.body)}>
     {focus && <FlowCard f={f} si={si} rs={rs} onOpenFlow={onOpenFlow} />}
     <div {...stylex.props(s.titleRow)}>{!ed.tpl && <CircleButton f={f} s={x} px={26} />}

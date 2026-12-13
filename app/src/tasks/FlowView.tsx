@@ -30,7 +30,7 @@ export function StageDots({ f, max }: { f: Flow; max?: number }) {
       <i title={stageName(r, i)} {...stylex.props(s.sdDot, i < at && s.sdDone, i === at && s.sdNow)} /></span>)}</span>;
 }
 
-export function FlowView({ f, onBack, openStep, tpl, onSaveTpl }: { f: Flow; onBack: () => void; openStep?: string | null; tpl?: boolean; onSaveTpl?: (f: Flow) => Promise<boolean> }) {
+export function FlowView({ f, onBack, openStep, tpl, onSaveTpl, onFull }: { f: Flow; onBack: () => void; openStep?: string | null; tpl?: boolean; onSaveTpl?: (f: Flow) => Promise<boolean>; onFull?: (step: string) => void }) {
   const big = useWide(), view: View = 'steps', [more, setMore] = useState<HTMLElement | null>(null);
   const [open, setOpen] = useState<string | null>(openStep || (big ? firstStep(f) : null)), [stuckNow, setStuckNow] = useState(false), [askNode, ask] = useAsk();
   // a template is edited here too; its changes stay on this page until Save
@@ -41,7 +41,7 @@ export function FlowView({ f, onBack, openStep, tpl, onSaveTpl }: { f: Flow; onB
   const asTpl = async () => { const t = await saveTpl({ name: F.name, icon: F.icon, steps: F.steps.map(({ state: _s, done_at: _d, ready_at: _r, files: _f, reason: _re, date: _dt, ...x }) => ({ ...x, checks: x.checks?.map(c => ({ id: c.id, name: c.name })) })) }); if (t) toast(`Saved as the ${t.name} template`); };
   const h = health(F), step = open ? F.steps.find(s => s.id === open) : null, rs = rows(F.steps), cur = rs.findIndex(r => !r.every(finished));
   const owners = [...new Set(F.steps.map(x => (x.who || '').trim()).filter(Boolean))];
-  const panel = step && <StepPanel key={step.id + (stuckNow ? 's' : '')} f={F} x={step} stuckNow={stuckNow} inline={big && view === 'steps'} onClose={() => { setOpen(null); setStuckNow(false); }} />;
+  const panel = step && <StepPanel key={step.id + (stuckNow ? 's' : '')} f={F} x={step} stuckNow={stuckNow} inline={big && view === 'steps'} onFull={!tpl && onFull ? () => onFull(step.id) : undefined} onClose={() => { setOpen(null); setStuckNow(false); }} />;
   return <EdCtx.Provider value={ed}><div {...stylex.props(s.wrap)}>
     <div {...stylex.props(s.top)}>
       <Back onClick={onBack} label={tpl ? 'Back to templates' : 'Back to all workflows'} px={14}>{tpl ? 'Templates' : 'Workflows'}</Back>

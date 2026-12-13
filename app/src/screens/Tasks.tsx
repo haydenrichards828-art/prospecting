@@ -39,10 +39,10 @@ export function TasksScreen() {
   if (!B.loaded) return <Skeleton rows={6} />;
   if (editTpl !== undefined) { const t = editTpl, fake: Flow = { id: -(t?.id || 1), name: t?.name || 'New template', icon: t?.icon || 'check', steps: t?.steps.map(x => ({ ...x })) || [{ id: 'a', name: 'First step', who: '', waits: [] }], status: 'running', started_at: new Date().toISOString() };
     return <FlowView key={'t' + (t?.id || 'new')} tpl f={fake} onBack={() => setEditTpl(undefined)} onSaveTpl={async d => !!await saveTpl({ id: t?.id, key: t?.key, name: d.name.trim() || 'New template', icon: d.icon, steps: d.steps })} />; }
-  if (flow) return <FlowView key={flow.id} f={flow} openStep={open?.step} onBack={() => setOpen(null)} />;
+  if (flow && !(stepF && stepS)) return <FlowView key={flow.id} f={flow} openStep={open?.step} onBack={() => setOpen(null)} onFull={id => setStep({ f: flow.id, s: id })} />;
   // one task open: it fills the screen; where it sits is one line at the top
   if (stepF && stepS) return <div {...stylex.props(s.wrap)}>
-    <div {...stylex.props(s.pageTop)}><Back onClick={() => setStep(null)} label="Back to tasks" px={14}>Tasks</Back></div>
+    <div {...stylex.props(s.pageTop)}><Back onClick={() => { if (open && open.id === stepF.id) setOpen({ id: stepF.id, step: stepS.id }); setStep(null); }} label={open && open.id === stepF.id ? 'Back to the workflow' : 'Back to tasks'} px={14}>{open && open.id === stepF.id ? (stepF.address || stepF.name) : 'Tasks'}</Back></div>
     <div {...stylex.props(s.body)}><StepPanel key={stepF.id + stepS.id} focus f={stepF} x={stepS} onClose={() => setStep(null)} onOpenFlow={stepF.steps.length > 1 ? () => { setStep(null); setOpen({ id: stepF.id, step: stepS.id }); } : undefined} /></div></div>;
   return <div {...stylex.props(s.wrap)}>
     {/* one row (Hayden, 14 Dec: simplify): whose tasks, and find. Tasks and workflows share one list. New is the + at the top. */}
@@ -57,7 +57,7 @@ export function TasksScreen() {
     {B.error && <div {...stylex.props(s.err)}><Icon name="warn" px={16} />{B.error}</div>}
     <div {...stylex.props(s.body)}>
       <AddTask tpl={B.tpls.find(t => t.key === 'task')} names={[...new Set([...ppl.map(p => p[0]).filter(n => n !== 'Anyone'), 'Agent', 'Associate'])]} who={who} />
-      {!live.length ? <Empty line="Nothing to do yet" action="Start a workflow" onClick={() => setStart({})} /> : <MyTasks items={shown} onOpen={x => setStep({ f: x.f.id, s: x.s.id })} searching={!!ql}
+      {!live.length ? <Empty line="Nothing to do yet" action="Start a workflow" onClick={() => setStart({})} /> : <MyTasks items={shown} onOpen={x => x.f.steps.length > 1 ? setOpen({ id: x.f.id, step: x.s.id }) : setStep({ f: x.f.id, s: x.s.id })} searching={!!ql}
         flows={flowsShown} onOpenFlow={f => setOpen({ id: f.id })} />}
     </div>
     {start && <StartSheet tpls={B.tpls} first={start.t} at={start.at} onEditTpl={t => { setStart(null); setEditTpl(t); }} onClose={() => setStart(null)} onStarted={f => { setStart(null); if (f && f.steps.length > 1) setOpen({ id: f.id }); }} />}
