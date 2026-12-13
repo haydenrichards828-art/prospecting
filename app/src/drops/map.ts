@@ -85,7 +85,7 @@ const TILE_URL = API.replace(/\/functions\/v1\/api$/, '') + '/storage/v1/object/
 function blds(m: GLMap) { if (isDemo() || m.getSource('bld')) return;
   m.addSource('bld', { type: 'vector', tiles: [TILE_URL], minzoom: 14, maxzoom: 15, bounds: [150.70, -34.62, 150.98, -34.23], attribution: 'Houses © Overture Maps' });
   const DROP: Ex = ['boolean', ['feature-state', 'd'], false], BEST: Ex = ['boolean', ['feature-state', 'b'], false], fade = (z: number): Ex => ['interpolate', ['linear'], ['zoom'], z, 0, z + .4, 1];
-  m.addLayer({ id: 'bld-fill', type: 'fill', source: 'bld', 'source-layer': 'b', minzoom: BLD_Z, paint: { 'fill-color': ['case', DROP, MAP.done, BEST, MAP.bldBest, MAP.bldFill], 'fill-opacity': ['interpolate', ['linear'], ['zoom'], BLD_Z, 0, BLD_Z + .4, .95] } });
+  m.addLayer({ id: 'bld-fill', type: 'fill', source: 'bld', 'source-layer': 'b', minzoom: BLD_Z, paint: { 'fill-color': ['case', ['boolean', ['feature-state', 'h'], false], MAP.pin, DROP, MAP.done, BEST, MAP.bldBest, MAP.bldFill], 'fill-opacity': ['interpolate', ['linear'], ['zoom'], BLD_Z, 0, BLD_Z + .4, .95] } });
   m.addLayer({ id: 'bld-line', type: 'line', source: 'bld', 'source-layer': 'b', minzoom: BLD_Z, paint: { 'line-color': ['case', BEST, MAP.pin, MAP.bldLine], 'line-width': ['case', BEST, 1.6, .7], 'line-opacity': fade(BLD_Z) } });
   m.addLayer({ id: 'bld-num', type: 'symbol', source: 'bld', 'source-layer': 'b', minzoom: 16.4, layout: { 'text-field': ['coalesce', ['get', 'n'], ''], 'text-font': ['Noto Sans Medium'], 'text-size': ['interpolate', ['linear'], ['zoom'], 16.4, 10, 18, 13, 19, 15], 'text-max-width': 6, 'text-padding': 1 },
     paint: { 'text-color': ['case', DROP, MAP.numDrop, MAP.num], 'text-halo-color': MAP.numHalo, 'text-halo-width': .8, 'text-opacity': fade(16.4) } });
@@ -95,8 +95,8 @@ function blds(m: GLMap) { if (isDemo() || m.getSource('bld')) return;
   let mt = 0; m.on('movestart', () => clearTimeout(mt)); m.on('moveend', () => { clearTimeout(mt); mt = window.setTimeout(() => { if (!m.isMoving()) { bstate(); prefetch(m); } }, 120); }); prefetch(m); }
 const vst = new Map<number, number>(), vsth = new Map<number, boolean>();
 function bstate(all = false) { const m = S.m; if (!m || !m.getSource('bld') || m.getZoom() < 14.8) return; const best = new Set(dropRows().filter(x => !isDropped(x)).map(x => x.id));
-  for (const f of m.querySourceFeatures('bld', { sourceLayer: 'b' })) { if (f.id == null || !f.properties.p) continue; const p = String(f.properties.p).split(',').map(Number), d = p.every(hDropped), b = !d && p.some(x => best.has(x)), v = (d ? 1 : 0) | (b ? 2 : 0);
-    if (vst.get(+f.id) !== v || all) { m.setFeatureState({ source: 'bld', sourceLayer: 'b', id: f.id }, { d, b }); vst.set(+f.id, v); } }
+  for (const f of m.querySourceFeatures('bld', { sourceLayer: 'b' })) { if (f.id == null || !f.properties.p) continue; const p = String(f.properties.p).split(',').map(Number), d = p.every(hDropped), b = !d && p.some(x => best.has(x)), h = !d && p.some(x => hiIds.has(x)), v = (d ? 1 : 0) | (b ? 2 : 0) | (h ? 4 : 0);
+    if (vst.get(+f.id) !== v || all) { m.setFeatureState({ source: 'bld', sourceLayer: 'b', id: f.id }, { d, b, h }); vst.set(+f.id, v); } }
   for (const f of m.querySourceFeatures('bld', { sourceLayer: 'h' })) { if (f.id == null) continue; const d = hDropped(+f.id); if (vsth.get(+f.id) !== d || all) { m.setFeatureState({ source: 'bld', sourceLayer: 'h', id: f.id }, { d }); vsth.set(+f.id, d); } } }
 const pre = new Set<string>();
 function prefetch(m: GLMap) { if (m.getZoom() < 12.5) return; const b = m.getBounds(), w = b.getEast() - b.getWest(), h = b.getNorth() - b.getSouth();
@@ -127,7 +127,7 @@ export async function mountMap(el: HTMLElement, askFn: (q: string, ok: string) =
   new ResizeObserver(() => { try { if (host.offsetWidth && host.isConnected && host.parentElement?.id !== 'dp-park') { lastSize = [host.offsetWidth, host.offsetHeight]; m.resize(); } } catch { /* gone */ } }).observe(host);
   m.on('load', () => { if (S.m !== m) return;
     m.addSource('streets', { type: 'geojson', data: streetFeatures(), tolerance: .6, maxzoom: 15 }); m.addSource('pins', { type: 'geojson', data: pinFeatures(), maxzoom: 14 });
-    for (const id of ['hi', 'ext', 'walk']) m.addSource(id, { type: 'geojson', data: FC() });
+    for (const id of ['hi', 'hh', 'ext', 'walk']) m.addSource(id, { type: 'geojson', data: FC() });
     const H = MAP.heat; m.addLayer({ id: 'heat', type: 'heatmap', source: 'pins', filter: ['==', ['get', 'd'], 0], maxzoom: 19, paint: { 'heatmap-weight': ['max', .15, ['get', 't']], 'heatmap-intensity': ['interpolate', ['linear'], ['zoom'], 10, .6, 16, 1.6],
       'heatmap-radius': ['interpolate', ['exponential', 1.6], ['zoom'], 10, 10, 13, 22, 16, 44, 18, 90], 'heatmap-color': ['interpolate', ['linear'], ['heatmap-density'], 0, H[0], .15, H[1], .35, H[2], .55, H[3], .75, H[4], 1, H[5]], 'heatmap-opacity': .8 } });
     m.addLayer({ id: 'streets', type: 'line', source: 'streets', layout: { 'line-cap': 'round', 'line-join': 'round', 'line-sort-key': ['get', 'rank'] }, paint: { 'line-color': ['match', ['get', 'tier'], 'most', MAP.most, 'likely', MAP.likely, 'some', MAP.some, 'done', MAP.done, MAP.rest], 'line-opacity': ['match', ['get', 'tier'], 'rest', .45, 'done', .8, .9], 'line-width': zw(1) } });
@@ -142,9 +142,13 @@ export async function mountMap(el: HTMLElement, askFn: (q: string, ok: string) =
     m.addLayer({ id: 'walk-casing', type: 'line', source: 'walk', filter: ['==', ['get', 'k'], 'route'], layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': MAP.walkCase, 'line-width': ['interpolate', ['linear'], ['zoom'], 13, 6, 17, 10] } });
     m.addLayer({ id: 'walk-line', type: 'line', source: 'walk', filter: ['==', ['get', 'k'], 'route'], layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': MAP.walkLine, 'line-width': ['interpolate', ['linear'], ['zoom'], 13, 3.5, 17, 6] } });
     m.addLayer({ id: 'ext-dot', type: 'circle', source: 'ext', paint: { 'circle-radius': ['get', 'r'], 'circle-color': ['get', 'c'], 'circle-stroke-color': ['get', 'sc'], 'circle-stroke-width': ['get', 'sw'] } });
+    m.addLayer({ id: 'hh', type: 'circle', source: 'hh', paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 13, 6, 16, 11, 18, 14], 'circle-color': ['case', ['==', ['get', 'd'], 1], MAP.done, MAP.pin], 'circle-stroke-color': MAP.white, 'circle-stroke-width': 2 } });
+    m.addLayer({ id: 'hh-n', type: 'symbol', source: 'hh', minzoom: 14.5, layout: { 'text-field': ['get', 'n'], 'text-font': ['Noto Sans Medium'], 'text-size': 11, 'text-allow-overlap': true }, paint: { 'text-color': MAP.white } });
     sync(); extras();
-    m.on('click', e => { const layers = ['pins', 'ext-dot', 'bld-fill', 'bld-loose', 'streets-hit'].filter(id => m.getLayer(id) && m.getLayoutProperty(id, 'visibility') !== 'none');
+    m.on('click', e => { const layers = ['hh', 'pins', 'ext-dot', 'bld-fill', 'bld-loose', 'streets-hit'].filter(id => m.getLayer(id) && m.getLayoutProperty(id, 'visibility') !== 'none');
       const hit = m.queryRenderedFeatures([[e.point.x - 6, e.point.y - 6], [e.point.x + 6, e.point.y + 6]], { layers });
+      const hh = hit.find(h => h.layer.id === 'hh'); if (hh) { toggleDrop([+hh.properties.id], hh.properties.d === 1); return; }
+      if (HL.on) { const st = hit.find(h => h.layer.id === 'streets-hit'); if (st) { const x = D.streets[st.properties.i]; if (x) zoomTo({ k: `${x.street}, ${x.suburb}`, n: x.n, avg: 0, ids: x.ids || [], pts: [] }, -1, false); return; } }
       const f = hit.find(h => h.layer.id === 'pins') || hit.find(h => h.layer.id === 'bld-fill' || h.layer.id === 'bld-loose') || hit.find(h => h.layer.id === 'ext-dot') || hit.find(h => h.layer.id === 'streets-hit');
       if (!f) { clearHi(); pop?.remove(); return; }
       if (f.layer.id === 'bld-fill') { if (!f.properties.p && m.getZoom() < 15) { showPop(m, e.lngLat, popEl('House', [{ grey: 'Zoom in a little to pick this house' }]), '220px'); return; } housePop(m, e.lngLat, f.properties.p ? String(f.properties.p).split(',').map(Number) : [], f.properties.n); return; }
@@ -152,7 +156,7 @@ export async function mountMap(el: HTMLElement, askFn: (q: string, ok: string) =
       if (f.layer.id === 'pins') { pinPop(m, (f.geometry as Raw).coordinates, f.properties.b); return; }
       if (f.layer.id === 'ext-dot') { const x = JSON.parse(f.properties.pop); showPop(m, (f.geometry as Raw).coordinates, popEl(x.t, x.l)); return; }
       streetPop(m, e.lngLat, f.properties.i, f.properties.tier); });
-    for (const id of ['pins', 'bld-fill', 'bld-loose', 'ext-dot', 'streets-hit']) { m.on('mouseenter', id, () => { m.getCanvas().style.cursor = 'pointer'; }); m.on('mouseleave', id, () => { m.getCanvas().style.cursor = ''; }); }
+    for (const id of ['hh', 'pins', 'bld-fill', 'bld-loose', 'ext-dot', 'streets-hit']) { m.on('mouseenter', id, () => { m.getCanvas().style.cursor = 'pointer'; }); m.on('mouseleave', id, () => { m.getCanvas().style.cursor = ''; }); }
     m.on('moveend', labels); }); }
 
 // layers on or off from Filters, street colours, fresh data after a drop is marked
@@ -161,7 +165,7 @@ export function sync() { const m = S.m; if (!m || !m.getSource('pins')) return; 
   const vis = (id: string, on: boolean) => { if (m.getLayer(id)) m.setLayoutProperty(id, 'visibility', on && !S.walk ? 'visible' : 'none'); };
   vis('pins', V.lays.has('pins')); vis('heat', V.lays.has('heat') && !GL.light); ['streets', 'streets-done', 'streets-hit'].forEach(id => vis(id, V.lays.has('streets')));
   const shown = [...V.tiers]; m.setFilter('streets', ['in', ['get', 'tier'], ['literal', shown]]); m.setFilter('streets-hit', ['in', ['get', 'tier'], ['literal', shown]]);
-  m.setFilter('streets-done', ['all', ['==', ['get', 'tier'], 'done'], ['in', 'done', ['literal', shown]]]); bstate(true); }
+  m.setFilter('streets-done', ['all', ['==', ['get', 'tier'], 'done'], ['in', 'done', ['literal', shown]]]); bstate(true); houses(); }
 const k = (v: number) => v >= 1e6 ? '$' + (v / 1e6).toFixed(2).replace(/0$/, '').replace(/\.0$/, '') + 'm' : '$' + Math.round(v / 1e3) + 'k';
 export const extraCounts = () => ({ pipe: (S.pipe || []).filter(x => x.lat != null && ['appraisal', 'listed'].includes(x.stage)).length, sales: S.sales ? S.sales.length : null });
 // our appraisals and listings, and recent sales, as dots
@@ -182,13 +186,24 @@ function labels() { const m = S.m; if (!m) return; const old = S.labels, next = 
   old.forEach((mk, key) => { if (!next.has(key)) mk.remove(); }); S.labels = next; }
 
 // tapping a street or suburb in the list lights it up
-export function clearHi() { (S.m?.getSource('hi') as GeoJSONSource | undefined)?.setData(FC()); hiCb?.(-1); }
+export function clearHi() { (S.m?.getSource('hi') as GeoJSONSource | undefined)?.setData(FC()); HL.k = null; houses(); hiCb?.(-1); }
+// Highlight (Hayden, 13 Dec: people may not do the whole street): the street lit up and every house on it as a numbered
+// dot, blue to drop, grey dropped. Tap a house to tick it, tap again to undo. With Highlight on, tapping a street on the
+// map highlights it instead of opening its details.
+export const HL: { on: boolean; k: string | null } = { on: false, k: null };
+let hiIds = new Set<number>();
+function houses() { const m = S.m, src = m?.getSource('hh') as GeoJSONSource | undefined; if (!src) return; const k = HL.k;
+  if (!k) { hiIds = new Set(); src.setData(FC()); bstate(true); return; }
+  const one = D.streets.filter(st => `${st.street}, ${st.suburb}` === k), ids = new Set<number>(one.flatMap(st => st.ids || [])), rows = ids.size ? D.drops.filter(x => ids.has(x.id)) : focusRowsFor(k);
+  hiIds = new Set(rows.map(x => x.id)); bstate(true);
+  src.setData(FC(rows.filter(x => x.lat != null).map(x => ({ type: 'Feature', properties: { id: x.id, d: isDropped(x) ? 1 : 0, n: [x.unit && x.unit + '/', x.house_number].filter(Boolean).join('') }, geometry: { type: 'Point', coordinates: [x.lng, x.lat] } })))); }
+const focusRowsFor = (k: string) => { const [st, sub] = k.split(', '); return D.drops.filter(x => x.street === st && (x.suburb === sub || /^around /.test(sub || ''))); };
 let hiCb: ((i: number) => void) | null = null; export const onHi = (f: (i: number) => void) => { hiCb = f; };
-export function zoomTo(g: Group, i: number) { const m = S.m; if (!m) return;
+export function zoomTo(g: Group, i: number, fit = true) { const m = S.m; if (!m) return; HL.k = g.k.includes(', ') ? g.k : null; houses();
   const one = D.streets.filter(st => `${st.street}, ${st.suburb}` === g.k), paths: number[][][] = (one.length ? one : D.streets.filter(st => st.suburb === g.k)).flatMap(st => st.paths || []);
   (m.getSource('hi') as GeoJSONSource | undefined)?.setData(FC(paths.map(p => ({ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: p } }))));
   const all = paths.length ? paths.flat() : g.pts.map(([a, b]) => [b, a]);
-  if (all.length) { const bb = all.reduce((a, p) => [Math.min(a[0], p[0]), Math.min(a[1], p[1]), Math.max(a[2], p[0]), Math.max(a[3], p[1])], [180, 90, -180, -90]); m.fitBounds([[bb[0], bb[1]], [bb[2], bb[3]]], { padding: 60, maxZoom: 17, duration: 700 }); }
+  if (all.length && fit) { const bb = all.reduce((a, p) => [Math.min(a[0], p[0]), Math.min(a[1], p[1]), Math.max(a[2], p[0]), Math.max(a[3], p[1])], [180, 90, -180, -90]); m.fitBounds([[bb[0], bb[1]], [bb[2], bb[3]]], { padding: 60, maxZoom: 17, duration: 700 }); }
   hiCb?.(i); }
 
 // the walk on the map: the streets glow, the route is a blue line, numbered stops, Start and Finish
