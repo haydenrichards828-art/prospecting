@@ -18,14 +18,14 @@
 })();
 
 // 13 Dec, Calls in the new version: ?call=ID&do=text|solicitor|edit opens that person on the call screen and then the
-// part not rebuilt yet; ?tab=settings or ?tab=calls&do=booked opens those screens.
+// part not rebuilt yet; ?tab=settings (&do=integrations|import) or ?tab=calls&do=booked opens those screens.
 (function(){
   const q = new URLSearchParams(location.search), call = +q.get('call'), tab = q.get('tab'), what = q.get('do'), el = +q.get('elist'); if (!call && !tab && !el && what !== 'newsheet') return;
   history.replaceState(null, '', location.pathname + location.hash);
   let n = 0; const t = setInterval(() => { if (++n > 60) return clearInterval(t); if (!S.token || typeof go !== 'function') return;
     if (call && !(typeof queue === 'function' && queue().some(x => x.property_id === call))) return;
     clearInterval(t); try {
-      if (tab === 'settings') return go('settings');
+      if (tab === 'settings'){ go('settings'); if (what === 'integrations') setTimeout(() => window.set76 && set76('int'), 300); else if (what === 'import') setTimeout(() => window.setImport && setImport(), 300); return; }
       if (what === 'newsheet'){ go('calls'); return setTimeout(() => window.newSheet5 && newSheet5(), 300); }
       if (el){ go('calls'); return setTimeout(() => window.openEList && openEList(el), 300); }
       if (tab === 'calls' && what === 'booked') { go('calls'); return setTimeout(() => window.upcomingCB && upcomingCB(), 300); }

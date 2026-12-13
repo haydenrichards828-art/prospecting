@@ -35,4 +35,5 @@ echo "23. Add a person: every kind sends exactly what the current app sends (too
 echo "24. The deal on a person: results, No decision, source and How did it go? send what the current app sends (tools/deal_requests.js)"; $W node tools/deal_requests.js || ok=0
 echo "25. Text them, Refer and the message after an appraisal send what the current app sends (tools/text_requests.js)"; $W node tools/text_requests.js || ok=0
 echo "26. Messages sends what the current app sends: reply, Mark done, scheduled texts (tools/messages_requests.js)"; $W node tools/messages_requests.js || ok=0
+echo "27. Settings sends what the current app sends (tools/settings_requests.js)"; $W node tools/settings_requests.js || ok=0
 [ $ok = 1 ] && echo "All checks passed." || { echo "Something failed above."; exit 1; }

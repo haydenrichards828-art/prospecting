@@ -244,6 +244,7 @@ function Booked({ c }: { c: Calls }) {
   useEffect(() => { if (isDemo() || Date.now() - bookedAt < 120000) return; bookedAt = Date.now(); send('upcoming_callbacks', {}).then(x => { bookedN = (x.rows || []).length; tick(t => t + 1); }).catch(() => {}); }, []);
   const load = async () => { setRows(null); try { const x = isDemo() ? { rows: c.callbacks.map(cb => ({ ...cb, call_id: cb.call_id })) } : await send('upcoming_callbacks', {}); setRows(x.rows || []); bookedN = (x.rows || []).length; } catch (e) { toast((e as Error).message); setOpen(false); } };
   const show = () => { if (bookedN === 0) return toast('No call backs booked'); setOpen(true); load(); };
+  useEffect(() => { const f = () => { setOpen(true); load(); }; addEventListener('v2booked', f); return () => removeEventListener('v2booked', f); });   // Settings, Booked call backs
   const fmt = (d: string) => new Date(d).toLocaleString('en-AU', { timeZone: 'Australia/Sydney', weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
   const save = async () => { const x = move!; if (!v) return toast('Pick a date and time');
     if (x.reminder_id) { try { if (!isDemo()) await send('reminder', { id: x.reminder_id, callback_at: sydToISO(v) }); } catch (e) { return toast((e as Error).message); } toast('Call back moved to ' + fmt(sydToISO(v))); setMove(null); refreshCalls(); return load(); }

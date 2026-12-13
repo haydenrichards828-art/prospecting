@@ -14,12 +14,13 @@ import { Buttons } from './screens/Buttons';
 import { CallsScreen, CallProgress } from './screens/Calls';
 import { useNav, setNav, startTodayPoll } from './calls/store';
 import { MessagesScreen } from './screens/Messages';
-import { tabFocus } from './messages/store';
+import { tabFocus, box } from './messages/store';
+import { SettingsScreen } from './screens/Settings';
 import { ColourEditor } from './screens/ColourEditor';
 import { applyColours } from './colours';
 
-type Tab = 'calls' | 'board' | 'leads' | 'appraisal' | 'listed' | 'sold' | 'messages';
-const TITLE: Record<Tab, string> = { calls: 'Calls', board: 'Pipeline', leads: 'Leads', appraisal: 'Appraisals', listed: 'Listings', sold: 'Sold', messages: 'Messages' };
+type Tab = 'calls' | 'board' | 'leads' | 'appraisal' | 'listed' | 'sold' | 'messages' | 'settings';
+const TITLE: Record<Tab, string> = { calls: 'Calls', board: 'Pipeline', leads: 'Leads', appraisal: 'Appraisals', listed: 'Listings', sold: 'Sold', messages: 'Messages', settings: 'Settings' };
 
 export default function App() {
   const q = new URLSearchParams(location.search);
@@ -36,7 +37,7 @@ export default function App() {
   useEffect(() => { const t = startTodayPoll(); return () => clearInterval(t); }, []);
   const toLead = (id: number) => { leads.refresh(); setTab('leads'); setPick({ lead: id }); };
   const who = (id?: number | null) => id == null ? undefined : (leads.data || []).find(x => x.id === id) || leads.more.find(x => x.id === id);
-  const lead = tab === 'calls' || tab === 'messages' ? undefined : who(pick.lead), dealRow = !lead && pick.deal ? pipe.find(x => x.property_id === pick.deal) : undefined;
+  const lead = tab === 'calls' || tab === 'messages' || tab === 'settings' ? undefined : who(pick.lead), dealRow = !lead && pick.deal ? pipe.find(x => x.property_id === pick.deal) : undefined;
   const close = () => setPick({});
   if (q.get('view') === 'buttons') return <Buttons />;
   const leadsGate = (node: ReactNode) => leads.data ? node : leads.signedOut ? <Empty line="Signed out" action="Sign in" onClick={() => { location.href = '../index.html'; }} /> : leads.error ? <Empty line={leads.error} action="Retry" onClick={() => location.reload()} /> : <Skeleton rows={8} />;
@@ -51,7 +52,8 @@ export default function App() {
       <NavItem label="Sold" sub on={tab === 'sold'} onClick={() => go('sold')} />
       <NavItem icon="house" label="Stock" /><NavItem icon="mail" label="Card drops" /><NavItem icon="msg" label="Messages" on={tab === 'messages'} onClick={() => go('messages')} /><NavItem icon="chart" label="Stats" />
       <Grow />
-      <NavItem icon="gear" label="Colours" onClick={() => setEdit(!edit)} />
+      <NavItem icon="gear" label="Settings" on={tab === 'settings'} onClick={() => go('settings')} />
+      <NavItem icon="eye" label="Colours" onClick={() => setEdit(!edit)} />
       <NavItem icon="back" label="Old version" onClick={() => { location.href = '../index.html' + (new URLSearchParams(location.search).get('demo') ? '#demo' : ''); }} />
     </>}
     panel={lead ? <LeadPanel l={lead} store={leads} ctx={pick.deal} onClose={close} onOpen={id => setPick({ lead: id })} /> : dealRow && tab !== 'calls' ? <DealPanel x={dealRow} store={leads} onClose={close} onLead={toLead} /> : undefined}>
@@ -62,6 +64,7 @@ export default function App() {
     <LaterHost />
     {msg && <Toast text={msg.m} act={msg.a} onDone={() => setMsg(null)} />}
     {tab === 'calls' ? <CallsScreen onLead={toLead} />
+      : tab === 'settings' ? <SettingsScreen onGo={to => { if (to === 'booked') { go('calls'); setNav({ view: 'list' }); setTimeout(() => dispatchEvent(new Event('v2booked')), 300); } else { box.openOld = true; go('messages'); } }} />
       : tab === 'messages' ? <MessagesScreen leads={[...(leads.data || []), ...leads.more]} onLead={toLead} />
       : tab === 'board' ? leadsGate(<Board store={leads} pick={pick} setPick={setPick} onGo={go} />)
       : tab === 'leads' ? leadsGate(<LeadsList leads={leads.data || []} open={pick.lead ?? null} setOpen={id => setPick(id == null ? {} : { lead: id })} />)

@@ -22,8 +22,8 @@ for (const f of [...fs.readdirSync(path.join(root, 'js')).filter(f => f.endsWith
   const rx = /\b(?:api|api2|ib15|noteApi73|int76|call|bin|orig|o)\(\s*(?:[^,()'"`]{0,30}\?\s*)?['"`]([a-z][a-z_0-9]+)['"`](?:\s*:\s*['"`]([a-z][a-z_0-9]+)['"`])?|action:\s*['"`]([a-z][a-z_0-9]+)['"`]/g;
   for (const m of t.matchAll(rx)) for (const a of [m[1], m[2], m[3]]) if (a && server.has(a)) (old[a] = old[a] || new Set()).add(f); }
 // what the new version sends
-// only what it really sends: send('x', ...), change(id, 'x', ...), and the leads read (fetch with action: 'leads')
-const v2 = new Set(read(path.join(root, 'app/src')).filter(f => /\.tsx?$/.test(f)).flatMap(f => [...fs.readFileSync(f, 'utf8').matchAll(/\bsend\(\s*['"]([a-z_0-9]+)['"]|\bchange\(\s*[^,]+,\s*['"]([a-z_0-9]+)['"]|action:\s*['"]([a-z_0-9]+)['"]/g)].map(m => m[1] || m[2] || m[3]).filter(a => server.has(a))));
+// only what it really sends: send('x', ...) or ib('x', ...) (the inbox function), change(id, 'x', ...), and the leads read (fetch with action: 'leads')
+const v2 = new Set(read(path.join(root, 'app/src')).filter(f => /\.tsx?$/.test(f)).flatMap(f => [...fs.readFileSync(f, 'utf8').matchAll(/\b(?:send|ib)\(\s*['"]([a-z_0-9]+)['"]|\bchange\(\s*[^,]+,\s*['"]([a-z_0-9]+)['"]|action:\s*['"]([a-z_0-9]+)['"]/g)].map(m => m[1] || m[2] || m[3]).filter(a => server.has(a))));
 const LIST = path.join(root, 'docs/rebuild/parity.json');
 const list = fs.existsSync(LIST) ? JSON.parse(fs.readFileSync(LIST, 'utf8')) : {};
 if (process.argv.includes('--add')) { for (const a of Object.keys(old).sort()) if (!list[a]) list[a] = { status: v2.has(a) ? 'v2' : 'todo', screen: '?', from: [...old[a]].join(', ') };

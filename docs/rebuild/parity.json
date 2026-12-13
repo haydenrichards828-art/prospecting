@@ -22,9 +22,10 @@
     "from": "js/44-address-book.js"
   },
   "approve_version": {
-    "status": "todo",
+    "status": "v2",
     "screen": "Settings",
-    "from": "index.html"
+    "from": "index.html",
+    "note": "current app never shows the banner (js/06 anchor .ph2 is gone, a bug); v2 shows it at the top of Settings"
   },
   "area_list": {
     "status": "todo",
@@ -67,7 +68,7 @@
     "from": "index.html"
   },
   "change_password": {
-    "status": "todo",
+    "status": "v2",
     "screen": "Settings",
     "from": "index.html"
   },
@@ -87,7 +88,7 @@
     "from": "js/23-leads-pipeline.js"
   },
   "delete_template": {
-    "status": "todo",
+    "status": "v2",
     "screen": "Messages",
     "from": "js/03-leads-pipeline-settings.js",
     "note": "Settings screen"
@@ -156,7 +157,8 @@
   "fire": {
     "status": "todo",
     "screen": "Settings",
-    "from": "js/76-integrations.js"
+    "from": "js/76-integrations.js",
+    "note": "Integrations and Import a file: Settings rows open the current app (?tab=settings&do=integrations|import)"
   },
   "fu_time": {
     "status": "v2",
@@ -181,10 +183,11 @@
   "import": {
     "status": "todo",
     "screen": "Settings",
-    "from": "js/09-tracking-instant.js, index.html"
+    "from": "js/09-tracking-instant.js, index.html",
+    "note": "Integrations and Import a file: Settings rows open the current app (?tab=settings&do=integrations|import)"
   },
   "import_leads_sheet": {
-    "status": "todo",
+    "status": "v2",
     "screen": "Settings",
     "from": "index.html"
   },
@@ -204,7 +207,7 @@
     "from": "js/22-rail.js, js/76-integrations.js, index.html"
   },
   "list_health": {
-    "status": "todo",
+    "status": "v2",
     "screen": "Settings",
     "from": "js/33-health.js"
   },
@@ -229,7 +232,7 @@
     "from": "index.html"
   },
   "logout": {
-    "status": "todo",
+    "status": "v2",
     "screen": "Sign in",
     "from": "index.html"
   },
@@ -263,12 +266,14 @@
   "off": {
     "status": "todo",
     "screen": "Settings",
-    "from": "js/76-integrations.js"
+    "from": "js/76-integrations.js",
+    "note": "Integrations and Import a file: Settings rows open the current app (?tab=settings&do=integrations|import)"
   },
   "on": {
     "status": "todo",
     "screen": "Settings",
-    "from": "js/76-integrations.js"
+    "from": "js/76-integrations.js",
+    "note": "Integrations and Import a file: Settings rows open the current app (?tab=settings&do=integrations|import)"
   },
   "outcome": {
     "status": "v2",
@@ -321,14 +326,15 @@
     "from": "js/05-messages-sidebar.js, js/09-tracking-instant.js"
   },
   "regenerate": {
-    "status": "todo",
+    "status": "v2",
     "screen": "Settings",
     "from": "index.html"
   },
   "reject_version": {
-    "status": "todo",
+    "status": "v2",
     "screen": "Settings",
-    "from": "index.html"
+    "from": "index.html",
+    "note": "current app never shows the banner (js/06 anchor .ph2 is gone, a bug); v2 shows it at the top of Settings"
   },
   "reminder": {
     "status": "v2",
@@ -342,7 +348,7 @@
     "from": "js/36-undo.js"
   },
   "removed_list": {
-    "status": "todo",
+    "status": "v2",
     "screen": "Calls",
     "from": "js/03-leads-pipeline-settings.js"
   },
@@ -352,7 +358,7 @@
     "from": "js/02-calls.js, js/12-needs-number-rail.js, js/38-contacts.js, index.html"
   },
   "restore_removed": {
-    "status": "todo",
+    "status": "v2",
     "screen": "Calls",
     "from": "js/03-leads-pipeline-settings.js"
   },
@@ -364,7 +370,8 @@
   "save": {
     "status": "todo",
     "screen": "Settings",
-    "from": "js/41-teams.js, js/76-integrations.js"
+    "from": "js/41-teams.js, js/76-integrations.js",
+    "note": "Integrations and Import a file: Settings rows open the current app (?tab=settings&do=integrations|import)"
   },
   "save_contact": {
     "status": "todo",
@@ -392,7 +399,7 @@
     "from": "js/05-messages-sidebar.js"
   },
   "save_template": {
-    "status": "todo",
+    "status": "v2",
     "screen": "Messages",
     "from": "js/03-leads-pipeline-settings.js",
     "note": "Settings screen"
@@ -454,7 +461,7 @@
     "from": "js/23-leads-pipeline.js"
   },
   "settings": {
-    "status": "todo",
+    "status": "v2",
     "screen": "Settings",
     "from": "js/36-undo.js, index.html"
   },
@@ -481,7 +488,8 @@
   "test": {
     "status": "todo",
     "screen": "Settings",
-    "from": "js/76-integrations.js"
+    "from": "js/76-integrations.js",
+    "note": "Integrations and Import a file: Settings rows open the current app (?tab=settings&do=integrations|import)"
   },
   "today": {
     "status": "v2",

@@ -62,7 +62,7 @@ function who(addr: string, srv: Raw, c: Ctx) { const nm = srv?.names?.[key(addr)
   const l = c.leads.find(x => digits(x.phone) === d); if (l) return l.name; const r = c.rows.find(x => digits(x.phone) === d); if (r && r.owner_name) return people(r.owner_name)[0] || r.owner_name; return nice(addr); }
 const leadFor = (id: number, c: Ctx) => { const l = c.leads.find(x => x.id === id); if (!l) return null;
   return { id: l.id, name: l.name || '', address: [l.address, l.suburb].filter(Boolean).join(', '), stage: l.status || 'Lead', next: l.next_action || (l.follow_up ? 'Follow up ' + new Date(l.follow_up + 'T00:00').toLocaleDateString('en-AU', { day: 'numeric', month: 'short' }) : ''), phone: l.phone || '' }; };
-export type Inbox = { srv: Raw | null; th: Thread[] | null; done: Record<string, number>; at: number; err?: string };
+export type Inbox = { srv: Raw | null; th: Thread[] | null; done: Record<string, number>; at: number; err?: string; openOld?: boolean };
 export const box: Inbox = { srv: null, th: null, done: isDemo() ? JSON.parse(ls('dp_ibdone') || '{}') : {}, at: 0 };
 export async function load(c: Ctx, force = false): Promise<Thread[] | null> {
   if (!force && box.th && Date.now() - box.at < 60e3) return box.th;

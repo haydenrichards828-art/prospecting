@@ -26,7 +26,7 @@ export function MessagesScreen({ leads, onLead }: { leads: Raw[]; onLead: (id: n
   const [templates, setTpl] = useState<Raw[]>([]);
   useEffect(() => { if (!isDemo()) send('templates', {}).then(t => setTpl(t.rows || [])).catch(() => {}); }, []);
   const [th, setTh] = useState<Thread[] | null | undefined>(box.th === null ? undefined : box.th), [err, setErr] = useState(''), [, tick] = useState(0);
-  const [view, setView] = useState<'needs' | 'chat' | 'old'>('needs'), [sel, setSel] = useState<string | null>(null), [f, setF] = useState('all'), [q, setQ] = useState(''), [all, setAll] = useState(false), [draft, setDraft] = useState(''), [setup, setSetup] = useState<'' | 'phone' | 'mac'>('');
+  const [view, setView] = useState<'needs' | 'chat' | 'old'>(() => { const o = box.openOld; box.openOld = false; return o ? 'old' : 'needs'; }), [sel, setSel] = useState<string | null>(null), [f, setF] = useState('all'), [q, setQ] = useState(''), [all, setAll] = useState(false), [draft, setDraft] = useState(''), [setup, setSetup] = useState<'' | 'phone' | 'mac'>('');
   const refresh = (force = false) => load(ctx, force).then(x => { setTh(x); setErr(''); }).catch(e => { setErr((e as Error).message); setTh(null); });
   useEffect(() => { refresh(); const t = window.setInterval(() => { if (!document.querySelector('[role=dialog]') && document.activeElement?.tagName !== 'TEXTAREA') { box.at = 0; refresh(); } }, 60e3); return () => clearInterval(t); }, []);   // eslint-disable-line react-hooks/exhaustive-deps
   const msRef = useRef<HTMLDivElement>(null);
@@ -133,7 +133,7 @@ function Scheduled({ onBack }: { onBack: () => void }) {
 }
 
 // Connect your phone (js/19 phoneSetup): get a link, copy it, follow the steps; the box turns green on the first message
-function PhoneSetup({ onClose }: { onClose: () => void }) {
+export function PhoneSetup({ onClose }: { onClose: () => void }) {
   const [kind, setKind] = useState<'' | 'iphone' | 'android'>(''), [url, setUrl] = useState(''), [last, setLast] = useState<Raw | null>(null), [askNode, ask] = useAsk();
   useEffect(() => { if (!kind || isDemo()) return; let gone = false;
     ib('phone_setup', { kind }).then(async r => { if (gone) return; setUrl(r.url); try { await navigator.clipboard.writeText(r.url); } catch { /* copy by hand */ } }).catch(e => toast((e as Error).message));
@@ -155,7 +155,7 @@ function PhoneSetup({ onClose }: { onClose: () => void }) {
     <button {...stylex.props(m.grey)} onClick={off}>Turn this off</button>{askNode}</Sheet>;
 }
 // Connect your Mac (js/15 set15Mac): BlueBubbles server address and password, kept on the server
-function MacSetup({ onClose }: { onClose: () => void }) {
+export function MacSetup({ onClose }: { onClose: () => void }) {
   const on = !!box.srv?.connected, [u, setU] = useState(''), [p, setP] = useState(''), [busy, setBusy] = useState(false);
   const save = async () => { if (!u.trim() || !p) return toast('Add the address and the password'); setBusy(true);
     try { const r = await ib('setup', { url: u.trim(), pass: p }); toast(r.hook_ok ? `Connected to your Mac${r.synced ? ', ' + r.synced.messages + ' messages from the last week' : ''}` : 'Connected. One more step to get messages instantly, see Connect your Mac in Settings'); box.th = null; box.at = 0; onClose(); }
