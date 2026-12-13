@@ -54,7 +54,7 @@ export function StepLine({ f, onOpen, openId }: { f: Flow; onOpen: (id: string) 
       const cur = !ed.tpl && !r.every(finished) && rs.slice(0, i).every(rr => rr.every(finished)), done = !ed.tpl && r.length > 0 && r.every(finished);
       const aboveS: Seg = i === 0 ? 'none' : allDone ? 'done' : 'todo';
       const stageRow = <div key={'g' + i} data-st={i} data-sp={-1} {...stylex.props(l.row, l.rel, drag?.kind === 'stage' && drag.i === i && l.lifted)}>{stageLine(i)}
-        <Rail big above={aboveS} below={r.length || adding === i ? (allDone ? 'done' : 'todo') : i < total - 1 ? 'todo' : 'none'} dot={<i {...stylex.props(l.node, done && l.nodeDone, cur && l.nodeNow)} />} />
+        <Rail big above={aboveS} below={r.length || adding === i ? (allDone ? 'done' : 'todo') : i < total - 1 ? 'todo' : 'none'} dot={null} />   {/* stages are headings on the line, not circles (Hayden, 14 Dec) */}
         <div {...cx(stylex.props(l.stage), "hvp")}>
           {naming?.i === i ? <input {...stylex.props(l.stageIn)} autoFocus value={naming.v} maxLength={40} aria-label="Stage name" onChange={e => setNaming({ i, v: e.target.value })} onBlur={() => rename(i, naming.v)} onKeyDown={e => { if (e.key === 'Enter') rename(i, naming.v); if (e.key === 'Escape') setNaming(null); }} />
             : <button {...stylex.props(l.stageName)} title="Rename this stage" onClick={() => r.length && setNaming({ i, v: r.find(x => x.stage)?.stage || '' })}>{r.length ? stageName(r, i) : 'New stage'}</button>}
