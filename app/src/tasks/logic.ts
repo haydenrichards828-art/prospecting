@@ -55,7 +55,7 @@ export function people(flows: Flow[]) { const m = new Map<string, { who: string;
     const p = m.get(k) || { who, ready: 0, overdue: 0, stuck: 0 }; const lk = look(s, f.steps);
     if (lk === 'stuck') p.stuck++; else if (isReady(lk)) { if (overdue(s, f.steps)) p.overdue++; else p.ready++; } m.set(k, p); }
   return [...m.values()].sort((a, b) => (b.stuck + b.overdue) - (a.stuck + a.overdue) || b.ready - a.ready || a.who.localeCompare(b.who)); }
-export const ACT: Record<string, string> = { started: 'Started', done: 'Done', skipped: 'Skipped', stuck: 'Stuck', reopened: 'Reopened', 'given to': 'Given to', 'file added': 'File added',
+export const ACT: Record<string, string> = { doing: 'Started', open: 'Reopened', started: 'Started', done: 'Done', skipped: 'Skipped', stuck: 'Stuck', reopened: 'Reopened', 'given to': 'Given to', 'file added': 'File added',
   'file removed': 'File removed', 'steps changed': 'Steps changed', 'brought back': 'Brought back' };
 export const ICONS = ['star', 'camera', 'flag', 'house', 'appr', 'trend', 'key', 'check', 'cal', 'mail', 'phone', 'users'];
 

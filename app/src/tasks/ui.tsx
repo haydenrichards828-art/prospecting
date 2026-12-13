@@ -5,7 +5,7 @@ import * as stylex from '@stylexjs/stylex';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { color, size, space } from '../tokens.stylex';
 import { Icon } from '../ui/parts';
-import { addFile, stepAct } from './store';
+import { addFile, stepAct, B } from './store';
 import { dueText, dueAt, fill, look, overdue, type Flow, type Look, type Step } from './logic';
 import { toast } from '../live';
 
@@ -25,12 +25,15 @@ export function Circle({ f, s, px = 20 }: { f: Flow; s: Step; px?: number }) {
       : <><circle cx="8" cy="8" r="7" fill="none" stroke={c} strokeWidth="1.8" />{n > 0 && <circle cx="8" cy="8" r={r} fill="none" stroke={c} strokeWidth={r * 2} strokeDasharray={`${C * n} ${C}`} transform="rotate(-90 8 8)" />}</>}
   </svg>;
 }
+// a step that needs a file asks for it, and is done once it's on
+function pickThen(f: Flow, s: Step) { const i = document.createElement('input'); i.type = 'file'; i.accept = '.pdf,.doc,.docx,.xls,.xlsx,.txt,image/*';
+  i.onchange = async () => { const x = i.files?.[0]; if (!x) return; await addFile(f, s.id, x); const nf = B.flows.find(y => y.id === f.id); if (nf) stepAct(nf, s.id, { state: 'done' }); }; i.click(); }
 // tapping the circle moves the step on: not started, doing, done; tapping a done step takes it back
 export function tapStep(f: Flow, s: Step) { const k = look(s, f.steps);
   if (k === 'waiting') return toast('Waiting on another step');
   if (k === 'done' || k === 'skipped') return stepAct(f, s.id, { state: 'open' });
   if (k === 'stuck') return stepAct(f, s.id, { state: 'doing' });
-  if (k === 'doing') { if (s.needs_doc && !(s.files || []).length) return toast('Attach the file first');
+  if (k === 'doing' || k === 'needsfile') { if (s.needs_doc && !(s.files || []).length) return pickThen(f, s);
     return stepAct(f, s.id, { state: 'done' }); }
   stepAct(f, s.id, { state: 'doing' }); }
 // press and hold the circle to say a step is stuck (Hayden, 14 Dec); the same box can skip the step instead

@@ -28,7 +28,7 @@ export function StepLine({ f, onOpen, openId }: { f: Flow; onOpen: (id: string) 
   const ed = useEd(), rs = rows(f.steps), [adding, setAdding] = useState<number | null>(null), [n, setN] = useState(''), [naming, setNaming] = useState<{ i: number; v: string } | null>(null);
   const [drag, setDrag] = useState<Drag | null>(null), [over, setOver] = useState<Over>(null), overRef = useRef<Over>(null);
   const add = (i: number) => { const name = n.trim(); if (!name) return; const gs = stagesOf(f.steps), id = newId(f.steps), x: Step = { id, name, who: '', waits: [] };
-    if (gs[i]) gs[i].steps.push(x); else gs.push({ steps: [x] }); ed.save(f, fromStages(gs)); setN(''); onOpen(id); };
+    if (gs[i]) gs[i].steps.push(x); else gs.push({ steps: [x] }); ed.save(f, fromStages(gs)); setN(''); setAdding(null); onOpen(id); };
   const rename = (i: number, v: string) => { const ids = new Set(rs[i].map(x => x.id)); ed.save(f, f.steps.map(x => ids.has(x.id) ? { ...x, stage: v.trim() || undefined } : x)); setNaming(null); };
   useEffect(() => { if (!drag) return;
     const move = (e: PointerEvent) => { const el = (document.elementFromPoint(e.clientX, e.clientY) as HTMLElement | null)?.closest('[data-st]') as HTMLElement | null; let o: Over = null;
@@ -48,7 +48,7 @@ export function StepLine({ f, onOpen, openId }: { f: Flow; onOpen: (id: string) 
   const grip = (d: Drag, label: string) => <span role="button" tabIndex={-1} aria-label={label} title="Drag to move" {...stylex.props(l.grip)} onPointerDown={e => { e.preventDefault(); e.stopPropagation(); setDrag(d); }} onClick={e => e.stopPropagation()}><Icon name="menu" px={14} /></span>;
   const lineAt = (st: number, pos: number) => drag?.kind === 'step' && over?.st === st && over.pos === pos && <i {...stylex.props(l.drop)} />;
   const stageLine = (st: number) => drag?.kind === 'stage' && over?.st === st && <i {...stylex.props(l.drop)} />;
-  let allDone = !ed.tpl; const total = rs.length + (adding === rs.length ? 1 : 0);
+  let allDone = false, seenUnfinished = !!ed.tpl; const total = rs.length + (adding === rs.length ? 1 : 0);
   return <div {...stylex.props(l.wrap, !!drag && l.dragging)}>
     {[...rs, ...(adding === rs.length ? [[] as Step[]] : [])].map((r, i) => {
       const cur = !ed.tpl && !r.every(finished) && rs.slice(0, i).every(rr => rr.every(finished)), done = !ed.tpl && r.length > 0 && r.every(finished);
@@ -61,7 +61,7 @@ export function StepLine({ f, onOpen, openId }: { f: Flow; onOpen: (id: string) 
           <span {...stylex.props(u.grow)} />
           <button {...stylex.props(l.plus)} aria-label={`Add a step to ${stageName(r, i)}`} title="Add a step" onClick={() => setAdding(i)}><Icon name="plus" px={14} /></button>
           {r.length > 0 && rs.length > 1 && grip({ kind: 'stage', i }, `Move ${stageName(r, i)}`)}</div></div>;
-      const steps = r.map((x, j) => { const above: Seg = allDone ? 'done' : 'todo'; if (!finished(x) || ed.tpl) allDone = false;
+      const steps = r.map((x, j) => { const above: Seg = allDone || (!ed.tpl && finished(x) && !seenUnfinished) ? 'done' : 'todo'; if (!finished(x) || ed.tpl) { allDone = false; seenUnfinished = true; } else if (!seenUnfinished) allDone = true;
         const last = i === total - 1 && j === r.length - 1 && adding !== i, t = tone(f, x);
         return <div key={x.id} data-st={i} data-sp={j} {...stylex.props(l.row, l.rel, drag?.kind === 'step' && drag.id === x.id && l.lifted)}>{lineAt(i, j)}
           <Rail above={above} below={last ? 'none' : allDone ? 'done' : 'todo'} dot={ed.tpl ? <i {...stylex.props(l.dot, l.d_wait)} /> :
@@ -127,7 +127,7 @@ const l = stylex.create({
   node: { width: '20px', height: '20px', borderRadius: '50%', display: 'block', backgroundColor: color.bg, boxShadow: `inset 0 0 0 3px ${color.text3}` },
   nodeDone: { boxShadow: `inset 0 0 0 3px ${color.done}` }, nodeNow: { boxShadow: `inset 0 0 0 3px ${color.text1}` },
   stage: { display: 'flex', alignItems: 'center', gap: space.s3, minHeight: '44px', minWidth: 0 },
-  stageName: { borderWidth: 0, padding: 0, backgroundColor: 'transparent', color: color.text1, fontSize: size.md, fontWeight: 700, fontFamily: 'inherit', cursor: 'text', whiteSpace: 'nowrap' },
+  stageName: { userSelect: 'none', borderWidth: 0, padding: 0, backgroundColor: 'transparent', color: color.text1, fontSize: size.md, fontWeight: 700, fontFamily: 'inherit', cursor: 'text', whiteSpace: 'nowrap' },
   stageIn: { height: '28px', width: '180px', paddingInline: space.s2, borderWidth: 0, outline: 'none', backgroundColor: color.surface, color: color.text1, fontSize: size.md, fontWeight: 700, fontFamily: 'inherit', boxShadow: `inset 0 -2px 0 ${color.accent}` },
   dim: { color: color.text3, fontSize: size.xs, whiteSpace: 'nowrap' },
   plus: { width: '26px', height: '26px', display: 'grid', placeItems: 'center', borderWidth: 0, backgroundColor: { default: 'transparent', ':hover': color.hover }, color: color.text3, cursor: 'pointer' },

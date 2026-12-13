@@ -29,7 +29,7 @@ export function TasksScreen() {
   const todo = (x: X) => x.f.status === 'running' && (isReady(x.lk) || x.lk === 'stuck');
   // everyone with something to do, busiest first, so anyone's list is one tap away
   const ppl = useMemo(() => { const m = new Map<string, number>(); for (const x of all) { const n = (x.s.who || '').trim() || 'Anyone'; if (todo(x)) m.set(n, (m.get(n) || 0) + 1); else if (!m.has(n) && !finished(x.s)) m.set(n, 0); }
-    return [...m.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])); }, [all]);
+    return [...m.entries()].filter(([n, c]) => n !== 'Anyone' || c > 0).sort((a, b) => (a[0] === 'Anyone' ? 1 : 0) - (b[0] === 'Anyone' ? 1 : 0) || a[0].localeCompare(b[0])); }, [all]);
   const whoOf = (x: X) => (x.s.who || '').trim() || 'Anyone';
   const ql = q.trim().toLowerCase(), match = (x: X) => !ql || [x.s.name, x.f.address, x.f.name, x.s.who].some(v => (v || '').toLowerCase().includes(ql));
   const shown = all.filter(x => (!who || whoOf(x) === who) && match(x));
@@ -67,15 +67,15 @@ export function TasksScreen() {
 // Add a task, as in Microsoft To Do (Hayden, 14 Dec): type it, then only a date and who it's for. It's a single task,
 // so it sits in the list by its date with everything else.
 function AddTask({ tpl, names, who }: { tpl?: Tpl; names: string[]; who: string }) {
-  const [name, setName] = useState(''), [date, setDate] = useState(''), [to, setTo] = useState(who), [at, setAt] = useState<HTMLElement | null>(null), [busy, setBusy] = useState(false), dateIn = useRef<HTMLInputElement>(null);
+  const [name, setName] = useState(''), [date, setDate] = useState(''), [to, setTo] = useState(who), [at, setAt] = useState<HTMLElement | null>(null), [busy, setBusy] = useState(false);
   useEffect(() => setTo(who), [who]);
   const add = async () => { const n = name.trim(); if (!n || !tpl || busy) return; setBusy(true);
     await startFlow(tpl, { name: n, steps: [{ id: 'a', name: n, who: to, waits: [], ...(date ? { date } : {}) }] }); setBusy(false); setName(''); setDate(''); };
   return <div {...stylex.props(s.add)}>
     <div {...stylex.props(s.addTop)}><span {...stylex.props(s.addRing)} /><input {...stylex.props(s.addIn)} value={name} maxLength={120} placeholder="Add a task" aria-label="Add a task" onChange={e => setName(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') add(); if (e.key === 'Escape') setName(''); }} /></div>
     {name.trim() !== '' && <div {...stylex.props(s.addBar)}>
-      <button {...stylex.props(s.addTool, !!date && s.addToolOn)} aria-label="Date" title="Date" onClick={() => { const d = dateIn.current; if (d) { try { d.showPicker(); } catch { d.click(); } } }}><Icon name="cal" px={16} />{date && new Date(date + 'T12:00:00').toLocaleDateString('en-AU', { weekday: 'short', day: 'numeric', month: 'short' })}</button>
-      <input ref={dateIn} type="date" {...stylex.props(s.hidden)} value={date} aria-label="Date" onChange={e => setDate(e.target.value)} />
+      <label {...stylex.props(s.addTool, !!date && s.addToolOn, s.rel)} title="Date"><Icon name="cal" px={16} />{date && new Date(date + 'T12:00:00').toLocaleDateString('en-AU', { weekday: 'short', day: 'numeric', month: 'short' })}
+        <input type="date" {...stylex.props(s.over)} value={date} aria-label="Date" onChange={e => setDate(e.target.value)} /></label>
       <button {...stylex.props(s.addTool, !!to && s.addToolOn)} aria-label="Who it's for" title="Who it's for" onClick={e => setAt(e.currentTarget)}>{to ? <Avatar name={to} px={18} /> : <Icon name="user" px={16} />}{to}</button>
       <span {...stylex.props(u.grow)} /><button {...stylex.props(u.btn, u.btnAcc)} disabled={busy} onClick={add}>Add</button></div>}
     {at && <Pop at={at} onClose={() => setAt(null)} onPick={v => setTo(v === '*' ? '' : v)} items={[{ v: '*', label: 'Anyone', icon: <Avatar px={18} />, on: !to }, ...names.map(n => ({ v: n, label: n, icon: <Avatar name={n} px={18} />, on: n === to }))]} />}
@@ -154,6 +154,8 @@ const s = stylex.create({
   addBar: { display: 'flex', alignItems: 'center', gap: space.s2, paddingInline: space.s3, paddingBlock: space.s2, borderTopWidth: '1px', borderTopStyle: 'solid', borderTopColor: color.line, position: 'relative' },
   addTool: { display: 'inline-flex', alignItems: 'center', gap: space.s2, height: '32px', paddingInline: space.s2, borderWidth: 0, backgroundColor: { default: 'transparent', ':hover': color.hover }, color: color.text2, fontSize: size.sm, fontWeight: 600, fontFamily: 'inherit', cursor: 'pointer' },
   addToolOn: { color: color.text1, backgroundColor: { default: color.raised, ':hover': color.raised2 } },
+  rel: { position: 'relative' },
+  over: { position: 'absolute', inset: 0, width: '100%', height: '100%', opacity: 0, cursor: 'pointer', borderWidth: 0, padding: 0 },
   hidden: { position: 'absolute', left: '40px', bottom: 0, opacity: 0, width: '1px', height: '1px', pointerEvents: 'none' },
   fold: { display: 'flex', flexDirection: 'column', gap: '2px', marginTop: space.s3 },
   task: { display: 'flex', alignItems: 'center', gap: space.s3, minHeight: '56px', paddingInline: space.s3, backgroundColor: { default: color.surface, ':hover': color.hover }, cursor: 'pointer', outline: 'none', minWidth: 0 },

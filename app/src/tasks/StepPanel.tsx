@@ -15,7 +15,7 @@ import { StageDots } from './FlowView';
 import { useEd } from './ed';
 
 export function StepPanel({ f, x, onClose, onOpenFlow, stuckNow, inline, focus }: { f: Flow; x: Step; onClose: () => void; onOpenFlow?: () => void; stuckNow?: boolean; inline?: boolean; focus?: boolean }) {
-  const ed = useEd(), lk = look(x, f.steps), late = overdue(x, f.steps), pick = useRef<HTMLInputElement>(null), dateIn = useRef<HTMLInputElement>(null);
+  const ed = useEd(), lk = look(x, f.steps), late = overdue(x, f.steps), pick = useRef<HTMLInputElement>(null);
   const [menu, setMenu] = useState<{ at: HTMLElement; kind: 'who' | 'waits' } | null>(null), [stuck, setStuck] = useState(!!stuckNow), [reason, setReason] = useState('');
   const [name, setName] = useState(x.name), [note, setNote] = useState(x.note || ''), [who, setWho] = useState(''), [due, setDue] = useState(x.due_days ? String(x.due_days) : ''), [chk, setChk] = useState('');
   const edit = (p: Partial<Step>) => ed.save(f, f.steps.map(y => y.id === x.id ? { ...y, ...p } : y));
@@ -32,7 +32,7 @@ export function StepPanel({ f, x, onClose, onOpenFlow, stuckNow, inline, focus }
   const acts = (f.activity || []).filter(a => a.step === x.name).reverse().slice(0, 8);
   const head = <div {...stylex.props(s.head)}>
     {!inline && <><button {...stylex.props(s.crumb)} onClick={onOpenFlow} disabled={!onOpenFlow}><Icon name={f.icon} px={14} /><span {...stylex.props(s.crumbT)}>{f.address || f.name}</span></button><span {...stylex.props(s.sep)}>›</span></>}
-    <span {...stylex.props(s.crumbT, s.dim)}>{si >= 0 ? `${stageName(rs[si], si)} · Stage ${si + 1}` : ''}</span>
+    <span {...stylex.props(s.crumbT, s.dim)}>{si >= 0 ? (rs[si].some(y => y.stage) ? `${stageName(rs[si], si)} · Stage ${si + 1}` : `Stage ${si + 1}`) : ''}</span>
     <span {...stylex.props(u.grow)} />{!inline && <button {...stylex.props(u.x)} aria-label="Close" onClick={onClose}><Icon name="x" px={16} /></button>}</div>;
   const body = <div {...stylex.props(s.body)}>
     {focus && <FlowCard f={f} si={si} rs={rs} onOpenFlow={onOpenFlow} />}
@@ -40,12 +40,12 @@ export function StepPanel({ f, x, onClose, onOpenFlow, stuckNow, inline, focus }
       <input {...stylex.props(s.title)} value={name} maxLength={120} aria-label="Step name" onChange={e => setName(e.target.value)} onBlur={() => { const n = name.trim(); if (n && n !== x.name) edit({ name: n }); else setName(x.name); }} onKeyDown={e => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur(); }} /></div>
     <div {...stylex.props(s.chips)}>
       <NameChip name={x.who} onClick={el => setMenu({ at: el, kind: 'who' })} />
-      {(x.needs_date || x.date) && !ed.tpl && <><CalTile d={x.date ? new Date(x.date + 'T12:00:00') : null} tone={lk === 'done' ? 'done' : late ? 'late' : x.date ? 'booked' : undefined} label="BOOK" onClick={() => dateIn.current?.showPicker?.() ?? dateIn.current?.click()} />
-        <input ref={dateIn} type="date" {...stylex.props(s.hiddenDate)} value={x.date || ''} aria-label="Date" onChange={e => edit({ date: e.target.value || undefined })} /></>}
+      {(x.needs_date || x.date) && !ed.tpl && <span {...stylex.props(s.dateWrap)} title="Pick the date"><CalTile d={x.date ? new Date(x.date + 'T12:00:00') : null} tone={lk === 'done' ? 'done' : late ? 'late' : x.date ? 'booked' : undefined} label="DATE" />
+        <input type="date" {...stylex.props(s.dateOver)} value={x.date || ''} aria-label="Date" onChange={e => edit({ date: e.target.value || undefined })} /></span>}
       {!(x.needs_date || x.date) && !ed.tpl && stepCal(f, x)}
     </div>
     {lk === 'stuck' && !ed.tpl && <div {...stylex.props(s.stuckBox)}><Icon name="warn" px={14} />{x.reason || 'Stuck'}</div>}
-    {lk === 'waiting' && !ed.tpl && <div {...stylex.props(s.banner)}><Icon name="clock" px={14} />Waiting on {waits.filter(w => !finished(w)).map(w => w.name + (w.who ? ' from ' + w.who : '')).join(', ')}</div>}
+    {lk === 'waiting' && !ed.tpl && si > 0 && <div {...stylex.props(s.banner)}><Icon name="clock" px={14} />Starts when {stageName(rs[si - 1], si - 1)} is done</div>}
 
     <Sec title="Checklist">
       {checks.map(c => <div key={c.id} {...stylex.props(s.chk)}>
@@ -69,8 +69,8 @@ export function StepPanel({ f, x, onClose, onOpenFlow, stuckNow, inline, focus }
     <div {...stylex.props(s.kv)}>
       <span {...stylex.props(s.k)}>Needs</span>
       <div {...stylex.props(s.vals)}>
-        <button {...stylex.props(s.tog, x.needs_doc && s.togOn)} aria-pressed={!!x.needs_doc} onClick={() => edit({ needs_doc: !x.needs_doc || undefined })}><Icon name="clip" px={13} />A file</button>
-        <button {...stylex.props(s.tog, x.needs_date && s.togOn)} aria-pressed={!!x.needs_date} onClick={() => edit({ needs_date: !x.needs_date || undefined })}><Icon name="cal" px={13} />A date</button></div>
+        <button {...stylex.props(s.tog, x.needs_doc && s.togOn)} aria-pressed={!!x.needs_doc} onClick={() => edit({ needs_doc: !x.needs_doc || undefined })}><Icon name={x.needs_doc ? 'check' : 'clip'} px={13} />A file</button>
+        <button {...stylex.props(s.tog, x.needs_date && s.togOn)} aria-pressed={!!x.needs_date} onClick={() => edit({ needs_date: !x.needs_date || undefined })}><Icon name={x.needs_date ? 'check' : 'cal'} px={13} />A date</button></div>
     </div>
 
     <div {...stylex.props(s.kv)}><span {...stylex.props(s.k)}>Due</span>      <span {...stylex.props(s.dueBox)}><input {...stylex.props(s.days)} inputMode="numeric" value={due} placeholder="–" aria-label="Days to do it once ready" onChange={e => setDue(e.target.value.replace(/\D/g, '').slice(0, 3))} onBlur={() => { const d = Number(due) || undefined; if (d !== x.due_days) edit({ due_days: d }); }} /><span {...stylex.props(s.dim)}>days once ready</span></span>
@@ -118,10 +118,12 @@ const s = stylex.create({
   head: { display: 'flex', alignItems: 'center', gap: space.s2, minHeight: '40px', paddingInline: space.s5, paddingTop: space.s3, flexShrink: 0, minWidth: 0 },
   crumb: { display: 'inline-flex', alignItems: 'center', gap: space.s2, height: '28px', paddingInline: space.s2, borderWidth: 0, backgroundColor: { default: 'transparent', ':hover': color.hover }, color: color.text2, fontFamily: 'inherit', fontSize: size.sm, cursor: 'pointer', minWidth: 0 },
   crumbT: { whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', fontSize: size.sm }, sep: { color: color.text4 },
-  body: { flexGrow: 1, minHeight: 0, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: space.s4, paddingInline: space.s5, paddingBottom: space.s5, paddingTop: space.s2 },
+  body: { flexGrow: 1, minHeight: 0, overflowY: 'auto', display: 'grid', alignContent: 'start', gridTemplateColumns: 'minmax(0, 1fr)', gap: space.s4, paddingInline: space.s5, paddingBottom: space.s5, paddingTop: space.s2 },
   titleRow: { display: 'flex', alignItems: 'center', gap: space.s2 },
   title: { flexGrow: 1, minWidth: 0, borderWidth: 0, outline: 'none', backgroundColor: 'transparent', color: color.text1, fontSize: size.xl, fontWeight: 700, fontFamily: 'inherit', padding: 0 },
   chips: { display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: space.s3, position: 'relative' },
+  dateWrap: { position: 'relative', display: 'inline-flex', cursor: 'pointer' },
+  dateOver: { position: 'absolute', inset: 0, width: '100%', height: '100%', opacity: 0, cursor: 'pointer', borderWidth: 0, padding: 0 },
   hiddenDate: { position: 'absolute', opacity: 0, width: '1px', height: '1px', pointerEvents: 'none' },
   dueBox: { display: 'inline-flex', alignItems: 'center', gap: space.s2, fontSize: size.xs },
   days: { width: '36px', height: '24px', paddingInline: space.s1, borderWidth: 0, outline: 'none', backgroundColor: { default: color.raised, ':focus': color.raised2 }, color: color.text1, fontSize: size.sm, fontFamily: 'inherit', textAlign: 'center' },
@@ -138,8 +140,8 @@ const s = stylex.create({
   rel: { display: 'inline-flex', alignItems: 'center', gap: space.s1, minHeight: '26px', paddingInline: space.s2, backgroundColor: color.raised, fontSize: size.sm, maxWidth: '100%' },
   relX: { width: '20px', height: '20px', display: 'grid', placeItems: 'center', borderWidth: 0, backgroundColor: { default: 'transparent', ':hover': color.raised2 }, color: color.text3, cursor: 'pointer', flexShrink: 0 },
   addLink: { height: '26px', paddingInline: space.s2, borderWidth: 0, backgroundColor: { default: 'transparent', ':hover': color.hover }, color: color.accentText, fontSize: size.sm, fontWeight: 600, fontFamily: 'inherit', cursor: 'pointer' },
-  tog: { display: 'inline-flex', alignItems: 'center', gap: space.s1, height: '28px', paddingInline: space.s3, borderWidth: 0, backgroundColor: { default: color.raised, ':hover': color.raised2 }, color: color.text2, fontSize: size.sm, fontWeight: 600, fontFamily: 'inherit', cursor: 'pointer' },
-  togOn: { backgroundColor: { default: color.raised2, ':hover': color.raised2 }, color: color.text1 },
+  tog: { display: 'inline-flex', alignItems: 'center', gap: space.s1, height: '28px', paddingInline: space.s3, borderWidth: '1px', borderStyle: 'solid', borderColor: color.line, backgroundColor: { default: 'transparent', ':hover': color.hover }, color: color.text3, fontSize: size.sm, fontWeight: 600, fontFamily: 'inherit', cursor: 'pointer' },
+  togOn: { backgroundColor: { default: color.raised2, ':hover': color.raised2 }, borderColor: color.text3, color: color.text1 },
   sec: { display: 'flex', flexDirection: 'column', gap: space.s1 },
   secHead: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', height: '26px' },
   chk: { display: 'flex', alignItems: 'center', gap: space.s3, minHeight: '32px' },

@@ -37,7 +37,7 @@ export function FlowView({ f, onBack, openStep, tpl, onSaveTpl }: { f: Flow; onB
   const [draft, setDraft] = useState<Flow | null>(tpl ? f : null), F = draft || f, [title, setTitle] = useState(f.name), [busy, setBusy] = useState(false);
   const ed: Ed = tpl ? { tpl: true, save: (_f, steps, name) => setDraft(d => ({ ...(d || f), steps, name: name || (d || f).name })) } : { tpl: false, save: (ff, steps, name) => { setSteps(ff, steps, name); } };
   const files = [...(F.files || []).map(x => ({ x, step: null as Step | null })), ...F.steps.flatMap(s => (s.files || []).map(x => ({ x, step: s })))];
-  const remove = async () => { if (!await ask(`Remove ${F.name}${F.address ? ' for ' + F.address : ''}?`, 'Remove')) return; archiveFlow(F); onBack(); toast('Workflow removed', { label: 'Undo', run: () => archiveFlow(F, true) }); };
+  const remove = () => { archiveFlow(F); onBack(); toast('Workflow removed', { label: 'Undo', run: () => archiveFlow(F, true) }); };
   const asTpl = async () => { const t = await saveTpl({ name: F.name, icon: F.icon, steps: F.steps.map(({ state: _s, done_at: _d, ready_at: _r, files: _f, reason: _re, date: _dt, ...x }) => ({ ...x, checks: x.checks?.map(c => ({ id: c.id, name: c.name })) })) }); if (t) toast(`Saved as the ${t.name} template`); };
   const h = health(F), step = open ? F.steps.find(s => s.id === open) : null, rs = rows(F.steps), cur = rs.findIndex(r => !r.every(finished));
   const owners = [...new Set(F.steps.map(x => (x.who || '').trim()).filter(Boolean))];
