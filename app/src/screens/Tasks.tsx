@@ -6,9 +6,10 @@ import * as stylex from '@stylexjs/stylex';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { color, size, space } from '../tokens.stylex';
 import { Icon, Back, Skeleton, Empty } from '../ui/parts';
-import { useBoards, PENDING, saveTpl, startFlow } from '../tasks/store';
+import { useBoards, PENDING, saveTpl, startFlow, reassignAll } from '../tasks/store';
+import { toast } from '../live';
 import { look, isReady, overdue, holding, finished, dueAt, type Flow, type Step, type Tpl } from '../tasks/logic';
-import { Tabs, Group, CircleButton, NameChip, stepCal, Avatar, Pop, u } from '../tasks/ui';
+import { Tabs, Group, CircleButton, NameChip, stepCal, Avatar, Pop, WhenPick, whenTxt, u } from '../tasks/ui';
 import { FlowView, health, StageDots } from '../tasks/FlowView';
 import { StepPanel } from '../tasks/StepPanel';
 import { StartSheet } from '../tasks/Templates';
@@ -18,7 +19,7 @@ function useKept<T extends string>(k: string, d: T): [T, (v: T) => void] { const
   return [v, (x: T) => { set(x); try { localStorage.setItem(k, x); } catch { /* */ } }]; }
 
 export function TasksScreen() {
-  const B = useBoards(), [tab0, setTab] = useKept<Tab>('dp_ttab', 'mine'), tab: Tab = tab0 === 'flows' ? 'flows' : 'mine', [who, setWho] = useKept<string>('dp_twho', ''), [q, setQ] = useState(''), [finding, setFinding] = useState(false);
+  const B = useBoards(), [tab0, setTab] = useKept<Tab>('dp_ttab', 'mine'), tab: Tab = tab0 === 'flows' ? 'flows' : 'mine', [who, setWho] = useKept<string>('dp_twho', ''), [q, setQ] = useState(''), [finding, setFinding] = useState(false), [hand, setHand] = useState<HTMLElement | null>(null);
   const [open, setOpen] = useState<{ id: number; step?: string } | null>(null), [step, setStep] = useState<{ f: number; s: string } | null>(null);
   const [start, setStart] = useState<{ t?: Tpl | null; at?: { address?: string; property_id?: number | null } } | null>(null), [editTpl, setEditTpl] = useState<Tpl | null | undefined>(undefined);
   useEffect(() => { const f = () => setStart({}); addEventListener('v2startflow', f); return () => removeEventListener('v2startflow', f); }, []);
@@ -52,14 +53,17 @@ export function TasksScreen() {
         : <><div {...stylex.props(s.people)} role="radiogroup" aria-label="Whose tasks">
           <button role="radio" aria-checked={!who} {...stylex.props(s.pChip, !who && s.pOn)} onClick={() => setWho('')}>Everyone<span {...stylex.props(s.pN)}>{all.filter(todo).length}</span></button>
           {ppl.map(([n, c]) => <button key={n} role="radio" aria-checked={who === n} {...stylex.props(s.pChip, who === n && s.pOn)} onClick={() => setWho(who === n ? '' : n)}>{n}<span {...stylex.props(s.pN)}>{c}</span></button>)}
-        </div><button {...stylex.props(s.findBtn)} aria-label="Find a task" title="Find a task" onClick={() => setFinding(true)}><Icon name="search" px={16} /></button></>)}
+        </div>{who && who !== 'Anyone' && <button {...stylex.props(s.findBtn)} aria-label={`Hand ${who}'s tasks to someone else`} title="Hand over" onClick={e => setHand(e.currentTarget)}><Icon name="users" px={16} /></button>}
+        <button {...stylex.props(s.findBtn)} aria-label="Find a task" title="Find a task" onClick={() => setFinding(true)}><Icon name="search" px={16} /></button></>)}
     </div>
     {B.error && <div {...stylex.props(s.err)}><Icon name="warn" px={16} />{B.error}</div>}
     <div {...stylex.props(s.body)}>
       <AddTask tpl={B.tpls.find(t => t.key === 'task')} names={[...new Set([...ppl.map(p => p[0]).filter(n => n !== 'Anyone'), 'Agent', 'Associate'])]} who={who} />
-      {!live.length ? <Empty line="Nothing to do yet" action="Start a workflow" onClick={() => setStart({})} /> : <MyTasks items={shown} onOpen={x => x.f.steps.length > 1 ? setOpen({ id: x.f.id, step: x.s.id }) : setStep({ f: x.f.id, s: x.s.id })} searching={!!ql}
+      {!live.length ? <Empty line="Nothing to do yet" action="Start a workflow" onClick={() => setStart({})} /> : <MyTasks items={shown} onOpen={x => { if (x.f.steps.length > 1) setOpen({ id: x.f.id, step: x.s.id }); if (x.f.steps.length < 2 || !matchMedia('(min-width: 900px)').matches) setStep({ f: x.f.id, s: x.s.id }); }} searching={!!ql}
         flows={flowsShown} onOpenFlow={f => setOpen({ id: f.id })} />}
     </div>
+    {hand && <Pop at={hand} onClose={() => setHand(null)} onPick={async to => { const n = await reassignAll(who, to); toast(`${n} task${n === 1 ? '' : 's'} handed to ${to}`); setWho(to); }}
+      items={[...new Set([...ppl.map(p => p[0]), 'Agent', 'Associate'])].filter(n => n !== who && n !== 'Anyone').map(n => ({ v: n, label: `Hand to ${n}`, icon: <Avatar name={n} px={18} /> }))} />}
     {start && <StartSheet tpls={B.tpls} first={start.t} at={start.at} onEditTpl={t => { setStart(null); setEditTpl(t); }} onClose={() => setStart(null)} onStarted={f => { setStart(null); if (f && f.steps.length > 1) setOpen({ id: f.id }); }} />}
   </div>;
 }
@@ -74,8 +78,7 @@ function AddTask({ tpl, names, who }: { tpl?: Tpl; names: string[]; who: string 
   return <div {...stylex.props(s.add)}>
     <div {...stylex.props(s.addTop)}><span {...stylex.props(s.addRing)} /><input {...stylex.props(s.addIn)} value={name} maxLength={120} placeholder="Add a task" aria-label="Add a task" onChange={e => setName(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') add(); if (e.key === 'Escape') setName(''); }} /></div>
     {name.trim() !== '' && <div {...stylex.props(s.addBar)}>
-      <label {...stylex.props(s.addTool, !!date && s.addToolOn, s.rel)} title="Date"><Icon name="cal" px={16} />{date && new Date(date + 'T12:00:00').toLocaleDateString('en-AU', { weekday: 'short', day: 'numeric', month: 'short' })}
-        <input type="date" {...stylex.props(s.over)} value={date} aria-label="Date" onChange={e => setDate(e.target.value)} /></label>
+      <WhenPick date={date || undefined} title="When" onPick={setDate}>{open => <button {...stylex.props(s.addTool, !!date && s.addToolOn)} aria-label="When" title="When" onClick={e => open(e.currentTarget)}><Icon name="cal" px={16} />{date && whenTxt(date)}</button>}</WhenPick>
       <button {...stylex.props(s.addTool, !!to && s.addToolOn)} aria-label="Who it's for" title="Who it's for" onClick={e => setAt(e.currentTarget)}>{to ? <Avatar name={to} px={18} /> : <Icon name="user" px={16} />}{to}</button>
       <span {...stylex.props(u.grow)} /><button {...stylex.props(u.btn, u.btnAcc)} disabled={busy} onClick={add}>Add</button></div>}
     {at && <Pop at={at} onClose={() => setAt(null)} onPick={v => setTo(v === '*' ? '' : v)} items={[{ v: '*', label: 'Anyone', icon: <Avatar px={18} />, on: !to }, ...names.map(n => ({ v: n, label: n, icon: <Avatar name={n} px={18} />, on: n === to }))]} />}

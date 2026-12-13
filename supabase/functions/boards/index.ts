@@ -11,7 +11,7 @@ const BUCKET = "workflow-files";
 const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "content-type, x-session", "Access-Control-Allow-Methods": "POST, OPTIONS", "Access-Control-Max-Age": "7200" };
 const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { ...cors, "Content-Type": "application/json" } });
 const seen = new Map<string, number>();
-type Step = { id: string; name: string; who?: string; waits?: string[]; state?: string; note?: string; reason?: string; done_at?: string; ready_at?: string; needs_doc?: boolean; due_days?: number; files?: unknown[]; stage?: string };
+type Step = { id: string; name: string; who?: string; waits?: string[]; state?: string; note?: string; reason?: string; done_at?: string; ready_at?: string; needs_doc?: boolean; due_days?: number; files?: unknown[]; stage?: string; checks?: unknown[]; needs_date?: boolean; date?: string };
 const txt = (v: unknown, n: number) => String(v ?? "").trim().replace(/\s+/g, " ").slice(0, n);
 const TYPES: Record<string, string> = { "application/pdf": "pdf", "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/heic": "heic", "image/heif": "heif",
   "application/msword": "doc", "application/vnd.openxmlformats-officedocument.wordprocessingml.document": "docx", "application/vnd.ms-excel": "xls",
@@ -27,6 +27,9 @@ function clean(raw: unknown, keep?: Map<string, Step>): Step[] {
     if (Number.isFinite(dd) && dd > 0) st.due_days = Math.min(365, Math.round(dd));
     const note = txt(s?.note, 500); if (note) st.note = note;
     const stage = txt(s?.stage, 40); if (stage) st.stage = stage;
+    if (s?.needs_date === true) st.needs_date = true;
+    const date = txt(s?.date, 16); if (/^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2})?$/.test(date)) st.date = date;
+    if (Array.isArray(s?.checks)) { const c = (s.checks as Record<string, unknown>[]).slice(0, 30).map(x => ({ id: txt(x?.id, 20), name: txt(x?.name, 120), ...(x?.done === true ? { done: true } : {}) })).filter(x => x.id && x.name); if (c.length) st.checks = c; }
     if (old) for (const k of ["state", "reason", "done_at", "ready_at", "files"] as const) if (old[k] !== undefined) (st as Record<string, unknown>)[k] = old[k];
     return st;
   }).filter(s => s.name);
@@ -118,7 +121,7 @@ Deno.serve(async (req) => {
         return json({ url: data.signedUrl });
       }
       case "tpl_save": {
-        const name = txt(b.name, 80), steps = clean(b.steps).map(({ id, name, who, waits, needs_doc, due_days, note, stage }) => ({ id, name, who, waits, ...(needs_doc ? { needs_doc } : {}), ...(due_days ? { due_days } : {}), ...(note ? { note } : {}), ...(stage ? { stage } : {}) }));
+        const name = txt(b.name, 80), steps = clean(b.steps).map(({ id, name, who, waits, needs_doc, due_days, note, stage, checks, needs_date }) => ({ id, name, who, waits, ...(needs_doc ? { needs_doc } : {}), ...(due_days ? { due_days } : {}), ...(note ? { note } : {}), ...(stage ? { stage } : {}), ...(checks ? { checks } : {}), ...(needs_date ? { needs_date } : {}) }));
         if (!name || !steps.length) return json({ error: "Give the template a name and at least one step" }, 400);
         const row = { name, icon: txt(b.icon, 20) || "check", steps, updated_at: new Date().toISOString() };
         const q = b.id ? db.from("workflow_templates").update(row).eq("id", Number(b.id)) : db.from("workflow_templates").insert({ ...row, sort: 50 });

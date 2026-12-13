@@ -8,8 +8,8 @@ import { color, size, space } from '../tokens.stylex';
 import { Icon } from '../ui/parts';
 import { toast } from '../live';
 import { stepAct, addFile, removeFile, openFile, B } from './store';
-import { look, finished, overdue, people, when, rows, stageName, type Flow, type Step, type Check } from './logic';
-import { Side, Pop, Avatar, CircleButton, NameChip, CalTile, stepCal, tapStep, LOOK, u } from './ui';
+import { look, finished, overdue, people, when, rows, stageName, dateOf, type Flow, type Step, type Check } from './logic';
+import { Side, Pop, Avatar, CircleButton, NameChip, CalTile, stepCal, tapStep, LOOK, WhenPick, u } from './ui';
 import { ActLine } from './Line';
 import { StageDots } from './FlowView';
 import { useEd } from './ed';
@@ -41,8 +41,7 @@ export function StepPanel({ f, x, onClose, onOpenFlow, stuckNow, inline, focus, 
       <input {...stylex.props(s.title)} value={name} maxLength={120} aria-label="Step name" onChange={e => setName(e.target.value)} onBlur={() => { const n = name.trim(); if (n && n !== x.name) edit({ name: n }); else setName(x.name); }} onKeyDown={e => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur(); }} /></div>
     <div {...stylex.props(s.chips)}>
       <NameChip name={x.who} onClick={el => setMenu({ at: el, kind: 'who' })} />
-      {(x.needs_date || x.date) && !ed.tpl && <span {...stylex.props(s.dateWrap)} title="Pick the date"><CalTile d={x.date ? new Date(x.date + 'T12:00:00') : null} tone={lk === 'done' ? 'done' : late ? 'late' : x.date ? 'booked' : undefined} label="DATE" />
-        <input type="date" {...stylex.props(s.dateOver)} value={x.date || ''} aria-label="Date" onChange={e => edit({ date: e.target.value || undefined })} /></span>}
+      {(x.needs_date || x.date) && !ed.tpl && <WhenPick date={x.date} title="Pick the date" onPick={v => edit({ date: v })}>{open => <CalTile d={x.date ? dateOf(x.date) : null} tone={lk === 'done' ? 'done' : late ? 'late' : x.date ? 'booked' : undefined} label="DATE" onClick={open} />}</WhenPick>}
       {!(x.needs_date || x.date) && !ed.tpl && stepCal(f, x)}
     </div>
     {lk === 'stuck' && !ed.tpl && <div {...stylex.props(s.stuckBox)}><Icon name="warn" px={14} />{x.reason || 'Urgent'}</div>}

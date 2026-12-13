@@ -33,7 +33,8 @@ export const rowOf = (steps: Step[]) => { const m = new Map<string, number>(); r
 export const progress = (f: Flow) => f.steps.filter(finished).length;
 // due: so many days after the step became ready
 // or, for a step with a date (a booking, or a single task's due date), the end of that day
-export const dueAt = (s: Step) => s.date ? new Date(s.date + 'T23:59:00').getTime() : s.due_days && s.ready_at ? +new Date(s.ready_at) + s.due_days * 864e5 : null;
+export const dateOf = (d: string) => new Date(d.length > 10 ? d : d + 'T12:00:00');
+export const dueAt = (s: Step) => s.date ? new Date(s.date.length > 10 ? s.date : s.date + 'T23:59:00').getTime() : s.due_days && s.ready_at ? +new Date(s.ready_at) + s.due_days * 864e5 : null;
 export const stageName = (r: Step[], i: number) => r.find(x => x.stage)?.stage || `Stage ${i + 1}`;
 export const overdue = (s: Step, all: Step[]) => { const d = dueAt(s); return !!d && isReady(look(s, all)) && d < Date.now(); };
 const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];

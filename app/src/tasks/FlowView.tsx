@@ -55,7 +55,7 @@ export function FlowView({ f, onBack, openStep, tpl, onSaveTpl, onFull }: { f: F
       {more && <Pop at={more} onClose={() => setMore(null)} onPick={v => v === 'tpl' ? asTpl() : remove()} items={[{ v: 'tpl', label: 'Save as a template', icon: <Icon name="copy" px={14} /> }, { v: 'rm', label: 'Remove this workflow', icon: <Icon name="bin" px={14} /> }]} />}
     </div>
     {view === 'steps' ? <div {...stylex.props(s.split)}>
-        <div {...stylex.props(s.lineCol, big && s.lineColBig)}><StepLine f={F} openId={open} onOpen={id => { setStuckNow(false); setOpen(id); }} /></div>
+        <div {...stylex.props(s.lineCol, big && s.lineColBig)}><StepLine f={F} openId={open} onOpen={id => { setStuckNow(false); if (!big && onFull) onFull(id); else setOpen(id); }} /></div>
         {big && <div {...stylex.props(s.detail)}>{panel || <div {...stylex.props(u.empty)}>Pick a step</div>}</div>}</div>
       : <div {...stylex.props(s.main)}>
         {view === 'table' && <TableView f={F} onOpen={id => { setStuckNow(false); setOpen(id); }} onStuck={id => { setStuckNow(true); setOpen(id); }} openId={open} />}

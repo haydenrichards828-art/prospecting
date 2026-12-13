@@ -1,12 +1,13 @@
 // Shared pieces for Tasks, copied from Linear (Hayden, 13 Dec: "copy from the software"): small pill tabs, group
 // header rows with a status icon and count, quiet one line rows with the status icon on the left and chips, person
 // and date on the right, and a side panel for one step. The status icon is the only control on a row.
+import { TimeWheel } from '../ui/wheel';
 import * as stylex from '@stylexjs/stylex';
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { color, size, space } from '../tokens.stylex';
 import { Icon } from '../ui/parts';
 import { addFile, stepAct, B } from './store';
-import { dueText, dueAt, fill, look, overdue, type Flow, type Look, type Step } from './logic';
+import { dueText, dueAt, fill, look, overdue, type Flow, type Look, type Step , dateOf } from './logic';
 import { toast } from '../live';
 
 export const LOOK: Record<Look, string> = { done: 'Done', skipped: 'Skipped', stuck: 'Urgent', doing: 'Doing', ready: 'Not started', needsfile: 'Needs a file', waiting: 'Waiting' };
@@ -19,12 +20,13 @@ export function Circle({ f, s, px = 20 }: { f: Flow; s: Step; px?: number }) {
 export function CircleArt({ k, n, late, px = 20 }: { k: Look; n: number; late?: boolean; px?: number }) {
   const c = k === 'done' ? 'var(--p-done)' : k === 'stuck' || (n === 0 && late) ? 'var(--p-late)' : k === 'waiting' || k === 'skipped' ? 'var(--p-text4)' : n === 0 ? 'var(--p-text2)' : 'var(--p-warn)';
   const id = 'cf' + useId().replace(/:/g, '');
-  return <svg width={px} height={px} viewBox="0 0 16 16" aria-hidden="true" style={{ flex: 'none' }}>
+  const T = { transition: 'fill .18s ease-out, stroke .18s ease-out, y .22s ease-out, height .22s ease-out, opacity .15s' };
+  return <svg width={px} height={px} viewBox="0 0 16 16" aria-hidden="true" style={{ flex: 'none', ...T }}>
     {k === 'waiting' ? <circle cx="8" cy="8" r="7" fill="none" stroke={c} strokeWidth="1.6" strokeDasharray="2.4 2" />
-      : k === 'stuck' ? <><circle cx="8" cy="8" r="8" fill={c} /><path d="M8 4.2v4.4M8 11.3v.1" stroke="var(--p-bg)" strokeWidth="1.9" strokeLinecap="round" /></>
-      : k === 'skipped' ? <><circle cx="8" cy="8" r="8" fill={c} /><path d="M5.5 5.5l5 5M10.5 5.5l-5 5" stroke="var(--p-bg)" strokeWidth="1.6" strokeLinecap="round" /></>
-      : k === 'done' ? <><circle cx="8" cy="8" r="8" fill={c} /><path d="M4.8 8.2l2.2 2.2 4.2-4.6" fill="none" stroke="var(--p-bg)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></>
-      : <><circle cx="8" cy="8" r="7" fill="none" stroke={c} strokeWidth="1.8" />{n > 0 && <><clipPath id={id}><circle cx="8" cy="8" r="5" /></clipPath><rect x="3" width="10" y={13 - 10 * n} height={10 * n} fill={c} clipPath={`url(#${id})`} /></>}</>}
+      : k === 'stuck' ? <g key="stuck" {...stylex.props(u.growIn)}><circle cx="8" cy="8" r="8" fill={c} /><path d="M8 4.2v4.4M8 11.3v.1" stroke="var(--p-bg)" strokeWidth="1.9" strokeLinecap="round" /></g>
+      : k === 'skipped' ? <g key="skipped" {...stylex.props(u.growIn)}><circle cx="8" cy="8" r="8" fill={c} /><path d="M5.5 5.5l5 5M10.5 5.5l-5 5" stroke="var(--p-bg)" strokeWidth="1.6" strokeLinecap="round" /></g>
+      : k === 'done' ? <g key="done" {...stylex.props(u.growIn)}><circle cx="8" cy="8" r="8" fill={c} /><path d="M4.8 8.2l2.2 2.2 4.2-4.6" fill="none" stroke="var(--p-bg)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></g>
+      : <><circle cx="8" cy="8" r="7" fill="none" stroke={c} strokeWidth="1.8" style={T} /><clipPath id={id}><circle cx="8" cy="8" r="5" /></clipPath><rect x="3" width="10" y={13 - 10 * n} height={10 * n} fill={c} clipPath={`url(#${id})`} style={T} /></>}
   </svg>;
 }
 // a step that needs a file asks for it, and is done once it's on
@@ -80,8 +82,12 @@ export function CalTile({ d, tone, label, onClick }: { d: number | Date | null; 
   const title = t ? t.toLocaleDateString('en-AU', { weekday: 'long', day: 'numeric', month: 'long' }) : 'Pick a date';
   return onClick ? <button {...stylex.props(u.cal, u.calBtn)} title={title} aria-label={title} onClick={e => { e.stopPropagation(); onClick(e.currentTarget); }}>{body}</button>
     : <span {...stylex.props(u.cal)} title={title}>{body}</span>; }
+export function WhenPick({ date, title, onPick, children }: { date?: string; title: string; onPick: (v: string) => void; children: (open: (el: HTMLElement) => void) => ReactNode }) {
+  const [at, setAt] = useState<HTMLElement | null>(null);
+  return <>{children(setAt)}{at && <TimeWheel at={at} title={title} day={date?.slice(0, 10)} iso={date && date.length > 10 ? new Date(date).toISOString() : undefined} auto fresh={!date} onGo={v => { setAt(null); onPick(v); }} onClose={() => setAt(null)} />}</>; }
+export const whenTxt = (d: string) => { const t = dateOf(d); return t.toLocaleDateString('en-AU', { weekday: 'short', day: 'numeric', month: 'short' }) + (d.length > 10 ? ' ' + t.toLocaleTimeString('en-AU', { hour: 'numeric', minute: '2-digit' }).replace(' ', '').toLowerCase() : ''); };
 export const stepCal = (f: Flow, s: Step) => { const d = dueAt(s); if (!d) return null; const k = look(s, f.steps);
-  return <CalTile d={s.date ? new Date(s.date + 'T12:00:00') : d} tone={k === 'done' ? 'done' : overdue(s, f.steps) ? 'late' : s.date ? 'booked' : undefined} />; };
+  return <CalTile d={s.date ? dateOf(s.date) : d} tone={k === 'done' ? 'done' : overdue(s, f.steps) ? 'late' : s.date ? 'booked' : undefined} />; };
 // the joined tab bar, blue when picked (Hayden's pick, 13 Dec)
 // on a phone, tabs that have an icon show only the icon (Hayden's pick, 14 Dec)
 export function Tabs<T extends string>({ items, on, set }: { items: { v: T; label: string; n?: number; icon?: string }[]; on: T; set: (v: T) => void }) {
@@ -187,7 +193,10 @@ export function Pop({ at, items, onPick, onClose, keep }: { at: HTMLElement; ite
     {!items.length && <span {...stylex.props(u.popNone)}>Nothing to pick</span>}</div></>;
 }
 
+export const popIn = stylex.keyframes({ from: { opacity: 0, transform: 'translateY(-4px) scale(.98)' }, to: { opacity: 1, transform: 'none' } });
+const growIn = stylex.keyframes({ from: { opacity: .4, transform: 'scale(.55)' }, to: { opacity: 1, transform: 'none' } });
 export const u = stylex.create({
+  growIn: { transformOrigin: '8px 8px', animationName: { default: growIn, '@media (prefers-reduced-motion: reduce)': 'none' }, animationDuration: '.2s', animationTimingFunction: 'cubic-bezier(.2,.9,.3,1.2)' },
   nc: { display: 'inline-flex', alignItems: 'center', gap: space.s2, height: '24px', paddingLeft: '3px', paddingRight: space.s3, backgroundColor: 'transparent', color: color.text2, fontSize: size.xs, fontWeight: 600, whiteSpace: 'nowrap', flexShrink: 0, maxWidth: '160px', borderWidth: 0, fontFamily: 'inherit' },
   ncBtn: { cursor: 'pointer', backgroundColor: { default: 'transparent', ':hover': color.hover } },
   ncName: { overflow: 'hidden', textOverflow: 'ellipsis' },
@@ -206,7 +215,7 @@ export const u = stylex.create({
   c_done: { backgroundColor: color.done }, c_ready: { backgroundColor: color.accent }, c_needsfile: { backgroundColor: color.warn }, c_stuck: { backgroundColor: color.late }, c_late: { backgroundColor: color.late },
   c_waiting: { backgroundColor: color.raised2, color: color.text2, cursor: 'default' }, c_skipped: { backgroundColor: color.raised2, color: color.text3 },
   popShade: { position: 'fixed', inset: 0, zIndex: 70 },
-  pop: { position: 'fixed', zIndex: 71, maxHeight: '320px', overflowY: 'auto', paddingBlock: space.s2, backgroundColor: color.raised, borderWidth: '1px', borderStyle: 'solid', borderColor: color.lineStrong, borderRadius: '8px', display: 'flex', flexDirection: 'column' },
+  pop: { position: 'fixed', zIndex: 71, maxHeight: '320px', overflowY: 'auto', paddingBlock: space.s2, backgroundColor: color.raised, borderWidth: '1px', borderStyle: 'solid', borderColor: color.lineStrong, borderRadius: '8px', display: 'flex', flexDirection: 'column', transformOrigin: 'top', animationName: { default: popIn, '@media (prefers-reduced-motion: reduce)': 'none' }, animationDuration: '.12s', animationTimingFunction: 'ease-out' },
   popItem: { display: 'flex', alignItems: 'center', gap: space.s3, minHeight: '34px', paddingInline: space.s4, borderWidth: 0, backgroundColor: { default: 'transparent', ':hover': color.raised2 }, color: color.text1, fontSize: size.sm, fontFamily: 'inherit', textAlign: 'left', cursor: 'pointer' },
   popLab: { flexGrow: 1, minWidth: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' },
   popNone: { padding: space.s4, color: color.text3, fontSize: size.sm },

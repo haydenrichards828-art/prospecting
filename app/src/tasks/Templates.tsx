@@ -9,7 +9,7 @@ import { Icon, useAsk } from '../ui/parts';
 import { toast } from '../live';
 import { startFlow, saveTpl, archiveTpl, B } from './store';
 import { rows, newId, people, ICONS, type Flow, type Step, type Tpl } from './logic';
-import { Modal, Pop, Avatar, Group, u } from './ui';
+import { Modal, Pop, Avatar, Group, WhenPick, whenTxt, u } from './ui';
 
 export function TemplateList({ tpls, onStart, onEdit }: { tpls: Tpl[]; onStart: (t: Tpl) => void; onEdit: (t: Tpl | null) => void }) {
   return <div {...stylex.props(s.list)}>
@@ -60,7 +60,7 @@ export function StartSheet({ tpls, first, at, onClose, onStarted, onEditTpl }: {
       <input {...stylex.props(u.in)} autoFocus value={name} onChange={e => setName(e.target.value)} placeholder="What needs doing" aria-label="Task" maxLength={120} />
       <div {...stylex.props(s.two)}><input {...stylex.props(u.in)} value={who} onChange={e => setWho(e.target.value)} placeholder="Owner" aria-label="Owner" maxLength={40} list="tpl-people" />
         <button {...stylex.props(u.btn, doc && s.fileOn)} aria-pressed={doc} onClick={() => setDoc(!doc)}><Icon name="clip" px={14} />Needs a file</button></div>
-      <label {...stylex.props(s.two)}><span {...stylex.props(s.mute)}>When</span><input type="date" {...stylex.props(u.in)} value={date} onChange={e => setDate(e.target.value)} aria-label="When" /></label></>}
+      <WhenPick date={date || undefined} title="When" onPick={setDate}>{open => <button {...stylex.props(u.btn, !!date && s.fileOn)} aria-label="When" onClick={e => open(e.currentTarget)}><Icon name="cal" px={14} />{date ? whenTxt(date) : 'When'}</button>}</WhenPick></>}
     <input {...stylex.props(u.in)} autoFocus={!single} value={addr} onChange={e => setAddr(e.target.value)} placeholder="Address" aria-label="Address" maxLength={160} onKeyDown={e => { if (e.key === 'Enter') go(); }} />
     {!single && !blank && <Stages steps={t.steps} />}
     <PeopleList />
