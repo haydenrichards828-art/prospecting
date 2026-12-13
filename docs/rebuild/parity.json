@@ -281,9 +281,10 @@
     "from": "js/03-leads-pipeline-settings.js, index.html"
   },
   "overview": {
-    "status": "todo",
+    "status": "v2",
     "screen": "Calls",
-    "from": "js/03-leads-pipeline-settings.js, js/06-fixes-20nov.js"
+    "from": "js/03-leads-pipeline-settings.js, js/06-fixes-20nov.js",
+    "note": "Settings reads it for the better call order"
   },
   "phone_off": {
     "status": "v2",
@@ -375,7 +376,7 @@
     "note": "Integrations and Import a file: Settings rows open the current app (?tab=settings&do=integrations|import)"
   },
   "save_contact": {
-    "status": "todo",
+    "status": "v2",
     "screen": "Open homes",
     "from": "js/04-people-openhomes.js, js/36-undo.js"
   },
@@ -524,8 +525,9 @@
     "note": "Skip on the call screen (13 Dec); the other work events (phone logs) are still current"
   },
   "work_stats": {
-    "status": "todo",
+    "status": "current",
     "screen": "Calls",
-    "from": "index.html"
+    "from": "index.html",
+    "note": "unreachable in the current app too: drawEff draws into #eff, which no screen has any more"
   }
 }

@@ -7,6 +7,7 @@ import { color, size, space, radius, motion } from '../tokens.stylex';
 import { Icon, Results, Sheet, SheetRow, Empty, Skeleton, useAsk } from '../ui/parts';
 import { TimeWheel } from '../ui/wheel';
 import { openAdd } from '../ui/addperson';
+import { EditContact } from '../calls/contact';
 import { openText } from '../ui/textsheet';
 import { openLater } from '../ui/later';
 import { isDemo, send, toast } from '../live';
@@ -31,7 +32,9 @@ export function CallProgress() { const c = useCalls(); if (!c.ov) return null; c
   return <div {...stylex.props(s.prog)}><span><b {...stylex.props(s.progN)}>{c.ov.today_calls || 0}</b> / {tg} calls</span><span><b {...stylex.props(s.progN, s.progWin)}>{c.ov.today_appraisals || 0}</b> appraisals</span></div>; }
 
 type SheetKind = { kind: 'callback' | 'pick' | 'later' | 'more' | 'dnc' | 'wrong' | 'sol'; id: number } | null;
+async function buildNow() { toast('Building list'); try { const r = isDemo() ? { rows: 0 } : await send('regenerate', {}); toast(r.rows >= 0 ? `List rebuilt (${r.rows} new)` : 'Build failed, see Insights'); refreshCalls(); } catch (e) { toast((e as Error).message); } }
 function CallOne({ c, onLead }: { c: Calls; onLead: (id: number) => void }) {
+  const [editC, setEditC] = useState(false);
   const r = curCall(c), [sheet, setSheet] = useState<SheetKind>(null), [appt, setAppt] = useState<HTMLElement | null>(null), [askNode, ask] = useAsk();
   const [note, setNote] = useState(''), noteRef = useRef<HTMLTextAreaElement>(null), callRef = useRef<HTMLAnchorElement>(null), apprRef = useRef<HTMLDivElement>(null);
   const id = r?.property_id;
@@ -60,7 +63,7 @@ function CallOne({ c, onLead }: { c: Calls; onLead: (id: number) => void }) {
       if (key === 't') openText({ name: people(r.owner_name)[0] || '', phone: r.owner_phone || r.phone || '', property_id: r.property_id, call: true }); else if (key === 's') skip(); else if (key === 'm') setSheet({ kind: 'more', id: r.property_id }); else if (key === 'n') noteRef.current?.focus(); else if (key === 'c') callRef.current?.click(); else if (key === 'a') copy(); else return; e.preventDefault(); };
     addEventListener('keydown', k); return () => removeEventListener('keydown', k); });
 
-  if (!c.rows.length && !callQ(c).length) return <Empty line="No list yet for today" action="Build it now" onClick={() => oldApp('tab=settings')} />;
+  if (!c.rows.length && !callQ(c).length) return <Empty line="No list yet for today" action="Build it now" onClick={buildNow} />;
   if (!r) { const f = nav.lsub || nav.focus, all = queue(c.rows, c.callbacks, nav.focus);
     return <div {...stylex.props(s.done)}><b {...stylex.props(s.doneLine)}>{f && (f === nav.focus || all.some(x => grpOf(x) === f)) ? `That's everyone in ${f.replace(/^(around|near)\s+/i, '')}` : "That's everyone for today"}</b>
       <div {...stylex.props(s.doneRow)}>{nav.skipped.size > 0 && <button {...stylex.props(s.grey)} onClick={() => { nav.skipped.clear(); setNav({}); }}>Go back to {nav.skipped.size} skipped</button>}
@@ -71,9 +74,10 @@ function CallOne({ c, onLead }: { c: Calls; onLead: (id: number) => void }) {
   const rooms = ([['bed', r.bedrooms, 'bed'], ['bath', r.baths, 'bath'], ['car', r.cars, 'car']] as [string, number, string][]).filter(x => x[1] > 0 || (x[0] === 'car' && x[1] === 0 && false));
   const why = whyRows(r).slice(0, 4), today = r.today_outcome ? (r.history || []).find((h: Raw) => h.id && h.outcome === r.today_outcome) : null;
   return <div key={r.property_id} {...stylex.props(s.page)}>
+    {editC && <EditContact r={r} onClose={() => setEditC(false)} />}
     <div {...stylex.props(s.left)}>
       <div>
-        <h1 {...stylex.props(s.name)} title="Tap to edit names and numbers" onClick={() => oldApp(`call=${r.property_id}&do=edit`)}>{nm}{two && <span {...stylex.props(s.and)}> &amp; {firstName(r.owner2_name)}</span>}</h1>
+        <h1 {...stylex.props(s.name)} title="Tap to edit names and numbers" onClick={() => setEditC(true)}>{nm}{two && <span {...stylex.props(s.and)}> &amp; {firstName(r.owner2_name)}</span>}</h1>
         {(ppl.length > 1 || two) && <div {...stylex.props(s.also)}>{[ppl.length > 1 ? 'Also on file: ' + ppl.slice(1).join(', ') : '', two ? 'Second owner: ' + r.owner2_name : ''].filter(Boolean).join(' · ')}</div>}
         <button {...stylex.props(s.addr)} onClick={copy} title="Copy address for RP Data"><Icon name="pin" /><span {...stylex.props(s.addrT)}>{[r.street_address, r.suburb].filter(Boolean).join(', ')}</span><span {...stylex.props(s.copy)} aria-label="Copy address"><Icon name="copy" px={14} /></span></button>
       </div>
@@ -279,7 +283,7 @@ function CallList({ c }: { c: Calls }) {
     const g = callGroups(r); if (g.length) return [(LABEL[g[0].o] || g[0].o) + (g[0].n > 1 ? ' ×' + g[0].n : ''), 'You · ' + dayMon(g[0].at)];
     const d = (r.crm_notes || []).filter((n: Raw) => n.on).sort((a: Raw, b: Raw) => String(b.on).localeCompare(String(a.on)))[0]; if (d) return ['Dignam', new Date(d.on).toLocaleDateString('en-AU', { month: 'long', year: 'numeric' }) + (d.by ? ' · ' + d.by : '')];
     return ['', '']; };
-  if (!all.length && !c.el.length) return <Empty line="No list yet for today" action="Build it now" onClick={() => oldApp('tab=settings')} />;
+  if (!all.length && !c.el.length) return <Empty line="No list yet for today" action="Build it now" onClick={buildNow} />;
   return <div {...stylex.props(s.list)}>
     <Rail c={c} />
     <div {...stylex.props(s.lm)}>

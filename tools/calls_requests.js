@@ -5,7 +5,7 @@
 //   PW=... node tools/with_server.js node tools/calls_requests.js [name]
 const { chromium } = require(process.env.PW || 'playwright');
 const SB = /hywtghpfhhvbygunokca\.supabase\.co/;
-const WRITES = /^(outcome|undo_outcome|work_event|report_issue|set_value)$/;
+const WRITES = /^(outcome|undo_outcome|work_event|report_issue|set_value|save_contact|regenerate)$/;
 (async () => { const b = await chromium.launch(); let bad = 0;
   const d0 = await b.newPage(); await d0.route(/^https?:\/\/(?!localhost)/, r => r.abort()); await d0.goto('http://localhost:8765/index.html#demo'); await d0.waitForTimeout(1500);
   const data = await d0.evaluate(() => ({ list: demoApi('list', { type: 'seller' }), ll: demoApi('list', { type: 'landlord' }), today: demoApi('today', {}), cb: demoApi('callbacks', {}), el: demoApi('elists', {}) })); await d0.close();
@@ -40,6 +40,9 @@ const WRITES = /^(outcome|undo_outcome|work_event|report_issue|set_value)$/;
     ['no answer, then Undo', [key('1'), async p => { await p.click('button:has-text("Undo")'); await p.waitForTimeout(500); }]],
     ['something is wrong: already sold', [key('m'), click('Something is wrong'), async (p, app) => { await p.click(app === 'old' ? '#sheet button:has-text("sold")' : 'text="Already sold"'); await p.waitForTimeout(500); }]],
     ['do not call', [key('m'), async (p, app) => { await p.click(app === 'old' ? '#sheet button:has-text("Do not call")' : '[role=dialog] button:has-text("Do not call")'); await p.waitForTimeout(400); await p.click(app === 'old' ? '#sheet button.dan' : '[role=dialog] button:has-text("Do not call") >> nth=-1'); await p.waitForTimeout(500); }]],
+    ['fix the name and number', [async (p, app) => { if (app === 'old') await p.evaluate(() => editContact2(queue()[0].property_id)); else await p.click('h1[title="Tap to edit names and numbers"]'); await p.waitForTimeout(500);
+      await p.fill(app === 'old' ? '#ec_name' : '[role=dialog] input[aria-label=Name]', 'Margaret Collins-Smith'); await p.fill(app === 'old' ? '#ec_phone' : '[role=dialog] input[aria-label=Phone]', '0491 570 999');
+      await p.click(app === 'old' ? '#ec_go' : '[role=dialog] button:text-is("Save")'); await p.waitForTimeout(600); }]],
   ];
   const only = process.argv[2];
   for (const [name, steps] of CASES) { if (only && !name.includes(only)) continue;

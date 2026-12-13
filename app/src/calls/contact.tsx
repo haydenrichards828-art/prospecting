@@ -1,0 +1,37 @@
+// Names and phones (js/04 editContact2, saveContact2): fix a name or number from the call screen. The change is kept
+// even when new data comes in. Two owners: both names and both numbers.
+import * as stylex from '@stylexjs/stylex';
+import { useState } from 'react';
+import { color, size, space } from '../tokens.stylex';
+import { Sheet, Icon } from '../ui/parts';
+import { isDemo, send, toast, type Raw } from '../live';
+import { phoneProblem } from '../ui/addperson';
+import { fmtPh } from './logic';
+import { useCalls, tell } from './store';
+
+export function EditContact({ r, onClose }: { r: Raw; onClose: () => void }) {
+  const c = useCalls(), [v, setV] = useState({ n: r.owner_name || '', p: fmtPh(r.owner_phone || r.phone || ''), n2: r.owner2_name || '', p2: fmtPh(r.phone2 || '') }), [bad, setBad] = useState<{ k: string; m: string } | null>(null), [busy, setBusy] = useState(false);
+  const f = (k: keyof typeof v, ph: string, tel?: boolean) => <input {...stylex.props(s.in, bad?.k === k && s.bad)} placeholder={ph} aria-label={ph} inputMode={tel ? 'tel' : undefined} autoComplete="off" autoFocus={k === 'n'} value={v[k]}
+    onChange={e => { setBad(null); setV(x => ({ ...x, [k]: e.target.value })); }} onBlur={() => tel && v[k] && !phoneProblem(v[k]) && setV(x => ({ ...x, [k]: fmtPh(x[k]) }))} />;
+  const save = async () => { const n = v.n.trim(), p = v.p.trim(), n2 = v.n2.trim(), p2 = v.p2.trim(), e = phoneProblem(p), e2 = phoneProblem(p2);
+    if (e) return setBad({ k: 'p', m: e }); if (e2) return setBad({ k: 'p2', m: e2 }); if (!n && !p) return setBad({ k: 'n', m: 'Add a name or a phone number.' });
+    setBusy(true); try { if (!isDemo()) await send('save_contact', { property_id: r.property_id, owner_name: n, phone: p, owner2_name: n2, phone2: p2 }); }
+    catch (err) { setBusy(false); return setBad({ k: /second/i.test((err as Error).message) ? 'p2' : 'p', m: (err as Error).message }); }
+    const nz = (x: string) => x.replace(/\D/g, '').replace(/^61(\d{9})$/, '0$1'), ph = nz(p), ph2 = nz(p2);
+    [...c.rows, ...c.callbacks].filter(x => x.property_id === r.property_id).forEach(x => { x.owner_name = n || null; x.phone = ph || null; x.owner_phone = ph || null; x.owner2_name = n2 || null; x.phone2 = ph2 && ph2 !== ph ? ph2 : null; });
+    tell(); toast('Saved'); onClose(); };
+  return <Sheet title="Names and phones" onClose={onClose}>
+    <div {...stylex.props(s.g)}>{f('n', 'Name')}{f('p', 'Phone', true)}{f('n2', 'Second owner')}{f('p2', 'Their phone', true)}</div>
+    {bad && <div {...stylex.props(s.err)} role="alert"><Icon name="warn" />{bad.m}</div>}
+    <div {...stylex.props(s.pair)}><button {...stylex.props(s.btn)} onClick={onClose}>Cancel</button><button {...stylex.props(s.btn, s.blue)} disabled={busy} onClick={save}>{busy ? 'Saving…' : 'Save'}</button></div>
+  </Sheet>;
+}
+const s = stylex.create({
+  g: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '2px' },
+  in: { height: '44px', paddingInline: space.s4, borderWidth: 0, outline: 'none', backgroundColor: color.surface, boxShadow: { default: 'none', ':focus': `inset 3px 0 0 ${color.accent}` }, color: color.text1, fontSize: size.md, fontFamily: 'inherit', minWidth: 0 },
+  bad: { boxShadow: `inset 3px 0 0 ${color.badText}` },
+  err: { display: 'flex', alignItems: 'center', gap: space.s3, minHeight: '40px', paddingInline: space.s4, backgroundColor: color.bad, color: color.onColour, fontSize: size.sm, fontWeight: 600 },
+  pair: { display: 'flex', gap: '2px' },
+  btn: { flex: '1 1 0', height: '44px', borderWidth: 0, backgroundColor: { default: color.raised2, ':hover': color.hover }, color: color.text1, fontSize: size.sm, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' },
+  blue: { backgroundColor: { default: color.accent, ':hover': color.accentHover }, color: color.onColour },
+});
