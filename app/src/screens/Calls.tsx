@@ -177,8 +177,9 @@ function Home({ r, rooms }: { r: Raw; rooms: [string, number, string][] }) {
   const s0 = (r.sales || [])[0], bd = s0 ? s0.d : r.last_sale_date, bp = s0 ? (s0.bulk ? 0 : s0.price) : r.last_sale_price;
   return <div {...stylex.props(s.right)}>
     <div {...stylex.props(s.photo)} role="button" tabIndex={0} aria-label={`Photo of ${r.street_address || 'the house'}`} onClick={e => { if (!(e.target as HTMLElement).closest('a') && ph) setBig(true); }} onKeyDown={e => { if (e.key === 'Enter' && ph) setBig(true); }}>
-      {showSv ? <img src={sv!.url} alt={`Street photo of ${r.street_address || 'the house'}`} {...stylex.props(s.photoImg)} />
-        : ph && photoOk ? <img src={ph} alt="" {...stylex.props(s.photoImg)} onError={() => setPhotoOk(false)} /> : <span {...stylex.props(s.photoNone)}><Icon name="house" px={32} /></span>}
+      {/* 14 Dec: both photos stay loaded and stacked; Street | Aerial fades between them. One shared img made Aerial look broken while the slow aerial downloaded. */}
+      {ph && photoOk ? <img src={ph} alt={`Aerial photo of ${r.street_address || 'the house'}`} {...stylex.props(s.photoImg, s.photoLayer, showSv && s.photoHide)} onError={() => setPhotoOk(false)} /> : !sv && <span {...stylex.props(s.photoNone)}><Icon name="house" px={32} /></span>}
+      {sv && <img src={sv.url} alt={`Street photo of ${r.street_address || 'the house'}`} {...stylex.props(s.photoImg, s.photoLayer, !showSv && s.photoHide)} />}
       {showSv ? <span {...stylex.props(s.credit)}>Google{sv!.date ? ' · ' + svDate(sv!.date) : ''}</span> : ph && photoOk && <span {...stylex.props(s.credit)}>Imagery © NSW Spatial Services</span>}
       {sv && ph && photoOk && <span {...stylex.props(s.svSeg)} role="group" aria-label="Photo" onClick={e => e.stopPropagation()}>
         <button {...stylex.props(s.svB, mode === 'st' && s.svOn)} aria-pressed={mode === 'st'} onClick={() => setMode('st')}>Street</button>
@@ -376,6 +377,8 @@ const s = stylex.create({
   zoomImg: { maxWidth: 'calc(100vw - 64px)', maxHeight: 'calc(100vh - 64px)' },
   photo: { cursor: 'zoom-in', position: 'relative', aspectRatio: '16 / 7', backgroundColor: color.surface, flexShrink: 0, overflow: 'hidden' },
   photoImg: { width: '100%', height: '100%', objectFit: 'cover', display: 'block' },
+  photoLayer: { position: 'absolute', inset: 0, opacity: 1, transitionProperty: 'opacity', transitionDuration: '200ms' },
+  photoHide: { opacity: 0, pointerEvents: 'none' },
   svSeg: { position: 'absolute', left: space.s3, top: space.s3, display: 'flex', gap: '2px' },
   svB: { height: '28px', paddingInline: space.s3, borderWidth: 0, backgroundColor: { default: color.raised2, ':hover': color.hover }, color: color.text1, fontSize: size.xs, fontWeight: 600, fontFamily: 'inherit', cursor: 'pointer' },
   svOn: { backgroundColor: { default: color.accent, ':hover': color.accent }, color: color.onColour },
