@@ -16,8 +16,8 @@ app/src/screens/Settings.tsx. tools/settings_requests.js (check 27).
 | Connect your phone, Connect your Mac, When messages are delivered, Group chats | js/19, js/15 | built (Messages sheets) |
 | Message templates | js/32: templates, save_template, delete_template | built |
 | Scheduled and sent texts | go('messages') old view | opens Messages, Scheduled texts |
-| Integrations | js/76: list, on, off, save, test, fire | opens the current app (?tab=settings&do=integrations) |
-| Import a file | setImport: CSV, PDF, Excel parsers, import | opens the current app (?tab=settings&do=import) |
+| Integrations | js/76: list, on, off, save, test, fire | rebuilt (13 Dec, Integrations screen) |
+| Import a file | setImport: CSV, PDF, Excel parsers, import | rebuilt (13 Dec, Import a file) |
 | Import leads from Google Sheets | import_leads_sheet | built |
 | Change password, Sign out | change_password, logout | built |
 | A better call order (approve_version, reject_version) | js/06 banner, never shows now (its anchor .ph2 is gone) | built, top of Settings |

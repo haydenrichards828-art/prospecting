@@ -2,6 +2,30 @@
 
 Hayden's call (11 Dec): rebuild the look **and** the code, behind a switch, and show colour options. Every feature keeps working exactly as it does now; the current app stays live for Marlowe until Hayden says the new one is ready.
 
+## Where it stands (13 Dec, evening)
+
+Every screen is rebuilt and the new version is what opens. Nothing in it hands off to the current app any more except the
+Old version switch (Settings and the side bar). Notes further down that say "still in the current app" or "opened by a link"
+were true when written and have since been rebuilt: the add forms, a deal with nobody on it, Text them, Refer, names and
+numbers, iD4me, the Street View photo, open home lists, call sheets, Integrations and Import a file. tools/parity.js: 99 of
+the current app's 102 requests are sent by the new version; the other 3 can't be reached in the current app either.
+
+Removed with Hayden's yes: Needs a number (13 Dec), from both versions and from the daily list (settings.nophone_list_size 0).
+
+Fixed tonight, and now checked: the call list came back empty because the api's once() keeps a copy of each answer to a
+request with an op key, and a large gzip answer was saved as an empty copy. Reads no longer carry the key (READS in
+app/src/live.ts); tools/fallbacks.js check 5 fakes the replay copies and fails on the old code. Still to do on the server:
+once() should skip answers it can't read (Content-Encoding set) rather than save an empty copy. That needs an api deploy.
+
+Phone, second pass (13 Dec): tools/v2_phone.js sweeps all 12 screens plus a person opened from Leads and from
+Appraisals at 390 by 844; all fit. Pipeline lists on a phone are the name and next step.
+
+Left:
+1. Marlowe on the new version for a few days of real calling; anything she reports fixed within days.
+2. The server once() fix above.
+3. After a couple of weeks with no problems: remove the Old version switch and retire the current app.
+4. A weekly small fixes sweep (screenshots at phone and laptop sizes), Linear's Quality Wednesdays.
+
 ## What we copy from Linear
 | Linear did | Prospect does |
 |---|---|

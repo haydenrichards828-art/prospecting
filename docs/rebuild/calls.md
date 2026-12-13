@@ -57,7 +57,7 @@ back sheets, appraisal time wheel, Lead opens the new lead, Skip, Undo, Called t
 Something is wrong, Do not call), keys, calling hours check, auto dial, two numbers, second owner, photo zoom, Google Maps,
 Value, facts, history, sales, their street, other units, Booked call backs, progress, today's counts every minute, the
 list kept on the device (dp_calls). tools/calls_requests.js: 10 cases send the same as the current app.
-Opened in the current app by link until rebuilt: Text them, Add solicitor's number, edit names and numbers (tap the name),
+(13 Dec evening: all of these are now rebuilt in the new version, see PLAN.md "Where it stands".) Opened in the current app by link until rebuilt: Text them, Add solicitor's number, edit names and numbers (tap the name),
 New call sheet, Add a person, an open home list (Buyers). Still only in the current app: iD4me, the message sheet after an
 Appraisal (comes with Messages), the paid Street View photo, the first open of the day in one trip (/boot; the new version
 reads list, today and callbacks separately, same result), the app wide usage log (uxPush).
