@@ -102,6 +102,10 @@
   border-color: #0000;
 }
 
+.x1ln0j5q:not(#\#):not(#\#) {
+  border-color: var(--p-done);
+}
+
 .x13shf5h:not(#\#):not(#\#) {
   border-color: var(--p-line);
 }
@@ -174,6 +178,10 @@
   border-width: 0;
 }
 
+.xvndefy:not(#\#):not(#\#) {
+  border-width: 1.5px;
+}
+
 .xmkeg23:not(#\#):not(#\#) {
   border-width: 1px;
 }
@@ -208,6 +216,10 @@
 
 .x1okw0bk:not(#\#):not(#\#) {
   flex: none;
+}
+
+.xxhr3t:not(#\#):not(#\#) {
+  gap: 0;
 }
 
 .xl96gg9:not(#\#):not(#\#) {
@@ -738,6 +750,10 @@
 
 .x3to7xm:not(#\#):not(#\#):not(#\#) {
   color: var(--p-bg);
+}
+
+.xw1nzbn:not(#\#):not(#\#):not(#\#) {
+  color: var(--p-done);
 }
 
 .xc62la4:not(#\#):not(#\#):not(#\#) {
@@ -1608,6 +1624,10 @@
   color: var(--p-badText);
 }
 
+.xltocal:hover:not(#\#):not(#\#):not(#\#) {
+  color: var(--p-onColour);
+}
+
 .x1npjk3s:hover:not(#\#):not(#\#):not(#\#) {
   color: var(--p-text1);
 }
@@ -1630,6 +1650,14 @@
 
 .x1eorv3y:focus:not(#\#):not(#\#):not(#\#) {
   box-shadow: inset 3px 0 0 var(--p-accent);
+}
+
+.xit562h:active:not(#\#):not(#\#):not(#\#) {
+  background-color: var(--p-done);
+}
+
+.x15ds0n0:active:not(#\#):not(#\#):not(#\#) {
+  color: var(--p-onColour);
 }
 
 .xd3so5o:active:not(#\#):not(#\#):not(#\#) {
@@ -2390,6 +2418,10 @@
 
 .xdzyupr:not(#\#):not(#\#):not(#\#):not(#\#) {
   width: 300px;
+}
+
+.x1849jeq:not(#\#):not(#\#):not(#\#):not(#\#) {
+  width: 30px;
 }
 
 .x1m258z3:not(#\#):not(#\#):not(#\#):not(#\#) {
