@@ -1,6 +1,7 @@
 // Text them and Refer (js/05-messages-sidebar.js sendInfo and referSheet, js/18 WhatsApp): one place for every text.
 // Pick something to send or write your own, then Text, WhatsApp, Email or Copy; each send is noted on their record
 // (log_send). Refer them to a broker, conveyancer or agent you work with (referrals, save_partner, save_referral).
+import { sendSms } from './qr';
 import * as stylex from '@stylexjs/stylex';
 import { useEffect, useState } from 'react';
 import { color, size, space } from '../tokens.stylex';
@@ -15,7 +16,7 @@ const ME = 'Marlowe from Dignam';
 const money2 = (n: number) => n >= 1e6 ? '$' + (Math.round(n / 1e4) / 100) + 'm' : '$' + Math.round(n / 1e3) + 'k';
 const canText = () => /Android|iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent);   // a computer without a Messages app shows an error instead
 const intl = (p: string) => { let d = String(p || '').replace(/[^\d+]/g, ''); if (d.startsWith('+')) return d.slice(1); if (d.startsWith('0')) return '61' + d.slice(1); return d; };
-const open = (u: string) => { if (/^https?:/.test(u)) { const w = window.open(u, '_blank', 'noopener'); if (!w) location.href = u; } else location.href = u; };
+const open = (u: string) => { if (/^sms:/i.test(u)) return sendSms(u); if (/^https?:/.test(u)) { const w = window.open(u, '_blank', 'noopener'); if (!w) location.href = u; } else location.href = u; };
 let templates: Raw[] | null = null;
 
 let req: { kind: 'text' | 'refer'; who: Who } | null = null; const hosts = new Set<() => void>();

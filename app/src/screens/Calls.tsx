@@ -10,6 +10,9 @@ import { openAdd } from '../ui/addperson';
 import { EditContact } from '../calls/contact';
 import { ElistPane, OhDial, ImportSheet, demoElists } from '../calls/openhomes';
 import { AreaSheet } from '../calls/area';
+import { NNPane, useNN } from '../calls/nophone';
+import { openId4me } from '../calls/id4me';
+import { svGet, svDate } from '../calls/streetview';
 import { openText } from '../ui/textsheet';
 import { openLater } from '../ui/later';
 import { isDemo, send, toast } from '../live';
@@ -38,7 +41,7 @@ export function CallProgress() { const c = useCalls(); if (!c.ov) return null; c
 type SheetKind = { kind: 'callback' | 'pick' | 'later' | 'more' | 'dnc' | 'wrong' | 'sol'; id: number } | null;
 async function buildNow() { toast('Building list'); try { const r = isDemo() ? { rows: 0 } : await send('regenerate', {}); toast(r.rows >= 0 ? `List rebuilt (${r.rows} new)` : 'Build failed, see Insights'); refreshCalls(); } catch (e) { toast((e as Error).message); } }
 function CallOne({ c, onLead }: { c: Calls; onLead: (id: number) => void }) {
-  const [editC, setEditC] = useState(false);
+  const [editC, setEditC] = useState(false), [id4, setId4] = useState(false);
   const r = curCall(c), [sheet, setSheet] = useState<SheetKind>(null), [appt, setAppt] = useState<HTMLElement | null>(null), [askNode, ask] = useAsk();
   const [note, setNote] = useState(''), noteRef = useRef<HTMLTextAreaElement>(null), callRef = useRef<HTMLAnchorElement>(null), apprRef = useRef<HTMLDivElement>(null);
   const id = r?.property_id;
@@ -82,7 +85,7 @@ function CallOne({ c, onLead }: { c: Calls; onLead: (id: number) => void }) {
   // phones: the call and the house are two panes with a joined switch at the top (the current app's phone call screen)
   const paneBar = narrow && <div {...stylex.props(s.paneBar)} role="tablist">{([['call', 'phone', 'Call'], ['home', 'house', 'House']] as const).map(([v, ic, l]) => <button key={v} role="tab" aria-selected={pane === v} onClick={() => setPane(v)} {...stylex.props(s.paneBtn, pane === v && s.paneOn)}><Icon name={ic} />{l}</button>)}</div>;
   return <div key={r.property_id} {...stylex.props(s.page)}>
-    {editC && <EditContact r={r} onClose={() => setEditC(false)} />}
+    {(editC || id4) && <EditContact r={r} focusPhone={id4} onClose={() => { setEditC(false); setId4(false); }} />}
     {(!narrow || pane === 'call') && <div {...stylex.props(s.left)}>
       {paneBar}
       <div>
@@ -97,6 +100,7 @@ function CallOne({ c, onLead }: { c: Calls; onLead: (id: number) => void }) {
           : !r.phone ? <div {...stylex.props(s.call, s.callNone)}>No phone number yet</div>
           : <a ref={callRef} {...stylex.props(s.call)} href={'tel:' + telOf(r.phone)} onClick={dial}><Icon name="phone" px={22} />{probate ? 'Solicitor ' : ''}{fmtPh(r.phone)}</a>}
         {r.phone2 && !probate && <a {...stylex.props(s.call, s.call2)} href={'tel:' + telOf(r.phone2)} onClick={dial}><Icon name="phone" px={18} />{fmtPh(r.phone2)}</a>}
+        {!probate && <button {...stylex.props(s.id4)} title="Copy the address, open iD4me, then copy the number there" aria-label="Find the number on iD4me" onClick={() => { openId4me([r.street_address, r.suburb].filter(Boolean).join(', ')); setId4(true); }}><Icon name="search" px={18} /><span>iD4me</span></button>}
       </div>
       {why.length > 0 && <div {...stylex.props(s.strip)}>{why.map(w => <div key={w.text} {...stylex.props(s.reason)} title={w.text}><span {...stylex.props(s.tile)}><Icon name={w.icon} px={14} /></span><span {...stylex.props(s.grow)}>{w.text}</span>
         {w.level !== 'Note' && <span {...stylex.props(s.blocks)} role="img" aria-label={w.level === 'Strong' ? 'Strong sign' : w.level === 'Medium' ? 'Some sign' : 'Weak sign'}>{[0, 1, 2].map(k => <i key={k} {...stylex.props(s.block, k < STRENGTH[w.level] && s.blockOn)} />)}</span>}</div>)}</div>}
@@ -159,6 +163,10 @@ const streetCache: Record<number, Raw[]> = {}, unitCache: Record<number, Raw[]> 
 function Home({ r, rooms }: { r: Raw; rooms: [string, number, string][] }) {
   const ph = aerialUrl(r, 640, 440), ev = sales(r), tl = timeline(r), xs = extraFacts(r), id = r.property_id;
   const [street, setStreet] = useState<Raw[] | null>(streetCache[id] || null), [units, setUnits] = useState<Raw[] | null>(unitCache[id] || null), [photoOk, setPhotoOk] = useState(true), [big, setBig] = useState(false);
+  // the street photo shows first when Google has one; Street | Aerial switches in place (HAY-58)
+  const [sv, setSv] = useState<{ url: string; date: string } | null>(null), [mode, setMode] = useState<'st' | 'ae'>('st');
+  useEffect(() => { let gone = false; setSv(null); setMode('st'); svGet(id).then(p => { if (!gone) setSv(p); }); return () => { gone = true; }; }, [id]);
+  const showSv = !!sv && mode === 'st';
   const quiet = !tl.length && !(r.callback && r.notes), wantStreet = ev.length <= 2 || quiet, isUnit = /\//.test(r.street_address || '') || !!r.unit;
   useEffect(() => { let gone = false; if (wantStreet && !streetCache[id]) { (isDemo() ? Promise.resolve({ rows: [{ d: '2026-08-12', price: 1250000, addr: '14 Example St' }, { d: '2026-03-02', price: 1080000, addr: '3 Example St' }] }) : send('street_update', { property_id: id }))
       .then(x => { streetCache[id] = x.rows || []; if (!gone) setStreet(streetCache[id]); }).catch(() => { if (!gone) setStreet([]); }); }
@@ -170,10 +178,14 @@ function Home({ r, rooms }: { r: Raw; rooms: [string, number, string][] }) {
   const s0 = (r.sales || [])[0], bd = s0 ? s0.d : r.last_sale_date, bp = s0 ? (s0.bulk ? 0 : s0.price) : r.last_sale_price;
   return <div {...stylex.props(s.right)}>
     <div {...stylex.props(s.photo)} role="button" tabIndex={0} aria-label={`Photo of ${r.street_address || 'the house'}`} onClick={e => { if (!(e.target as HTMLElement).closest('a') && ph) setBig(true); }} onKeyDown={e => { if (e.key === 'Enter' && ph) setBig(true); }}>
-      {ph && photoOk ? <img src={ph} alt="" {...stylex.props(s.photoImg)} onError={() => setPhotoOk(false)} /> : <span {...stylex.props(s.photoNone)}><Icon name="house" px={32} /></span>}
-      {ph && photoOk && <span {...stylex.props(s.credit)}>Imagery © NSW Spatial Services</span>}
+      {showSv ? <img src={sv!.url} alt={`Street photo of ${r.street_address || 'the house'}`} {...stylex.props(s.photoImg)} />
+        : ph && photoOk ? <img src={ph} alt="" {...stylex.props(s.photoImg)} onError={() => setPhotoOk(false)} /> : <span {...stylex.props(s.photoNone)}><Icon name="house" px={32} /></span>}
+      {showSv ? <span {...stylex.props(s.credit)}>Google{sv!.date ? ' · ' + svDate(sv!.date) : ''}</span> : ph && photoOk && <span {...stylex.props(s.credit)}>Imagery © NSW Spatial Services</span>}
+      {sv && ph && photoOk && <span {...stylex.props(s.svSeg)} role="group" aria-label="Photo" onClick={e => e.stopPropagation()}>
+        <button {...stylex.props(s.svB, mode === 'st' && s.svOn)} aria-pressed={mode === 'st'} onClick={() => setMode('st')}>Street</button>
+        <button {...stylex.props(s.svB, mode === 'ae' && s.svOn)} aria-pressed={mode === 'ae'} onClick={() => setMode('ae')}>Aerial</button></span>}
       <a {...stylex.props(s.maps)} href={mapsUrl(r)} target="_blank" rel="noopener" aria-label="Open in Google Maps" title="Google Maps"><Icon name="ext" px={16} /></a></div>
-    {big && <div {...stylex.props(s.zoom)} onClick={() => setBig(false)} role="dialog" aria-label={`Photo of ${r.street_address || 'the house'}`} onKeyDown={e => { if (e.key === 'Escape') setBig(false); }}><img src={aerialUrl(r, 1280, 880)} alt="" {...stylex.props(s.zoomImg)} /></div>}
+    {big && <div {...stylex.props(s.zoom)} onClick={() => setBig(false)} role="dialog" aria-label={`Photo of ${r.street_address || 'the house'}`} onKeyDown={e => { if (e.key === 'Escape') setBig(false); }}><img src={showSv ? sv!.url : aerialUrl(r, 1280, 880)} alt="" {...stylex.props(s.zoomImg)} /></div>}
     {rooms.length > 0 && <div {...stylex.props(s.facts)}>{rooms.map(([i, n, l]) => <span key={i} {...stylex.props(s.fact)}><span {...stylex.props(s.factIc)}><Icon name={i} /></span>{n} {l}{n === 1 ? '' : 's'}</span>)}</div>}
     <div {...stylex.props(s.cells)}>
       <ValueCell r={r} />
@@ -222,12 +234,14 @@ function Rail({ c }: { c: Calls }) {
   const subs = [...sb.entries()].sort((a, b) => a[1].best - b[1].best || a[0].localeCompare(b[0]));
   const sol = sel.filter(r => !r.campaign && (r.signals || []).includes('probate') && left(r)).length, ll = lls ? lls.filter(r => !r.callback && left(r)).length : null;
   const cbN = c.callbacks.filter(x => !x.done && !x.today_outcome).length, buyers = c.el.filter(x => !x.archived), fin = c.el.filter(x => x.archived), bl = (x: Raw) => Math.max(0, (x.total || 0) - (x.done || 0));
-  const act = nav.elist != null ? 'oh' : nav.lsub === 'Call backs' ? 'cb' : c.type === 'landlord' ? 'll' : nav.lsub === SOL_GROUP ? 'sol' : 'g:' + nav.lsub, actSec = act.startsWith('g:') ? (camps.has(nav.lsub || '') ? 'radius' : 'suburbs') : '';
+  const nnRows = useNN();
+  const act = nav.nn ? 'nn' : nav.elist != null ? 'oh' : nav.lsub === 'Call backs' ? 'cb' : c.type === 'landlord' ? 'll' : nav.lsub === SOL_GROUP ? 'sol' : 'g:' + nav.lsub, actSec = act.startsWith('g:') ? (camps.has(nav.lsub || '') ? 'radius' : 'suburbs') : '';
   let open: Record<string, boolean> = {}; try { open = JSON.parse(localStorage.getItem(R22) || '{}') || {}; } catch { /* none */ }
   const isOpen = (k: string) => k in open ? !!open[k] : actSec === k;
   const toggle = (k: string) => { open[k] = !isOpen(k); try { localStorage.setItem(R22, JSON.stringify(open)); } catch { /* private */ } tick(t => t + 1); };
   const has = (n: number | null, k: string) => n !== 0 || act === k || actSec === k;
-  const go = (k: string) => { nav.elist = null; nav.ohd = null; if (k === 'cb') return setNav({ lsub: 'Call backs' });
+  const go = (k: string) => { nav.elist = null; nav.ohd = null; nav.nn = k === 'nn'; if (k === 'nn') return setNav({});
+    if (k === 'cb') return setNav({ lsub: 'Call backs' });
     if (k === 'sol') { nav.focus = null; nav.lsub = SOL_GROUP; return c.type === 'seller' ? setNav({}) : setType('seller'); }
     if (k === 'll') { nav.focus = null; nav.lsub = LL; return c.type === 'landlord' ? setNav({}) : setType('landlord'); }
     setQ(''); nav.focus = null; nav.lsub = k.slice(2); return c.type === 'seller' ? setNav({}) : setType('seller'); };
@@ -249,6 +263,7 @@ function Rail({ c }: { c: Calls }) {
     {has(sum(subs.map(x => x[1].n)), 'suburbs') && <Sec k="suburbs" label="Suburbs" n={sum(subs.map(x => x[1].n))}>
       {subs.length > 8 && <input type="search" placeholder="Find a suburb" aria-label="Find a suburb" value={q} onChange={e => setQ(e.target.value)} {...stylex.props(s.subQ)} autoComplete="off" />}
       {subTop.map(([k, x]) => <Row key={k} k={'g:' + k} label={k} n={x.n} />)}{q && !subTop.length && <span {...stylex.props(s.dash, s.railPad)}>No suburb matches</span>}</Sec>}
+    {(nnRows.length > 0 || act === 'nn') && <Row k="nn" label="Needs a number" n={nnRows.length} icon="search" list />}
     {has(sol, 'sol') && <Row k="sol" label="Solicitors" n={sol} icon="scale" />}
     {has(ll, 'll') && <Row k="ll" label="Landlords" n={ll} icon="key" />}
   </nav>;
@@ -295,10 +310,11 @@ function CallList({ c }: { c: Calls }) {
     const g = callGroups(r); if (g.length) return [(LABEL[g[0].o] || g[0].o) + (g[0].n > 1 ? ' ×' + g[0].n : ''), 'You · ' + dayMon(g[0].at)];
     const d = (r.crm_notes || []).filter((n: Raw) => n.on).sort((a: Raw, b: Raw) => String(b.on).localeCompare(String(a.on)))[0]; if (d) return ['Dignam', new Date(d.on).toLocaleDateString('en-AU', { month: 'long', year: 'numeric' }) + (d.by ? ' · ' + d.by : '')];
     return ['', '']; };
-  if (!all.length && !c.el.length) return <Empty line="No list yet for today" action="Build it now" onClick={buildNow} />;
+  const nn = useNN();
+  if (!all.length && !c.el.length && !nn.length) return <Empty line="No list yet for today" action="Build it now" onClick={buildNow} />;
   return <div {...stylex.props(s.list)}>
     <Rail c={c} />
-    {nav.elist != null ? <ElistPane c={c} id={nav.elist} s0={s} /> : <div {...stylex.props(s.lm)}>
+    {nav.nn ? <NNPane /> : nav.elist != null ? <ElistPane c={c} id={nav.elist} s0={s} /> : <div {...stylex.props(s.lm)}>
       {left > 0 && <button {...stylex.props(s.go)} onClick={start}><Icon name="phone" px={20} /><b {...stylex.props(s.grow, s.left0)}>Start calling</b><span>{left} left</span></button>}
       <div {...stylex.props(s.rows)} aria-label="Call list">
         {rows.map((r, ix) => { const ws = r.callback ? 'Call back ' + dayMon(r.callback_at) : (whyRows(r)[0]?.text || ''), [lt, ls] = last(r), u = aerialUrl(r, 240, 240);
@@ -342,6 +358,7 @@ const s = stylex.create({
   today: { display: 'flex', alignItems: 'center', gap: space.s3, minHeight: '44px', paddingInline: space.s4, backgroundColor: color.surface, boxShadow: `inset 3px 0 0 ${color.win}`, color: color.winText, fontWeight: 600 },
   change: { height: '32px', paddingInline: space.s4, borderWidth: 0, backgroundColor: { default: color.raised2, ':hover': color.hover }, color: color.text1, fontSize: size.sm, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' },
   callRow: { display: 'flex', gap: '2px' },
+  id4: { width: '72px', flexShrink: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '2px', borderWidth: 0, backgroundColor: { default: color.raised2, ':hover': color.hover }, color: color.text1, fontSize: size.xs, fontWeight: 600, fontFamily: 'inherit', cursor: 'pointer' },
   call: { flexGrow: 1, height: '56px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: space.s4, borderWidth: 0, borderRadius: 0, backgroundColor: { default: color.accent, ':hover': color.accentHover }, color: color.onColour, fontSize: size.xl, fontWeight: 700, fontVariantNumeric: 'tabular-nums', cursor: 'pointer', textDecoration: 'none', fontFamily: 'inherit' },
   call2: { flexGrow: 0, flexBasis: '40%', fontSize: size.md },
   callSol: { backgroundColor: { default: color.later, ':hover': color.later }, fontSize: size.md },
@@ -363,6 +380,9 @@ const s = stylex.create({
   zoomImg: { maxWidth: 'calc(100vw - 64px)', maxHeight: 'calc(100vh - 64px)' },
   photo: { cursor: 'zoom-in', position: 'relative', aspectRatio: '16 / 7', backgroundColor: color.surface, flexShrink: 0, overflow: 'hidden' },
   photoImg: { width: '100%', height: '100%', objectFit: 'cover', display: 'block' },
+  svSeg: { position: 'absolute', left: space.s3, top: space.s3, display: 'flex', gap: '2px' },
+  svB: { height: '28px', paddingInline: space.s3, borderWidth: 0, backgroundColor: { default: color.raised2, ':hover': color.hover }, color: color.text1, fontSize: size.xs, fontWeight: 600, fontFamily: 'inherit', cursor: 'pointer' },
+  svOn: { backgroundColor: { default: color.accent, ':hover': color.accent }, color: color.onColour },
   photoNone: { position: 'absolute', inset: 0, display: 'grid', placeItems: 'center', color: color.text3 },
   credit: { position: 'absolute', left: space.s3, bottom: space.s2, fontSize: size.xs, color: color.onColour, opacity: 0.7, textShadow: '0 1px 2px black' },
   maps: { position: 'absolute', right: 0, bottom: 0, width: '40px', height: '40px', display: 'grid', placeItems: 'center', backgroundColor: color.raised, color: color.text1 },

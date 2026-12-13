@@ -27,7 +27,7 @@ const s = stylex.create({
   // (Hayden, 13 Dec: it must be more obvious that you can type)
   box: { height: '40px', paddingInline: space.s4, borderWidth: 0, outline: 'none',   // one block with its label (Hayden, 13 Dec): blue edge only while typing
     backgroundColor: { default: color.surface, ':hover': color.raised, ':focus': color.raised }, boxShadow: { default: 'none', ':focus': `inset 3px 0 0 ${color.accent}` }, color: color.text1, fontSize: size.md, fontFamily: 'inherit', minWidth: 0, width: '100%', boxSizing: 'border-box', cursor: 'text' },
-  pick: { cursor: 'pointer', paddingLeft: '5px' },   // the browser adds about 4px inside a dropdown, so its words line up with the others
+  pick: { cursor: 'pointer', paddingLeft: '8px' },   // the browser adds about 4px inside a dropdown, so its words line up with the others
   well: { paddingInline: 0, paddingBottom: 0, backgroundColor: color.surface, display: 'flex', flexDirection: 'column', gap: space.s1 },
   bad: { boxShadow: `inset 3px 0 0 ${color.bad}` },
   err: { fontSize: size.xs, color: color.badText, paddingInline: space.s2, paddingBlock: space.s1 },

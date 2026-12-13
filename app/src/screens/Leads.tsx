@@ -214,8 +214,9 @@ export function LeadPanel({ l, store, onClose: close, ctx, onOpen }: { l: Lead; 
       {fact === 'mo' && <TextEdit value={r1.motivation ?? l.motivation} placeholder="Downsizing, moving for work, kids left home…" onCancel={() => setFact(null)} onSave={v => saveFact({ motivation: v || null }, { motivation: v || undefined })} />}
       {fact === 'pr' && <PriceEdit value={r1.expect_price ? +r1.expect_price : null} onCancel={() => setFact(null)} onSave={v => saveFact({ expect_price: v }, { theirPrice: showMoney(v) || undefined })} />}
       {fact === 'buy' && <BuyEdit value={buyRaw} onCancel={() => setFact(null)} onSave={b => saveFact({ buy: b }, { wants: Object.keys(b).length ? 'Edited' : undefined })} />}
+      {/* what they want to buy hangs straight under the facts, one block with the Wants to buy tile (Hayden, 13 Dec) */}
+      {l.buy && !fact && <div {...stylex.props(bw.wrap)} role="button" tabIndex={0} aria-label="Edit what they want to buy" onClick={() => setFact('buy')} onKeyDown={e => { if (e.key === 'Enter') setFact('buy'); }}><BuyStrip b={l.buy} /></div>}
     </Section>
-    {l.buy && fact !== 'buy' && <Section title="Looking to buy" aside={<SectionButton label="Edit" onClick={() => setFact('buy')} />}><BuyStrip b={l.buy} /></Section>}
     {!isDemo() && hasCriteria(r1.buy) && fact !== 'buy' && <Section title="Matching Dignam homes"><Matches list={matches} fresh={fresh} loaded={listings.length > 0}
       sms={r1.phone ? m => smsLink(r1.phone, pitch(r1, m.t)) : undefined} onNo={noToHome} /></Section>}
     <Section title="Notes"><NotesPanel notes={l.notes || []} urls={urls} onAdd={addNote} onEdit={editNote} onDelete={deleteNote} onFiles={addFiles} onRemoveFile={removeFile} /></Section>
@@ -262,3 +263,5 @@ export function LeadFilterButton({ leads }: { leads: Lead[] }) { useLF(); const 
       { title: 'Type', all: uniq(leads.map(l => l.role)), have: LF.role, onSet: v => setLF('role', v) },
       { title: 'Suburb', all: uniq(leads.map(l => l.suburb)), have: LF.suburb, onSet: v => setLF('suburb', v) },
       { title: 'Tag', all: uniq(leads.flatMap(l => l.tags || [])), have: LF.tag, onSet: v => setLF('tag', v) }]} />}</>; }
+
+const bw = stylex.create({ wrap: { marginTop: '2px', cursor: 'pointer' } });

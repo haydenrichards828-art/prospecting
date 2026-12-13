@@ -73,10 +73,14 @@ const LSRC: Record<string, string> = { 'Card Drop': 'card_drop', 'Cold Call': 'c
 const fmtPh = (p: string) => { const d = String(p).replace(/\D/g, ''); return d.length === 10 && d[0] === '0' ? `${d.slice(0, 4)} ${d.slice(4, 7)} ${d.slice(7)}` : p; };
 
 // cards stretch so a column shows only whole cards, no gap and no half card at the bottom (Hayden, 13 Dec)
-const CARD = 104, GAP = 4;
-const fitObs = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(es => es.forEach(e => { const el = e.target as HTMLElement, h = el.clientHeight - GAP;
-  const n = Math.max(1, Math.floor((h + GAP) / (CARD + GAP))); el.style.setProperty('--card-h', Math.floor((h - (n - 1) * GAP) / n) + 'px'); })) : null;
-const fitCards = (el: HTMLDivElement | null) => { if (el) fitObs?.observe(el); };
+// cards keep their own height; only the few px left over are shared out so the last one ends at the bottom
+const fit = (el: HTMLElement) => { el.style.removeProperty('--card-h'); const cs = getComputedStyle(el), GAP = parseFloat(cs.rowGap) || 0, top = parseFloat(cs.paddingTop) || 0; const kids = [...el.children].filter(c => (c as HTMLElement).tagName === 'BUTTON' || (c as HTMLElement).getAttribute('role') === 'button') as HTMLElement[];
+  const nat = kids.length ? Math.max(...kids.slice(0, 8).map(c => c.offsetHeight)) : 0, h = el.clientHeight - top; if (!nat) return;
+  const n = Math.max(1, Math.floor((h + GAP) / (nat + GAP))); if (kids.length <= n) return;   // a short column is left as it is
+  el.style.setProperty('--card-h', ((h - (n - 1) * GAP) / n).toFixed(2) + 'px'); };
+const fitObs = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(es => es.forEach(e => fit(e.target as HTMLElement))) : null;
+const fitMut = typeof MutationObserver !== 'undefined' ? new MutationObserver(ms => new Set(ms.map(m => m.target as HTMLElement)).forEach(fit)) : null;
+const fitCards = (el: HTMLDivElement | null) => { if (el) { fitObs?.observe(el); fitMut?.observe(el, { childList: true }); } };
 export function Board({ store, pick, setPick, onGo }: { store: LeadStore; pick: Pick; setPick: (p: Pick) => void; onGo: (tab: 'leads' | 'appraisal' | 'listed') => void }) {
   const pipe = usePipe(), [askNode, ask] = useAsk();
   const [q, setQ] = useState<Record<K, string>>({ ld: '', ap: '', ls: '' }), [qOpen, setQOpen] = useState<Record<K, boolean>>({ ld: false, ap: false, ls: false });

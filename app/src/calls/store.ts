@@ -102,7 +102,7 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 export const startTodayPoll = () => window.setInterval(today14, 60000);
 
 // where you are in the list (js/02: S.view, S.lsub, S.focusSub, S.pick, S.skipped). The view is kept on the device.
-export const nav: { view: 'call' | 'list'; lsub: string | null; focus: string | null; pick: number | null; skipped: Set<number>; elist: number | null; ohd: number | null } =
+export const nav: { view: 'call' | 'list'; lsub: string | null; focus: string | null; pick: number | null; skipped: Set<number>; elist: number | null; ohd: number | null; nn?: boolean } =
   { elist: null, ohd: null, view: (() => { try { return localStorage.getItem('dp_view') === 'list' ? 'list' : 'call'; } catch { return 'call'; } })(), lsub: null, focus: null, pick: null, skipped: new Set() };
 export function setNav(p: Partial<typeof nav>) { Object.assign(nav, p); if (p.view) { try { localStorage.setItem('dp_view', p.view); } catch { /* private mode */ } if (p.view === 'list') nav.pick = null; } tell(); }
 export const autodial = () => { try { return localStorage.getItem('dp_autodial') === '1'; } catch { return false; } };

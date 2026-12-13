@@ -87,6 +87,9 @@ export function SettingsScreen({ onGo }: { onGo: (to: 'booked' | 'scheduled') =>
           <Row hue="accent" icon="send" label="Scheduled and sent texts" onClick={() => onGo('scheduled')} />
           <Row hue="grey" icon="clock" label="Texting hours" value={s.quiet_start ? `${t12(s.quiet_start)} to ${t12(s.quiet_end)}` : ''} onClick={() => setOpen('targets')} /></Sec>
         <Sec title="Integrations"><Row hue="done" icon="send" label="Integrations" value={intOn} onClick={() => setPg('int')} /></Sec>
+        <Sec title="App">
+          <Row hue="accent" icon="eye" label="Colours" onClick={() => dispatchEvent(new Event('v2colours'))} />
+          <Row hue="grey" icon="back" label="Old version" onClick={() => { location.href = '../index.html?old=1' + (isDemo() ? '#demo' : ''); }} /></Sec>
         <Sec title="Data">
           <Row hue="warn" icon="plus" label="Import a file" onClick={() => setOpen('import')} />
           <Row hue="win" icon="plus" label="Import leads from Google Sheets" onClick={() => setOpen('sheets')} /></Sec>

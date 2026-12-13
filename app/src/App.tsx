@@ -28,6 +28,7 @@ import { ColourEditor } from './screens/ColourEditor';
 import { DropsBar } from './drops/bar';
 import { INT, startInt } from './integrations';
 import { WorkmailHost } from './screens/Integrations';
+import { SmsQRHost } from './ui/qr';
 const DropsScreen = lazy(() => import('./screens/Drops').then(m => ({ default: m.DropsScreen })));
 import { applyColours } from './colours';
 
@@ -40,6 +41,7 @@ export default function App() {
   const [msg, setMsg] = useState<{ m: string; a?: Act } | null>(null);
   useEffect(() => { let t = 0; onToast((m, a) => { setMsg({ m, a }); clearTimeout(t); t = window.setTimeout(() => setMsg(null), a ? 6000 : 3000); }); }, []);
   useEffect(() => { applyColours(); }, []);
+  useEffect(() => { const f = () => setEdit(true); addEventListener('v2colours', f); return () => removeEventListener('v2colours', f); }, []);
   const [more, setMore] = useState(false), [edit, setEdit] = useState(false), [sq, setSq] = useState(''), prevTab = useRef<Tab>('calls');
   const searching = !!sq.trim();
   // what is open beside the list: a person (lead) and, from the pipeline, the deal they were opened from
@@ -96,7 +98,7 @@ export default function App() {
       onDone={w => { if (w === 'callback') refreshCalls(); else { leads.refresh(); if (w !== 'lead') loadPipe(); } }} />
     <TextHost listings={leads.listings} onLater={pid => openLater(pid)} />
     <LaterHost />
-    <WorkmailHost />
+    <WorkmailHost /><SmsQRHost />
     <Reminders leads={allLeads} callbacks={cnavCalls.callbacks} pipe={pipe} hide={tab === 'leads'} onOpen={id => { setSq(''); setTab('leads'); setPick(id != null ? { lead: id } : {}); }} />
     {msg && <Toast text={msg.m} act={msg.a} onDone={() => setMsg(null)} />}
     {searching ? <SearchResults q={sq} store={leads} onLead={toLead} onListing={id => { openStock(id); go('stock'); }} />

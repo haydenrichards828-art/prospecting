@@ -1,6 +1,7 @@
 // Send a template now or later (index.html openMessage): after an Appraisal is logged, or from Text them on a call.
 // Pick a template, fill its dates, edit the words for this person only, then Now, Tomorrow, Next week or a set time.
 // Now inside texting hours with a number opens Messages straight away; otherwise it is scheduled (schedule_message).
+import { sendSms } from './qr';
 import * as stylex from '@stylexjs/stylex';
 import { useEffect, useState } from 'react';
 import { color, size, space } from '../tokens.stylex';
@@ -48,7 +49,7 @@ function LaterSheet({ pid, ctx, appt, onClose }: { pid: number; ctx?: string; ap
     return when === 'now' && p.weekday !== 'Sun' && !c.holidays.has(`${p.year}-${p.month}-${p.day}`) && hm >= st && hm < en; };
   const label = direct() ? 'Open in Messages' : when === 'now' ? 'Send when texting hours open' : when === 'custom' ? 'Schedule message' : 'Send ' + (WHEN.find(w => w[0] === when) || [])[2];
   async function go() { const b = body.trim(); if (!b) return toast('Write a message first'); if (when === 'custom' && !custom) return toast('Pick a send time');
-    if (direct() && pv.phone) { location.href = smsLink(pv.phone, b); onClose(); if (!isDemo()) send('schedule_message', { ...args(), body: b, when, consent: false, sent_now: true }).catch(() => {}); return; }
+    if (direct() && pv.phone) { sendSms(smsLink(pv.phone, b)); onClose(); if (!isDemo()) send('schedule_message', { ...args(), body: b, when, consent: false, sent_now: true }).catch(() => {}); return; }
     try { const r = isDemo() ? { send_at: new Date().toISOString() } : await send('schedule_message', { ...args(), body: b, when, custom_at: when === 'custom' ? sydToISO(custom) : null, consent: false }); onClose(); toast('Scheduled for ' + fmt(r.send_at)); } catch (e) { toast((e as Error).message); } }
   return <Sheet title="Send a message" onClose={onClose}>
     <select {...stylex.props(l.input)} aria-label="Template" value={tid} onChange={e => { const n = T.find(t => t.id == +e.target.value); setTid(+e.target.value); setEdited(false); setWhen(ok(n?.default_delay || 'now')); }}>{T.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}</select>

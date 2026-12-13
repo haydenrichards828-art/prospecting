@@ -1,5 +1,6 @@
 // Messages (js/15-inbox.js, js/19-phone-link.js, index.html viewMessages): chats on the left, the chat or Needs you in
 // the middle, a lead's details on the right. Not connected: connect the phone (or a Mac). Scheduled texts one click away.
+import { QR, desk } from '../ui/qr';
 import * as stylex from '@stylexjs/stylex';
 import { useEffect, useRef, useState } from 'react';
 import { color, size, space } from '../tokens.stylex';
@@ -137,6 +138,8 @@ function Scheduled({ onBack }: { onBack: () => void }) {
 }
 
 // Connect your phone (js/19 phoneSetup): get a link, copy it, follow the steps; the box turns green on the first message
+// the code on a computer opens phone.html on the phone, with the link's key in it (js/19 page)
+const phonePage = (kind: string, u: string) => { const b = new URL('../', location.href).href, k = (String(u).match(/[?&]p=(\w+)/) || [])[1] || ''; return b + 'phone.html#' + new URLSearchParams({ t: kind, k }); };
 export function PhoneSetup({ onClose }: { onClose: () => void }) {
   const [kind, setKind] = useState<'' | 'iphone' | 'android'>(''), [url, setUrl] = useState(''), [last, setLast] = useState<Raw | null>(null), [askNode, ask] = useAsk();
   useEffect(() => { if (!kind || isDemo()) return; let gone = false;
@@ -149,6 +152,7 @@ export function PhoneSetup({ onClose }: { onClose: () => void }) {
       <button {...stylex.props(m.big)} onClick={() => setKind('android')}><Icon name="phone" px={24} /><b>Android</b><span {...stylex.props(m.dim)}>Texts and WhatsApp</span></button></div></Sheet>;
   const f = kind === 'android' ? 'android' : 'iphone';
   return <Sheet title={kind === 'iphone' ? 'Connect your iPhone' : 'Connect your Android'} onClose={onClose} onBack={() => setKind('')}>
+    {desk() && url && <div {...stylex.props(m.qrRow)}><QR text={phonePage(kind, url)} /><b>Scan with your phone</b></div>}
     <video {...stylex.props(m.video)} src={`../media/phone-${f}.mp4?v=3`} poster={`../media/phone-${f}.jpg?v=3`} autoPlay muted playsInline controls />
     {kind === 'iphone' ? <ol {...stylex.props(m.steps)}><li>Open Shortcuts, tap +, name it Prospect messages.</li><li>Add the action Get Contents of URL and paste your link as the URL.</li><li>Set Method to POST and Request Body to JSON.</li>
         <li>Add a Text field called from: Shortcut Input, Sender.</li><li>Add a Text field called text: Shortcut Input, Content.</li><li>Add a Text field called app with the value iphone.</li><li>Run it once and tap Always Allow.</li></ol>
@@ -174,6 +178,7 @@ export function MacSetup({ onClose }: { onClose: () => void }) {
 }
 
 const m = stylex.create({
+  qrRow: { display: 'flex', alignItems: 'center', gap: space.s4, padding: space.s4, backgroundColor: color.surface, fontSize: size.sm },
   page: { display: 'grid', gridTemplateColumns: '340px minmax(0,1fr)', gap: '2px', height: '100%', minHeight: 0, backgroundColor: color.side },
   page3: { gridTemplateColumns: '340px minmax(0,1fr) 280px' },
   pageN: { gridTemplateColumns: 'minmax(0,1fr)' },
