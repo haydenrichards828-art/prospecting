@@ -41,7 +41,7 @@ const FC = (features: Raw[] = []): Ex => ({ type: 'FeatureCollection' as const, 
 // ---- data for the map ----
 export const shownTiers = () => V.tiers;
 function streetFeatures() { const ranked = D.streets.filter(x => x.n >= 3).sort((a, b) => sval(b) - sval(a)), f: Raw[] = [];
-  D.streets.forEach((st, i) => { const t = streetTier(st, ranked), left = leftIds(st.ids || []), done = (st.ids || []).length > 0 && !left.length;
+  D.streets.forEach((st, i) => { const t = streetTier(st, ranked), left = leftIds(st.ids || []), done = !left.length && (st.ids || []).some((id: number) => hDropped(id));   // done only when someone actually dropped there (Hayden, 13 Dec: whole suburbs showed done because their homes weren't loaded)
     const tier = done ? 'done' : t ? (['most', 'likely', 'some'] as const)[STREET_TIERS.indexOf(t)] : 'rest', w = done ? 4 : t ? t[3] : 2.5, rank = done ? 0 : t ? 3 - STREET_TIERS.indexOf(t) : 0;
     for (const p of st.paths || []) if (p && p.length > 1) f.push({ type: 'Feature', properties: { i, tier, w, rank }, geometry: { type: 'LineString', coordinates: p } }); });
   return FC(f); }
