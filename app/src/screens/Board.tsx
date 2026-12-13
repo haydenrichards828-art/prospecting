@@ -140,7 +140,7 @@ export function Board({ store, pick, setPick, onGo }: { store: LeadStore; pick: 
               onBlur={() => { if (!q[k]) shut(k); }} onKeyDown={e => { if (e.key === 'Escape') shut(k); }} autoComplete="off" />
             <button {...stylex.props(b.shut)} aria-label="Close search" title="Close search" onMouseDown={e => e.preventDefault()} onClick={() => shut(k)}><Icon name="x" px={16} /></button></label>
           : <><button {...stylex.props(b.title)} onClick={() => onGo(k === 'ld' ? 'leads' : k === 'ap' ? 'appraisal' : 'listed')}>
-            {title}<em {...stylex.props(b.count)}>{cards[k].length}</em><Icon name="chev" px={14} /></button>
+            {title}<Icon name="chev" px={14} /></button>
           <span {...stylex.props(b.grow)} />
           <button {...stylex.props(b.tile)} aria-label={find} title={find} onClick={() => setQOpen({ ...qOpen, [k]: true })}><Icon name="search" /></button></>}
           <button {...stylex.props(b.tile, how !== OPTS[k][0][0] && b.tileOn)} aria-label={'Sort: ' + hl} title={'Sort: ' + hl} aria-haspopup="menu" onClick={e => setMenu({ k, at: e.currentTarget })}><Icon name="sort" /></button>
@@ -202,7 +202,6 @@ const b = stylex.create({
   over: { backgroundColor: color.accentSoft },
   head: { display: 'flex', alignItems: 'center', gap: space.s1, height: '40px', paddingLeft: space.s5, paddingRight: space.s1, backgroundColor: color.raised, flexShrink: 0 },
   title: { display: 'inline-flex', alignItems: 'center', gap: space.s3, height: '40px', padding: 0, borderWidth: 0, backgroundColor: 'transparent', color: { default: color.text1, ':hover': color.accentText }, fontSize: size.md, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' },
-  count: { fontStyle: 'normal', fontSize: size.sm, fontWeight: 600, color: color.text3, fontVariantNumeric: 'tabular-nums' },
   grow: { flexGrow: 1 },
   tile: { width: '36px', height: '36px', display: 'grid', placeItems: 'center', borderWidth: 0, borderRadius: radius.control, backgroundColor: { default: color.raised2, ':hover': color.hover }, color: color.text1, cursor: 'pointer', flexShrink: 0 },
   tileOn: { backgroundColor: { default: color.accent, ':hover': color.accentHover }, color: color.onColour },
