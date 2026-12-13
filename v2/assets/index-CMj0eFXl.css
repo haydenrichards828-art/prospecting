@@ -2244,6 +2244,10 @@
   padding-bottom: env(safe-area-inset-bottom);
 }
 
+.x1uhho1l:not(#\#):not(#\#):not(#\#):not(#\#) {
+  padding-left: 0;
+}
+
 .xukbf66:not(#\#):not(#\#):not(#\#):not(#\#) {
   padding-left: 12px;
 }

@@ -128,21 +128,24 @@ export function Board({ store, pick, setPick, onGo }: { store: LeadStore; pick: 
     return setStage(c.id, to === 'ap' ? 'appraisal' : 'listed', ask, () => store.refresh()); }
 
   const drag = useDrag(drop);
+  // (HAY-111) search lives in the column's top bar: tapping the icon turns the title into the search box
+  const finding = (k: K) => qOpen[k] || !!q[k], shut = (k: K) => { setQ(o => ({ ...o, [k]: '' })); setQOpen(o => ({ ...o, [k]: false })); };
   const COLS: [K, string, string, string][] = [['ld', 'Leads', 'Find a lead', 'lead'], ['ap', 'Appraisals', 'Find an appraisal', 'appraisal'], ['ls', 'Listings', 'Find a listing', 'listed']];
   return <div {...stylex.props(b.board)}>
     {COLS.map(([k, title, find, add]) => { const list = shown(k), how = sorts[k] || OPTS[k][0][0], hl = (OPTS[k].find(o => o[0] === how) || OPTS[k][0])[1];
       return <section key={k} data-col={k} {...stylex.props(b.col, drag.over === k && b.over)}>
-        <div {...stylex.props(b.head)}>
-          <button {...stylex.props(b.title)} onClick={() => onGo(k === 'ld' ? 'leads' : k === 'ap' ? 'appraisal' : 'listed')}>
+        <div {...stylex.props(b.head, finding(k) && b.headOpen)}>
+          {finding(k) ? <label {...stylex.props(b.find)}><span {...stylex.props(b.ic)}><Icon name="search" px={16} /></span>
+            <input autoFocus type="text" inputMode="search" enterKeyHint="search" placeholder={find} aria-label={find} value={q[k]} {...stylex.props(b.input)} onChange={e => setQ({ ...q, [k]: e.target.value })}
+              onBlur={() => { if (!q[k]) shut(k); }} onKeyDown={e => { if (e.key === 'Escape') shut(k); }} autoComplete="off" />
+            <button {...stylex.props(b.shut)} aria-label="Close search" title="Close search" onMouseDown={e => e.preventDefault()} onClick={() => shut(k)}><Icon name="x" px={16} /></button></label>
+          : <><button {...stylex.props(b.title)} onClick={() => onGo(k === 'ld' ? 'leads' : k === 'ap' ? 'appraisal' : 'listed')}>
             {title}<em {...stylex.props(b.count)}>{cards[k].length}</em><Icon name="chev" px={14} /></button>
           <span {...stylex.props(b.grow)} />
-          <button {...stylex.props(b.tile, (qOpen[k] || !!q[k]) && b.tileOn)} aria-label={find} title={find} aria-expanded={qOpen[k] || !!q[k]} onClick={() => { if (qOpen[k] || q[k]) { setQ({ ...q, [k]: '' }); setQOpen({ ...qOpen, [k]: false }); } else setQOpen({ ...qOpen, [k]: true }); }}><Icon name="search" /></button>
+          <button {...stylex.props(b.tile)} aria-label={find} title={find} onClick={() => setQOpen({ ...qOpen, [k]: true })}><Icon name="search" /></button></>}
           <button {...stylex.props(b.tile, how !== OPTS[k][0][0] && b.tileOn)} aria-label={'Sort: ' + hl} title={'Sort: ' + hl} aria-haspopup="menu" onClick={e => setMenu({ k, at: e.currentTarget })}><Icon name="sort" /></button>
           <button {...stylex.props(b.tile, b.add)} aria-label={'Add to ' + title} title={'Add to ' + title} onClick={() => openAdd(add === 'lead' ? { kind: 'lead', side: 'seller' } : { kind: add as 'appraisal' | 'listed' })}><Icon name="plus" /></button>
         </div>
-        {(qOpen[k] || !!q[k]) && <label {...stylex.props(b.find)}><Icon name="search" px={14} />
-          <input autoFocus type="search" placeholder={find} value={q[k]} {...stylex.props(b.input)} onChange={e => setQ({ ...q, [k]: e.target.value })}
-            onKeyDown={e => { if (e.key === 'Escape') { setQ({ ...q, [k]: '' }); setQOpen({ ...qOpen, [k]: false }); } }} autoComplete="off" /></label>}
         <div ref={fitCards} {...stylex.props(b.list)}>
           {list.map(c => <CardView key={c.k + c.id} c={c} on={c.k === 'ld' ? pick.lead === c.id && !pick.deal : pick.deal === c.id} lifted={drag.card === c} onOpen={() => { if (!drag.justDropped()) open(c); }} onDown={e => drag.down(e, c)} />)}
           {!list.length && <p {...stylex.props(b.none)}>{q[k] ? 'No one matches' : 'Nothing here yet'}</p>}
@@ -204,7 +207,10 @@ const b = stylex.create({
   tile: { width: '36px', height: '36px', display: 'grid', placeItems: 'center', borderWidth: 0, borderRadius: radius.control, backgroundColor: { default: color.raised2, ':hover': color.hover }, color: color.text1, cursor: 'pointer', flexShrink: 0 },
   tileOn: { backgroundColor: { default: color.accent, ':hover': color.accentHover }, color: color.onColour },
   add: { backgroundColor: { default: color.accent, ':hover': color.accentHover }, color: color.onColour },
-  find: { display: 'flex', alignItems: 'center', gap: space.s3, height: '40px', marginTop: space.s1, paddingLeft: space.s5, paddingRight: space.s4, backgroundColor: color.surface, boxShadow: `inset 3px 0 0 ${color.accent}`, color: color.text3, flexShrink: 0 },
+  headOpen: { paddingLeft: 0 },
+  ic: { display: 'grid', flexShrink: 0 },
+  find: { display: 'flex', alignItems: 'center', gap: space.s3, flexGrow: 1, minWidth: 0, height: '36px', paddingLeft: space.s5, backgroundColor: color.surface, boxShadow: `inset 3px 0 0 ${color.accent}`, color: color.accentText, cursor: 'text' },
+  shut: { width: '36px', height: '36px', display: 'grid', placeItems: 'center', padding: 0, borderWidth: 0, backgroundColor: { default: 'transparent', ':hover': color.hover }, color: { default: color.text3, ':hover': color.text1 }, cursor: 'pointer', flexShrink: 0 },
   input: { flexGrow: 1, minWidth: 0, height: '100%', borderWidth: 0, outline: 'none', backgroundColor: 'transparent', color: color.text1, fontSize: size.md, fontFamily: 'inherit' },
   list: { flexGrow: 1, minHeight: 0, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: space.s1, paddingTop: space.s1, overscrollBehavior: 'contain' },
   card: { display: 'flex', alignItems: 'center', gap: space.s4, minHeight: '60px', height: 'var(--card-h, auto)', boxSizing: 'border-box', overflow: 'hidden', paddingBlock: space.s2, flexShrink: 0, paddingInline: space.s5, backgroundColor: { default: color.surface, ':hover': color.hover }, cursor: 'pointer', touchAction: 'pan-y', outlineOffset: '-2px' },
