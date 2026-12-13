@@ -62,7 +62,7 @@ function Blocks({ d }: { d: Raw }) {
   useEffect(() => { const c = ref.current; if (!c) return; let raf = 0;
     const draw = (mix: Raw) => { const box = c.parentElement!, W = box.clientWidth, H = box.clientHeight; if (!W || !H) return; const N = d.calls || 0, n = Math.max(d.goal || 0, N, 1), dpr = devicePixelRatio || 1;
       c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); c.style.width = W + 'px'; c.style.height = H + 'px'; const x = c.getContext('2d')!; x.scale(dpr, dpr); const cs = getComputedStyle(document.documentElement);
-      const col = Object.fromEntries(K.map(([key, , v]) => [key, cs.getPropertyValue(v).trim() || '#888'])), empty = cs.getPropertyValue('--p-surface').trim() || '#1a1f26';
+      const col = Object.fromEntries(K.map(([key, , v]) => [key, cs.getPropertyValue(v).trim()])), empty = cs.getPropertyValue('--p-surface').trim();
       const cols = Math.max(1, Math.round(Math.sqrt(n * W / H))), rows = Math.ceil(n / cols), cw = W / cols, ch = H / rows, g = cw > 8 ? 2 : cw > 4 ? 1 : .6;
       const seq: string[] = []; K.forEach(([key]) => { for (let i = 0; i < (mix[key] || 0); i++) seq.push(col[key]); });
       for (let i = 0; i < n; i++) { const r = Math.floor(i / cols), k2 = i % cols; x.fillStyle = seq[i] || empty; x.fillRect(k2 * cw, r * ch, Math.max(.8, cw - g), Math.max(.8, ch - g)); } };
