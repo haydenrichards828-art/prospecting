@@ -39,7 +39,9 @@ const TITLE: Record<Tab, string> = { calls: 'Calls', board: 'Pipeline', leads: '
 
 export default function App() {
   const q = new URLSearchParams(location.search);
-  const [tab, setTab] = useState<Tab>((q.get('tab') as Tab) || 'calls');
+  // a reload stays on the screen you were on (Hayden, 14 Dec): the tab lives in the address and in this browser
+  const [tab, setTab] = useState<Tab>(() => { let t = q.get('tab'); if (!t) try { t = localStorage.getItem('dp_tab'); } catch { /* */ } return (t as Tab) || 'calls'; });
+  useEffect(() => { try { localStorage.setItem('dp_tab', tab); const u = new URL(location.href); if (u.searchParams.get('tab') !== tab) { u.searchParams.set('tab', tab); history.replaceState(history.state, '', u); } } catch { /* */ } }, [tab]);
   const [msg, setMsg] = useState<{ m: string; a?: Act } | null>(null);
   useEffect(() => { let t = 0; onToast((m, a) => { setMsg({ m, a }); clearTimeout(t); t = window.setTimeout(() => setMsg(null), a ? 6000 : 3000); }); }, []);
   useEffect(() => { applyColours(); }, []);
