@@ -44,7 +44,7 @@ export function StepPanel({ f, x, onClose, onOpenFlow, stuckNow, inline, focus }
         <input type="date" {...stylex.props(s.dateOver)} value={x.date || ''} aria-label="Date" onChange={e => edit({ date: e.target.value || undefined })} /></span>}
       {!(x.needs_date || x.date) && !ed.tpl && stepCal(f, x)}
     </div>
-    {lk === 'stuck' && !ed.tpl && <div {...stylex.props(s.stuckBox)}><Icon name="warn" px={14} />{x.reason || 'Stuck'}</div>}
+    {lk === 'stuck' && !ed.tpl && <div {...stylex.props(s.stuckBox)}><Icon name="warn" px={14} />{x.reason || 'Urgent'}</div>}
     {lk === 'waiting' && !ed.tpl && si > 0 && <div {...stylex.props(s.banner)}><Icon name="clock" px={14} />Starts when {stageName(rs[si - 1], si - 1)} is done</div>}
 
     <Sec title="Checklist">

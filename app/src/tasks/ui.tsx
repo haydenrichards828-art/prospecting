@@ -9,7 +9,7 @@ import { addFile, stepAct, B } from './store';
 import { dueText, dueAt, fill, look, overdue, type Flow, type Look, type Step } from './logic';
 import { toast } from '../live';
 
-export const LOOK: Record<Look, string> = { done: 'Done', skipped: 'Skipped', stuck: 'Stuck', doing: 'Doing', ready: 'Not started', needsfile: 'Needs a file', waiting: 'Waiting' };
+export const LOOK: Record<Look, string> = { done: 'Done', skipped: 'Skipped', stuck: 'Urgent', doing: 'Doing', ready: 'Not started', needsfile: 'Needs a file', waiting: 'Waiting' };
 
 // Hayden's circle (13 Dec): how full it is shows how far along a step is. Empty and red is not started, part full and
 // orange is under way (a checklist fills it as items are ticked), full and green is done. Waiting is a grey dashed ring.
@@ -39,10 +39,10 @@ export function tapStep(f: Flow, s: Step) { const k = look(s, f.steps);
     return stepAct(f, s.id, { state: 'done' }); }
   stepAct(f, s.id, { state: 'doing' }); }
 // tapping the circle opens every status to pick from, as Linear does (Hayden, 14 Dec); 1 to 5 picks by key.
-// Stuck asks what's holding it up; Done on a step that needs a file asks for the file first.
+// Urgent (Hayden, 14 Dec: was Stuck) asks why; Done on a step that needs a file asks for the file first.
 const STATES: { v: string; label: string; k: Look; n: number }[] = [
   { v: 'open', label: 'Not started', k: 'ready', n: 0 }, { v: 'doing', label: 'Doing', k: 'doing', n: 0.5 }, { v: 'done', label: 'Done', k: 'done', n: 1 },
-  { v: 'stuck', label: 'Stuck', k: 'stuck', n: 0 }, { v: 'skipped', label: 'Skipped', k: 'skipped', n: 0 }];
+  { v: 'stuck', label: 'Urgent', k: 'stuck', n: 0 }, { v: 'skipped', label: 'Skipped', k: 'skipped', n: 0 }];
 export function CircleButton({ f, s, px = 20 }: { f: Flow; s: Step; px?: number }) {
   const k = look(s, f.steps), [at, setAt] = useState<HTMLElement | null>(null);
   return <><button {...stylex.props(u.stBtn)} style={{ width: px + 8, height: px + 8 }} aria-label={`${s.name}: ${LOOK[k]}. Change status`} aria-haspopup="menu" title="Change status"
@@ -64,9 +64,9 @@ function StatusMenu({ at, f, s, onClose }: { at: HTMLElement; f: Flow; s: Step; 
       {STATES.map((x, i) => <button key={x.v} role="menuitemradio" aria-checked={cur === x.v} {...stylex.props(u.popItem, cur === x.v && u.stOn)} onClick={() => pick(x.v)}>
         <CircleArt k={x.k} n={x.n} px={16} /><span {...stylex.props(u.popLab)}>{x.label}</span>{cur === x.v && <Icon name="check" px={14} />}<span {...stylex.props(u.stKey)}>{i + 1}</span></button>)}
     </> : <div {...stylex.props(u.stuckBox)}>
-      <input {...stylex.props(u.in)} autoFocus value={why} maxLength={200} placeholder="What's holding it up" aria-label="What's holding it up" onChange={e => setWhy(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') { stepAct(f, s.id, { state: 'stuck', reason: why.trim() }); onClose(); } }} />
+      <input {...stylex.props(u.in)} autoFocus value={why} maxLength={200} placeholder="Why is it urgent" aria-label="Why is it urgent" onChange={e => setWhy(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') { stepAct(f, s.id, { state: 'stuck', reason: why.trim() }); onClose(); } }} />
       <div {...stylex.props(u.stuckRow)}><button {...stylex.props(u.btn)} onClick={() => setWhy(null)}>Back</button><span {...stylex.props(u.grow)} />
-        <button {...stylex.props(u.btn, u.btnBadFill)} onClick={() => { stepAct(f, s.id, { state: 'stuck', reason: why.trim() }); onClose(); }}>Stuck</button></div></div>}
+        <button {...stylex.props(u.btn, u.btnBadFill)} onClick={() => { stepAct(f, s.id, { state: 'stuck', reason: why.trim() }); onClose(); }}>Urgent</button></div></div>}
   </div></>;
 }
 // a person as a name chip with their initial (Hayden's pick, 13 Dec)
@@ -121,7 +121,7 @@ export function StatusCell({ f, s: st, onStuck }: { f: Flow; s: Step; onStuck: (
   const lk = look(st, f.steps), late = overdue(st, f.steps), [at, setAt] = useState<HTMLElement | null>(null), pick = useRef<HTMLInputElement>(null);
   const items = lk === 'waiting' ? [] : lk === 'done' || lk === 'skipped' ? [{ v: 'open', label: 'Reopen', icon: <StatusIcon k="ready" /> }]
     : [...(lk === 'needsfile' ? [{ v: 'file', label: 'Attach the file', icon: <StatusIcon k="needsfile" /> }] : [{ v: 'done', label: 'Done', icon: <StatusIcon k="done" /> }]),
-      { v: 'skipped', label: 'Skip', icon: <StatusIcon k="skipped" /> }, ...(lk === 'stuck' ? [{ v: 'open', label: 'Not stuck', icon: <StatusIcon k="ready" /> }] : [{ v: 'stuck', label: 'Stuck', icon: <StatusIcon k="stuck" /> }])];
+      { v: 'skipped', label: 'Skip', icon: <StatusIcon k="skipped" /> }, ...(lk === 'stuck' ? [{ v: 'open', label: 'Not urgent', icon: <StatusIcon k="ready" /> }] : [{ v: 'stuck', label: 'Urgent', icon: <StatusIcon k="stuck" /> }])];
   return <>
     <button {...stylex.props(u.cell, u[('c_' + (late ? 'late' : lk)) as 'c_done'])} disabled={!items.length} title={lk === 'waiting' ? 'Waiting on another step' : 'Change status'} onClick={e => { e.stopPropagation(); setAt(e.currentTarget); }}>{late ? 'Overdue' : LOOK[lk]}</button>
     {at && <Pop at={at} items={items} onClose={() => setAt(null)} onPick={v => { if (v === 'file') pick.current?.click(); else if (v === 'stuck') onStuck(); else stepAct(f, st.id, { state: v }); }} />}

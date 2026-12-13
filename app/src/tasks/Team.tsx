@@ -15,9 +15,9 @@ export function Team({ flows, onStep, onPerson }: { flows: Flow[]; onStep: (f: F
   const hot = [...all.filter(x => x.s.state === 'stuck'), ...all.filter(x => x.s.state !== 'stuck' && overdue(x.s, x.f.steps))];
   const ppl = people(flows), [give, setGive] = useState<string | null>(null);
   return <div>
-    {hot.length > 0 && <><Group k="stuck" label="Stuck or overdue" n={hot.length} />{hot.map(x => <StepRow key={x.f.id + x.s.id} f={x.f} s={x.s} place onOpen={() => onStep(x.f, x.s)} />)}</>}
+    {hot.length > 0 && <><Group k="stuck" label="Urgent or overdue" n={hot.length} />{hot.map(x => <StepRow key={x.f.id + x.s.id} f={x.f} s={x.s} place onOpen={() => onStep(x.f, x.s)} />)}</>}
     <Group label="People" n={ppl.length} />
-    <div role="row" {...stylex.props(s.tr, s.th)}><span>Person</span><span {...stylex.props(s.num)}>Ready</span><span {...stylex.props(s.num)}>Overdue</span><span {...stylex.props(s.num)}>Stuck</span><span /></div>
+    <div role="row" {...stylex.props(s.tr, s.th)}><span>Person</span><span {...stylex.props(s.num)}>Ready</span><span {...stylex.props(s.num)}>Overdue</span><span {...stylex.props(s.num)}>Urgent</span><span /></div>
     {ppl.map(p => <div key={p.who} role="row" tabIndex={0} {...stylex.props(s.tr, s.td)} onClick={() => onPerson(p.who)} onKeyDown={e => { if (e.key === 'Enter') onPerson(p.who); }}>
       <span {...stylex.props(s.person)}><Avatar name={p.who} px={22} /><b {...stylex.props(u.rowName)}>{p.who}</b></span>
       <span {...stylex.props(s.num, !p.ready && s.zero)}>{p.ready}</span>

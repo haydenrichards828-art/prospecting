@@ -15,7 +15,7 @@ import { StepPanel } from './StepPanel';
 
 type View = 'steps' | 'table' | 'chart' | 'files' | 'activity';
 export const health = (f: Flow): { label: string; tone: 'done' | 'bad' | 'warn' | 'ok' } => f.status === 'done' ? { label: 'Done', tone: 'done' }
-  : f.steps.some(s => s.state === 'stuck') ? { label: 'Stuck', tone: 'bad' } : f.steps.some(s => overdue(s, f.steps)) ? { label: 'Overdue', tone: 'warn' } : { label: 'On track', tone: 'ok' };
+  : f.steps.some(s => s.state === 'stuck') ? { label: 'Urgent', tone: 'bad' } : f.steps.some(s => overdue(s, f.steps)) ? { label: 'Overdue', tone: 'warn' } : { label: 'On track', tone: 'ok' };
 const wide = () => typeof matchMedia !== 'undefined' && matchMedia('(min-width: 900px)').matches;
 function useWide() { const [w, setW] = useState(wide); useEffect(() => { const m = matchMedia('(min-width: 900px)'), f = () => setW(m.matches); m.addEventListener('change', f); return () => m.removeEventListener('change', f); }, []); return w; }
 // the step to show first: stuck, then overdue, then under way, then ready, then the first
@@ -91,7 +91,7 @@ function Chart({ f, onOpen }: { f: Flow; onOpen: (id: string) => void }) {
       </div>; })}</div>)}
   </div>;
 }
-const nodeTag = (x: Step, lk: Look, late: boolean) => lk === 'stuck' ? <span {...stylex.props(s.tagBad)}>Stuck</span> : late ? <span {...stylex.props(s.tagBad)}>Overdue</span>
+const nodeTag = (x: Step, lk: Look, late: boolean) => lk === 'stuck' ? <span {...stylex.props(s.tagBad)}>Urgent</span> : late ? <span {...stylex.props(s.tagBad)}>Overdue</span>
   : lk === 'needsfile' ? <span {...stylex.props(s.tagWarn)}><Icon name="clip" px={11} />File</span> : lk === 'done' ? <span {...stylex.props(s.tag)}>{ago(x.done_at)}</span>
   : lk === 'ready' && dueText(x) ? <span {...stylex.props(s.tag)}>{dueText(x).replace(/^due /, '')}</span> : null;
 

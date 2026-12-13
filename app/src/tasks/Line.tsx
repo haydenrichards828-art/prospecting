@@ -82,7 +82,7 @@ export function StepLine({ f, onOpen, openId }: { f: Flow; onOpen: (id: string) 
 function Block({ f, x, t, on, onOpen, grip }: { f: Flow; x: Step; t: string; on: boolean; onOpen: () => void; grip?: ReactNode }) {
   const ed = useEd(), k = look(x, f.steps), late = overdue(x, f.steps), files = (x.files || []).length, checks = x.checks || [];
   const what = ed.tpl ? [x.needs_doc && 'Needs a file', x.needs_date && 'Needs a date', x.due_days && `Due ${x.due_days} day${x.due_days > 1 ? 's' : ''} after it's ready`].filter(Boolean).join(' · ')
-    : k === 'stuck' ? (x.reason || 'Stuck') : late ? ''
+    : k === 'stuck' ? (x.reason || 'Urgent') : late ? ''
     : k === 'needsfile' ? <span {...stylex.props(l.warn)}>Needs a file</span> : k === 'waiting' ? 'Waiting' : k === 'skipped' ? 'Skipped' : '';
   return <div role="button" tabIndex={0} {...stylex.props(l.block, l[('e_' + t) as 'e_done'], on && l.blockOn)} onClick={onOpen} onKeyDown={e => { if (e.key === 'Enter') onOpen(); }}>
     <div {...stylex.props(l.words)}>
