@@ -4,7 +4,7 @@
 import maplibregl, { type Map as GLMap, type StyleSpecification, type GeoJSONSource } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { MAP } from '../theme';
-import { API, isDemo, send, type Raw } from '../live';
+import { API, isDemo, send, toast, type Raw } from '../live';
 import { loadPipe, pipeNow } from '../pipe';
 import { D, V, STREET_TIERS, dropRows, isDropped, isDroppedAt, hDropped, leftIds, sval, streetTier, toggleDrop, type Group } from './data';
 
@@ -148,7 +148,13 @@ export async function mountMap(el: HTMLElement, askFn: (q: string, ok: string) =
     m.on('click', e => { const layers = ['hh', 'pins', 'ext-dot', 'bld-fill', 'bld-loose', 'streets-hit'].filter(id => m.getLayer(id) && m.getLayoutProperty(id, 'visibility') !== 'none');
       const hit = m.queryRenderedFeatures([[e.point.x - 6, e.point.y - 6], [e.point.x + 6, e.point.y + 6]], { layers });
       const hh = hit.find(h => h.layer.id === 'hh'); if (hh) { toggleDrop([+hh.properties.id], hh.properties.d === 1); return; }
-      if (HL.on) { const st = hit.find(h => h.layer.id === 'streets-hit'); if (st) { const x = D.streets[st.properties.i]; if (x) zoomTo({ k: `${x.street}, ${x.suburb}`, n: x.n, avg: 0, ids: x.ids || [], pts: [] }, -1, false); return; } }
+      if (HL.on) { const st = hit.find(h => h.layer.id === 'streets-hit'); let x = st ? D.streets[st.properties.i] : null;
+        if (!x) { const roads = m.queryRenderedFeatures([[e.point.x - 10, e.point.y - 10], [e.point.x + 10, e.point.y + 10]]).filter(f => f.sourceLayer === 'transportation_name' || (f.sourceLayer === 'transportation' && f.properties.name)), nm = roads.map(f => String(f.properties.name || '')).find(Boolean);
+          if (nm) { const key = (v: string) => v.toLowerCase().replace(/\b(street|st|road|rd|avenue|ave|drive|dr|place|pl|close|cl|crescent|cres|parade|pde|lane|ln|way|court|ct|circuit|cct)\b/g, '').replace(/\s+/g, ' ').trim();
+            const c = [e.lngLat.lng, e.lngLat.lat], near = (y: Raw) => Math.min(...(y.paths || []).flat().map((q: number[]) => (q[0] - c[0]) ** 2 + (q[1] - c[1]) ** 2));
+            x = D.streets.filter(y => key(y.street) === key(nm)).sort((a, b) => near(a) - near(b))[0] || null;
+            if (!x) { toast(`No houses to drop on ${nm}`); return; } } }
+        if (x) { zoomTo({ k: `${x.street}, ${x.suburb}`, n: x.n, avg: 0, ids: x.ids || [], pts: [] }, -1, false); return; } }
       const f = hit.find(h => h.layer.id === 'pins') || hit.find(h => h.layer.id === 'bld-fill' || h.layer.id === 'bld-loose') || hit.find(h => h.layer.id === 'ext-dot') || hit.find(h => h.layer.id === 'streets-hit');
       if (!f) { clearHi(); pop?.remove(); return; }
       if (f.layer.id === 'bld-fill') { if (!f.properties.p && m.getZoom() < 15) { showPop(m, e.lngLat, popEl('House', [{ grey: 'Zoom in a little to pick this house' }]), '220px'); return; } housePop(m, e.lngLat, f.properties.p ? String(f.properties.p).split(',').map(Number) : [], f.properties.n); return; }
@@ -165,7 +171,9 @@ export function sync() { const m = S.m; if (!m || !m.getSource('pins')) return; 
   const vis = (id: string, on: boolean) => { if (m.getLayer(id)) m.setLayoutProperty(id, 'visibility', on && !S.walk ? 'visible' : 'none'); };
   vis('pins', V.lays.has('pins')); vis('heat', V.lays.has('heat') && !GL.light); ['streets', 'streets-done', 'streets-hit'].forEach(id => vis(id, V.lays.has('streets')));
   const shown = [...V.tiers]; m.setFilter('streets', ['in', ['get', 'tier'], ['literal', shown]]); m.setFilter('streets-hit', ['in', ['get', 'tier'], ['literal', shown]]);
-  m.setFilter('streets-done', ['all', ['==', ['get', 'tier'], 'done'], ['in', 'done', ['literal', shown]]]); bstate(true); houses(); }
+  m.setFilter('streets-done', ['all', ['==', ['get', 'tier'], 'done'], ['in', 'done', ['literal', shown]]]);
+  if (HL.on && !S.walk) { m.setLayoutProperty('streets-hit', 'visibility', 'visible'); m.setFilter('streets-hit', null); }   // Highlight: every street can be tapped, shown or not
+  bstate(true); houses(); }
 const k = (v: number) => v >= 1e6 ? '$' + (v / 1e6).toFixed(2).replace(/0$/, '').replace(/\.0$/, '') + 'm' : '$' + Math.round(v / 1e3) + 'k';
 export const extraCounts = () => ({ pipe: (S.pipe || []).filter(x => x.lat != null && ['appraisal', 'listed'].includes(x.stage)).length, sales: S.sales ? S.sales.length : null });
 // our appraisals and listings, and recent sales, as dots
