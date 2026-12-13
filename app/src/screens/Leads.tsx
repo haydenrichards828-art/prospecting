@@ -215,7 +215,7 @@ export function LeadPanel({ l, store, onClose: close, ctx, onOpen }: { l: Lead; 
       {fact === 'pr' && <PriceEdit value={r1.expect_price ? +r1.expect_price : null} onCancel={() => setFact(null)} onSave={v => saveFact({ expect_price: v }, { theirPrice: showMoney(v) || undefined })} />}
       {fact === 'buy' && <BuyEdit value={buyRaw} onCancel={() => setFact(null)} onSave={b => saveFact({ buy: b }, { wants: Object.keys(b).length ? 'Edited' : undefined })} />}
       {/* what they want to buy hangs straight under the facts, one block with the Wants to buy tile (Hayden, 13 Dec) */}
-      {l.buy && !fact && <div {...stylex.props(bw.wrap)} role="button" tabIndex={0} aria-label="Edit what they want to buy" onClick={() => setFact('buy')} onKeyDown={e => { if (e.key === 'Enter') setFact('buy'); }}><BuyStrip b={l.buy} /></div>}
+      {l.buy && !fact && <div {...stylex.props(bw.wrap)} role="button" tabIndex={0} aria-label="Edit what they want to buy" onClick={() => setFact('buy')} onKeyDown={e => { if (e.key === 'Enter') setFact('buy'); }}><BuyStrip b={l.buy} noPrice={l.wants === l.buy.price} /></div>}
     </Section>
     {!isDemo() && hasCriteria(r1.buy) && fact !== 'buy' && <Section title="Matching Dignam homes"><Matches list={matches} fresh={fresh} loaded={listings.length > 0}
       sms={r1.phone ? m => smsLink(r1.phone, pitch(r1, m.t)) : undefined} onNo={noToHome} /></Section>}

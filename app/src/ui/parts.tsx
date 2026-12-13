@@ -347,10 +347,10 @@ const lb = stylex.create({
   wi: { color: color.leadText, display: 'flex' }, mi: { color: color.winText, display: 'flex' },
 });
 export type Buy = { price?: string; beds?: number; baths?: number; cars?: number; type?: string; land?: number; suburbs?: string[]; musts?: string[] };
-export function BuyStrip({ b }: { b: Buy }) {
+export function BuyStrip({ b, noPrice }: { b: Buy; noPrice?: boolean }) {
   const cells = [b.beds && ['bed', `${b.beds}+`], b.baths && ['bath', `${b.baths}+`], b.cars && ['car', `${b.cars}+`], b.type && ['house', b.type], b.land && ['land', `${b.land}m²`]].filter(Boolean) as [string, string][];
   return <>
-    {b.price && <div {...stylex.props(lb.price)}>{b.price}</div>}
+    {b.price && !noPrice && <div {...stylex.props(lb.price)}>{b.price}</div>}
     {cells.length > 0 && <div {...stylex.props(lb.strip)}>{cells.map(([i, v]) => <div key={i} {...stylex.props(lb.cell)}><Icon name={i} /><span {...stylex.props(lb.val)}>{v}</span></div>)}</div>}
     {b.suburbs && b.suburbs.length > 0 && <div {...stylex.props(lb.row, lb.where)}><span {...stylex.props(lb.wi)}><Icon name="pin" /></span>{b.suburbs.join(', ')}</div>}
     {(b.musts || []).map(m => <div key={m} {...stylex.props(lb.row, lb.must)}><span {...stylex.props(lb.mi)}><Icon name="check" /></span>{m}</div>)}
