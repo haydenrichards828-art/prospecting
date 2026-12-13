@@ -15,7 +15,7 @@ export const LOOK: Record<Look, string> = { done: 'Done', skipped: 'Skipped', st
 // orange is under way (a checklist fills it as items are ticked), full and green is done. Waiting is a grey dashed ring.
 export function Circle({ f, s, px = 20 }: { f: Flow; s: Step; px?: number }) {
   const k = look(s, f.steps), n = fill(s, f.steps), late = overdue(s, f.steps);
-  const c = k === 'done' ? 'var(--p-done)' : k === 'stuck' || (n === 0 && late) ? 'var(--p-late)' : k === 'waiting' || k === 'skipped' ? 'var(--p-text4)' : n === 0 ? 'var(--p-late)' : 'var(--p-warn)';
+  const c = k === 'done' ? 'var(--p-done)' : k === 'stuck' || (n === 0 && late) ? 'var(--p-late)' : k === 'waiting' || k === 'skipped' ? 'var(--p-text4)' : n === 0 ? 'var(--p-text2)' : 'var(--p-warn)';
   const r = 3.6, C = 2 * Math.PI * r;
   return <svg width={px} height={px} viewBox="0 0 16 16" aria-hidden="true" style={{ flex: 'none' }}>
     {k === 'waiting' ? <circle cx="8" cy="8" r="7" fill="none" stroke={c} strokeWidth="1.6" strokeDasharray="2.4 2" />
@@ -172,20 +172,20 @@ export function Pop({ at, items, onPick, onClose, keep }: { at: HTMLElement; ite
 }
 
 export const u = stylex.create({
-  nc: { display: 'inline-flex', alignItems: 'center', gap: space.s2, height: '24px', paddingLeft: '3px', paddingRight: space.s3, backgroundColor: color.raised, color: color.text1, fontSize: size.xs, fontWeight: 600, whiteSpace: 'nowrap', flexShrink: 0, maxWidth: '160px', borderWidth: 0, fontFamily: 'inherit' },
-  ncBtn: { cursor: 'pointer', backgroundColor: { default: color.raised, ':hover': color.raised2 } },
+  nc: { display: 'inline-flex', alignItems: 'center', gap: space.s2, height: '24px', paddingLeft: '3px', paddingRight: space.s3, backgroundColor: 'transparent', color: color.text2, fontSize: size.xs, fontWeight: 600, whiteSpace: 'nowrap', flexShrink: 0, maxWidth: '160px', borderWidth: 0, fontFamily: 'inherit' },
+  ncBtn: { cursor: 'pointer', backgroundColor: { default: 'transparent', ':hover': color.hover } },
   ncName: { overflow: 'hidden', textOverflow: 'ellipsis' },
   cal: { width: '34px', flexShrink: 0, display: 'inline-flex', flexDirection: 'column', textAlign: 'center', backgroundColor: color.raised, borderWidth: 0, padding: 0, fontFamily: 'inherit', color: color.text1, overflow: 'hidden' },
   calBtn: { cursor: 'pointer', backgroundColor: { default: color.raised, ':hover': color.raised2 } },
-  calM: { display: 'block', fontSize: '9px', lineHeight: '13px', letterSpacing: '0.3px', backgroundColor: color.accent, color: color.onColour },
-  calLate: { backgroundColor: color.late }, calDone: { backgroundColor: color.done }, calNone: { backgroundColor: color.raised2, color: color.text3 },
+  calM: { display: 'block', fontSize: '9px', lineHeight: '13px', letterSpacing: '0.3px', backgroundColor: color.raised2, color: color.text2 },
+  calLate: { backgroundColor: color.late, color: color.onColour }, calDone: { backgroundColor: color.raised2, color: color.text3 }, calNone: { backgroundColor: color.raised2, color: color.text3 },
   calD: { display: 'block', fontSize: size.md, lineHeight: '20px' }, calDNone: { color: color.text3 },
   tabs: { display: 'flex', gap: '2px', minWidth: 0, flexGrow: 1 },
   tab: { flexGrow: 1, flexBasis: 0, minWidth: 0, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: space.s2, height: '36px', paddingInline: space.s3, borderWidth: 0, backgroundColor: { default: color.surface, ':hover': color.hover }, color: color.text2, fontSize: size.sm, fontWeight: 700, fontFamily: 'inherit', cursor: 'pointer', whiteSpace: 'nowrap' },
-  tabOn: { backgroundColor: { default: color.accent, ':hover': color.accent }, color: color.onColour },
+  tabOn: { backgroundColor: { default: color.raised2, ':hover': color.raised2 }, color: color.text1 },
   tabIcon: { display: { default: 'none', '@media (max-width: 700px)': 'grid' }, placeItems: 'center' },
   tabWord: { display: { default: 'inline', '@media (max-width: 700px)': 'none' } },
-  tabN: { color: color.text3, fontWeight: 600 }, tabNOn: { color: color.onColour, opacity: 0.8 },
+  tabN: { color: color.text3, fontWeight: 600 }, tabNOn: { color: color.text2 },
   cell: { width: '100%', height: '100%', minHeight: '36px', display: 'grid', placeItems: 'center', borderWidth: 0, color: color.onColour, fontSize: size.xs, fontWeight: 700, fontFamily: 'inherit', cursor: 'pointer', whiteSpace: 'nowrap', paddingInline: space.s2 },
   c_done: { backgroundColor: color.done }, c_ready: { backgroundColor: color.accent }, c_needsfile: { backgroundColor: color.warn }, c_stuck: { backgroundColor: color.late }, c_late: { backgroundColor: color.late },
   c_waiting: { backgroundColor: color.raised2, color: color.text2, cursor: 'default' }, c_skipped: { backgroundColor: color.raised2, color: color.text3 },
@@ -218,7 +218,7 @@ export const u = stylex.create({
   chipWarn: { color: color.warnText }, chipBad: { color: color.badText },
   due: { fontSize: size.xs, color: color.text3, width: '64px', textAlign: 'right', flexShrink: 0, whiteSpace: 'nowrap' }, dueLate: { color: color.badText, fontWeight: 600 },
   av: { borderRadius: '50%', display: 'grid', placeItems: 'center', flexShrink: 0, color: color.onColour, fontWeight: 700, lineHeight: 1 },
-  av0: { backgroundColor: color.accent }, av1: { backgroundColor: color.done }, av2: { backgroundColor: color.warn }, av3: { backgroundColor: color.late }, av4: { backgroundColor: color.nothing },
+  av0: { backgroundColor: color.raised2, color: color.text1 }, av1: { backgroundColor: color.raised2, color: color.text1 }, av2: { backgroundColor: color.raised2, color: color.text1 }, av3: { backgroundColor: color.raised2, color: color.text1 }, av4: { backgroundColor: color.raised2, color: color.text1 },
   avEmpty: { borderRadius: '50%', display: 'grid', placeItems: 'center', flexShrink: 0, borderWidth: '1px', borderStyle: 'dashed', borderColor: color.text4, color: color.text4, boxSizing: 'border-box' },
   // side panel and modal
   sideShade: { position: 'fixed', inset: 0, zIndex: 50 },

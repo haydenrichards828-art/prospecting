@@ -58,3 +58,10 @@ export function people(flows: Flow[]) { const m = new Map<string, { who: string;
 export const ACT: Record<string, string> = { started: 'Started', done: 'Done', skipped: 'Skipped', stuck: 'Stuck', reopened: 'Reopened', 'given to': 'Given to', 'file added': 'File added',
   'file removed': 'File removed', 'steps changed': 'Steps changed', 'brought back': 'Brought back' };
 export const ICONS = ['star', 'camera', 'flag', 'house', 'appr', 'trend', 'key', 'check', 'cal', 'mail', 'phone', 'users'];
+
+// stages decide the order (Hayden, 14 Dec: no Blocked by): every step in a stage waits for every step in the stage before,
+// and takes that stage's name. Used after a step or a stage is dragged somewhere new.
+export type Stage = { name?: string; steps: Step[] };
+export const stagesOf = (steps: Step[]): Stage[] => rows(steps).map(r => ({ name: r.find(x => x.stage)?.stage, steps: r }));
+export function fromStages(gs: Stage[]): Step[] { const out: Step[] = [], live = gs.filter(g => g.steps.length);
+  live.forEach((g, i) => { const prev = i ? live[i - 1].steps.map(x => x.id) : []; for (const x of g.steps) out.push({ ...x, waits: prev, stage: g.name || undefined }); }); return out; }

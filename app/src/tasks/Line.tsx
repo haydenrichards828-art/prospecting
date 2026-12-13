@@ -2,11 +2,11 @@
 // down as everything is done; each stage is a big dot with its name; each step beside its dot is a filled block with a
 // coloured edge. Tapping a dot moves the step on (not started, doing, done); tapping the block opens the step.
 import * as stylex from '@stylexjs/stylex';
-import { useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { color, size, space } from '../tokens.stylex';
 import { Icon } from '../ui/parts';
-import { look, rows, overdue, finished, newId, stageName, fill, when, ACT, type Act, type Flow, type Step } from './logic';
-import { NameChip, stepCal, tapStep, LOOK, u } from './ui';
+import { look, rows, overdue, finished, newId, stageName, fill, when, stagesOf, fromStages, ACT, type Act, type Flow, type Step } from './logic';
+import { NameChip, stepCal, CircleButton, u } from './ui';
 import { useEd } from './ed';
 
 type Seg = 'done' | 'todo' | 'none';
@@ -20,52 +20,76 @@ function Rail({ above, below, dot, big }: { above: Seg; below: Seg; dot: ReactNo
     <span {...stylex.props(l.dotAt, big && l.dotAtBig)}>{dot}</span></span>;
 }
 
+// dragging (Hayden, 14 Dec): hold the grip on a step to move it to another place or stage, or the grip on a stage to
+// move the whole stage. Works with a mouse or a finger; a line shows where it will land.
+type Drag = { kind: 'step'; id: string } | { kind: 'stage'; i: number };
+type Over = { st: number; pos: number } | null;
 export function StepLine({ f, onOpen, openId }: { f: Flow; onOpen: (id: string) => void; openId: string | null }) {
   const ed = useEd(), rs = rows(f.steps), [adding, setAdding] = useState<number | null>(null), [n, setN] = useState(''), [naming, setNaming] = useState<{ i: number; v: string } | null>(null);
-  const add = (i: number) => { const name = n.trim(); if (!name) return; const r = rs[i], prev = rs[i - 1] || [];
-    const id = newId(f.steps); ed.save(f, [...f.steps, { id, name, who: '', waits: prev.map(x => x.id), ...(r?.[0]?.stage ? { stage: r[0].stage } : i >= rs.length ? { stage: '' } : {}) }]); setN(''); onOpen(id); };
+  const [drag, setDrag] = useState<Drag | null>(null), [over, setOver] = useState<Over>(null), overRef = useRef<Over>(null);
+  const add = (i: number) => { const name = n.trim(); if (!name) return; const gs = stagesOf(f.steps), id = newId(f.steps), x: Step = { id, name, who: '', waits: [] };
+    if (gs[i]) gs[i].steps.push(x); else gs.push({ steps: [x] }); ed.save(f, fromStages(gs)); setN(''); onOpen(id); };
   const rename = (i: number, v: string) => { const ids = new Set(rs[i].map(x => x.id)); ed.save(f, f.steps.map(x => ids.has(x.id) ? { ...x, stage: v.trim() || undefined } : x)); setNaming(null); };
+  useEffect(() => { if (!drag) return;
+    const move = (e: PointerEvent) => { const el = (document.elementFromPoint(e.clientX, e.clientY) as HTMLElement | null)?.closest('[data-st]') as HTMLElement | null; let o: Over = null;
+      if (el) { const st = Number(el.dataset.st), sp = Number(el.dataset.sp), r = el.getBoundingClientRect(), low = e.clientY > r.top + r.height / 2;
+        if (drag.kind === 'step') o = sp >= 0 ? { st, pos: sp + (low ? 1 : 0) } : { st, pos: 0 };
+        else o = { st: sp === -1 ? st + (low ? 1 : 0) : st + 1, pos: 0 }; }
+      overRef.current = o; setOver(o); };
+    const up = () => { const o = overRef.current; setDrag(null); setOver(null); overRef.current = null; if (!o) return;
+      const gs = stagesOf(f.steps);
+      if (drag.kind === 'step') { const from = gs.findIndex(g => g.steps.some(x => x.id === drag.id)), at = gs[from].steps.findIndex(x => x.id === drag.id), x = gs[from].steps[at];
+        let pos = o.pos; if (o.st === from && at < pos) pos--; gs[from].steps.splice(at, 1);
+        if (o.st >= gs.length) gs.push({ steps: [x] }); else gs[o.st].steps.splice(pos, 0, x); }
+      else { const [g] = gs.splice(drag.i, 1); gs.splice(o.st > drag.i ? o.st - 1 : o.st, 0, g); }
+      ed.save(f, fromStages(gs)); };
+    addEventListener('pointermove', move); addEventListener('pointerup', up, { once: true });
+    return () => { removeEventListener('pointermove', move); removeEventListener('pointerup', up); }; }, [drag, f, ed]);
+  const grip = (d: Drag, label: string) => <span role="button" tabIndex={-1} aria-label={label} title="Drag to move" {...stylex.props(l.grip)} onPointerDown={e => { e.preventDefault(); e.stopPropagation(); setDrag(d); }} onClick={e => e.stopPropagation()}><Icon name="menu" px={14} /></span>;
+  const lineAt = (st: number, pos: number) => drag?.kind === 'step' && over?.st === st && over.pos === pos && <i {...stylex.props(l.drop)} />;
+  const stageLine = (st: number) => drag?.kind === 'stage' && over?.st === st && <i {...stylex.props(l.drop)} />;
   let allDone = !ed.tpl; const total = rs.length + (adding === rs.length ? 1 : 0);
-  return <div {...stylex.props(l.wrap)}>
+  return <div {...stylex.props(l.wrap, !!drag && l.dragging)}>
     {[...rs, ...(adding === rs.length ? [[] as Step[]] : [])].map((r, i) => {
       const cur = !ed.tpl && !r.every(finished) && rs.slice(0, i).every(rr => rr.every(finished)), done = !ed.tpl && r.length > 0 && r.every(finished);
       const aboveS: Seg = i === 0 ? 'none' : allDone ? 'done' : 'todo';
-      const stageRow = <div key={'g' + i} {...stylex.props(l.row)}>
+      const stageRow = <div key={'g' + i} data-st={i} data-sp={-1} {...stylex.props(l.row, l.rel, drag?.kind === 'stage' && drag.i === i && l.lifted)}>{stageLine(i)}
         <Rail big above={aboveS} below={r.length || adding === i ? (allDone ? 'done' : 'todo') : i < total - 1 ? 'todo' : 'none'} dot={<i {...stylex.props(l.node, done && l.nodeDone, cur && l.nodeNow)} />} />
         <div {...stylex.props(l.stage)}>
           {naming?.i === i ? <input {...stylex.props(l.stageIn)} autoFocus value={naming.v} maxLength={40} aria-label="Stage name" onChange={e => setNaming({ i, v: e.target.value })} onBlur={() => rename(i, naming.v)} onKeyDown={e => { if (e.key === 'Enter') rename(i, naming.v); if (e.key === 'Escape') setNaming(null); }} />
             : <button {...stylex.props(l.stageName)} title="Rename this stage" onClick={() => r.length && setNaming({ i, v: r.find(x => x.stage)?.stage || '' })}>{r.length ? stageName(r, i) : 'New stage'}</button>}
-          <span {...stylex.props(l.dim)}>Stage {i + 1}{r.length > 1 ? ` · ${r.length} at the same time` : ''}</span><span {...stylex.props(u.grow)} />
-          {r.length > 0 && !ed.tpl && <span {...stylex.props(l.dim)}>{r.filter(finished).length}/{r.length}</span>}
-          <button {...stylex.props(l.plus)} aria-label={`Add a step to ${stageName(r, i)}`} title="Add a step" onClick={() => setAdding(i)}><Icon name="plus" px={14} /></button></div></div>;
+          <span {...stylex.props(u.grow)} />
+          <button {...stylex.props(l.plus)} aria-label={`Add a step to ${stageName(r, i)}`} title="Add a step" onClick={() => setAdding(i)}><Icon name="plus" px={14} /></button>
+          {r.length > 0 && rs.length > 1 && grip({ kind: 'stage', i }, `Move ${stageName(r, i)}`)}</div></div>;
       const steps = r.map((x, j) => { const above: Seg = allDone ? 'done' : 'todo'; if (!finished(x) || ed.tpl) allDone = false;
         const last = i === total - 1 && j === r.length - 1 && adding !== i, t = tone(f, x);
-        return <div key={x.id} {...stylex.props(l.row)}>
+        return <div key={x.id} data-st={i} data-sp={j} {...stylex.props(l.row, l.rel, drag?.kind === 'step' && drag.id === x.id && l.lifted)}>{lineAt(i, j)}
           <Rail above={above} below={last ? 'none' : allDone ? 'done' : 'todo'} dot={ed.tpl ? <i {...stylex.props(l.dot, l.d_wait)} /> :
-            <button {...stylex.props(l.dotBtn)} aria-label={`${x.name}: ${LOOK[look(x, f.steps)]}`} title="Tap to move on" onClick={() => tapStep(f, x)}><i {...stylex.props(l.dot, l[('d_' + t) as 'd_done'])} /></button>} />
-          <Block f={f} x={x} t={ed.tpl ? 'wait' : t} on={openId === x.id} onOpen={() => onOpen(x.id)} />
+            <CircleButton f={f} s={x} px={18} />} />
+          <Block f={f} x={x} t={ed.tpl ? 'wait' : t} on={openId === x.id} onOpen={() => onOpen(x.id)} grip={grip({ kind: 'step', id: x.id }, `Move ${x.name}`)} />
+          {j === r.length - 1 && lineAt(i, j + 1) && <i {...stylex.props(l.drop, l.dropLow)} />}
         </div>; });
       const adder = adding === i && <div key={'a' + i} {...stylex.props(l.row)}><Rail above={allDone ? 'done' : 'todo'} below={i === total - 1 ? 'none' : 'todo'} dot={<i {...stylex.props(l.dot, l.d_wait)} />} />
         <div {...stylex.props(l.block, l.e_wait)}><input {...stylex.props(u.ghostIn)} autoFocus value={n} maxLength={120} placeholder="Step name, then Enter" aria-label="New step name"
           onChange={e => setN(e.target.value)} onBlur={() => { if (!n.trim()) setAdding(null); }} onKeyDown={e => { if (e.key === 'Enter') add(i); if (e.key === 'Escape') { setN(''); setAdding(null); } }} /></div></div>;
       return [stageRow, ...steps, adder]; })}
-    <button {...stylex.props(l.addStage)} onClick={() => setAdding(rs.length)}><Icon name="plus" px={14} />Add a stage</button>
+    <div data-st={rs.length} data-sp={-2} {...stylex.props(l.rel)}>{(lineAt(rs.length, 0) || stageLine(rs.length)) && <i {...stylex.props(l.drop)} />}
+      <button {...stylex.props(l.addStage)} onClick={() => setAdding(rs.length)}><Icon name="plus" px={14} />{drag?.kind === 'step' ? 'Drop here for a new stage' : 'Add a stage'}</button></div>
   </div>;
 }
 
 // a step as a filled block with a coloured edge: the name, its person and date, and the one thing to know
-function Block({ f, x, t, on, onOpen }: { f: Flow; x: Step; t: string; on: boolean; onOpen: () => void }) {
+function Block({ f, x, t, on, onOpen, grip }: { f: Flow; x: Step; t: string; on: boolean; onOpen: () => void; grip?: ReactNode }) {
   const ed = useEd(), k = look(x, f.steps), late = overdue(x, f.steps), files = (x.files || []).length, checks = x.checks || [];
-  const waits = (x.waits || []).map(w => f.steps.find(y => y.id === w)).filter(y => y && !finished(y)) as Step[];
   const what = ed.tpl ? [x.needs_doc && 'Needs a file', x.needs_date && 'Needs a date', x.due_days && `Due ${x.due_days} day${x.due_days > 1 ? 's' : ''} after it's ready`].filter(Boolean).join(' · ')
     : k === 'stuck' ? <span {...stylex.props(l.bad)}>{x.reason || 'Stuck'}</span> : late ? <span {...stylex.props(l.bad)}>Overdue</span>
-    : k === 'needsfile' ? <span {...stylex.props(l.warn)}>Needs a file</span> : k === 'waiting' ? `Waiting on ${waits.map(w => w.name).join(', ')}` : k === 'skipped' ? 'Skipped' : '';
+    : k === 'needsfile' ? <span {...stylex.props(l.warn)}>Needs a file</span> : k === 'waiting' ? 'Waiting' : k === 'skipped' ? 'Skipped' : '';
   return <div role="button" tabIndex={0} {...stylex.props(l.block, l[('e_' + t) as 'e_done'], on && l.blockOn)} onClick={onOpen} onKeyDown={e => { if (e.key === 'Enter') onOpen(); }}>
     <div {...stylex.props(l.words)}>
       <span {...stylex.props(l.name, (k === 'waiting' || k === 'skipped') && !ed.tpl && l.faint, k === 'done' && !ed.tpl && l.doneName)}>{x.name}</span>
       <span {...stylex.props(l.sub)}>{what}{checks.length > 0 && <span>{what ? ' · ' : ''}{checks.filter(c => c.done).length} of {checks.length}</span>}{files > 0 && <span {...stylex.props(l.clip)}><Icon name="clip" px={11} />{files}</span>}</span>
     </div>
-    <NameChip name={x.who} />{!ed.tpl && stepCal(f, x)}
+    <NameChip name={x.who} />{!ed.tpl && stepCal(f, x)}{grip}
   </div>;
 }
 
@@ -80,10 +104,17 @@ export function ActLine({ acts, step }: { acts: Act[]; step?: boolean }) {
 }
 
 const l = stylex.create({
+  e_done: {}, e_bad: {}, e_doing: {}, e_ready: {}, e_wait: {},
+  rel: { position: 'relative' },
+  dragging: { userSelect: 'none', cursor: 'grabbing' },
+  lifted: { opacity: 0.35 },
+  drop: { position: 'absolute', left: '40px', right: 0, top: '-3px', height: '3px', backgroundColor: color.accent, display: 'block', zIndex: 2, pointerEvents: 'none' },
+  dropLow: { top: 'auto', bottom: '1px' },
+  grip: { width: '28px', height: '32px', flexShrink: 0, display: 'grid', placeItems: 'center', color: color.text4, cursor: 'grab', touchAction: 'none' },
   wrap: { display: 'flex', flexDirection: 'column', paddingInline: space.s3, paddingBottom: space.s5 },
   row: { display: 'grid', gridTemplateColumns: '28px minmax(0, 1fr)', columnGap: space.s3 },
   rail: { position: 'relative', minHeight: '100%' },
-  seg: { position: 'absolute', left: '12px', width: '4px', backgroundColor: color.lineStrong, display: 'block' },
+  seg: { position: 'absolute', left: '13px', width: '2px', backgroundColor: color.lineStrong, display: 'block' },
   segDone: { backgroundColor: color.done },
   above: { top: 0, height: '30px' }, below: { top: '30px', bottom: 0 },
   aboveBig: { height: '22px' }, belowBig: { top: '22px' },
@@ -94,16 +125,14 @@ const l = stylex.create({
   d_done: { backgroundColor: color.done }, d_bad: { backgroundColor: color.late }, d_doing: { backgroundColor: color.warn }, d_ready: { backgroundColor: color.accent },
   d_wait: { backgroundColor: color.bg, boxShadow: `inset 0 0 0 2px ${color.text4}` }, d_grey: { backgroundColor: color.text3 },
   node: { width: '20px', height: '20px', borderRadius: '50%', display: 'block', backgroundColor: color.bg, boxShadow: `inset 0 0 0 3px ${color.text3}` },
-  nodeDone: { boxShadow: `inset 0 0 0 3px ${color.done}` }, nodeNow: { boxShadow: `inset 0 0 0 3px ${color.accent}` },
+  nodeDone: { boxShadow: `inset 0 0 0 3px ${color.done}` }, nodeNow: { boxShadow: `inset 0 0 0 3px ${color.text1}` },
   stage: { display: 'flex', alignItems: 'center', gap: space.s3, minHeight: '44px', minWidth: 0 },
   stageName: { borderWidth: 0, padding: 0, backgroundColor: 'transparent', color: color.text1, fontSize: size.md, fontWeight: 700, fontFamily: 'inherit', cursor: 'text', whiteSpace: 'nowrap' },
   stageIn: { height: '28px', width: '180px', paddingInline: space.s2, borderWidth: 0, outline: 'none', backgroundColor: color.surface, color: color.text1, fontSize: size.md, fontWeight: 700, fontFamily: 'inherit', boxShadow: `inset 0 -2px 0 ${color.accent}` },
   dim: { color: color.text3, fontSize: size.xs, whiteSpace: 'nowrap' },
   plus: { width: '26px', height: '26px', display: 'grid', placeItems: 'center', borderWidth: 0, backgroundColor: { default: 'transparent', ':hover': color.hover }, color: color.text3, cursor: 'pointer' },
-  block: { display: 'flex', alignItems: 'center', gap: space.s3, minHeight: '56px', marginBottom: '4px', paddingBlock: space.s2, paddingLeft: space.s5, paddingRight: space.s3, backgroundColor: { default: color.surface, ':hover': color.hover }, cursor: 'pointer', outline: 'none', minWidth: 0 },
+  block: { display: 'flex', alignItems: 'center', gap: space.s3, minHeight: '56px', marginBottom: '4px', paddingBlock: space.s2, paddingLeft: space.s4, paddingRight: space.s3, backgroundColor: { default: color.surface, ':hover': color.hover }, cursor: 'pointer', outline: 'none', minWidth: 0 },
   blockOn: { backgroundColor: { default: color.selected, ':hover': color.selected } },
-  e_done: { boxShadow: `inset 4px 0 0 ${color.done}` }, e_bad: { boxShadow: `inset 4px 0 0 ${color.late}` }, e_doing: { boxShadow: `inset 4px 0 0 ${color.warn}` },
-  e_ready: { boxShadow: `inset 4px 0 0 ${color.accent}` }, e_wait: { boxShadow: `inset 4px 0 0 ${color.lineStrong}` },
   words: { display: 'flex', flexDirection: 'column', gap: '2px', minWidth: 0, flexGrow: 1 },
   name: { fontSize: size.md, fontWeight: 600, color: color.text1, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' },
   faint: { color: color.text3, fontWeight: 500 }, doneName: { color: color.text2, fontWeight: 500 },

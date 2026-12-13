@@ -152,7 +152,7 @@ const s = stylex.create({
   sdPart: { display: 'flex', alignItems: 'center', flexGrow: 1 }, sdFirst: { flexGrow: 0 },
   sdLine: { flexGrow: 1, height: '3px', backgroundColor: color.lineStrong, display: 'block', minWidth: '6px' }, sdLineDone: { backgroundColor: color.done },
   sdDot: { width: '10px', height: '10px', borderRadius: '50%', flexShrink: 0, display: 'block', backgroundColor: color.bg, boxShadow: `inset 0 0 0 2px ${color.lineStrong}` },
-  sdDone: { backgroundColor: color.done, boxShadow: 'none' }, sdNow: { backgroundColor: color.accent, boxShadow: 'none', width: '12px', height: '12px' },
+  sdDone: { backgroundColor: color.done, boxShadow: 'none' }, sdNow: { backgroundColor: color.text1, boxShadow: 'none', width: '12px', height: '12px' },
   hideI: { display: { default: 'inline', '@media (max-width: 700px)': 'none' } },
   top: { display: 'flex', alignItems: 'center', gap: space.s3, height: '44px', paddingInline: space.s4, borderBottomWidth: '1px', borderBottomStyle: 'solid', borderBottomColor: color.line, flexShrink: 0, minWidth: 0 },
   sep: { color: color.text4 },
