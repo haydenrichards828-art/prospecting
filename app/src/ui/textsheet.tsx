@@ -52,6 +52,8 @@ function TextSheet({ who, listings, onClose, onRefer, onLater }: { who: Who; lis
     else if (ch === 'email') open(`mailto:${encodeURIComponent(who.email || '')}?subject=${encodeURIComponent('From ' + ME)}&body=${encodeURIComponent(b)}`);
     else { try { await navigator.clipboard.writeText(b); } catch { /* old browsers */ } toast('Copied'); }
     if (!isDemo()) send('log_send', { channel: ch, kind: 'info', body: b, person_name: who.name, phone: who.phone, email: who.email, lead_id: who.lead_id, property_id: who.property_id }).catch(() => {});
+    // a text sent from here also goes into the conversation, so replies line up with it (js/19 phone_sent)
+    if ((ch === 'text' || ch === 'whatsapp') && who.phone && !isDemo()) send('phone_sent', { phone: who.phone, text: b, channel: ch, name: who.name }, { fn: 'inbox' }).catch(() => {});
     if (ch !== 'copy') { onClose(); toast(ch === 'whatsapp' ? 'Opened WhatsApp. It’s noted on their record.' : 'Opened your messages. It’s noted on their record.'); } }
   const txt = !!who.phone && canText();
   return <Sheet title={`Text ${who.name || 'them'}`} onClose={onClose}>

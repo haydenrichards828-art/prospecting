@@ -44,4 +44,11 @@ version, handover.ts); the Handovers queue inside Messages is still current.
 
 ## Status (13 Dec)
 Built: Text them (app/src/ui/textsheet.tsx), Refer and Someone you refer to, the template message sheet after an
-Appraisal and from Text them (app/src/ui/later.tsx). tools/text_requests.js (check 25): 4 cases match. Next: the inbox.
+Appraisal and from Text them (app/src/ui/later.tsx). tools/text_requests.js (check 25): 4 cases match.
+Inbox built (app/src/messages/store.ts, app/src/screens/Messages.tsx, app/src/messages/settings.tsx): chats list, Needs
+you, chat, composer with templates, lead card, Scheduled texts, Connect your phone, Connect your Mac, delivery times and
+group chat settings sheets (opened from Settings once that screen is rebuilt), auto focus on the call list. Styled like
+iMessage and WhatsApp at Hayden's ask (13 Dec): round bubbles and avatars, pill type box, contact card on the right.
+tools/messages_requests.js (check 26): reply, Mark done, Cancel match; Send on a ready scheduled text marks it sent in
+the new app only (in the current app js/09's sms: catcher opens Send info first, a bug). Focus sheet not ported: nothing
+in the current app opens it. Still current only: realtime 'live' updates, the Handovers queue, templates in Settings.

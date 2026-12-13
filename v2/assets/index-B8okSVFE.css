@@ -96,8 +96,36 @@
   border-radius: 0;
 }
 
+.x1q4ynmn:not(#\#):not(#\#) {
+  border-radius: 10px;
+}
+
+.x4pepcl:not(#\#):not(#\#) {
+  border-radius: 12px;
+}
+
+.x9h44rk:not(#\#):not(#\#) {
+  border-radius: 13px;
+}
+
+.xn5hx6u:not(#\#):not(#\#) {
+  border-radius: 15px;
+}
+
+.xgqmno8:not(#\#):not(#\#) {
+  border-radius: 16px;
+}
+
+.xugzpu4:not(#\#):not(#\#) {
+  border-radius: 18px;
+}
+
 .x1nj7uno:not(#\#):not(#\#) {
   border-radius: 1px;
+}
+
+.x1m3ak92:not(#\#):not(#\#) {
+  border-radius: 20px;
 }
 
 .x18zih8k:not(#\#):not(#\#) {
@@ -106,6 +134,10 @@
 
 .x12oqio5:not(#\#):not(#\#) {
   border-radius: 4px;
+}
+
+.x16rqkct:not(#\#):not(#\#) {
+  border-radius: 50%;
 }
 
 .xur7f20:not(#\#):not(#\#) {
@@ -148,6 +180,10 @@
   flex: 2.4;
 }
 
+.x1okw0bk:not(#\#):not(#\#) {
+  flex: none;
+}
+
 .xl96gg9:not(#\#):not(#\#) {
   gap: 12px;
 }
@@ -168,6 +204,10 @@
   gap: 2px;
 }
 
+.x1ed6fcf:not(#\#):not(#\#) {
+  gap: 3px;
+}
+
 .x15nln0m:not(#\#):not(#\#), .x1jnr06f:not(#\#):not(#\#) {
   gap: 4px;
 }
@@ -182,6 +222,10 @@
 
 .x71r5he:not(#\#):not(#\#) {
   margin-block: 4px;
+}
+
+.x11fs71b:not(#\#):not(#\#) {
+  margin-inline: 12px;
 }
 
 .x1a2a7pz:not(#\#):not(#\#) {
@@ -220,20 +264,32 @@
   padding-block: 4px;
 }
 
+.xknfcqp:not(#\#):not(#\#) {
+  padding-block: 7px;
+}
+
 .x1vvogim:not(#\#):not(#\#), .xykxnei:not(#\#):not(#\#) {
   padding-block: 8px;
+}
+
+.x1m7iz9m:not(#\#):not(#\#) {
+  padding-block: 9px;
 }
 
 .xnjsko4:not(#\#):not(#\#) {
   padding-inline: 0;
 }
 
-.x11hzpd7:not(#\#):not(#\#) {
+.x11hzpd7:not(#\#):not(#\#), .xaope02:not(#\#):not(#\#) {
   padding-inline: 12px;
 }
 
 .x6zg7yz:not(#\#):not(#\#) {
   padding-inline: 16px;
+}
+
+.x1pdj3zg:not(#\#):not(#\#) {
+  padding-inline: 24px;
 }
 
 .x15dofqo:not(#\#):not(#\#) {
@@ -242,6 +298,10 @@
 
 .x1wk2q6q:not(#\#):not(#\#) {
   padding-inline: 4px;
+}
+
+.x1xijbu4:not(#\#):not(#\#) {
+  padding-inline: 6px;
 }
 
 .x1p0qo6w:not(#\#):not(#\#) {
@@ -298,6 +358,10 @@
 
 .x1cy8zhl:not(#\#):not(#\#):not(#\#) {
   align-items: flex-start;
+}
+
+.xpvyfi4:not(#\#):not(#\#):not(#\#) {
+  align-self: flex-end;
 }
 
 .x178k5nv:not(#\#):not(#\#):not(#\#) {
@@ -398,6 +462,10 @@
 
 .x8q7jhu:not(#\#):not(#\#):not(#\#) {
   box-shadow: 0 12px 32px var(--p-shade);
+}
+
+.x1a44b2t:not(#\#):not(#\#):not(#\#) {
+  box-shadow: inset 0 0 0 2px var(--p-accentText);
 }
 
 .x1muvnqs:not(#\#):not(#\#):not(#\#) {
@@ -598,6 +666,10 @@
   font-family: inherit;
 }
 
+.x1j6dyjg:not(#\#):not(#\#):not(#\#) {
+  font-size: 11px;
+}
+
 .x1243dvn:not(#\#):not(#\#):not(#\#) {
   font-size: 12px;
 }
@@ -690,6 +762,14 @@
   grid-template-columns: 240px minmax(0, 1fr);
 }
 
+.xjyhim9:not(#\#):not(#\#):not(#\#) {
+  grid-template-columns: 340px minmax(0, 1fr) 280px;
+}
+
+.x1218ht8:not(#\#):not(#\#):not(#\#) {
+  grid-template-columns: 340px minmax(0, 1fr);
+}
+
 .xkx9gva:not(#\#):not(#\#):not(#\#) {
   grid-template-columns: 48px minmax(160px, 1fr) minmax(160px, 1.2fr) minmax(120px, .8fr) 16px;
 }
@@ -778,12 +858,20 @@
   line-height: 1.2;
 }
 
+.x1xfvgam:not(#\#):not(#\#):not(#\#) {
+  line-height: 1.35;
+}
+
 .x37zpob:not(#\#):not(#\#):not(#\#) {
   line-height: 1.4;
 }
 
 .xfrs9s4:not(#\#):not(#\#):not(#\#) {
   line-height: 1.45;
+}
+
+.x1dbl2gt:not(#\#):not(#\#):not(#\#) {
+  line-height: 1.6;
 }
 
 .xd4r4e8:not(#\#):not(#\#):not(#\#) {
@@ -815,8 +903,16 @@
   opacity: .55;
 }
 
+.x190dgpg:not(#\#):not(#\#):not(#\#) {
+  opacity: .65;
+}
+
 .x1ks1olk:not(#\#):not(#\#):not(#\#) {
   opacity: .7;
+}
+
+.x1us6l5c:not(#\#):not(#\#):not(#\#) {
+  opacity: .8;
 }
 
 .xlo7yli:not(#\#):not(#\#):not(#\#) {
@@ -1072,6 +1168,10 @@
   border-bottom-right-radius: 0;
 }
 
+.x1pjslub:not(#\#):not(#\#):not(#\#):not(#\#) {
+  border-left-color: currentColor;
+}
+
 .xik786u:not(#\#):not(#\#):not(#\#):not(#\#) {
   border-left-color: var(--p-bad);
 }
@@ -1084,12 +1184,28 @@
   border-left-style: solid;
 }
 
+.x19sr0n1:not(#\#):not(#\#):not(#\#):not(#\#) {
+  border-left-width: 2px;
+}
+
 .x1vo0akb:not(#\#):not(#\#):not(#\#):not(#\#) {
   border-left-width: 3px;
 }
 
+.x2b5lcy:not(#\#):not(#\#):not(#\#):not(#\#) {
+  border-top-left-radius: 4px;
+}
+
+.x1lzl9kk:not(#\#):not(#\#):not(#\#):not(#\#) {
+  border-top-right-radius: 4px;
+}
+
 .x1ey2m1c:not(#\#):not(#\#):not(#\#):not(#\#) {
   bottom: 0;
+}
+
+.x10w3d4m:not(#\#):not(#\#):not(#\#):not(#\#) {
+  bottom: 100%;
 }
 
 .xy58vm5:not(#\#):not(#\#):not(#\#):not(#\#) {
@@ -1122,6 +1238,10 @@
 
 .xxk0z11:not(#\#):not(#\#):not(#\#):not(#\#) {
   height: 24px;
+}
+
+.xd7y6wv:not(#\#):not(#\#):not(#\#):not(#\#) {
+  height: 26px;
 }
 
 .x1fgtraw:not(#\#):not(#\#):not(#\#):not(#\#) {
@@ -1188,6 +1308,10 @@
   left: 0;
 }
 
+.xtx4494:not(#\#):not(#\#):not(#\#):not(#\#) {
+  left: 16px;
+}
+
 .x1nrll8i:not(#\#):not(#\#):not(#\#):not(#\#) {
   left: 50%;
 }
@@ -1240,6 +1364,10 @@
   margin-top: 8px;
 }
 
+.xgcz4p1:not(#\#):not(#\#):not(#\#):not(#\#) {
+  max-height: 132px;
+}
+
 .xctk3hg:not(#\#):not(#\#):not(#\#):not(#\#) {
   max-height: 160px;
 }
@@ -1250,6 +1378,10 @@
 
 .x1iuus0c:not(#\#):not(#\#):not(#\#):not(#\#) {
   max-height: 260px;
+}
+
+.x2z3yb8:not(#\#):not(#\#):not(#\#):not(#\#) {
+  max-height: 360px;
 }
 
 .x12ajvvl:not(#\#):not(#\#):not(#\#):not(#\#) {
@@ -1266,6 +1398,18 @@
 
 .x14lmr3l:not(#\#):not(#\#):not(#\#):not(#\#) {
   max-width: 62%;
+}
+
+.x11gisft:not(#\#):not(#\#):not(#\#):not(#\#) {
+  max-width: 640px;
+}
+
+.xggofmx:not(#\#):not(#\#):not(#\#):not(#\#) {
+  max-width: 65%;
+}
+
+.xapjn7j:not(#\#):not(#\#):not(#\#):not(#\#) {
+  max-width: 760px;
 }
 
 .x1qogbu8:not(#\#):not(#\#):not(#\#):not(#\#) {
@@ -1368,6 +1512,10 @@
   padding-left: 16px;
 }
 
+.x17v1650:not(#\#):not(#\#):not(#\#):not(#\#) {
+  padding-left: 32px;
+}
+
 .x10de0yr:not(#\#):not(#\#):not(#\#):not(#\#) {
   padding-left: 36px;
 }
@@ -1400,6 +1548,10 @@
   padding-right: 8px;
 }
 
+.x1uzr2p4:not(#\#):not(#\#):not(#\#):not(#\#) {
+  padding-top: 12px;
+}
+
 .x1yq1kv4:not(#\#):not(#\#):not(#\#):not(#\#) {
   padding-top: 2px;
 }
@@ -1416,7 +1568,7 @@
   right: 0;
 }
 
-.xn5hqff:not(#\#):not(#\#):not(#\#):not(#\#) {
+.x2gd3va:not(#\#):not(#\#):not(#\#):not(#\#), .xn5hqff:not(#\#):not(#\#):not(#\#):not(#\#) {
   right: 16px;
 }
 
@@ -1498,6 +1650,10 @@
 
 .x1v4s8kt:not(#\#):not(#\#):not(#\#):not(#\#) {
   width: 6px;
+}
+
+.xni59qk:not(#\#):not(#\#):not(#\#):not(#\#) {
+  width: 72px;
 }
 
 .x1xc55vz:not(#\#):not(#\#):not(#\#):not(#\#) {

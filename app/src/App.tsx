@@ -13,11 +13,13 @@ import { loadPipe, usePipe } from './pipe';
 import { Buttons } from './screens/Buttons';
 import { CallsScreen, CallProgress } from './screens/Calls';
 import { useNav, setNav, startTodayPoll } from './calls/store';
+import { MessagesScreen } from './screens/Messages';
+import { tabFocus } from './messages/store';
 import { ColourEditor } from './screens/ColourEditor';
 import { applyColours } from './colours';
 
-type Tab = 'calls' | 'board' | 'leads' | 'appraisal' | 'listed' | 'sold';
-const TITLE: Record<Tab, string> = { calls: 'Calls', board: 'Pipeline', leads: 'Leads', appraisal: 'Appraisals', listed: 'Listings', sold: 'Sold' };
+type Tab = 'calls' | 'board' | 'leads' | 'appraisal' | 'listed' | 'sold' | 'messages';
+const TITLE: Record<Tab, string> = { calls: 'Calls', board: 'Pipeline', leads: 'Leads', appraisal: 'Appraisals', listed: 'Listings', sold: 'Sold', messages: 'Messages' };
 
 export default function App() {
   const q = new URLSearchParams(location.search);
@@ -28,13 +30,13 @@ export default function App() {
   const [edit, setEdit] = useState(false);
   // what is open beside the list: a person (lead) and, from the pipeline, the deal they were opened from
   const [pick, setPick] = useState<Pick>({});
-  const go = (t: Tab) => { setTab(t); setPick({}); };
+  const go = (t: Tab) => { tabFocus(t); setTab(t); setPick({}); };
   useEffect(() => { const f = (e: Event) => go((e as CustomEvent).detail); addEventListener('v2tab', f); return () => removeEventListener('v2tab', f); }, []);
   const leads = useLeads(), cnav = useNav(), pipe = usePipe();
   useEffect(() => { const t = startTodayPoll(); return () => clearInterval(t); }, []);
   const toLead = (id: number) => { leads.refresh(); setTab('leads'); setPick({ lead: id }); };
   const who = (id?: number | null) => id == null ? undefined : (leads.data || []).find(x => x.id === id) || leads.more.find(x => x.id === id);
-  const lead = tab === 'calls' ? undefined : who(pick.lead), dealRow = !lead && pick.deal ? pipe.find(x => x.property_id === pick.deal) : undefined;
+  const lead = tab === 'calls' || tab === 'messages' ? undefined : who(pick.lead), dealRow = !lead && pick.deal ? pipe.find(x => x.property_id === pick.deal) : undefined;
   const close = () => setPick({});
   if (q.get('view') === 'buttons') return <Buttons />;
   const leadsGate = (node: ReactNode) => leads.data ? node : leads.signedOut ? <Empty line="Signed out" action="Sign in" onClick={() => { location.href = '../index.html'; }} /> : leads.error ? <Empty line={leads.error} action="Retry" onClick={() => location.reload()} /> : <Skeleton rows={8} />;
@@ -47,7 +49,7 @@ export default function App() {
       <NavItem label="Appraisals" sub on={tab === 'appraisal'} onClick={() => go('appraisal')} />
       <NavItem label="Listings" sub on={tab === 'listed'} onClick={() => go('listed')} />
       <NavItem label="Sold" sub on={tab === 'sold'} onClick={() => go('sold')} />
-      <NavItem icon="house" label="Stock" /><NavItem icon="mail" label="Card drops" /><NavItem icon="msg" label="Messages" /><NavItem icon="chart" label="Stats" />
+      <NavItem icon="house" label="Stock" /><NavItem icon="mail" label="Card drops" /><NavItem icon="msg" label="Messages" on={tab === 'messages'} onClick={() => go('messages')} /><NavItem icon="chart" label="Stats" />
       <Grow />
       <NavItem icon="gear" label="Colours" onClick={() => setEdit(!edit)} />
       <NavItem icon="back" label="Old version" onClick={() => { location.href = '../index.html' + (new URLSearchParams(location.search).get('demo') ? '#demo' : ''); }} />
@@ -60,6 +62,7 @@ export default function App() {
     <LaterHost />
     {msg && <Toast text={msg.m} act={msg.a} onDone={() => setMsg(null)} />}
     {tab === 'calls' ? <CallsScreen onLead={toLead} />
+      : tab === 'messages' ? <MessagesScreen leads={[...(leads.data || []), ...leads.more]} onLead={toLead} />
       : tab === 'board' ? leadsGate(<Board store={leads} pick={pick} setPick={setPick} onGo={go} />)
       : tab === 'leads' ? leadsGate(<LeadsList leads={leads.data || []} open={pick.lead ?? null} setOpen={id => setPick(id == null ? {} : { lead: id })} />)
       : leadsGate(<PipelineList stage={tab} store={leads} pick={pick} setPick={setPick} />)}
