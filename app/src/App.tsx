@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Frame, Brand, NavItem, Grow, HeadButton } from './ui/parts';
 import { LeadsList, LeadPanel } from './screens/Leads';
 import { useLeads, onToast, type Act } from './live';
@@ -8,7 +8,8 @@ import { Board, type Pick } from './screens/Board';
 import { AddHost, openAdd } from './ui/addperson';
 import { TextHost } from './ui/textsheet';
 import { LaterHost, openLater } from './ui/later';
-import { refreshCalls } from './calls/store';
+import { refreshCalls, useCalls } from './calls/store';
+import { Reminders } from './ui/reminders';
 import { loadPipe, usePipe } from './pipe';
 import { Buttons } from './screens/Buttons';
 import { CallsScreen, CallProgress } from './screens/Calls';
@@ -39,7 +40,8 @@ export default function App() {
   const [pick, setPick] = useState<Pick>({});
   const go = (t: Tab) => { if (t === 'support') prevTab.current = tab; tabFocus(t); setTab(t); setPick({}); setSq(''); };
   useEffect(() => { const f = (e: Event) => go((e as CustomEvent).detail); addEventListener('v2tab', f); return () => removeEventListener('v2tab', f); }, []);
-  const leads = useLeads(), cnav = useNav(), pipe = usePipe();
+  const leads = useLeads(), cnav = useNav(), pipe = usePipe(), cnavCalls = useCalls();
+  const allLeads = useMemo(() => leads.all(), [leads.data, leads.more]);   // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { const t = startTodayPoll(); return () => clearInterval(t); }, []);
   const toLead = (id: number) => { leads.refresh(); setSq(''); setTab('leads'); setPick({ lead: id }); };
   const who = (id?: number | null) => id == null ? undefined : (leads.data || []).find(x => x.id === id) || leads.more.find(x => x.id === id);
@@ -70,6 +72,7 @@ export default function App() {
       onDone={w => { if (w === 'callback') refreshCalls(); else { leads.refresh(); if (w !== 'lead') loadPipe(); } }} />
     <TextHost listings={leads.listings} onLater={pid => openLater(pid)} />
     <LaterHost />
+    <Reminders leads={allLeads} callbacks={cnavCalls.callbacks} pipe={pipe} hide={tab === 'leads'} onOpen={id => { setSq(''); setTab('leads'); setPick(id != null ? { lead: id } : {}); }} />
     {msg && <Toast text={msg.m} act={msg.a} onDone={() => setMsg(null)} />}
     {searching ? <SearchResults q={sq} store={leads} onLead={toLead} onListing={id => { openStock(id); go('stock'); }} />
       : tab === 'calls' ? <CallsScreen onLead={toLead} />

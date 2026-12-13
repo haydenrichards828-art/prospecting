@@ -1340,6 +1340,10 @@
   z-index: 10;
 }
 
+.x68pp3s:not(#\#):not(#\#):not(#\#) {
+  z-index: 30;
+}
+
 .x1ygf0dq:not(#\#):not(#\#):not(#\#) {
   z-index: 49;
 }
@@ -1406,6 +1410,10 @@
 
 .x6ttdzy:hover:not(#\#):not(#\#):not(#\#) {
   background-color: var(--p-later);
+}
+
+.x5cenod:hover:not(#\#):not(#\#):not(#\#) {
+  background-color: var(--p-laterText);
 }
 
 .x1ob3rvn:hover:not(#\#):not(#\#):not(#\#) {
@@ -1498,6 +1506,10 @@
 
 .x10w3d4m:not(#\#):not(#\#):not(#\#):not(#\#) {
   bottom: 100%;
+}
+
+.x5600e0:not(#\#):not(#\#):not(#\#):not(#\#) {
+  bottom: 16px;
 }
 
 .xy58vm5:not(#\#):not(#\#):not(#\#):not(#\#) {
