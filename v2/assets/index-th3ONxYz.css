@@ -1568,10 +1568,6 @@
   cursor: default;
 }
 
-.x1t5pwa4:disabled:not(#\#):not(#\#):not(#\#) {
-  opacity: .45;
-}
-
 .x1kxnvfv:hover:not(#\#):not(#\#):not(#\#) {
   background-color: var(--p-accent);
 }

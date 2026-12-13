@@ -3,9 +3,9 @@
 // associate, each with how many buyers suit it. Tapping a home opens its page: photos, price, facts, description,
 // specifications and agents on the left; the buyers who match on the right with call, text and not a match.
 import * as stylex from '@stylexjs/stylex';
-import { useEffect, useState, type ReactNode } from 'react';
+import { Fragment, useEffect, useState, type ReactNode } from 'react';
 import { color, size, space } from '../tokens.stylex';
-import { Icon, Sheet, Empty } from '../ui/parts';
+import { Icon, Sheet, Empty, GroupBar } from '../ui/parts';
 import { isDemo, send, toast, type Raw, type LeadStore } from '../live';
 import { matchLead, hasCriteria, ltype, priceShown, listingLine, pitch, smsLink, type Match } from '../matches';
 import demoData from '../stock/demo.json';
@@ -100,8 +100,8 @@ const why = (l: Raw) => { const b = l.buy || {}, sub = (b.suburbs || []).slice(0
   return [b.max ? 'Up to ' + money(b.max) : b.min ? 'From ' + money(b.min) : '', b.beds ? b.beds + '+ bed' : '', sub].filter(Boolean).join(' · '); };
 
 function Page({ t, by, dom, onBack, onLead, onReject }: { t: Raw; by: Buyer[]; dom: string; onBack: () => void; onLead: (id: number) => void; onReject: (l: Raw) => void }) {
-  const near = by.filter(x => x.m.tier === 1), far = by.filter(x => x.m.tier !== 1), [tab0, setTab] = useState<'near' | 'far' | null>(null), [more, setMore] = useState(false), [view, setView] = useState<number | null>(null);
-  const tab = tab0 && (tab0 === 'far' ? far.length : near.length) ? tab0 : near.length ? 'near' : 'far', list = tab === 'far' ? far : near;
+  const near = by.filter(x => x.m.tier === 1), far = by.filter(x => x.m.tier !== 1), [farOpen, setFarOpen] = useState<boolean | null>(null), [more, setMore] = useState(false), [view, setView] = useState<number | null>(null);
+  const showFar = farOpen ?? !near.length;
   useEffect(() => { const f = (e: KeyboardEvent) => { if (e.key === 'Escape' && view == null && !document.querySelector('[role=dialog]')) onBack(); }; addEventListener('keydown', f); return () => removeEventListener('keydown', f); });
   const s = t.src || {}, ps = photos(t), op = opens(t);
   const ds = String(t.description || '').trim(), ln = ds.split(/\n+/), fh = String(s.heading || '').trim();
@@ -130,12 +130,12 @@ function Page({ t, by, dom, onBack, onLead, onReject }: { t: Raw; by: Buyer[]; d
       </div>
       <div {...stylex.props(k.right)}>
         <div {...stylex.props(k.mh)}><h3 {...stylex.props(k.h3)}>People who match</h3><span {...stylex.props(k.dim3)}>{by.length}</span></div>
-        {by.length ? <><div role="tablist" {...stylex.props(k.sw)}>{([['near', 'In their area', near.length], ['far', 'Other areas', far.length]] as const).map(([key, l, n]) => <button key={key} role="tab" aria-selected={tab === key} disabled={!n} {...stylex.props(k.swb, tab === key && k.swOn)} onClick={() => setTab(key)}>{l}<b>{n}</b></button>)}</div>
-          <div {...stylex.props(k.ml)}>{list.map(({ l, m }) => { const w = why(l), chk = m.unknown.length ? 'Check ' + m.unknown.join(', ') : '';
-            return <div key={l.id} {...stylex.props(k.p)}><button {...stylex.props(k.pn)} onClick={() => onLead(l.id)}><span {...stylex.props(k.pi)}>{ini(l.name || '?')}</span><span {...stylex.props(k.pt)}><b {...stylex.props(k.ell, k.block)}>{l.name || 'No name'}</b><span {...stylex.props(k.dim, k.ell, k.block)}>{w || l.phone || 'No phone'}</span>{chk && <span {...stylex.props(k.chk)}>{chk}</span>}</span></button>
+        {by.length ? <><div {...stylex.props(k.ml)}>{[...near, ...(showFar ? far : [])].map(({ l, m }, i) => { const w = why(l), chk = m.unknown.length ? 'Check ' + m.unknown.join(', ') : '';
+            return <Fragment key={l.id}>{far.length > 0 && i === near.length && <GroupBar name="Other areas" n={far.length} shut={false} onToggle={() => setFarOpen(false)} />}<div {...stylex.props(k.p)}><button {...stylex.props(k.pn)} onClick={() => onLead(l.id)}><span {...stylex.props(k.pi)}>{ini(l.name || '?')}</span><span {...stylex.props(k.pt)}><b {...stylex.props(k.ell, k.block)}>{l.name || 'No name'}</b><span {...stylex.props(k.dim, k.ell, k.block)}>{w || l.phone || 'No phone'}</span>{chk && <span {...stylex.props(k.chk)}>{chk}</span>}</span></button>
               <span {...stylex.props(k.acts)}><button {...stylex.props(k.pa, k.x)} onClick={() => onReject(l)} aria-label={`Remove ${l.name} from this home`} title="Not a match for them"><Icon name="x" px={16} /></button>
               {l.phone && <a {...stylex.props(k.pa, k.text)} href={smsLink(l.phone, pitch(l, t))} aria-label={'Text ' + l.name} title="Text them this home"><Icon name="msg" px={16} /></a>}
-              {l.phone && <a {...stylex.props(k.pa, k.call)} href={'tel:' + telOf(l.phone)} aria-label={'Call ' + l.name} title="Call"><Icon name="phone" px={16} /></a>}</span></div>; })}</div>
+              {l.phone && <a {...stylex.props(k.pa, k.call)} href={'tel:' + telOf(l.phone)} aria-label={'Call ' + l.name} title="Call"><Icon name="phone" px={16} /></a>}</span></div></Fragment>; })}
+          {far.length > 0 && !showFar && <GroupBar name="Other areas" n={far.length} shut onToggle={() => setFarOpen(true)} />}</div>
           <details {...stylex.props(k.txd)}><summary {...stylex.props(k.sum)}><Icon name="msg" px={14} />What the text says</summary><p {...stylex.props(k.txp)}>{pitch(by[0].l, t)}</p></details></>
           : <span {...stylex.props(k.dim3)}>Nobody matches this home yet</span>}
       </div>
@@ -246,9 +246,6 @@ const k = stylex.create({
   agP: { position: 'relative', width: '56px', height: '56px', display: 'grid', placeItems: 'center', overflow: 'hidden', backgroundColor: color.surface, color: color.accentText, fontWeight: 700, flexShrink: 0 },
   agImg: { position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center 15%' },
   mh: { display: 'flex', alignItems: 'baseline', gap: space.s3 },
-  sw: { display: 'flex', gap: '2px' },
-  swb: { flex: '1 1 0', height: '36px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: space.s2, borderWidth: 0, backgroundColor: { default: color.raised2, ':hover': color.hover, ':disabled': color.raised2 }, color: color.text2, fontSize: size.sm, fontWeight: 600, cursor: { default: 'pointer', ':disabled': 'default' }, opacity: { default: 1, ':disabled': 0.45 }, fontFamily: 'inherit' },
-  swOn: { backgroundColor: { default: color.accent, ':hover': color.accent }, color: color.onColour },
   ml: { flexGrow: 1, minHeight: 0, overflowY: 'auto', display: 'flex', flexDirection: 'column' },
   // 13 Dec: flat rows with a hairline, an initials tile, and small icon tiles (not full height blocks). Not a match left, call right.
   p: { display: 'flex', alignItems: 'center', gap: space.s3, minHeight: '60px', paddingBlock: space.s2, borderBottomWidth: '1px', borderBottomStyle: 'solid', borderBottomColor: color.line },
