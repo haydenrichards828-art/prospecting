@@ -1462,6 +1462,10 @@
   justify-content: flex-end;
 }
 
+.x1nhvcw1:not(#\#):not(#\#):not(#\#) {
+  justify-content: flex-start;
+}
+
 .x1qughib:not(#\#):not(#\#):not(#\#) {
   justify-content: space-between;
 }
@@ -2776,10 +2780,6 @@
   min-width: 90px;
 }
 
-.x17y4j5z:not(#\#):not(#\#):not(#\#):not(#\#) {
-  min-width: 96px;
-}
-
 .x13qp9f6:not(#\#):not(#\#):not(#\#):not(#\#) {
   min-width: min-content;
 }
@@ -3034,6 +3034,10 @@
 
 .xygnafs:not(#\#):not(#\#):not(#\#):not(#\#) {
   width: 120px;
+}
+
+.x2pejg6:not(#\#):not(#\#):not(#\#):not(#\#) {
+  width: 128px;
 }
 
 .xsmyaan:not(#\#):not(#\#):not(#\#):not(#\#) {
