@@ -1,0 +1,205 @@
+// The card drop map (js/16 glmap, js/24 every house). MapLibre draws the streets, pins, heat and house shapes on the
+// graphics chip, so zooming never waits on a redraw. Made once and kept: leaving Card drops parks it off screen at the
+// same size, and coming back puts it straight into the page with the same view.
+import maplibregl, { type Map as GLMap, type StyleSpecification, type GeoJSONSource } from 'maplibre-gl';
+import 'maplibre-gl/dist/maplibre-gl.css';
+import { MAP } from '../theme';
+import { API, isDemo, send, type Raw } from '../live';
+import { loadPipe, pipeNow } from '../pipe';
+import { D, V, STREET_TIERS, dropRows, isDropped, isDroppedAt, hDropped, leftIds, sval, streetTier, toggleDrop, type Group } from './data';
+
+// light mode: no graphics chip (remote desktop, acceleration off) draws at 1x with no heat map
+export const GL = (() => { let light = false, ok = true;
+  try { const c = document.createElement('canvas'); if (!(c.getContext('webgl2') || c.getContext('webgl'))) ok = false;
+    else { const c2 = document.createElement('canvas'); light = !(c2.getContext('webgl2', { failIfMajorPerformanceCaveat: true }) || c2.getContext('webgl', { failIfMajorPerformanceCaveat: true })); }
+    const f = localStorage.getItem('dp_gl'); if (f === 'light') light = true; else if (f === 'force') light = false; } catch { /* old browser */ }
+  return { ok, light }; })();
+
+const VIEW: [[number, number], [number, number]] = [[150.45, -34.9], [151.2, -33.95]], AREA: [[number, number], [number, number]] = [[150.0, -35.2], [151.65, -33.65]];
+const FONTS = new URL('../fonts/', location.href).href;
+const OFM = 'https://tiles.openfreemap.org/styles/liberty';
+const NEVER = /^poi_/, LIGHT_DROP = /^(road_one_way|highway-shield|road_shield|airport$|road_area_pattern$|.*_hatching$)/, LIGHT_MOVE = /^(highway-name|waterway_line_label|water_name)/;
+const rasterStyle = (): StyleSpecification => ({ version: 8, glyphs: FONTS + '{fontstack}/{range}.pbf',
+  sources: { osm: { type: 'raster', tiles: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'], tileSize: 256, maxzoom: 19, attribution: '© OpenStreetMap' } },
+  layers: [{ id: 'land', type: 'background', paint: { 'background-color': MAP.land } }, { id: 'osm', type: 'raster', source: 'osm', paint: { 'raster-fade-duration': 0 } }] });
+let base: Promise<StyleSpecification> | null = null;
+export function baseStyle() { if (base) return base;
+  base = fetch(OFM, { signal: AbortSignal.timeout(6000) }).then(r => { if (!r.ok) throw new Error(String(r.status)); return r.json(); }).then((st: Raw) => {
+    delete st.sources.ne2_shaded; st.layers = st.layers.filter((l: Raw) => l.source !== 'ne2_shaded' && l.type !== 'fill-extrusion' && !NEVER.test(l.id) && !(GL.light && LIGHT_DROP.test(l.id)));
+    if (st.sources.openmaptiles) st.sources.openmaptiles.attribution = '<a href="https://openfreemap.org" target="_blank">OpenFreeMap</a> © <a href="https://www.openmaptiles.org/" target="_blank">OpenMapTiles</a> © <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a>';
+    st.layers.forEach((l: Raw) => { if (l.type === 'background') l.paint = { 'background-color': MAP.land }; if (l.id === 'building') delete l.maxzoom; });
+    return st as StyleSpecification; }).catch(() => { base = null; return rasterStyle(); });
+  return base; }
+const glyph = (url: string, kind: string) => kind === 'Glyphs' && /Noto(%20| )Sans(%20| )Medium/.test(url) ? { url: FONTS + 'Noto Sans Medium/' + url.split('/').pop() } : undefined;
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type Ex = any;
+const zw = (k: number): Ex => ['interpolate', ['linear'], ['zoom'], 11, ['*', ['get', 'w'], .55 * k], 14, ['*', ['get', 'w'], .9 * k], 16, ['*', ['get', 'w'], 1.25 * k], 18, ['*', ['get', 'w'], 2 * k]];
+const pinR: Ex = ['interpolate', ['linear'], ['zoom'], 11, ['max', 2.6, ['*', ['get', 'base'], .55 * 1.45]], 13, ['max', 3.5, ['*', ['get', 'base'], .7 * 1.45]], 15, ['*', ['get', 'base'], 1.45], 16, ['*', ['get', 'base'], 1.3 * 1.45], 18, ['*', ['get', 'base'], 1.9 * 1.45]];
+const FC = (features: Raw[] = []): Ex => ({ type: 'FeatureCollection' as const, features });
+
+// ---- data for the map ----
+export const shownTiers = () => V.tiers;
+function streetFeatures() { const ranked = D.streets.filter(x => x.n >= 3).sort((a, b) => sval(b) - sval(a)), f: Raw[] = [];
+  D.streets.forEach((st, i) => { const t = streetTier(st, ranked), left = leftIds(st.ids || []), done = (st.ids || []).length > 0 && !left.length;
+    const tier = done ? 'done' : t ? (['most', 'likely', 'some'] as const)[STREET_TIERS.indexOf(t)] : 'rest', w = done ? 4 : t ? t[3] : 2.5, rank = done ? 0 : t ? 3 - STREET_TIERS.indexOf(t) : 0;
+    for (const p of st.paths || []) if (p && p.length > 1) f.push({ type: 'Feature', properties: { i, tier, w, rank }, geometry: { type: 'LineString', coordinates: p } }); });
+  return FC(f); }
+type Block = { lat: number; lng: number; xs: Raw[]; left: Raw[] };
+let blocks: Block[] = [];
+function pinFeatures() { const rows = dropRows().filter(x => x.lat != null), max = Math.max(1, ...rows.map(x => Number(x.score) || 0)), b = new Map<string, Block>();
+  for (const x of rows) { const k = x.lat.toFixed(6) + ',' + x.lng.toFixed(6); const o: Block = b.get(k) || { lat: x.lat, lng: x.lng, xs: [], left: [] }; o.xs.push(x); b.set(k, o); }
+  blocks = []; const f: Raw[] = [];
+  for (const o of b.values()) { o.left = o.xs.filter(x => !isDropped(x)); const sc = o.xs.reduce((a, x) => a + (Number(x.score) || 0), 0) / o.xs.length, t = sc / max, many = o.xs.length > 1, d = !o.left.length;
+    f.push({ type: 'Feature', properties: { b: blocks.length, d: d ? 1 : 0, t, base: d ? 2.5 : 3 + t * 2.5 + (many ? 1 : 0), many: many ? 1 : 0 }, geometry: { type: 'Point', coordinates: [o.lng, o.lat] } }); blocks.push(o); }
+  return FC(f); }
+const sig = (fc: Raw) => { let h = fc.features.length; for (const f of fc.features) { const q = f.properties, c = f.geometry.coordinates; h = (h * 31 + (q.d | 0) * 7 + Math.round((q.t || 0) * 1e3) + (q.rank | 0) * 13 + (q.i | 0) * 3 + Math.round((q.w || 0) * 10) * 17 + String(q.tier || '').length + Math.round(((c[0] && c[0][0]) || c[0]) * 1e5)) | 0; } return h; };
+function setIf(m: GLMap, id: string, fc: Ex) { const src = m.getSource(id) as (GeoJSONSource & { __sig?: number }) | undefined; if (!src) return; const k = sig(fc); if (src.__sig === k) return; src.__sig = k; src.setData(fc); }
+
+// ---- popups: plain DOM so the buttons work without strings of code ----
+type PopLine = string | { grey: string } | { tone: string; text: string };
+function popEl(title: string, lines: PopLine[], btn?: { label: string; main?: boolean; run: () => void }) {
+  const el = document.createElement('div'); el.className = 'dp-pop'; const b = document.createElement('b'); b.textContent = title; el.appendChild(b);
+  for (const l of lines) { const s = document.createElement('div'); if (typeof l === 'string') s.textContent = l; else if ('grey' in l) { s.className = 'dp-grey'; s.textContent = l.grey; } else { s.className = 'dp-tier dp-' + l.tone; s.textContent = l.text; } el.appendChild(s); }
+  if (btn) { const x = document.createElement('button'); x.className = btn.main ? 'dp-btn dp-main' : 'dp-btn'; x.textContent = btn.label; x.onclick = () => { pop?.remove(); btn.run(); }; el.appendChild(x); }
+  return el; }
+let pop: maplibregl.Popup | null = null, ask: ((q: string, ok: string) => Promise<boolean>) | undefined;
+function showPop(m: GLMap, ll: maplibregl.LngLatLike, el: HTMLElement, w = '280px') { pop?.remove(); pop = new maplibregl.Popup({ maxWidth: w, offset: 10 }).setLngLat(ll).setDOMContent(el).addTo(m); return pop; }
+const dropAddr = (x: Raw) => `${[x.unit && x.unit + '/', x.house_number].filter(Boolean).join('')} ${x.street || ''}`.trim();
+function pinPop(m: GLMap, ll: maplibregl.LngLatLike, i: number) { const o = blocks[i]; if (!o) return; const x = o.xs[0], many = o.xs.length > 1, d = !o.left.length;
+  showPop(m, ll, popEl(many ? `${x.house_number || ''} ${x.street || ''}, ${o.xs.length} units` : dropAddr(x), [x.suburb || '', { grey: many ? `${o.left.length} of ${o.xs.length} letterboxes to drop` : String((x.reasons || [])[0] || '') }],
+    d ? { label: 'Undo dropped', run: () => toggleDrop(o.xs.map(y => y.id), true) } : { label: many ? 'Mark building dropped' : 'Mark dropped', main: true, run: () => toggleDrop(o.left.map(y => y.id), false, ask) })); }
+function streetPop(m: GLMap, ll: maplibregl.LngLatLike, i: number, tier: string) { const st = D.streets[i]; if (!st) return; const t = ({ most: STREET_TIERS[0], likely: STREET_TIERS[1], some: STREET_TIERS[2] } as Record<string, typeof STREET_TIERS[0]>)[tier], left = leftIds(st.ids || []);
+  const lines: PopLine[] = []; if (t) lines.push({ tone: t[2], text: t[0] }); else if (st.n < 3) lines.push({ grey: 'Too few houses known to rate' });
+  lines.push(`Likely to sell score ${Math.round(sval(st))}, ${st.n} address${st.n === 1 ? '' : 'es'}`); if (!left.length) lines.push({ grey: 'All dropped' });
+  showPop(m, ll, popEl(`${st.street}, ${st.suburb}`, lines, left.length ? { label: `Mark street dropped (${left.length})`, main: true, run: () => toggleDrop(left, false, ask) } : undefined)); }
+async function housePop(m: GLMap, ll: maplibregl.LngLatLike, ids: number[], n?: string) {
+  if (!ids.length) { showPop(m, ll, popEl(n || 'House', [{ grey: 'No home recorded in this building' }]), '240px'); return; }
+  const p = showPop(m, ll, popEl(n || 'House', [{ grey: 'Loading' }]), '260px'); let x: Raw | null = null; try { x = isDemo() ? { address: n, suburb: '' } : await send('house', { id: ids[0] }, { fn: 'edits' }); } catch { /* shows the number */ }
+  if (pop !== p) return; const left = ids.filter(i => !hDropped(i)), addr = x && x.address ? (ids.length > 1 ? String(x.address).replace(/^\d+[A-Za-z]?\//, '') : x.address) : (n || 'House');
+  const lines: PopLine[] = [(x && x.suburb) || '']; if (ids.length > 1) lines.push({ grey: `${ids.length} homes in this building` }); else if (x && 'has_phone' in x) lines.push({ grey: x.has_phone ? 'On the call lists' : 'Not one of the best to drop' });
+  showPop(m, ll, popEl(addr, lines, left.length ? { label: ids.length > 1 ? 'Mark all dropped' : 'Mark dropped', main: true, run: () => toggleDrop(left, false, ask) } : { label: 'Undo dropped', run: () => toggleDrop(ids, true) }), '260px'); }
+
+// ---- house shapes from the map tile files (real app only), coloured grey when dropped and blue when one of the best ----
+const TILE_URL = API.replace(/\/functions\/v1\/api$/, '') + '/storage/v1/object/public/maptiles/b1/{z}/{x}/{y}.pbf', BLD_Z = 14;
+function blds(m: GLMap) { if (isDemo() || m.getSource('bld')) return;
+  m.addSource('bld', { type: 'vector', tiles: [TILE_URL], minzoom: 14, maxzoom: 15, bounds: [150.70, -34.62, 150.98, -34.23], attribution: 'Houses © Overture Maps' });
+  const DROP: Ex = ['boolean', ['feature-state', 'd'], false], BEST: Ex = ['boolean', ['feature-state', 'b'], false], fade = (z: number): Ex => ['interpolate', ['linear'], ['zoom'], z, 0, z + .4, 1];
+  m.addLayer({ id: 'bld-fill', type: 'fill', source: 'bld', 'source-layer': 'b', minzoom: BLD_Z, paint: { 'fill-color': ['case', DROP, MAP.done, BEST, MAP.bldBest, MAP.bldFill], 'fill-opacity': ['interpolate', ['linear'], ['zoom'], BLD_Z, 0, BLD_Z + .4, .95] } });
+  m.addLayer({ id: 'bld-line', type: 'line', source: 'bld', 'source-layer': 'b', minzoom: BLD_Z, paint: { 'line-color': ['case', BEST, MAP.pin, MAP.bldLine], 'line-width': ['case', BEST, 1.6, .7], 'line-opacity': fade(BLD_Z) } });
+  m.addLayer({ id: 'bld-num', type: 'symbol', source: 'bld', 'source-layer': 'b', minzoom: 16.4, layout: { 'text-field': ['coalesce', ['get', 'n'], ''], 'text-font': ['Noto Sans Medium'], 'text-size': ['interpolate', ['linear'], ['zoom'], 16.4, 10, 18, 13, 19, 15], 'text-max-width': 6, 'text-padding': 1 },
+    paint: { 'text-color': ['case', DROP, MAP.numDrop, MAP.num], 'text-halo-color': MAP.numHalo, 'text-halo-width': .8, 'text-opacity': fade(16.4) } });
+  m.addLayer({ id: 'bld-loose', type: 'circle', source: 'bld', 'source-layer': 'h', minzoom: 15, paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], BLD_Z, 2, 18, 5], 'circle-color': ['case', DROP, MAP.done, MAP.bldFill], 'circle-stroke-color': MAP.bldLine, 'circle-stroke-width': .8, 'circle-opacity': fade(15), 'circle-stroke-opacity': fade(15) } });
+  m.addLayer({ id: 'bld-lnum', type: 'symbol', source: 'bld', 'source-layer': 'h', minzoom: 16.4, layout: { 'text-field': ['get', 'n'], 'text-font': ['Noto Sans Medium'], 'text-size': 11, 'text-offset': [0, 1], 'text-padding': 1 }, paint: { 'text-color': MAP.num, 'text-halo-color': MAP.white, 'text-halo-width': 1.2, 'text-opacity': fade(16.4) } });
+  let t = 0; m.on('sourcedata', e => { if (e.sourceId === 'bld' && e.isSourceLoaded) { clearTimeout(t); t = window.setTimeout(() => { if (!m.isMoving()) bstate(); }, 60); } });
+  let mt = 0; m.on('movestart', () => clearTimeout(mt)); m.on('moveend', () => { clearTimeout(mt); mt = window.setTimeout(() => { if (!m.isMoving()) { bstate(); prefetch(m); } }, 120); }); prefetch(m); }
+const vst = new Map<number, number>(), vsth = new Map<number, boolean>();
+function bstate(all = false) { const m = S.m; if (!m || !m.getSource('bld') || m.getZoom() < 14.8) return; const best = new Set(dropRows().filter(x => !isDropped(x)).map(x => x.id));
+  for (const f of m.querySourceFeatures('bld', { sourceLayer: 'b' })) { if (f.id == null || !f.properties.p) continue; const p = String(f.properties.p).split(',').map(Number), d = p.every(hDropped), b = !d && p.some(x => best.has(x)), v = (d ? 1 : 0) | (b ? 2 : 0);
+    if (vst.get(+f.id) !== v || all) { m.setFeatureState({ source: 'bld', sourceLayer: 'b', id: f.id }, { d, b }); vst.set(+f.id, v); } }
+  for (const f of m.querySourceFeatures('bld', { sourceLayer: 'h' })) { if (f.id == null) continue; const d = hDropped(+f.id); if (vsth.get(+f.id) !== d || all) { m.setFeatureState({ source: 'bld', sourceLayer: 'h', id: f.id }, { d }); vsth.set(+f.id, d); } } }
+const pre = new Set<string>();
+function prefetch(m: GLMap) { if (m.getZoom() < 12.5) return; const b = m.getBounds(), w = b.getEast() - b.getWest(), h = b.getNorth() - b.getSouth();
+  const W = Math.max(150.70, b.getWest() - w), E = Math.min(150.98, b.getEast() + w), N = Math.min(-34.23, b.getNorth() + h), So = Math.max(-34.62, b.getSouth() - h); if (W >= E || So >= N) return;
+  const tx = (lon: number, z: number) => Math.floor((lon + 180) / 360 * 2 ** z), ty = (lat: number, z: number) => { const r = lat * Math.PI / 180; return Math.floor((1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * 2 ** z); };
+  const urls: string[] = []; for (const z of [14, 15]) for (let x = tx(W, z); x <= tx(E, z); x++) for (let y = ty(N, z); y <= ty(So, z); y++) { const u = TILE_URL.replace('{z}', String(z)).replace('{x}', String(x)).replace('{y}', String(y)); if (!pre.has(u)) urls.push(u); }
+  const go = urls.slice(0, 60); go.forEach(u => pre.add(u)); let i = 0; const next = () => { const u = go[i++]; if (!u) return; fetch(u, { cache: 'force-cache' }).catch(() => pre.delete(u)).finally(next); }; for (let k = 0; k < 4; k++) next(); }
+
+// ---- the one map ----
+const S: { m: GLMap | null; host: HTMLDivElement | null; walk: boolean; labels: Map<string, maplibregl.Marker>; wk: maplibregl.Marker[]; sales: Raw[] | null; pipe: Raw[] | null } = { m: null, host: null, walk: false, labels: new Map(), wk: [], sales: null, pipe: null };
+export const theMap = () => S.m;
+let lastSize = [800, 600];
+export function parkMap() { const h = S.host; if (!h || !h.parentNode) return; let p = document.getElementById('dp-park'); if (!p) { p = document.createElement('div'); p.id = 'dp-park'; p.setAttribute('aria-hidden', 'true'); document.body.appendChild(p); }
+  if (h.parentNode === p) return; const r = h.getBoundingClientRect(); if (r.width > 0) lastSize = [r.width, r.height]; p.style.cssText = `position:fixed;left:-20000px;top:0;width:${Math.round(lastSize[0])}px;height:${Math.round(lastSize[1])}px;visibility:hidden;pointer-events:none;contain:strict`;
+  pop?.remove(); p.appendChild(h); }
+export async function mountMap(el: HTMLElement, askFn: (q: string, ok: string) => Promise<boolean>) { ask = askFn;
+  if (S.m && S.host) { el.appendChild(S.host); try { S.m.resize(); } catch { /* hidden */ } if (!S.walk) { sync(); extras(); } return; }
+  const host = document.createElement('div'); host.style.cssText = 'position:absolute;inset:0'; el.appendChild(host); S.host = host;
+  const style = await baseStyle(); if (S.host !== host) return;
+  const pts = dropRows().filter(x => x.lat != null);
+  const m = new maplibregl.Map({ container: host, style, transformRequest: glyph as Ex, center: [150.91, -34.36], zoom: 11.5, maxZoom: 18, minZoom: 7, maxBounds: AREA, pixelRatio: GL.light ? 1 : Math.min(devicePixelRatio || 1, 2), keyboard: true, maxTileCacheSize: 600, cancelPendingTileRequestsWhileZooming: false, attributionControl: { compact: true }, dragRotate: false, pitchWithRotate: false, touchPitch: false });
+  S.m = m; m.touchZoomRotate.disableRotation(); try { m.scrollZoom.setWheelZoomRate(1 / 200); m.scrollZoom.setZoomRate(1 / 100); } catch { /* old */ }
+  if (GL.light) { const ids = () => m.getStyle().layers.filter(l => LIGHT_MOVE.test(l.id)).map(l => l.id), set = (v: 'none' | 'visible') => { try { ids().forEach(id => m.setLayoutProperty(id, 'visibility', v)); } catch { /* loading */ } };
+    m.on('movestart', () => set('none')); m.on('moveend', () => { if (!m.isMoving()) set('visible'); }); }
+  const fold = () => host.querySelector('.maplibregl-compact-show')?.classList.remove('maplibregl-compact-show'); fold(); m.once('load', fold);
+  const floor = () => { try { const c = m.cameraForBounds(VIEW, { padding: 0 }); if (c && c.zoom != null && isFinite(c.zoom)) m.setMinZoom(Math.max(8.5, c.zoom)); } catch { /* sizing */ } }; floor(); m.on('resize', floor);
+  if (pts.length) { const bb = pts.reduce((a, x) => [Math.min(a[0], x.lng), Math.min(a[1], x.lat), Math.max(a[2], x.lng), Math.max(a[3], x.lat)], [180, 90, -180, -90]); m.fitBounds([[bb[0], bb[1]], [bb[2], bb[3]]], { padding: 20, duration: 0 }); }
+  new ResizeObserver(() => { try { if (host.offsetWidth && host.isConnected && host.parentElement?.id !== 'dp-park') { lastSize = [host.offsetWidth, host.offsetHeight]; m.resize(); } } catch { /* gone */ } }).observe(host);
+  m.on('load', () => { if (S.m !== m) return;
+    m.addSource('streets', { type: 'geojson', data: streetFeatures(), tolerance: .6, maxzoom: 15 }); m.addSource('pins', { type: 'geojson', data: pinFeatures(), maxzoom: 14 });
+    for (const id of ['hi', 'ext', 'walk']) m.addSource(id, { type: 'geojson', data: FC() });
+    const H = MAP.heat; m.addLayer({ id: 'heat', type: 'heatmap', source: 'pins', filter: ['==', ['get', 'd'], 0], maxzoom: 19, paint: { 'heatmap-weight': ['max', .15, ['get', 't']], 'heatmap-intensity': ['interpolate', ['linear'], ['zoom'], 10, .6, 16, 1.6],
+      'heatmap-radius': ['interpolate', ['exponential', 1.6], ['zoom'], 10, 10, 13, 22, 16, 44, 18, 90], 'heatmap-color': ['interpolate', ['linear'], ['heatmap-density'], 0, H[0], .15, H[1], .35, H[2], .55, H[3], .75, H[4], 1, H[5]], 'heatmap-opacity': .8 } });
+    m.addLayer({ id: 'streets', type: 'line', source: 'streets', layout: { 'line-cap': 'round', 'line-join': 'round', 'line-sort-key': ['get', 'rank'] }, paint: { 'line-color': ['match', ['get', 'tier'], 'most', MAP.most, 'likely', MAP.likely, 'some', MAP.some, 'done', MAP.done, MAP.rest], 'line-opacity': ['match', ['get', 'tier'], 'rest', .45, 'done', .8, .9], 'line-width': zw(1) } });
+    m.addLayer({ id: 'streets-done', type: 'line', source: 'streets', filter: ['==', ['get', 'tier'], 'done'], layout: { 'line-cap': 'butt' }, paint: { 'line-color': MAP.doneDash, 'line-width': zw(.5), 'line-dasharray': [2, 2] } });
+    m.addLayer({ id: 'streets-hit', type: 'line', source: 'streets', paint: { 'line-color': MAP.black, 'line-opacity': .001, 'line-width': 22 } });
+    m.addLayer({ id: 'hi-casing', type: 'line', source: 'hi', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': MAP.white, 'line-width': ['interpolate', ['linear'], ['zoom'], 12, 7, 16, 14, 18, 20] } });
+    m.addLayer({ id: 'hi-line', type: 'line', source: 'hi', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': MAP.pin, 'line-width': ['interpolate', ['linear'], ['zoom'], 12, 4, 16, 8, 18, 12] } });
+    blds(m);
+    m.addLayer({ id: 'pins', type: 'circle', source: 'pins', maxzoom: 16.8, layout: { 'circle-sort-key': ['-', 1, ['get', 'd']] }, paint: { 'circle-radius': pinR, 'circle-color': ['case', ['==', ['get', 'd'], 1], MAP.done, MAP.pin],
+      'circle-opacity': ['interpolate', ['linear'], ['zoom'], 16, ['case', ['==', ['get', 'd'], 1], .75, 1], 16.7, 0], 'circle-stroke-color': MAP.white, 'circle-stroke-opacity': ['interpolate', ['linear'], ['zoom'], 16, 1, 16.7, 0], 'circle-stroke-width': ['case', ['==', ['get', 'many'], 1], 2, 1.4] } });
+    m.addLayer({ id: 'walk-glow', type: 'line', source: 'walk', filter: ['==', ['get', 'k'], 'glow'], layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': MAP.walkGlow, 'line-opacity': .5, 'line-width': ['interpolate', ['linear'], ['zoom'], 13, 9, 17, 18] } });
+    m.addLayer({ id: 'walk-casing', type: 'line', source: 'walk', filter: ['==', ['get', 'k'], 'route'], layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': MAP.walkCase, 'line-width': ['interpolate', ['linear'], ['zoom'], 13, 6, 17, 10] } });
+    m.addLayer({ id: 'walk-line', type: 'line', source: 'walk', filter: ['==', ['get', 'k'], 'route'], layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': MAP.walkLine, 'line-width': ['interpolate', ['linear'], ['zoom'], 13, 3.5, 17, 6] } });
+    m.addLayer({ id: 'ext-dot', type: 'circle', source: 'ext', paint: { 'circle-radius': ['get', 'r'], 'circle-color': ['get', 'c'], 'circle-stroke-color': ['get', 'sc'], 'circle-stroke-width': ['get', 'sw'] } });
+    sync(); extras();
+    m.on('click', e => { const layers = ['pins', 'ext-dot', 'bld-fill', 'bld-loose', 'streets-hit'].filter(id => m.getLayer(id) && m.getLayoutProperty(id, 'visibility') !== 'none');
+      const hit = m.queryRenderedFeatures([[e.point.x - 6, e.point.y - 6], [e.point.x + 6, e.point.y + 6]], { layers });
+      const f = hit.find(h => h.layer.id === 'pins') || hit.find(h => h.layer.id === 'bld-fill' || h.layer.id === 'bld-loose') || hit.find(h => h.layer.id === 'ext-dot') || hit.find(h => h.layer.id === 'streets-hit');
+      if (!f) { clearHi(); pop?.remove(); return; }
+      if (f.layer.id === 'bld-fill') { if (!f.properties.p && m.getZoom() < 15) { showPop(m, e.lngLat, popEl('House', [{ grey: 'Zoom in a little to pick this house' }]), '220px'); return; } housePop(m, e.lngLat, f.properties.p ? String(f.properties.p).split(',').map(Number) : [], f.properties.n); return; }
+      if (f.layer.id === 'bld-loose') { housePop(m, (f.geometry as Raw).coordinates, [+(f.id ?? 0)], f.properties.n); return; }
+      if (f.layer.id === 'pins') { pinPop(m, (f.geometry as Raw).coordinates, f.properties.b); return; }
+      if (f.layer.id === 'ext-dot') { const x = JSON.parse(f.properties.pop); showPop(m, (f.geometry as Raw).coordinates, popEl(x.t, x.l)); return; }
+      streetPop(m, e.lngLat, f.properties.i, f.properties.tier); });
+    for (const id of ['pins', 'bld-fill', 'bld-loose', 'ext-dot', 'streets-hit']) { m.on('mouseenter', id, () => { m.getCanvas().style.cursor = 'pointer'; }); m.on('mouseleave', id, () => { m.getCanvas().style.cursor = ''; }); }
+    m.on('moveend', labels); }); }
+
+// layers on or off from Filters, street colours, fresh data after a drop is marked
+export function sync() { const m = S.m; if (!m || !m.getSource('pins')) return; pop?.remove();
+  setIf(m, 'pins', pinFeatures()); setIf(m, 'streets', streetFeatures());
+  const vis = (id: string, on: boolean) => { if (m.getLayer(id)) m.setLayoutProperty(id, 'visibility', on && !S.walk ? 'visible' : 'none'); };
+  vis('pins', V.lays.has('pins')); vis('heat', V.lays.has('heat') && !GL.light); ['streets', 'streets-done', 'streets-hit'].forEach(id => vis(id, V.lays.has('streets')));
+  const shown = [...V.tiers]; m.setFilter('streets', ['in', ['get', 'tier'], ['literal', shown]]); m.setFilter('streets-hit', ['in', ['get', 'tier'], ['literal', shown]]);
+  m.setFilter('streets-done', ['all', ['==', ['get', 'tier'], 'done'], ['in', 'done', ['literal', shown]]]); bstate(true); }
+const k = (v: number) => v >= 1e6 ? '$' + (v / 1e6).toFixed(2).replace(/0$/, '').replace(/\.0$/, '') + 'm' : '$' + Math.round(v / 1e3) + 'k';
+export const extraCounts = () => ({ pipe: (S.pipe || []).filter(x => x.lat != null && ['appraisal', 'listed'].includes(x.stage)).length, sales: S.sales ? S.sales.length : null });
+// our appraisals and listings, and recent sales, as dots
+export async function extras(after?: () => void) { const m = S.m; if (!m || !m.getSource('ext')) return; const f: Raw[] = [];
+  if (V.mx.pipe && !pipeNow()) await loadPipe(); S.pipe = pipeNow() || [];
+  try { if (V.mx.sales && !S.sales) S.sales = isDemo() ? demoSales() : (await send('recent_sales', {})).rows || []; } catch { S.sales = []; }
+  for (const x of V.mx.pipe ? (S.pipe || []) : []) { if (x.lat == null || !['appraisal', 'listed'].includes(x.stage)) continue; const l = x.stage === 'listed';
+    f.push({ type: 'Feature', properties: { r: 8, c: l ? MAP.listed : MAP.appraisal, sc: MAP.white, sw: 3, pop: JSON.stringify({ t: l ? 'Our listing' : 'Our appraisal', l: [[x.street_address, x.suburb].filter(Boolean).join(', '), { grey: 'Drop the neighbours' }] }) }, geometry: { type: 'Point', coordinates: [x.lng, x.lat] } }); }
+  for (const s of V.mx.sales ? (S.sales || []) : []) f.push({ type: 'Feature', properties: { r: 4.5, c: MAP.sale, sc: MAP.saleRing, sw: 1.5, pop: JSON.stringify({ t: 'Sold ' + k(+s.price), l: [`${s.addr}, ${s.suburb || ''}`, { grey: new Date(s.d).toLocaleDateString('en-AU', { day: 'numeric', month: 'short', year: 'numeric' }) }] }) }, geometry: { type: 'Point', coordinates: [+s.lng, +s.lat] } });
+  const src = m.getSource('ext') as GeoJSONSource & { __sig?: string }, js = JSON.stringify(f); if (src.__sig !== js) { src.__sig = js; src.setData(FC(f)); }
+  m.setLayoutProperty('ext-dot', 'visibility', S.walk ? 'none' : 'visible'); labels(); after?.(); }
+function demoSales() { const xs = D.drops.filter(x => x.lat != null); return xs.filter((_, i) => i % 23 === 5).map((x, i) => ({ addr: `${x.house_number} ${x.street}`, suburb: x.suburb, lat: x.lat + .0003, lng: x.lng + .0003, price: 900000 + i * 137000, d: new Date(Date.now() - (i + 2) * 6 * 864e5).toISOString() })); }
+// close in: sale prices on the map, only for what is on screen
+function labels() { const m = S.m; if (!m) return; const old = S.labels, next = new Map<string, maplibregl.Marker>();
+  if (m.getZoom() >= 16 && !S.walk && V.mx.sales) { const bb = m.getBounds();
+    for (const s of S.sales || []) { const ll: [number, number] = [+s.lng, +s.lat]; if (!bb.contains(ll)) continue; const key = ll.join(',') + s.price;
+      if (!next.has(key)) { let mk = old.get(key); if (!mk) { const e = document.createElement('div'); e.className = 'dp-sale'; e.textContent = k(+s.price); mk = new maplibregl.Marker({ element: e }).setLngLat(ll).addTo(m); } next.set(key, mk); } } }
+  old.forEach((mk, key) => { if (!next.has(key)) mk.remove(); }); S.labels = next; }
+
+// tapping a street or suburb in the list lights it up
+export function clearHi() { (S.m?.getSource('hi') as GeoJSONSource | undefined)?.setData(FC()); hiCb?.(-1); }
+let hiCb: ((i: number) => void) | null = null; export const onHi = (f: (i: number) => void) => { hiCb = f; };
+export function zoomTo(g: Group, i: number) { const m = S.m; if (!m) return;
+  const one = D.streets.filter(st => `${st.street}, ${st.suburb}` === g.k), paths: number[][][] = (one.length ? one : D.streets.filter(st => st.suburb === g.k)).flatMap(st => st.paths || []);
+  (m.getSource('hi') as GeoJSONSource | undefined)?.setData(FC(paths.map(p => ({ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: p } }))));
+  const all = paths.length ? paths.flat() : g.pts.map(([a, b]) => [b, a]);
+  if (all.length) { const bb = all.reduce((a, p) => [Math.min(a[0], p[0]), Math.min(a[1], p[1]), Math.max(a[2], p[0]), Math.max(a[3], p[1])], [180, 90, -180, -90]); m.fitBounds([[bb[0], bb[1]], [bb[2], bb[3]]], { padding: 60, maxZoom: 17, duration: 700 }); }
+  hiCb?.(i); }
+
+// the walk on the map: the streets glow, the route is a blue line, numbered stops, Start and Finish
+export function drawWalk(glow: number[][][], route: number[][], stops: { at: number[]; n: string; cls: string; tip?: string }[], fit: number[][]) { const m = S.m; if (!m) return;
+  walkOff(); S.walk = true;
+  (m.getSource('walk') as GeoJSONSource).setData(FC([...glow.map(p => ({ type: 'Feature', properties: { k: 'glow' }, geometry: { type: 'LineString', coordinates: p } })), { type: 'Feature', properties: { k: 'route' }, geometry: { type: 'LineString', coordinates: route } }]));
+  sync(); extras();
+  for (const s of stops) { const e = document.createElement('div'); e.className = 'dp-wk ' + s.cls; const sp = document.createElement('span'); sp.textContent = s.n; e.appendChild(sp); const mk = new maplibregl.Marker({ element: e }).setLngLat([s.at[1], s.at[0]]);
+    if (s.tip) { const t = document.createElement('div'); t.className = 'dp-pop'; t.textContent = s.tip; mk.setPopup(new maplibregl.Popup({ offset: 12 }).setDOMContent(t)); } S.wk.push(mk.addTo(m)); }
+  const bb = fit.reduce((a, p) => [Math.min(a[0], p[1]), Math.min(a[1], p[0]), Math.max(a[2], p[1]), Math.max(a[3], p[0])], [180, 90, -180, -90]); m.fitBounds([[bb[0], bb[1]], [bb[2], bb[3]]], { padding: 50, duration: 700 }); }
+export function walkOff() { S.wk.forEach(k => k.remove()); S.wk = []; const was = S.walk; S.walk = false; (S.m?.getSource('walk') as GeoJSONSource | undefined)?.setData(FC()); if (was) { sync(); extras(); } }
+export const fitStop = (a: number[], b: number[]) => S.m?.fitBounds([[Math.min(a[1], b[1]), Math.min(a[0], b[0])], [Math.max(a[1], b[1]), Math.max(a[0], b[0])]], { padding: 60, maxZoom: 18, duration: 600 });
+export const resizeMap = () => { try { S.m?.resize(); } catch { /* hidden */ } };
+export { isDroppedAt };

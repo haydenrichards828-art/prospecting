@@ -1,0 +1,239 @@
+// Card drops (index.html viewDrops and drawDrops, js/08 the toolbar and Filters, js/14 the best list and the checklist,
+// js/16 the map, js/24 every house, js/27 the suburb finder, js/62 a walk around a home). Houses with no phone number,
+// best first. The map shows them as pins, a heat map or streets coloured by how likely they are to sell; the side lists
+// the best streets or suburbs with a Dropped tick; Plan a walk draws a route. The list is a checklist to walk with.
+import * as stylex from '@stylexjs/stylex';
+import { useEffect, useRef, useState } from 'react';
+import { color, size, space } from '../tokens.stylex';
+import { Icon, Sheet, SheetRow, useAsk } from '../ui/parts';
+import { isDemo, send, toast, type Raw } from '../live';
+import { MAP } from '../theme';
+import { D, V, DROP_DAYS, STREET_KEYS, STREET_LABELS, dist, dropGroups, dropRows, dropHook, dropTier, downloadDrops, focusRows, isDropped, setV, toggleDrop, useDrops, walkSubs, type Group } from '../drops/data';
+import maplibregl from 'maplibre-gl';
+import { GL, baseStyle, mountMap, parkMap, sync, extras, extraCounts, zoomTo, clearHi, onHi, fitStop, resizeMap } from '../drops/map';
+import { W, onWalk, walk, clearWalk, walkSuburb, soldHomes, openHomes, type Home } from '../drops/walk';
+import { known } from '../calls/openhomes';
+
+const TIER_COL: Record<string, string> = { most: MAP.most, likely: MAP.likely, some: MAP.some, done: MAP.done, rest: MAP.rest };
+const nice = (s: string) => String(s).toLowerCase().replace(/\b\w/g, c => c.toUpperCase());
+const m2 = (r: number) => r >= 1000 ? '1 km' : r + ' m';
+
+export function DropsScreen() { const d = useDrops(), [askEl, ask] = useAsk(), [around, setAround] = useState<Home | null>(null);
+  if (d.error && !d.drops.length) return <div {...stylex.props(s.empty)}><b>{d.error}</b></div>;
+  if (!d.loaded) return <div {...stylex.props(s.empty)}><span {...stylex.props(s.dim)}>Loading</span></div>;
+  if (!d.drops.length) return <div {...stylex.props(s.empty)}><b>No houses without a phone number yet</b></div>;
+  return <div {...stylex.props(s.page)}>
+    {V.focus && <FocusBar onChange={() => { clearWalk(); setV({ dview: 'map' }); setPanel('home'); }} />}
+    {V.dview === 'list' ? <Checklist ask={ask} /> : <MapView ask={ask} onAround={setAround} />}
+    {around && <AroundSheet h={around} onClose={() => setAround(null)} />}{askEl}
+  </div>; }
+
+// the bar while a walk around a home is set
+function FocusBar({ onChange }: { onChange: () => void }) { const f = V.focus!, rows = focusRows(), left = rows.filter(x => !isDropped(x)).length;
+  return <div {...stylex.props(s.fbar)}><span {...stylex.props(s.tile)}><Icon name={f.kind === 'open' ? 'clock' : f.kind === 'sold' ? 'house' : 'pin'} px={18} /></span>
+    <div {...stylex.props(s.grow, s.min)}><b {...stylex.props(s.ell, s.block)}>{f.label}</b><span {...stylex.props(s.dim, s.block, s.ell)}>{f.suburb} · {m2(f.r)} around · {left ? `${left.toLocaleString('en-AU')} of ${rows.length.toLocaleString('en-AU')} to drop` : 'All dropped'}</span></div>
+    <div {...stylex.props(s.seg)}><button {...stylex.props(s.sb)} onClick={onChange}>Change</button><button {...stylex.props(s.sb, s.sbOn)} onClick={() => { clearWalk(); setV({ focus: null }); }}>Done</button></div></div>; }
+
+// ---- the map and the side list ----
+let setPanel: (p: 'best' | 'home' | 'suburb') => void = () => {};
+function MapView({ ask, onAround }: { ask: (q: string, ok: string) => Promise<boolean>; onAround: (h: Home) => void }) {
+  const box = useRef<HTMLDivElement>(null), [filt, setFilt] = useState(false), [full, setFull] = useState(false), [hi, setHi] = useState(-1), [panel, setP] = useState<'best' | 'home' | 'suburb'>('best'), [, t] = useState(0);
+  setPanel = setP;
+  useEffect(() => { if (!GL.ok || !box.current) return; mountMap(box.current, ask); onHi(setHi); const off = onWalk(() => t(n => n + 1)); return () => { off(); parkMap(); }; }, []);
+  useEffect(() => { sync(); }, [D.v]);
+  useEffect(() => { const f = (e: KeyboardEvent) => { if (e.key === 'Escape' && full) { e.stopPropagation(); setFull(false); } }; addEventListener('keydown', f, true); [0, 120, 350].forEach(ms => setTimeout(resizeMap, ms)); return () => removeEventListener('keydown', f, true); }, [full]);
+  const gs = dropGroups(V.dgroup).slice(0, 12), wk = W.walk;
+  return <div {...stylex.props(s.split)}>
+    <div {...stylex.props(s.map, full && s.full)}>
+      <div ref={box} {...stylex.props(s.fill)}>{!GL.ok && <div {...stylex.props(s.empty)}><b>This browser can't draw the map</b></div>}</div>
+      <div {...stylex.props(s.ctl)}><button {...stylex.props(s.mb, filt && s.mbOn)} aria-expanded={filt} onClick={() => setFilt(!filt)}><Icon name="filter" px={16} />Filters{changed() && <i {...stylex.props(s.dot)} />}</button></div>
+      <button {...stylex.props(s.mb, s.fs)} aria-label={full ? 'Leave full screen' : 'Full screen map'} title="Full screen" onClick={() => setFull(!full)}><Icon name={full ? 'shrink' : 'grow'} px={18} /></button>
+      {filt && <Filters onClose={() => setFilt(false)} />}
+    </div>
+    <aside {...stylex.props(s.side)}>
+      <div {...stylex.props(s.sh)}>
+        {panel === 'best' && !wk ? <div {...stylex.props(s.seg, s.grow)}>{(['street', 'suburb'] as const).map(g => <button key={g} aria-pressed={V.dgroup === g} onClick={() => { clearHi(); setV({ dgroup: g }); }} {...stylex.props(s.sb, s.grow, V.dgroup === g && s.sbOn)}>{g === 'street' ? 'Streets' : 'Suburbs'}</button>)}</div>
+          : <b {...stylex.props(s.grow, s.ell)}>{wk ? `Walk in ${wk.sub}` : 'Plan a walk'}</b>}
+        {wk ? <button {...stylex.props(s.sb, s.sbBad)} onClick={clearWalk}><Icon name="x" px={16} />Clear walk</button>
+          : panel === 'best' ? <button {...stylex.props(s.sb, s.sbMain)} onClick={() => setP(V.focus ? 'best' : 'home')} disabled={W.busy}><Icon name="pin" px={16} />Plan a walk</button>
+          : <button {...stylex.props(s.sb)} onClick={() => setP('best')}>Cancel</button>}
+      </div>
+      {wk ? <WalkSteps /> : panel === 'best' ? <div {...stylex.props(s.list)}>
+        {gs.length ? gs.map((g, i) => <BestRow key={g.k} g={g} i={i} on={hi === i} ask={ask} />) : <div {...stylex.props(s.none)}>Everything has been dropped in the last {DROP_DAYS} days.</div>}
+      </div> : <WalkPick mode={panel} setMode={setP} onPick={h => onAround(h)} />}
+    </aside>
+  </div>; }
+const changed = () => !(V.lays.size === 1 && V.lays.has('pins')) || V.tiers.size < STREET_KEYS.length || V.mx.sales || !V.mx.pipe;
+function BestRow({ g, i, on, ask }: { g: Group; i: number; on: boolean; ask: (q: string, ok: string) => Promise<boolean> }) { const [st, ...rest] = g.k.split(', '), sub = rest.join(', '), n = g.ids.length;
+  return <div {...stylex.props(s.br)}><button {...stylex.props(s.bm, on && s.bmOn)} onClick={() => zoomTo(g, i)} title={`Show ${g.k} on the map`}><span {...stylex.props(s.rank, i < 3 && s.rankTop)}>{i + 1}</span>
+    <span {...stylex.props(s.min, s.grow)}><b {...stylex.props(s.ell, s.block)}>{st}</b><span {...stylex.props(s.dim, s.ell, s.block)}>{sub ? sub + ', ' : ''}{n} letterbox{n === 1 ? '' : 'es'}</span></span></button>
+    <button {...stylex.props(s.tick)} aria-label={`Mark ${g.k} dropped`} title="Dropped" onClick={() => toggleDrop(g.ids, false, ask)}><Icon name="check" px={20} /></button></div>; }
+
+function Filters({ onClose }: { onClose: () => void }) { useDrops(); const [, t] = useState(0); const c = extraCounts();
+  const lay = (v: string) => { const L = new Set(V.lays); L.has(v) ? L.delete(v) : L.add(v); setV({ lays: L }); };
+  const tier = (k: string) => { const T = new Set(V.tiers); T.has(k) ? T.delete(k) : T.add(k); setV({ tiers: T }); };
+  const mx = (k: 'pipe' | 'sales', on: boolean) => { setV({ mx: { ...V.mx, [k]: on } }); extras(() => t(n => n + 1)); };
+  return <div {...stylex.props(s.fp)} role="dialog" aria-label="Map filters">
+    <div {...stylex.props(s.fh)}><b {...stylex.props(s.grow)}>Map</b><button {...stylex.props(s.sb)} onClick={() => { setV({ lays: new Set(['pins']), tiers: new Set(STREET_KEYS), mx: { sales: false, pipe: true } }); extras(); }}>Clear all</button><button {...stylex.props(s.sb, s.ic)} aria-label="Close" onClick={onClose}><Icon name="x" px={16} /></button></div>
+    <div {...stylex.props(s.seg)}>{([['pins', 'Pins'], ['heat', 'Heat'], ['streets', 'Streets']] as const).filter(([v]) => !(v === 'heat' && GL.light)).map(([v, l]) => <button key={v} aria-pressed={V.lays.has(v)} onClick={() => lay(v)} {...stylex.props(s.sb, s.grow, V.lays.has(v) && s.sbOn)}>{l}</button>)}</div>
+    {V.lays.has('streets') && <div {...stylex.props(s.seg)}>{STREET_KEYS.map(k => <button key={k} aria-pressed={V.tiers.has(k)} onClick={() => tier(k)} {...stylex.props(s.sb, s.grow, s.tierB, !V.tiers.has(k) && s.tierOff)}><i {...stylex.props(s.sw)} style={{ backgroundColor: TIER_COL[k] }} />{STREET_LABELS[k]}</button>)}</div>}
+    {([['pipe', 'Our appraisals and listings', c.pipe], ['sales', 'Sold in the last 3 months', c.sales]] as const).map(([k, l, n]) =>
+      <button key={k} aria-pressed={V.mx[k]} onClick={() => mx(k, !V.mx[k])} {...stylex.props(s.fr, V.mx[k] && s.frOn)}><span {...stylex.props(s.chk, V.mx[k] && s.chkOn)}>{V.mx[k] && <Icon name="check" px={14} />}</span><span {...stylex.props(s.grow)}>{l}</span>{n != null && V.mx[k] && <em {...stylex.props(s.dim)}>{n}</em>}</button>)}
+  </div>; }
+
+// ---- Plan a walk: around a home, or a suburb ----
+function WalkPick({ mode, setMode, onPick }: { mode: 'home' | 'suburb' | 'best'; setMode: (m: 'home' | 'suburb') => void; onPick: (h: Home) => void }) {
+  const [q, setQ] = useState(''), [found, setFound] = useState<Home[] | null>(null), [sold, setSold] = useState<Home[] | string | null>(null), [all, setAll] = useState({ s: false, o: false });
+  useEffect(() => { if (mode === 'home' && sold === null) soldHomes().then(setSold).catch(e => setSold((e as Error).message || "Could not load Dignam's sales")); }, [mode]);
+  useEffect(() => { if (q.trim().length < 3) { setFound(null); return; } const t = setTimeout(async () => { try { const r = isDemo() ? { props: [{ id: 1, street_address: '6/12 Waterloo St', suburb: 'Bulli' }] } : await send('search', { q });
+    setFound((r.props || []).filter((p: Raw) => p.id).slice(0, 6).map((p: Raw) => ({ id: p.id, addr: p.street_address || '', suburb: p.suburb || '', kind: 'address' as const }))); } catch (e) { toast((e as Error).message); } }, 250); return () => clearTimeout(t); }, [q]);
+  const opens = openHomes(known.listings), gs = dropGroups('street');
+  const row = (h: Home, k: string) => <SheetRow key={k} icon={h.kind === 'sold' ? 'house' : h.kind === 'open' ? 'clock' : 'pin'} tone={h.kind === 'sold' ? 'win' : h.kind === 'open' ? 'lead' : 'plain'} title={h.addr} sub={h.suburb} chev onClick={() => onPick(h)} />;
+  return <div {...stylex.props(s.list)}>
+    <div {...stylex.props(s.seg)}>{([['home', 'Around a home'], ['suburb', 'A suburb']] as const).map(([v, l]) => <button key={v} aria-pressed={mode === v} onClick={() => setMode(v)} {...stylex.props(s.sb, s.grow, mode === v && s.sbOn)}>{l}</button>)}</div>
+    {mode === 'suburb' ? walkSubs().slice(0, 12).map(o => { const n = Math.min(8, o.n), lb = gs.filter(g => g.k.split(', ').pop() === o.sub && g.pts.length).slice(0, 8).reduce((t, g) => t + g.pts.length, 0);
+        return <SheetRow key={o.sub} icon="pin" tone="accent" title={o.sub} sub={`${n} streets${lb ? `, ${lb} letterboxes` : ''}`} chev onClick={() => { setPanel('best'); walkSuburb(o.sub); }} />; })
+      : <>
+        <label {...stylex.props(s.search)}><Icon name="search" px={14} /><input type="search" placeholder="Type any address" aria-label="Type any address" autoComplete="off" value={q} onChange={e => setQ(e.target.value)} {...stylex.props(s.si)} /></label>
+        {found && (found.length ? found.map((h, i) => row(h, 'f' + i)) : <div {...stylex.props(s.none)}>No address found</div>)}
+        <div {...stylex.props(s.gh)}>Just sold</div>
+        {sold === null ? <div {...stylex.props(s.none)}>Loading</div> : typeof sold === 'string' ? <div {...stylex.props(s.none)}>{sold}</div> : sold.length ? <>{sold.slice(0, all.s ? 40 : 6).map((h, i) => row(h, 's' + i))}{sold.length > 6 && !all.s && <button {...stylex.props(s.more)} onClick={() => setAll({ ...all, s: true })}>Show {sold.length - 6} more</button>}</> : <div {...stylex.props(s.none)}>Nothing sold in the last 90 days</div>}
+        <div {...stylex.props(s.gh)}>Open homes</div>
+        {opens.length ? <>{opens.slice(0, all.o ? 40 : 6).map((h, i) => row(h, 'o' + i))}{opens.length > 6 && !all.o && <button {...stylex.props(s.more)} onClick={() => setAll({ ...all, o: true })}>Show {opens.length - 6} more</button>}</> : <div {...stylex.props(s.none)}>No open homes coming up</div>}
+      </>}
+  </div>; }
+
+function WalkSteps() { const w = W.walk!;
+  return <div {...stylex.props(s.list)}>
+    <div {...stylex.props(s.wh)}><b>{w.km.toFixed(1)} km</b><span {...stylex.props(s.dim)}>about {w.mins} min</span></div>
+    {w.steps.map((st, j) => st.kind === 'turn' ? <div key={j} {...stylex.props(s.turn)}><Icon name="chev" px={14} /><span {...stylex.props(s.grow)}>{st.text}</span><em {...stylex.props(s.dim)}>{st.d}</em></div>
+      : <button key={j} {...stylex.props(s.stop)} onClick={() => fitStop(w.stops[st.i].a, w.stops[st.i].b)}><span {...stylex.props(s.rank, st.i === 0 && s.rankStart)}>{st.i ? st.i + 1 : 'S'}</span><b {...stylex.props(s.grow, s.ell)}>Drop along {st.street}</b><em {...stylex.props(s.dim, s.nw)}>{st.n} letterboxes</em></button>)}
+    <div {...stylex.props(s.turn)}><Icon name="check" px={14} /><span>Finish</span></div>
+    {!w.routed && <div {...stylex.props(s.none)}>Walking directions weren't available, so this shows the order only.</div>}
+  </div>; }
+
+// how far around the home: a slider over a small map, then the walk
+function AroundSheet({ h: h0, onClose }: { h: Home; onClose: () => void }) {
+  const [h, setH] = useState<Home | null>(h0.lat != null ? h0 : null), [r, setR] = useState(400), box = useRef<HTMLDivElement>(null), mref = useRef<maplibregl.Map | null>(null);
+  useEffect(() => { if (h) return; (isDemo() ? Promise.resolve({ lat: -34.3375, lng: 150.9196 }) : send('area_preview', { id: h0.id })).then(d => { if (d.error) throw new Error(d.error); setH({ ...h0, lat: d.lat, lng: d.lng }); }).catch(e => { toast((e as Error).message || 'That home has no map position yet'); onClose(); }); }, []);
+  const c = h ? [h.lat!, h.lng!] : null, pts = c ? D.drops.filter(x => x.lat != null).map(x => ({ x, m: Math.round(dist(c, [x.lat, x.lng])) })).filter(o => o.m <= 1000) : [];
+  const inn = pts.filter(o => o.m <= r), left = inn.filter(o => !isDropped(o.x)).length;
+  useEffect(() => { if (!c || !box.current || mref.current) return; let dead = false;
+    baseStyle().then(st => { if (dead || !box.current) return;
+      const m = new maplibregl.Map({ container: box.current, style: st, center: [c[1], c[0]], zoom: 15, attributionControl: { compact: true }, dragRotate: false });
+      m.on('load', () => { m.addSource('dots', { type: 'geojson', data: dots(pts, r) as never }); m.addSource('ring', { type: 'geojson', data: ring(c, r) as never });
+        m.addLayer({ id: 'ring', type: 'fill', source: 'ring', paint: { 'fill-color': MAP.circleFill, 'fill-opacity': .1 } }); m.addLayer({ id: 'ring-l', type: 'line', source: 'ring', paint: { 'line-color': MAP.circle, 'line-width': 2 } });
+        m.addLayer({ id: 'dots', type: 'circle', source: 'dots', paint: { 'circle-radius': ['case', ['get', 'on'], 4.5, 3], 'circle-color': ['case', ['get', 'on'], MAP.inside, MAP.outside], 'circle-opacity': ['case', ['get', 'on'], .95, .5] } });
+        const e = document.createElement('div'); e.className = 'dp-home'; new maplibregl.Marker({ element: e }).setLngLat([c[1], c[0]]).addTo(m); fit(m, c, r); });
+      mref.current = m; });
+    return () => { dead = true; mref.current?.remove(); mref.current = null; }; }, [h]);
+  useEffect(() => { const m = mref.current; if (!m || !c || !m.getSource('dots')) return; (m.getSource('dots') as maplibregl.GeoJSONSource).setData(dots(pts, r) as never); (m.getSource('ring') as maplibregl.GeoJSONSource).setData(ring(c, r) as never); }, [r]);
+  const make = () => { if (!h) return; clearWalk(); setV({ focus: { lat: h.lat, lng: h.lng, r, label: (h.kind === 'sold' ? 'Just sold ' : h.kind === 'open' ? 'Open home ' : 'Around ') + h.addr, addr: h.addr, suburb: h.suburb, kind: h.kind, at: Date.now() }, dview: 'map' });
+    setPanel('best'); onClose(); setTimeout(() => walk(), 600); };
+  return <Sheet title={(h0.kind === 'sold' ? 'Just sold ' : h0.kind === 'open' ? 'Open home ' : 'Around ') + h0.addr} onClose={onClose}>
+    <div {...stylex.props(s.am)} ref={box} />
+    <div {...stylex.props(s.ac)}><b {...stylex.props(s.big)}>{left.toLocaleString('en-AU')}</b><span {...stylex.props(s.grow, s.dim)}>letterboxes to drop</span><span {...stylex.props(s.dim)}><b>{m2(r)}</b> {inn.length - left ? `${(inn.length - left).toLocaleString('en-AU')} already dropped` : ''}</span></div>
+    <input type="range" min={100} max={1000} step={50} value={r} aria-label="How far around" onChange={e => setR(+e.target.value)} onMouseUp={() => mref.current && c && fit(mref.current, c, r)} onTouchEnd={() => mref.current && c && fit(mref.current, c, r)} {...stylex.props(s.range)} />
+    <button {...stylex.props(s.go)} disabled={!left} onClick={make}>{left ? `Plan the walk, ${left.toLocaleString('en-AU')} letterboxes` : inn.length ? 'All dropped in that area' : 'No letterboxes in that area'}</button>
+  </Sheet>; }
+const dots = (pts: { x: Raw; m: number }[], r: number): Raw => ({ type: 'FeatureCollection', features: pts.map(o => ({ type: 'Feature', properties: { on: o.m <= r && !isDropped(o.x) }, geometry: { type: 'Point', coordinates: [o.x.lng, o.x.lat] } })) });
+const ring = (c: number[], r: number): Raw => { const p: number[][] = []; for (let i = 0; i <= 64; i++) { const a = i / 64 * Math.PI * 2; p.push([c[1] + r * Math.sin(a) / (111320 * Math.cos(c[0] * Math.PI / 180)), c[0] + r * Math.cos(a) / 111320]); } return { type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: [p] } }; };
+const fit = (m: Raw, c: number[], r: number) => { const dl = r / 111320, dg = r / (111320 * Math.cos(c[0] * Math.PI / 180)); m.fitBounds([[c[1] - dg, c[0] - dl], [c[1] + dg, c[0] + dl]], { padding: 16, duration: 300 }); };
+
+// ---- the checklist: suburb, street, each house with a tick ----
+function Checklist({ ask }: { ask: (q: string, ok: string) => Promise<boolean> }) { const [q, setQ] = useState(''), [open, setOpen] = useState<Set<string>>(new Set()), refs = useRef<Record<string, HTMLElement | null>>({});
+  const rows = dropRows(), bySub = new Map<string, Map<string, Raw[]>>();
+  for (const x of rows) { const sb = x.suburb || 'Unknown', st = x.street || 'Unknown'; if (!bySub.has(sb)) bySub.set(sb, new Map()); const m = bySub.get(sb)!; if (!m.has(st)) m.set(st, []); m.get(st)!.push(x); }
+  const num = (x: Raw) => parseInt(String(x.house_number || '').replace(/^.*\//, '')) || 0, unitN = (x: Raw) => parseInt(x.unit) || 0, big = rows.length > 1500, tier = dropTier();
+  const subsL = [...bySub.entries()].sort((a, b) => a[0].localeCompare(b[0])).map(([sb, m]) => ({ sb, m, tot: [...m.values()].reduce((a, xs) => a + xs.length, 0), left: [...m.values()].reduce((a, xs) => a + xs.filter(x => !isDropped(x)).length, 0) }));
+  const ql = q.trim().toLowerCase(), hits = ql ? subsL.filter(o => o.sb.toLowerCase().includes(ql)) : [];
+  const go = (sb: string) => { setQ(''); setOpen(o => new Set(o).add(sb)); setTimeout(() => refs.current[sb]?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }), 0); };
+  return <div {...stylex.props(s.cl)}>
+    {subsL.length > 1 && <div {...stylex.props(s.finder)}><label {...stylex.props(s.search)}><Icon name="search" px={14} /><input type="search" placeholder="Find a suburb" aria-label="Find a suburb" autoComplete="off" value={q} onChange={e => setQ(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && hits[0]) go(hits[0].sb); else if (e.key === 'Escape') setQ(''); }} {...stylex.props(s.si)} /></label>
+      {hits.length > 0 && <div {...stylex.props(s.drop)}>{hits.slice(0, 12).map(o => <button key={o.sb} onClick={() => go(o.sb)} {...stylex.props(s.dropRow)}><b {...stylex.props(s.grow)}>{nice(o.sb)}</b><span {...stylex.props(s.dim)}>{o.left || 'Done'}</span></button>)}</div>}</div>}
+    <div {...stylex.props(s.cols)}>
+      {subsL.map(({ sb, m, tot, left }) => { const shut = big && !open.has(sb);
+        return <section key={sb} ref={el => { refs.current[sb] = el; }} {...stylex.props(s.subS)}>
+          <button {...stylex.props(s.subH)} aria-expanded={!shut} onClick={() => big && setOpen(o => { const n = new Set(o); n.has(sb) ? n.delete(sb) : n.add(sb); return n; })}><b {...stylex.props(s.grow)}>{sb}</b><span>{left} of {tot} to drop</span>{big && <Icon name={shut ? 'chev' : 'down'} px={14} />}</button>
+          {!shut && <div {...stylex.props(s.stCols)}>{[...m.entries()].sort((a, b) => a[0].localeCompare(b[0])).map(([st, xs]) => { xs.sort((a, b) => (+isDropped(a) - +isDropped(b)) || num(a) - num(b) || unitN(a) - unitN(b)); const ids = xs.filter(x => !isDropped(x)).map(x => x.id);
+            return <div key={st} {...stylex.props(s.street)}>
+              <div {...stylex.props(s.stH)}><span {...stylex.props(s.grow, s.min)}><b {...stylex.props(s.block, s.ell)}>{st}</b><span {...stylex.props(s.dim)}>{ids.length ? `${ids.length} to drop` : 'All dropped'}</span></span>{ids.length > 1 && <button {...stylex.props(s.sb)} onClick={() => toggleDrop(ids, false, ask)}><Icon name="check" px={16} />Tick all</button>}</div>
+              {xs.map(x => { const d = isDropped(x), n = [x.unit && x.unit + '/', x.house_number].filter(Boolean).join('') || '?', hk = dropHook(x), t = tier(x);
+                return <button key={x.id} aria-pressed={d} onClick={() => toggleDrop([x.id], d)} aria-label={`${n} ${st}, ${hk.t}, ${['', 'worth a card', 'good', 'one of the best'][t]}${d ? ', dropped, tap to undo' : ', tap when dropped'}`} {...stylex.props(s.hr, d && s.hrOn)}>
+                  <span {...stylex.props(s.circ, d && s.circOn)}>{d && <Icon name="check" px={14} />}</span>
+                  <span {...stylex.props(s.grow, s.min)}><b {...stylex.props(s.block, s.ell, d && s.strike)}>{n} {st}</b><span {...stylex.props(s.hook)}><span {...stylex.props(s.hi, HT[hk.tone as keyof typeof HT])}><Icon name={hk.i} px={12} /></span><span {...stylex.props(s.ell)}>{hk.t}</span>{hk.s && <em {...stylex.props(s.dim)}>{hk.s}</em>}</span></span>
+                  <span {...stylex.props(s.str)} aria-hidden="true">{[1, 2, 3].map(b => <i key={b} {...stylex.props(s.blk, b <= t && s.blkOn)} />)}</span></button>; })}
+            </div>; })}</div>}
+        </section>; })}
+    </div></div>; }
+
+const s = stylex.create({
+  page: { display: 'flex', flexDirection: 'column', height: '100%', minHeight: 0, gap: '2px' },
+  empty: { height: '100%', display: 'grid', placeItems: 'center', color: color.text1 },
+  nw: { whiteSpace: 'nowrap', flexShrink: 0 },
+  dim: { color: color.text3, fontSize: size.sm, fontStyle: 'normal' }, grow: { flexGrow: 1 }, min: { minWidth: 0 }, block: { display: 'block' },
+  ell: { whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', minWidth: 0 }, strike: { textDecoration: 'line-through', color: color.text3 },
+  bar: { display: 'flex', alignItems: 'center', gap: space.s3 },
+  seg: { display: 'flex', gap: '2px', minWidth: 0 },
+  sb: { height: '32px', paddingInline: space.s3, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: space.s2, borderWidth: 0, backgroundColor: { default: color.raised, ':hover': color.hover }, color: color.text1, fontFamily: 'inherit', fontSize: size.sm, fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap', flexShrink: 0 },
+  ic: { width: '32px', paddingInline: 0 },
+  sbOn: { backgroundColor: { default: color.accent, ':hover': color.accentHover }, color: color.onColour },
+  sbMain: { backgroundColor: { default: color.accent, ':hover': color.accentHover }, color: color.onColour },
+  sbBad: { backgroundColor: { default: color.bad, ':hover': color.bad }, color: color.onColour },
+  fbar: { display: 'flex', alignItems: 'center', gap: space.s4, paddingInline: space.s4, height: '56px', backgroundColor: color.surface, flexShrink: 0, boxShadow: `inset 3px 0 0 ${color.accent}` },
+  tile: { width: '36px', height: '36px', display: 'grid', placeItems: 'center', backgroundColor: color.accent, color: color.onColour, flexShrink: 0 },
+  split: { flexGrow: 1, minHeight: 0, display: 'grid', gridTemplateColumns: { default: 'minmax(0,1fr) 340px', '@media (max-width: 899px)': '1fr' }, gridTemplateRows: { default: '1fr', '@media (max-width: 899px)': 'minmax(0,1.3fr) minmax(0,1fr)' }, gap: '2px' },
+  map: { position: 'relative', minHeight: 0, minWidth: 0, overflow: 'hidden', backgroundColor: color.surface },
+  full: { position: 'fixed', inset: 0, zIndex: 60 },
+  fill: { position: 'absolute', inset: 0 },
+  ctl: { position: 'absolute', top: space.s4, left: space.s4, display: 'flex', gap: '2px', zIndex: 2 },
+  mb: { height: '36px', paddingInline: space.s4, display: 'inline-flex', alignItems: 'center', gap: space.s2, borderWidth: 0, backgroundColor: { default: color.raised, ':hover': color.hover }, color: color.text1, fontFamily: 'inherit', fontSize: size.sm, fontWeight: 600, cursor: 'pointer', position: 'relative' },
+  mbOn: { backgroundColor: { default: color.accent, ':hover': color.accentHover }, color: color.onColour },
+  fs: { position: 'absolute', top: space.s4, right: space.s4, width: '36px', paddingInline: 0, justifyContent: 'center', zIndex: 2 },
+  dot: { width: '8px', height: '8px', backgroundColor: color.late, marginLeft: space.s1 },
+  fp: { position: 'absolute', top: '56px', left: space.s4, width: '320px', maxWidth: 'calc(100% - 24px)', display: 'flex', flexDirection: 'column', gap: '2px', backgroundColor: color.surface, padding: space.s3, zIndex: 3, boxShadow: `0 8px 24px ${color.shade}` },
+  fh: { display: 'flex', alignItems: 'center', gap: '2px', paddingLeft: space.s2, height: '36px' },
+  tierB: { paddingInline: space.s2, gap: space.s1 }, tierOff: { color: color.text4 },
+  sw: { width: '10px', height: '10px', flexShrink: 0 },
+  fr: { display: 'flex', alignItems: 'center', gap: space.s3, height: '40px', paddingInline: space.s3, borderWidth: 0, backgroundColor: { default: color.raised, ':hover': color.hover }, color: color.text1, fontFamily: 'inherit', fontSize: size.sm, textAlign: 'left', cursor: 'pointer' },
+  frOn: { color: color.text1 },
+  chk: { width: '20px', height: '20px', display: 'grid', placeItems: 'center', backgroundColor: color.raised2, color: color.onColour, flexShrink: 0 }, chkOn: { backgroundColor: color.accent },
+  side: { display: 'flex', flexDirection: 'column', gap: '2px', minHeight: 0, backgroundColor: color.bg },
+  sh: { display: 'flex', alignItems: 'center', gap: space.s3, height: '48px', paddingInline: space.s3, backgroundColor: color.surface, flexShrink: 0 },
+  list: { display: 'flex', flexDirection: 'column', gap: '2px', minHeight: 0, flexGrow: 1, overflowY: 'auto' },
+  none: { padding: space.s4, color: color.text3, fontSize: size.sm },
+  br: { display: 'flex', gap: '2px', flexShrink: 0 },
+  bm: { flexGrow: 1, minWidth: 0, display: 'flex', alignItems: 'center', gap: space.s3, height: '52px', paddingInline: space.s3, borderWidth: 0, backgroundColor: { default: color.surface, ':hover': color.hover }, color: color.text1, fontFamily: 'inherit', fontSize: size.md, textAlign: 'left', cursor: 'pointer' },
+  bmOn: { backgroundColor: { default: color.selected, ':hover': color.selected }, boxShadow: `inset 3px 0 0 ${color.accent}` },
+  rank: { width: '28px', height: '28px', display: 'grid', placeItems: 'center', backgroundColor: color.raised2, color: color.text1, fontSize: size.sm, fontWeight: 700, flexShrink: 0 },
+  rankTop: { backgroundColor: color.accent, color: color.onColour }, rankStart: { backgroundColor: color.done, color: color.onColour },
+  tick: { width: '52px', height: '52px', display: 'grid', placeItems: 'center', borderWidth: 0, backgroundColor: { default: color.win, ':hover': color.done }, color: color.onColour, cursor: 'pointer', flexShrink: 0 },
+  wh: { display: 'flex', alignItems: 'baseline', gap: space.s3, padding: space.s4, backgroundColor: color.surface, fontSize: size.xl, flexShrink: 0 },
+  turn: { display: 'flex', alignItems: 'center', gap: space.s3, minHeight: '36px', paddingInline: space.s4, backgroundColor: color.surface, color: color.text2, fontSize: size.sm, flexShrink: 0 },
+  stop: { display: 'flex', alignItems: 'center', gap: space.s3, height: '48px', paddingInline: space.s3, borderWidth: 0, backgroundColor: { default: color.raised, ':hover': color.hover }, color: color.text1, fontFamily: 'inherit', fontSize: size.md, textAlign: 'left', cursor: 'pointer', flexShrink: 0 },
+  search: { display: 'flex', alignItems: 'center', gap: space.s3, height: '40px', paddingInline: space.s3, backgroundColor: color.raised, color: color.text3, boxShadow: `inset 3px 0 0 ${color.accent}`, flexShrink: 0 },
+  si: { flexGrow: 1, minWidth: 0, height: '100%', borderWidth: 0, outline: 'none', backgroundColor: 'transparent', color: color.text1, fontFamily: 'inherit', fontSize: size.md },
+  gh: { padding: `${space.s4} ${space.s3} ${space.s2}`, color: color.text3, fontSize: size.xs, fontWeight: 700, flexShrink: 0 },
+  more: { height: '40px', borderWidth: 0, backgroundColor: 'transparent', color: color.accentText, fontFamily: 'inherit', fontSize: size.sm, fontWeight: 600, cursor: 'pointer', flexShrink: 0 },
+  am: { position: 'relative', height: '300px', backgroundColor: color.raised, flexShrink: 0 },
+  ac: { display: 'flex', alignItems: 'baseline', gap: space.s3 }, big: { fontSize: size.xl },
+  range: { width: '100%', accentColor: color.accent },
+  go: { height: '44px', borderWidth: 0, backgroundColor: { default: color.accent, ':hover': color.accentHover, ':disabled': color.raised2 }, color: color.onColour, fontFamily: 'inherit', fontSize: size.md, fontWeight: 700, cursor: 'pointer' },
+  cl: { flexGrow: 1, minHeight: 0, display: 'flex', flexDirection: 'column', gap: '2px' },
+  finder: { position: 'relative', flexShrink: 0 },
+  drop: { position: 'absolute', top: '42px', left: 0, width: '320px', maxWidth: '100%', display: 'flex', flexDirection: 'column', gap: '2px', backgroundColor: color.bg, zIndex: 5, boxShadow: `0 8px 24px ${color.shade}` },
+  dropRow: { display: 'flex', alignItems: 'center', gap: space.s3, height: '40px', paddingInline: space.s3, borderWidth: 0, backgroundColor: { default: color.surface, ':hover': color.hover }, color: color.text1, fontFamily: 'inherit', fontSize: size.md, textAlign: 'left', cursor: 'pointer' },
+  cols: { flexGrow: 1, minHeight: 0, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '2px' },
+  stCols: { columnWidth: '340px', columnGap: '2px' },
+  subS: { display: 'flex', flexDirection: 'column', gap: '2px' },
+  subH: { width: '100%', display: 'flex', alignItems: 'center', gap: space.s3, height: '40px', paddingInline: space.s3, borderWidth: 0, backgroundColor: color.accentSoft, color: color.selectedText, fontFamily: 'inherit', fontSize: size.md, textAlign: 'left', cursor: 'pointer', flexShrink: 0 },
+  street: { breakInside: 'avoid', display: 'flex', flexDirection: 'column', gap: '2px', marginBottom: '2px' },
+  stH: { display: 'flex', alignItems: 'center', gap: space.s3, minHeight: '44px', paddingInline: space.s3, backgroundColor: color.raised },
+  hr: { display: 'flex', alignItems: 'center', gap: space.s3, minHeight: '52px', paddingInline: space.s3, borderWidth: 0, backgroundColor: { default: color.surface, ':hover': color.hover }, color: color.text1, fontFamily: 'inherit', fontSize: size.md, textAlign: 'left', cursor: 'pointer', width: '100%' },
+  hrOn: { opacity: 0.6 },
+  circ: { width: '22px', height: '22px', display: 'grid', placeItems: 'center', backgroundColor: color.raised2, color: color.onColour, flexShrink: 0 }, circOn: { backgroundColor: color.done },
+  hook: { display: 'flex', alignItems: 'center', gap: space.s2, fontSize: size.sm, color: color.text2, minWidth: 0 },
+  hi: { width: '18px', height: '18px', display: 'grid', placeItems: 'center', flexShrink: 0, color: color.onColour },
+  str: { display: 'flex', gap: '2px', flexShrink: 0 }, blk: { width: '6px', height: '14px', backgroundColor: color.raised2 }, blkOn: { backgroundColor: color.accentText },
+});
+const HT = stylex.create({ bad: { backgroundColor: color.late }, nothing: { backgroundColor: color.nothing }, win: { backgroundColor: color.done }, accent: { backgroundColor: color.accent }, later: { backgroundColor: color.warn }, none: { backgroundColor: color.raised2 } });

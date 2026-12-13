@@ -15,6 +15,15 @@ export const MEANING = {
   late: '#dc2626', done: '#16a34a', warn: '#d97706',
 } as const;
 
+// the card drop map draws on a light street map, so its colours are the current app's own (js/16), not the dark theme's
+export const MAP = {
+  pin: '#2563eb', done: '#a3acb9', rest: '#8a94a3', most: '#c5221f', likely: '#f29900', some: '#f6c026', white: '#ffffff', black: '#000000',
+  doneDash: '#e9edf2', listed: '#0d9488', appraisal: '#15803d', sale: '#f6c026', saleRing: '#111419',
+  walkGlow: '#f6c026', walkCase: '#1a4fd6', walkLine: '#5b9bff', bldFill: '#f2f4f7', bldBest: '#9cc2ff', bldLine: '#8a93a0',
+  num: '#1c2330', numDrop: '#4b5563', numHalo: 'rgba(255,255,255,.65)', land: '#f2efe9', circle: '#5b9bff', circleFill: '#2563eb', inside: '#ffc864', outside: '#636b79',
+  heat: ['rgba(0,0,255,0)', 'rgba(0,0,255,.55)', '#00ffff', '#00ff00', '#ffff00', '#ff0000'],
+} as const;
+
 const clamp = (n: number, a: number, b: number) => Math.min(b, Math.max(a, n));
 // a light shade of a colour for words and icons on dark: same hue, lightness 82, a little colour
 const light = (h: string) => { const o = okl(h)!; return formatHex(clampChroma({ mode: 'oklch', l: 0.84, c: Math.min(0.12, (o.c ?? 0) * 0.9), h: o.h }, 'oklch')); };

@@ -16,6 +16,7 @@ let cache: Raw[] | null = null; const subs = new Set<(r: Raw[]) => void>();
 const tell = () => subs.forEach(f => f(cache!.slice()));
 export async function loadPipe() { if (isDemo()) { cache = cache || DEMO.map(x => ({ ...x })); tell(); return; }
   try { cache = (await send('pipeline', {})).rows || []; tell(); } catch { /* the lead panel works without it */ } }
+export const pipeNow = () => cache;
 export function usePipe(): Raw[] {
   const [rows, set] = useState<Raw[]>(cache || []);
   useEffect(() => { subs.add(set); if (!cache) loadPipe(); else set(cache.slice()); return () => { subs.delete(set); }; }, []);

@@ -1,533 +1,539 @@
 {
-  "add_note": {
-    "status": "v2",
-    "screen": "Leads",
-    "from": "js/40-facts.js, js/46-delete-note.js, js/73-note-files.js"
-  },
-  "add_person": {
-    "status": "v2",
-    "screen": "Add person",
-    "from": "js/04-people-openhomes.js, js/18-add-person.js",
-    "note": "Add person form (13 Dec)"
-  },
-  "add_pipeline": {
-    "status": "v2",
-    "screen": "Pipeline",
-    "from": "js/09-tracking-instant.js, js/18-add-person.js, index.html",
-    "note": "Board drag of a lead with a readable address (13 Dec). The add form itself still opens in the current app (?add=appraisal|listed) until Add person is rebuilt"
-  },
-  "addresses": {
-    "status": "v2",
-    "screen": "Address book",
-    "from": "js/44-address-book.js"
-  },
-  "approve_version": {
-    "status": "v2",
-    "screen": "Settings",
-    "from": "index.html",
-    "note": "current app never shows the banner (js/06 anchor .ph2 is gone, a bug); v2 shows it at the top of Settings"
-  },
-  "area_list": {
-    "status": "v2",
-    "screen": "Call sheets",
-    "from": "js/07-crm-callsheets.js"
-  },
-  "area_preview": {
-    "status": "v2",
-    "screen": "Call sheets",
-    "from": "js/07-crm-callsheets.js, js/62-drop-around.js"
-  },
-  "area_zoned": {
-    "status": "v2",
-    "screen": "Call sheets",
-    "from": "js/82-zones.js"
-  },
-  "attach": {
-    "status": "v2",
-    "screen": "Leads",
-    "from": "js/73-note-files.js"
-  },
-  "blds": {
-    "status": "todo",
-    "screen": "Card drops",
-    "from": "js/16-glmap.js"
-  },
-  "building_sales": {
-    "status": "v2",
-    "screen": "Calls",
-    "from": "js/28-call-fit.js"
-  },
-  "callbacks": {
-    "status": "v2",
-    "screen": "Calls",
-    "from": "index.html"
-  },
-  "cancel_message": {
-    "status": "v2",
-    "screen": "Messages",
-    "from": "index.html"
-  },
-  "change_password": {
-    "status": "v2",
-    "screen": "Settings",
-    "from": "index.html"
-  },
-  "delete_lead": {
-    "status": "v2",
-    "screen": "Leads",
-    "from": "js/23-leads-pipeline.js"
-  },
-  "delete_lead_note": {
-    "status": "v2",
-    "screen": "Leads",
-    "from": "js/46-delete-note.js"
-  },
-  "delete_pipeline": {
-    "status": "v2",
-    "screen": "Pipeline",
-    "from": "js/23-leads-pipeline.js"
-  },
-  "delete_template": {
-    "status": "v2",
-    "screen": "Messages",
-    "from": "js/03-leads-pipeline-settings.js",
-    "note": "Settings screen"
-  },
-  "disconnect": {
-    "status": "v2",
-    "screen": "Messages",
-    "from": "js/15-inbox.js"
-  },
-  "done": {
-    "status": "v2",
-    "screen": "Messages",
-    "from": "js/15-inbox.js"
-  },
-  "drops": {
-    "status": "todo",
-    "screen": "Card drops",
-    "from": "index.html"
-  },
-  "dupes": {
-    "status": "v2",
-    "screen": "Leads",
-    "from": "js/92-organised.js"
-  },
-  "econtact": {
-    "status": "v2",
-    "screen": "Calls",
-    "from": "js/36-undo.js, js/65-open-home-dial.js"
-  },
-  "econtact_lead": {
-    "status": "v2",
-    "screen": "Open homes",
-    "from": "js/04-people-openhomes.js"
-  },
-  "edit_lead_note": {
-    "status": "v2",
-    "screen": "Leads",
-    "from": "js/67-edit-note.js"
-  },
-  "elist": {
-    "status": "v2",
-    "screen": "Open homes",
-    "from": "js/04-people-openhomes.js, js/07-crm-callsheets.js"
-  },
-  "elist_import": {
-    "status": "v2",
-    "screen": "Open homes",
-    "from": "js/04-people-openhomes.js"
-  },
-  "elist_set": {
-    "status": "v2",
-    "screen": "Open homes",
-    "from": "js/04-people-openhomes.js"
-  },
-  "elists": {
-    "status": "v2",
-    "screen": "Open homes",
-    "from": "js/04-people-openhomes.js, js/07-crm-callsheets.js",
-    "note": "The call list rail counts the open home lists (13 Dec); the open home dialler itself is still current"
-  },
-  "files": {
-    "status": "v2",
-    "screen": "Leads",
-    "from": "js/73-note-files.js"
-  },
-  "fire": {
-    "status": "todo",
-    "screen": "Settings",
-    "from": "js/76-integrations.js",
-    "note": "Integrations and Import a file: Settings rows open the current app (?tab=settings&do=integrations|import)"
-  },
-  "fu_time": {
-    "status": "v2",
-    "screen": "Leads",
-    "from": "js/87-lead-head.js"
-  },
-  "has_password": {
-    "status": "v2",
-    "screen": "Sign in",
-    "from": "index.html"
-  },
-  "house": {
-    "status": "todo",
-    "screen": "Card drops",
-    "from": "js/16-glmap.js"
-  },
-  "houses": {
-    "status": "todo",
-    "screen": "Card drops",
-    "from": "js/24-houses.js"
-  },
-  "import": {
-    "status": "todo",
-    "screen": "Settings",
-    "from": "js/09-tracking-instant.js, index.html",
-    "note": "Integrations and Import a file: Settings rows open the current app (?tab=settings&do=integrations|import)"
-  },
-  "import_leads_sheet": {
-    "status": "v2",
-    "screen": "Settings",
-    "from": "index.html"
-  },
-  "lead_note": {
-    "status": "v2",
-    "screen": "Leads",
-    "from": "js/05-messages-sidebar.js, js/06-fixes-20nov.js, js/09-tracking-instant.js, js/11-tracking-review.js, js/18-add-person.js, js/36-undo.js, js/40-facts.js, js/43-called.js, js/47-purchased.js, js/90-one-stage.js, index.html"
-  },
-  "leads": {
-    "status": "v2",
-    "screen": "Leads",
-    "from": "js/00-local.js, index.html"
-  },
-  "list": {
-    "status": "v2",
-    "screen": "Calls",
-    "from": "js/22-rail.js, js/76-integrations.js, index.html"
-  },
-  "list_health": {
-    "status": "v2",
-    "screen": "Settings",
-    "from": "js/33-health.js"
-  },
-  "live": {
-    "status": "v2",
-    "screen": "Messages",
-    "from": "js/95-live.js"
-  },
-  "load": {
-    "status": "v2",
-    "screen": "Messages",
-    "from": "js/15-inbox.js, js/19-phone-link.js"
-  },
-  "log_send": {
-    "status": "v2",
-    "screen": "Messages",
-    "from": "js/05-messages-sidebar.js, js/18-add-person.js"
-  },
-  "login": {
-    "status": "v2",
-    "screen": "Sign in",
-    "from": "index.html"
-  },
-  "logout": {
-    "status": "v2",
-    "screen": "Sign in",
-    "from": "index.html"
-  },
-  "make_lead": {
-    "status": "v2",
-    "screen": "Leads",
-    "from": "js/03-leads-pipeline-settings.js, index.html",
-    "note": "Board drag of a deal with nobody on it to Leads (13 Dec)"
-  },
-  "mark_dropped": {
-    "status": "todo",
-    "screen": "Card drops",
-    "from": "index.html"
-  },
-  "mark_sent": {
-    "status": "v2",
-    "screen": "Messages",
-    "from": "index.html",
-    "note": "current app never sends it: js/09 sms: catcher opens Send info first (bug); v2 sends it as index.html meant"
-  },
-  "merge": {
-    "status": "v2",
-    "screen": "Leads",
-    "from": "js/92-organised.js"
-  },
-  "messages": {
-    "status": "v2",
-    "screen": "Messages",
-    "from": "index.html"
-  },
-  "off": {
-    "status": "todo",
-    "screen": "Settings",
-    "from": "js/76-integrations.js",
-    "note": "Integrations and Import a file: Settings rows open the current app (?tab=settings&do=integrations|import)"
-  },
-  "on": {
-    "status": "todo",
-    "screen": "Settings",
-    "from": "js/76-integrations.js",
-    "note": "Integrations and Import a file: Settings rows open the current app (?tab=settings&do=integrations|import)"
-  },
-  "outcome": {
-    "status": "v2",
-    "screen": "Calls",
-    "from": "js/03-leads-pipeline-settings.js, index.html"
-  },
-  "overview": {
-    "status": "v2",
-    "screen": "Calls",
-    "from": "js/03-leads-pipeline-settings.js, js/06-fixes-20nov.js",
-    "note": "Settings reads it for the better call order"
-  },
-  "phone_off": {
-    "status": "v2",
-    "screen": "Messages",
-    "from": "js/19-phone-link.js"
-  },
-  "phone_sent": {
-    "status": "v2",
-    "screen": "Messages",
-    "from": "js/19-phone-link.js"
-  },
-  "phone_setup": {
-    "status": "v2",
-    "screen": "Messages",
-    "from": "js/19-phone-link.js"
-  },
-  "pipeline": {
-    "status": "v2",
-    "screen": "Pipeline",
-    "from": "js/00-local.js, js/03-leads-pipeline-settings.js, js/06-fixes-20nov.js, js/07-crm-callsheets.js, js/16-glmap.js, js/17-photos.js, js/23-leads-pipeline.js, js/39-appraisals.js, js/40-facts.js, js/76-integrations.js, js/90-one-stage.js, js/91-standard.js, js/95-live.js, index.html"
-  },
-  "prefs": {
-    "status": "v2",
-    "screen": "Messages",
-    "from": "js/15-inbox.js"
-  },
-  "preview_message": {
-    "status": "v2",
-    "screen": "Messages",
-    "from": "index.html"
-  },
-  "recent_sales": {
-    "status": "todo",
-    "screen": "Card drops",
-    "from": "js/07-crm-callsheets.js, js/16-glmap.js"
-  },
-  "referrals": {
-    "status": "v2",
-    "screen": "Referrals",
-    "from": "js/05-messages-sidebar.js, js/09-tracking-instant.js"
-  },
-  "regenerate": {
-    "status": "v2",
-    "screen": "Settings",
-    "from": "index.html"
-  },
-  "reject_version": {
-    "status": "v2",
-    "screen": "Settings",
-    "from": "index.html",
-    "note": "current app never shows the banner (js/06 anchor .ph2 is gone, a bug); v2 shows it at the top of Settings"
-  },
-  "reminder": {
-    "status": "v2",
-    "screen": "Add person",
-    "from": "js/04-people-openhomes.js",
-    "note": "Booked call backs added by hand: change the time or cancel (13 Dec)"
-  },
-  "remove_listing": {
-    "status": "current",
-    "screen": "Calls",
-    "from": "js/36-undo.js",
-    "note": "unreachable in the current app too: nothing calls removeListing since the property page lost its Edit and Remove buttons"
-  },
-  "removed_list": {
-    "status": "v2",
-    "screen": "Calls",
-    "from": "js/03-leads-pipeline-settings.js"
-  },
-  "report_issue": {
-    "status": "v2",
-    "screen": "Calls",
-    "from": "js/02-calls.js, js/12-needs-number-rail.js, js/38-contacts.js, index.html"
-  },
-  "restore_removed": {
-    "status": "v2",
-    "screen": "Calls",
-    "from": "js/03-leads-pipeline-settings.js"
-  },
-  "restore_trash": {
-    "status": "v2",
-    "screen": "Leads",
-    "from": "js/23-leads-pipeline.js"
-  },
-  "save": {
-    "status": "todo",
-    "screen": "Settings",
-    "from": "js/41-teams.js, js/76-integrations.js",
-    "note": "Integrations and Import a file: Settings rows open the current app (?tab=settings&do=integrations|import)"
-  },
-  "save_contact": {
-    "status": "v2",
-    "screen": "Open homes",
-    "from": "js/04-people-openhomes.js, js/36-undo.js"
-  },
-  "save_lead": {
-    "status": "v2",
-    "screen": "Leads",
-    "from": "js/03-leads-pipeline-settings.js, js/04-people-openhomes.js, js/06-fixes-20nov.js, js/09-tracking-instant.js, js/11-tracking-review.js, js/18-add-person.js, js/40-facts.js, js/87-lead-head.js, js/88-edit-details.js, js/91-standard.js, js/93-pipe-list.js, index.html"
-  },
-  "save_listing": {
-    "status": "v2",
-    "screen": "Stock",
-    "from": "index.html"
-  },
-  "save_partner": {
-    "status": "v2",
-    "screen": "Referrals",
-    "from": "js/05-messages-sidebar.js"
-  },
-  "save_referral": {
-    "status": "v2",
-    "screen": "Referrals",
-    "from": "js/05-messages-sidebar.js"
-  },
-  "save_template": {
-    "status": "v2",
-    "screen": "Messages",
-    "from": "js/03-leads-pipeline-settings.js",
-    "note": "Settings screen"
-  },
-  "schedule_message": {
-    "status": "v2",
-    "screen": "Messages",
-    "from": "index.html"
-  },
-  "search": {
-    "status": "v2",
-    "screen": "Search",
-    "from": "js/06-fixes-20nov.js, js/07-crm-callsheets.js, js/09-tracking-instant.js, js/18-add-person.js, js/62-drop-around.js",
-    "note": "The Add person form finds the house and spots a number already on a lead (13 Dec); the Search screen is still current"
-  },
-  "seen_matches": {
-    "status": "v2",
-    "screen": "Leads",
-    "from": "index.html"
-  },
-  "send": {
-    "status": "v2",
-    "screen": "Messages",
-    "from": "js/15-inbox.js"
-  },
-  "set_appraisal": {
-    "status": "v2",
-    "screen": "Pipeline",
-    "from": "js/39-appraisals.js"
-  },
-  "set_appt": {
-    "status": "v2",
-    "screen": "Pipeline",
-    "from": "js/06-fixes-20nov.js, js/18-add-person.js, js/40-facts.js, js/75-appt-drop.js"
-  },
-  "set_solicitor": {
-    "status": "v2",
-    "screen": "Pipeline",
-    "from": "js/49-popups.js"
-  },
-  "set_source": {
-    "status": "v2",
-    "screen": "Pipeline",
-    "from": "js/91-standard.js, index.html"
-  },
-  "set_stage": {
-    "status": "v2",
-    "screen": "Pipeline",
-    "from": "js/09-tracking-instant.js, js/18-add-person.js, js/36-undo.js, js/40-facts.js, js/93-pipe-list.js, index.html"
-  },
-  "set_tags": {
-    "status": "v2",
-    "screen": "Leads",
-    "from": "js/18-add-person.js, js/23-leads-pipeline.js"
-  },
-  "set_value": {
-    "status": "v2",
-    "screen": "Pipeline",
-    "from": "js/23-leads-pipeline.js"
-  },
-  "settings": {
-    "status": "v2",
-    "screen": "Settings",
-    "from": "js/36-undo.js, index.html"
-  },
-  "setup": {
-    "status": "v2",
-    "screen": "Messages",
-    "from": "js/15-inbox.js"
-  },
-  "street_update": {
-    "status": "v2",
-    "screen": "Calls",
-    "from": "js/05-messages-sidebar.js, js/28-call-fit.js"
-  },
-  "sync": {
-    "status": "v2",
-    "screen": "Messages",
-    "from": "js/15-inbox.js"
-  },
-  "templates": {
-    "status": "v2",
-    "screen": "Messages",
-    "from": "js/03-leads-pipeline-settings.js, js/05-messages-sidebar.js, index.html"
-  },
-  "test": {
-    "status": "todo",
-    "screen": "Settings",
-    "from": "js/76-integrations.js",
-    "note": "Integrations and Import a file: Settings rows open the current app (?tab=settings&do=integrations|import)"
-  },
-  "today": {
-    "status": "v2",
-    "screen": "Calls",
-    "from": "js/14-latest.js, index.html"
-  },
-  "unattach": {
-    "status": "v2",
-    "screen": "Leads",
-    "from": "js/73-note-files.js"
-  },
-  "undo_outcome": {
-    "status": "v2",
-    "screen": "Calls",
-    "from": "js/03-leads-pipeline-settings.js, index.html"
-  },
-  "upcoming_callbacks": {
-    "status": "v2",
-    "screen": "Calls",
-    "from": "js/03-leads-pipeline-settings.js, js/11-tracking-review.js"
-  },
-  "upload_url": {
-    "status": "v2",
-    "screen": "Leads",
-    "from": "js/73-note-files.js"
-  },
-  "work_event": {
-    "status": "v2",
-    "screen": "Calls",
-    "from": "js/52-call-board.js",
-    "note": "Skip on the call screen (13 Dec); the other work events (phone logs) are still current"
-  },
-  "work_stats": {
-    "status": "current",
-    "screen": "Calls",
-    "from": "index.html",
-    "note": "unreachable in the current app too: drawEff draws into #eff, which no screen has any more"
-  }
+ "add_note": {
+  "status": "v2",
+  "screen": "Leads",
+  "from": "js/40-facts.js, js/46-delete-note.js, js/73-note-files.js"
+ },
+ "add_person": {
+  "status": "v2",
+  "screen": "Add person",
+  "from": "js/04-people-openhomes.js, js/18-add-person.js",
+  "note": "Add person form (13 Dec)"
+ },
+ "add_pipeline": {
+  "status": "v2",
+  "screen": "Pipeline",
+  "from": "js/09-tracking-instant.js, js/18-add-person.js, index.html",
+  "note": "Board drag of a lead with a readable address (13 Dec). The add form itself still opens in the current app (?add=appraisal|listed) until Add person is rebuilt"
+ },
+ "addresses": {
+  "status": "v2",
+  "screen": "Address book",
+  "from": "js/44-address-book.js"
+ },
+ "approve_version": {
+  "status": "v2",
+  "screen": "Settings",
+  "from": "index.html",
+  "note": "current app never shows the banner (js/06 anchor .ph2 is gone, a bug); v2 shows it at the top of Settings"
+ },
+ "area_list": {
+  "status": "v2",
+  "screen": "Call sheets",
+  "from": "js/07-crm-callsheets.js"
+ },
+ "area_preview": {
+  "status": "v2",
+  "screen": "Call sheets",
+  "from": "js/07-crm-callsheets.js, js/62-drop-around.js"
+ },
+ "area_zoned": {
+  "status": "v2",
+  "screen": "Call sheets",
+  "from": "js/82-zones.js"
+ },
+ "attach": {
+  "status": "v2",
+  "screen": "Leads",
+  "from": "js/73-note-files.js"
+ },
+ "blds": {
+  "status": "v2",
+  "screen": "Card drops",
+  "from": "js/16-glmap.js",
+  "note": "Not needed: the signed in app draws house shapes from the map tile files; blds only fed the current demo. The new demo shows no house shapes (13 Dec)"
+ },
+ "building_sales": {
+  "status": "v2",
+  "screen": "Calls",
+  "from": "js/28-call-fit.js"
+ },
+ "callbacks": {
+  "status": "v2",
+  "screen": "Calls",
+  "from": "index.html"
+ },
+ "cancel_message": {
+  "status": "v2",
+  "screen": "Messages",
+  "from": "index.html"
+ },
+ "change_password": {
+  "status": "v2",
+  "screen": "Settings",
+  "from": "index.html"
+ },
+ "delete_lead": {
+  "status": "v2",
+  "screen": "Leads",
+  "from": "js/23-leads-pipeline.js"
+ },
+ "delete_lead_note": {
+  "status": "v2",
+  "screen": "Leads",
+  "from": "js/46-delete-note.js"
+ },
+ "delete_pipeline": {
+  "status": "v2",
+  "screen": "Pipeline",
+  "from": "js/23-leads-pipeline.js"
+ },
+ "delete_template": {
+  "status": "v2",
+  "screen": "Messages",
+  "from": "js/03-leads-pipeline-settings.js",
+  "note": "Settings screen"
+ },
+ "disconnect": {
+  "status": "v2",
+  "screen": "Messages",
+  "from": "js/15-inbox.js"
+ },
+ "done": {
+  "status": "v2",
+  "screen": "Messages",
+  "from": "js/15-inbox.js"
+ },
+ "drops": {
+  "status": "v2",
+  "screen": "Card drops",
+  "from": "index.html",
+  "note": "Card drops map and checklist (13 Dec); tools/drops_requests.js"
+ },
+ "dupes": {
+  "status": "v2",
+  "screen": "Leads",
+  "from": "js/92-organised.js"
+ },
+ "econtact": {
+  "status": "v2",
+  "screen": "Calls",
+  "from": "js/36-undo.js, js/65-open-home-dial.js"
+ },
+ "econtact_lead": {
+  "status": "v2",
+  "screen": "Open homes",
+  "from": "js/04-people-openhomes.js"
+ },
+ "edit_lead_note": {
+  "status": "v2",
+  "screen": "Leads",
+  "from": "js/67-edit-note.js"
+ },
+ "elist": {
+  "status": "v2",
+  "screen": "Open homes",
+  "from": "js/04-people-openhomes.js, js/07-crm-callsheets.js"
+ },
+ "elist_import": {
+  "status": "v2",
+  "screen": "Open homes",
+  "from": "js/04-people-openhomes.js"
+ },
+ "elist_set": {
+  "status": "v2",
+  "screen": "Open homes",
+  "from": "js/04-people-openhomes.js"
+ },
+ "elists": {
+  "status": "v2",
+  "screen": "Open homes",
+  "from": "js/04-people-openhomes.js, js/07-crm-callsheets.js",
+  "note": "The call list rail counts the open home lists (13 Dec); the open home dialler itself is still current"
+ },
+ "files": {
+  "status": "v2",
+  "screen": "Leads",
+  "from": "js/73-note-files.js"
+ },
+ "fire": {
+  "status": "todo",
+  "screen": "Settings",
+  "from": "js/76-integrations.js",
+  "note": "Integrations and Import a file: Settings rows open the current app (?tab=settings&do=integrations|import)"
+ },
+ "fu_time": {
+  "status": "v2",
+  "screen": "Leads",
+  "from": "js/87-lead-head.js"
+ },
+ "has_password": {
+  "status": "v2",
+  "screen": "Sign in",
+  "from": "index.html"
+ },
+ "house": {
+  "status": "v2",
+  "screen": "Card drops",
+  "from": "js/16-glmap.js",
+  "note": "House shape popup on the map (13 Dec)"
+ },
+ "houses": {
+  "status": "v2",
+  "screen": "Card drops",
+  "from": "js/24-houses.js",
+  "note": "Every house, loaded with drops as the current app does (13 Dec)"
+ },
+ "import": {
+  "status": "todo",
+  "screen": "Settings",
+  "from": "js/09-tracking-instant.js, index.html",
+  "note": "Integrations and Import a file: Settings rows open the current app (?tab=settings&do=integrations|import)"
+ },
+ "import_leads_sheet": {
+  "status": "v2",
+  "screen": "Settings",
+  "from": "index.html"
+ },
+ "lead_note": {
+  "status": "v2",
+  "screen": "Leads",
+  "from": "js/05-messages-sidebar.js, js/06-fixes-20nov.js, js/09-tracking-instant.js, js/11-tracking-review.js, js/18-add-person.js, js/36-undo.js, js/40-facts.js, js/43-called.js, js/47-purchased.js, js/90-one-stage.js, index.html"
+ },
+ "leads": {
+  "status": "v2",
+  "screen": "Leads",
+  "from": "js/00-local.js, index.html"
+ },
+ "list": {
+  "status": "v2",
+  "screen": "Calls",
+  "from": "js/22-rail.js, js/76-integrations.js, index.html"
+ },
+ "list_health": {
+  "status": "v2",
+  "screen": "Settings",
+  "from": "js/33-health.js"
+ },
+ "live": {
+  "status": "v2",
+  "screen": "Messages",
+  "from": "js/95-live.js"
+ },
+ "load": {
+  "status": "v2",
+  "screen": "Messages",
+  "from": "js/15-inbox.js, js/19-phone-link.js"
+ },
+ "log_send": {
+  "status": "v2",
+  "screen": "Messages",
+  "from": "js/05-messages-sidebar.js, js/18-add-person.js"
+ },
+ "login": {
+  "status": "v2",
+  "screen": "Sign in",
+  "from": "index.html"
+ },
+ "logout": {
+  "status": "v2",
+  "screen": "Sign in",
+  "from": "index.html"
+ },
+ "make_lead": {
+  "status": "v2",
+  "screen": "Leads",
+  "from": "js/03-leads-pipeline-settings.js, index.html",
+  "note": "Board drag of a deal with nobody on it to Leads (13 Dec)"
+ },
+ "mark_dropped": {
+  "status": "v2",
+  "screen": "Card drops",
+  "from": "index.html",
+  "note": "Best list tick, Undo, checklist tick and Tick all, map popups (13 Dec); tools/drops_requests.js"
+ },
+ "mark_sent": {
+  "status": "v2",
+  "screen": "Messages",
+  "from": "index.html",
+  "note": "current app never sends it: js/09 sms: catcher opens Send info first (bug); v2 sends it as index.html meant"
+ },
+ "merge": {
+  "status": "v2",
+  "screen": "Leads",
+  "from": "js/92-organised.js"
+ },
+ "messages": {
+  "status": "v2",
+  "screen": "Messages",
+  "from": "index.html"
+ },
+ "off": {
+  "status": "todo",
+  "screen": "Settings",
+  "from": "js/76-integrations.js",
+  "note": "Integrations and Import a file: Settings rows open the current app (?tab=settings&do=integrations|import)"
+ },
+ "on": {
+  "status": "todo",
+  "screen": "Settings",
+  "from": "js/76-integrations.js",
+  "note": "Integrations and Import a file: Settings rows open the current app (?tab=settings&do=integrations|import)"
+ },
+ "outcome": {
+  "status": "v2",
+  "screen": "Calls",
+  "from": "js/03-leads-pipeline-settings.js, index.html"
+ },
+ "overview": {
+  "status": "v2",
+  "screen": "Calls",
+  "from": "js/03-leads-pipeline-settings.js, js/06-fixes-20nov.js",
+  "note": "Settings reads it for the better call order"
+ },
+ "phone_off": {
+  "status": "v2",
+  "screen": "Messages",
+  "from": "js/19-phone-link.js"
+ },
+ "phone_sent": {
+  "status": "v2",
+  "screen": "Messages",
+  "from": "js/19-phone-link.js"
+ },
+ "phone_setup": {
+  "status": "v2",
+  "screen": "Messages",
+  "from": "js/19-phone-link.js"
+ },
+ "pipeline": {
+  "status": "v2",
+  "screen": "Pipeline",
+  "from": "js/00-local.js, js/03-leads-pipeline-settings.js, js/06-fixes-20nov.js, js/07-crm-callsheets.js, js/16-glmap.js, js/17-photos.js, js/23-leads-pipeline.js, js/39-appraisals.js, js/40-facts.js, js/76-integrations.js, js/90-one-stage.js, js/91-standard.js, js/95-live.js, index.html"
+ },
+ "prefs": {
+  "status": "v2",
+  "screen": "Messages",
+  "from": "js/15-inbox.js"
+ },
+ "preview_message": {
+  "status": "v2",
+  "screen": "Messages",
+  "from": "index.html"
+ },
+ "recent_sales": {
+  "status": "v2",
+  "screen": "Card drops",
+  "from": "js/07-crm-callsheets.js, js/16-glmap.js",
+  "note": "Map Filters, Sold in the last 3 months (13 Dec)"
+ },
+ "referrals": {
+  "status": "v2",
+  "screen": "Referrals",
+  "from": "js/05-messages-sidebar.js, js/09-tracking-instant.js"
+ },
+ "regenerate": {
+  "status": "v2",
+  "screen": "Settings",
+  "from": "index.html"
+ },
+ "reject_version": {
+  "status": "v2",
+  "screen": "Settings",
+  "from": "index.html",
+  "note": "current app never shows the banner (js/06 anchor .ph2 is gone, a bug); v2 shows it at the top of Settings"
+ },
+ "reminder": {
+  "status": "v2",
+  "screen": "Add person",
+  "from": "js/04-people-openhomes.js",
+  "note": "Booked call backs added by hand: change the time or cancel (13 Dec)"
+ },
+ "remove_listing": {
+  "status": "current",
+  "screen": "Calls",
+  "from": "js/36-undo.js",
+  "note": "unreachable in the current app too: nothing calls removeListing since the property page lost its Edit and Remove buttons"
+ },
+ "removed_list": {
+  "status": "v2",
+  "screen": "Calls",
+  "from": "js/03-leads-pipeline-settings.js"
+ },
+ "report_issue": {
+  "status": "v2",
+  "screen": "Calls",
+  "from": "js/02-calls.js, js/12-needs-number-rail.js, js/38-contacts.js, index.html"
+ },
+ "restore_removed": {
+  "status": "v2",
+  "screen": "Calls",
+  "from": "js/03-leads-pipeline-settings.js"
+ },
+ "restore_trash": {
+  "status": "v2",
+  "screen": "Leads",
+  "from": "js/23-leads-pipeline.js"
+ },
+ "save": {
+  "status": "todo",
+  "screen": "Settings",
+  "from": "js/41-teams.js, js/76-integrations.js",
+  "note": "Integrations and Import a file: Settings rows open the current app (?tab=settings&do=integrations|import)"
+ },
+ "save_contact": {
+  "status": "v2",
+  "screen": "Open homes",
+  "from": "js/04-people-openhomes.js, js/36-undo.js"
+ },
+ "save_lead": {
+  "status": "v2",
+  "screen": "Leads",
+  "from": "js/03-leads-pipeline-settings.js, js/04-people-openhomes.js, js/06-fixes-20nov.js, js/09-tracking-instant.js, js/11-tracking-review.js, js/18-add-person.js, js/40-facts.js, js/87-lead-head.js, js/88-edit-details.js, js/91-standard.js, js/93-pipe-list.js, index.html"
+ },
+ "save_listing": {
+  "status": "v2",
+  "screen": "Stock",
+  "from": "index.html"
+ },
+ "save_partner": {
+  "status": "v2",
+  "screen": "Referrals",
+  "from": "js/05-messages-sidebar.js"
+ },
+ "save_referral": {
+  "status": "v2",
+  "screen": "Referrals",
+  "from": "js/05-messages-sidebar.js"
+ },
+ "save_template": {
+  "status": "v2",
+  "screen": "Messages",
+  "from": "js/03-leads-pipeline-settings.js",
+  "note": "Settings screen"
+ },
+ "schedule_message": {
+  "status": "v2",
+  "screen": "Messages",
+  "from": "index.html"
+ },
+ "search": {
+  "status": "v2",
+  "screen": "Search",
+  "from": "js/06-fixes-20nov.js, js/07-crm-callsheets.js, js/09-tracking-instant.js, js/18-add-person.js, js/62-drop-around.js",
+  "note": "The Add person form finds the house and spots a number already on a lead (13 Dec); the Search screen is still current"
+ },
+ "seen_matches": {
+  "status": "v2",
+  "screen": "Leads",
+  "from": "index.html"
+ },
+ "send": {
+  "status": "v2",
+  "screen": "Messages",
+  "from": "js/15-inbox.js"
+ },
+ "set_appraisal": {
+  "status": "v2",
+  "screen": "Pipeline",
+  "from": "js/39-appraisals.js"
+ },
+ "set_appt": {
+  "status": "v2",
+  "screen": "Pipeline",
+  "from": "js/06-fixes-20nov.js, js/18-add-person.js, js/40-facts.js, js/75-appt-drop.js"
+ },
+ "set_solicitor": {
+  "status": "v2",
+  "screen": "Pipeline",
+  "from": "js/49-popups.js"
+ },
+ "set_source": {
+  "status": "v2",
+  "screen": "Pipeline",
+  "from": "js/91-standard.js, index.html"
+ },
+ "set_stage": {
+  "status": "v2",
+  "screen": "Pipeline",
+  "from": "js/09-tracking-instant.js, js/18-add-person.js, js/36-undo.js, js/40-facts.js, js/93-pipe-list.js, index.html"
+ },
+ "set_tags": {
+  "status": "v2",
+  "screen": "Leads",
+  "from": "js/18-add-person.js, js/23-leads-pipeline.js"
+ },
+ "set_value": {
+  "status": "v2",
+  "screen": "Pipeline",
+  "from": "js/23-leads-pipeline.js"
+ },
+ "settings": {
+  "status": "v2",
+  "screen": "Settings",
+  "from": "js/36-undo.js, index.html"
+ },
+ "setup": {
+  "status": "v2",
+  "screen": "Messages",
+  "from": "js/15-inbox.js"
+ },
+ "street_update": {
+  "status": "v2",
+  "screen": "Calls",
+  "from": "js/05-messages-sidebar.js, js/28-call-fit.js"
+ },
+ "sync": {
+  "status": "v2",
+  "screen": "Messages",
+  "from": "js/15-inbox.js"
+ },
+ "templates": {
+  "status": "v2",
+  "screen": "Messages",
+  "from": "js/03-leads-pipeline-settings.js, js/05-messages-sidebar.js, index.html"
+ },
+ "test": {
+  "status": "todo",
+  "screen": "Settings",
+  "from": "js/76-integrations.js",
+  "note": "Integrations and Import a file: Settings rows open the current app (?tab=settings&do=integrations|import)"
+ },
+ "today": {
+  "status": "v2",
+  "screen": "Calls",
+  "from": "js/14-latest.js, index.html"
+ },
+ "unattach": {
+  "status": "v2",
+  "screen": "Leads",
+  "from": "js/73-note-files.js"
+ },
+ "undo_outcome": {
+  "status": "v2",
+  "screen": "Calls",
+  "from": "js/03-leads-pipeline-settings.js, index.html"
+ },
+ "upcoming_callbacks": {
+  "status": "v2",
+  "screen": "Calls",
+  "from": "js/03-leads-pipeline-settings.js, js/11-tracking-review.js"
+ },
+ "upload_url": {
+  "status": "v2",
+  "screen": "Leads",
+  "from": "js/73-note-files.js"
+ },
+ "work_event": {
+  "status": "v2",
+  "screen": "Calls",
+  "from": "js/52-call-board.js",
+  "note": "Skip on the call screen (13 Dec); the other work events (phone logs) are still current"
+ },
+ "work_stats": {
+  "status": "current",
+  "screen": "Calls",
+  "from": "index.html",
+  "note": "unreachable in the current app too: drawEff draws into #eff, which no screen has any more"
+ }
 }

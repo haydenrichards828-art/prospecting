@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Frame, Brand, NavItem, Grow, HeadButton } from './ui/parts';
 import { LeadsList, LeadPanel } from './screens/Leads';
 import { useLeads, onToast, type Act } from './live';
@@ -25,10 +25,12 @@ import { SignIn, needsSignIn } from './screens/SignIn';
 import { StockScreen, StockFilterButton, openStock } from './screens/Stock';
 import { SearchBox, SearchResults } from './screens/Search';
 import { ColourEditor } from './screens/ColourEditor';
+import { DropsBar } from './drops/bar';
+const DropsScreen = lazy(() => import('./screens/Drops').then(m => ({ default: m.DropsScreen })));
 import { applyColours } from './colours';
 
-type Tab = 'calls' | 'board' | 'leads' | 'appraisal' | 'listed' | 'sold' | 'messages' | 'settings' | 'stats' | 'stock' | 'support';
-const TITLE: Record<Tab, string> = { calls: 'Calls', board: 'Pipeline', leads: 'Leads', appraisal: 'Appraisals', listed: 'Listings', sold: 'Sold', messages: 'Messages', settings: 'Settings', stats: 'Stats', stock: 'Stock', support: 'Support' };
+type Tab = 'calls' | 'board' | 'leads' | 'appraisal' | 'listed' | 'sold' | 'messages' | 'settings' | 'stats' | 'stock' | 'support' | 'drops';
+const TITLE: Record<Tab, string> = { calls: 'Calls', board: 'Pipeline', leads: 'Leads', appraisal: 'Appraisals', listed: 'Listings', sold: 'Sold', messages: 'Messages', settings: 'Settings', stats: 'Stats', stock: 'Stock', support: 'Support', drops: 'Card drops' };
 
 export default function App() {
   const q = new URLSearchParams(location.search);
@@ -50,13 +52,13 @@ export default function App() {
   useEffect(() => { const f = (e: Event) => toLead((e as CustomEvent).detail); addEventListener('v2lead', f); return () => removeEventListener('v2lead', f); });
   const toLead = (id: number) => { leads.refresh(); setSq(''); setTab('leads'); setPick({ lead: id }); };
   const who = (id?: number | null) => id == null ? undefined : (leads.data || []).find(x => x.id === id) || leads.more.find(x => x.id === id);
-  const lead = tab === 'calls' || tab === 'messages' || tab === 'settings' || tab === 'stats' || tab === 'support' ? undefined : who(pick.lead), dealRow = !lead && pick.deal ? pipe.find(x => x.property_id === pick.deal) : undefined;
+  const lead = tab === 'calls' || tab === 'messages' || tab === 'settings' || tab === 'stats' || tab === 'support' || tab === 'drops' ? undefined : who(pick.lead), dealRow = !lead && pick.deal ? pipe.find(x => x.property_id === pick.deal) : undefined;
   const close = () => setPick({});
   if (q.get('view') === 'buttons') return <Buttons />;
   if (needsSignIn() || leads.signedOut) return <SignIn />;
   const leadsGate = (node: ReactNode) => leads.data ? node : leads.signedOut ? <Empty line="Signed out" action="Sign in" onClick={() => { location.href = '../index.html'; }} /> : leads.error ? <Empty line={leads.error} action="Retry" onClick={() => location.reload()} /> : <Skeleton rows={8} />;
   return <Frame title={searching ? 'Search' : TITLE[tab]} search={<SearchBox q={sq} setQ={setSq} />} onAdd={() => tab === 'stock' ? dispatchEvent(new Event('v2addlisting')) : openAdd(tab === 'calls' ? { kind: 'callback' } : tab === 'appraisal' ? { kind: 'appraisal' } : tab === 'listed' ? { kind: 'listed' } : tab === 'sold' ? { kind: 'sold' } : { kind: 'lead', side: 'seller' })} onBack={!searching && tab === 'calls' && cnav.view === 'call' ? () => setNav({ view: 'list' }) : undefined}
-    actions={searching ? null : tab === 'stock' ? <StockFilterButton /> : tab === 'leads' ? <HeadButton icon="filter" label="Filter" /> : tab === 'calls' ? <CallProgress /> : null}
+    actions={searching ? null : tab === 'stock' ? <StockFilterButton /> : tab === 'drops' ? <DropsBar /> : tab === 'leads' ? <HeadButton icon="filter" label="Filter" /> : tab === 'calls' ? <CallProgress /> : null}
     side={<><Brand />
       <NavItem icon="phone" label="Calls" on={tab === 'calls'} onClick={() => go('calls')} />
       <NavItem icon="appr" label="Pipeline" on={tab === 'board'} onClick={() => go('board')} />
@@ -64,7 +66,7 @@ export default function App() {
       <NavItem label="Appraisals" sub on={tab === 'appraisal'} onClick={() => go('appraisal')} />
       <NavItem label="Listings" sub on={tab === 'listed'} onClick={() => go('listed')} />
       <NavItem label="Sold" sub on={tab === 'sold'} onClick={() => go('sold')} />
-      <NavItem icon="house" label="Stock" on={tab === 'stock'} onClick={() => go('stock')} /><NavItem icon="mail" label="Card drops" /><NavItem icon="msg" label="Messages" on={tab === 'messages'} onClick={() => go('messages')} /><NavItem icon="chart" label="Stats" on={tab === 'stats'} onClick={() => go('stats')} />
+      <NavItem icon="house" label="Stock" on={tab === 'stock'} onClick={() => go('stock')} /><NavItem icon="mail" label="Card drops" on={tab === 'drops'} onClick={() => go('drops')} /><NavItem icon="msg" label="Messages" on={tab === 'messages'} onClick={() => go('messages')} /><NavItem icon="chart" label="Stats" on={tab === 'stats'} onClick={() => go('stats')} />
       <Grow />
       <NavItem icon="help" label="Support" on={tab === 'support'} onClick={() => go('support')} />
       <NavItem icon="gear" label="Settings" on={tab === 'settings'} onClick={() => go('settings')} />
@@ -83,6 +85,7 @@ export default function App() {
       : tab === 'calls' ? <CallsScreen onLead={toLead} />
       : tab === 'stock' ? leadsGate(<StockScreen store={leads} onLead={id => setPick({ lead: id })} />)
       : tab === 'stats' ? <StatsScreen />
+      : tab === 'drops' ? <Suspense fallback={<Skeleton rows={8} />}><DropsScreen /></Suspense>
       : tab === 'support' ? <SupportScreen from={TITLE[prevTab.current] || 'Calls'} onGo={t => go(t as Tab)} />
       : tab === 'settings' ? <SettingsScreen onGo={to => { if (to === 'booked') { go('calls'); setNav({ view: 'list' }); setTimeout(() => dispatchEvent(new Event('v2booked')), 300); } else { box.openOld = true; go('messages'); } }} />
       : tab === 'messages' ? <MessagesScreen leads={[...(leads.data || []), ...leads.more]} onLead={toLead} />

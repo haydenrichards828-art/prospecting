@@ -3,3 +3,22 @@ html,body,#root{height:100%;margin:0}
 body{font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;font-feature-settings:"cv11","ss01";background:var(--p-bg)}
 *{box-sizing:border-box}
 button{font:inherit;color:inherit}
+
+/* card drop map: popups and markers are made outside React (src/drops/map.ts) */
+.maplibregl-popup-content { background: var(--p-raised); color: var(--p-text1); border-radius: 0; padding: 12px; font: 14px/1.4 inherit; box-shadow: 0 8px 24px var(--p-shade); }
+.maplibregl-popup-anchor-top .maplibregl-popup-tip, .maplibregl-popup-anchor-top-left .maplibregl-popup-tip, .maplibregl-popup-anchor-top-right .maplibregl-popup-tip { border-bottom-color: var(--p-raised); }
+.maplibregl-popup-anchor-bottom .maplibregl-popup-tip, .maplibregl-popup-anchor-bottom-left .maplibregl-popup-tip, .maplibregl-popup-anchor-bottom-right .maplibregl-popup-tip { border-top-color: var(--p-raised); }
+.maplibregl-popup-anchor-left .maplibregl-popup-tip { border-right-color: var(--p-raised); }
+.maplibregl-popup-anchor-right .maplibregl-popup-tip { border-left-color: var(--p-raised); }
+.maplibregl-popup-close-button { color: var(--p-text2); font-size: 18px; width: 28px; height: 28px; }
+.dp-pop { display: flex; flex-direction: column; gap: 2px; font-size: 13px; padding-right: 16px; }
+.dp-pop b { font-size: 14px; }
+.dp-grey { color: var(--p-text3); }
+.dp-tier { font-weight: 700; }
+.dp-most { color: var(--p-lateText); } .dp-likely { color: var(--p-warnText); } .dp-some { color: var(--p-warnText); }
+.dp-btn { margin-top: 8px; height: 36px; border: 0; background: var(--p-raised2); color: var(--p-text1); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+.dp-btn.dp-main { background: var(--p-accent); color: var(--p-onColour); }
+.dp-sale span, .dp-sale { background: var(--p-warn); color: var(--p-onColour); font: 700 12px/1 inherit; padding: 4px 6px; }
+.dp-wk { display: grid; place-items: center; min-width: 26px; height: 26px; padding: 0 6px; background: var(--p-accent); color: var(--p-onColour); font: 700 12px/1 Inter, sans-serif; box-shadow: 0 0 0 2px var(--p-onColour); cursor: pointer; }
+.dp-wk.dp-start { background: var(--p-done); } .dp-wk.dp-finish { background: var(--p-late); }
+.dp-home { width: 22px; height: 22px; background: var(--p-accent); box-shadow: 0 0 0 3px var(--p-onColour); }
