@@ -22,3 +22,6 @@ button{font:inherit;color:inherit}
 .dp-wk { display: grid; place-items: center; min-width: 26px; height: 26px; padding: 0 6px; background: var(--p-accent); color: var(--p-onColour); font: 700 12px/1 Inter, sans-serif; box-shadow: 0 0 0 2px var(--p-onColour); cursor: pointer; }
 .dp-wk.dp-start { background: var(--p-done); } .dp-wk.dp-finish { background: var(--p-late); }
 .dp-home { width: 22px; height: 22px; background: var(--p-accent); box-shadow: 0 0 0 3px var(--p-onColour); }
+
+/* controls that only matter when you reach for them show on hover or focus (Hayden, 14 Dec: simplify) */
+@media (hover: hover) { .hvp .hv { opacity: 0; transition: opacity .12s; } .hvp:hover .hv, .hvp:focus-within .hv, .hv:focus-visible { opacity: 1; } }

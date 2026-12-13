@@ -9,7 +9,7 @@ import { Icon, Back, Skeleton, Empty } from '../ui/parts';
 import { useBoards, PENDING, saveTpl, startFlow, reassignAll } from '../tasks/store';
 import { toast } from '../live';
 import { look, isReady, overdue, holding, finished, dueAt, type Flow, type Step, type Tpl } from '../tasks/logic';
-import { Tabs, Group, CircleButton, NameChip, StepWho, StepWhen, stepCal, Avatar, Pop, WhenPick, whenTxt, u } from '../tasks/ui';
+import { Tabs, Group, CircleButton, NameChip, StepWho, StepWhen, cx, stepCal, Avatar, Pop, WhenPick, whenTxt, u } from '../tasks/ui';
 import { FlowView, health, StageDots } from '../tasks/FlowView';
 import { StepPanel } from '../tasks/StepPanel';
 import { StartSheet } from '../tasks/Templates';
@@ -90,7 +90,7 @@ function AddTask({ tpl, names, who }: { tpl?: Tpl; names: string[]; who: string 
 type X = { f: Flow; s: Step; lk: ReturnType<typeof look> };
 export function TaskRow({ f, s: x, onOpen }: { f: Flow; s: Step; onOpen: () => void }) {
   const k = look(x, f.steps), late = overdue(x, f.steps), bad = k === 'stuck' || late, loose = f.steps.length === 1 && !f.address;
-  return <div role="button" tabIndex={0} {...stylex.props(s.task, bad && s.taskBad)} onClick={onOpen} onKeyDown={e => { if (e.key === 'Enter') onOpen(); }}>
+  return <div role="button" tabIndex={0} {...cx(stylex.props(s.task, bad && s.taskBad), "hvp")} onClick={onOpen} onKeyDown={e => { if (e.key === 'Enter') onOpen(); }}>
     <CircleButton f={f} s={x} px={22} />
     <span {...stylex.props(s.taskWords)}><span {...stylex.props(s.taskName, finished(x) && s.taskDone)}>{x.name}</span>
       <span {...stylex.props(s.taskSub)}>{loose ? 'Single task' : f.address || f.name}{k === 'stuck' ? ` · ${x.reason || 'Urgent'}` : null}

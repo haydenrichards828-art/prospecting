@@ -94,12 +94,12 @@ export function StepWho({ f, s, onPick }: { f: Flow; s: Step; onPick?: (who: str
   return <><NameChip name={s.who} onClick={setAt} />{at && <Pop at={at} onClose={() => setAt(null)} onPick={v => { const w = v === '*' ? '' : v; if (onPick) onPick(w); else stepAct(f, s.id, { who: w }); }}
     items={[{ v: '*', label: 'Anyone', icon: <Avatar px={18} />, on: !s.who }, ...names.map(n => ({ v: n, label: n, icon: <Avatar name={n} px={18} />, on: n === s.who }))]} />}</>; }
 export function StepWhen({ f, s, onPick }: { f: Flow; s: Step; onPick?: (d: string) => void }) {
-  const d = dueAt(s), k = look(s, f.steps), late = overdue(s, f.steps);
+  const d = dueAt(s), k = look(s, f.steps);
   const txt = s.date ? whenTxt(s.date) : d ? new Date(d).toLocaleDateString('en-AU', { weekday: 'short', day: 'numeric', month: 'short' }).replace(',', '') : '';
   const shown = s.date || (d ? new Date(d - 6e4).toLocaleDateString('en-CA') : undefined);
   return <WhenPick date={shown} title="Pick the date" onPick={v => onPick ? onPick(v) : setSteps(f, f.steps.map(y => y.id === s.id ? { ...y, date: v } : y))}>
-    {open => <button {...stylex.props(u.when, !txt && u.whenNone, k === 'done' && u.whenDone)} aria-label={txt ? 'Date ' + txt : 'Add a date'} title={txt ? 'Change the date' : 'Add a date'} onClick={e => { e.stopPropagation(); open(e.currentTarget); }}>
-      <span {...stylex.props(late && k !== 'done' && u.whenLate)}><Icon name="cal" px={15} /></span>{txt && <span>{txt}</span>}</button>}</WhenPick>; }
+    {open => <button {...cx(stylex.props(u.when, !txt && u.whenNone, k === 'done' && u.whenDone), txt ? '' : 'hv')} aria-label={txt ? 'Date ' + txt : 'Add a date'} title={txt ? 'Change the date' : 'Add a date'} onClick={e => { e.stopPropagation(); open(e.currentTarget); }}>
+      {txt ? <span>{txt}</span> : <Icon name="cal" px={15} />}</button>}</WhenPick>; }
 export const stepCal = (f: Flow, s: Step) => { const d = dueAt(s); if (!d) return null; const k = look(s, f.steps);
   return <CalTile d={s.date ? dateOf(s.date) : d} tone={k === 'done' ? 'done' : overdue(s, f.steps) ? 'late' : s.date ? 'booked' : undefined} />; };
 // the joined tab bar, blue when picked (Hayden's pick, 13 Dec)
@@ -209,12 +209,13 @@ export function Pop({ at, items, onPick, onClose, keep }: { at: HTMLElement; ite
 
 export const popIn = stylex.keyframes({ from: { opacity: 0, transform: 'translateY(-4px) scale(.98)' }, to: { opacity: 1, transform: 'none' } });
 const growIn = stylex.keyframes({ from: { opacity: .4, transform: 'scale(.55)' }, to: { opacity: 1, transform: 'none' } });
+export const cx = (p: { className?: string; style?: object }, c: string) => ({ ...p, className: ((p.className || '') + ' ' + c).trim() });
 export const u = stylex.create({
   growIn: { transformOrigin: '8px 8px', animationName: { default: growIn, '@media (prefers-reduced-motion: reduce)': 'none' }, animationDuration: '.2s', animationTimingFunction: 'cubic-bezier(.2,.9,.3,1.2)' },
-  nc: { display: 'inline-flex', alignItems: 'center', gap: space.s2, height: '24px', paddingLeft: '3px', paddingRight: space.s3, backgroundColor: 'transparent', color: color.text2, fontSize: size.xs, fontWeight: 600, whiteSpace: 'nowrap', flexShrink: 0, maxWidth: '160px', borderWidth: 0, fontFamily: 'inherit' },
+  nc: { display: 'inline-flex', alignItems: 'center', gap: space.s2, height: '24px', paddingLeft: '3px', paddingRight: space.s3, backgroundColor: 'transparent', color: color.text2, fontSize: size.xs, fontWeight: 600, whiteSpace: 'nowrap', flexShrink: 0, width: '120px', borderWidth: 0, fontFamily: 'inherit' },
   ncBtn: { cursor: 'pointer', backgroundColor: { default: 'transparent', ':hover': color.hover } },
   ncName: { overflow: 'hidden', textOverflow: 'ellipsis' },
-  when: { display: 'inline-flex', alignItems: 'center', gap: space.s2, height: '28px', paddingInline: space.s2, flexShrink: 0, borderWidth: 0, backgroundColor: { default: 'transparent', ':hover': color.hover }, color: color.text1, fontSize: size.sm, fontWeight: 600, fontFamily: 'inherit', whiteSpace: 'nowrap', cursor: 'pointer' },
+  when: { display: 'inline-flex', alignItems: 'center', gap: space.s2, height: '28px', paddingInline: space.s2, flexShrink: 0, borderWidth: 0, backgroundColor: { default: 'transparent', ':hover': color.hover }, color: color.text2, fontSize: size.sm, fontWeight: 500, fontFamily: 'inherit', whiteSpace: 'nowrap', cursor: 'pointer', minWidth: '96px', justifyContent: 'flex-end', fontVariantNumeric: 'tabular-nums' },
   whenNone: { color: color.text3 }, whenDone: { color: color.text3 }, whenLate: { color: color.late, display: 'inline-flex' },
   cal: { width: '34px', flexShrink: 0, display: 'inline-flex', flexDirection: 'column', textAlign: 'center', backgroundColor: color.raised, borderWidth: 0, padding: 0, fontFamily: 'inherit', color: color.text1, overflow: 'hidden' },
   calBtn: { cursor: 'pointer', backgroundColor: { default: color.raised, ':hover': color.raised2 } },

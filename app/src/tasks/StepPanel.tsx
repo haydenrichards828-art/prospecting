@@ -59,10 +59,10 @@ export function StepPanel({ f, x, onClose, onOpenFlow, stuckNow, inline, focus, 
     {!ed.tpl && <Sec title="Files" add={() => pick.current?.click()}>
       {(x.files || []).map(fl => <div key={fl.path} {...stylex.props(s.file)}><Icon name="clip" px={14} /><button {...stylex.props(s.fileName)} onClick={() => openFile(fl)}>{fl.name}</button><span {...stylex.props(s.dim)}>{when(fl.at)}</span>
         <button {...stylex.props(s.relX)} aria-label={`Remove ${fl.name}`} onClick={() => removeFile(f, x.id, fl)}><Icon name="x" px={11} /></button></div>)}
-      {!(x.files || []).length && <span {...stylex.props(s.none)}>{x.needs_doc ? 'Attach the file to finish' : 'No files'}</span>}
+      {!(x.files || []).length && <span {...stylex.props(s.none)}>{x.needs_doc ? 'Attach the file to finish' : ''}</span>}
       <input ref={pick} type="file" hidden accept=".pdf,.doc,.docx,.xls,.xlsx,.txt,image/*" onChange={e => { const fl = e.target.files?.[0]; e.target.value = ''; if (fl) addFile(f, x.id, fl); }} /></Sec>}
 
-    <textarea {...stylex.props(s.note)} value={note} rows={2} maxLength={500} placeholder="Add a note" aria-label="Note" onChange={e => setNote(e.target.value)} onBlur={() => { if (note.trim() !== (x.note || '')) ed.tpl ? edit({ note: note.trim() || undefined }) : stepAct(f, x.id, { note: note.trim() }); }} />
+    <textarea {...stylex.props(s.note)} value={note} rows={1} maxLength={500} placeholder="Add a note" aria-label="Note" onChange={e => setNote(e.target.value)} onBlur={() => { if (note.trim() !== (x.note || '')) ed.tpl ? edit({ note: note.trim() || undefined }) : stepAct(f, x.id, { note: note.trim() }); }} />
     {!ed.tpl && acts.length > 0 && <Sec title="Activity"><ActLine acts={acts} step /></Sec>}
     <details {...stylex.props(s.details)} open={ed.tpl || undefined}><summary {...stylex.props(s.sum)}>Details</summary><div {...stylex.props(s.detBody)}>
     <div {...stylex.props(s.kv)}>
