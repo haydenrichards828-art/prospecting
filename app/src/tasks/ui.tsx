@@ -99,7 +99,7 @@ export function StepWhen({ f, s, onPick }: { f: Flow; s: Step; onPick?: (d: stri
   const shown = s.date || (d ? new Date(d - 6e4).toLocaleDateString('en-CA') : undefined);
   return <WhenPick date={shown} title="Pick the date" onPick={v => onPick ? onPick(v) : setSteps(f, f.steps.map(y => y.id === s.id ? { ...y, date: v } : y))}>
     {open => <button {...cx(stylex.props(u.when, !txt && u.whenNone, k === 'done' && u.whenDone), txt ? '' : 'hv')} aria-label={txt ? 'Date ' + txt : 'Add a date'} title={txt ? 'Change the date' : 'Add a date'} onClick={e => { e.stopPropagation(); open(e.currentTarget); }}>
-      {txt ? <span>{txt}</span> : <Icon name="cal" px={15} />}</button>}</WhenPick>; }
+      <Icon name="cal" px={14} />{txt && <span {...stylex.props(u.whenVal, k === 'done' && u.whenDone)}>{txt}</span>}</button>}</WhenPick>; }
 export const stepCal = (f: Flow, s: Step) => { const d = dueAt(s); if (!d) return null; const k = look(s, f.steps);
   return <CalTile d={s.date ? dateOf(s.date) : d} tone={k === 'done' ? 'done' : overdue(s, f.steps) ? 'late' : s.date ? 'booked' : undefined} />; };
 // the joined tab bar, blue when picked (Hayden's pick, 13 Dec)
@@ -216,7 +216,8 @@ export const u = stylex.create({
   ncBtn: { cursor: 'pointer', backgroundColor: { default: 'transparent', ':hover': color.hover } },
   ncName: { overflow: 'hidden', textOverflow: 'ellipsis' },
   whoCol: { display: 'flex', width: '120px', flexShrink: 0 },
-  when: { display: 'inline-flex', alignItems: 'center', gap: space.s2, height: '28px', paddingInline: space.s2, flexShrink: 0, borderWidth: 0, backgroundColor: { default: 'transparent', ':hover': color.hover }, color: color.text2, fontSize: size.sm, fontWeight: 500, fontFamily: 'inherit', whiteSpace: 'nowrap', cursor: 'pointer', width: '128px', justifyContent: 'flex-start', fontVariantNumeric: 'tabular-nums' },
+  when: { display: 'inline-flex', alignItems: 'center', gap: space.s3, height: '28px', width: '136px', paddingInline: space.s3, flexShrink: 0, borderWidth: 0, borderRadius: '4px', backgroundColor: { default: color.raised, ':hover': color.raised2 }, color: color.text3, fontSize: size.sm, fontFamily: 'inherit', whiteSpace: 'nowrap', cursor: 'pointer', fontVariantNumeric: 'tabular-nums' },
+  whenVal: { color: color.text1, fontWeight: 500 },
   whenNone: { color: color.text3 }, whenDone: { color: color.text3 }, whenLate: { color: color.late, display: 'inline-flex' },
   cal: { width: '34px', flexShrink: 0, display: 'inline-flex', flexDirection: 'column', textAlign: 'center', backgroundColor: color.raised, borderWidth: 0, padding: 0, fontFamily: 'inherit', color: color.text1, overflow: 'hidden' },
   calBtn: { cursor: 'pointer', backgroundColor: { default: color.raised, ':hover': color.raised2 } },
