@@ -6,9 +6,56 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { color, size, space } from '../tokens.stylex';
 import { Icon } from '../ui/parts';
 import { addFile, stepAct } from './store';
-import { dueText, look, overdue, type Flow, type Look, type Step } from './logic';
+import { dueText, dueAt, fill, look, overdue, type Flow, type Look, type Step } from './logic';
+import { toast } from '../live';
 
-export const LOOK: Record<Look, string> = { done: 'Done', skipped: 'Skipped', stuck: 'Stuck', ready: 'Ready', needsfile: 'Needs a file', waiting: 'Waiting' };
+export const LOOK: Record<Look, string> = { done: 'Done', skipped: 'Skipped', stuck: 'Stuck', doing: 'Doing', ready: 'Not started', needsfile: 'Needs a file', waiting: 'Waiting' };
+
+// Hayden's circle (13 Dec): how full it is shows how far along a step is. Empty and red is not started, part full and
+// orange is under way (a checklist fills it as items are ticked), full and green is done. Waiting is a grey dashed ring.
+export function Circle({ f, s, px = 20 }: { f: Flow; s: Step; px?: number }) {
+  const k = look(s, f.steps), n = fill(s, f.steps), late = overdue(s, f.steps);
+  const c = k === 'done' ? 'var(--p-done)' : k === 'stuck' || (n === 0 && late) ? 'var(--p-late)' : k === 'waiting' || k === 'skipped' ? 'var(--p-text4)' : n === 0 ? 'var(--p-late)' : 'var(--p-warn)';
+  const r = 3.6, C = 2 * Math.PI * r;
+  return <svg width={px} height={px} viewBox="0 0 16 16" aria-hidden="true" style={{ flex: 'none' }}>
+    {k === 'waiting' ? <circle cx="8" cy="8" r="7" fill="none" stroke={c} strokeWidth="1.6" strokeDasharray="2.4 2" />
+      : k === 'stuck' ? <><circle cx="8" cy="8" r="8" fill={c} /><path d="M8 4.2v4.4M8 11.3v.1" stroke="var(--p-bg)" strokeWidth="1.9" strokeLinecap="round" /></>
+      : k === 'skipped' ? <><circle cx="8" cy="8" r="8" fill={c} /><path d="M5.5 5.5l5 5M10.5 5.5l-5 5" stroke="var(--p-bg)" strokeWidth="1.6" strokeLinecap="round" /></>
+      : k === 'done' ? <><circle cx="8" cy="8" r="8" fill={c} /><path d="M4.8 8.2l2.2 2.2 4.2-4.6" fill="none" stroke="var(--p-bg)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></>
+      : <><circle cx="8" cy="8" r="7" fill="none" stroke={c} strokeWidth="1.8" />{n > 0 && <circle cx="8" cy="8" r={r} fill="none" stroke={c} strokeWidth={r * 2} strokeDasharray={`${C * n} ${C}`} transform="rotate(-90 8 8)" />}</>}
+  </svg>;
+}
+// tapping the circle moves the step on: not started, doing, done; tapping a done step takes it back
+export function tapStep(f: Flow, s: Step) { const k = look(s, f.steps);
+  if (k === 'waiting') return toast('Waiting on another step');
+  if (k === 'done' || k === 'skipped') return stepAct(f, s.id, { state: 'open' });
+  if (k === 'stuck') return stepAct(f, s.id, { state: 'doing' });
+  if (k === 'doing') { if (s.needs_doc && !(s.files || []).length) return toast('Attach the file first');
+    stepAct(f, s.id, { state: 'done' }); return toast(`${s.name} done`, { label: 'Undo', run: () => stepAct(f, s.id, { state: 'doing' }) }); }
+  stepAct(f, s.id, { state: 'doing' }); }
+export function CircleButton({ f, s, px = 20 }: { f: Flow; s: Step; px?: number }) {
+  const k = look(s, f.steps);
+  return <button {...stylex.props(u.stBtn, k === 'waiting' && u.stStill)} style={{ width: px + 8, height: px + 8 }} aria-label={`${s.name}: ${LOOK[k]}${k === 'waiting' ? '' : '. Tap to move on'}`} title={LOOK[k]}
+    onClick={e => { e.stopPropagation(); tapStep(f, s); }}><Circle f={f} s={s} px={px} /></button>;
+}
+// a person as a name chip with their initial (Hayden's pick, 13 Dec)
+export const NameChip = ({ name, onClick }: { name?: string; onClick?: (el: HTMLElement) => void }) => {
+  const inner = <><Avatar name={name} px={18} /><span {...stylex.props(u.ncName, !name && u.faint)}>{name || 'Anyone'}</span></>;
+  return onClick ? <button {...stylex.props(u.nc, u.ncBtn)} onClick={e => { e.stopPropagation(); onClick(e.currentTarget); }}>{inner}</button> : <span {...stylex.props(u.nc)}>{inner}</span>; };
+// a date as a small calendar tile: coloured month strip, big day. Red when late, green once booked and done.
+export function CalTile({ d, tone, label, onClick }: { d: number | Date | null; tone?: 'late' | 'done' | 'booked'; label?: string; onClick?: (el: HTMLElement) => void }) {
+  const t = d == null ? null : new Date(d), mon = t ? t.toLocaleString('en-AU', { month: 'short' }).toUpperCase() : (label || 'DATE'), day = t ? t.getDate() : '+';
+  const body = <><b {...stylex.props(u.calM, tone === 'late' && u.calLate, (tone === 'done' || tone === 'booked') && u.calDone, !t && u.calNone)}>{mon}</b><b {...stylex.props(u.calD, !t && u.calDNone)}>{day}</b></>;
+  const title = t ? t.toLocaleDateString('en-AU', { weekday: 'long', day: 'numeric', month: 'long' }) : 'Pick a date';
+  return onClick ? <button {...stylex.props(u.cal, u.calBtn)} title={title} aria-label={title} onClick={e => { e.stopPropagation(); onClick(e.currentTarget); }}>{body}</button>
+    : <span {...stylex.props(u.cal)} title={title}>{body}</span>; }
+export const stepCal = (f: Flow, s: Step) => { const d = dueAt(s); if (!d) return null; const k = look(s, f.steps);
+  return <CalTile d={s.date ? new Date(s.date + 'T12:00:00') : d} tone={k === 'done' ? 'done' : overdue(s, f.steps) ? 'late' : s.date ? 'booked' : undefined} />; };
+// the joined tab bar, blue when picked (Hayden's pick, 13 Dec)
+export function Tabs<T extends string>({ items, on, set }: { items: { v: T; label: string; n?: number }[]; on: T; set: (v: T) => void }) {
+  return <div role="tablist" {...stylex.props(u.tabs)}>{items.map(x => <button key={x.v} role="tab" aria-selected={x.v === on} {...stylex.props(u.tab, x.v === on && u.tabOn)} onClick={() => set(x.v)}>
+    {x.label}{x.n != null && x.n > 0 && <span {...stylex.props(u.tabN, x.v === on && u.tabNOn)}>{x.n}</span>}</button>)}</div>;
+}
 
 // Linear's status circles: dashed for waiting, empty for ready, half for needs a file, filled for done, stuck and skipped
 export function StatusIcon({ k, late, px = 14 }: { k: Look; late?: boolean; px?: number }) {
@@ -109,6 +156,18 @@ export function Pop({ at, items, onPick, onClose, keep }: { at: HTMLElement; ite
 }
 
 export const u = stylex.create({
+  nc: { display: 'inline-flex', alignItems: 'center', gap: space.s2, height: '24px', paddingLeft: '3px', paddingRight: space.s3, backgroundColor: color.raised, color: color.text1, fontSize: size.xs, fontWeight: 600, whiteSpace: 'nowrap', flexShrink: 0, maxWidth: '160px', borderWidth: 0, fontFamily: 'inherit' },
+  ncBtn: { cursor: 'pointer', backgroundColor: { default: color.raised, ':hover': color.raised2 } },
+  ncName: { overflow: 'hidden', textOverflow: 'ellipsis' },
+  cal: { width: '34px', flexShrink: 0, display: 'inline-flex', flexDirection: 'column', textAlign: 'center', backgroundColor: color.raised, borderWidth: 0, padding: 0, fontFamily: 'inherit', color: color.text1, overflow: 'hidden' },
+  calBtn: { cursor: 'pointer', backgroundColor: { default: color.raised, ':hover': color.raised2 } },
+  calM: { display: 'block', fontSize: '9px', lineHeight: '13px', letterSpacing: '0.3px', backgroundColor: color.accent, color: color.onColour },
+  calLate: { backgroundColor: color.late }, calDone: { backgroundColor: color.done }, calNone: { backgroundColor: color.raised2, color: color.text3 },
+  calD: { display: 'block', fontSize: size.md, lineHeight: '20px' }, calDNone: { color: color.text3 },
+  tabs: { display: 'flex', gap: '2px', minWidth: 0, flexGrow: 1 },
+  tab: { flexGrow: 1, flexBasis: 0, minWidth: 0, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: space.s2, height: '36px', paddingInline: space.s3, borderWidth: 0, backgroundColor: { default: color.surface, ':hover': color.hover }, color: color.text2, fontSize: size.sm, fontWeight: 700, fontFamily: 'inherit', cursor: 'pointer', whiteSpace: 'nowrap' },
+  tabOn: { backgroundColor: { default: color.accent, ':hover': color.accent }, color: color.onColour },
+  tabN: { color: color.text3, fontWeight: 600 }, tabNOn: { color: color.onColour, opacity: 0.8 },
   cell: { width: '100%', height: '100%', minHeight: '36px', display: 'grid', placeItems: 'center', borderWidth: 0, color: color.onColour, fontSize: size.xs, fontWeight: 700, fontFamily: 'inherit', cursor: 'pointer', whiteSpace: 'nowrap', paddingInline: space.s2 },
   c_done: { backgroundColor: color.done }, c_ready: { backgroundColor: color.accent }, c_needsfile: { backgroundColor: color.warn }, c_stuck: { backgroundColor: color.late }, c_late: { backgroundColor: color.late },
   c_waiting: { backgroundColor: color.raised2, color: color.text2, cursor: 'default' }, c_skipped: { backgroundColor: color.raised2, color: color.text3 },

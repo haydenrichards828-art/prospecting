@@ -11,6 +11,8 @@ export const PENDING: { open?: number; start?: { address?: string; property_id?:
 const now = () => new Date().toISOString(), ago = (d: number) => new Date(Date.now() - d * 864e5).toISOString();
 
 const T = (id: number, key: string, name: string, icon: string, sort: number, steps: Step[]): Tpl => ({ id, key, name, icon, sort, steps });
+const STAGES: Record<string, Record<string, string>> = {"listing": {"a": "Agreement", "b": "Preparation", "c": "Preparation", "d": "Preparation", "e": "Paperwork and copy", "f": "Paperwork and copy", "g": "Vendor approval", "h": "Launch", "i": "Marketing", "j": "Marketing"}, "appraisal": {"a": "Research", "b": "Research", "c": "Appraisal", "d": "Price opinion", "e": "Follow up"}, "photos": {"a": "Booking", "b": "Booking", "c": "Photo day", "d": "Finishing", "e": "Finishing", "f": "Upload"}, "signboard": {"a": "Order", "b": "Proof", "c": "Install", "d": "Sold"}, "openhome": {"a": "Agree the time", "b": "Getting ready", "c": "Getting ready", "d": "Getting ready", "e": "Open home", "f": "Follow up", "g": "Follow up"}};
+const EXTRA: Record<string, Record<string, Partial<Step>>> = { listing: { c: { needs_date: true }, d: { checks: [{ id: 'c1', name: 'Pick the board size' }, { id: 'c2', name: 'Vendor approves the proof' }, { id: 'c3', name: 'Book the install' }] } }, photos: { c: { needs_date: true } }, openhome: { e: { needs_date: true } }, appraisal: { c: { needs_date: true } } };
 const DEMO_T: Tpl[] = [
   T(5, 'listing', 'New listing to campaign live', 'star', 1, [{ id: 'a', name: 'Agency agreement signed', who: 'Agent', waits: [], needs_doc: true }, { id: 'b', name: 'Request the contract from the solicitor', who: 'Associate', waits: ['a'], due_days: 1 },
     { id: 'c', name: 'Book photos and floor plan', who: 'Associate', waits: ['a'], due_days: 2 }, { id: 'd', name: 'Order the signboard', who: 'Associate', waits: ['a'], due_days: 2 },
@@ -27,7 +29,7 @@ const DEMO_T: Tpl[] = [
   T(3, 'openhome', 'Open home', 'house', 30, [{ id: 'a', name: 'Agree the open home time with the vendor', who: 'Agent', waits: [], due_days: 1 }, { id: 'b', name: 'List the time on the portals', who: 'Associate', waits: ['a'], due_days: 1 },
     { id: 'c', name: 'Print brochures and the sign in sheet', who: 'Associate', waits: ['a'] }, { id: 'd', name: 'Put out the A frame signs', who: 'Associate', waits: ['a'] },
     { id: 'e', name: 'Run the open home', who: 'Agent', waits: ['b', 'c', 'd'] }, { id: 'f', name: 'Follow up everyone who came', who: 'Agent', waits: ['e'], due_days: 1 }, { id: 'g', name: 'Send the vendor feedback', who: 'Agent', waits: ['e'], due_days: 1 }]),
-  T(4, 'task', 'Single task', 'check', 90, [{ id: 'a', name: 'Task', who: '', waits: [] }])];
+  T(4, 'task', 'Single task', 'check', 90, [{ id: 'a', name: 'Task', who: '', waits: [] }])].map(t => ({ ...t, steps: t.steps.map(x => ({ ...x, ...(STAGES[t.key!]?.[x.id] ? { stage: STAGES[t.key!][x.id] } : {}), ...(EXTRA[t.key!]?.[x.id] || {}) })) }));
 
 // the demo plays the database's rules (wf_fix, wf_step) so it behaves like the real thing
 function fix(steps: Step[]): Step[] { return steps.map(s => { const open = (s.waits || []).every(w => { const x = steps.find(y => y.id === w); return !x || finished(x); });
@@ -39,12 +41,14 @@ const demoFlows = (): Flow[] => {
     const steps = t.steps.map(s => ({ ...s, ...(done.includes(s.id) ? { state: 'done', done_at: ago(days - 1) } : {}), ...(extra[s.id] || {}) }));
     return demoSave({ id, name: t.name, icon: t.icon, address, steps: [], status: 'running', started_at: ago(days), activity: [{ at: ago(days), what: 'started' }], files: [] }, steps,
       done.map(d => ({ at: ago(days - 1), what: 'done', step: t.steps.find(s => s.id === d)!.name }))); };
-  const l = mk(11, DEMO_T[0], '1 Example St, Thirroul', 4, ['a', 'c'], { a: { files: [{ path: '11/a/agreement.pdf', name: 'Agency agreement.pdf', at: ago(3) }] }, b: { ready_at: ago(4) } });
+  const day = (n: number) => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10);
+  const l = mk(11, DEMO_T[0], '1 Example St, Thirroul', 4, ['a', 'c'], { a: { files: [{ path: '11/a/agreement.pdf', name: 'Agency agreement.pdf', at: ago(3) }] }, b: { ready_at: ago(4) }, c: { date: day(-2) }, d: { state: 'doing', checks: [{ id: 'c1', name: 'Pick the board size', done: true }, { id: 'c2', name: 'Vendor approves the proof' }, { id: 'c3', name: 'Book the install' }] }, f: { state: 'doing' } });
   const o = mk(12, DEMO_T[4], '7 Sample Rd, Austinmer', 2, ['a'], { d: { state: 'stuck', reason: 'A frames are at the other office' }, b: { who: 'Priya' } });
   const s = mk(13, DEMO_T[3], '3 Demo Pl, Bulli', 1, []);
-  const a = mk(14, DEMO_T[1], '22 Sample Rd, Woonona', 3, ['a'], { b: { ready_at: ago(3) } });
+  const a = mk(14, DEMO_T[1], '22 Sample Rd, Woonona', 3, ['a'], { b: { ready_at: ago(3) }, c: { date: day(4) } });
   const d = mk(15, DEMO_T[5], '2/5 Demo Ave, Woonona', 5, []); const dd = demoSave(d, [{ id: 'a', name: 'Call the strata manager', who: 'Hayden', waits: [], state: 'done', done_at: ago(3) }]);
-  return [l, o, s, a, { ...dd, name: 'Call the strata manager', icon: 'check' }]; };
+  const t1 = demoSave({ ...d, id: 16, address: null, started_at: ago(1) }, [{ id: 'a', name: 'Call Sue back about the strata report', who: 'Agent', waits: [], date: day(1) }]);
+  return [l, o, s, a, { ...dd, name: 'Call the strata manager', icon: 'check' }, { ...t1, name: 'Call Sue back about the strata report', icon: 'check' }]; };
 
 export async function loadBoards() {
   if (isDemo()) { if (!B.loaded) { B.tpls = DEMO_T; B.flows = demoFlows(); B.loaded = true; } return tell(); }
@@ -76,7 +80,7 @@ export async function stepAct(f: Flow, step: string, change: { state?: string; r
   {   // shown straight away the way the database will save it; the server's copy replaces it
     const steps = f.steps.map(x => ({ ...x })), s = steps.find(x => x.id === step)!, st = change.state, act: Act[] = [];
     if (st === 'open') { delete s.state; delete s.done_at; delete s.reason; let more = true; while (more) { more = false; for (const x of steps) if (finished(x) && (x.waits || []).some(w => !finished(steps.find(y => y.id === w)!))) { delete x.state; delete x.done_at; more = true; } } }
-    else if (st) { s.state = st; if (st === 'stuck') { s.reason = change.reason || 'No reason given'; delete s.done_at; } else { delete s.reason; s.done_at = now(); } }
+    else if (st) { s.state = st; if (st === 'stuck') { s.reason = change.reason || 'No reason given'; delete s.done_at; } else if (st === 'doing') { delete s.reason; delete s.done_at; } else { delete s.reason; s.done_at = now(); } }
     if (st) act.push({ at: now(), what: st === 'open' ? 'reopened' : st, step: s.name, ...(st === 'stuck' ? { detail: s.reason } : {}) });
     if (change.who !== undefined && change.who !== (s.who || '')) { s.who = change.who; act.push({ at: now(), what: 'given to', step: s.name, detail: change.who || 'anyone' }); }
     if (change.note !== undefined) { if (change.note) s.note = change.note; else delete s.note; }
@@ -85,7 +89,7 @@ export async function stepAct(f: Flow, step: string, change: { state?: string; r
 
 export async function setSteps(f: Flow, steps: Step[], name?: string) {
   put(demoSave({ ...f, name: name || f.name }, steps, [{ at: now(), what: 'steps changed' }]));
-  if (!isDemo()) await call('set_steps', { id: f.id, steps: steps.map(({ id, name, who, waits, needs_doc, due_days, note }) => ({ id, name, who, waits, needs_doc, due_days, note })), name }); }
+  if (!isDemo()) await call('set_steps', { id: f.id, steps: steps.map(({ id, name, who, waits, needs_doc, due_days, note, stage, checks, needs_date, date }) => ({ id, name, who, waits, needs_doc, due_days, note, stage, checks, needs_date, date })), name }); }
 
 export async function archiveFlow(f: Flow, undo = false) {
   put({ ...f, status: undo ? (f.steps.every(finished) ? 'done' : 'running') : 'archived' });
@@ -116,7 +120,7 @@ export async function openFile(file: WFile) {
   catch (e) { w?.close(); toast((e as Error).message); } }
 
 export async function saveTpl(t: Partial<Tpl> & { name: string; icon: string; steps: Step[] }): Promise<Tpl | null> {
-  const steps = t.steps.map(({ id, name, who, waits, needs_doc, due_days, note }) => ({ id, name, who, waits, needs_doc, due_days, note }));
+  const steps = t.steps.map(({ id, name, who, waits, needs_doc, due_days, note, stage, checks, needs_date, date }) => ({ id, name, who, waits, needs_doc, due_days, note, stage, checks, needs_date, date }));
   if (isDemo()) { const x: Tpl = { id: t.id || Date.now(), key: t.key, name: t.name, icon: t.icon, steps, sort: t.sort ?? 50 }; B.tpls = t.id ? B.tpls.map(y => y.id === t.id ? x : y) : [...B.tpls, x]; tell(); return x; }
   try { const r = await send('tpl_save', { id: t.id, name: t.name, icon: t.icon, steps }, { fn: 'boards' }); const x = r.template as Tpl;
     B.tpls = t.id ? B.tpls.map(y => y.id === t.id ? x : y) : [...B.tpls, x]; tell(); return x; }
