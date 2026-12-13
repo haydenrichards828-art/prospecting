@@ -67,9 +67,10 @@ export function CalTile({ d, tone, label, onClick }: { d: number | Date | null; 
 export const stepCal = (f: Flow, s: Step) => { const d = dueAt(s); if (!d) return null; const k = look(s, f.steps);
   return <CalTile d={s.date ? new Date(s.date + 'T12:00:00') : d} tone={k === 'done' ? 'done' : overdue(s, f.steps) ? 'late' : s.date ? 'booked' : undefined} />; };
 // the joined tab bar, blue when picked (Hayden's pick, 13 Dec)
-export function Tabs<T extends string>({ items, on, set }: { items: { v: T; label: string; n?: number }[]; on: T; set: (v: T) => void }) {
-  return <div role="tablist" {...stylex.props(u.tabs)}>{items.map(x => <button key={x.v} role="tab" aria-selected={x.v === on} {...stylex.props(u.tab, x.v === on && u.tabOn)} onClick={() => set(x.v)}>
-    {x.label}{x.n != null && x.n > 0 && <span {...stylex.props(u.tabN, x.v === on && u.tabNOn)}>{x.n}</span>}</button>)}</div>;
+// on a phone, tabs that have an icon show only the icon (Hayden's pick, 14 Dec)
+export function Tabs<T extends string>({ items, on, set }: { items: { v: T; label: string; n?: number; icon?: string }[]; on: T; set: (v: T) => void }) {
+  return <div role="tablist" {...stylex.props(u.tabs)}>{items.map(x => <button key={x.v} role="tab" aria-selected={x.v === on} aria-label={x.label} title={x.label} {...stylex.props(u.tab, x.v === on && u.tabOn)} onClick={() => set(x.v)}>
+    {x.icon && <span {...stylex.props(u.tabIcon)}><Icon name={x.icon} px={18} /></span>}<span {...stylex.props(!!x.icon && u.tabWord)}>{x.label}</span>{x.n != null && x.n > 0 && <span {...stylex.props(u.tabN, x.v === on && u.tabNOn, !!x.icon && u.tabWord)}>{x.n}</span>}</button>)}</div>;
 }
 
 // Linear's status circles: dashed for waiting, empty for ready, half for needs a file, filled for done, stuck and skipped
@@ -182,6 +183,8 @@ export const u = stylex.create({
   tabs: { display: 'flex', gap: '2px', minWidth: 0, flexGrow: 1 },
   tab: { flexGrow: 1, flexBasis: 0, minWidth: 0, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: space.s2, height: '36px', paddingInline: space.s3, borderWidth: 0, backgroundColor: { default: color.surface, ':hover': color.hover }, color: color.text2, fontSize: size.sm, fontWeight: 700, fontFamily: 'inherit', cursor: 'pointer', whiteSpace: 'nowrap' },
   tabOn: { backgroundColor: { default: color.accent, ':hover': color.accent }, color: color.onColour },
+  tabIcon: { display: { default: 'none', '@media (max-width: 700px)': 'grid' }, placeItems: 'center' },
+  tabWord: { display: { default: 'inline', '@media (max-width: 700px)': 'none' } },
   tabN: { color: color.text3, fontWeight: 600 }, tabNOn: { color: color.onColour, opacity: 0.8 },
   cell: { width: '100%', height: '100%', minHeight: '36px', display: 'grid', placeItems: 'center', borderWidth: 0, color: color.onColour, fontSize: size.xs, fontWeight: 700, fontFamily: 'inherit', cursor: 'pointer', whiteSpace: 'nowrap', paddingInline: space.s2 },
   c_done: { backgroundColor: color.done }, c_ready: { backgroundColor: color.accent }, c_needsfile: { backgroundColor: color.warn }, c_stuck: { backgroundColor: color.late }, c_late: { backgroundColor: color.late },

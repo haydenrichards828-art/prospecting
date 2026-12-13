@@ -9,11 +9,12 @@ import { Icon } from '../ui/parts';
 import { toast } from '../live';
 import { stepAct, addFile, removeFile, openFile, B } from './store';
 import { look, finished, overdue, people, when, rows, stageName, type Flow, type Step, type Check } from './logic';
-import { Side, Pop, Avatar, CircleButton, NameChip, CalTile, tapStep, LOOK, u } from './ui';
+import { Side, Pop, Avatar, CircleButton, NameChip, CalTile, stepCal, tapStep, LOOK, u } from './ui';
 import { ActLine } from './Line';
+import { StageDots } from './FlowView';
 import { useEd } from './ed';
 
-export function StepPanel({ f, x, onClose, onOpenFlow, stuckNow, inline }: { f: Flow; x: Step; onClose: () => void; onOpenFlow?: () => void; stuckNow?: boolean; inline?: boolean }) {
+export function StepPanel({ f, x, onClose, onOpenFlow, stuckNow, inline, focus }: { f: Flow; x: Step; onClose: () => void; onOpenFlow?: () => void; stuckNow?: boolean; inline?: boolean; focus?: boolean }) {
   const ed = useEd(), lk = look(x, f.steps), late = overdue(x, f.steps), pick = useRef<HTMLInputElement>(null), dateIn = useRef<HTMLInputElement>(null);
   const [menu, setMenu] = useState<{ at: HTMLElement; kind: 'who' | 'waits' } | null>(null), [stuck, setStuck] = useState(!!stuckNow), [reason, setReason] = useState('');
   const [name, setName] = useState(x.name), [note, setNote] = useState(x.note || ''), [who, setWho] = useState(''), [due, setDue] = useState(x.due_days ? String(x.due_days) : ''), [chk, setChk] = useState('');
@@ -34,28 +35,17 @@ export function StepPanel({ f, x, onClose, onOpenFlow, stuckNow, inline }: { f: 
     <span {...stylex.props(s.crumbT, s.dim)}>{si >= 0 ? `${stageName(rs[si], si)} · Stage ${si + 1}` : ''}</span>
     <span {...stylex.props(u.grow)} />{!inline && <button {...stylex.props(u.x)} aria-label="Close" onClick={onClose}><Icon name="x" px={16} /></button>}</div>;
   const body = <div {...stylex.props(s.body)}>
+    {focus && <FlowCard f={f} si={si} rs={rs} onOpenFlow={onOpenFlow} />}
     <div {...stylex.props(s.titleRow)}>{!ed.tpl && <CircleButton f={f} s={x} px={26} />}
       <input {...stylex.props(s.title)} value={name} maxLength={120} aria-label="Step name" onChange={e => setName(e.target.value)} onBlur={() => { const n = name.trim(); if (n && n !== x.name) edit({ name: n }); else setName(x.name); }} onKeyDown={e => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur(); }} /></div>
     <div {...stylex.props(s.chips)}>
       <NameChip name={x.who} onClick={el => setMenu({ at: el, kind: 'who' })} />
       {(x.needs_date || x.date) && !ed.tpl && <><CalTile d={x.date ? new Date(x.date + 'T12:00:00') : null} tone={lk === 'done' ? 'done' : late ? 'late' : x.date ? 'booked' : undefined} label="BOOK" onClick={() => dateIn.current?.showPicker?.() ?? dateIn.current?.click()} />
         <input ref={dateIn} type="date" {...stylex.props(s.hiddenDate)} value={x.date || ''} aria-label="Date" onChange={e => edit({ date: e.target.value || undefined })} /></>}
-      <span {...stylex.props(s.dueBox)}><input {...stylex.props(s.days)} inputMode="numeric" value={due} placeholder="–" aria-label="Days to do it once ready" onChange={e => setDue(e.target.value.replace(/\D/g, '').slice(0, 3))} onBlur={() => { const d = Number(due) || undefined; if (d !== x.due_days) edit({ due_days: d }); }} /><span {...stylex.props(s.dim)}>days once ready</span></span>
+      {!(x.needs_date || x.date) && !ed.tpl && stepCal(f, x)}
     </div>
     {lk === 'stuck' && !ed.tpl && <div {...stylex.props(s.stuckBox)}><Icon name="warn" px={14} />{x.reason || 'Stuck'}</div>}
     {lk === 'waiting' && !ed.tpl && <div {...stylex.props(s.banner)}><Icon name="clock" px={14} />Waiting on {waits.filter(w => !finished(w)).map(w => w.name + (w.who ? ' from ' + w.who : '')).join(', ')}</div>}
-
-    <div {...stylex.props(s.kv)}>
-      <span {...stylex.props(s.k)}>Waits for</span>
-      <div {...stylex.props(s.vals)}>{waits.map(w => <span key={w.id} {...stylex.props(s.rel)}>{!ed.tpl && finished(w) && <Icon name="check" px={12} />}{w.name}<button {...stylex.props(s.relX)} aria-label={`Stop waiting for ${w.name}`} onClick={() => edit({ waits: (x.waits || []).filter(i => i !== w.id) })}><Icon name="x" px={11} /></button></span>)}
-        {can.length > 0 && <button {...stylex.props(s.addLink)} onClick={e => setMenu({ at: e.currentTarget, kind: 'waits' })}>{waits.length ? '+' : 'Nothing · add'}</button>}</div>
-      <span {...stylex.props(s.k)}>Then</span>
-      <div {...stylex.props(s.vals)}>{unlocks.length ? unlocks.map(w => <span key={w.id} {...stylex.props(s.rel)}>{w.name}</span>) : <span {...stylex.props(s.dim)}>The end</span>}</div>
-      <span {...stylex.props(s.k)}>Needs</span>
-      <div {...stylex.props(s.vals)}>
-        <button {...stylex.props(s.tog, x.needs_doc && s.togOn)} aria-pressed={!!x.needs_doc} onClick={() => edit({ needs_doc: !x.needs_doc || undefined })}><Icon name="clip" px={13} />A file</button>
-        <button {...stylex.props(s.tog, x.needs_date && s.togOn)} aria-pressed={!!x.needs_date} onClick={() => edit({ needs_date: !x.needs_date || undefined })}><Icon name="cal" px={13} />A date</button></div>
-    </div>
 
     <Sec title="Checklist">
       {checks.map(c => <div key={c.id} {...stylex.props(s.chk)}>
@@ -75,14 +65,39 @@ export function StepPanel({ f, x, onClose, onOpenFlow, stuckNow, inline }: { f: 
 
     <textarea {...stylex.props(s.note)} value={note} rows={2} maxLength={500} placeholder="Add a note" aria-label="Note" onChange={e => setNote(e.target.value)} onBlur={() => { if (note.trim() !== (x.note || '')) ed.tpl ? edit({ note: note.trim() || undefined }) : stepAct(f, x.id, { note: note.trim() }); }} />
     {!ed.tpl && acts.length > 0 && <Sec title="Activity"><ActLine acts={acts} step /></Sec>}
+    <details {...stylex.props(s.details)} open={ed.tpl || undefined}><summary {...stylex.props(s.sum)}>Details</summary><div {...stylex.props(s.detBody)}>
+    <div {...stylex.props(s.kv)}>
+      <span {...stylex.props(s.k)}>Waits for</span>
+      <div {...stylex.props(s.vals)}>{waits.map(w => <span key={w.id} {...stylex.props(s.rel)}>{!ed.tpl && finished(w) && <Icon name="check" px={12} />}{w.name}<button {...stylex.props(s.relX)} aria-label={`Stop waiting for ${w.name}`} onClick={() => edit({ waits: (x.waits || []).filter(i => i !== w.id) })}><Icon name="x" px={11} /></button></span>)}
+        {can.length > 0 && <button {...stylex.props(s.addLink)} onClick={e => setMenu({ at: e.currentTarget, kind: 'waits' })}>{waits.length ? '+' : 'Nothing · add'}</button>}</div>
+      <span {...stylex.props(s.k)}>Then</span>
+      <div {...stylex.props(s.vals)}>{unlocks.length ? unlocks.map(w => <span key={w.id} {...stylex.props(s.rel)}>{w.name}</span>) : <span {...stylex.props(s.dim)}>The end</span>}</div>
+      <span {...stylex.props(s.k)}>Needs</span>
+      <div {...stylex.props(s.vals)}>
+        <button {...stylex.props(s.tog, x.needs_doc && s.togOn)} aria-pressed={!!x.needs_doc} onClick={() => edit({ needs_doc: !x.needs_doc || undefined })}><Icon name="clip" px={13} />A file</button>
+        <button {...stylex.props(s.tog, x.needs_date && s.togOn)} aria-pressed={!!x.needs_date} onClick={() => edit({ needs_date: !x.needs_date || undefined })}><Icon name="cal" px={13} />A date</button></div>
+    </div>
+
+    <div {...stylex.props(s.kv)}><span {...stylex.props(s.k)}>Due</span>      <span {...stylex.props(s.dueBox)}><input {...stylex.props(s.days)} inputMode="numeric" value={due} placeholder="–" aria-label="Days to do it once ready" onChange={e => setDue(e.target.value.replace(/\D/g, '').slice(0, 3))} onBlur={() => { const d = Number(due) || undefined; if (d !== x.due_days) edit({ due_days: d }); }} /><span {...stylex.props(s.dim)}>days once ready</span></span>
+    </div>
     <button {...stylex.props(s.del)} onClick={del}><Icon name="bin" px={14} />Delete step</button>
+    </div></details>
     {menu?.kind === 'who' && <WhoPop at={menu.at} names={names} cur={x.who} who={who} setWho={setWho} onPick={setWhoTo} onClose={() => setMenu(null)} />}
     {menu?.kind === 'waits' && <Pop keep at={menu.at} items={can.map(y => ({ v: y.id, label: y.name, on: (x.waits || []).includes(y.id) }))}
       onPick={v => { const on = (x.waits || []).includes(v); edit({ waits: on ? (x.waits || []).filter(i => i !== v) : [...(x.waits || []), v] }); }} onClose={() => setMenu(null)} />}
   </div>;
   void LOOK;
+  if (focus) return <div {...stylex.props(s.focus)} aria-label={x.name}>{body}</div>;
   if (inline) return <div {...stylex.props(s.inline)} aria-label={x.name}>{head}{body}</div>;
   return <Side label={x.name} onClose={onClose}>{head}{body}</Side>;
+}
+
+// where the task sits: the home, the workflow, its stages, and a way into the whole workflow
+function FlowCard({ f, si, rs, onOpenFlow }: { f: Flow; si: number; rs: Step[][]; onOpenFlow?: () => void }) {
+  if (f.steps.length < 2 && !f.address) return null;
+  return <button {...stylex.props(s.fc)} onClick={onOpenFlow} disabled={!onOpenFlow}>
+    <span {...stylex.props(s.fcWords)}><b {...stylex.props(s.fcName)}>{f.address || f.name}</b><span {...stylex.props(s.dim, s.fcSub)}>{f.address ? f.name + ' · ' : ''}{si >= 0 && rs.length > 1 ? `${stageName(rs[si], si)}, stage ${si + 1} of ${rs.length}` : ''}</span></span>
+    {f.steps.length > 1 && <StageDots f={f} max={200} />}{onOpenFlow && <Icon name="chev" px={16} />}</button>;
 }
 
 const Sec = ({ title, add, children }: { title: string; add?: () => void; children: ReactNode }) =>
@@ -98,6 +113,12 @@ function WhoPop({ at, names, cur, who, setWho, onPick, onClose }: { at: HTMLElem
 }
 
 const s = stylex.create({
+  focus: { width: '100%', maxWidth: '720px', marginInline: 'auto' },
+  details: { borderTopWidth: '1px', borderTopStyle: 'solid', borderTopColor: color.line, paddingTop: space.s2 },
+  sum: { cursor: 'pointer', fontSize: size.sm, fontWeight: 600, color: color.text3, paddingBlock: space.s2 },
+  detBody: { display: 'flex', flexDirection: 'column', gap: space.s3, paddingTop: space.s2 },
+  fc: { display: 'flex', alignItems: 'center', gap: space.s4, padding: space.s4, borderWidth: 0, backgroundColor: { default: color.surface, ':hover': color.hover }, color: color.text1, fontFamily: 'inherit', textAlign: 'left', cursor: 'pointer', minWidth: 0 },
+  fcWords: { display: 'flex', flexDirection: 'column', gap: '2px', minWidth: 0, flexShrink: 1 }, fcName: { fontSize: size.md, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }, fcSub: { fontSize: size.xs, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' },
   inline: { display: 'flex', flexDirection: 'column', minHeight: 0, height: '100%', minWidth: 0 },
   head: { display: 'flex', alignItems: 'center', gap: space.s2, minHeight: '40px', paddingInline: space.s5, paddingTop: space.s3, flexShrink: 0, minWidth: 0 },
   crumb: { display: 'inline-flex', alignItems: 'center', gap: space.s2, height: '28px', paddingInline: space.s2, borderWidth: 0, backgroundColor: { default: 'transparent', ':hover': color.hover }, color: color.text2, fontFamily: 'inherit', fontSize: size.sm, cursor: 'pointer', minWidth: 0 },

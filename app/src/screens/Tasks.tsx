@@ -5,53 +5,60 @@
 import * as stylex from '@stylexjs/stylex';
 import { useEffect, useMemo, useState } from 'react';
 import { color, size, space } from '../tokens.stylex';
-import { Icon, Skeleton, Empty } from '../ui/parts';
+import { Icon, Back, Skeleton, Empty } from '../ui/parts';
 import { useBoards, PENDING, saveTpl } from '../tasks/store';
 import { look, isReady, overdue, holding, finished, dueAt, type Flow, type Step, type Tpl } from '../tasks/logic';
 import { Tabs, Group, CircleButton, NameChip, stepCal, Avatar, Pop, u } from '../tasks/ui';
 import { FlowView, health, StageDots } from '../tasks/FlowView';
 import { StepPanel } from '../tasks/StepPanel';
-import { Team } from '../tasks/Team';
-import { TemplateList, StartSheet } from '../tasks/Templates';
+import { StartSheet } from '../tasks/Templates';
 
-type Tab = 'mine' | 'flows' | 'team' | 'tpls';
+type Tab = 'mine' | 'flows';
 function useKept<T extends string>(k: string, d: T): [T, (v: T) => void] { const [v, set] = useState<T>(() => { try { return (localStorage.getItem(k) as T) || d; } catch { return d; } });
   return [v, (x: T) => { set(x); try { localStorage.setItem(k, x); } catch { /* */ } }]; }
 
 export function TasksScreen() {
-  const B = useBoards(), [tab, setTab] = useKept<Tab>('dp_ttab', 'mine'), [who, setWho] = useKept<string>('dp_twho', '');
-  const [open, setOpen] = useState<{ id: number; step?: string } | null>(null), [step, setStep] = useState<{ f: number; s: string } | null>(null), [whoAt, setWhoAt] = useState<HTMLElement | null>(null);
+  const B = useBoards(), [tab0, setTab] = useKept<Tab>('dp_ttab', 'mine'), tab: Tab = tab0 === 'flows' ? 'flows' : 'mine', [who, setWho] = useKept<string>('dp_twho', ''), [q, setQ] = useState('');
+  const [open, setOpen] = useState<{ id: number; step?: string } | null>(null), [step, setStep] = useState<{ f: number; s: string } | null>(null);
   const [start, setStart] = useState<{ t?: Tpl | null; at?: { address?: string; property_id?: number | null } } | null>(null), [editTpl, setEditTpl] = useState<Tpl | null | undefined>(undefined);
   useEffect(() => { const f = () => setStart({}); addEventListener('v2startflow', f); return () => removeEventListener('v2startflow', f); }, []);
   useEffect(() => { const take = () => { if (PENDING.open) { setOpen({ id: PENDING.open }); delete PENDING.open; } if (PENDING.start) { setStart({ at: PENDING.start }); delete PENDING.start; } };
     take(); addEventListener('v2taskspending', take); return () => removeEventListener('v2taskspending', take); }, []);
   const live = B.flows.filter(f => f.status !== 'archived'), run = live.filter(f => f.status === 'running');
   const all = useMemo(() => live.flatMap(f => f.steps.map(s => ({ f, s, lk: look(s, f.steps) }))), [live]);
-  const names = useMemo(() => [...new Set(all.map(x => (x.s.who || '').trim()).filter(Boolean))].sort(), [all]);
-  const mineOf = (x: { s: Step }) => !who || (x.s.who || '').trim().toLowerCase() === who.toLowerCase();
-  const ready = all.filter(x => x.f.status === 'running' && mineOf(x) && (isReady(x.lk) || x.lk === 'stuck'));
+  const todo = (x: X) => x.f.status === 'running' && (isReady(x.lk) || x.lk === 'stuck');
+  // everyone with something to do, busiest first, so anyone's list is one tap away
+  const ppl = useMemo(() => { const m = new Map<string, number>(); for (const x of all) { const n = (x.s.who || '').trim() || 'Anyone'; if (todo(x)) m.set(n, (m.get(n) || 0) + 1); else if (!m.has(n) && !finished(x.s)) m.set(n, 0); }
+    return [...m.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])); }, [all]);
+  const whoOf = (x: X) => (x.s.who || '').trim() || 'Anyone';
+  const ql = q.trim().toLowerCase(), match = (x: X) => !ql || [x.s.name, x.f.address, x.f.name, x.s.who].some(v => (v || '').toLowerCase().includes(ql));
+  const shown = all.filter(x => (!who || whoOf(x) === who) && match(x));
   const flow = open ? live.find(f => f.id === open.id) || null : null, stepF = step ? live.find(f => f.id === step.f) : null, stepS = stepF?.steps.find(s => s.id === step!.s);
   if (!B.loaded) return <Skeleton rows={6} />;
   if (editTpl !== undefined) { const t = editTpl, fake: Flow = { id: -(t?.id || 1), name: t?.name || 'New template', icon: t?.icon || 'check', steps: t?.steps.map(x => ({ ...x })) || [{ id: 'a', name: 'First step', who: '', waits: [] }], status: 'running', started_at: new Date().toISOString() };
     return <FlowView key={'t' + (t?.id || 'new')} tpl f={fake} onBack={() => setEditTpl(undefined)} onSaveTpl={async d => !!await saveTpl({ id: t?.id, key: t?.key, name: d.name.trim() || 'New template', icon: d.icon, steps: d.steps })} />; }
   if (flow) return <FlowView key={flow.id} f={flow} openStep={open?.step} onBack={() => setOpen(null)} />;
+  // one task open: it fills the screen; where it sits is one line at the top
+  if (stepF && stepS) return <div {...stylex.props(s.wrap)}>
+    <div {...stylex.props(s.pageTop)}><Back onClick={() => setStep(null)} label="Back to tasks" px={14}>Tasks</Back></div>
+    <div {...stylex.props(s.body)}><StepPanel key={stepF.id + stepS.id} focus f={stepF} x={stepS} onClose={() => setStep(null)} onOpenFlow={stepF.steps.length > 1 ? () => { setStep(null); setOpen({ id: stepF.id, step: stepS.id }); } : undefined} /></div></div>;
   return <div {...stylex.props(s.wrap)}>
     <div {...stylex.props(s.bar)}>
-      <Tabs on={tab} set={setTab} items={[{ v: 'mine', label: 'My tasks', n: ready.length }, { v: 'flows', label: 'Workflows', n: run.filter(f => f.steps.length > 1 || f.address).length }, { v: 'team', label: 'Team' }, { v: 'tpls', label: 'Templates' }]} />
+      <Tabs on={tab} set={setTab} items={[{ v: 'mine', label: 'Tasks', n: all.filter(todo).length, icon: 'check' }, { v: 'flows', label: 'Workflows', n: run.filter(f => f.steps.length > 1 || f.address).length, icon: 'flag' }]} />
       <button {...stylex.props(s.newBtn)} onClick={() => setStart({})}><Icon name="plus" px={16} /><span {...stylex.props(s.newWord)}>New</span></button>
     </div>
     {B.error && <div {...stylex.props(s.err)}><Icon name="warn" px={16} />{B.error}</div>}
+    {tab === 'mine' && <div {...stylex.props(s.find)}>
+      <label {...stylex.props(s.search)}><Icon name="search" px={14} /><input {...stylex.props(s.searchIn)} value={q} onChange={e => setQ(e.target.value)} placeholder="Find a task, home or person" aria-label="Find a task" />{q && <button {...stylex.props(u.x)} aria-label="Clear" onClick={() => setQ('')}><Icon name="x" px={12} /></button>}</label>
+      <div {...stylex.props(s.people)} role="radiogroup" aria-label="Whose tasks">
+        <button role="radio" aria-checked={!who} {...stylex.props(s.pChip, !who && s.pOn)} onClick={() => setWho('')}><Icon name="users" px={14} />Everyone<span {...stylex.props(s.pN)}>{all.filter(todo).length}</span></button>
+        {ppl.map(([n, c]) => <button key={n} role="radio" aria-checked={who === n} {...stylex.props(s.pChip, who === n && s.pOn)} onClick={() => setWho(who === n ? '' : n)}><Avatar name={n === 'Anyone' ? undefined : n} px={18} />{n}<span {...stylex.props(s.pN)}>{c}</span></button>)}
+      </div></div>}
     <div {...stylex.props(s.body)}>
-      {tab === 'mine' && <>{names.length > 0 && <div {...stylex.props(s.filter)}><button {...stylex.props(s.who)} aria-label="Whose tasks" onClick={e => setWhoAt(e.currentTarget)}>{who ? <Avatar name={who} /> : <Icon name="users" px={14} />}{who || 'Everyone'}<Icon name="down" px={12} /></button></div>}
-        {!live.length ? <Empty line="Nothing to do yet" action="Start a workflow" onClick={() => setStart({})} /> : <MyTasks items={all.filter(mineOf)} onOpen={x => setStep({ f: x.f.id, s: x.s.id })} />}</>}
+      {tab === 'mine' && (!live.length ? <Empty line="Nothing to do yet" action="Start a workflow" onClick={() => setStart({})} /> : <MyTasks items={shown} onOpen={x => setStep({ f: x.f.id, s: x.s.id })} searching={!!ql} />)}
       {tab === 'flows' && (live.some(f => f.steps.length > 1) ? <Flows flows={live.filter(f => f.steps.length > 1 || f.address)} onOpen={f => setOpen({ id: f.id })} /> : <Empty line="No workflows running" action="Start a workflow" onClick={() => setStart({})} />)}
-      {tab === 'team' && <Team flows={live} onStep={(f, x) => setStep({ f: f.id, s: x.id })} onPerson={p => { setWho(p); setTab('mine'); }} />}
-      {tab === 'tpls' && <TemplateList tpls={B.tpls} onStart={t => setStart({ t })} onEdit={t => setEditTpl(t)} />}
     </div>
-    {whoAt && <Pop at={whoAt} onClose={() => setWhoAt(null)} onPick={v => setWho(v === '*' ? '' : v)}
-      items={[{ v: '*', label: 'Everyone', icon: <Icon name="users" px={14} />, on: !who }, ...names.map(n => ({ v: n, label: n, icon: <Avatar name={n} />, on: n === who }))]} />}
-    {stepF && stepS && <StepPanel key={stepF.id + stepS.id} f={stepF} x={stepS} onClose={() => setStep(null)} onOpenFlow={stepF.steps.length > 1 ? () => { setStep(null); setOpen({ id: stepF.id, step: stepS.id }); } : undefined} />}
-    {start && <StartSheet tpls={B.tpls} first={start.t} at={start.at} onClose={() => setStart(null)} onStarted={f => { setStart(null); if (f && f.steps.length > 1) setOpen({ id: f.id }); }} />}
+    {start && <StartSheet tpls={B.tpls} first={start.t} at={start.at} onEditTpl={t => { setStart(null); setEditTpl(t); }} onClose={() => setStart(null)} onStarted={f => { setStart(null); if (f && f.steps.length > 1) setOpen({ id: f.id }); }} />}
   </div>;
 }
 
@@ -68,19 +75,17 @@ export function TaskRow({ f, s: x, onOpen }: { f: Flow; s: Step; onOpen: () => v
     <NameChip name={x.who} />{stepCal(f, x)}
   </div>;
 }
-function MyTasks({ items, onOpen }: { items: X[]; onOpen: (x: X) => void }) {
-  const [shut, setShut] = useKept<string>('dp_tshut2', 'waiting,done'), closed = new Set(shut.split(','));
+function MyTasks({ items, onOpen, searching }: { items: X[]; onOpen: (x: X) => void; searching?: boolean }) {
+  const [shut, setShut] = useKept<string>('dp_tshut2', 'waiting,done'), closed = new Set(searching ? [] : shut.split(','));
   const toggle = (k: string) => { const n = new Set(closed); if (n.has(k)) n.delete(k); else n.add(k); setShut([...n].join(',')); };
-  const rank = (x: X) => x.lk === 'stuck' ? 0 : overdue(x.s, x.f.steps) ? 1 : 2;
-  const now = items.filter(x => x.f.status === 'running' && (isReady(x.lk) || x.lk === 'stuck')).sort((a, b) => rank(a) - rank(b) || (dueAt(a.s) ?? 9e15) - (dueAt(b.s) ?? 9e15));
-  const waiting = items.filter(x => x.lk === 'waiting'), done = items.filter(x => x.s.state === 'done' && x.s.done_at && Date.now() - +new Date(x.s.done_at) < 30 * 864e5).sort((a, b) => +new Date(b.s.done_at!) - +new Date(a.s.done_at!));
-  return <div {...stylex.props(s.list)}>
-    {now.map(x => <TaskRow key={x.f.id + x.s.id} f={x.f} s={x.s} onOpen={() => onOpen(x)} />)}
-    {!now.length && <div {...stylex.props(u.empty)}>Nothing to do right now</div>}
-    {[{ k: 'waiting', label: 'Waiting', lk: 'waiting' as const, xs: waiting }, { k: 'done', label: 'Done', lk: 'done' as const, xs: done }].filter(g => g.xs.length).map(g => <div key={g.k} {...stylex.props(s.fold)}>
-      <Group k={g.lk} label={g.label} n={g.xs.length} open={!closed.has(g.k)} onToggle={() => toggle(g.k)} />
-      {!closed.has(g.k) && g.xs.map(x => <TaskRow key={x.f.id + x.s.id} f={x.f} s={x.s} onOpen={() => onOpen(x)} />)}</div>)}
-  </div>;
+  const soon = (a: X, b: X) => (dueAt(a.s) ?? 9e15) - (dueAt(b.s) ?? 9e15), run = items.filter(x => x.f.status === 'running');
+  const bad = run.filter(x => x.lk === 'stuck' || overdue(x.s, x.f.steps)).sort(soon), now = run.filter(x => isReady(x.lk) && !overdue(x.s, x.f.steps)).sort(soon);
+  const waiting = run.filter(x => x.lk === 'waiting'), done = items.filter(x => x.s.state === 'done' && x.s.done_at && Date.now() - +new Date(x.s.done_at) < 30 * 864e5).sort((a, b) => +new Date(b.s.done_at!) - +new Date(a.s.done_at!));
+  const groups = [{ k: 'bad', label: 'Needs attention', lk: 'stuck' as const, xs: bad }, { k: 'now', label: 'To do', lk: 'ready' as const, xs: now }, { k: 'waiting', label: 'Waiting', lk: 'waiting' as const, xs: waiting }, { k: 'done', label: 'Done', lk: 'done' as const, xs: done }].filter(g => g.xs.length);
+  if (!groups.length) return <div {...stylex.props(u.empty)}>{searching ? 'No tasks match' : 'Nothing here'}</div>;
+  return <div {...stylex.props(s.list)}>{groups.map(g => <div key={g.k} {...stylex.props(s.fold)}>
+    <Group k={g.lk} label={g.label} n={g.xs.length} open={!closed.has(g.k)} onToggle={() => toggle(g.k)} />
+    {!closed.has(g.k) && g.xs.map(x => <TaskRow key={x.f.id + x.s.id} f={x.f} s={x.s} onOpen={() => onOpen(x)} />)}</div>)}</div>;
 }
 
 // Workflows: a filled block per home with a coloured edge for its health, who's on it, what's next, and its stages
@@ -105,9 +110,16 @@ function FlowBlock({ f, onOpen }: { f: Flow; onOpen: () => void }) {
 const s = stylex.create({
   wrap: { display: 'flex', flexDirection: 'column', flexGrow: 1, minHeight: 0, minWidth: 0, height: '100%', backgroundColor: color.bg },
   bar: { display: 'flex', alignItems: 'center', gap: space.s3, paddingInline: space.s3, paddingBlock: space.s2, flexShrink: 0 },
-  newBtn: { display: 'inline-flex', alignItems: 'center', gap: space.s2, height: '36px', paddingInline: space.s4, borderWidth: 0, backgroundColor: { default: color.done, ':hover': color.done }, color: color.onColour, fontSize: size.sm, fontWeight: 700, fontFamily: 'inherit', cursor: 'pointer', flexShrink: 0 },
+  newBtn: { display: 'inline-flex', alignItems: 'center', gap: space.s2, height: '36px', paddingInline: { default: space.s4, '@media (max-width: 700px)': space.s3 }, borderWidth: 0, backgroundColor: { default: color.done, ':hover': color.done }, color: color.onColour, fontSize: size.sm, fontWeight: 700, fontFamily: 'inherit', cursor: 'pointer', flexShrink: 0 },
   newWord: { display: { default: 'inline', '@media (max-width: 700px)': 'none' } },
-  filter: { display: 'flex', justifyContent: 'flex-end', paddingInline: space.s3, paddingBottom: space.s2 },
+  find: { display: 'flex', flexDirection: 'column', gap: space.s2, paddingInline: space.s3, paddingBottom: space.s2, flexShrink: 0 },
+  search: { display: 'flex', alignItems: 'center', gap: space.s3, height: '40px', paddingInline: space.s3, backgroundColor: color.surface, color: color.text3, boxShadow: `inset 3px 0 0 ${color.accent}` },
+  searchIn: { flexGrow: 1, minWidth: 0, height: '100%', borderWidth: 0, outline: 'none', backgroundColor: 'transparent', color: color.text1, fontSize: size.md, fontFamily: 'inherit' },
+  people: { display: 'flex', gap: space.s1, overflowX: 'auto', scrollbarWidth: 'none' },
+  pChip: { display: 'inline-flex', alignItems: 'center', gap: space.s2, height: '32px', paddingInline: space.s3, flexShrink: 0, borderWidth: 0, backgroundColor: { default: color.surface, ':hover': color.hover }, color: color.text2, fontSize: size.sm, fontWeight: 600, fontFamily: 'inherit', cursor: 'pointer', whiteSpace: 'nowrap' },
+  pOn: { backgroundColor: { default: color.accent, ':hover': color.accent }, color: color.onColour },
+  pN: { opacity: 0.7, fontWeight: 700 },
+  pageTop: { display: 'flex', alignItems: 'center', height: '44px', paddingInline: space.s4, flexShrink: 0 },
   who: { display: 'inline-flex', alignItems: 'center', gap: space.s2, height: '28px', paddingInline: space.s3, borderWidth: 0, backgroundColor: { default: color.surface, ':hover': color.hover }, color: color.text2, fontSize: size.sm, fontWeight: 600, fontFamily: 'inherit', cursor: 'pointer', whiteSpace: 'nowrap' },
   body: { flexGrow: 1, minHeight: 0, overflowY: 'auto' },
   err: { display: 'flex', alignItems: 'center', gap: space.s3, height: '40px', paddingInline: space.s4, backgroundColor: color.bad, color: color.onColour, fontSize: size.sm, fontWeight: 700, flexShrink: 0 },

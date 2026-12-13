@@ -35,7 +35,7 @@ function Stages({ steps }: { steps: Step[] }) {
 }
 
 // start a workflow: pick a template (or come in with one), say which home, check the stages, start
-export function StartSheet({ tpls, first, at, onClose, onStarted }: { tpls: Tpl[]; first?: Tpl | null; at?: { address?: string; property_id?: number | null }; onClose: () => void; onStarted: (f: Flow | null) => void }) {
+export function StartSheet({ tpls, first, at, onClose, onStarted, onEditTpl }: { tpls: Tpl[]; first?: Tpl | null; at?: { address?: string; property_id?: number | null }; onClose: () => void; onStarted: (f: Flow | null) => void; onEditTpl?: (t: Tpl | null) => void }) {
   const [t, setT] = useState<Tpl | null>(first || null), [addr, setAddr] = useState(at?.address || ''), [name, setName] = useState(''), [who, setWho] = useState(''), [doc, setDoc] = useState(false), [busy, setBusy] = useState(false);
   const [blank, setBlank] = useState(false), [lines, setLines] = useState(''), [date, setDate] = useState('');
   const single = t?.key === 'task', taskT = tpls.find(x => x.key === 'task');
@@ -47,7 +47,9 @@ export function StartSheet({ tpls, first, at, onClose, onStarted }: { tpls: Tpl[
   if (!t) return <Modal title="New" onClose={onClose}>
     {taskT && <button {...stylex.props(s.pick)} onClick={() => { setBlank(true); setT(taskT); }}><span {...stylex.props(s.tIcon, s.tIconGrey)}><Icon name="plus" px={14} /></span><b {...stylex.props(u.rowName)}>Blank workflow</b><span {...stylex.props(u.grow)} /><span {...stylex.props(s.mute)}>Type the steps</span></button>}
     {tpls.map(x => <button key={x.id} {...stylex.props(s.pick)} onClick={() => setT(x)}><span {...stylex.props(s.tIcon)}><Icon name={x.icon} px={14} /></span>
-      <b {...stylex.props(u.rowName)}>{x.name}</b><span {...stylex.props(u.grow)} /><span {...stylex.props(s.mute)}>{x.key === 'task' ? '1 step' : `${x.steps.length} steps`}</span></button>)}
+      <b {...stylex.props(u.rowName)}>{x.name}</b><span {...stylex.props(u.grow)} /><span {...stylex.props(s.mute)}>{x.key === 'task' ? '1 step' : `${x.steps.length} steps`}</span>
+      {onEditTpl && x.key !== 'task' && <span role="button" tabIndex={0} {...stylex.props(u.x)} aria-label={`Change the ${x.name} template`} title="Change template" onClick={e => { e.stopPropagation(); onEditTpl(x); }} onKeyDown={e => { if (e.key === 'Enter') { e.stopPropagation(); onEditTpl(x); } }}><Icon name="pencil" px={14} /></span>}</button>)}
+    {onEditTpl && <button {...stylex.props(s.add)} onClick={() => onEditTpl(null)}><Icon name="plus" px={14} />New template</button>}
   </Modal>;
   return <Modal title={blank ? 'Blank workflow' : t.name} onClose={onClose} foot={<>
     <button {...stylex.props(u.btn)} onClick={() => first ? onClose() : (setT(null), setBlank(false))}>{first ? 'Cancel' : 'Back'}</button>
