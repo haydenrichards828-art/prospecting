@@ -58,8 +58,10 @@ export function StockFilterButton() { const s = useF(), n = count(s.f);
   return <div {...stylex.props(k.fb)}>{n > 0 && <button {...stylex.props(k.hbtn)} onClick={() => setF(blank())}>Clear</button>}
     <button {...stylex.props(k.hbtn, n > 0 && k.hbtnOn)} onClick={() => openFilters()} aria-label="Filters"><Icon name="filter" px={14} />Filters{n > 0 && <span {...stylex.props(k.n)}>{n}</span>}</button></div>; }
 
+let pendingOpen: number | null = null;
+export const openStock = (id: number) => { pendingOpen = id; };   // search opens a listing
 export function StockScreen({ store, onLead }: { store: LeadStore; onLead: (id: number) => void }) {
-  const s = useF(), [open, setOpen] = useState<number | null>(null), [filt, setFilt] = useState(false), [add, setAdd] = useState(false), [, tick] = useState(0);
+  const s = useF(), [open, setOpen] = useState<number | null>(() => { const v = pendingOpen; pendingOpen = null; return v; }), [filt, setFilt] = useState(false), [add, setAdd] = useState(false), [, tick] = useState(0);
   useEffect(() => { openFilters = () => setFilt(true); const a = () => setAdd(true); addEventListener('v2addlisting', a); return () => { openFilters = () => {}; removeEventListener('v2addlisting', a); }; }, []);
   const listings: Raw[] = isDemo() ? demoListings() : store.listings, leads: Raw[] = isDemo() ? demoData.buyers : store.all();
   const first = listings.map(t => String(firstSeen(t) || '').slice(0, 10)).filter(Boolean).sort()[0] || '';

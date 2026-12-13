@@ -17,7 +17,7 @@
     "note": "Board drag of a lead with a readable address (13 Dec). The add form itself still opens in the current app (?add=appraisal|listed) until Add person is rebuilt"
   },
   "addresses": {
-    "status": "todo",
+    "status": "v2",
     "screen": "Address book",
     "from": "js/44-address-book.js"
   },

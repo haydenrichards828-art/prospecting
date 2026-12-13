@@ -38,4 +38,5 @@ echo "26. Messages sends what the current app sends: reply, Mark done, scheduled
 echo "27. Settings sends what the current app sends (tools/settings_requests.js)"; $W node tools/settings_requests.js || ok=0
 echo "28. Stats reads what the current app reads (tools/stats_requests.js)"; $W node tools/stats_requests.js || ok=0
 echo "29. Stock sends what the current app sends (tools/stock_requests.js)"; $W node tools/stock_requests.js || ok=0
+echo "30. Search sends what the current app sends (tools/search_requests.js)"; $W node tools/search_requests.js || ok=0
 [ $ok = 1 ] && echo "All checks passed." || { echo "Something failed above."; exit 1; }
