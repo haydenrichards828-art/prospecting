@@ -310,9 +310,10 @@ const mn = stylex.create({
 });
 export type MenuItem = { v: string; label: string; dot?: string; on?: boolean };
 export function Menu({ at, items, onPick, onClose }: { at: HTMLElement; items: MenuItem[]; onPick: (v: string) => void; onClose: () => void }) {
-  const r = at.getBoundingClientRect(), left = Math.min(r.left, innerWidth - 236);
+  const r = at.getBoundingClientRect(), left = Math.min(r.left, innerWidth - 236), h = items.length * 36 + 8;
+  const top = r.bottom + 4 + h <= innerHeight - 8 ? r.bottom + 4 : Math.max(8, r.top - 4 - h);   // opens upwards when there is no room below
   return <><div {...stylex.props(mn.shade)} onClick={onClose} />
-    <div role="menu" {...stylex.props(mn.menu)} style={{ top: r.bottom + 4, left }} onKeyDown={e => { if (e.key === 'Escape') onClose(); }}>
+    <div role="menu" {...stylex.props(mn.menu)} style={{ top, left }} onKeyDown={e => { if (e.key === 'Escape') onClose(); }}>
       {items.map(x => <button key={x.v} role="menuitem" autoFocus={x.on} {...stylex.props(mn.item, x.on && mn.on)} onClick={() => onPick(x.v)}>{x.dot && <i {...stylex.props(mn.dot(x.dot))} />}{x.label}</button>)}
     </div></>;
 }

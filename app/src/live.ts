@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { newMatches } from './matches';
 import { LEADS, type Lead } from './data';
 
-const API = 'https://hywtghpfhhvbygunokca.supabase.co/functions/v1/api';
+export const API = 'https://hywtghpfhhvbygunokca.supabase.co/functions/v1/api';
 export const isDemo = () => new URLSearchParams(location.search).has('demo') || !localStorage.getItem('dp_token');
 
 type Raw = Record<string, any>;

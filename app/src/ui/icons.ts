@@ -1,5 +1,11 @@
 // Icon paths from the current app (js/01-base.js P2), so both apps draw the same icons.
 export const ICONS: Record<string, string> = {
+  "refresh": "M20 11A8.1 8.1 0 0 0 4.5 9M4 5v4h4M4 13a8.1 8.1 0 0 0 15.5 2m.5 4v-4h-4",
+  "wifi": "M12 18h.01M9.17 15.17a4 4 0 0 1 5.66 0M6.34 12.34a8 8 0 0 1 11.32 0M3.51 9.51a12 12 0 0 1 16.98 0",
+  "help": "M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01",
+  "play": "M7 4l13 8-13 8z",
+  "image": "M3 5h18v14H3zM21 15l-5-5L5 19M10 9.5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0",
+  "up": "M12 19V5M5 12l7-7 7 7",
  "phone": "M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2",
  "na": "M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2M16 3l5 5M21 3l-5 5",
  "x": "M6 6l12 12M18 6L6 18",
