@@ -1,7 +1,7 @@
 // Settings (js/03 viewSettings plus js/06, js/15, js/19, js/76 additions). Hayden's favourite screen (13 Dec): kept as
 // it is, grouped rows with a small dark tile and a coloured icon, the value and a chevron on the right. One column, as
-// now (Hayden, 13 Dec: "no one column"), so Settings scrolls like the Leads list. Integrations and Import a file still
-// open in the current app.
+// now (Hayden, 13 Dec: "no one column"), so Settings scrolls like the Leads list. Integrations opens its own page
+// (screens/Integrations.tsx); Import a file still opens in the current app.
 import * as stylex from '@stylexjs/stylex';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { color, size, space } from '../tokens.stylex';
@@ -13,6 +13,8 @@ import { box, ib, whenTxt } from '../messages/store';
 import { WhenSheet, GroupsSheet } from '../messages/settings';
 import { stopLive } from '../realtime';
 import { PhoneSetup, MacSetup } from './Messages';
+import { IntegrationsPage } from './Integrations';
+import { INT, intLoad, onInt, intOnCount } from '../integrations';
 
 type Hue = 'later' | 'bad' | 'win' | 'accent' | 'lead' | 'done' | 'grey' | 'warn';
 const RET: [string, string, number][] = [['noanswer_gap_days', 'Missed call', 3], ['noanswer_rest_days', '6 missed calls in a row', 90], ['not_interested_days', 'Not selling', 365], ['lead_closed_days', 'Lead closed or lost', 180], ['appraisal_days', 'After an appraisal', 365], ['sold_days', 'After it sells', 1095], ['recent_call_days', 'Any answered call', 7]];
@@ -28,18 +30,19 @@ function Row({ hue, icon, label, value, on, onClick }: { hue: Hue; icon: string;
     {sw ? <span {...stylex.props(k.sw, on && k.swOn)}><i {...stylex.props(k.knob, on && k.knobOn)} /></span>
       : <span {...stylex.props(k.val)}>{value}<Icon name="chev" /></span>}</button>;
 }
-const Sec = ({ title, children }: { title: string; children: ReactNode }) => <section {...stylex.props(k.sec)}><h3 {...stylex.props(k.sh)}>{title}</h3>{children}</section>;
+export const Sec = ({ title, children }: { title: string; children: ReactNode }) => <section {...stylex.props(k.sec)}><h3 {...stylex.props(k.sh)}>{title}</h3>{children}</section>;
 
 type Open = '' | 'targets' | 'return' | 'health' | 'removed' | 'tpl' | 'sheets' | 'pw' | 'phone' | 'mac' | 'when' | 'groups';
 export function SettingsScreen({ onGo }: { onGo: (to: 'booked' | 'scheduled') => void }) {
   const c = useCalls(), s: Raw = c.ov?.settings || {}, [open, setOpen] = useState<Open>(''), [ad, setAd] = useState(autodial()), [askNode, ask] = useAsk();
-  const [ov, setOv] = useState<Raw | null>(null), [tpl, setTpl] = useState<Raw[] | null>(null), [srv, setSrv] = useState<Raw | null>(box.srv), [int, setInt] = useState<Raw | null>(null);
+  const [pg, setPg] = useState(''), [ov, setOv] = useState<Raw | null>(null), [tpl, setTpl] = useState<Raw[] | null>(null), [srv, setSrv] = useState<Raw | null>(box.srv), [int, setInt] = useState<Raw | null>(INT.x);
   const loadTpl = () => (isDemo() ? Promise.resolve({ rows: DEMO_TPL }) : send('templates', {})).then(t => setTpl(t.rows || [])).catch(() => setTpl([]));
   useEffect(() => { refreshCalls(); loadTpl();
     if (isDemo()) return;
     send('overview', {}).then(setOv).catch(() => {});
     ib('load').then(d => { box.srv = d; setSrv(d); }).catch(() => {});
-    send('list', {}, { fn: 'integrations' }).then(setInt).catch(() => {}); }, []);
+    intLoad(); }, []);
+  useEffect(() => onInt(() => setInt(INT.x)), []);
   const pend = ((ov?.versions || []) as Raw[]).filter(v => !v.approved)[0];
   const flip = () => { const v = !ad; setAd(v); try { localStorage.setItem('dp_autodial', v ? '1' : '0'); } catch { /* private */ } toast(v ? 'Auto dial is on' : 'Auto dial is off'); };
   const regen = async () => { if (!(await ask("Rebuild today's list now? It takes about a minute.", 'Rebuild'))) return; toast('Building list');
@@ -50,8 +53,12 @@ export function SettingsScreen({ onGo }: { onGo: (to: 'booked' | 'scheduled') =>
   const vote = async (yes: boolean) => { try { await (yes ? send('approve_version', { version: pend.version }) : send('reject_version', { version: pend.version })); } catch (e) { return toast((e as Error).message); }
     toast(yes ? `Version ${pend.version} is live from tomorrow's list` : 'Proposal rejected'); setOv(o => ({ ...o, versions: (o?.versions || []).map((v: Raw) => v.version === pend.version ? { ...v, approved: true } : v) })); };
   const ph = srv?.phone, phTxt = ph ? (ph.kind === 'android' ? 'Android' : 'iPhone') + (ph.last ? ', working' : ', waiting') : 'Not set up';
-  const intOn = int ? [int.calendar?.on, int.workmail?.addr, int.leadform?.on, srv?.phone, srv?.connected, int.linear?.on, int.dncr?.on].filter(Boolean).length + ' on' : '';
+  const intOn = intOnCount(int, srv);
   const close = () => setOpen('');
+  const sheets = <>
+    {open === 'phone' && <PhoneSetup onClose={() => { close(); if (!isDemo()) ib('load').then(d => { box.srv = d; setSrv(d); }).catch(() => {}); }} />}
+    {open === 'mac' && <MacSetup onClose={close} />}</>;
+  if (pg === 'int') return <><IntegrationsPage onBack={() => setPg('')} onPhone={() => setOpen('phone')} onMac={() => setOpen('mac')} leads={INT.leads} />{sheets}</>;
   return <div {...stylex.props(k.page)}>
     {pend && <div {...stylex.props(k.ver)}><span {...stylex.props(k.tile, k.accent)}><Icon name="trend" /></span><span {...stylex.props(k.grow)}><b>A better call order is ready</b><span {...stylex.props(k.dim, k.block)}>{weightsPlain(pend)}</span></span>
       <button {...stylex.props(k.btn)} onClick={() => vote(false)}>Not now</button><button {...stylex.props(k.btn, k.btnBlue)} onClick={() => vote(true)}>Use it</button></div>}
@@ -78,7 +85,7 @@ export function SettingsScreen({ onGo }: { onGo: (to: 'booked' | 'scheduled') =>
           <Row hue="accent" icon="msg" label="Message templates" value={tpl ? String(tpl.length) : ''} onClick={() => setOpen('tpl')} />
           <Row hue="accent" icon="send" label="Scheduled and sent texts" onClick={() => onGo('scheduled')} />
           <Row hue="grey" icon="clock" label="Texting hours" value={s.quiet_start ? `${t12(s.quiet_start)} to ${t12(s.quiet_end)}` : ''} onClick={() => setOpen('targets')} /></Sec>
-        <Sec title="Integrations"><Row hue="done" icon="send" label="Integrations" value={intOn} onClick={() => oldApp('tab=settings&do=integrations')} /></Sec>
+        <Sec title="Integrations"><Row hue="done" icon="send" label="Integrations" value={intOn} onClick={() => setPg('int')} /></Sec>
         <Sec title="Data">
           <Row hue="warn" icon="plus" label="Import a file" onClick={() => oldApp('tab=settings&do=import')} />
           <Row hue="win" icon="plus" label="Import leads from Google Sheets" onClick={() => setOpen('sheets')} /></Sec>
@@ -94,8 +101,7 @@ export function SettingsScreen({ onGo }: { onGo: (to: 'booked' | 'scheduled') =>
     {open === 'tpl' && <TemplatesSheet rows={tpl || []} reload={loadTpl} onClose={close} />}
     {open === 'sheets' && <SheetsImport onClose={close} />}
     {open === 'pw' && <PasswordSheet onClose={close} />}
-    {open === 'phone' && <PhoneSetup onClose={() => { close(); if (!isDemo()) ib('load').then(d => { box.srv = d; setSrv(d); }).catch(() => {}); }} />}
-    {open === 'mac' && <MacSetup onClose={close} />}
+    {sheets}
     {open === 'when' && <WhenSheet onClose={close} />}
     {open === 'groups' && <GroupsSheet onClose={close} />}
     {askNode}
@@ -226,7 +232,7 @@ function PasswordSheet({ onClose }: { onClose: () => void }) {
     <Buttons left="Cancel" right="Change password" onLeft={onClose} onRight={go} /></Sheet>;
 }
 
-const k = stylex.create({
+export const k = stylex.create({
   page: { display: 'flex', flexDirection: 'column', gap: space.s4, height: '100%', minHeight: 0, overflowY: 'auto', paddingBottom: space.s5 },
   cols: { display: 'flex', flexDirection: 'column', gap: space.s4 },
   col: { display: 'flex', flexDirection: 'column', gap: space.s4 },

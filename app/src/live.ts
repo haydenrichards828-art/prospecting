@@ -83,7 +83,10 @@ export async function send(action: string, body: Raw, opt: boolean | { keepalive
   let r: Response;
   try { r = await fetch(API.replace(/\/api$/, '/' + fn), { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-session': localStorage.getItem('dp_token') || '' }, body: JSON.stringify({ action, ...body, op }), keepalive }); }
   catch { throw new Error("Can't reach the server. Check your signal."); }
-  const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || 'Something went wrong'); return j; }
+  const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || 'Something went wrong'); if (fn !== 'integrations') sent?.(action, body); return j; }
+// told after each change goes through (integrations sends events out from here)
+let sent: ((action: string, body: Raw) => void) | null = null;
+export const onSent = (f: (action: string, body: Raw) => void) => { sent = f; };
 export type Act = { label: string; run: () => void };
 let toastFn: (m: string, a?: Act) => void = () => {};
 export const onToast = (f: (m: string, a?: Act) => void) => { toastFn = f; };

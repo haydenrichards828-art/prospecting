@@ -48,10 +48,10 @@
   "from": "js/73-note-files.js"
  },
  "blds": {
-  "status": "v2",
+  "status": "current",
   "screen": "Card drops",
   "from": "js/16-glmap.js",
-  "note": "Not needed: the signed in app draws house shapes from the map tile files; blds only fed the current demo. The new demo shows no house shapes (13 Dec)"
+  "note": "Only the current demo sends it (house shapes for made up homes). Signed in, both versions draw house shapes from the map tile files, so the new version never needs it (13 Dec)"
  },
  "building_sales": {
   "status": "v2",
@@ -157,10 +157,10 @@
   "from": "js/73-note-files.js"
  },
  "fire": {
-  "status": "todo",
+  "status": "v2",
   "screen": "Settings",
   "from": "js/76-integrations.js",
-  "note": "Integrations and Import a file: Settings rows open the current app (?tab=settings&do=integrations|import)"
+  "note": "Events out to Slack, Zapier and Notion after a change goes through (13 Dec); tools/fire_requests.js"
  },
  "fu_time": {
   "status": "v2",
@@ -269,16 +269,16 @@
   "from": "index.html"
  },
  "off": {
-  "status": "todo",
+  "status": "v2",
   "screen": "Settings",
   "from": "js/76-integrations.js",
-  "note": "Integrations and Import a file: Settings rows open the current app (?tab=settings&do=integrations|import)"
+  "note": "Integrations page (13 Dec); tools/integrations_requests.js"
  },
  "on": {
-  "status": "todo",
+  "status": "v2",
   "screen": "Settings",
   "from": "js/76-integrations.js",
-  "note": "Integrations and Import a file: Settings rows open the current app (?tab=settings&do=integrations|import)"
+  "note": "Integrations page (13 Dec); tools/integrations_requests.js"
  },
  "outcome": {
   "status": "v2",
@@ -376,10 +376,10 @@
   "from": "js/23-leads-pipeline.js"
  },
  "save": {
-  "status": "todo",
+  "status": "v2",
   "screen": "Settings",
   "from": "js/41-teams.js, js/76-integrations.js",
-  "note": "Integrations and Import a file: Settings rows open the current app (?tab=settings&do=integrations|import)"
+  "note": "Integrations page and the work email asked for on the first Hand over (13 Dec); tools/integrations_requests.js"
  },
  "save_contact": {
   "status": "v2",
@@ -494,10 +494,10 @@
   "from": "js/03-leads-pipeline-settings.js, js/05-messages-sidebar.js, index.html"
  },
  "test": {
-  "status": "todo",
+  "status": "v2",
   "screen": "Settings",
   "from": "js/76-integrations.js",
-  "note": "Integrations and Import a file: Settings rows open the current app (?tab=settings&do=integrations|import)"
+  "note": "Send a test for Slack, Zapier and Notion (13 Dec). New version only: the current button runs the Website enquiries test instead (js/76 defines int76test twice); tools/fire_requests.js"
  },
  "today": {
   "status": "v2",

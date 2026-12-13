@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Frame, Brand, NavItem, Grow, HeadButton } from './ui/parts';
 import { LeadsList, LeadPanel } from './screens/Leads';
-import { useLeads, onToast, type Act } from './live';
+import { useLeads, onToast, type Act, type Raw } from './live';
 import { Empty, Skeleton, Toast } from './ui/parts';
 import { PipelineList, DealPanel } from './screens/Pipeline';
 import { Board, type Pick } from './screens/Board';
@@ -26,6 +26,8 @@ import { StockScreen, StockFilterButton, openStock } from './screens/Stock';
 import { SearchBox, SearchResults } from './screens/Search';
 import { ColourEditor } from './screens/ColourEditor';
 import { DropsBar } from './drops/bar';
+import { INT, startInt } from './integrations';
+import { WorkmailHost } from './screens/Integrations';
 const DropsScreen = lazy(() => import('./screens/Drops').then(m => ({ default: m.DropsScreen })));
 import { applyColours } from './colours';
 
@@ -48,6 +50,8 @@ export default function App() {
   const allLeads = useMemo(() => leads.all(), [leads.data, leads.more]);   // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { const t = startTodayPoll(); return () => clearInterval(t); }, []);
   useEffect(() => { known.listings = leads.listings; }, [leads.listings]);
+  useEffect(() => { INT.leads = () => [...(leads.data || []), ...leads.more].map(l => leads.raw(l.id) || l) as Raw[]; });
+  useEffect(() => { startInt(); }, []);
   useEffect(() => { startLive(t => { if (t === 'leads') leads.refresh(); else loadPipe(); }); });
   useEffect(() => { const f = (e: Event) => toLead((e as CustomEvent).detail); addEventListener('v2lead', f); return () => removeEventListener('v2lead', f); });
   const toLead = (id: number) => { leads.refresh(); setSq(''); setTab('leads'); setPick({ lead: id }); };
@@ -79,6 +83,7 @@ export default function App() {
       onDone={w => { if (w === 'callback') refreshCalls(); else { leads.refresh(); if (w !== 'lead') loadPipe(); } }} />
     <TextHost listings={leads.listings} onLater={pid => openLater(pid)} />
     <LaterHost />
+    <WorkmailHost />
     <Reminders leads={allLeads} callbacks={cnavCalls.callbacks} pipe={pipe} hide={tab === 'leads'} onOpen={id => { setSq(''); setTab('leads'); setPick(id != null ? { lead: id } : {}); }} />
     {msg && <Toast text={msg.m} act={msg.a} onDone={() => setMsg(null)} />}
     {searching ? <SearchResults q={sq} store={leads} onLead={toLead} onListing={id => { openStock(id); go('stock'); }} />
