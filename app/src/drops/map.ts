@@ -266,7 +266,7 @@ let slidEnd = 0, gIds = new Set<number>();
 // finger turns green as you go, following the road round corners and onto the next street, and every house beside the
 // green road turns green too, not only the ones on the drop list (card drops go in every letterbox). Letting go marks them
 // all dropped, with Undo. A tap still highlights the street. What was coloured stays green on this device for 60 days.
-const PK = 'dp_paint2', KEEP = 60 * 864e5;
+const PK = 'dp_paint3', KEEP = 60 * 864e5;
 type Stroke = { at: number; p: number[][] };
 const strokes = (): Stroke[] => { try { return (JSON.parse(localStorage.getItem(PK) || '[]') as Stroke[]).filter(x => Date.now() - x.at < KEEP); } catch { return []; } };
 // close ends join up (Hayden, 13 Dec: "if they are close the gap should be filled"): any two green line ends within 30 m
@@ -292,7 +292,7 @@ function homesInView(m: GLMap): Home[] { const out: Home[] = [], seen = new Set<
 // that road's own bends from the last point, and draws the green straight onto the screen, with no waiting on the map.
 // Houses within about 40 m are coloured the moment the green passes them. Letting go saves the green line onto the map.
 type Road = { p: number[][]; at: number[] };
-const NOT_ROAD = /^(rail|transit|ferry|aerialway|path|track|bridleway|cycleway|footway|steps)$/;
+const NOT_ROAD = /^(rail|transit|ferry|aerialway|path|track|bridleway|cycleway|footway|steps|service|raceway|busway|bus_guideway)$/;   // streets only: no driveways, car parks or footpaths
 function roadsOnScreen(m: GLMap): Road[] { const ids = m.getStyle().layers.filter((l: Raw) => l['source-layer'] === 'transportation' && l.type === 'line').map(l => l.id), out: Road[] = [];
   const add = (c: number[][]) => { if (c.length < 2) return; const p = c.map(q => { const v = m.project(q as [number, number]); return [v.x, v.y]; }), at = [0];
     for (let i = 1; i < p.length; i++) at.push(at[i - 1] + Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1])); out.push({ p, at }); };
@@ -306,7 +306,7 @@ function snap(R: Road[], x: number, y: number) { let best = { r: -1, s: 0, d: In
     if (d < best.d) best = { r: ri, s: rd.at[i - 1] + t * (rd.at[i] - rd.at[i - 1]), d, x: qx, y: qy }; } });
   return best; }
 function slideSetup(m: GLMap) {
-  type Cur = { R: Road[]; homes: { h: Home; x: number; y: number }[]; grid: Map<string, number[]>; rpx: number; pts: number[][]; by: number[]; dir: number; last: { r: number; s: number } | null; moved: boolean; px: { x: number; y: number }; done: Set<number>; ids: Set<number>; svg: SVGSVGElement; line: SVGPolylineElement };
+  type Cur = { R: Road[]; homes: { h: Home; x: number; y: number }[]; grid: Map<string, number[]>; rpx: number; pts: number[][]; by: number[]; dir: number; last: { r: number; s: number } | null; moved: boolean; px: { x: number; y: number }; done: Set<number>; ids: Set<number>; svg: SVGSVGElement; line: SVGPathElement };
   let cur: Cur | null = null;
   const NS = 'http://www.w3.org/2000/svg', CELL = 40;
   const width = () => { const z = m.getZoom(); return z <= 12 ? 4 : z <= 16 ? 4 + (z - 12) * 1.25 : z <= 18 ? 9 + (z - 16) * 2.5 : 14; };
@@ -314,13 +314,13 @@ function slideSetup(m: GLMap) {
     for (let i = gx - k; i <= gx + k; i++) for (let j = gy - k; j <= gy + k; j++) for (const n of c.grid.get(i + ':' + j) || []) { if (c.done.has(n)) continue; const o = c.homes[n];
       if (Math.hypot(o.x - x, o.y - y) > c.rpx) continue; c.done.add(n); c.by[n] = c.pts.length - 1; let any = false; for (const id of o.h.ids) if (!hDropped(id)) { c.ids.add(id); any = true; }
       if (any && o.h.fid != null && m.getSource('bld')) m.setFeatureState({ source: 'bld', sourceLayer: o.h.layer!, id: o.h.fid }, { d: true }); } };
-  const addPt = (x: number, y: number) => { const c = cur!, prev = c.pts[c.pts.length - 1]; c.pts.push([x, y]);
+  const addPt = (x: number, y: number) => { const c = cur!, p0 = c.pts[c.pts.length - 1], prev = p0 && !Number.isNaN(p0[0]) ? p0 : undefined; c.pts.push([x, y]);
     // colour along the new piece in small steps, so a fast flick still catches every house
     if (prev) { const L = Math.hypot(x - prev[0], y - prev[1]), n = Math.max(1, Math.ceil(L / 10)); for (let i = 1; i <= n; i++) colourNear(prev[0] + (x - prev[0]) * i / n, prev[1] + (y - prev[1]) * i / n); } else colourNear(x, y); };
   // going back over the green rubs it out (Hayden, 13 Dec): a snapped point back on the last stretch of the line cuts the
   // line there, and houses only the cut part reached go back to how they were
   const back = (x: number, y: number, loose = false) => { const c = cur!, P = c.pts; if (P.length < 3) return false; let run = 0;
-    for (let i = P.length - 2; i >= 0 && run < 400; i--) { const a = P[i], b = P[i + 1], dx = b[0] - a[0], dy = b[1] - a[1], L = dx * dx + dy * dy; run += Math.sqrt(L);
+    for (let i = P.length - 2; i >= 0 && run < 400; i--) { if (Number.isNaN(P[i][0]) || Number.isNaN(P[i + 1][0])) break; const a = P[i], b = P[i + 1], dx = b[0] - a[0], dy = b[1] - a[1], L = dx * dx + dy * dy; run += Math.sqrt(L);
       const t = L ? Math.max(0, Math.min(1, ((x - a[0]) * dx + (y - a[1]) * dy) / L)) : 0, qx = a[0] + t * dx, qy = a[1] + t * dy, endP = P[P.length - 1];
       // only when the finger is really back over the line: a fair way behind the end, not just a wobble at the tip
       if (Math.hypot(x - qx, y - qy) > Math.max(8, width()) || (!loose && (run - t * Math.sqrt(L) < 14 || Math.hypot(x - endP[0], y - endP[1]) < 12))) continue;
@@ -329,30 +329,34 @@ function slideSetup(m: GLMap) {
         if (o.h.fid != null && m.getSource('bld')) m.setFeatureState({ source: 'bld', sourceLayer: o.h.layer!, id: o.h.fid }, { d: o.h.ids.every(hDropped) }); });
       const z = snap(c.R, qx, qy); if (z.r >= 0) c.last = { r: z.r, s: z.s }; return true; }
     return false; };
-  const follow = (x: number, y: number) => { const c = cur!, q = snap(c.R, x, y); if (q.r < 0 || q.d > 40) return;
-    const draw = () => c.line.setAttribute('points', c.pts.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' '));
+  // a break in the line: lifting onto a road that doesn't meet the last one starts a new piece instead of a straight jump
+  const BRK = [NaN, NaN], isBrk = (p: number[]) => Number.isNaN(p[0]);
+  const draw = () => { const c = cur!; let d = '', pen = false; for (const p of c.pts) { if (isBrk(p)) { pen = false; continue; } d += (pen ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1); pen = true; } c.line.setAttribute('d', d); };
+  const bends = (rd: Road, a: number, b: number) => { if (b > a) { for (let i = 0; i < rd.p.length; i++) if (rd.at[i] > a && rd.at[i] < b) addPt(rd.p[i][0], rd.p[i][1]); }
+    else { for (let i = rd.p.length - 1; i >= 0; i--) if (rd.at[i] < a && rd.at[i] > b) addPt(rd.p[i][0], rd.p[i][1]); } };
+  const follow = (x: number, y: number) => { const c = cur!, q = snap(c.R, x, y); if (q.r < 0 || q.d > 25) return;
     // turning round on the same road: rub out back to the finger (or wait if the finger isn't over the line yet)
     if (c.last && c.last.r === q.r && c.dir && Math.sign(q.s - c.last.s) === -c.dir && Math.abs(q.s - c.last.s) > 1) { if (back(q.x, q.y, true)) draw(); return; }
-    if (back(q.x, q.y)) { c.line.setAttribute('points', c.pts.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ')); return; }
-    if (c.last && c.last.r === q.r) { const rd = c.R[q.r], a = c.last.s, b = q.s, up = b > a;   // the road's own bends between the last point and this one
-      if (up) { for (let i = 0; i < rd.p.length; i++) if (rd.at[i] > a && rd.at[i] < b) addPt(rd.p[i][0], rd.p[i][1]); }
-      else { for (let i = rd.p.length - 1; i >= 0; i--) if (rd.at[i] < a && rd.at[i] > b) addPt(rd.p[i][0], rd.p[i][1]); } }
-    if (c.last && c.last.r === q.r && Math.abs(q.s - c.last.s) > 1) c.dir = Math.sign(q.s - c.last.s); else if (!c.last || c.last.r !== q.r) c.dir = 0;
-    addPt(q.x, q.y); c.last = { r: q.r, s: q.s }; c.line.setAttribute('points', c.pts.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ')); };
-  const start = (e: Raw) => { if (!HL.on || S.walk) return; const R = roadsOnScreen(m), q = snap(R, e.point.x, e.point.y); if (q.r < 0 || q.d > 24) return;
+    if (back(q.x, q.y)) { draw(); return; }
+    if (c.last && c.last.r === q.r) { bends(c.R[q.r], c.last.s, q.s); if (Math.abs(q.s - c.last.s) > 1) c.dir = Math.sign(q.s - c.last.s); }
+    else if (c.last) { // onto another road: carry on only where the two roads meet (the last point is on, or right by, the new road)
+      const end = c.pts[c.pts.length - 1], j = snap([c.R[q.r]], end[0], end[1]);
+      if (j.d <= Math.max(6, width())) { addPt(j.x, j.y); bends(c.R[q.r], j.s, q.s); } else c.pts.push(BRK); c.dir = 0; }
+    addPt(q.x, q.y); c.last = { r: q.r, s: q.s }; draw(); };
+  const start = (e: Raw) => { if (!HL.on || S.walk) return; const R = roadsOnScreen(m), q = snap(R, e.point.x, e.point.y); if (q.r < 0 || q.d > 20) return;
     m.dragPan.disable();
     const lat = m.getCenter().lat, mpp = 40075016.686 * Math.cos(lat * Math.PI / 180) / (512 * 2 ** m.getZoom());
     const homes = homesInView(m).map(h => { const v = m.project(h.pt as [number, number]); return { h, x: v.x, y: v.y }; }), grid = new Map<string, number[]>();
     homes.forEach((o, n) => { const k = Math.floor(o.x / CELL) + ':' + Math.floor(o.y / CELL); const a = grid.get(k); if (a) a.push(n); else grid.set(k, [n]); });
     const svg = document.createElementNS(NS, 'svg') as SVGSVGElement; svg.setAttribute('style', 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1');
-    const line = document.createElementNS(NS, 'polyline') as SVGPolylineElement; line.setAttribute('fill', 'none'); line.setAttribute('stroke', MAP.painted); line.setAttribute('stroke-width', String(width()));
+    const line = document.createElementNS(NS, 'path') as SVGPathElement; line.setAttribute('fill', 'none'); line.setAttribute('stroke', MAP.painted); line.setAttribute('stroke-width', String(width()));
     line.setAttribute('stroke-linecap', 'round'); line.setAttribute('stroke-linejoin', 'round'); svg.appendChild(line); m.getCanvasContainer().appendChild(svg);
     cur = { R, homes, grid, rpx: 40 / mpp, pts: [], by: [], dir: 0, last: null, moved: false, px: e.point, done: new Set(), ids: new Set(), svg, line }; follow(e.point.x, e.point.y); };
   const move = (e: Raw) => { if (!cur) return; if (!cur.moved && Math.hypot(e.point.x - cur.px.x, e.point.y - cur.px.y) < 6) return; cur.moved = true; follow(e.point.x, e.point.y); };
   const end = () => { if (!cur) return; const c = cur; cur = null; m.dragPan.enable();
     if (!c.moved) { c.svg.remove(); return; } slidEnd = Date.now();
-    const p = c.pts.map(q => { const v = m.unproject([q[0], q[1]]); return [+v.lng.toFixed(6), +v.lat.toFixed(6)]; });
-    doStep({ lines: p.length > 1 ? [{ at: Date.now(), p }] : [], ids: [...c.ids] });
+    const pieces: number[][][] = [[]]; for (const q of c.pts) { if (isBrk(q)) { pieces.push([]); continue; } const v = m.unproject([q[0], q[1]]); pieces[pieces.length - 1].push([+v.lng.toFixed(6), +v.lat.toFixed(6)]); }
+    doStep({ lines: pieces.filter(p => p.length > 1).map(p => ({ at: Date.now(), p })), ids: [...c.ids] });
     m.once('idle', () => c.svg.remove()); setTimeout(() => c.svg.remove(), 1500); };
   m.on('mousedown', start); m.on('mousemove', move); m.on('mouseup', end);
   m.on('touchstart', e => { if ((e.originalEvent as TouchEvent).touches.length === 1) start(e); }); m.on('touchmove', move); m.on('touchend', end); m.on('touchcancel', end); }
