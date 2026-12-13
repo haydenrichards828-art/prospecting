@@ -4,7 +4,7 @@
 import * as stylex from '@stylexjs/stylex';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { color, size, space } from '../tokens.stylex';
-import { Icon, Back, Menu } from '../ui/parts';
+import { Icon, Back, Bin, Menu } from '../ui/parts';
 import { isDemo, toast, API, type Raw } from '../live';
 import { OUT } from '../calls/logic';
 import D from '../support/data.json';
@@ -96,7 +96,7 @@ function Report({ from }: { from: string }) {
     <div {...stylex.props(s.col, s.form)} onDragOver={e => e.preventDefault()} onDrop={e => { e.preventDefault(); take(e.dataTransfer.files[0]); }}>
       <input {...stylex.props(s.title)} placeholder={f.kind === 'idea' ? 'Your idea in a few words' : f.kind === 'question' ? 'Your question' : 'What went wrong?'} aria-label="Title" autoComplete="off" value={f.title} onChange={e => setF({ ...f, title: e.target.value })} onKeyDown={e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) send(); }} />
       <textarea {...stylex.props(s.what)} placeholder="Add more detail…" aria-label="More detail" value={f.what} onChange={e => setF({ ...f, what: e.target.value })} onKeyDown={e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); send(); } }} />
-      {f.shot ? <div {...stylex.props(s.att)}><img src={f.shot} alt="" {...stylex.props(s.attImg)} /><span {...stylex.props(s.grow)}><b {...stylex.props(s.block)}>{f.shotName || 'Screenshot'}</b><span {...stylex.props(s.dim)}>{kb(f.shotSize || f.shot.length * 0.75)}</span></span><button {...stylex.props(s.ib)} onClick={() => setF({ ...f, shot: null })} aria-label="Remove the screenshot" title="Remove"><Icon name="bin" /></button></div>
+      {f.shot ? <div {...stylex.props(s.att)}><img src={f.shot} alt="" {...stylex.props(s.attImg)} /><span {...stylex.props(s.grow)}><b {...stylex.props(s.block)}>{f.shotName || 'Screenshot'}</b><span {...stylex.props(s.dim)}>{kb(f.shotSize || f.shot.length * 0.75)}</span></span><Bin onClick={() => setF({ ...f, shot: null })} label="Remove the screenshot" /></div>
         : <button {...stylex.props(s.drop)} onClick={() => file.current?.click()}><Icon name="image" />Drop a screenshot, paste it, or browse</button>}
       <div {...stylex.props(s.bar)}>{chip('kind')}{chip('screen')}{chip('urg')}<span {...stylex.props(s.grow)} /><button {...stylex.props(s.send, sent && s.sent)} disabled={busy} onClick={send} aria-label="Send to Hayden" title="Send (Ctrl Enter)"><Icon name={sent ? 'check' : 'up'} px={20} /></button></div>
       <input ref={file} type="file" accept="image/*" hidden onChange={e => { take(e.target.files?.[0]); e.target.value = ''; }} />
@@ -239,7 +239,6 @@ const s = stylex.create({
   drop: { height: '44px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: space.s3, borderWidth: 0, backgroundColor: { default: color.surface, ':hover': color.hover }, color: color.text3, fontSize: size.sm, cursor: 'pointer', fontFamily: 'inherit' },
   att: { display: 'flex', alignItems: 'center', gap: space.s3, padding: space.s3, backgroundColor: color.surface },
   attImg: { width: '48px', height: '48px', objectFit: 'cover' },
-  ib: { width: '36px', height: '36px', display: 'grid', placeItems: 'center', borderWidth: 0, backgroundColor: { default: color.raised2, ':hover': color.hover }, color: color.text1, cursor: 'pointer', flexShrink: 0 },
   bar: { display: 'flex', alignItems: 'center', gap: '2px', padding: space.s3, backgroundColor: color.surface },
   chip: { height: '32px', paddingInline: space.s3, display: 'inline-flex', alignItems: 'center', gap: space.s2, borderWidth: 0, backgroundColor: { default: color.raised2, ':hover': color.hover }, color: color.text1, fontSize: size.sm, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' },
   chipNil: { color: color.text3 },

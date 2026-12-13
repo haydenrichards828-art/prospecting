@@ -26,6 +26,19 @@ export function Back({ onClick, label, children, sub, px = 18, rich }: { onClick
   return <button type="button" {...stylex.props(bk.b, rich && bk.tall)} onClick={onClick} aria-label={label}><span {...stylex.props(bk.ic)}><Icon name="back" px={px} /></span>{children != null && <span {...stylex.props(rich ? bk.rich : bk.t)}>{children}</span>}{sub != null && sub !== '' && <span {...stylex.props(bk.sub)}>{sub}</span>}</button>;
 }
 
+// Bin (HAY-108, Hayden 13 Dec "do the same thing with the bin icons"): a bin is just the icon, no box behind it, not even
+// on hover. Grey at rest, red under the finger or pointer. Every bin in the app uses this part.
+const bn = stylex.create({
+  b: { display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: space.s2, flexShrink: 0, height: '36px', minWidth: '36px', padding: 0, borderWidth: 0,
+    backgroundColor: 'transparent', color: { default: color.text3, ':hover': color.badText }, font: 'inherit', fontSize: size.sm, fontWeight: 600, cursor: 'pointer',
+    opacity: { default: 1, ':active': 0.7 }, outline: { default: 'none', ':focus-visible': `2px solid ${color.accent}` } },
+  small: { height: '24px', minWidth: '28px' },
+  word: { color: { default: color.badText, ':hover': color.badText }, paddingInline: space.s1 },
+});
+export function Bin({ onClick, label, px = 16, small, children }: { onClick: (e: React.MouseEvent) => void; label: string; px?: number; small?: boolean; children?: ReactNode }) {
+  return <button type="button" {...stylex.props(bn.b, small && bn.small, children != null && bn.word)} onClick={onClick} aria-label={children != null ? undefined : label} title={label}><Icon name="bin" px={px} />{children}</button>;
+}
+
 const press = { transitionProperty: 'background-color, transform', transitionDuration: motion.quick, transitionTimingFunction: motion.ease, ':active': { transform: 'scale(0.97)' } } as const;
 
 // ---- frame ----

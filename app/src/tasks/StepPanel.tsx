@@ -3,7 +3,7 @@
 import * as stylex from '@stylexjs/stylex';
 import { useRef, useState } from 'react';
 import { color, size, space } from '../tokens.stylex';
-import { Icon } from '../ui/parts';
+import { Icon, Bin } from '../ui/parts';
 import { toast } from '../live';
 import { stepAct, setSteps, addFile, removeFile, openFile, B } from './store';
 import { look, finished, overdue, dueText, people, when, ACT, type Flow, type Step } from './logic';
@@ -61,7 +61,7 @@ export function StepPanel({ f, x, onClose, onOpenFlow, stuckNow }: { f: Flow; x:
       <input ref={pick} type="file" hidden accept=".pdf,.doc,.docx,.xls,.xlsx,.txt,image/*" onChange={e => { const fl = e.target.files?.[0]; e.target.value = ''; if (fl) addFile(f, x.id, fl); }} />
       {acts.length > 0 && <Sec title="Activity">{acts.map((a, i) => <div key={i} {...stylex.props(s.act)}><span>{ACT[a.what] || a.what}{a.detail ? ' · ' + a.detail : ''}</span><span {...stylex.props(s.dim)}>{when(a.at)}</span></div>)}</Sec>}
     </div>
-    <div {...stylex.props(s.foot)}><button {...stylex.props(s.del)} onClick={del}><Icon name="bin" px={14} />Delete step</button></div>
+    <div {...stylex.props(s.foot)}><Bin onClick={del} label="Delete step" px={14}>Delete step</Bin></div>
     {menu?.kind === 'status' && <Pop at={menu.at} items={statuses} onPick={setStatus} onClose={() => setMenu(null)} />}
     {menu?.kind === 'who' && <WhoPop at={menu.at} names={names} cur={x.who} who={who} setWho={setWho} onPick={v => stepAct(f, x.id, { who: v })} onClose={() => setMenu(null)} />}
     {menu?.kind === 'waits' && <Pop keep at={menu.at} items={can.map(y => ({ v: y.id, label: y.name, icon: <StatusIcon k={look(y, f.steps)} />, on: (x.waits || []).includes(y.id) }))}
@@ -109,6 +109,5 @@ const s = stylex.create({
   none: { fontSize: size.sm, color: color.text3, paddingInline: space.s2, paddingBlock: space.s2 },
   act: { display: 'flex', justifyContent: 'space-between', gap: space.s3, fontSize: size.sm, color: color.text2, paddingInline: space.s2, paddingBlock: '5px' },
   foot: { display: 'flex', paddingInline: space.s4, paddingBlock: space.s3, borderTopWidth: '1px', borderTopStyle: 'solid', borderTopColor: color.line, flexShrink: 0 },
-  del: { display: 'inline-flex', alignItems: 'center', gap: space.s2, height: '28px', paddingInline: space.s3, borderWidth: 0, borderRadius: '6px', backgroundColor: { default: 'transparent', ':hover': color.hover }, color: color.badText, fontSize: size.sm, fontFamily: 'inherit', cursor: 'pointer' },
   whoIn: { padding: space.s2 },
 });

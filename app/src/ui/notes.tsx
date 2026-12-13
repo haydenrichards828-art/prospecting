@@ -5,7 +5,7 @@
 import * as stylex from '@stylexjs/stylex';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { color, size, space } from '../tokens.stylex';
-import { Icon } from './parts';
+import { Icon, Bin } from './parts';
 import type { Note } from '../data';
 import type { NoteFile } from '../notefiles';
 
@@ -84,7 +84,7 @@ export function NotesPanel({ notes, urls = {}, onAdd, onEdit, onDelete, onFiles,
       return <div key={k} {...stylex.props(s.item)}>
         <span {...stylex.props(s.meta)}><i {...stylex.props(s.dot)} /><span {...stylex.props(s.when)}>{n.at}</span>
           {n.id != null && !on && <><button {...stylex.props(s.tool)} aria-label="Add a photo or file to this note" title="Add a photo or file" onClick={() => pick(fs => files(fs, n))}><Icon name="clip" px={14} /></button><button {...stylex.props(s.tool)} aria-label="Edit note" title="Edit note" onClick={() => setEdit({ key: k, body: n.body })}><Icon name="pencil" px={14} /></button>
-            <button {...stylex.props(s.tool)} aria-label="Delete note" title="Delete note" onClick={() => onDelete(n)}><Icon name="bin" px={14} /></button></>}</span>
+            <Bin small onClick={() => onDelete(n)} label="Delete note" px={14} /></>}</span>
         {on ? <><Grow value={edit!.body} onChange={v => setEdit({ key: k, body: v })} label="Edit note" autoFocus onKey={saveKey(() => save(n), () => setEdit(null))} />
           <div {...stylex.props(s.bar)}><button {...stylex.props(s.btn, s.grey)} onClick={() => setEdit(null)}>Cancel</button><button {...stylex.props(s.btn, s.blue)} onClick={() => save(n)}>Save</button></div></>
           : n.body.trim() && <span {...stylex.props(s.body)}>{withPhones(n.body)}</span>}

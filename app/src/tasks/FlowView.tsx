@@ -4,7 +4,7 @@
 import * as stylex from '@stylexjs/stylex';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { color, size, space } from '../tokens.stylex';
-import { Icon, Back, useAsk } from '../ui/parts';
+import { Icon, Back, Bin, useAsk } from '../ui/parts';
 import { toast } from '../live';
 import { setSteps, archiveFlow, addFile, removeFile, openFile } from './store';
 import { look, rows, progress, overdue, dueText, dueAt, newId, ago, when, dayOf, isReady, finished, ACT, type Flow, type Step, type Look, type WFile } from './logic';
@@ -27,7 +27,7 @@ export function FlowView({ f, onBack, openStep }: { f: Flow; onBack: () => void;
       <span {...stylex.props(s.crumbHere)}><Icon name={f.icon} px={14} />{f.address || f.name}</span>
       <Pills on={view} set={v => { setView(v); try { localStorage.setItem('dp_tview2', v); } catch { /* */ } }} items={[{ v: 'table', label: 'Table' }, { v: 'chart', label: 'Chart' }, { v: 'files', label: 'Files', n: files.length }, { v: 'activity', label: 'Activity' }]} />
       <span {...stylex.props(u.grow)} />
-      <button {...stylex.props(u.x)} aria-label="Remove this workflow" title="Remove" onClick={remove}><Icon name="bin" px={15} /></button>
+      <Bin onClick={remove} label="Remove this workflow" px={15} />
     </div>
     <div {...stylex.props(s.cols)}>
       <div {...stylex.props(s.main)}>

@@ -5,7 +5,7 @@
 import * as stylex from '@stylexjs/stylex';
 import { useState } from 'react';
 import { color, size, space } from '../tokens.stylex';
-import { Icon, useAsk } from '../ui/parts';
+import { Icon, Bin, useAsk } from '../ui/parts';
 import { toast } from '../live';
 import { startFlow, saveTpl, archiveTpl, B } from './store';
 import { rows, newId, people, ICONS, type Flow, type Step, type Tpl } from './logic';
@@ -80,7 +80,7 @@ export function TemplateEditor({ t, onClose }: { t: Tpl | null; onClose: () => v
   const remove = async () => { if (!t || !await ask(`Remove the ${t.name} template? Workflows already running keep going.`, 'Remove')) return; archiveTpl(t); onClose(); toast('Template removed', { label: 'Undo', run: () => archiveTpl(t, true) }); };
   const m = menu?.id ? steps.find(x => x.id === menu.id) : null;
   return <Modal wide title={t ? 'Edit template' : 'New template'} onClose={onClose} foot={<>
-    {t && <button {...stylex.props(u.btn, u.btnBad)} onClick={remove}><Icon name="bin" px={14} />Remove</button>}<span {...stylex.props(u.grow)} />
+    {t && <Bin onClick={remove} label="Remove this template" px={14}>Remove</Bin>}<span {...stylex.props(u.grow)} />
     <button {...stylex.props(u.btn)} onClick={onClose}>Cancel</button>
     <button {...stylex.props(u.btn, u.btnAcc)} disabled={busy} onClick={save}>{busy ? 'Saving' : 'Save'}</button></>}>
     <div {...stylex.props(s.head)}>
