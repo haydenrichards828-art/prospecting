@@ -34,7 +34,7 @@ export const Sec = ({ title, children }: { title: string; children: ReactNode })
 
 type Open = '' | 'import' | 'targets' | 'return' | 'health' | 'removed' | 'tpl' | 'sheets' | 'pw' | 'phone' | 'mac' | 'when' | 'groups';
 export function SettingsScreen({ onGo }: { onGo: (to: 'booked' | 'scheduled') => void }) {
-  const c = useCalls(), s: Raw = c.ov?.settings || {}, [open, setOpen] = useState<Open>(''), [ad, setAd] = useState(autodial()), [askNode, ask] = useAsk();
+  const c = useCalls(), [open, setOpen] = useState<Open>(''), [ad, setAd] = useState(autodial()), [askNode, ask] = useAsk();
   const [pg, setPg] = useState(''), [ov, setOv] = useState<Raw | null>(null), [tpl, setTpl] = useState<Raw[] | null>(null), [srv, setSrv] = useState<Raw | null>(box.srv), [int, setInt] = useState<Raw | null>(INT.x);
   const loadTpl = () => (isDemo() ? Promise.resolve({ rows: DEMO_TPL }) : send('templates', {})).then(t => setTpl(t.rows || [])).catch(() => setTpl([]));
   useEffect(() => { refreshCalls(); loadTpl();
@@ -43,6 +43,7 @@ export function SettingsScreen({ onGo }: { onGo: (to: 'booked' | 'scheduled') =>
     ib('load').then(d => { box.srv = d; setSrv(d); }).catch(() => {});
     intLoad(); }, []);
   useEffect(() => onInt(() => setInt(INT.x)), []);
+  const s: Raw = { ...(c.ov?.settings || {}), ...(ov?.settings || {}) };   // today's summary has only some settings; the overview has them all
   const pend = ((ov?.versions || []) as Raw[]).filter(v => !v.approved)[0];
   const flip = () => { const v = !ad; setAd(v); try { localStorage.setItem('dp_autodial', v ? '1' : '0'); } catch { /* private */ } toast(v ? 'Auto dial is on' : 'Auto dial is off'); };
   const regen = async () => { if (!(await ask("Rebuild today's list now? It takes about a minute.", 'Rebuild'))) return; toast('Building list');
@@ -119,14 +120,19 @@ const Buttons = ({ left, right, onLeft, onRight, busy }: { left: string; right: 
 async function saveSettings(values: Raw, msg: string) { try { if (!isDemo()) await send('settings', { values }); toast(msg); refreshCalls(); return true; } catch (e) { toast((e as Error).message); return false; } }
 
 function TargetsSheet({ s, onClose }: { s: Raw; onClose: () => void }) {
+  const [start] = useState<Raw>(() => ({ daily_target: s.daily_target ?? 100, target_rate: s.target_rate ?? 3, seller_list_size: s.seller_list_size ?? '', landlord_list_size: s.landlord_list_size ?? '',
+    quiet_start: String(s.quiet_start || '08:00').slice(0, 5), quiet_end: String(s.quiet_end || '20:00').slice(0, 5), control_pct: Math.round((s.control_pct || 0) * 100), require_dncr_wash: !!s.require_dncr_wash }));
   const [v, setV] = useState<Raw>({ daily_target: s.daily_target ?? 100, target_rate: s.target_rate ?? 3, seller_list_size: s.seller_list_size ?? '', landlord_list_size: s.landlord_list_size ?? '',
     quiet_start: String(s.quiet_start || '08:00').slice(0, 5), quiet_end: String(s.quiet_end || '20:00').slice(0, 5), control_pct: Math.round((s.control_pct || 0) * 100), require_dncr_wash: !!s.require_dncr_wash });
   const f = (key: string, label: string, type = 'number', step?: string) => <Field label={label}><input {...stylex.props(k.in)} type={type} step={step} value={v[key]} onChange={e => setV(x => ({ ...x, [key]: e.target.value }))} /></Field>;
   // a blank box, or settings that never loaded, must not save a 0 (13 Dec: an empty sheet set the call list to 0 people)
   const num = (x: unknown) => x === '' || x == null || !isFinite(+x) ? undefined : +x;
-  const save = async () => { if (s.seller_list_size == null) return toast("Settings haven't loaded yet. Try again in a moment.");
-    const out = { seller_list_size: num(v.seller_list_size), landlord_list_size: num(v.landlord_list_size), control_pct: Math.min(50, Math.max(0, +v.control_pct)) / 100, require_dncr_wash: v.require_dncr_wash,
+  const save = async () => {
+    const all: Raw = { seller_list_size: num(v.seller_list_size), landlord_list_size: num(v.landlord_list_size), control_pct: Math.min(50, Math.max(0, +v.control_pct)) / 100, require_dncr_wash: v.require_dncr_wash,
     quiet_start: v.quiet_start, quiet_end: v.quiet_end, daily_target: Math.max(1, +v.daily_target || 100), target_rate: Math.max(0.5, +v.target_rate || 3) };
+    // only what was changed is sent, so a box that came up blank never overwrites the saved value (13 Dec)
+    const out: Raw = {}; for (const key of Object.keys(all)) if (all[key] !== undefined && String(v[key]) !== String(start[key])) out[key] = all[key];
+    if (!Object.keys(out).length) return onClose();
     if (await saveSettings(out, 'Settings saved')) onClose(); };
   return <Sheet title="List and targets" onClose={onClose}>
     <div {...stylex.props(k.grid)}>{f('daily_target', 'Calls per day')}{f('target_rate', 'Appraisals per 100 calls', 'number', '0.5')}{f('seller_list_size', 'Sellers on the list')}{f('landlord_list_size', 'Landlords on the list')}

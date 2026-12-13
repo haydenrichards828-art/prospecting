@@ -45,7 +45,10 @@ const reply = a => a === 'overview' ? { settings: SET, versions: [{ version: 7, 
   const V2ONLY = [['use the better call order', [['top', 'Use it']], [{ action: 'approve_version', version: 7 }]], ['not now on the better call order', [['top', 'Not now']], [{ action: 'reject_version', version: 7 }]]];
   for (const [name, steps] of CASES) {
     const [o, n] = await Promise.all([run('old', steps).catch(e => ['ERR ' + e.message.split('\n')[0]]), run('v2', steps).catch(e => ['ERR ' + e.message.split('\n')[0]])]);
-    const same = JSON.stringify(o) === JSON.stringify(n) && o.length > 0;
+    // the new app sends only the settings that changed (13 Dec: a blank box once saved the list size as 0), so a
+    // settings save matches when every value it sends is the same as the current app's
+    const sub = (a, b) => a.length === b.length && a.every((x, i) => x && b[i] && x.action === 'settings' && b[i].action === 'settings' && Object.keys(b[i].values || {}).length > 0 && Object.entries(b[i].values).every(([k, v]) => JSON.stringify(x.values?.[k]) === JSON.stringify(v)));
+    const same = (JSON.stringify(o) === JSON.stringify(n) || sub(o, n)) && o.length > 0;
     console.log(`  ${same ? 'ok  ' : 'FAIL'} ${name}: ${o.length ? o.map(x => x.action || x).join(', ') : 'nothing sent'}`);
     if (!same) { bad++; console.log('       current: ' + JSON.stringify(o) + '\n       new:     ' + JSON.stringify(n)); } }
   for (const [name, steps, want] of V2ONLY) { const n = await run('v2', steps).catch(() => []), same = JSON.stringify(n) === JSON.stringify(want);
