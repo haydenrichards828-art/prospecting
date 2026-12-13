@@ -205,7 +205,8 @@ const k = stylex.create({
   uo: { flexShrink: 0, paddingInline: space.s2, height: '20px', display: 'inline-flex', alignItems: 'center', backgroundColor: color.later, color: color.laterText, fontSize: size.xs, fontWeight: 700 },
   meta: { color: color.text3 },
   mt: { flexShrink: 0, height: '28px', paddingInline: space.s3, display: 'inline-flex', alignItems: 'center', fontSize: size.sm, fontWeight: 700 },
-  mtOn: { backgroundColor: color.win, color: color.onColour }, mtOff: { backgroundColor: color.raised2, color: color.text2 },
+  // 13 Dec: no olive fill. Green text on the same chip as 'nearby', so the count reads without a block of colour.
+  mtOn: { backgroundColor: color.raised2, color: color.winText }, mtOff: { backgroundColor: color.raised2, color: color.text2 },
   dim: { color: color.text2, fontSize: size.sm }, dim3: { color: color.text3, fontSize: size.sm },
   ell: { whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', minWidth: 0 }, block: { display: 'block' }, min: { minWidth: 0 }, grow: { flexGrow: 1 },
   fb: { display: 'flex', gap: '2px' },
@@ -253,7 +254,7 @@ const k = stylex.create({
   pn: { flexGrow: 1, minWidth: 0, display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: '2px', padding: 0, borderWidth: 0, backgroundColor: 'transparent', color: color.text1, textAlign: 'left', cursor: 'pointer', fontFamily: 'inherit', fontSize: size.md },
   chk: { fontSize: size.xs, color: color.laterText },
   pa: { width: '40px', height: '56px', display: 'grid', placeItems: 'center', borderWidth: 0, cursor: 'pointer', flexShrink: 0, textDecoration: 'none' },
-  call: { backgroundColor: color.win, color: color.onColour }, text: { backgroundColor: color.raised2, color: color.accentText }, x: { backgroundColor: { default: color.raised2, ':hover': color.bad }, color: color.text2 },
+  call: { backgroundColor: { default: color.raised2, ':hover': color.done }, color: { default: color.winText, ':hover': color.onColour } }, text: { backgroundColor: color.raised2, color: color.accentText }, x: { backgroundColor: { default: color.raised2, ':hover': color.bad }, color: color.text2 },
   txd: { fontSize: size.sm, color: color.text2 },
   sum: { display: 'flex', alignItems: 'center', gap: space.s2, cursor: 'pointer', fontWeight: 600, listStyle: 'none' },
   txp: { margin: 0, marginTop: space.s2, padding: space.s3, backgroundColor: color.bg, lineHeight: 1.5, boxShadow: `inset 3px 0 0 ${color.accent}` },
