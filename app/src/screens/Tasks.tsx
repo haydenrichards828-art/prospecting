@@ -3,9 +3,9 @@
 // its steps in rows: steps on the same row can happen at the same time. A ready step is ticked with its tile; a step
 // waiting on another is locked until that one is done. When every step is done the workflow finishes by itself.
 import * as stylex from '@stylexjs/stylex';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { color, size, space } from '../tokens.stylex';
-import { Icon, Sheet, Skeleton, Empty, GroupBar, useNarrow } from '../ui/parts';
+import { Icon, Sheet, Skeleton, Empty, GroupBar } from '../ui/parts';
 import { toast } from '../live';
 import { useBoards, loadBoards, startFlow, stepAct, setSteps, archiveFlow } from '../tasks/store';
 import { look, rows, progress, holding, newId, type Flow, type Step, type Tpl, type Look } from '../tasks/logic';
@@ -14,7 +14,7 @@ const LOOK: Record<Look, string> = { done: 'Done', skipped: 'Skipped', stuck: 'S
 const ago = (d?: string | null) => { if (!d) return ''; const n = Math.round((Date.now() - +new Date(d)) / 864e5); return n <= 0 ? 'today' : n === 1 ? 'yesterday' : n + ' days ago'; };
 
 export function TasksScreen() {
-  const B = useBoards(), narrow = useNarrow(), [pick, setPick] = useState<number | null>(null), [start, setStart] = useState(false);
+  const B = useBoards(), [pick, setPick] = useState<number | null>(null), [start, setStart] = useState(false);
   useEffect(() => { const f = () => setStart(true); addEventListener('v2startflow', f); return () => removeEventListener('v2startflow', f); }, []);
   useEffect(() => { const t = setInterval(() => { if (document.visibilityState === 'visible') loadBoards(); }, 60e3); return () => clearInterval(t); }, []);
   const live = B.flows.filter(f => f.status !== 'archived');
@@ -28,8 +28,8 @@ export function TasksScreen() {
     : <div {...stylex.props(s.list)}>{groups.map(g => <div key={g.name}><GroupBar name={g.name} n={g.rows.length} edge={g.edge} hot={g.hot} />
       {g.rows.map(f => <FlowRow key={f.id} f={f} on={f.id === pick} onClick={() => setPick(f.id === pick ? null : f.id)} />)}</div>)}</div>;
   return <div {...stylex.props(s.wrap)}>
-    {!(narrow && open) && list}
-    {open && <FlowPanel f={open} full={narrow} onClose={() => setPick(null)} />}
+    {!open && list}
+    {open && <FlowPanel f={open} full onClose={() => setPick(null)} />}
     {start && <StartSheet tpls={B.tpls} onClose={() => setStart(false)} onStarted={f => { setStart(false); if (f) setPick(f.id); }} />}
   </div>;
 }
@@ -58,23 +58,17 @@ function FlowPanel({ f, full, onClose }: { f: Flow; full: boolean; onClose: () =
     setSteps(f, [...f.steps, { id: newId(f.steps), name: n, who: addWho.trim(), waits: last.filter(x => x.state !== 'skipped').map(x => x.id) }]); setAdd(''); };
   const remove = () => { archiveFlow(f); onClose(); toast('Workflow removed', { label: 'Undo', run: () => archiveFlow(f, true) }); };
   return <aside {...stylex.props(s.panel, full && s.panelFull)} aria-label={f.name}>
-    <div {...stylex.props(s.pHead)}><span {...stylex.props(s.tile)}><Icon name={f.icon} px={18} /></span>
+    <div {...stylex.props(s.pHead)}><button {...stylex.props(s.back)} aria-label="Back to all tasks" onClick={onClose}><Icon name="back" /></button><span {...stylex.props(s.tile)}><Icon name={f.icon} px={18} /></span>
       <span {...stylex.props(s.stack)}><b {...stylex.props(s.pName)}>{f.name}</b><span {...stylex.props(s.dim)}>{f.address || 'No address'} · started {ago(f.started_at)}</span></span>
-      <button {...stylex.props(s.x)} aria-label="Close" onClick={onClose}><Icon name="x" /></button></div>
-    <div {...stylex.props(s.pBar)}><Blocks f={f} big /><b>{progress(f)}/{f.steps.length}</b></div>
+      </div>
+    <div {...stylex.props(s.facts)}>
+      <span {...stylex.props(s.fact)}><span {...stylex.props(s.fTile, s.fWin)}><Icon name="check" px={16} /></span><b>{progress(f)}/{f.steps.length}</b></span>
+      <span {...stylex.props(s.fact)}><span {...stylex.props(s.fTile, s.fAcc)}><Icon name="play" px={16} /></span><b>{f.steps.filter(x => look(x, f.steps) === 'ready').length}</b></span>
+      <span {...stylex.props(s.fact)}><span {...stylex.props(s.fTile, s.fBad)}><Icon name="warn" px={16} /></span><b>{f.steps.filter(x => x.state === 'stuck').length}</b></span>
+      <span {...stylex.props(s.fact)}><span {...stylex.props(s.fTile, s.fDone)}><Icon name="clock" px={16} /></span><b>Day {Math.max(1, Math.ceil((Date.now() - +new Date(f.started_at)) / 864e5))}</b></span></div>
+    <div {...stylex.props(s.segs)}>{f.steps.map(x => <i key={x.id} {...stylex.props(s.seg, s[('b_' + look(x, f.steps)) as 'b_done'])} />)}</div>
     <div {...stylex.props(s.pBody)}>
-      {rs.map((r, i) => <div key={i} {...stylex.props(s.lvl)}>
-        <span {...stylex.props(s.lvlN)}>{i + 1}</span>
-        <div {...stylex.props(s.lvlSteps)}>{r.map(x => { const lk = look(x, f.steps);
-          return <div key={x.id} {...stylex.props(s.step, s[('e_' + lk) as 'e_done'])}>
-            <button {...stylex.props(s.stepBody)} onClick={() => setEdit(x)} aria-label={`${x.name}, ${LOOK[lk]}`}>
-              <b {...stylex.props(s.stepName, (lk === 'skipped') && s.struck, lk === 'waiting' && s.faint)}>{x.name}</b>
-              <span {...stylex.props(s.dim, s.ellip, lk === 'stuck' && s.badT)}>{lk === 'stuck' ? x.reason : lk === 'waiting' ? 'Waiting' : lk === 'done' ? `${x.who ? x.who + ' · ' : ''}${ago(x.done_at)}` : x.who || 'Anyone'}</span>
-              {x.note && <span {...stylex.props(s.note)}>{x.note}</span>}</button>
-            {lk === 'ready' ? <button {...stylex.props(s.tick)} aria-label={`Done: ${x.name}`} title="Done" onClick={() => tick(x)}><Icon name="check" px={18} /></button>
-              : <span {...stylex.props(s.state, s[('s_' + lk) as 's_done'])} aria-hidden="true"><Icon name={lk === 'done' ? 'check' : lk === 'stuck' ? 'warn' : lk === 'skipped' ? 'skip' : 'lock'} px={16} /></span>}
-          </div>; })}</div>
-      </div>)}
+      <Chart f={f} rs={rs} onEdit={setEdit} onTick={tick} />
       <div {...stylex.props(s.addRow)}>
         <input {...stylex.props(s.in)} value={add} onChange={e => setAdd(e.target.value)} placeholder="Add a step" aria-label="Add a step" maxLength={120} onKeyDown={e => { if (e.key === 'Enter') addStep(); }} />
         <input {...stylex.props(s.in, s.inWho)} value={addWho} onChange={e => setAddWho(e.target.value)} placeholder="Who" aria-label="Who does it" maxLength={40} onKeyDown={e => { if (e.key === 'Enter') addStep(); }} />
@@ -83,6 +77,36 @@ function FlowPanel({ f, full, onClose }: { f: Flow; full: boolean; onClose: () =
     <div {...stylex.props(s.pFoot)}><button {...stylex.props(s.btn, s.btnBad)} onClick={remove}><Icon name="bin" px={16} />Remove</button></div>
     {edit && <StepSheet f={f} x={edit} onClose={() => setEdit(null)} />}
   </aside>;
+}
+
+// the flow chart (Hayden, 13 Dec: "more like a flow chart"): one band per row, steps side by side in it, and a line
+// from every step to each step that waits for it. Lines turn green once the step they come from is done.
+function Chart({ f, rs, onEdit, onTick }: { f: Flow; rs: Step[][]; onEdit: (x: Step) => void; onTick: (x: Step) => void }) {
+  const box = useRef<HTMLDivElement>(null), [lines, setLines] = useState<{ d: string; done: boolean; k: string }[]>([]), [wh, setWh] = useState([0, 0]);
+  const key = f.steps.map(x => x.id + (x.waits || []).join('') + (x.state || '')).join('|');
+  useLayoutEffect(() => { const el = box.current; if (!el) return;
+    const draw = () => { const o = el.getBoundingClientRect(), at = (id: string) => el.querySelector<HTMLElement>(`[data-step="${id}"]`)?.getBoundingClientRect();
+      const out: { d: string; done: boolean; k: string }[] = [];
+      for (const x of f.steps) for (const w of x.waits || []) { const a = at(w), b = at(x.id); if (!a || !b) continue;
+        const x1 = a.left + a.width / 2 - o.left + el.scrollLeft, y1 = a.bottom - o.top + el.scrollTop, x2 = b.left + b.width / 2 - o.left + el.scrollLeft, y2 = b.top - o.top + el.scrollTop - 4, m = b.top - o.top + el.scrollTop - 24;
+        const from = f.steps.find(y => y.id === w)!; out.push({ k: w + '>' + x.id, done: from.state === 'done' || from.state === 'skipped', d: Math.abs(x1 - x2) < 1 ? `M${x1},${y1}V${y2}` : `M${x1},${y1}V${m}H${x2}V${y2}` }); }
+      setLines(out); setWh([el.scrollWidth, el.scrollHeight]); };
+    draw(); const ro = new ResizeObserver(draw); ro.observe(el); return () => ro.disconnect(); }, [key]);   // eslint-disable-line react-hooks/exhaustive-deps
+  return <div ref={box} {...stylex.props(s.chart)}>
+    <svg {...stylex.props(s.svg)} width={wh[0]} height={wh[1]} aria-hidden="true">
+      <defs><marker id="ah" viewBox="0 0 8 8" refX="4" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="var(--p-text4)" /></marker>
+        <marker id="ahd" viewBox="0 0 8 8" refX="4" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="var(--p-win)" /></marker></defs>
+      {lines.map(l => <path key={l.k} d={l.d} fill="none" strokeWidth="2" stroke={l.done ? 'var(--p-win)' : 'var(--p-text4)'} markerEnd={`url(#${l.done ? 'ahd' : 'ah'})`} />)}</svg>
+    {rs.map((r, i) => <div key={i} {...stylex.props(s.bandRow)}><span {...stylex.props(s.bandN)}>{i + 1}</span><div {...stylex.props(s.band)}>{r.map(x => { const lk = look(x, f.steps);
+      return <div key={x.id} data-step={x.id} {...stylex.props(s.node, s[('n_' + lk) as 'n_done'])}>
+        <button {...stylex.props(s.stepBody, s.inherit)} onClick={() => onEdit(x)} aria-label={`${x.name}, ${LOOK[lk]}`}>
+          <b {...stylex.props(s.stepName, (lk === 'skipped') && s.struck, lk === 'waiting' && s.faint)}>{x.name}</b>
+          <span {...stylex.props(s.sub, s.ellip, lk === 'waiting' && s.faint)}>{lk === 'stuck' ? x.reason : lk === 'waiting' ? 'Waiting · ' + (x.who || 'Anyone') : lk === 'done' ? `${x.who ? x.who + ' · ' : ''}${ago(x.done_at)}` : x.who || 'Anyone'}</span>
+          {x.note && <span {...stylex.props(s.note)}>{x.note}</span>}</button>
+        {lk === 'ready' ? <button {...stylex.props(s.tickN)} aria-label={`Done: ${x.name}`} title="Done" onClick={() => onTick(x)}><Icon name="check" px={18} /></button>
+          : <span {...stylex.props(s.state)} aria-hidden="true"><Icon name={lk === 'done' ? 'check' : lk === 'stuck' ? 'warn' : lk === 'skipped' ? 'skip' : 'lock'} px={16} /></span>}
+      </div>; })}</div></div>)}
+  </div>;
 }
 
 function StepSheet({ f, x, onClose }: { f: Flow; x: Step; onClose: () => void }) {
@@ -152,7 +176,7 @@ const s = stylex.create({
   pName: { fontSize: size.md },
   x: { marginLeft: 'auto', width: '36px', height: '36px', display: 'grid', placeItems: 'center', borderWidth: 0, backgroundColor: { default: 'transparent', ':hover': color.hover }, color: color.text2, cursor: 'pointer', flexShrink: 0 },
   pBar: { display: 'flex', alignItems: 'center', gap: space.s4, paddingInline: space.s4, paddingBlock: space.s3, marginTop: '2px', backgroundColor: color.surface },
-  pBody: { flexGrow: 1, minHeight: 0, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '2px', marginTop: '2px' },
+  pBody: { flexGrow: 1, minHeight: 0, overflow: 'auto', display: 'flex', flexDirection: 'column', marginTop: '2px', paddingBottom: space.s5 },
   lvl: { display: 'flex', gap: '2px' },
   lvlN: { width: '28px', flexShrink: 0, display: 'grid', placeItems: 'center', backgroundColor: color.surface, color: color.text3, fontSize: size.sm, fontWeight: 700 },
   lvlSteps: { flexGrow: 1, minWidth: 0, display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(190px, 1fr))', gap: '2px' },
@@ -165,7 +189,25 @@ const s = stylex.create({
   tick: { width: '52px', flexShrink: 0, display: 'grid', placeItems: 'center', borderWidth: 0, backgroundColor: { default: color.accent, ':hover': color.win }, color: color.onColour, cursor: 'pointer' },
   state: { width: '52px', flexShrink: 0, display: 'grid', placeItems: 'center' },
   s_done: { color: color.winText }, s_skipped: { color: color.text3 }, s_stuck: { color: color.badText }, s_waiting: { color: color.text3 }, s_ready: {},
-  addRow: { display: 'flex', gap: '2px', marginLeft: '30px' },
+  addRow: { display: 'flex', gap: '2px', maxWidth: '640px', width: '100%', alignSelf: 'center', marginTop: space.s5 },
+  bandRow: { display: 'flex', gap: space.s4, alignItems: 'stretch', width: '100%', justifyContent: 'center' },
+  bandN: { width: '32px', flexShrink: 0, display: 'grid', placeItems: 'center', backgroundColor: color.surface, color: color.text3, fontWeight: 700, fontSize: size.md },
+  n_done: { backgroundColor: color.win, color: color.onColour }, n_skipped: { backgroundColor: color.raised, color: color.text3 }, n_stuck: { backgroundColor: color.bad, color: color.onColour },
+  n_ready: { backgroundColor: color.accent, color: color.onColour }, n_waiting: { backgroundColor: color.surface, color: color.text3 },
+  inherit: { color: 'inherit', backgroundColor: { default: 'transparent', ':hover': color.shade } },
+  sub: { fontSize: size.sm, fontWeight: 400, opacity: 0.9 },
+  tickN: { width: '52px', flexShrink: 0, display: 'grid', placeItems: 'center', borderWidth: 0, backgroundColor: { default: color.shade, ':hover': color.win }, color: color.onColour, cursor: 'pointer' },
+  facts: { display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '2px', marginTop: '2px' },
+  fact: { display: 'flex', alignItems: 'center', gap: space.s3, padding: space.s3, backgroundColor: color.surface, fontSize: size.md },
+  fTile: { width: '32px', height: '32px', display: 'grid', placeItems: 'center', color: color.onColour, flexShrink: 0 },
+  fWin: { backgroundColor: color.win }, fAcc: { backgroundColor: color.accent }, fBad: { backgroundColor: color.bad }, fDone: { backgroundColor: color.done },
+  segs: { display: 'flex', gap: '2px', marginTop: '2px' },
+  seg: { flex: '1 1 0', height: '8px', display: 'block' },
+  chart: { position: 'relative', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '48px', paddingBlock: space.s6, paddingInline: space.s5, minWidth: 'min-content' },
+  svg: { position: 'absolute', left: 0, top: 0, pointerEvents: 'none', overflow: 'visible' },
+  band: { position: 'relative', display: 'flex', justifyContent: 'center', gap: space.s6, flexWrap: 'nowrap' },
+  node: { display: 'flex', width: '240px', minHeight: '68px', flexShrink: 0 },
+  back: { width: '36px', height: '36px', display: 'grid', placeItems: 'center', borderWidth: 0, backgroundColor: { default: color.raised2, ':hover': color.hover }, color: color.text1, cursor: 'pointer', flexShrink: 0 },
   in: { height: '40px', minWidth: 0, width: '100%', boxSizing: 'border-box', paddingInline: space.s4, borderWidth: 0, outline: 'none', backgroundColor: { default: color.surface, ':focus': color.raised }, boxShadow: { default: 'none', ':focus': `inset 3px 0 0 ${color.accent}` }, color: color.text1, fontSize: size.md, fontFamily: 'inherit' },
   inWho: { width: '120px', flexShrink: 0 },
   addBtn: { width: '44px', flexShrink: 0, borderWidth: 0, backgroundColor: { default: color.accent, ':hover': color.accentHover, ':disabled': color.raised2 }, color: color.onColour, cursor: 'pointer', display: 'grid', placeItems: 'center' },
