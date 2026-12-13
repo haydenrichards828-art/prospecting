@@ -45,4 +45,5 @@ echo "33. Live updates read what the current app reads (tools/live_requests.js)"
 echo "34. Card drops send what the current app sends (tools/drops_requests.js)"; $W node tools/drops_requests.js || ok=0
 echo "35. Integrations send what the current app sends (tools/integrations_requests.js)"; $W node tools/integrations_requests.js || ok=0
 echo "36. Events go out to Slack, Zapier and Notion as in the current app (tools/fire_requests.js)"; $W node tools/fire_requests.js || ok=0
+echo "37. Import a file sends what the current app sends (tools/import_requests.js)"; $W node tools/import_requests.js || ok=0
 [ $ok = 1 ] && echo "All checks passed." || { echo "Something failed above."; exit 1; }

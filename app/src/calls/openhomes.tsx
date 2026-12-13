@@ -141,7 +141,7 @@ export function ElSettings({ c, l, onClose }: { c: Calls; l: Raw; onClose: () =>
 }
 
 // ---- import enquiries: a CSV, Excel or PDF export from the CRM, or rows copied straight off the screen ----
-function parseCSV(text: string) { const rows: string[][] = []; let row: string[] = [], f = '', q = false;
+export function parseCSV(text: string) { const rows: string[][] = []; let row: string[] = [], f = '', q = false;
   for (let i = 0; i < text.length; i++) { const ch = text[i]; if (q) { if (ch === '"' && text[i + 1] === '"') { f += '"'; i++; } else if (ch === '"') q = false; else f += ch; } else if (ch === '"') q = true; else if (ch === ',') { row.push(f); f = ''; } else if (ch === '\n' || ch === '\r') { if (ch === '\r' && text[i + 1] === '\n') i++; row.push(f); rows.push(row); row = []; f = ''; } else f += ch; }
   if (f || row.length) { row.push(f); rows.push(row); } return rows.filter(r => r.some(x => x.trim())); }
 function impDate(v: string) { v = String(v || '').trim(); let m = v.match(/^(\d{1,2})[/.-](\d{1,2})[/.-](\d{2,4})/); if (m) { const y = +m[3] < 100 ? 2000 + +m[3] : +m[3]; return `${y}-${String(m[2]).padStart(2, '0')}-${String(m[1]).padStart(2, '0')}`; }
@@ -156,7 +156,7 @@ function impRows(rows: unknown[][]): { out: Raw[]; msg: string } {
   const out = rows.slice(hi + 1).map(r => { const nm = [v(r, iFirst), v(r, iLast)].filter(Boolean).join(' ') || v(r, iName), ph = [v(r, iMob), v(r, iPh)].find(x => x.replace(/\D/g, '').length >= 8) || '';
     return { name: nm, phone: ph, email: v(r, iEm), enquired_on: impDate(v(r, iDate)), note: v(r, iNote) }; }).filter(x => x.phone.replace(/\D/g, '').length >= 8);
   return { out, msg: out.length ? `${out.length} people found${out[0] ? `. First one reads as ${out[0].name || 'no name'}${out[0].phone ? ', ' + out[0].phone : ''}` : ''}${iMob < 0 && iPh < 0 ? '. No phone column found' : ''}` : 'No people found under the headings' }; }
-async function pdfRows(f: File) {
+export async function pdfRows(f: File) {
   const PDFJS = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.4.168/build/pdf.min.mjs', pdfjs: Raw = await import(/* @vite-ignore */ PDFJS);
   pdfjs.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.4.168/build/pdf.worker.min.mjs';
   const doc = await pdfjs.getDocument({ data: new Uint8Array(await f.arrayBuffer()) }).promise, lines: { y: number; items: { s: string; x: number; y: number; w: number }[] }[] = [];

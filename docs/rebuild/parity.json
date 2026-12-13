@@ -185,10 +185,10 @@
   "note": "Every house, loaded with drops as the current app does (13 Dec)"
  },
  "import": {
-  "status": "todo",
+  "status": "v2",
   "screen": "Settings",
   "from": "js/09-tracking-instant.js, index.html",
-  "note": "Integrations and Import a file: Settings rows open the current app (?tab=settings&do=integrations|import)"
+  "note": "Import a file sheet in Settings: CSV, Excel, PDF tables, CRM contact reports (PDF or text), many files or a whole folder, Do Not Call numbers from the CRM (13 Dec); tools/import_requests.js"
  },
  "import_leads_sheet": {
   "status": "v2",

@@ -608,6 +608,10 @@
   box-shadow: inset 3px 0 0 var(--p-badText);
 }
 
+.xtz1iod:not(#\#):not(#\#):not(#\#) {
+  box-shadow: inset 3px 0 0 var(--p-done);
+}
+
 .x1ko31nf:not(#\#):not(#\#):not(#\#) {
   box-shadow: inset 3px 0 0 var(--p-doneText);
 }
@@ -1319,6 +1323,10 @@
   transition-duration: .15s;
 }
 
+.x13dflua:not(#\#):not(#\#):not(#\#) {
+  transition-duration: .2s;
+}
+
 .x1j3lbfd:not(#\#):not(#\#):not(#\#) {
   transition-duration: .12s;
 }
@@ -1345,6 +1353,10 @@
 
 .x11xpdln:not(#\#):not(#\#):not(#\#) {
   transition-property: transform;
+}
+
+.xxrbq2n:not(#\#):not(#\#):not(#\#) {
+  transition-property: width;
 }
 
 .x17ybu6r:not(#\#):not(#\#):not(#\#) {

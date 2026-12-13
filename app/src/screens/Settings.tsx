@@ -1,7 +1,7 @@
 // Settings (js/03 viewSettings plus js/06, js/15, js/19, js/76 additions). Hayden's favourite screen (13 Dec): kept as
 // it is, grouped rows with a small dark tile and a coloured icon, the value and a chevron on the right. One column, as
 // now (Hayden, 13 Dec: "no one column"), so Settings scrolls like the Leads list. Integrations opens its own page
-// (screens/Integrations.tsx); Import a file still opens in the current app.
+// (screens/Integrations.tsx) and Import a file its sheet (import/ImportFile.tsx).
 import * as stylex from '@stylexjs/stylex';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { color, size, space } from '../tokens.stylex';
@@ -14,13 +14,13 @@ import { WhenSheet, GroupsSheet } from '../messages/settings';
 import { stopLive } from '../realtime';
 import { PhoneSetup, MacSetup } from './Messages';
 import { IntegrationsPage } from './Integrations';
+import { ImportFile } from '../import/ImportFile';
 import { INT, intLoad, onInt, intOnCount } from '../integrations';
 
 type Hue = 'later' | 'bad' | 'win' | 'accent' | 'lead' | 'done' | 'grey' | 'warn';
 const RET: [string, string, number][] = [['noanswer_gap_days', 'Missed call', 3], ['noanswer_rest_days', '6 missed calls in a row', 90], ['not_interested_days', 'Not selling', 365], ['lead_closed_days', 'Lead closed or lost', 180], ['appraisal_days', 'After an appraisal', 365], ['sold_days', 'After it sells', 1095], ['recent_call_days', 'Any answered call', 7]];
 const t12 = (v?: string) => { const [h, m] = String(v || '').slice(0, 5).split(':').map(Number); if (isNaN(h)) return ''; return `${h % 12 || 12}${m ? ':' + String(m).padStart(2, '0') : ''}${h < 12 ? 'am' : 'pm'}`; };
 const dayMon = (d: string) => new Date(d.length === 10 ? d + 'T00:00:00' : d).toLocaleDateString('en-AU', { day: 'numeric', month: 'short' });
-const oldApp = (q: string) => { location.href = '../index.html?' + q + (isDemo() ? '#demo' : ''); };
 const weightsPlain = (v: Raw) => { const m = String(v.notes || '').match(/current weights ([\d.]+) per 100.*?proposed ([\d.]+)/i); return m ? `Tested on past calls, the new order finds about ${m[2]} appraisals per 100 answered calls, against ${m[1]} now.` : 'Tested on past calls, the new order should find more appraisals.'; };
 
 function Row({ hue, icon, label, value, on, onClick }: { hue: Hue; icon: string; label: string; value?: ReactNode; on?: boolean; onClick: () => void }) {
@@ -32,7 +32,7 @@ function Row({ hue, icon, label, value, on, onClick }: { hue: Hue; icon: string;
 }
 export const Sec = ({ title, children }: { title: string; children: ReactNode }) => <section {...stylex.props(k.sec)}><h3 {...stylex.props(k.sh)}>{title}</h3>{children}</section>;
 
-type Open = '' | 'targets' | 'return' | 'health' | 'removed' | 'tpl' | 'sheets' | 'pw' | 'phone' | 'mac' | 'when' | 'groups';
+type Open = '' | 'import' | 'targets' | 'return' | 'health' | 'removed' | 'tpl' | 'sheets' | 'pw' | 'phone' | 'mac' | 'when' | 'groups';
 export function SettingsScreen({ onGo }: { onGo: (to: 'booked' | 'scheduled') => void }) {
   const c = useCalls(), s: Raw = c.ov?.settings || {}, [open, setOpen] = useState<Open>(''), [ad, setAd] = useState(autodial()), [askNode, ask] = useAsk();
   const [pg, setPg] = useState(''), [ov, setOv] = useState<Raw | null>(null), [tpl, setTpl] = useState<Raw[] | null>(null), [srv, setSrv] = useState<Raw | null>(box.srv), [int, setInt] = useState<Raw | null>(INT.x);
@@ -87,7 +87,7 @@ export function SettingsScreen({ onGo }: { onGo: (to: 'booked' | 'scheduled') =>
           <Row hue="grey" icon="clock" label="Texting hours" value={s.quiet_start ? `${t12(s.quiet_start)} to ${t12(s.quiet_end)}` : ''} onClick={() => setOpen('targets')} /></Sec>
         <Sec title="Integrations"><Row hue="done" icon="send" label="Integrations" value={intOn} onClick={() => setPg('int')} /></Sec>
         <Sec title="Data">
-          <Row hue="warn" icon="plus" label="Import a file" onClick={() => oldApp('tab=settings&do=import')} />
+          <Row hue="warn" icon="plus" label="Import a file" onClick={() => setOpen('import')} />
           <Row hue="win" icon="plus" label="Import leads from Google Sheets" onClick={() => setOpen('sheets')} /></Sec>
         <Sec title="Account">
           <Row hue="grey" icon="gear" label="Change password" onClick={() => setOpen('pw')} />
@@ -100,6 +100,7 @@ export function SettingsScreen({ onGo }: { onGo: (to: 'booked' | 'scheduled') =>
     {open === 'removed' && <RemovedSheet onClose={close} />}
     {open === 'tpl' && <TemplatesSheet rows={tpl || []} reload={loadTpl} onClose={close} />}
     {open === 'sheets' && <SheetsImport onClose={close} />}
+    {open === 'import' && <ImportFile onClose={close} />}
     {open === 'pw' && <PasswordSheet onClose={close} />}
     {sheets}
     {open === 'when' && <WhenSheet onClose={close} />}
