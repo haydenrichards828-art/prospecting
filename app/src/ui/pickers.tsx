@@ -28,6 +28,7 @@ const s = stylex.create({
   ckOn: { backgroundColor: color.accent, boxShadow: 'none' },
   tdot: { width: '8px', height: '8px', borderRadius: '50%', backgroundColor: color.winText, flexShrink: 0 },
   tn: { flexGrow: 1, minWidth: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' },
+  ft: { paddingTop: space.s3, paddingBottom: space.s1, paddingInline: space.s3 },
   none: { padding: space.s3, color: color.text3, fontSize: size.sm },
   s1: { height: '28px', paddingInline: space.s3, borderWidth: 0, backgroundColor: { default: color.surface, ':hover': color.hover }, color: color.text1, fontSize: size.xs, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' },
 });
@@ -63,3 +64,17 @@ export function TagPicker({ at, have, all, onSet, onClose }: { at: HTMLElement; 
   </Pop>;
 }
 
+
+// the Leads filter: one search box, then Type, Suburb and Tag lists with a tick each; ticking filters straight away
+export function FilterPop({ at, groups, onClose, onClear }: { at: HTMLElement; groups: { title: string; all: string[]; have: string[]; onSet: (v: string[]) => void }[]; onClose: () => void; onClear: () => void }) {
+  const [v, setV] = useState(''), i = useRef<HTMLInputElement>(null); useEffect(() => { i.current?.focus(); }, []);
+  const q = v.trim().toLowerCase(), any = groups.some(g => g.have.length);
+  return <Pop at={at} onClose={onClose} label="Filter">
+    <input ref={i} {...stylex.props(s.box)} value={v} placeholder="Find a type, suburb or tag" aria-label="Find a filter" onChange={e => setV(e.target.value)} />
+    {any && !q && <button {...stylex.props(s.tr)} onClick={onClear}><Icon name="x" px={14} /><span>Clear filters</span></button>}
+    <div {...stylex.props(s.tl)}>{groups.map(g => { const list = g.all.filter(t => !q || t.toLowerCase().includes(q)); if (!list.length) return null;
+      return <div key={g.title} role="group" aria-label={g.title}><div {...stylex.props(s.title, s.ft)}>{g.title}</div>{list.map(t => { const on = g.have.includes(t);
+        return <button key={t} role="checkbox" aria-checked={on} {...stylex.props(s.tr)} onClick={() => g.onSet(on ? g.have.filter(x => x !== t) : [...g.have, t])}>
+          <span {...stylex.props(s.ck, on && s.ckOn)}>{on && <Icon name="check" px={12} />}</span><span {...stylex.props(s.tn)}>{t}</span></button>; })}</div>; })}</div>
+  </Pop>;
+}

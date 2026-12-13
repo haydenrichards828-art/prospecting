@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { Frame, Brand, NavItem, Grow, HeadButton, BottomTabs, MoreSheet } from './ui/parts';
-import { LeadsList, LeadPanel } from './screens/Leads';
+import { Frame, Brand, NavItem, Grow, MiniToggle, BottomTabs, MoreSheet } from './ui/parts';
+import { LeadsList, LeadPanel, LeadFilterButton } from './screens/Leads';
 import { useLeads, onToast, type Act, type Raw } from './live';
 import { Empty, Skeleton, Toast } from './ui/parts';
 import { PipelineList, DealPanel } from './screens/Pipeline';
@@ -75,7 +75,7 @@ export default function App() {
     .map(x => ({ icon: x.icon, label: x.label, on: tab === x.t, onClick: () => go(x.t as Tab) }))
     .concat([{ icon: 'eye', label: 'Colours', on: false, onClick: () => setEdit(true) }, { icon: 'back', label: 'Old version', on: false, onClick: () => { location.href = '../index.html?old=1' + (new URLSearchParams(location.search).get('demo') ? '#demo' : ''); } }]);
   return <Frame title={searching ? 'Search' : TITLE[tab]} bottom={bottom} searching={searching} search={<SearchBox q={sq} setQ={setSq} />} onAdd={() => tab === 'stock' ? dispatchEvent(new Event('v2addlisting')) : openAdd(tab === 'calls' ? { kind: 'callback' } : tab === 'appraisal' ? { kind: 'appraisal' } : tab === 'listed' ? { kind: 'listed' } : tab === 'sold' ? { kind: 'sold' } : { kind: 'lead', side: 'seller' })} onBack={!searching && tab === 'calls' && cnav.view === 'call' ? () => setNav({ view: 'list' }) : undefined}
-    actions={searching ? null : tab === 'stock' ? <StockFilterButton /> : tab === 'drops' ? <DropsBar /> : tab === 'leads' ? <HeadButton icon="filter" label="Filter" /> : tab === 'calls' ? <CallProgress /> : null}
+    actions={searching ? null : tab === 'stock' ? <StockFilterButton /> : tab === 'drops' ? <DropsBar /> : tab === 'leads' ? <LeadFilterButton leads={leads.data || []} /> : tab === 'calls' ? <CallProgress /> : null}
     side={<><Brand />
       <NavItem icon="phone" label="Calls" on={tab === 'calls'} onClick={() => go('calls')} />
       <NavItem icon="appr" label="Pipeline" on={tab === 'board' || (pShut && ['leads', 'appraisal', 'listed', 'sold'].includes(tab))} onClick={() => go('board')} shut={pShut} onToggle={() => { setPShut(!pShut); try { localStorage.setItem('dp_pshut', pShut ? '' : '1'); } catch { /* */ } }} />
@@ -87,8 +87,7 @@ export default function App() {
       <Grow />
       <NavItem icon="help" label="Support" on={tab === 'support'} onClick={() => go('support')} />
       <NavItem icon="gear" label="Settings" on={tab === 'settings'} onClick={() => go('settings')} />
-      <NavItem icon="eye" label="Colours" onClick={() => setEdit(!edit)} />
-      <NavItem icon="back" label="Old version" onClick={() => { location.href = '../index.html?old=1' + (new URLSearchParams(location.search).get('demo') ? '#demo' : ''); }} />
+      <MiniToggle />
     </>}
     panel={lead ? <LeadPanel l={lead} store={leads} ctx={pick.deal} onClose={close} onOpen={id => setPick({ lead: id })} /> : dealRow && tab !== 'calls' ? <DealPanel x={dealRow} store={leads} onClose={close} onLead={toLead} /> : undefined}>
     {edit && <ColourEditor onClose={() => setEdit(false)} />}

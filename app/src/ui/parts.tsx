@@ -80,9 +80,12 @@ export function MoreSheet({ items, onClose }: { items: { icon: string; label: st
   return <Sheet title="More" onClose={onClose}><div {...stylex.props(f.more)}>{items.map(x => <button key={x.label} {...stylex.props(f.mt, x.on && f.tabOn)} onClick={() => { onClose(); x.onClick(); }}><Icon name={x.icon} px={22} /><span>{x.label}</span></button>)}</div></Sheet>; }
 // the sidebar can fold to icons only (Hayden, 13 Dec); the button by the name folds and unfolds it
 const Mini = createContext<{ mini: boolean; setMini: (v: boolean) => void }>({ mini: false, setMini: () => {} });
-export const Brand = () => { const { mini, setMini } = useContext(Mini);
-  return <div {...stylex.props(f.brand, mini && f.brandMini)}><span {...stylex.props(f.logo)}><Icon name="house" px={14} /></span>{!mini && 'Prospect'}
-    <button {...stylex.props(f.miniBtn)} onClick={() => setMini(!mini)} aria-label={mini ? 'Show the sidebar' : 'Icons only'} title={mini ? 'Show the sidebar' : 'Icons only'}><Icon name={mini ? 'right' : 'left'} px={16} /></button></div>; };
+export const Brand = () => { const { mini } = useContext(Mini);
+  return <div {...stylex.props(f.brand, mini && f.navMini)}><span {...stylex.props(f.logo)}><Icon name="house" px={14} /></span>{!mini && 'Prospect'}</div>; };
+// at the bottom of the sidebar (Hayden, 13 Dec): fold to icons only, or open again
+export const MiniToggle = () => { const { mini, setMini } = useContext(Mini);
+  return <button {...stylex.props(f.nav, mini && f.navMini)} onClick={() => setMini(!mini)} aria-label={mini ? 'Show the sidebar' : 'Icons only'} title={mini ? 'Show the sidebar' : 'Icons only'}>
+    <Icon name={mini ? 'right' : 'left'} />{!mini && <span {...stylex.props(f.navLab)}>Icons only</span>}</button>; };
 // shut / onToggle: a parent with sub pages (Pipeline) gets an arrow that folds them away
 export const NavItem = ({ icon, label, on, sub, onClick, shut, onToggle }: { icon?: string; label: string; on?: boolean; sub?: boolean; onClick?: () => void; shut?: boolean; onToggle?: () => void }) => {
   const { mini } = useContext(Mini); if (mini && sub) return null;
@@ -283,8 +286,8 @@ const hb = stylex.create({
   main: { backgroundColor: { default: color.accent, ':hover': color.accentHover }, color: color.onColour },
   n: { minWidth: '18px', height: '18px', display: 'grid', placeItems: 'center', backgroundColor: color.accent, color: color.onColour, fontSize: size.xs, fontWeight: 700 },
 });
-export const HeadButton = ({ icon, label, main, count, onClick }: { icon: string; label: string; main?: boolean; count?: number; onClick?: () => void }) =>
-  <button {...stylex.props(hb.btn, main && hb.main)} onClick={onClick}><Icon name={icon} px={14} />{label}{count ? <span {...stylex.props(hb.n)}>{count}</span> : null}</button>;
+export const HeadButton = ({ icon, label, main, count, onClick }: { icon: string; label: string; main?: boolean; count?: number; onClick?: (el: HTMLElement) => void }) =>
+  <button {...stylex.props(hb.btn, main && hb.main)} onClick={onClick ? e => onClick(e.currentTarget) : undefined}><Icon name={icon} px={14} />{label}{count ? <span {...stylex.props(hb.n)}>{count}</span> : null}</button>;
 
 // ---- a lead row: everything the current app shows (Hayden, 12 Dec: one line rows dropped the notes, tags and photo) ----
 const lr = stylex.create({

@@ -3,6 +3,9 @@
 // Each group bar folds and unfolds its group (Overdue and Today start open); a long list scrolls (Hayden, 12 Dec:
 // the fit to screen arrows under each group were janky, back to the original).
 import { useEffect, useState } from 'react';
+import { useLF, lfCount, lfMatch, clearLF, setLF, LF } from '../leadfilter';
+import { FilterPop } from '../ui/pickers';
+import { HeadButton } from '../ui/parts';
 import * as stylex from '@stylexjs/stylex';
 import { color, size, space } from '../tokens.stylex';
 import { type LeadStore, type Raw, toast, isDemo } from '../live';
@@ -229,8 +232,9 @@ export function LeadPanel({ l, store, onClose: close, ctx, onOpen }: { l: Lead; 
 export function LeadsList({ leads, open, setOpen }: { leads: Lead[]; open: number | null; setOpen: (id: number | null) => void }) {
   const [shut, setShut] = useState<Record<string, boolean>>({ 'Next 7 days': true, Later: true, 'No date': true });
   const wide = open === null;
-  const groups = GROUPS.map(([g]) => { const rows = leads.filter(l => l.group === g); return { g, rows, n: rows.length, open: !shut[g] }; }).filter(x => x.n);
-  if (!groups.length) return <Empty line="No leads yet" action="Add a lead" />;
+  useLF(); const fl = lfCount() ? leads.filter(lfMatch) : leads;
+  const groups = GROUPS.map(([g]) => { const rows = fl.filter(l => l.group === g); return { g, rows, n: rows.length, open: !shut[g] }; }).filter(x => x.n);
+  if (!groups.length) return lfCount() ? <Empty line="No leads match" action="Clear filters" onClick={clearLF} /> : <Empty line="No leads yet" action="Add a lead" />;
   return <div>
     <LeadHead wide={wide} />
     {groups.map(x => { const [, edge, hot] = GROUPS.find(y => y[0] === x.g)!;
@@ -249,3 +253,12 @@ const dp = stylex.create({
   why: { fontStyle: 'normal', color: color.warnText, fontWeight: 600 },
   btn: { height: '40px', paddingInline: space.s4, borderWidth: 0, backgroundColor: { default: color.raised2, ':hover': color.hover }, color: color.text1, fontSize: size.sm, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' },
 });
+
+// the Filter button above Leads
+export function LeadFilterButton({ leads }: { leads: Lead[] }) { useLF(); const [at, setAt] = useState<HTMLElement | null>(null);
+  const uniq = (xs: string[]) => [...new Map(xs.filter(Boolean).map(x => [x.trim().toLowerCase(), x.trim()])).values()].sort((a, b) => a.localeCompare(b));
+  return <><HeadButton icon="filter" label="Filter" count={lfCount()} onClick={el => setAt(el)} />
+    {at && <FilterPop at={at} onClose={() => setAt(null)} onClear={clearLF} groups={[
+      { title: 'Type', all: uniq(leads.map(l => l.role)), have: LF.role, onSet: v => setLF('role', v) },
+      { title: 'Suburb', all: uniq(leads.map(l => l.suburb)), have: LF.suburb, onSet: v => setLF('suburb', v) },
+      { title: 'Tag', all: uniq(leads.flatMap(l => l.tags || [])), have: LF.tag, onSet: v => setLF('tag', v) }]} />}</>; }
