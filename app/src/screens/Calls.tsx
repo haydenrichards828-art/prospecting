@@ -423,9 +423,10 @@ const s = stylex.create({
   list: { display: 'grid', gridTemplateColumns: '240px minmax(0,1fr)', gap: '2px', height: '100%', minHeight: 0 },
   rail: { display: 'flex', flexDirection: 'column', gap: '2px', overflowY: 'auto', minHeight: 0, backgroundColor: color.side },
   bk: { display: 'grid', gridTemplateColumns: 'minmax(0,1fr) auto auto', alignItems: 'center', gap: '2px', minHeight: '56px', paddingLeft: space.s5, backgroundColor: color.surface },
-  railTop: { display: 'grid', gridTemplateColumns: '1fr 40px', gap: '2px', marginBottom: space.s3 },
-  railNew: { display: 'flex', alignItems: 'center', justifyContent: 'center', gap: space.s3 },
-  tileBtn: { height: '40px', display: 'grid', placeItems: 'center', borderWidth: 0, backgroundColor: { default: color.raised2, ':hover': color.hover }, color: color.text1, cursor: 'pointer' },
+  // 13 Dec: same 48px as Start calling and no space below, so the two columns line up with no gap.
+  railTop: { display: 'grid', gridTemplateColumns: '1fr 48px', gap: '2px', flexShrink: 0 },
+  railNew: { display: 'flex', alignItems: 'center', justifyContent: 'center', gap: space.s3, height: '48px' },
+  tileBtn: { height: '48px', display: 'grid', placeItems: 'center', borderWidth: 0, backgroundColor: { default: color.raised2, ':hover': color.hover }, color: color.text1, cursor: 'pointer' },
   railSec: { color: color.text1, fontWeight: 600 },
   chev: { display: 'flex', color: color.text3, transitionProperty: 'transform', transitionDuration: motion.quick }, chevOpen: { transform: 'rotate(90deg)' },
   subQ: { height: '36px', paddingInline: space.s5, borderWidth: 0, outline: 'none', backgroundColor: color.surface, boxShadow: `inset 3px 0 0 ${color.accent}`, color: color.text1, fontSize: size.sm, fontFamily: 'inherit' },
