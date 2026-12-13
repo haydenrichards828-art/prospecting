@@ -18,6 +18,7 @@ import { usePipe, loadPipe, appr, apptTxt, sydToISO, sydInput } from '../pipe';
 import { upload, usable, links, bare, type NoteFile } from '../notefiles';
 import { DealBlock, ON_DEAL } from '../ui/deal';
 import { leadToDeal } from '../ui/addperson';
+import { openText, openRefer } from '../ui/textsheet';
 
 import { send } from '../live';
 import type { Note } from '../data';
@@ -191,7 +192,8 @@ export function LeadPanel({ l, store, onClose: close, ctx, onOpen }: { l: Lead; 
     toast(`Moved to ${STAGES.find(x => x[0] === v)?.[1]}`); }
   function pass(v: string) { setMenu(null);
     if (v === 'hand') { const r = store?.raw(l.id); if (r) handOver(r); else toast('Hand over works with real leads'); }
-    else location.href = `../index.html?lead=${l.id}&do=refer`; }
+    else { const r = store?.raw(l.id) || {}, who = { name: l.name, phone: r.phone || l.phone, email: r.email, lead_id: l.id, property_id: r.property_id || null, lead: r };
+      if (v === 'send') openText(who); else openRefer(who); } }
   return <Panel>
     <PanelTop name={l.name} role={l.role} status={stage[1]} statusColor={stage[2]} address={[l.address, l.suburb].filter(Boolean).join(", ")} spoke={l.spoke} phone={l.phone} followUp={fuLabel} tags={l.tags} onClose={onClose}
       acts={{ extra: <TopChip icon="house" label="Appraisal" value={ap.t} onClick={apTap} />, onStatus: at => setMenu({ at, kind: 'stage' }), onRole: at => setMenu({ at, kind: 'role' }), onFollowUp: at => setMenu({ at, kind: 'fu' }), onTag: at => setMenu({ at, kind: 'tag' }), onRemoveTag: removeTag }} tools={<><ToolButton icon={full ? 'shrink' : 'grow'} label={full ? 'Make smaller' : 'Full screen'} menu={false} onClick={toggleFull} /><ToolButton icon="pencil" label="Edit their details" menu={false} on={editing} onClick={() => setEditing(x => !x)} /><ToolButton icon="send" label="Hand over or refer" onClick={at => setMenu({ at, kind: 'pass' })} /></>} />
@@ -219,7 +221,7 @@ export function LeadPanel({ l, store, onClose: close, ctx, onOpen }: { l: Lead; 
     {menu?.kind === 'tag' && <TagPicker at={menu.at} have={tagsNow()} all={allTags} onClose={() => setMenu(null)} onAdd={addTag} />}
     {menu?.kind === 'role' && <Menu at={menu.at} onClose={() => setMenu(null)} onPick={setRole} items={TYPES.map(([v, label]) => ({ v, label, on: label === l.role }))} />}
     {menu && (menu.kind === 'stage' || menu.kind === 'pass') && <Menu at={menu.at} onClose={() => setMenu(null)} onPick={menu.kind === 'stage' ? pickStage : pass}
-      items={menu.kind === 'stage' ? STAGES.map(([v, label, dot]) => ({ v, label, dot, on: v === (l.stage || 'Lead') })) : [{ v: 'hand', label: 'Hand over to another team' }, { v: 'refer', label: 'Refer to an agent' }]} />}
+      items={menu.kind === 'stage' ? STAGES.map(([v, label, dot]) => ({ v, label, dot, on: v === (l.stage || 'Lead') })) : [{ v: 'send', label: 'Send info' }, { v: 'hand', label: 'Hand over to another team' }, { v: 'refer', label: 'Refer to an agent' }]} />}
   </Panel>;
 }
 

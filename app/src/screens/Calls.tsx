@@ -7,6 +7,8 @@ import { color, size, space, radius, motion } from '../tokens.stylex';
 import { Icon, Results, Sheet, SheetRow, Empty, Skeleton, useAsk } from '../ui/parts';
 import { TimeWheel } from '../ui/wheel';
 import { openAdd } from '../ui/addperson';
+import { openText } from '../ui/textsheet';
+import { openLater } from '../ui/later';
 import { isDemo, send, toast } from '../live';
 import { sydToISO, sydInput } from '../pipe';
 import { useCalls, refreshCalls, record, undoToday, notes, nav, setNav, markShown, markDial, tm, autodial, setType, type Calls } from '../calls/store';
@@ -36,7 +38,7 @@ function CallOne({ c, onLead }: { c: Calls; onLead: (id: number) => void }) {
   useEffect(() => { if (id) { markShown(id); setNote(notes[id] || ''); } }, [id]);
   const dialer = true;
   const log = (o: string, cb?: string | null, apptAt?: string | null) => { if (!r) return; setSheet(null); if (nav.pick === r.property_id) nav.pick = null;
-    record(r.property_id, o, { cb, appt: apptAt || null, dialer, onLead }); };
+    const pid = r.property_id; record(pid, o, { cb, appt: apptAt || null, dialer, onLead, after: x => { if (x === 'appraisal') setTimeout(() => openLater(pid, 'appraisal', apptAt || null), 150); } }); };
   // a result button (js/02 act2, index.html outcome, js/06 appraisal books a time first)
   const act = (o: string) => { if (!r) return; (document.activeElement as HTMLElement)?.blur?.();
     if (o === 'call_back') return setSheet({ kind: 'callback', id: r.property_id });
@@ -55,7 +57,7 @@ function CallOne({ c, onLead }: { c: Calls; onLead: (id: number) => void }) {
   useEffect(() => { const k = (e: KeyboardEvent) => { if (e.key === 'Escape' && /INPUT|TEXTAREA/.test((document.activeElement as HTMLElement)?.tagName || '') && !document.querySelector('[role=dialog]')) { (document.activeElement as HTMLElement).blur(); return; }
       if (!r || sheet || appt || e.metaKey || e.ctrlKey || e.altKey || /INPUT|TEXTAREA|SELECT/.test((document.activeElement as HTMLElement)?.tagName || '') || document.querySelector('[role=dialog],[role=alertdialog],[role=menu]')) return;
       const o = OUT.find(x => x.key === e.key), key = e.key.toLowerCase(); if (o) { e.preventDefault(); return act(o.o); }
-      if (key === 's') skip(); else if (key === 'm') setSheet({ kind: 'more', id: r.property_id }); else if (key === 'n') noteRef.current?.focus(); else if (key === 'c') callRef.current?.click(); else if (key === 'a') copy(); else return; e.preventDefault(); };
+      if (key === 't') openText({ name: people(r.owner_name)[0] || '', phone: r.owner_phone || r.phone || '', property_id: r.property_id, call: true }); else if (key === 's') skip(); else if (key === 'm') setSheet({ kind: 'more', id: r.property_id }); else if (key === 'n') noteRef.current?.focus(); else if (key === 'c') callRef.current?.click(); else if (key === 'a') copy(); else return; e.preventDefault(); };
     addEventListener('keydown', k); return () => removeEventListener('keydown', k); });
 
   if (!c.rows.length && !callQ(c).length) return <Empty line="No list yet for today" action="Build it now" onClick={() => oldApp('tab=settings')} />;
@@ -99,7 +101,7 @@ function CallOne({ c, onLead }: { c: Calls; onLead: (id: number) => void }) {
     {sheet?.kind === 'later' && <Sheet title="Call back in" onClose={() => setSheet(null)} onBack={() => setSheet({ kind: 'callback', id: r.property_id })}>
       {LATER.map(([l, m]) => <SheetRow key={l} icon="clock" tone="later" title={l} sub={longLab(monthsAhead(m))} onClick={() => log('call_back', monthsAhead(m))} />)}</Sheet>}
     {sheet?.kind === 'more' && <Sheet title="More" onClose={() => setSheet(null)}>
-      <SheetRow icon="msg" tone="accent" title="Text them" onClick={() => oldApp(`call=${r.property_id}&do=text`)} />
+      <SheetRow icon="msg" tone="accent" title="Text them" onClick={() => { setSheet(null); openText({ name: people(r.owner_name)[0] || '', phone: r.owner_phone || r.phone || '', property_id: r.property_id, call: true }); }} />
       <SheetRow icon="star" tone="win" title="Listed with us" onClick={async () => { setSheet(null); if (await ask('Mark as Listed with Dignam?', 'Yes, listed')) log('listed'); }} />
       <SheetRow icon="warn" title="Something is wrong" chev onClick={() => setSheet({ kind: 'wrong', id: r.property_id })} />
       <SheetRow icon="ban" tone="bad" title="Do not call" onClick={() => setSheet({ kind: 'dnc', id: r.property_id })} /></Sheet>}

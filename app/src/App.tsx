@@ -6,6 +6,8 @@ import { Empty, Skeleton, Toast } from './ui/parts';
 import { PipelineList, DealPanel } from './screens/Pipeline';
 import { Board, type Pick } from './screens/Board';
 import { AddHost, openAdd } from './ui/addperson';
+import { TextHost } from './ui/textsheet';
+import { LaterHost, openLater } from './ui/later';
 import { refreshCalls } from './calls/store';
 import { loadPipe, usePipe } from './pipe';
 import { Buttons } from './screens/Buttons';
@@ -54,6 +56,8 @@ export default function App() {
     {edit && <ColourEditor onClose={() => setEdit(false)} />}
     <AddHost allTags={[...new Set((leads.data || []).flatMap(x => x.tags || []))].sort()} onOpenLead={toLead}
       onDone={w => { if (w === 'callback') refreshCalls(); else { leads.refresh(); if (w !== 'lead') loadPipe(); } }} />
+    <TextHost listings={leads.listings} onLater={pid => openLater(pid)} />
+    <LaterHost />
     {msg && <Toast text={msg.m} act={msg.a} onDone={() => setMsg(null)} />}
     {tab === 'calls' ? <CallsScreen onLead={toLead} />
       : tab === 'board' ? leadsGate(<Board store={leads} pick={pick} setPick={setPick} onGo={go} />)

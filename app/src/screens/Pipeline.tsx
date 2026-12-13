@@ -9,6 +9,7 @@ import { GroupBar, Panel, PanelTop, Section, Empty, useAsk } from '../ui/parts';
 import { DealBlock, PLAB } from '../ui/deal';
 import { TimeWheel } from '../ui/wheel';
 import { openAdd } from '../ui/addperson';
+import { openText } from '../ui/textsheet';
 import { isDemo, send, toast, type LeadStore, type Raw } from '../live';
 import { usePipe, loadPipe, patchPipe, apptTxt, pName, ptab, apprCard, apprNoResult, sydInput, money2, PST } from '../pipe';
 import { fmtPh, telOf } from '../calls/logic';
@@ -69,7 +70,7 @@ export function DealPanel({ x, store, onClose, onLead }: { x: Raw; store: LeadSt
   return <Panel>
     <PanelTop name={name} role="Seller" status={PLAB[x.stage] || x.stage} statusColor="var(--p-text3)" address={[x.street_address, x.suburb].filter(Boolean).join(', ')} spoke={x.value_est ? 'Worth ' + money2(+x.value_est) : ''} phone={ph ? fmtPh(ph) : ''} onClose={onClose} />
     <DealBlock x={x} onBook={setWheel} />
-    <Section title="Person"><div {...stylex.props(p.acts)}><button {...stylex.props(p.grey)} onClick={del}>Delete</button><button {...stylex.props(p.blue)} onClick={makeLead}>Make a lead</button></div></Section>
+    <Section title="Person"><div {...stylex.props(p.acts)}><button {...stylex.props(p.grey)} onClick={del}>Delete</button><button {...stylex.props(p.grey)} onClick={() => openText({ name: pName(x) || '', phone: x.lead_phone || x.phone || '', property_id: x.property_id, lead_id: x.lead_id || null })}>Text them</button><button {...stylex.props(p.blue)} onClick={makeLead}>Make a lead</button></div></Section>
     {wheel && <TimeWheel at={wheel} title="Appraisal time" iso={x.appt_at} label="Save" onClose={() => setWheel(null)} onGo={v => setAppt(v)} onSkip={() => setWheel(null)} />}
     {askNode}
   </Panel>;
@@ -86,7 +87,7 @@ const p = stylex.create({
   dim: { color: color.text2, fontSize: size.sm, fontStyle: 'normal' },
   next: { display: 'flex', alignItems: 'baseline', gap: space.s3, minWidth: 0, whiteSpace: 'nowrap', overflow: 'hidden' },
   lateT: { color: color.lateText }, todayT: { color: color.accentText },
-  acts: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '2px' },
+  acts: { display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '2px' },
   grey: { height: '40px', borderWidth: 0, backgroundColor: { default: color.raised2, ':hover': color.hover }, color: color.text1, fontSize: size.sm, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' },
   blue: { height: '40px', borderWidth: 0, backgroundColor: { default: color.accent, ':hover': color.accentHover }, color: color.onColour, fontSize: size.sm, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' },
 });

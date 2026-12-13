@@ -218,7 +218,7 @@
   "from": "js/15-inbox.js, js/19-phone-link.js"
  },
  "log_send": {
-  "status": "todo",
+  "status": "v2",
   "screen": "Messages",
   "from": "js/05-messages-sidebar.js, js/18-add-person.js"
  },
@@ -304,7 +304,7 @@
   "from": "js/15-inbox.js"
  },
  "preview_message": {
-  "status": "todo",
+  "status": "v2",
   "screen": "Messages",
   "from": "index.html"
  },
@@ -314,7 +314,7 @@
   "from": "js/07-crm-callsheets.js, js/16-glmap.js"
  },
  "referrals": {
-  "status": "todo",
+  "status": "v2",
   "screen": "Referrals",
   "from": "js/05-messages-sidebar.js, js/09-tracking-instant.js"
  },
@@ -380,12 +380,12 @@
   "from": "index.html"
  },
  "save_partner": {
-  "status": "todo",
+  "status": "v2",
   "screen": "Referrals",
   "from": "js/05-messages-sidebar.js"
  },
  "save_referral": {
-  "status": "todo",
+  "status": "v2",
   "screen": "Referrals",
   "from": "js/05-messages-sidebar.js"
  },
@@ -395,7 +395,7 @@
   "from": "js/03-leads-pipeline-settings.js"
  },
  "schedule_message": {
-  "status": "todo",
+  "status": "v2",
   "screen": "Messages",
   "from": "index.html"
  },
@@ -471,7 +471,7 @@
   "from": "js/15-inbox.js"
  },
  "templates": {
-  "status": "todo",
+  "status": "v2",
   "screen": "Messages",
   "from": "js/03-leads-pipeline-settings.js, js/05-messages-sidebar.js, index.html"
  },
