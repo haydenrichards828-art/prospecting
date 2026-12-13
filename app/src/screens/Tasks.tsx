@@ -3,10 +3,10 @@
 // and Templates. Opening a workflow shows its steps on a line with the step you pick open beside it; opening a
 // template shows it on that same screen to edit.
 import * as stylex from '@stylexjs/stylex';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { color, size, space } from '../tokens.stylex';
 import { Icon, Back, Skeleton, Empty } from '../ui/parts';
-import { useBoards, PENDING, saveTpl } from '../tasks/store';
+import { useBoards, PENDING, saveTpl, startFlow } from '../tasks/store';
 import { look, isReady, overdue, holding, finished, dueAt, type Flow, type Step, type Tpl } from '../tasks/logic';
 import { Tabs, Group, CircleButton, NameChip, stepCal, Avatar, Pop, u } from '../tasks/ui';
 import { FlowView, health, StageDots } from '../tasks/FlowView';
@@ -33,6 +33,8 @@ export function TasksScreen() {
   const whoOf = (x: X) => (x.s.who || '').trim() || 'Anyone';
   const ql = q.trim().toLowerCase(), match = (x: X) => !ql || [x.s.name, x.f.address, x.f.name, x.s.who].some(v => (v || '').toLowerCase().includes(ql));
   const shown = all.filter(x => (!who || whoOf(x) === who) && match(x));
+  // workflows in the same list: the ones that have a step for the person picked, or match what's typed
+  const flowsShown = run.filter(f => (f.steps.length > 1 || f.address) && (!who || f.steps.some(x => ((x.who || '').trim() || 'Anyone') === who)) && (!ql || [f.address, f.name].some(v => (v || '').toLowerCase().includes(ql)) || f.steps.some(x => x.name.toLowerCase().includes(ql))));
   const flow = open ? live.find(f => f.id === open.id) || null : null, stepF = step ? live.find(f => f.id === step.f) : null, stepS = stepF?.steps.find(s => s.id === step!.s);
   if (!B.loaded) return <Skeleton rows={6} />;
   if (editTpl !== undefined) { const t = editTpl, fake: Flow = { id: -(t?.id || 1), name: t?.name || 'New template', icon: t?.icon || 'check', steps: t?.steps.map(x => ({ ...x })) || [{ id: 'a', name: 'First step', who: '', waits: [] }], status: 'running', started_at: new Date().toISOString() };
@@ -43,10 +45,9 @@ export function TasksScreen() {
     <div {...stylex.props(s.pageTop)}><Back onClick={() => setStep(null)} label="Back to tasks" px={14}>Tasks</Back></div>
     <div {...stylex.props(s.body)}><StepPanel key={stepF.id + stepS.id} focus f={stepF} x={stepS} onClose={() => setStep(null)} onOpenFlow={stepF.steps.length > 1 ? () => { setStep(null); setOpen({ id: stepF.id, step: stepS.id }); } : undefined} /></div></div>;
   return <div {...stylex.props(s.wrap)}>
-    {/* one row (Hayden, 14 Dec: simplify): Tasks or Workflows, whose tasks, and find. New is the + at the top. */}
+    {/* one row (Hayden, 14 Dec: simplify): whose tasks, and find. Tasks and workflows share one list. New is the + at the top. */}
     <div {...stylex.props(s.bar)}>
-      <span {...stylex.props(s.tabsBox)}><Tabs on={tab} set={setTab} items={[{ v: 'mine', label: 'Tasks', icon: 'check' }, { v: 'flows', label: 'Workflows', icon: 'flag' }]} /></span>
-      {tab === 'mine' && (finding ? <label {...stylex.props(s.search)}><Icon name="search" px={14} /><input {...stylex.props(s.searchIn)} autoFocus value={q} onChange={e => setQ(e.target.value)} onBlur={() => { if (!q) setFinding(false); }} placeholder="Find a task, home or person" aria-label="Find a task" />
+      {(finding ? <label {...stylex.props(s.search)}><Icon name="search" px={14} /><input {...stylex.props(s.searchIn)} autoFocus value={q} onChange={e => setQ(e.target.value)} onBlur={() => { if (!q) setFinding(false); }} placeholder="Find a task, home or person" aria-label="Find a task" />
           <button {...stylex.props(u.x)} aria-label="Stop finding" onClick={() => { setQ(''); setFinding(false); }}><Icon name="x" px={12} /></button></label>
         : <><div {...stylex.props(s.people)} role="radiogroup" aria-label="Whose tasks">
           <button role="radio" aria-checked={!who} {...stylex.props(s.pChip, !who && s.pOn)} onClick={() => setWho('')}>Everyone<span {...stylex.props(s.pN)}>{all.filter(todo).length}</span></button>
@@ -55,10 +56,29 @@ export function TasksScreen() {
     </div>
     {B.error && <div {...stylex.props(s.err)}><Icon name="warn" px={16} />{B.error}</div>}
     <div {...stylex.props(s.body)}>
-      {tab === 'mine' && (!live.length ? <Empty line="Nothing to do yet" action="Start a workflow" onClick={() => setStart({})} /> : <MyTasks items={shown} onOpen={x => setStep({ f: x.f.id, s: x.s.id })} searching={!!ql} />)}
-      {tab === 'flows' && (live.some(f => f.steps.length > 1) ? <Flows flows={live.filter(f => f.steps.length > 1 || f.address)} onOpen={f => setOpen({ id: f.id })} /> : <Empty line="No workflows running" action="Start a workflow" onClick={() => setStart({})} />)}
+      <AddTask tpl={B.tpls.find(t => t.key === 'task')} names={[...new Set([...ppl.map(p => p[0]).filter(n => n !== 'Anyone'), 'Agent', 'Associate'])]} who={who} />
+      {!live.length ? <Empty line="Nothing to do yet" action="Start a workflow" onClick={() => setStart({})} /> : <MyTasks items={shown} onOpen={x => setStep({ f: x.f.id, s: x.s.id })} searching={!!ql}
+        flows={flowsShown} onOpenFlow={f => setOpen({ id: f.id })} />}
     </div>
     {start && <StartSheet tpls={B.tpls} first={start.t} at={start.at} onEditTpl={t => { setStart(null); setEditTpl(t); }} onClose={() => setStart(null)} onStarted={f => { setStart(null); if (f && f.steps.length > 1) setOpen({ id: f.id }); }} />}
+  </div>;
+}
+
+// Add a task, as in Microsoft To Do (Hayden, 14 Dec): type it, then only a date and who it's for. It's a single task,
+// so it sits in the list by its date with everything else.
+function AddTask({ tpl, names, who }: { tpl?: Tpl; names: string[]; who: string }) {
+  const [name, setName] = useState(''), [date, setDate] = useState(''), [to, setTo] = useState(who), [at, setAt] = useState<HTMLElement | null>(null), [busy, setBusy] = useState(false), dateIn = useRef<HTMLInputElement>(null);
+  useEffect(() => setTo(who), [who]);
+  const add = async () => { const n = name.trim(); if (!n || !tpl || busy) return; setBusy(true);
+    await startFlow(tpl, { name: n, steps: [{ id: 'a', name: n, who: to, waits: [], ...(date ? { date } : {}) }] }); setBusy(false); setName(''); setDate(''); };
+  return <div {...stylex.props(s.add)}>
+    <div {...stylex.props(s.addTop)}><span {...stylex.props(s.addRing)} /><input {...stylex.props(s.addIn)} value={name} maxLength={120} placeholder="Add a task" aria-label="Add a task" onChange={e => setName(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') add(); if (e.key === 'Escape') setName(''); }} /></div>
+    {name.trim() !== '' && <div {...stylex.props(s.addBar)}>
+      <button {...stylex.props(s.addTool, !!date && s.addToolOn)} aria-label="Date" title="Date" onClick={() => { const d = dateIn.current; if (d) { try { d.showPicker(); } catch { d.click(); } } }}><Icon name="cal" px={16} />{date && new Date(date + 'T12:00:00').toLocaleDateString('en-AU', { weekday: 'short', day: 'numeric', month: 'short' })}</button>
+      <input ref={dateIn} type="date" {...stylex.props(s.hidden)} value={date} aria-label="Date" onChange={e => setDate(e.target.value)} />
+      <button {...stylex.props(s.addTool, !!to && s.addToolOn)} aria-label="Who it's for" title="Who it's for" onClick={e => setAt(e.currentTarget)}>{to ? <Avatar name={to} px={18} /> : <Icon name="user" px={16} />}{to}</button>
+      <span {...stylex.props(u.grow)} /><button {...stylex.props(u.btn, u.btnAcc)} disabled={busy} onClick={add}>Add</button></div>}
+    {at && <Pop at={at} onClose={() => setAt(null)} onPick={v => setTo(v === '*' ? '' : v)} items={[{ v: '*', label: 'Anyone', icon: <Avatar px={18} />, on: !to }, ...names.map(n => ({ v: n, label: n, icon: <Avatar name={n} px={18} />, on: n === to }))]} />}
   </div>;
 }
 
@@ -75,17 +95,18 @@ export function TaskRow({ f, s: x, onOpen }: { f: Flow; s: Step; onOpen: () => v
     <NameChip name={x.who} />{stepCal(f, x)}
   </div>;
 }
-function MyTasks({ items, onOpen, searching }: { items: X[]; onOpen: (x: X) => void; searching?: boolean }) {
+function MyTasks({ items, onOpen, searching, flows, onOpenFlow }: { items: X[]; onOpen: (x: X) => void; searching?: boolean; flows: Flow[]; onOpenFlow: (f: Flow) => void }) {
   const [shut, setShut] = useKept<string>('dp_tshut2', 'waiting,done'), closed = new Set(searching ? [] : shut.split(','));
   const toggle = (k: string) => { const n = new Set(closed); if (n.has(k)) n.delete(k); else n.add(k); setShut([...n].join(',')); };
   const soon = (a: X, b: X) => (dueAt(a.s) ?? 9e15) - (dueAt(b.s) ?? 9e15), run = items.filter(x => x.f.status === 'running');
   const bad = run.filter(x => x.lk === 'stuck' || overdue(x.s, x.f.steps)).sort(soon), now = run.filter(x => isReady(x.lk) && !overdue(x.s, x.f.steps)).sort(soon);
   const waiting = run.filter(x => x.lk === 'waiting'), done = items.filter(x => x.s.state === 'done' && x.s.done_at && Date.now() - +new Date(x.s.done_at) < 30 * 864e5).sort((a, b) => +new Date(b.s.done_at!) - +new Date(a.s.done_at!));
-  const groups = [{ k: 'bad', label: 'Needs attention', lk: 'stuck' as const, xs: bad }, { k: 'now', label: 'To do', lk: 'ready' as const, xs: now }, { k: 'waiting', label: 'Waiting', lk: 'waiting' as const, xs: waiting }, { k: 'done', label: 'Done', lk: 'done' as const, xs: done }].filter(g => g.xs.length);
+  const order = (f: Flow) => ({ bad: 0, warn: 1, ok: 2, done: 3 })[health(f).tone], fs = [...flows].sort((a, b) => order(a) - order(b));
+  const groups: { k: string; label: string; lk: X['lk']; xs: X[] | Flow[] }[] = [{ k: 'bad', label: 'Needs attention', lk: 'stuck' as const, xs: bad }, { k: 'now', label: 'To do', lk: 'ready' as const, xs: now }, { k: 'flows', label: 'Workflows', lk: 'doing' as const, xs: fs }, { k: 'waiting', label: 'Waiting', lk: 'waiting' as const, xs: waiting }, { k: 'done', label: 'Done', lk: 'done' as const, xs: done }].filter(g => g.xs.length);
   if (!groups.length) return <div {...stylex.props(u.empty)}>{searching ? 'No tasks match' : 'Nothing here'}</div>;
   return <div {...stylex.props(s.list)}>{groups.map(g => <div key={g.k} {...stylex.props(s.fold)}>
     <Group k={g.lk} label={g.label} n={g.xs.length} open={!closed.has(g.k)} onToggle={() => toggle(g.k)} />
-    {!closed.has(g.k) && g.xs.map(x => <TaskRow key={x.f.id + x.s.id} f={x.f} s={x.s} onOpen={() => onOpen(x)} />)}</div>)}</div>;
+    {!closed.has(g.k) && (g.k === 'flows' ? (g.xs as Flow[]).map(f => <FlowBlock key={f.id} f={f} onOpen={() => onOpenFlow(f)} />) : (g.xs as X[]).map(x => <TaskRow key={x.f.id + x.s.id} f={x.f} s={x.s} onOpen={() => onOpen(x)} />))}</div>)}</div>;
 }
 
 // Workflows: a filled block per home with a coloured edge for its health, who's on it, what's next, and its stages
@@ -126,6 +147,14 @@ const s = stylex.create({
   body: { flexGrow: 1, minHeight: 0, overflowY: 'auto' },
   err: { display: 'flex', alignItems: 'center', gap: space.s3, height: '40px', paddingInline: space.s4, backgroundColor: color.bad, color: color.onColour, fontSize: size.sm, fontWeight: 700, flexShrink: 0 },
   list: { display: 'flex', flexDirection: 'column', gap: '2px', paddingInline: space.s3, paddingBottom: space.s5 },
+  add: { marginInline: space.s3, marginBottom: space.s2, backgroundColor: color.surface },
+  addTop: { display: 'flex', alignItems: 'center', gap: space.s3, height: '52px', paddingInline: space.s4 },
+  addRing: { width: '18px', height: '18px', borderRadius: '50%', flexShrink: 0, boxShadow: `inset 0 0 0 2px ${color.accentText}` },
+  addIn: { flexGrow: 1, minWidth: 0, height: '100%', borderWidth: 0, outline: 'none', backgroundColor: 'transparent', color: color.text1, fontSize: size.md, fontFamily: 'inherit', '::placeholder': { color: color.accentText } },
+  addBar: { display: 'flex', alignItems: 'center', gap: space.s2, paddingInline: space.s3, paddingBlock: space.s2, borderTopWidth: '1px', borderTopStyle: 'solid', borderTopColor: color.line, position: 'relative' },
+  addTool: { display: 'inline-flex', alignItems: 'center', gap: space.s2, height: '32px', paddingInline: space.s2, borderWidth: 0, backgroundColor: { default: 'transparent', ':hover': color.hover }, color: color.text2, fontSize: size.sm, fontWeight: 600, fontFamily: 'inherit', cursor: 'pointer' },
+  addToolOn: { color: color.text1, backgroundColor: { default: color.raised, ':hover': color.raised2 } },
+  hidden: { position: 'absolute', left: '40px', bottom: 0, opacity: 0, width: '1px', height: '1px', pointerEvents: 'none' },
   fold: { display: 'flex', flexDirection: 'column', gap: '2px', marginTop: space.s3 },
   task: { display: 'flex', alignItems: 'center', gap: space.s3, minHeight: '56px', paddingInline: space.s3, backgroundColor: { default: color.surface, ':hover': color.hover }, cursor: 'pointer', outline: 'none', minWidth: 0 },
   taskBad: { boxShadow: `inset 4px 0 0 ${color.late}` },
