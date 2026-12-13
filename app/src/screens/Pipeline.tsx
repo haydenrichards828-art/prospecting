@@ -33,6 +33,7 @@ function nextOf(x: Raw): [string, string, '' | 'od' | 'td' | 'q'] { const b = bu
   return [PST[x.stage] ? PST[x.stage][1] : x.stage, day(x[PST[x.stage]?.[2]] || x.updated_at), '']; }
 
 export function PipelineList({ stage, store, pick, setPick }: { stage: 'appraisal' | 'listed' | 'sold'; store: LeadStore; pick: Pick; setPick: (p: Pick) => void }) {
+  const [shut, setShut] = useState<Record<string, boolean>>({});
   const pipe = usePipe(), list = pipe.filter(x => ptab(x.stage) === stage);
   const open = (x: Raw) => { const all = store.all(), who = (x.lead_id && all.find(l => l.id === x.lead_id)) || all.find(l => l.property_id === x.property_id);
     setPick(who ? { lead: who.id, deal: x.property_id } : { deal: x.property_id }); };
@@ -40,17 +41,18 @@ export function PipelineList({ stage, store, pick, setPick }: { stage: 'appraisa
   useEffect(() => { if (!pick.deal && !pick.lead && innerWidth >= 1200 && list.length) open(stage === 'sold' ? list[0] : (GN.map((_, i) => list.filter(x => bucket(x) === i)).find(g => g.length) || list)[0]); }, [stage, list.length > 0]);   // eslint-disable-line react-hooks/exhaustive-deps
   if (!list.length) return stage === 'appraisal' ? <Empty line="No appraisals yet" action="Start calling" onClick={() => window.dispatchEvent(new CustomEvent('v2tab', { detail: 'calls' }))} />
     : <Empty line={stage === 'sold' ? 'Nothing sold yet' : 'No listings yet'} action="Add" onClick={() => openAdd({ kind: stage })} />;
+  const hasNote = list.some(x => x.notes), cols = hasNote ? undefined : p.noNote;
   const what = stage === 'appraisal' ? 'Appraisal' : stage === 'listed' ? 'Listing' : 'Sale';
   const row = (x: Raw) => { const [nx, nw, nc] = nextOf(x), b = bucket(x), on = pick.deal === x.property_id, since = day(x[PST[x.stage]?.[2]] || x.updated_at);
-    return <button key={x.property_id} {...stylex.props(p.row, on && p.on, stage !== 'sold' && b === 0 && p.lateEdge, stage !== 'sold' && b === 1 && p.todayEdge)} onClick={() => open(x)}>
+    return <button key={x.property_id} {...stylex.props(p.row, cols, on && p.on, stage !== 'sold' && b === 0 && p.lateEdge, stage !== 'sold' && b === 1 && p.todayEdge)} onClick={() => open(x)}>
       <b {...stylex.props(p.cell)}>{pName(x) || 'Owner unknown'}</b><span {...stylex.props(p.cell, p.dim)}>{[x.street_address, x.suburb].filter(Boolean).join(', ')}</span>
-      <span {...stylex.props(p.cell, p.dim)} title={x.notes || ''}>{x.notes || ''}</span>
+      {hasNote && <span {...stylex.props(p.cell, p.dim)} title={x.notes || ''}>{x.notes || ''}</span>}
       <span {...stylex.props(p.next)}>{stage === 'sold' ? <b>{since}</b> : <><b {...stylex.props(nc === 'od' && p.lateT, nc === 'td' && p.todayT)}>{nw}</b><i {...stylex.props(p.dim)}>{nx}</i></>}</span></button>; };
   return <div>
-    <div {...stylex.props(p.head)}>{[what, 'Address', 'Note', stage === 'sold' ? 'Sold' : 'Next'].map(c => <span key={c}>{c}</span>)}</div>
+    <div {...stylex.props(p.head, cols)}>{[what, 'Address', ...(hasNote ? ['Note'] : []), stage === 'sold' ? 'Sold' : 'Next'].map(c => <span key={c}>{c}</span>)}</div>
     {stage === 'sold' ? list.slice().sort((a, b) => String(b.sold_at || '').localeCompare(String(a.sold_at || ''))).map(row)
       : GN.map(([g, edge, hot], i) => { const xs = list.filter(x => bucket(x) === i).sort((a, b) => +(dueOf(a) || 0) - +(dueOf(b) || 0)); if (!xs.length) return null;
-        return <div key={g}><GroupBar name={g} n={xs.length} edge={edge} hot={hot} />{xs.map(row)}</div>; })}
+        const isShut = !!shut[stage + g]; return <div key={g}><GroupBar name={g} n={xs.length} edge={edge} hot={hot} shut={isShut} onToggle={() => setShut({ ...shut, [stage + g]: !isShut })} />{!isShut && xs.map(row)}</div>; })}
   </div>;
 }
 
@@ -81,6 +83,7 @@ const p = stylex.create({
   row: { display: 'grid', gridTemplateColumns: 'minmax(180px,1.15fr) minmax(160px,1fr) minmax(0,1.4fr) 230px', alignItems: 'center', columnGap: space.s5, width: '100%', height: '48px', marginTop: '2px', paddingInline: space.s5, borderWidth: 0,
     backgroundColor: { default: color.surface, ':hover': color.hover }, color: color.text1, textAlign: 'left', cursor: 'pointer', fontFamily: 'inherit', fontSize: size.md },
   on: { backgroundColor: { default: color.selected, ':hover': color.selected } },
+  noNote: { gridTemplateColumns: 'minmax(180px,1.15fr) minmax(160px,1.6fr) 230px' },
   head: { display: 'grid', gridTemplateColumns: 'minmax(180px,1.15fr) minmax(160px,1fr) minmax(0,1.4fr) 230px', columnGap: space.s5, alignItems: 'center', height: '28px', paddingInline: space.s5, fontSize: size.xs, color: color.text3, fontWeight: 500 },
   lateEdge: { boxShadow: `inset 3px 0 0 ${color.late}` }, todayEdge: { boxShadow: `inset 3px 0 0 ${color.accent}` },
   cell: { whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', minWidth: 0 },

@@ -19,6 +19,7 @@ const rel = (iso: string) => { const n = dueIn(sydInput(new Date(iso)).slice(0, 
 const days = (n: number) => n === 1 ? '1 day' : n + ' days';
 const ago = (k: string) => { const n = -dueIn(k); return n <= 0 ? 'Today' : n === 1 ? 'Yesterday' : n < 7 ? `${n} days ago` : n < 30 ? `${Math.round(n / 7)} week${Math.round(n / 7) > 1 ? 's' : ''} ago` : `${Math.round(n / 30.4)} month${Math.round(n / 30.4) > 1 ? 's' : ''} ago`; };
 export const PLAB: Record<string, string> = { appraisal: 'Appraisal', listed: 'Listing', sold: 'Sold', withdrawn: 'Withdrawn', listed_other: 'Listed elsewhere', lost: 'Lost', no_decision: 'No decision' };
+const RIC: Record<string, string> = { listed: 'star', sold: 'star', appraisal: 'check', listed_other: 'house', withdrawn: 'back', no_decision: 'clock', lost: 'x' };
 const RES: Record<string, Meaning> = { listed: 'win', sold: 'win', appraisal: 'win', listed_other: 'none', withdrawn: 'none', no_decision: 'nothing', lost: 'bad' };
 export const ON_DEAL = ['Appraisal Booked', 'Appraisal', 'Listed', 'Sold', 'Listed Elsewhere'];
 
@@ -47,7 +48,7 @@ export function DealBlock({ x, p, onBook, onTheirPrice, onPerson }: { x: Raw; p?
     t.push({ icon: s === 'sold' ? 'tag' : 'x', label: PLAB[s] || s, value: dayOf(at) || 'Date not set' });
     if (s === 'sold' && x.listed_at) t.push({ icon: 'star', label: 'On market', value: at ? days(Math.max(0, Math.round((Date.parse(at) - Date.parse(x.listed_at)) / 864e5))) : dayOf(x.listed_at) });
     else if (price) t.push({ icon: 'chart', label: 'Our price', value: price }); }
-  const acts = (PNEXT[s] || []).map(([s2, lb]) => ({ label: lb, kind: RES[s2] || 'win', on: () => move(s2) }));
+  const acts = (PNEXT[s] || []).map(([s2, lb]) => ({ label: lb, kind: RES[s2] || 'win', icon: RIC[s2], on: () => move(s2) }));
   async function move(s2: string) {
     if (s2 !== 'no_decision') return setStage(pid, s2, ask, () => onPerson?.(null));
     // No decision (js/93, 11 Dec): back to Not ready with a follow up in 3 months unless one is booked; Undo puts it back
@@ -68,7 +69,7 @@ export function DealBlock({ x, p, onBook, onTheirPrice, onPerson }: { x: Raw; p?
     try { if (!isDemo()) await send('set_value', { property_id: pid, value: v || null }); toast(v ? `Value saved: ${money2(v)}` : 'Value cleared'); } catch (e) { patchPipe(pid, was); toast("Couldn't save the value. " + (e as Error).message); } }
   return <Section title={PLAB[s] || 'Deal'} aside={<button {...stylex.props(d.src)} onClick={e => setMenu(e.currentTarget)} title="Came from">From {(SOURCES[x.source || 'calls'] || 'Other').toLowerCase()}</button>}>
     <div><Facts items={t} joined={acts.length > 0} />
-      {acts.length > 0 && <Results items={acts} />}</div>
+      {acts.length > 0 && <Results tall items={acts} />}</div>
     {est && <Sheet title="Our estimate" onClose={() => setEst(false)}><EstEdit value={x.value_est} onSave={saveEst} /></Sheet>}
     {form && <ApprForm x={x} p={p} onClose={() => setForm(false)} onSaved={hope => onPerson?.({ expect_price: hope })} />}
     {menu && <Menu at={menu} items={Object.entries(SOURCES).map(([v, label]) => ({ v, label, on: (x.source || 'calls') === v }))} onPick={source} onClose={() => setMenu(null)} />}

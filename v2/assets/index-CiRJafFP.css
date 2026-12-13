@@ -1038,6 +1038,10 @@
   grid-template-columns: 48px minmax(160px, 1fr) minmax(160px, 1.2fr) minmax(120px, .8fr) 16px;
 }
 
+.xkw1i4x:not(#\#):not(#\#):not(#\#) {
+  grid-template-columns: 56px minmax(0, 1fr) auto;
+}
+
 .xlnsy7w:not(#\#):not(#\#):not(#\#) {
   grid-template-columns: 64px 1fr 64px;
 }
@@ -1072,6 +1076,10 @@
 
 .x1kuuinw:not(#\#):not(#\#):not(#\#) {
   grid-template-columns: minmax(0, 360px) 1fr;
+}
+
+.x126lk84:not(#\#):not(#\#):not(#\#) {
+  grid-template-columns: minmax(180px, 1.15fr) minmax(160px, 1.6fr) 230px;
 }
 
 .xy3mwaj:not(#\#):not(#\#):not(#\#) {
@@ -1168,6 +1176,10 @@
 
 .x4gjf66:not(#\#):not(#\#):not(#\#) {
   letter-spacing: inherit;
+}
+
+.x1uo3zyz:not(#\#):not(#\#):not(#\#) {
+  line-height: 1.15;
 }
 
 .x1u7k74:not(#\#):not(#\#):not(#\#) {
@@ -1438,6 +1450,10 @@
 
 .xxymvpz:not(#\#):not(#\#):not(#\#) {
   vertical-align: middle;
+}
+
+.xeaf4i8:not(#\#):not(#\#):not(#\#) {
+  white-space: normal;
 }
 
 .xuxw1ft:not(#\#):not(#\#):not(#\#) {
@@ -1888,6 +1904,10 @@
   margin-left: auto;
 }
 
+.x1x862rh:not(#\#):not(#\#):not(#\#):not(#\#) {
+  margin-right: -4px;
+}
+
 .x1q01lk4:not(#\#):not(#\#):not(#\#):not(#\#) {
   margin-right: 12px;
 }
@@ -2322,6 +2342,10 @@
 
 .xvy4d1p:not(#\#):not(#\#):not(#\#):not(#\#) {
   width: 24px;
+}
+
+.x23j0i4:not(#\#):not(#\#):not(#\#):not(#\#) {
+  width: 26px;
 }
 
 .xgd8bvy:not(#\#):not(#\#):not(#\#):not(#\#) {

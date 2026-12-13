@@ -47,6 +47,7 @@ export default function App() {
   const go = (t: Tab) => { if (t === 'support') prevTab.current = tab; tabFocus(t); setTab(t); setPick({}); setSq(''); };
   useEffect(() => { const f = (e: Event) => go((e as CustomEvent).detail); addEventListener('v2tab', f); return () => removeEventListener('v2tab', f); }, []);
   useEffect(() => { const f = () => setSq(''); addEventListener('v2clearsearch', f); return () => removeEventListener('v2clearsearch', f); }, []);
+  const [pShut, setPShut] = useState(() => { try { return localStorage.getItem('dp_pshut') === '1'; } catch { return false; } });
   const leads = useLeads(), cnav = useNav(), pipe = usePipe(), cnavCalls = useCalls();
   const allLeads = useMemo(() => leads.all(), [leads.data, leads.more]);   // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { const t = startTodayPoll(); return () => clearInterval(t); }, []);
@@ -77,11 +78,11 @@ export default function App() {
     actions={searching ? null : tab === 'stock' ? <StockFilterButton /> : tab === 'drops' ? <DropsBar /> : tab === 'leads' ? <HeadButton icon="filter" label="Filter" /> : tab === 'calls' ? <CallProgress /> : null}
     side={<><Brand />
       <NavItem icon="phone" label="Calls" on={tab === 'calls'} onClick={() => go('calls')} />
-      <NavItem icon="appr" label="Pipeline" on={tab === 'board'} onClick={() => go('board')} />
-      <NavItem label="Leads" sub on={tab === 'leads'} onClick={() => go('leads')} />
-      <NavItem label="Appraisals" sub on={tab === 'appraisal'} onClick={() => go('appraisal')} />
-      <NavItem label="Listings" sub on={tab === 'listed'} onClick={() => go('listed')} />
-      <NavItem label="Sold" sub on={tab === 'sold'} onClick={() => go('sold')} />
+      <NavItem icon="appr" label="Pipeline" on={tab === 'board' || (pShut && ['leads', 'appraisal', 'listed', 'sold'].includes(tab))} onClick={() => go('board')} shut={pShut} onToggle={() => { setPShut(!pShut); try { localStorage.setItem('dp_pshut', pShut ? '' : '1'); } catch { /* */ } }} />
+      {!pShut && <NavItem label="Leads" sub on={tab === 'leads'} onClick={() => go('leads')} />}
+      {!pShut && <NavItem label="Appraisals" sub on={tab === 'appraisal'} onClick={() => go('appraisal')} />}
+      {!pShut && <NavItem label="Listings" sub on={tab === 'listed'} onClick={() => go('listed')} />}
+      {!pShut && <NavItem label="Sold" sub on={tab === 'sold'} onClick={() => go('sold')} />}
       <NavItem icon="house" label="Stock" on={tab === 'stock'} onClick={() => go('stock')} /><NavItem icon="mail" label="Card drops" on={tab === 'drops'} onClick={() => go('drops')} /><NavItem icon="msg" label="Messages" on={tab === 'messages'} onClick={() => go('messages')} /><NavItem icon="chart" label="Stats" on={tab === 'stats'} onClick={() => go('stats')} />
       <Grow />
       <NavItem icon="help" label="Support" on={tab === 'support'} onClick={() => go('support')} />

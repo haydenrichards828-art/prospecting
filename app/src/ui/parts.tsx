@@ -1,7 +1,7 @@
 // The parts every screen is built from. Each part owns its look; screens pass data, never styles (Linear's lesson:
 // styling from outside a part is how a design drifts). Colours, sizes and spacing come only from tokens.stylex.ts.
 import * as stylex from '@stylexjs/stylex';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { color, size, space, radius, motion } from '../tokens.stylex';
 import { ICONS } from './icons';
 
@@ -21,6 +21,13 @@ const f = stylex.create({
   navSub: { paddingLeft: '36px' },   // sub item words line up with their parent's words (icon 16 + gap 12 + padding 8)
   navOn: { backgroundColor: { default: color.selected, ':hover': color.selected }, color: color.selectedText },
   grow: { flexGrow: 1, minWidth: 0 },
+  appMini: { gridTemplateColumns: '56px minmax(0,1fr) auto' },
+  navMini: { justifyContent: 'center', paddingInline: 0 },
+  navLab: { flexGrow: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
+  chevBtn: { display: 'grid', placeItems: 'center', width: '22px', height: '22px', marginRight: '-4px', borderRadius: radius.control, color: color.text3, backgroundColor: { default: 'transparent', ':hover': color.raised } },
+  chevShut: { transform: 'rotate(-90deg)' },
+  miniBtn: { marginLeft: 'auto', display: 'grid', placeItems: 'center', width: '26px', height: '26px', borderWidth: 0, borderRadius: radius.control, color: color.text3, cursor: 'pointer', backgroundColor: { default: 'transparent', ':hover': color.hover } },
+  brandMini: { flexDirection: 'column', height: 'auto', gap: space.s2, paddingInline: 0 },
   main: { display: 'flex', flexDirection: 'column', minWidth: 0, minHeight: 0, overflow: 'hidden' },
   head: { display: 'flex', alignItems: 'center', gap: space.s3, height: '48px', paddingInline: space.s5, backgroundColor: color.bg, color: color.text1, flexShrink: 0 },   // same as the page (Hayden, 12 Dec: the blue bar didn't look nice)
   title: { fontSize: size.xl, fontWeight: 600, margin: 0, flexGrow: 1, letterSpacing: '-0.02em' },
@@ -48,6 +55,7 @@ export function useNarrow() { const [n, set] = useState(() => matchMedia(NARROW)
   useEffect(() => { const m = matchMedia(NARROW), f = () => set(m.matches); m.addEventListener('change', f); return () => m.removeEventListener('change', f); }, []); return n; }
 export function Frame({ side, title, children, panel, actions, onBack, onAdd, search, bottom, searching }: { side: ReactNode; title: string; children: ReactNode; panel?: ReactNode; actions?: ReactNode; onBack?: () => void; onAdd?: () => void; search?: ReactNode; bottom?: ReactNode; searching?: boolean }) {
   const narrow = useNarrow(), [find, setFind] = useState(false), open = find || !!searching;
+  const [mini, setMiniS] = useState(() => { try { return localStorage.getItem('dp_mini') === '1'; } catch { return false; } });
   const head = <header {...stylex.props(f.head, narrow && f.headN)}>
     {narrow && open ? <><div {...stylex.props(f.grow)}>{search}</div><button {...stylex.props(f.cancel)} onClick={() => { setFind(false); (document.activeElement as HTMLElement)?.blur(); dispatchEvent(new Event('v2clearsearch')); }}>Cancel</button></>
       : <>{onBack ? <h1 {...stylex.props(f.title, narrow && f.titleN)}><button {...stylex.props(f.back)} onClick={onBack} aria-label="Back to the list"><Icon name="back" px={18} />{title}</button></h1> : <h1 {...stylex.props(f.title, narrow && f.titleN)}>{title}</h1>}
@@ -59,8 +67,8 @@ export function Frame({ side, title, children, panel, actions, onBack, onAdd, se
   if (narrow) return <div {...stylex.props(f.appN)}>
     <main {...stylex.props(f.main, f.mainN)}>{head}<div {...stylex.props(f.body)}>{children}</div></main>
     {bottom}{panel}</div>;
-  return <div {...stylex.props(f.app)}>
-    <nav {...stylex.props(f.side)}>{side}</nav>
+  return <div {...stylex.props(f.app, mini && f.appMini)}>
+    <nav {...stylex.props(f.side)}><Mini.Provider value={{ mini, setMini: (v: boolean) => { setMiniS(v); try { localStorage.setItem('dp_mini', v ? '1' : ''); } catch { /* */ } } }}>{side}</Mini.Provider></nav>
     <main {...stylex.props(f.main)}>{head}<div {...stylex.props(f.body)}>{children}</div></main>
     {panel}
   </div>;
@@ -70,9 +78,18 @@ export const BottomTabs = ({ items }: { items: { icon: string; label: string; on
   <nav {...stylex.props(f.tabs)} aria-label="Pages">{items.map(x => <button key={x.label} {...stylex.props(f.tab, x.on && f.tabOn)} aria-current={x.on ? 'page' : undefined} onClick={x.onClick}><Icon name={x.icon} px={20} /><span>{x.label}</span></button>)}</nav>;
 export function MoreSheet({ items, onClose }: { items: { icon: string; label: string; on?: boolean; onClick: () => void }[]; onClose: () => void }) {
   return <Sheet title="More" onClose={onClose}><div {...stylex.props(f.more)}>{items.map(x => <button key={x.label} {...stylex.props(f.mt, x.on && f.tabOn)} onClick={() => { onClose(); x.onClick(); }}><Icon name={x.icon} px={22} /><span>{x.label}</span></button>)}</div></Sheet>; }
-export const Brand = () => <div {...stylex.props(f.brand)}><span {...stylex.props(f.logo)}><Icon name="house" px={14} /></span>Prospect</div>;
-export const NavItem = ({ icon, label, on, sub, onClick }: { icon?: string; label: string; on?: boolean; sub?: boolean; onClick?: () => void }) =>
-  <button {...stylex.props(f.nav, sub && f.navSub, on && f.navOn)} onClick={onClick} aria-current={on ? 'page' : undefined}>{icon && <Icon name={icon} />}{label}</button>;
+// the sidebar can fold to icons only (Hayden, 13 Dec); the button by the name folds and unfolds it
+const Mini = createContext<{ mini: boolean; setMini: (v: boolean) => void }>({ mini: false, setMini: () => {} });
+export const Brand = () => { const { mini, setMini } = useContext(Mini);
+  return <div {...stylex.props(f.brand, mini && f.brandMini)}><span {...stylex.props(f.logo)}><Icon name="house" px={14} /></span>{!mini && 'Prospect'}
+    <button {...stylex.props(f.miniBtn)} onClick={() => setMini(!mini)} aria-label={mini ? 'Show the sidebar' : 'Icons only'} title={mini ? 'Show the sidebar' : 'Icons only'}><Icon name={mini ? 'right' : 'left'} px={16} /></button></div>; };
+// shut / onToggle: a parent with sub pages (Pipeline) gets an arrow that folds them away
+export const NavItem = ({ icon, label, on, sub, onClick, shut, onToggle }: { icon?: string; label: string; on?: boolean; sub?: boolean; onClick?: () => void; shut?: boolean; onToggle?: () => void }) => {
+  const { mini } = useContext(Mini); if (mini && sub) return null;
+  return <button {...stylex.props(f.nav, sub && f.navSub, on && f.navOn, mini && f.navMini)} onClick={onClick} aria-current={on ? 'page' : undefined} aria-label={mini ? label : undefined} title={mini ? label : undefined}>
+    {icon && <Icon name={icon} />}{!mini && <span {...stylex.props(f.navLab)}>{label}</span>}
+    {!mini && onToggle && <span role="button" tabIndex={0} aria-label={shut ? `Show ${label} pages` : `Hide ${label} pages`} aria-expanded={!shut} {...stylex.props(f.chevBtn, shut && f.chevShut)}
+      onClick={e => { e.stopPropagation(); onToggle(); }} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); onToggle(); } }}><Icon name="down" px={14} /></span>}</button>; };
 export const Grow = () => <div {...stylex.props(f.grow)} />;
 
 // ---- lists: group bar and one line rows ----
@@ -216,7 +233,7 @@ const r = stylex.create({
   bar: { display: 'flex', gap: '2px', marginTop: '2px', borderBottomLeftRadius: radius.box, borderBottomRightRadius: radius.box, overflow: 'hidden' },
   alone: { marginTop: 0, borderRadius: radius.box },
   btn: { flex: '1 1 0', minWidth: 0, height: '40px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: space.s3, borderWidth: 0, color: color.onColour, fontSize: size.sm, fontWeight: 700, cursor: 'pointer', whiteSpace: 'nowrap', transitionProperty: 'filter, transform', transitionDuration: motion.quick, transitionTimingFunction: motion.ease, ':hover': { filter: 'brightness(1.15)' }, ':active': { transform: 'scale(0.97)' } },
-  tall: { height: '64px', flexDirection: 'column', gap: space.s2, fontSize: size.md },
+  tall: { height: '64px', flexDirection: 'column', gap: space.s2, fontSize: size.md, whiteSpace: 'normal', textAlign: 'center', lineHeight: 1.15, paddingInline: space.s2 },
   nothing: { backgroundColor: color.nothing, '--ic': color.nothingText }, bad: { backgroundColor: color.bad, '--ic': color.badText }, later: { backgroundColor: color.later, '--ic': color.laterText },
   lead: { backgroundColor: color.lead, '--ic': color.leadText }, win: { backgroundColor: color.win, '--ic': color.winText }, none: { backgroundColor: color.none, '--ic': color.noneText },
   ic: { color: 'var(--ic)', display: 'flex' },

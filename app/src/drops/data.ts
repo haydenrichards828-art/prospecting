@@ -52,7 +52,8 @@ export function loadDrops() { if (loading) return loading;
   loading = (async () => { if (isDemo()) { if (!D.raw) { D.raw = JSON.parse(JSON.stringify(demoData.drops)); apply(D.raw!, null); demoHouses(); } D.loaded = true; tellD(); return; }
     const houses = loadHouses();   // every house loads alongside, as the current app does (it asks first)
     try { if (!D.raw) { const c = await idbGet('drops'); if (c && c.version) { D.raw = c; D.marks = c.marks || null; apply(c, D.marks); D.loaded = true; tellD(); } }
-      const r = await send('drops', { have: D.raw?.version || null }); if (!r.same) D.raw = { version: r.version, rows: r.rows || [], streets: r.streets || [] };
+      let r = await send('drops', { have: D.raw?.rows?.length ? D.raw.version : null }); if (r.same && !D.raw?.rows?.length) r = await send('drops', { have: null });   // an empty saved copy never sticks
+      if (!r.same) D.raw = { version: r.version, rows: r.rows || [], streets: r.streets || [] };
       D.marks = r.dropped || null; D.raw!.marks = D.marks; idbSet('drops', D.raw); apply(D.raw!, D.marks); D.loaded = true; D.error = null; tellD(); await houses; }
     catch (e) { if (!D.loaded) D.error = (e as Error).message; tellD(); } })().finally(() => { loading = null; });
   return loading; }
