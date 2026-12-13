@@ -107,7 +107,7 @@
   "from": "index.html"
  },
  "dupes": {
-  "status": "todo",
+  "status": "v2",
   "screen": "Leads",
   "from": "js/92-organised.js"
  },
@@ -184,7 +184,7 @@
  },
  "import_leads_sheet": {
   "status": "todo",
-  "screen": "Leads",
+  "screen": "Settings",
   "from": "index.html"
  },
  "lead_note": {
@@ -249,7 +249,7 @@
   "from": "index.html"
  },
  "merge": {
-  "status": "todo",
+  "status": "v2",
   "screen": "Leads",
   "from": "js/92-organised.js"
  },

@@ -420,6 +420,10 @@
   box-shadow: inset 3px 0 0 var(--p-lead);
 }
 
+.xypl1xl:not(#\#):not(#\#):not(#\#) {
+  box-shadow: inset 3px 0 0 var(--p-warn);
+}
+
 .x1wmmjym:not(#\#):not(#\#):not(#\#) {
   box-shadow: inset 3px 0 0 var(--p-win);
 }
@@ -1334,6 +1338,10 @@
 
 .xabe7o7:not(#\#):not(#\#):not(#\#):not(#\#) {
   padding-bottom: 2px;
+}
+
+.x1v2t3ik:not(#\#):not(#\#):not(#\#):not(#\#) {
+  padding-bottom: 8px;
 }
 
 .xukbf66:not(#\#):not(#\#):not(#\#):not(#\#) {

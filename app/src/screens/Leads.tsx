@@ -3,6 +3,8 @@
 // Each group bar folds and unfolds its group (Overdue and Today start open); a long list scrolls (Hayden, 12 Dec:
 // the fit to screen arrows under each group were janky, back to the original).
 import { useEffect, useState } from 'react';
+import * as stylex from '@stylexjs/stylex';
+import { color, size, space } from '../tokens.stylex';
 import { type LeadStore, type Raw, toast, isDemo } from '../live';
 import { handOver } from '../handover';
 import { DetailsForm, TYPES, type Det } from '../ui/details';
@@ -20,7 +22,7 @@ import { leadToDeal } from '../ui/addperson';
 import { send } from '../live';
 import type { Note } from '../data';
 import { type Lead } from '../data';
-import { usePanelSize, toggleFull, Known, SectionButton, Menu, TopChip, ToolButton, BuyStrip, GroupBar, LeadHead, LeadRow, Panel, PanelTop, Section, Facts, Empty, type LeadRowData } from '../ui/parts';
+import { useAsk, usePanelSize, toggleFull, Known, SectionButton, Menu, TopChip, ToolButton, BuyStrip, GroupBar, LeadHead, LeadRow, Panel, PanelTop, Section, Facts, Empty, type LeadRowData } from '../ui/parts';
 
 type G = Lead['group'];
 const GROUPS: [G, string | undefined, boolean][] = [['Overdue', 'var(--p-late)', true], ['Today', 'var(--p-accent)', false], ['Next 7 days', undefined, false], ['Later', undefined, false], ['No date', undefined, false]];
@@ -34,10 +36,20 @@ const rowData = (l: Lead): LeadRowData => ({
 const STAGES: [string, string, string][] = [['Lead', 'Lead', 'var(--p-accentText)'], ['Appraisal Booked', 'Appraisal booked', 'var(--p-laterText)'], ['Appraisal', 'Appraisal done', 'var(--p-nothingText)'],
   ['Listed', 'Listed', 'var(--p-winText)'], ['Sold', 'Sold', 'var(--p-doneText)'], ['Purchased', 'Purchased', 'var(--p-leadText)'], ['Listed Elsewhere', 'Listed elsewhere', 'var(--p-text3)'],
   ['Not Ready', 'Not ready', 'var(--p-text3)'], ['Do Not Contact', 'Do not contact', 'var(--p-badText)']];
+const asked92 = new Set<number>();
 const DEAL = ['Appraisal Booked', 'Appraisal', 'Listed', 'Sold', 'Listed Elsewhere'];
 const DEAL90: Record<string, string> = { 'Appraisal Booked': 'appraisal', Appraisal: 'appraisal', Listed: 'listed', Sold: 'sold', 'Listed Elsewhere': 'listed_other' };   // stages that need their home on the board
 
-export function LeadPanel({ l, store, onClose, ctx }: { l: Lead; store?: LeadStore; onClose: () => void; ctx?: number }) {
+export function LeadPanel({ l, store, onClose: close, ctx, onOpen }: { l: Lead; store?: LeadStore; onClose: () => void; ctx?: number; onOpen?: (id: number) => void }) {
+  // closing an open person with no follow up date asks for one first, once (js/92 needsDate)
+  const onClose = () => { const r = store?.raw(l.id); if (!isDemo() && r && ['Lead', 'Not Ready'].includes(r.status || 'Lead') && !r.follow_up && !asked92.has(l.id)) { asked92.add(l.id);
+      const b = [...document.querySelectorAll('aside button')].find(x => /^Follow up/.test(x.textContent || '')) as HTMLElement | undefined; if (b) { setMenu({ at: b, kind: 'fu' }); toast('Pick when to follow up'); return; } }
+    close(); };
+  // possible duplicates show under the name, with Merge (js/92 dupes and merge92)
+  const [dupes, setDupes] = useState<Raw[]>([]), [askNode, ask] = useAsk();
+  useEffect(() => { setDupes([]); if (isDemo()) return; let gone = false; send('dupes', { id: l.id }, { fn: 'integrations' }).then(x => { if (!gone) setDupes(x.rows || []); }).catch(() => {}); return () => { gone = true; }; }, [l.id]);
+  async function merge(b: Raw) { if (!(await ask(`Merge ${b.name || 'them'} into this person?`, 'Merge'))) return;
+    try { const r = await send('merge', { a: l.id, b: b.id }, { fn: 'integrations' }); setDupes([]); store?.refresh(); if (r.id && r.id !== l.id) onOpen?.(r.id); toast('Merged'); } catch (e) { toast("Couldn't merge. " + (e as Error).message); } }
   const full = usePanelSize().full;
   const allTags = [...new Set((store?.data || []).flatMap(x => x.tags || []))].sort((a, b) => a.localeCompare(b));
   const [menu, setMenu] = useState<{ at: HTMLElement; kind: 'stage' | 'pass' | 'role' | 'fu' | 'tag' | 'appt' } | null>(null);
@@ -184,6 +196,8 @@ export function LeadPanel({ l, store, onClose, ctx }: { l: Lead; store?: LeadSto
     <PanelTop name={l.name} role={l.role} status={stage[1]} statusColor={stage[2]} address={[l.address, l.suburb].filter(Boolean).join(", ")} spoke={l.spoke} phone={l.phone} followUp={fuLabel} tags={l.tags} onClose={onClose}
       acts={{ extra: <TopChip icon="house" label="Appraisal" value={ap.t} onClick={apTap} />, onStatus: at => setMenu({ at, kind: 'stage' }), onRole: at => setMenu({ at, kind: 'role' }), onFollowUp: at => setMenu({ at, kind: 'fu' }), onTag: at => setMenu({ at, kind: 'tag' }), onRemoveTag: removeTag }} tools={<><ToolButton icon={full ? 'shrink' : 'grow'} label={full ? 'Make smaller' : 'Full screen'} menu={false} onClick={toggleFull} /><ToolButton icon="pencil" label="Edit their details" menu={false} on={editing} onClick={() => setEditing(x => !x)} /><ToolButton icon="send" label="Hand over or refer" onClick={at => setMenu({ at, kind: 'pass' })} /></>} />
     {editing && <Section title="Their details"><DetailsForm start={draft || det} onSave={saveDet} onCancel={() => { setEditing(false); setDraft(null); }} onDelete={del} /></Section>}
+    {dupes.length > 0 && <div {...stylex.props(dp.box)}>{dupes.map(d => <div key={d.id} {...stylex.props(dp.row)}><span {...stylex.props(dp.t)}><i {...stylex.props(dp.why)}>{d.why}</i> {d.name}</span><button {...stylex.props(dp.btn)} onClick={() => merge(d)}>Merge</button></div>)}</div>}
+    {askNode}
     {dealOn && deal && <DealBlock x={deal} p={r1} onBook={at => setMenu({ at, kind: 'appt' })} onTheirPrice={() => setFact('pr')} onPerson={pt => pt ? store?.patch(l.id, pt) : store?.refresh()} />}
     <Section title="What we know" aside={<Known n={known} of={4} />}>
       <Facts items={[{ icon: 'clock', label: 'Timeframe', value: l.timeframe, on: fact === 'tf', onClick: () => setFact(fact === 'tf' ? null : 'tf') },
@@ -224,3 +238,11 @@ export function LeadsList({ leads, open, setOpen }: { leads: Lead[]; open: numbe
   </div>;
 }
 
+
+const dp = stylex.create({
+  box: { display: 'flex', flexDirection: 'column', gap: '2px', paddingInline: space.s5, paddingBottom: space.s3 },
+  row: { display: 'flex', alignItems: 'center', gap: space.s3, minHeight: '40px', paddingLeft: space.s4, backgroundColor: color.surface, boxShadow: `inset 3px 0 0 ${color.warn}` },
+  t: { flexGrow: 1, minWidth: 0, fontSize: size.sm, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' },
+  why: { fontStyle: 'normal', color: color.warnText, fontWeight: 600 },
+  btn: { height: '40px', paddingInline: space.s4, borderWidth: 0, backgroundColor: { default: color.raised2, ':hover': color.hover }, color: color.text1, fontSize: size.sm, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' },
+});
