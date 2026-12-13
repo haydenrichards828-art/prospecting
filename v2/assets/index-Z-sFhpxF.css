@@ -792,6 +792,10 @@
   box-shadow: 0 0 0 2px var(--p-accent);
 }
 
+.x13953mu:not(#\#):not(#\#):not(#\#) {
+  box-shadow: 0 0 0 2px var(--p-surface);
+}
+
 .x9w4ire:not(#\#):not(#\#):not(#\#) {
   box-shadow: 0 0 0 3px var(--p-accent);
 }
