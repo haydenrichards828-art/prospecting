@@ -84,7 +84,7 @@ export function CalTile({ d, tone, label, onClick }: { d: number | Date | null; 
     : <span {...stylex.props(u.cal)} title={title}>{body}</span>; }
 export function WhenPick({ date, title, onPick, children }: { date?: string; title: string; onPick: (v: string) => void; children: (open: (el: HTMLElement) => void) => ReactNode }) {
   const [at, setAt] = useState<HTMLElement | null>(null);
-  return <>{children(setAt)}{at && <TimeWheel at={at} title={title} day={date?.slice(0, 10)} iso={date && date.length > 10 ? new Date(date).toISOString() : undefined} auto fresh={!date} onGo={v => { setAt(null); onPick(v); }} onClose={() => setAt(null)} />}</>; }
+  return <>{children(setAt)}{at && <TimeWheel at={at} title={title} day={date?.slice(0, 10)} iso={date && date.length > 10 ? new Date(date).toISOString() : undefined} past label="Set" onSkip={d => { setAt(null); onPick(d); }} onGo={v => { setAt(null); onPick(v); }} onClose={() => setAt(null)} />}</>; }
 export const whenTxt = (d: string) => { const t = dateOf(d); return t.toLocaleDateString('en-AU', { weekday: 'short', day: 'numeric', month: 'short' }).replace(',', '') + (d.length > 10 ? ' ' + t.toLocaleTimeString('en-AU', { hour: 'numeric', minute: '2-digit' }).replace(' ', '').toLowerCase() : ''); };
 // a step's person and date are buttons wherever they show (Hayden, 14 Dec): tap the name to give it to someone,
 // tap the date for the wheel. The date is a calendar icon and the day in words, like the follow up button.
@@ -96,7 +96,8 @@ export function StepWho({ f, s, onPick }: { f: Flow; s: Step; onPick?: (who: str
 export function StepWhen({ f, s, onPick }: { f: Flow; s: Step; onPick?: (d: string) => void }) {
   const d = dueAt(s), k = look(s, f.steps), late = overdue(s, f.steps);
   const txt = s.date ? whenTxt(s.date) : d ? new Date(d).toLocaleDateString('en-AU', { weekday: 'short', day: 'numeric', month: 'short' }).replace(',', '') : '';
-  return <WhenPick date={s.date} title="Pick the date" onPick={v => onPick ? onPick(v) : setSteps(f, f.steps.map(y => y.id === s.id ? { ...y, date: v } : y))}>
+  const shown = s.date || (d ? new Date(d - 6e4).toLocaleDateString('en-CA') : undefined);
+  return <WhenPick date={shown} title="Pick the date" onPick={v => onPick ? onPick(v) : setSteps(f, f.steps.map(y => y.id === s.id ? { ...y, date: v } : y))}>
     {open => <button {...stylex.props(u.when, !txt && u.whenNone, k === 'done' && u.whenDone)} aria-label={txt ? 'Date ' + txt : 'Add a date'} title={txt ? 'Change the date' : 'Add a date'} onClick={e => { e.stopPropagation(); open(e.currentTarget); }}>
       <span {...stylex.props(late && k !== 'done' && u.whenLate)}><Icon name="cal" px={15} /></span>{txt && <span>{txt}</span>}</button>}</WhenPick>; }
 export const stepCal = (f: Flow, s: Step) => { const d = dueAt(s); if (!d) return null; const k = look(s, f.steps);

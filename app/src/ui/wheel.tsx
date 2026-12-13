@@ -33,16 +33,16 @@ const s = stylex.create({
 });
 
 type Col = { name: string; items: [string | number, string][] };
-export function TimeWheel({ at, title, iso, day, auto, fresh, label = 'Book', onGo, onSkip, onClose }: { at: HTMLElement; title: string; iso?: string; day?: string; auto?: boolean; fresh?: boolean; label?: string;
+export function TimeWheel({ at, title, iso, day, auto, fresh, past, label = 'Book', onGo, onSkip, onClose }: { at: HTMLElement; title: string; iso?: string; day?: string; auto?: boolean; fresh?: boolean; past?: boolean; label?: string;
   onGo: (localSydney: string) => void; onSkip?: (day: string) => void; onClose: () => void }) {
   const today = sydInput(new Date()).slice(0, 10);
   const start = (() => { let k = day, h = 10, mi = 0;
     if (!k && iso) { const v = sydInput(new Date(iso)); k = v.slice(0, 10); h = +v.slice(11, 13); mi = +v.slice(14, 16); mi = MINS.includes(mi) ? mi : Math.min(45, Math.round(mi / 15) * 15); }
-    if (!k || k < today) k = addDays(today, 1);
+    if (!k || (k < today && !past)) k = addDays(today, 1);
     return { k, h, mi }; })();
-  const days = useRef<string[]>((() => { const d: string[] = []; for (let i = 0; i < DAYS; i++) d.push(addDays(today, i)); if (!d.includes(start.k)) d.push(start.k); return d; })()).current;
+  const days = useRef<string[]>((() => { const d: string[] = []; if (start.k < today) for (let x = start.k; x < today; x = addDays(x, 1)) d.push(x); for (let i = 0; i < DAYS; i++) d.push(addDays(today, i)); if (!d.includes(start.k)) d.push(start.k); return d; })()).current;
   const cols: Col[] = [
-    { name: 'Day', items: days.map(x => [x, x === today ? 'Today' : x === days[1] ? 'Tomorrow' : dayTxt(x)]) },
+    { name: 'Day', items: days.map(x => [x, x === today ? 'Today' : x === addDays(today, 1) ? 'Tomorrow' : dayTxt(x)]) },
     { name: 'Hour', items: [...Array(24).keys()].map(x => [x, String(x % 12 || 12)]) },   // the whole day in order, so 11 then 12 turns AM into PM
     { name: 'Minutes', items: MINS.map(x => [x, pad(x)]) },
     { name: 'AM or PM', items: [['am', 'AM'], ['pm', 'PM']] }];
