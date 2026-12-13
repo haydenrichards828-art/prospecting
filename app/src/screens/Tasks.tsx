@@ -18,7 +18,7 @@ function useKept<T extends string>(k: string, d: T): [T, (v: T) => void] { const
   return [v, (x: T) => { set(x); try { localStorage.setItem(k, x); } catch { /* */ } }]; }
 
 export function TasksScreen() {
-  const B = useBoards(), [tab0, setTab] = useKept<Tab>('dp_ttab', 'mine'), tab: Tab = tab0 === 'flows' ? 'flows' : 'mine', [who, setWho] = useKept<string>('dp_twho', ''), [q, setQ] = useState('');
+  const B = useBoards(), [tab0, setTab] = useKept<Tab>('dp_ttab', 'mine'), tab: Tab = tab0 === 'flows' ? 'flows' : 'mine', [who, setWho] = useKept<string>('dp_twho', ''), [q, setQ] = useState(''), [finding, setFinding] = useState(false);
   const [open, setOpen] = useState<{ id: number; step?: string } | null>(null), [step, setStep] = useState<{ f: number; s: string } | null>(null);
   const [start, setStart] = useState<{ t?: Tpl | null; at?: { address?: string; property_id?: number | null } } | null>(null), [editTpl, setEditTpl] = useState<Tpl | null | undefined>(undefined);
   useEffect(() => { const f = () => setStart({}); addEventListener('v2startflow', f); return () => removeEventListener('v2startflow', f); }, []);
@@ -43,17 +43,17 @@ export function TasksScreen() {
     <div {...stylex.props(s.pageTop)}><Back onClick={() => setStep(null)} label="Back to tasks" px={14}>Tasks</Back></div>
     <div {...stylex.props(s.body)}><StepPanel key={stepF.id + stepS.id} focus f={stepF} x={stepS} onClose={() => setStep(null)} onOpenFlow={stepF.steps.length > 1 ? () => { setStep(null); setOpen({ id: stepF.id, step: stepS.id }); } : undefined} /></div></div>;
   return <div {...stylex.props(s.wrap)}>
+    {/* one row (Hayden, 14 Dec: simplify): Tasks or Workflows, whose tasks, and find. New is the + at the top. */}
     <div {...stylex.props(s.bar)}>
-      <Tabs on={tab} set={setTab} items={[{ v: 'mine', label: 'Tasks', n: all.filter(todo).length, icon: 'check' }, { v: 'flows', label: 'Workflows', n: run.filter(f => f.steps.length > 1 || f.address).length, icon: 'flag' }]} />
-      <button {...stylex.props(s.newBtn)} onClick={() => setStart({})}><Icon name="plus" px={16} /><span {...stylex.props(s.newWord)}>New</span></button>
+      <span {...stylex.props(s.tabsBox)}><Tabs on={tab} set={setTab} items={[{ v: 'mine', label: 'Tasks', icon: 'check' }, { v: 'flows', label: 'Workflows', icon: 'flag' }]} /></span>
+      {tab === 'mine' && (finding ? <label {...stylex.props(s.search)}><Icon name="search" px={14} /><input {...stylex.props(s.searchIn)} autoFocus value={q} onChange={e => setQ(e.target.value)} onBlur={() => { if (!q) setFinding(false); }} placeholder="Find a task, home or person" aria-label="Find a task" />
+          <button {...stylex.props(u.x)} aria-label="Stop finding" onClick={() => { setQ(''); setFinding(false); }}><Icon name="x" px={12} /></button></label>
+        : <><div {...stylex.props(s.people)} role="radiogroup" aria-label="Whose tasks">
+          <button role="radio" aria-checked={!who} {...stylex.props(s.pChip, !who && s.pOn)} onClick={() => setWho('')}>Everyone<span {...stylex.props(s.pN)}>{all.filter(todo).length}</span></button>
+          {ppl.map(([n, c]) => <button key={n} role="radio" aria-checked={who === n} {...stylex.props(s.pChip, who === n && s.pOn)} onClick={() => setWho(who === n ? '' : n)}>{n}<span {...stylex.props(s.pN)}>{c}</span></button>)}
+        </div><button {...stylex.props(s.findBtn)} aria-label="Find a task" title="Find a task" onClick={() => setFinding(true)}><Icon name="search" px={16} /></button></>)}
     </div>
     {B.error && <div {...stylex.props(s.err)}><Icon name="warn" px={16} />{B.error}</div>}
-    {tab === 'mine' && <div {...stylex.props(s.find)}>
-      <label {...stylex.props(s.search)}><Icon name="search" px={14} /><input {...stylex.props(s.searchIn)} value={q} onChange={e => setQ(e.target.value)} placeholder="Find a task, home or person" aria-label="Find a task" />{q && <button {...stylex.props(u.x)} aria-label="Clear" onClick={() => setQ('')}><Icon name="x" px={12} /></button>}</label>
-      <div {...stylex.props(s.people)} role="radiogroup" aria-label="Whose tasks">
-        <button role="radio" aria-checked={!who} {...stylex.props(s.pChip, !who && s.pOn)} onClick={() => setWho('')}><Icon name="users" px={14} />Everyone<span {...stylex.props(s.pN)}>{all.filter(todo).length}</span></button>
-        {ppl.map(([n, c]) => <button key={n} role="radio" aria-checked={who === n} {...stylex.props(s.pChip, who === n && s.pOn)} onClick={() => setWho(who === n ? '' : n)}><Avatar name={n === 'Anyone' ? undefined : n} px={18} />{n}<span {...stylex.props(s.pN)}>{c}</span></button>)}
-      </div></div>}
     <div {...stylex.props(s.body)}>
       {tab === 'mine' && (!live.length ? <Empty line="Nothing to do yet" action="Start a workflow" onClick={() => setStart({})} /> : <MyTasks items={shown} onOpen={x => setStep({ f: x.f.id, s: x.s.id })} searching={!!ql} />)}
       {tab === 'flows' && (live.some(f => f.steps.length > 1) ? <Flows flows={live.filter(f => f.steps.length > 1 || f.address)} onOpen={f => setOpen({ id: f.id })} /> : <Empty line="No workflows running" action="Start a workflow" onClick={() => setStart({})} />)}
@@ -109,14 +109,16 @@ function FlowBlock({ f, onOpen }: { f: Flow; onOpen: () => void }) {
 
 const s = stylex.create({
   wrap: { display: 'flex', flexDirection: 'column', flexGrow: 1, minHeight: 0, minWidth: 0, height: '100%', backgroundColor: color.bg },
-  bar: { display: 'flex', alignItems: 'center', gap: space.s3, paddingInline: space.s3, paddingBlock: space.s2, flexShrink: 0 },
+  bar: { display: 'flex', alignItems: 'center', gap: space.s3, paddingInline: space.s3, paddingBlock: space.s2, flexShrink: 0, minWidth: 0 },
+  tabsBox: { display: 'flex', width: { default: '240px', '@media (max-width: 700px)': '96px' }, flexShrink: 0 },
+  findBtn: { width: '36px', height: '36px', flexShrink: 0, display: 'grid', placeItems: 'center', borderWidth: 0, backgroundColor: { default: color.surface, ':hover': color.hover }, color: color.text2, cursor: 'pointer' },
   newBtn: { display: 'inline-flex', alignItems: 'center', gap: space.s2, height: '36px', paddingInline: { default: space.s4, '@media (max-width: 700px)': space.s3 }, borderWidth: 0, backgroundColor: { default: color.done, ':hover': color.done }, color: color.onColour, fontSize: size.sm, fontWeight: 700, fontFamily: 'inherit', cursor: 'pointer', flexShrink: 0 },
   newWord: { display: { default: 'inline', '@media (max-width: 700px)': 'none' } },
   find: { display: 'flex', flexDirection: 'column', gap: space.s2, paddingInline: space.s3, paddingBottom: space.s2, flexShrink: 0 },
-  search: { display: 'flex', alignItems: 'center', gap: space.s3, height: '40px', paddingInline: space.s3, backgroundColor: color.surface, color: color.text3, boxShadow: `inset 3px 0 0 ${color.accent}` },
+  search: { flexGrow: 1, minWidth: 0, display: 'flex', alignItems: 'center', gap: space.s3, height: '36px', paddingInline: space.s3, backgroundColor: color.surface, color: color.text3, boxShadow: `inset 3px 0 0 ${color.accent}` },
   searchIn: { flexGrow: 1, minWidth: 0, height: '100%', borderWidth: 0, outline: 'none', backgroundColor: 'transparent', color: color.text1, fontSize: size.md, fontFamily: 'inherit' },
-  people: { display: 'flex', gap: space.s1, overflowX: 'auto', scrollbarWidth: 'none' },
-  pChip: { display: 'inline-flex', alignItems: 'center', gap: space.s2, height: '32px', paddingInline: space.s3, flexShrink: 0, borderWidth: 0, backgroundColor: { default: color.surface, ':hover': color.hover }, color: color.text2, fontSize: size.sm, fontWeight: 600, fontFamily: 'inherit', cursor: 'pointer', whiteSpace: 'nowrap' },
+  people: { display: 'flex', gap: space.s1, overflowX: 'auto', scrollbarWidth: 'none', flexGrow: 1, minWidth: 0 },
+  pChip: { display: 'inline-flex', alignItems: 'center', gap: space.s2, height: '36px', paddingInline: space.s3, flexShrink: 0, borderWidth: 0, backgroundColor: { default: color.surface, ':hover': color.hover }, color: color.text2, fontSize: size.sm, fontWeight: 600, fontFamily: 'inherit', cursor: 'pointer', whiteSpace: 'nowrap' },
   pOn: { backgroundColor: { default: color.accent, ':hover': color.accent }, color: color.onColour },
   pN: { opacity: 0.7, fontWeight: 700 },
   pageTop: { display: 'flex', alignItems: 'center', height: '44px', paddingInline: space.s4, flexShrink: 0 },
