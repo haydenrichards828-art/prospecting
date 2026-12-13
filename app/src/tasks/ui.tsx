@@ -31,12 +31,27 @@ export function tapStep(f: Flow, s: Step) { const k = look(s, f.steps);
   if (k === 'done' || k === 'skipped') return stepAct(f, s.id, { state: 'open' });
   if (k === 'stuck') return stepAct(f, s.id, { state: 'doing' });
   if (k === 'doing') { if (s.needs_doc && !(s.files || []).length) return toast('Attach the file first');
-    stepAct(f, s.id, { state: 'done' }); return toast(`${s.name} done`, { label: 'Undo', run: () => stepAct(f, s.id, { state: 'doing' }) }); }
+    return stepAct(f, s.id, { state: 'done' }); }
   stepAct(f, s.id, { state: 'doing' }); }
+// press and hold the circle to say a step is stuck (Hayden, 14 Dec); the same box can skip the step instead
 export function CircleButton({ f, s, px = 20 }: { f: Flow; s: Step; px?: number }) {
-  const k = look(s, f.steps);
-  return <button {...stylex.props(u.stBtn, k === 'waiting' && u.stStill)} style={{ width: px + 8, height: px + 8 }} aria-label={`${s.name}: ${LOOK[k]}${k === 'waiting' ? '' : '. Tap to move on'}`} title={LOOK[k]}
-    onClick={e => { e.stopPropagation(); tapStep(f, s); }}><Circle f={f} s={s} px={px} /></button>;
+  const k = look(s, f.steps), timer = useRef(0), held = useRef(false), [at, setAt] = useState<HTMLElement | null>(null);
+  const down = (e: React.PointerEvent<HTMLButtonElement>) => { if (k === 'waiting' || k === 'done' || k === 'skipped') return; held.current = false; const el = e.currentTarget;
+    timer.current = window.setTimeout(() => { held.current = true; setAt(el); }, 500); };
+  const up = () => clearTimeout(timer.current);
+  return <><button {...stylex.props(u.stBtn, k === 'waiting' && u.stStill)} style={{ width: px + 8, height: px + 8 }} aria-label={`${s.name}: ${LOOK[k]}${k === 'waiting' ? '' : '. Tap to move on, hold if stuck'}`} title={LOOK[k] + (k === 'waiting' ? '' : '. Hold if stuck')}
+    onPointerDown={down} onPointerUp={up} onPointerLeave={up} onContextMenu={e => { e.preventDefault(); if (k !== 'waiting' && k !== 'done' && k !== 'skipped') setAt(e.currentTarget); }}
+    onClick={e => { e.stopPropagation(); if (held.current) { held.current = false; return; } tapStep(f, s); }}><Circle f={f} s={s} px={px} /></button>
+    {at && <StuckBox at={at} f={f} s={s} onClose={() => setAt(null)} />}</>;
+}
+function StuckBox({ at, f, s, onClose }: { at: HTMLElement; f: Flow; s: Step; onClose: () => void }) {
+  const [why, setWhy] = useState(s.state === 'stuck' ? s.reason || '' : ''), r = at.getBoundingClientRect(), w = 300, left = Math.max(8, Math.min(r.left, innerWidth - w - 8)), top = Math.min(r.bottom + 6, innerHeight - 140);
+  const go = () => { stepAct(f, s.id, { state: 'stuck', reason: why.trim() }); onClose(); };
+  return <><div {...stylex.props(u.popShade)} onClick={e => { e.stopPropagation(); onClose(); }} /><div role="dialog" aria-label="Stuck" {...stylex.props(u.pop, u.stuckBox)} style={{ top, left, width: w }} onClick={e => e.stopPropagation()}>
+    <input {...stylex.props(u.in)} autoFocus value={why} maxLength={200} placeholder="What's holding it up" aria-label="What's holding it up" onChange={e => setWhy(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') go(); if (e.key === 'Escape') { e.stopPropagation(); onClose(); } }} />
+    <div {...stylex.props(u.stuckRow)}>{s.state === 'stuck' ? <button {...stylex.props(u.btn)} onClick={() => { stepAct(f, s.id, { state: 'open' }); onClose(); }}>Not stuck</button>
+      : <button {...stylex.props(u.btn)} onClick={() => { stepAct(f, s.id, { state: 'skipped' }); onClose(); }}>Skip step</button>}<span {...stylex.props(u.grow)} />
+      <button {...stylex.props(u.btn, u.btnBadFill)} onClick={go}>Stuck</button></div></div></>;
 }
 // a person as a name chip with their initial (Hayden's pick, 13 Dec)
 export const NameChip = ({ name, onClick }: { name?: string; onClick?: (el: HTMLElement) => void }) => {
@@ -217,6 +232,8 @@ export const u = stylex.create({
   btn: { display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: space.s2, height: '32px', paddingInline: space.s4, borderWidth: '1px', borderStyle: 'solid', borderColor: color.line, borderRadius: '6px', backgroundColor: { default: color.raised, ':hover': color.hover }, color: color.text1, fontSize: size.sm, fontWeight: 600, fontFamily: 'inherit', cursor: 'pointer', whiteSpace: 'nowrap' },
   btnAcc: { backgroundColor: { default: color.accent, ':hover': color.accentHover, ':disabled': color.raised2 }, borderColor: 'transparent', color: color.onColour },
   btnBad: { color: color.badText },
+  btnBadFill: { backgroundColor: { default: color.late, ':hover': color.late }, borderColor: 'transparent', color: color.onColour },
+  stuckBox: { padding: space.s3, gap: space.s2, maxHeight: 'none' }, stuckRow: { display: 'flex', gap: space.s2 },
   in: { height: '36px', minWidth: 0, width: '100%', boxSizing: 'border-box', paddingInline: space.s3, borderWidth: '1px', borderStyle: 'solid', borderColor: { default: color.line, ':focus': color.accent }, borderRadius: '6px', outline: 'none', backgroundColor: color.surface, color: color.text1, fontSize: size.sm, fontFamily: 'inherit' },
   ghostIn: { height: '32px', minWidth: 0, width: '100%', boxSizing: 'border-box', paddingInline: space.s2, borderWidth: 0, borderRadius: '6px', outline: 'none', backgroundColor: { default: 'transparent', ':hover': color.hover, ':focus': color.surface }, color: color.text1, fontSize: size.sm, fontFamily: 'inherit' },
   lab: { fontSize: size.xs, color: color.text3, fontWeight: 600 },

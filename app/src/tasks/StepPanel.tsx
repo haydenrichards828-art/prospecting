@@ -42,13 +42,7 @@ export function StepPanel({ f, x, onClose, onOpenFlow, stuckNow, inline }: { f: 
         <input ref={dateIn} type="date" {...stylex.props(s.hiddenDate)} value={x.date || ''} aria-label="Date" onChange={e => edit({ date: e.target.value || undefined })} /></>}
       <span {...stylex.props(s.dueBox)}><input {...stylex.props(s.days)} inputMode="numeric" value={due} placeholder="–" aria-label="Days to do it once ready" onChange={e => setDue(e.target.value.replace(/\D/g, '').slice(0, 3))} onBlur={() => { const d = Number(due) || undefined; if (d !== x.due_days) edit({ due_days: d }); }} /><span {...stylex.props(s.dim)}>days once ready</span></span>
     </div>
-    {!ed.tpl && <div {...stylex.props(s.acts)}>
-      <button {...stylex.props(s.act, s[next === 'Done' ? 'actDone' : next === 'Reopen' ? 'actGrey' : 'actGo'])} disabled={lk === 'waiting'} onClick={() => tapStep(f, x)}>{lk === 'waiting' ? 'Waiting' : next}</button>
-      {lk !== 'done' && lk !== 'skipped' && lk !== 'waiting' && <><button {...stylex.props(s.act, s.actGrey, lk === 'stuck' && s.actBad)} onClick={() => lk === 'stuck' ? stepAct(f, x.id, { state: 'open' }) : setStuck(true)}>{lk === 'stuck' ? 'Not stuck' : 'Stuck'}</button>
-        <button {...stylex.props(s.act, s.actGrey)} onClick={() => stepAct(f, x.id, { state: 'skipped' })}>Skip</button></>}</div>}
     {lk === 'stuck' && !ed.tpl && <div {...stylex.props(s.stuckBox)}><Icon name="warn" px={14} />{x.reason || 'Stuck'}</div>}
-    {stuck && <div {...stylex.props(s.row2)}><input {...stylex.props(u.in)} autoFocus value={reason} maxLength={200} placeholder="What's holding it up" aria-label="What's holding it up" onChange={e => setReason(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') { stepAct(f, x.id, { state: 'stuck', reason: reason.trim() }); setStuck(false); } if (e.key === 'Escape') { e.stopPropagation(); setStuck(false); } }} />
-      <button {...stylex.props(u.btn)} onClick={() => setStuck(false)}>Cancel</button><button {...stylex.props(u.btn, u.btnAcc)} onClick={() => { stepAct(f, x.id, { state: 'stuck', reason: reason.trim() }); setStuck(false); }}>Mark stuck</button></div>}
     {lk === 'waiting' && !ed.tpl && <div {...stylex.props(s.banner)}><Icon name="clock" px={14} />Waiting on {waits.filter(w => !finished(w)).map(w => w.name + (w.who ? ' from ' + w.who : '')).join(', ')}</div>}
 
     <div {...stylex.props(s.kv)}>
