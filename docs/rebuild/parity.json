@@ -343,9 +343,10 @@
     "note": "Booked call backs added by hand: change the time or cancel (13 Dec)"
   },
   "remove_listing": {
-    "status": "todo",
+    "status": "current",
     "screen": "Calls",
-    "from": "js/36-undo.js"
+    "from": "js/36-undo.js",
+    "note": "unreachable in the current app too: nothing calls removeListing since the property page lost its Edit and Remove buttons"
   },
   "removed_list": {
     "status": "v2",
@@ -384,7 +385,7 @@
     "from": "js/03-leads-pipeline-settings.js, js/04-people-openhomes.js, js/06-fixes-20nov.js, js/09-tracking-instant.js, js/11-tracking-review.js, js/18-add-person.js, js/40-facts.js, js/87-lead-head.js, js/88-edit-details.js, js/91-standard.js, js/93-pipe-list.js, index.html"
   },
   "save_listing": {
-    "status": "todo",
+    "status": "v2",
     "screen": "Stock",
     "from": "index.html"
   },

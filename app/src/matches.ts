@@ -5,13 +5,21 @@ import type { Raw } from './live';
 
 const money = (v: number) => '$' + (v >= 1e6 ? Math.round(v / 1e4) / 100 + 'm' : Math.round(v / 1e3) + 'k');
 export const ltype = (t: unknown) => { const s = String(t || '').toLowerCase(); if (/unit|apartment|flat/.test(s)) return 'Apartment'; if (/town/.test(s)) return 'Townhouse'; if (/villa/.test(s)) return 'Villa'; if (/land|vacant|lot/.test(s)) return 'Land'; return s ? 'House' : ''; };
-const MUST_RX: Record<string, RegExp> = { 'No stairs': /single[- ]level|single[- ]storey|no stairs|one level|level (entry|access)/i, 'Single level': /single[- ]level|single[- ]storey|one level/i,
+const MUST_RX: Record<string, RegExp> = { 'Bathroom downstairs': /single[- ]level|single[- ]storey|one level|no (internal )?stairs|(bath|toilet|wc|powder)[^.]{0,40}(downstairs|ground floor|lower level)|(downstairs|ground floor|lower level)[^.]{0,40}(bath|toilet|wc|powder)/i, 'No stairs': /single[- ]level|single[- ]storey|no stairs|one level|level (entry|access)/i, 'Single level': /single[- ]level|single[- ]storey|one level/i,
   'Granny flat': /granny|secondary dwelling|self[- ]contained/i, Pool: /\bpool\b/i, 'Ocean view': /ocean|sea view|water view|coastal view/i,
   'Double garage': /double (lock[- ]?up )?garage|two car garage/i, Yard: /yard|garden|lawn/i, 'Near school': /school/i };
 export const hasCriteria = (b: Raw = {}) => !!(b.max || b.min || b.beds || b.baths || b.cars || (b.types || []).length || b.land || b.flat || (b.musts || []).length || (b.suburbs || []).length);
 
 export type Match = { t: Raw; tier: 1 | 2; unknown: string[] };
-export function matchLead(l: Raw, t: Raw): Match | null {
+// js/79 (11 Dec): the feed calls many villas and townhouses "Unit", so the description wins; one bathroom short of what
+// they asked for still shows, marked as a near miss
+const realType = (t: Raw) => { const d = String(t.description || '').slice(0, 400).toLowerCase(); if (/\bvilla\b/.test(d)) return 'Villa'; if (/\btown ?house\b/.test(d)) return 'Townhouse'; return null; };
+export function matchLead(l: Raw, t0: Raw): Match | null {
+  const rt = /unit|apartment/i.test(String(t0.ptype || '')) ? realType(t0) : null, t = rt ? { ...t0, ptype: rt } : t0;
+  const m = match1(l, t); if (m) return { ...m, t: t0 };
+  const b = l.buy || {}; if (b.baths && t.baths != null && +t.baths === +b.baths - 1) { const n = match1({ ...l, buy: { ...b, baths: +t.baths } }, t); if (n) return { ...n, t: t0, unknown: [...n.unknown, `${t.baths} bathroom`] }; }
+  return null; }
+function match1(l: Raw, t: Raw): Match | null {
   const b = l.buy || {}, unknown: string[] = [], desc = String(t.description || '');
   if (b.max && t.price_min != null && +t.price_min > +b.max) return null;
   if (b.min && t.price_max != null && +t.price_max < +b.min) return null;
