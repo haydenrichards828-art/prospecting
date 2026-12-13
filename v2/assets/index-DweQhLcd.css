@@ -1548,6 +1548,10 @@
   filter: brightness(1.15);
 }
 
+.xyc4ar7:focus:not(#\#):not(#\#):not(#\#) {
+  background-color: #0000;
+}
+
 .x1k59tka:focus:not(#\#):not(#\#):not(#\#) {
   background-color: var(--p-side);
 }
@@ -1614,6 +1618,10 @@
 
 .x19ypqd9:not(#\#):not(#\#):not(#\#):not(#\#) {
   border-left-style: solid;
+}
+
+.xyj58a3:not(#\#):not(#\#):not(#\#):not(#\#) {
+  border-left-width: 0;
 }
 
 .x19sr0n1:not(#\#):not(#\#):not(#\#):not(#\#) {
@@ -2104,6 +2112,10 @@
   padding-left: 36px;
 }
 
+.xyms1uu:not(#\#):not(#\#):not(#\#):not(#\#) {
+  padding-left: 3px;
+}
+
 .xfuwpc2:not(#\#):not(#\#):not(#\#):not(#\#) {
   padding-left: 42px;
 }
@@ -2118,6 +2130,10 @@
 
 .x1r8w32:not(#\#):not(#\#):not(#\#):not(#\#) {
   padding-left: 8px;
+}
+
+.xyndbda:not(#\#):not(#\#):not(#\#):not(#\#) {
+  padding-left: 9px;
 }
 
 .x1xpa7k:not(#\#):not(#\#):not(#\#):not(#\#) {

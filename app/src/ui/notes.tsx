@@ -23,8 +23,10 @@ const s = stylex.create({
   x: { position: 'absolute', top: 0, right: 0, width: '24px', height: '24px', display: 'grid', placeItems: 'center', borderWidth: 0, backgroundColor: { default: color.shade, ':hover': color.bad }, color: color.onColour, cursor: 'pointer', padding: 0 },
   link: { color: color.accentText, textDecoration: 'underline', textUnderlineOffset: '2px' },
   drop: { outlineWidth: '2px', outlineStyle: 'dashed', outlineColor: color.accent, outlineOffset: '-2px' },
-  composeRow: { display: 'flex', gap: space.s1, alignItems: 'flex-start' },
-  clip: { width: '40px', height: '40px', flexShrink: 0, display: 'grid', placeItems: 'center', borderWidth: 0, backgroundColor: { default: color.raised, ':hover': color.raised2 }, color: color.text1, cursor: 'pointer' },
+  composeRow: { display: 'flex', alignItems: 'flex-end', backgroundColor: color.raised, boxShadow: `inset 3px 0 0 ${color.accent}`, paddingLeft: '3px' },
+  boxPlain: { borderLeftWidth: 0, paddingLeft: '9px', backgroundColor: { default: 'transparent', ':focus': 'transparent' } },
+  send: { width: '40px', height: '40px', flexShrink: 0, display: 'grid', placeItems: 'center', borderWidth: 0, backgroundColor: { default: color.accent, ':hover': color.accentHover }, color: color.onColour, cursor: 'pointer' },
+  clip: { width: '40px', height: '40px', flexShrink: 0, display: 'grid', placeItems: 'center', borderWidth: 0, backgroundColor: { default: 'transparent', ':hover': color.raised2 }, color: color.text2, cursor: 'pointer' },
   tool: { width: '28px', height: '24px', display: 'grid', placeItems: 'center', borderWidth: 0, backgroundColor: { default: 'transparent', ':hover': color.hover }, color: { default: color.text3, ':hover': color.text1 }, cursor: 'pointer' },
   body: { fontSize: size.md, color: color.text1, lineHeight: 1.45, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' },
   tel: { color: color.accentText, textDecoration: 'none', fontWeight: 600 },
@@ -40,11 +42,11 @@ const s = stylex.create({
 });
 
 // a box that grows with its words
-function Grow({ value, onChange, label, autoFocus, onKey }: { value: string; onChange: (v: string) => void; label: string; autoFocus?: boolean; onKey: (e: React.KeyboardEvent) => void }) {
+function Grow({ value, onChange, label, autoFocus, onKey, plain }: { value: string; onChange: (v: string) => void; label: string; autoFocus?: boolean; onKey: (e: React.KeyboardEvent) => void; plain?: boolean }) {
   const r = useRef<HTMLTextAreaElement>(null);
   useEffect(() => { const t = r.current; if (!t) return; t.style.height = 'auto'; t.style.height = t.scrollHeight + 'px'; }, [value]);
   useEffect(() => { if (autoFocus && r.current) { r.current.focus(); const n = r.current.value.length; r.current.setSelectionRange(n, n); } }, [autoFocus]);
-  return <textarea ref={r} rows={1} {...stylex.props(s.box)} value={value} placeholder={label} aria-label={label} onChange={e => onChange(e.target.value)} onKeyDown={onKey} />;
+  return <textarea ref={r} rows={1} {...stylex.props(s.box, plain && s.boxPlain)} value={value} placeholder={label} aria-label={label} onChange={e => onChange(e.target.value)} onKeyDown={onKey} />;
 }
 
 // phone numbers become call links, the same pattern the current app uses
@@ -92,9 +94,11 @@ export function NotesPanel({ notes, urls = {}, onAdd, onEdit, onDelete, onFiles,
     <div {...stylex.props(s.compose, over && s.drop)} onDragOver={e => { if ([...e.dataTransfer.types].includes('Files')) { e.preventDefault(); setOver(true); } }}
       onDragLeave={e => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setOver(false); }} onDrop={e => { setOver(false); if (e.dataTransfer.files.length) { e.preventDefault(); files(e.dataTransfer.files); } }}
       onPaste={e => { const fs = [...e.clipboardData.files]; if (fs.length) { e.preventDefault(); files(fs); } }}>
-      <div {...stylex.props(s.composeRow)}><Grow value={draft} onChange={setDraft} label={notes.length ? 'Add a note' : 'What did they say?'} onKey={saveKey(add)} />
-        <button {...stylex.props(s.clip)} aria-label="Add a photo or file" title="Photo or file" onClick={() => pick(fs => files(fs))}><Icon name="clip" px={16} /></button></div>
-      {draft.trim() && <div {...stylex.props(s.bar)}><button {...stylex.props(s.btn, s.grey)} onClick={() => setDraft('')}>Clear</button><button {...stylex.props(s.btn, s.blue)} onClick={add}>Save note</button></div>}
+      {/* one box (Hayden, 13 Dec: it looked like two mismatched pieces): the words, the clip and, once there is text, a blue Save
+          tile, all inside one filled block with the blue edge. Ctrl or Cmd Enter saves, Escape clears. */}
+      <div {...stylex.props(s.composeRow)}><Grow value={draft} onChange={setDraft} label={notes.length ? 'Add a note' : 'What did they say?'} onKey={saveKey(add, () => setDraft(''))} plain />
+        <button {...stylex.props(s.clip)} aria-label="Add a photo or file" title="Photo or file" onClick={() => pick(fs => files(fs))}><Icon name="clip" px={16} /></button>
+        {draft.trim() && <button {...stylex.props(s.send)} aria-label="Save note" title="Save note" onClick={add}><Icon name="check" px={18} /></button>}</div>
     </div>
   </div>;
 }
