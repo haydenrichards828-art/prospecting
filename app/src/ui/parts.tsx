@@ -1,5 +1,6 @@
 // The parts every screen is built from. Each part owns its look; screens pass data, never styles (Linear's lesson:
 // styling from outside a part is how a design drifts). Colours, sizes and spacing come only from tokens.stylex.ts.
+import { LOGO } from '../theme';
 import * as stylex from '@stylexjs/stylex';
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { color, size, space, radius, motion } from '../tokens.stylex';
@@ -15,10 +16,12 @@ const press = { transitionProperty: 'background-color, transform', transitionDur
 const f = stylex.create({
   app: { display: 'grid', gridTemplateColumns: '216px minmax(0,1fr) auto', height: '100%', backgroundColor: color.bg, color: color.text1, fontSize: size.md },
   side: { backgroundColor: color.side, display: 'flex', flexDirection: 'column', padding: space.s3, gap: space.s1, minHeight: 0 },
-  brand: { display: 'flex', alignItems: 'center', gap: space.s3, height: '40px', paddingInline: space.s3, fontSize: size.md, fontWeight: 700, marginBottom: space.s3 },
+  brand: { display: 'flex', alignItems: 'center', gap: '6px', height: '40px', paddingInline: space.s3, fontSize: size.md, fontWeight: 700, marginBottom: space.s3 },
   logo: { width: '20px', height: '20px', borderRadius: radius.control, backgroundColor: color.accent, display: 'grid', placeItems: 'center', color: color.onColour },
-  nav: { display: 'flex', alignItems: 'center', gap: space.s4, height: '32px', paddingInline: space.s3, borderRadius: radius.control, borderWidth: 0, backgroundColor: { default: 'transparent', ':hover': color.hover }, color: color.text2, fontSize: size.md, fontWeight: 500, cursor: 'pointer', textAlign: 'left', width: '100%' },
-  navSub: { paddingLeft: '36px' },   // sub item words line up with their parent's words (icon 16 + gap 12 + padding 8)
+  nav: { display: 'flex', alignItems: 'center', gap: space.s4, height: '32px', paddingInline: space.s3, borderRadius: radius.control, borderWidth: 0, backgroundColor: { default: 'transparent', ':hover': color.hover }, color: color.text2, fontSize: size.md, fontWeight: 500, cursor: 'pointer', textAlign: 'left', width: '100%', position: 'relative' },
+  navSub: { paddingLeft: '36px' },
+  navCount: { minWidth: '18px', height: '18px', paddingInline: '4px', boxSizing: 'border-box', display: 'grid', placeItems: 'center', backgroundColor: color.bad, color: color.onColour, fontSize: size.xs, fontWeight: 700, flexShrink: 0 },
+  navCountMini: { position: 'absolute', top: '2px', right: '6px' },   // sub item words line up with their parent's words (icon 16 + gap 12 + padding 8)
   navOn: { backgroundColor: { default: color.selected, ':hover': color.selected }, color: color.selectedText },
   grow: { flexGrow: 1, minWidth: 0 },
   appMini: { gridTemplateColumns: '56px minmax(0,1fr) auto' },
@@ -84,18 +87,19 @@ export const Brand = () => { const { mini } = useContext(Mini);
   return <div {...stylex.props(f.brand, mini && f.navMini)}><Logo />{!mini && 'Prospect'}</div>; };
 // the Prospect logo, the same drawing as the current app (js/05 LOGO2): a house in a speech bubble
 export const Logo = ({ px = 22 }: { px?: number }) => <svg width={px} height={px} viewBox="0 0 24 24" aria-hidden="true" style={{ flex: 'none' }}>
-  <rect x="2" y="2.2" width="20" height="15.6" rx="4.2" fill="#3b82f6" /><path d="M5.2 16.8 4.4 22.4 10.6 17.4z" fill="#3b82f6" stroke="#3b82f6" strokeWidth="1" strokeLinejoin="round" />
-  <rect x="15.3" y="5.3" width="1.7" height="3.4" rx=".4" fill="#fff" /><path d="M5.8 9.9 12 5l6.2 4.9" fill="none" stroke="#fff" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-  <path d="M6.9 9.4 12 5.4l5.1 4v6.3H6.9z" fill="#fff" /><path d="M10.5 15.7v-4a.4.4 0 0 1 .4-.4h2.2a.4.4 0 0 1 .4.4v4z" fill="#3b82f6" /></svg>;
+  <rect x="2" y="2.2" width="20" height="15.6" rx="4.2" fill={LOGO.blue} /><path d="M5.2 16.8 4.4 22.4 10.6 17.4z" fill={LOGO.blue} stroke={LOGO.blue} strokeWidth="1" strokeLinejoin="round" />
+  <rect x="15.3" y="5.3" width="1.7" height="3.4" rx=".4" fill={LOGO.white} /><path d="M5.8 9.9 12 5l6.2 4.9" fill="none" stroke={LOGO.white} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+  <path d="M6.9 9.4 12 5.4l5.1 4v6.3H6.9z" fill={LOGO.white} /><path d="M10.5 15.7v-4a.4.4 0 0 1 .4-.4h2.2a.4.4 0 0 1 .4.4v4z" fill={LOGO.blue} /></svg>;
 // at the bottom of the sidebar (Hayden, 13 Dec): fold to icons only, or open again
 export const MiniToggle = () => { const { mini, setMini } = useContext(Mini);
   return <button {...stylex.props(f.nav, mini && f.navMini)} onClick={() => setMini(!mini)} aria-label={mini ? 'Show the sidebar' : 'Icons only'} title={mini ? 'Show the sidebar' : 'Icons only'}>
     <Icon name={mini ? 'right' : 'left'} />{!mini && <span {...stylex.props(f.navLab)}>Icons only</span>}</button>; };
 // shut / onToggle: a parent with sub pages (Pipeline) gets an arrow that folds them away
-export const NavItem = ({ icon, label, on, sub, onClick, shut, onToggle }: { icon?: string; label: string; on?: boolean; sub?: boolean; onClick?: () => void; shut?: boolean; onToggle?: () => void }) => {
+export const NavItem = ({ icon, label, on, sub, onClick, shut, onToggle, count }: { icon?: string; label: string; on?: boolean; sub?: boolean; onClick?: () => void; shut?: boolean; onToggle?: () => void; count?: number }) => {
   const { mini } = useContext(Mini); if (mini && sub) return null;
   return <button {...stylex.props(f.nav, sub && f.navSub, on && f.navOn, mini && f.navMini)} onClick={onClick} aria-current={on ? 'page' : undefined} aria-label={mini ? label : undefined} title={mini ? label : undefined}>
     {icon && <Icon name={icon} />}{!mini && <span {...stylex.props(f.navLab)}>{label}</span>}
+    {!!count && <span {...stylex.props(f.navCount, mini && f.navCountMini)} aria-label={`${count} need you`}>{count}</span>}
     {!mini && onToggle && <span role="button" tabIndex={0} aria-label={shut ? `Show ${label} pages` : `Hide ${label} pages`} aria-expanded={!shut} {...stylex.props(f.chevBtn, shut && f.chevShut)}
       onClick={e => { e.stopPropagation(); onToggle(); }} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); onToggle(); } }}><Icon name="down" px={14} /></span>}</button>; };
 export const Grow = () => <div {...stylex.props(f.grow)} />;

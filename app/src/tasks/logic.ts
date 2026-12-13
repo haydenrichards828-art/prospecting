@@ -1,20 +1,51 @@
 // Workflows (13 Dec, from the workflow audit). A step's own state is only what someone did (done, skipped, stuck);
 // waiting or ready comes from the steps it waits for. Rows: a step with nothing to wait for is row 1, every other
 // step sits one row below the lowest row it waits for, so steps that can happen at once share a row.
-export type Step = { id: string; name: string; who?: string; waits?: string[]; state?: string; note?: string; reason?: string; done_at?: string };
-export type Flow = { id: number; name: string; icon: string; address?: string | null; property_id?: number | null; steps: Step[]; status: string; started_at: string; done_at?: string | null; updated_at?: string };
-export type Tpl = { id: number; key: string; name: string; icon: string; steps: Step[] };
-export type Look = 'done' | 'skipped' | 'stuck' | 'ready' | 'waiting';
+export type WFile = { path: string; name: string; type?: string; size?: number; at?: string; url?: string };
+export type Step = { id: string; name: string; who?: string; waits?: string[]; state?: string; note?: string; reason?: string; done_at?: string; ready_at?: string;
+  needs_doc?: boolean; due_days?: number; files?: WFile[] };
+export type Act = { at: string; what: string; step?: string; detail?: string };
+export type Flow = { id: number; name: string; icon: string; address?: string | null; property_id?: number | null; template_id?: number | null; steps: Step[]; status: string;
+  started_at: string; done_at?: string | null; updated_at?: string; activity?: Act[]; files?: WFile[] };
+export type Tpl = { id: number; key?: string | null; name: string; icon: string; steps: Step[]; sort?: number };
+// what a step looks like now: needsfile is a ready step that can't be ticked until a file is on it
+export type Look = 'done' | 'skipped' | 'stuck' | 'ready' | 'needsfile' | 'waiting';
 export const finished = (s: Step) => s.state === 'done' || s.state === 'skipped';
 export function look(s: Step, all: Step[]): Look {
   if (s.state === 'done' || s.state === 'skipped' || s.state === 'stuck') return s.state;
-  return (s.waits || []).every(w => { const x = all.find(y => y.id === w); return !x || finished(x); }) ? 'ready' : 'waiting'; }
+  const open = (s.waits || []).every(w => { const x = all.find(y => y.id === w); return !x || finished(x); });
+  if (!open) return 'waiting';
+  return s.needs_doc && !(s.files || []).length ? 'needsfile' : 'ready'; }
+export const isReady = (k: Look) => k === 'ready' || k === 'needsfile';
 export function rows(steps: Step[]): Step[][] {
   const by = new Map(steps.map(s => [s.id, s])), lv = new Map<string, number>();
   const level = (s: Step, seen = new Set<string>()): number => { if (lv.has(s.id)) return lv.get(s.id)!; if (seen.has(s.id)) return 1; seen.add(s.id);
     const ws = (s.waits || []).map(w => by.get(w)).filter(Boolean) as Step[]; const n = ws.length ? 1 + Math.max(...ws.map(w => level(w, seen))) : 1; lv.set(s.id, n); return n; };
   const out: Step[][] = []; for (const s of steps) { const n = level(s); (out[n - 1] ||= []).push(s); } return out.filter(Boolean); }
+export const rowOf = (steps: Step[]) => { const m = new Map<string, number>(); rows(steps).forEach((r, i) => r.forEach(s => m.set(s.id, i + 1))); return m; };
 export const progress = (f: Flow) => f.steps.filter(finished).length;
+// due: so many days after the step became ready
+export const dueAt = (s: Step) => s.due_days && s.ready_at ? +new Date(s.ready_at) + s.due_days * 864e5 : null;
+export const overdue = (s: Step, all: Step[]) => { const d = dueAt(s); return !!d && isReady(look(s, all)) && d < Date.now(); };
+const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+export function dueText(s: Step) { const d = dueAt(s); if (!d) return ''; const day = new Date(d), today = new Date(); today.setHours(0, 0, 0, 0);
+  const n = Math.round((new Date(day).setHours(0, 0, 0, 0) - +today) / 864e5);
+  return n < 0 ? 'Overdue' : n === 0 ? 'due today' : n === 1 ? 'due tomorrow' : n < 7 ? 'due ' + DAYS[day.getDay()] : 'due ' + day.getDate() + ' ' + day.toLocaleString('en-AU', { month: 'short' }); }
 // what holds a workflow up: a stuck step first, then the ready ones
-export const holding = (f: Flow) => { const st = f.steps.find(s => s.state === 'stuck'); if (st) return [st]; return f.steps.filter(s => look(s, f.steps) === 'ready'); };
+export const holding = (f: Flow) => { const st = f.steps.filter(s => s.state === 'stuck'); if (st.length) return st; return f.steps.filter(s => isReady(look(s, f.steps))); };
 export const newId = (steps: Step[]) => { let i = steps.length; while (steps.some(s => s.id === 's' + i)) i++; return 's' + i; };
+export const ago = (d?: string | null) => { if (!d) return ''; const n = Math.floor((Date.now() - +new Date(d)) / 864e5); return n <= 0 ? 'today' : n === 1 ? 'yesterday' : n + ' days ago'; };
+export const when = (d?: string | null) => { if (!d) return ''; const t = new Date(d), n = Math.floor((Date.now() - +t) / 864e5);
+  const hm = t.toLocaleTimeString('en-AU', { hour: 'numeric', minute: '2-digit' }).replace(' ', '').toLowerCase();
+  return n <= 0 && t.getDate() === new Date().getDate() ? hm : t.getDate() + ' ' + t.toLocaleString('en-AU', { month: 'short' }) + ' ' + hm; };
+export const dayOf = (f: Flow) => Math.max(1, Math.ceil((Date.now() - +new Date(f.started_at)) / 864e5));
+export const initials = (n: string) => n.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]!.toUpperCase()).join('') || '?';
+// every person steps are given to, busiest first
+export function people(flows: Flow[]) { const m = new Map<string, { who: string; ready: number; overdue: number; stuck: number }>();
+  for (const f of flows) if (f.status === 'running') for (const s of f.steps) { const who = (s.who || '').trim(); if (!who || finished(s)) continue; const k = who.toLowerCase();
+    const p = m.get(k) || { who, ready: 0, overdue: 0, stuck: 0 }; const lk = look(s, f.steps);
+    if (lk === 'stuck') p.stuck++; else if (isReady(lk)) { if (overdue(s, f.steps)) p.overdue++; else p.ready++; } m.set(k, p); }
+  return [...m.values()].sort((a, b) => (b.stuck + b.overdue) - (a.stuck + a.overdue) || b.ready - a.ready || a.who.localeCompare(b.who)); }
+export const ACT: Record<string, string> = { started: 'Started', done: 'Done', skipped: 'Skipped', stuck: 'Stuck', reopened: 'Reopened', 'given to': 'Given to', 'file added': 'File added',
+  'file removed': 'File removed', 'steps changed': 'Steps changed', 'brought back': 'Brought back' };
+export const ICONS = ['star', 'camera', 'flag', 'house', 'appr', 'trend', 'key', 'check', 'cal', 'mail', 'phone', 'users'];

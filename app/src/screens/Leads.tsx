@@ -2,6 +2,7 @@
 // as blocks 2px apart, a coloured left edge for when each lead is due, coloured tag blocks, short even width numbers.
 // Each group bar folds and unfolds its group (Overdue and Today start open); a long list scrolls (Hayden, 12 Dec:
 // the fit to screen arrows under each group were janky, back to the original).
+import { LeadTasks } from '../tasks/LeadTasks';
 import { useEffect, useState } from 'react';
 import { useLF, lfCount, lfMatch, clearLF, setLF, LF } from '../leadfilter';
 import { FilterPop } from '../ui/pickers';
@@ -219,6 +220,7 @@ export function LeadPanel({ l, store, onClose: close, ctx, onOpen }: { l: Lead; 
     </Section>
     {!isDemo() && hasCriteria(r1.buy) && fact !== 'buy' && <Section title="Matching Dignam homes"><Matches list={matches} fresh={fresh} loaded={listings.length > 0}
       sms={r1.phone ? m => smsLink(r1.phone, pitch(r1, m.t)) : undefined} onNo={noToHome} /></Section>}
+    <LeadTasks address={[l.address, l.suburb].filter(Boolean).join(', ')} property_id={store?.raw(l.id)?.property_id ?? null} />
     <Section title="Notes"><NotesPanel notes={l.notes || []} urls={urls} onAdd={addNote} onEdit={editNote} onDelete={deleteNote} onFiles={addFiles} onRemoveFile={removeFile} /></Section>
     {menu?.kind === 'fu' && <TimeWheel at={menu.at} title="Follow up" auto iso={fuDay && fuTime ? sydToISO(`${fuDay}T${fuTime.slice(0, 5)}`) : undefined} day={fuDay && !fuTime ? fuDay : undefined}
       onClose={() => setMenu(null)} onGo={v => setFollowUp(v.slice(0, 10), v.slice(11, 16))} />}

@@ -51,3 +51,6 @@ export function applyTheme(t: ThemeInput, meaning?: Record<string, string>) {
   for (const [k, c] of Object.entries(v)) r.setProperty('--p-' + k, c);
   r.setProperty('color-scheme', 'dark');
 }
+
+// the Prospect logo's own blue and white (js/05 LOGO2), the same in every colour scheme
+export const LOGO = { blue: '#3b82f6', white: '#ffffff' };

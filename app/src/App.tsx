@@ -29,6 +29,7 @@ import { DropsBar } from './drops/bar';
 import { INT, startInt } from './integrations';
 import { WorkmailHost } from './screens/Integrations';
 import { SmsQRHost } from './ui/qr';
+import { useBoards, alerts as taskAlertCount } from './tasks/store';
 const TasksScreen = lazy(() => import('./screens/Tasks').then(m => ({ default: m.TasksScreen })));
 const DropsScreen = lazy(() => import('./screens/Drops').then(m => ({ default: m.DropsScreen })));
 import { applyColours } from './colours';
@@ -51,6 +52,8 @@ export default function App() {
   useEffect(() => { const f = (e: Event) => go((e as CustomEvent).detail); addEventListener('v2tab', f); return () => removeEventListener('v2tab', f); }, []);
   useEffect(() => { const f = () => setSq(''); addEventListener('v2clearsearch', f); return () => removeEventListener('v2clearsearch', f); }, []);
   const [pShut, setPShut] = useState(() => { try { return localStorage.getItem('dp_pshut') === '1'; } catch { return false; } });
+  useBoards(); const taskAlerts = taskAlertCount();
+  useEffect(() => { const f = () => { setPick({}); go('tasks'); }; addEventListener('v2gotasks', f); return () => removeEventListener('v2gotasks', f); });
   const leads = useLeads(), cnav = useNav(), pipe = usePipe(), cnavCalls = useCalls();
   const allLeads = useMemo(() => leads.all(), [leads.data, leads.more]);   // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { const t = startTodayPoll(); return () => clearInterval(t); }, []);
@@ -86,7 +89,7 @@ export default function App() {
       {!pShut && <NavItem label="Appraisals" sub on={tab === 'appraisal'} onClick={() => go('appraisal')} />}
       {!pShut && <NavItem label="Listings" sub on={tab === 'listed'} onClick={() => go('listed')} />}
       {!pShut && <NavItem label="Sold" sub on={tab === 'sold'} onClick={() => go('sold')} />}
-      <NavItem icon="house" label="Stock" on={tab === 'stock'} onClick={() => go('stock')} /><NavItem icon="mail" label="Card drops" on={tab === 'drops'} onClick={() => go('drops')} /><NavItem icon="check" label="Tasks" on={tab === 'tasks'} onClick={() => go('tasks')} /><NavItem icon="msg" label="Messages" on={tab === 'messages'} onClick={() => go('messages')} /><NavItem icon="chart" label="Stats" on={tab === 'stats'} onClick={() => go('stats')} />
+      <NavItem icon="house" label="Stock" on={tab === 'stock'} onClick={() => go('stock')} /><NavItem icon="mail" label="Card drops" on={tab === 'drops'} onClick={() => go('drops')} /><NavItem icon="check" label="Tasks" on={tab === 'tasks'} count={taskAlerts} onClick={() => go('tasks')} /><NavItem icon="msg" label="Messages" on={tab === 'messages'} onClick={() => go('messages')} /><NavItem icon="chart" label="Stats" on={tab === 'stats'} onClick={() => go('stats')} />
       <Grow />
       <NavItem icon="help" label="Support" on={tab === 'support'} onClick={() => go('support')} />
       <NavItem icon="gear" label="Settings" on={tab === 'settings'} onClick={() => go('settings')} />
