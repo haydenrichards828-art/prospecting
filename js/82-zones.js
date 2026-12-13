@@ -57,9 +57,10 @@
       if (m.isStyleLoaded()) go(); else m.once('idle', go); return; }
     if (S.map && window.L){ if (!S.zl82L) S.zl82L = leafLayers(); (S.zl82L || []).forEach(l => { const on = S.map.hasLayer(l); if (want && !on) l.addTo(S.map); if (!want && on) S.map.removeLayer(l); }); } }
   if (typeof window.layReset5 === 'function') window.layReset5 = (function(o){ return function(...a){ S.zl82 = false; try { localStorage.setItem('dp_zl82', '0'); } catch {} const r = o.apply(this, a); try { zoneOverlay(); } catch {} return r; }; })(window.layReset5);
-  // 11 Dec (Hayden): Clear all turns everything off (pins, heat, streets, appraisals and listings, sales, zoning), it doesn't put the defaults back
+  // 11 Dec (Hayden): Clear all turns the extras off (heat, streets, appraisals and listings, sales, zoning).
+  // 13 Dec (HAY-106): it leaves Pins on, the same as a first open: pins only.
   window.clear82 = function(){ S.mx = Object.fromEntries(Object.keys(MX5_DEF).map(k => [k, false])); try { mxSave5(); } catch {}
-    S.dlays = new Set(); try { laySave5(); } catch {} S.stiers = new Set(STREET_KEYS); try { localStorage.removeItem('dp_stiers'); } catch {}
+    S.dlays = new Set(['pins']); try { laySave5(); } catch {} S.stiers = new Set(STREET_KEYS); try { localStorage.removeItem('dp_stiers'); } catch {}
     S.zl82 = false; try { localStorage.setItem('dp_zl82', '0'); } catch {}
     try { drawDropLayer(); } catch {} try { mapExtras3(); } catch {} try { zoneOverlay(); } catch {} try { dfRefresh5(); } catch {} };
   window.zl82 = v => { S.zl82 = v; try { localStorage.setItem('dp_zl82', v ? '1' : '0'); } catch {} zoneOverlay(); try { dfRefresh5(); } catch {} };

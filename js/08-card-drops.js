@@ -42,7 +42,7 @@ addEventListener('keydown',e=>{ if(e.key==='Escape'){ const f=document.querySele
 window.areaSheet=(function(orig){ return async function(pid){ const r=await orig(pid); mapFsBtn5('ar3m',()=>S.area3?.map); return r; }; })(window.areaSheet);
 
 // Card drop map controls float on the map, like Google Maps: Plan a walk and Filters top left, full screen top right
-const MX5_DEF={sales:false,pipe:true,dropped:false};   // Dropped dates taken out 30 Nov: grey streets already show what's done
+const MX5_DEF={sales:false,pipe:false,dropped:false};   // 13 Dec (HAY-106): first open is pins only. Dropped dates taken out 30 Nov: grey streets already show what's done
 function mx5(){ if(!S.mx){ try{ S.mx={...MX5_DEF,...JSON.parse(localStorage.getItem('dp_mx')||'{}')}; }catch{ S.mx={...MX5_DEF}; } S.mx.dropped=false; } return S.mx; }
 function mxSave5(){ try{ localStorage.setItem('dp_mx',JSON.stringify(S.mx)); }catch{} }
 function dfActive5(){ const m=mx5(), L5=lays5(); return !(L5.size===1&&L5.has('pins'))||streetShown().size<STREET_KEYS.length||Object.keys(MX5_DEF).some(k=>m[k]!==MX5_DEF[k]); }
