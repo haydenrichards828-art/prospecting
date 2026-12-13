@@ -300,7 +300,19 @@ function slideSetup(m: GLMap) {
   const end = () => { if (!cur) return; const c = cur, ids = [...gIds]; cur = null; gIds = new Set(); m.dragPan.enable();
     if (!c.moved) { live(); return; } slidEnd = Date.now();
     const lines = c.segs.filter(g => g.hi - g.lo > 3).map(g => ({ at: Date.now(), p: slice(g.P, g.lo, g.hi).map(q => [+q[0].toFixed(6), +q[1].toFixed(6)]) }));
-    if (lines.length) { try { localStorage.setItem(PK, JSON.stringify([...strokes(), ...lines])); } catch { /* full */ } }
-    live(); sync(); if (ids.length) toggleDrop(ids, false, ask); };
+    live(); doStep({ lines, ids }); };
   m.on('mousedown', start); m.on('mousemove', move); m.on('mouseup', end);
   m.on('touchstart', e => { if ((e.originalEvent as TouchEvent).touches.length === 1) start(e); }); m.on('touchmove', move); m.on('touchend', end); m.on('touchcancel', end); }
+
+// Back and forward through what was coloured (Hayden, 13 Dec): back takes the last colouring off the road and un-drops its
+// houses; forward puts it back. Kept while the page is open.
+type Step = { lines: Stroke[]; ids: number[] };
+const steps: { back: Step[]; fwd: Step[] } = { back: [], fwd: [] };
+const stepSubs = new Set<() => void>(); export const onSteps = (f: () => void) => { stepSubs.add(f); return () => { stepSubs.delete(f); }; };
+export const canStep = () => ({ back: steps.back.length > 0, fwd: steps.fwd.length > 0 });
+function saveLines(add: Stroke[], remove: Stroke[] = []) { const gone = new Set(remove.map(x => x.at + ':' + JSON.stringify(x.p[0])));
+  try { localStorage.setItem(PK, JSON.stringify([...strokes().filter(x => !gone.has(x.at + ':' + JSON.stringify(x.p[0]))), ...add])); } catch { /* full */ } }
+function doStep(st: Step, fresh = true) { if (!st.lines.length && !st.ids.length) return; saveLines(st.lines); sync();
+  if (st.ids.length) toggleDrop(st.ids, false, ask); steps.back.push(st); if (fresh) steps.fwd = []; stepSubs.forEach(f => f()); }
+export function stepBack() { const st = steps.back.pop(); if (!st) return; saveLines([], st.lines); sync(); if (st.ids.length) toggleDrop(st.ids, true); steps.fwd.push(st); stepSubs.forEach(f => f()); }
+export function stepFwd() { const st = steps.fwd.pop(); if (st) doStep(st, false); }

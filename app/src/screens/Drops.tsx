@@ -10,7 +10,7 @@ import { isDemo, send, toast, type Raw } from '../live';
 import { MAP } from '../theme';
 import { D, V, DROP_DAYS, STREET_KEYS, STREET_LABELS, dist, dropGroups, dropRows, dropHook, dropTier, downloadDrops, focusRows, isDropped, setV, toggleDrop, useDrops, walkSubs, type Group } from '../drops/data';
 import maplibregl from 'maplibre-gl';
-import { GL, HL, baseStyle, mountMap, parkMap, sync, extras, extraCounts, zoomTo, clearHi, onHi, fitStop, resizeMap } from '../drops/map';
+import { GL, HL, canStep, stepBack, stepFwd, onSteps, baseStyle, mountMap, parkMap, sync, extras, extraCounts, zoomTo, clearHi, onHi, fitStop, resizeMap } from '../drops/map';
 import { W, onWalk, walk, clearWalk, walkSuburb, soldHomes, openHomes, type Home } from '../drops/walk';
 import { known } from '../calls/openhomes';
 
@@ -39,14 +39,14 @@ let setPanel: (p: 'best' | 'home' | 'suburb') => void = () => {};
 function MapView({ ask, onAround }: { ask: (q: string, ok: string) => Promise<boolean>; onAround: (h: Home) => void }) {
   const box = useRef<HTMLDivElement>(null), [filt, setFilt] = useState(false), [hl, setHl] = useState(HL.on), [full, setFull] = useState(false), [hi, setHi] = useState(-1), [panel, setP] = useState<'best' | 'home' | 'suburb'>('best'), [, t] = useState(0);
   setPanel = setP;
-  useEffect(() => { if (!GL.ok || !box.current) return; mountMap(box.current, ask); onHi(setHi); const off = onWalk(() => t(n => n + 1)); return () => { off(); parkMap(); }; }, []);
+  useEffect(() => { if (!GL.ok || !box.current) return; mountMap(box.current, ask); onHi(setHi); const off = onWalk(() => t(n => n + 1)), off2 = onSteps(() => t(n => n + 1)); return () => { off(); off2(); parkMap(); }; }, []);
   useEffect(() => { sync(); }, [D.v]);
   useEffect(() => { const f = (e: KeyboardEvent) => { if (e.key === 'Escape' && full) { e.stopPropagation(); setFull(false); } }; addEventListener('keydown', f, true); [0, 120, 350].forEach(ms => setTimeout(resizeMap, ms)); return () => removeEventListener('keydown', f, true); }, [full]);
   const gs = dropGroups(V.dgroup).slice(0, 12), wk = W.walk;
   return <div {...stylex.props(s.split)}>
     <div {...stylex.props(s.map, full && s.full)}>
       <div ref={box} {...stylex.props(s.fill)}>{!GL.ok && <div {...stylex.props(s.empty)}><b>This browser can't draw the map</b></div>}</div>
-      <div {...stylex.props(s.ctl)}><button {...stylex.props(s.mb, hl && s.mbOn)} aria-pressed={hl} onClick={() => { HL.on = !hl; setHl(!hl); sync(); if (hl) clearHi(); else toast('Tap a street, or drag along it to mark houses dropped'); }}><Icon name="pin" px={16} />Highlight</button><button {...stylex.props(s.mb, filt && s.mbOn)} aria-expanded={filt} onClick={() => setFilt(!filt)}><Icon name="filter" px={16} />Filters{changed() && <i {...stylex.props(s.dot)} />}</button></div>
+      <div {...stylex.props(s.ctl)}>{hl && <><button {...stylex.props(s.mb, s.ic2)} aria-label="Back" title="Back" disabled={!canStep().back} onClick={stepBack}><Icon name="left" px={18} /></button><button {...stylex.props(s.mb, s.ic2)} aria-label="Forward" title="Forward" disabled={!canStep().fwd} onClick={stepFwd}><Icon name="right" px={18} /></button></>}<button {...stylex.props(s.mb, hl && s.mbOn)} aria-pressed={hl} onClick={() => { HL.on = !hl; setHl(!hl); sync(); if (hl) clearHi(); else toast('Tap a street, or drag along it to mark houses dropped'); }}><Icon name="pin" px={16} />Highlight</button><button {...stylex.props(s.mb, filt && s.mbOn)} aria-expanded={filt} onClick={() => setFilt(!filt)}><Icon name="filter" px={16} />Filters{changed() && <i {...stylex.props(s.dot)} />}</button></div>
       <button {...stylex.props(s.mb, s.fs)} aria-label={full ? 'Leave full screen' : 'Full screen map'} title="Full screen" onClick={() => setFull(!full)}><Icon name={full ? 'shrink' : 'grow'} px={18} /></button>
       {filt && <Filters onClose={() => setFilt(false)} />}
     </div>
@@ -189,6 +189,7 @@ const s = stylex.create({
   ctl: { position: 'absolute', top: space.s4, left: space.s4, display: 'flex', gap: '2px', zIndex: 2 },
   mb: { height: '36px', paddingInline: space.s4, display: 'inline-flex', alignItems: 'center', gap: space.s2, borderWidth: 0, backgroundColor: { default: color.raised, ':hover': color.hover }, color: color.text1, fontFamily: 'inherit', fontSize: size.sm, fontWeight: 600, cursor: 'pointer', position: 'relative' },
   mbGo: { backgroundColor: { default: color.done, ':hover': color.done }, color: color.onColour },
+  ic2: { order: 1, width: '36px', paddingInline: 0, justifyContent: 'center', ':disabled': { color: color.text4, cursor: 'default' } },
   mbOn: { backgroundColor: { default: color.accent, ':hover': color.accentHover }, color: color.onColour },
   fs: { position: 'absolute', top: space.s4, right: space.s4, width: '36px', paddingInline: 0, justifyContent: 'center', zIndex: 2 },
   dot: { width: '8px', height: '8px', backgroundColor: color.late, marginLeft: space.s1 },

@@ -1,5 +1,7 @@
 // Icon paths from the current app (js/01-base.js P2), so both apps draw the same icons.
 export const ICONS: Record<string, string> = {
+  "left": "M19 12H5M12 19l-7-7 7-7",
+  "right": "M5 12h14M12 5l7 7-7 7",
   "map": "M3 7l6-3 6 3 6-3v13l-6 3-6-3-6 3zM9 4v13M15 7v13",
   "list": "M9 6h11M9 12h11M9 18h11M5 6h.01M5 12h.01M5 18h.01",
   "print": "M17 17h2a2 2 0 0 0 2-2v-4a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2h2M17 9V5a2 2 0 0 0-2-2H9a2 2 0 0 0-2 2v4M7 13h10v8H7z",

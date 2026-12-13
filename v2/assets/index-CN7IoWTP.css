@@ -1227,6 +1227,10 @@
   opacity: 1;
 }
 
+.x9ek82g:not(#\#):not(#\#):not(#\#) {
+  order: 1;
+}
+
 .xlo7yli:not(#\#):not(#\#):not(#\#) {
   outline-color: var(--p-accent);
 }
