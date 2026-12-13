@@ -10,7 +10,7 @@ import { isDemo, send, toast, type Raw } from '../live';
 import { MAP } from '../theme';
 import { D, V, DROP_DAYS, STREET_KEYS, STREET_LABELS, dist, dropGroups, dropRows, dropHook, dropTier, downloadDrops, focusRows, isDropped, setV, toggleDrop, useDrops, walkSubs, type Group } from '../drops/data';
 import maplibregl from 'maplibre-gl';
-import { GL, HL, canStep, stepBack, stepFwd, onSteps, baseStyle, mountMap, parkMap, sync, extras, extraCounts, zoomTo, clearHi, onHi, fitStop, resizeMap } from '../drops/map';
+import { GL, HL, freeMap, canStep, stepBack, stepFwd, onSteps, baseStyle, mountMap, parkMap, sync, extras, extraCounts, zoomTo, clearHi, onHi, fitStop, resizeMap } from '../drops/map';
 import { W, onWalk, walk, clearWalk, walkSuburb, soldHomes, openHomes, type Home } from '../drops/walk';
 import { known } from '../calls/openhomes';
 
@@ -46,7 +46,7 @@ function MapView({ ask, onAround }: { ask: (q: string, ok: string) => Promise<bo
   return <div {...stylex.props(s.split)}>
     <div {...stylex.props(s.map, full && s.full)}>
       <div ref={box} {...stylex.props(s.fill)}>{!GL.ok && <div {...stylex.props(s.empty)}><b>This browser can't draw the map</b></div>}</div>
-      <div {...stylex.props(s.ctl)}>{hl && <><button {...stylex.props(s.mb, s.ic2)} aria-label="Back" title="Back" disabled={!canStep().back} onClick={stepBack}><Icon name="left" px={18} /></button><button {...stylex.props(s.mb, s.ic2)} aria-label="Forward" title="Forward" disabled={!canStep().fwd} onClick={stepFwd}><Icon name="right" px={18} /></button></>}<button {...stylex.props(s.mb, hl && s.mbOn)} aria-pressed={hl} onClick={() => { HL.on = !hl; setHl(!hl); sync(); if (hl) clearHi(); else toast('Tap a street, or drag along it to mark houses dropped'); }}><Icon name="pin" px={16} />Highlight</button><button {...stylex.props(s.mb, filt && s.mbOn)} aria-expanded={filt} onClick={() => setFilt(!filt)}><Icon name="filter" px={16} />Filters{changed() && <i {...stylex.props(s.dot)} />}</button></div>
+      <div {...stylex.props(s.ctl)}>{hl && <><button {...stylex.props(s.mb, s.ic2)} aria-label="Back" title="Back" disabled={!canStep().back} onClick={stepBack}><Icon name="left" px={18} /></button><button {...stylex.props(s.mb, s.ic2)} aria-label="Forward" title="Forward" disabled={!canStep().fwd} onClick={stepFwd}><Icon name="right" px={18} /></button></>}<button {...stylex.props(s.mb, hl && s.mbOn)} aria-pressed={hl} onClick={() => { HL.on = !hl; setHl(!hl); freeMap(); sync(); if (hl) clearHi(); else toast('Tap a street, or drag along it to mark houses dropped'); }}><Icon name="pin" px={16} />Highlight</button><button {...stylex.props(s.mb, filt && s.mbOn)} aria-expanded={filt} onClick={() => setFilt(!filt)}><Icon name="filter" px={16} />Filters{changed() && <i {...stylex.props(s.dot)} />}</button></div>
       <button {...stylex.props(s.mb, s.fs)} aria-label={full ? 'Leave full screen' : 'Full screen map'} title="Full screen" onClick={() => setFull(!full)}><Icon name={full ? 'shrink' : 'grow'} px={18} /></button>
       {filt && <Filters onClose={() => setFilt(false)} />}
     </div>

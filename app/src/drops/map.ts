@@ -263,6 +263,8 @@ function greenFeatures() { const f: Raw[] = [], b = byId();
       const flush = () => { if (run.length) f.push({ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: slice(P, run[0].s - PAD, run[run.length - 1].s + PAD) } }); run = []; };
       for (const h of hs) { if (isDropped(h.x)) run.push(h); else flush(); } flush(); }); }
   return FC(f); }
+let releaseMap = () => {};
+export const freeMap = () => releaseMap();
 let slidEnd = 0, gIds = new Set<number>();
 // Drag along the roads to colour them (Hayden, 13 Dec): with Highlight on, press on a street and drag. The road under your
 // finger turns green as you go, following the road round corners and onto the next street, and every house beside the
@@ -345,7 +347,7 @@ function slideSetup(m: GLMap) {
       const end = c.pts[c.pts.length - 1], j = snap([c.R[q.r]], end[0], end[1]);
       if (j.d <= Math.max(6, width())) { addPt(j.x, j.y); bends(c.R[q.r], j.s, q.s); } else c.pts.push(BRK); c.dir = 0; }
     addPt(q.x, q.y); c.last = { r: q.r, s: q.s }; draw(); };
-  const start = (e: Raw) => { if (!HL.on || S.walk) return; const R = roadsOnScreen(m), q = snap(R, e.point.x, e.point.y); if (q.r < 0 || q.d > 20) return;
+  const start = (e: Raw) => { if (!cur) m.dragPan.enable(); if (!HL.on || S.walk) return; const R = roadsOnScreen(m), q = snap(R, e.point.x, e.point.y); if (q.r < 0 || q.d > Math.max(8, width() * 0.8)) return;   // press on the road itself to colour; press beside it to move the map
     m.dragPan.disable();
     const lat = m.getCenter().lat, mpp = 40075016.686 * Math.cos(lat * Math.PI / 180) / (512 * 2 ** m.getZoom());
     const homes = homesInView(m).map(h => { const v = m.project(h.pt as [number, number]); return { h, x: v.x, y: v.y }; }), grid = new Map<string, number[]>();
@@ -361,6 +363,9 @@ function slideSetup(m: GLMap) {
     doStep({ lines: pieces.filter(p => p.length > 1).map(p => ({ at: Date.now(), p })), ids: [...c.ids] });
     m.once('idle', () => c.svg.remove()); setTimeout(() => c.svg.remove(), 1500); };
   m.on('mousedown', start); m.on('mousemove', move); m.on('mouseup', end);
+  // letting go anywhere (off the map, outside the window) always ends the colouring and gives the map back
+  addEventListener('mouseup', end); addEventListener('pointerup', end); addEventListener('blur', end);
+  releaseMap = () => { end(); m.dragPan.enable(); };
   m.on('touchstart', e => { if ((e.originalEvent as TouchEvent).touches.length === 1) start(e); }); m.on('touchmove', move); m.on('touchend', end); m.on('touchcancel', end); }
 
 // Back and forward through what was coloured (Hayden, 13 Dec): back takes the last colouring off the road and un-drops its
