@@ -1223,6 +1223,10 @@
   opacity: .8;
 }
 
+.xg01cxk:not(#\#):not(#\#):not(#\#) {
+  opacity: 0;
+}
+
 .x1hc1fzr:not(#\#):not(#\#):not(#\#) {
   opacity: 1;
 }
@@ -1367,6 +1371,10 @@
   transition-property: filter, transform;
 }
 
+.x1ublpcv:not(#\#):not(#\#):not(#\#) {
+  transition-property: max-width, padding, opacity;
+}
+
 .x19991ni:not(#\#):not(#\#):not(#\#) {
   transition-property: opacity;
 }
@@ -1379,7 +1387,7 @@
   transition-property: width;
 }
 
-.x17ybu6r:not(#\#):not(#\#):not(#\#) {
+.xl405pv:not(#\#):not(#\#):not(#\#), .x17ybu6r:not(#\#):not(#\#):not(#\#) {
   transition-timing-function: cubic-bezier(.23, 1, .32, 1);
 }
 
@@ -1808,6 +1816,10 @@
   margin-bottom: 8px;
 }
 
+.xip9h3s:not(#\#):not(#\#):not(#\#):not(#\#) {
+  margin-left: -2px;
+}
+
 .xiz41ja:not(#\#):not(#\#):not(#\#):not(#\#) {
   margin-left: -6px;
 }
@@ -1900,8 +1912,16 @@
   max-height: calc(100vh - 64px);
 }
 
+.x1m189uc:not(#\#):not(#\#):not(#\#):not(#\#) {
+  max-width: 0;
+}
+
 .x193iq5w:not(#\#):not(#\#):not(#\#):not(#\#) {
   max-width: 100%;
+}
+
+.x2aouup:not(#\#):not(#\#):not(#\#):not(#\#) {
+  max-width: 120px;
 }
 
 .x1dt7z5j:not(#\#):not(#\#):not(#\#):not(#\#) {
