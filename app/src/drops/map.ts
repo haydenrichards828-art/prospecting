@@ -43,8 +43,27 @@ export const shownTiers = () => V.tiers;
 function streetFeatures() { const ranked = D.streets.filter(x => x.n >= 3).sort((a, b) => sval(b) - sval(a)), f: Raw[] = [];
   D.streets.forEach((st, i) => { const t = streetTier(st, ranked), left = leftIds(st.ids || []), done = !left.length && (st.ids || []).some((id: number) => hDropped(id));   // done only when someone actually dropped there (Hayden, 13 Dec: whole suburbs showed done because their homes weren't loaded)
     const tier = done ? 'done' : t ? (['most', 'likely', 'some'] as const)[STREET_TIERS.indexOf(t)] : 'rest', w = done ? 4 : t ? t[3] : 2.5, rank = done ? 0 : t ? 3 - STREET_TIERS.indexOf(t) : 0;
-    for (const p of st.paths || []) if (p && p.length > 1) f.push({ type: 'Feature', properties: { i, tier, w, rank }, geometry: { type: 'LineString', coordinates: p } }); });
-  return FC(f); }
+    const props = { i, tier, w, rank }; tierOf[i] = props;
+    if (onBase.has(i)) return;   // drawn on the street map's own road instead (below)
+    for (const p of st.paths || []) if (p && p.length > 1) f.push({ type: 'Feature', properties: props, geometry: { type: 'LineString', coordinates: p } }); });
+  return FC([...f, ...baseFeats.map(b => ({ type: 'Feature', properties: tierOf[b.i] || { i: b.i, tier: 'rest', w: 2.5, rank: 0 }, geometry: b.g }))]); }
+// Exactly on the street (Hayden, 13 Dec: "I need this to be perfectly on the street"). Our street lines come from the
+// house data and sit a little beside the drawn road. Where the street map is loaded, each of our streets is matched to the
+// street map's road of the same name nearby, and its colour is drawn on that road's own line instead.
+const tierOf: Raw[] = []; let baseFeats: { i: number; g: Raw }[] = [], onBase = new Set<number>();
+const normName = (v: string) => String(v || '').toLowerCase().replace(/\b(street|st|road|rd|avenue|ave|av|drive|dr|place|pl|close|cl|crescent|cres|cr|parade|pde|lane|ln|way|wy|court|ct|circuit|cct|terrace|tce|grove|gr|highway|hwy|boulevard|bvd|blvd|esplanade|esp|glen|gln)\b/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+let byName: Map<string, number[]> | null = null, byNameOf: Raw[] | null = null; const pathCache = new Map<number, Path[]>();
+function baseMatch(m: GLMap) { if (!m.getSource('openmaptiles')) return false;
+  if (byNameOf !== D.streets) { byName = new Map(); D.streets.forEach((st, i) => { const k = normName(st.street); if (!k) return; const a = byName!.get(k); if (a) a.push(i); else byName!.set(k, [i]); }); byNameOf = D.streets; pathCache.clear(); }
+  const out: { i: number; g: Raw }[] = [], hit = new Set<number>();
+  for (const f of m.querySourceFeatures('openmaptiles', { sourceLayer: 'transportation_name' })) { const name = f.properties.name || f.properties['name:latin']; if (!name) continue;
+    const cand = byName!.get(normName(name)); if (!cand) continue; const g = f.geometry as Raw, lines: number[][][] = g.type === 'LineString' ? [g.coordinates] : g.type === 'MultiLineString' ? g.coordinates : [];
+    for (const c of lines) { if (c.length < 2) continue; const mid = c[Math.floor(c.length / 2)]; let bi = -1, bd = 90;
+      for (const i of cand) { let ps = pathCache.get(i); if (!ps) { ps = (D.streets[i].paths || []).filter((q: number[][]) => q && q.length > 1).map(pathOf) as Path[]; pathCache.set(i, ps); }
+        if (!ps) continue;
+        for (const P of ps) { const d = proj(P, mid).d; if (d < bd) { bd = d; bi = i; } } }
+      if (bi >= 0) { out.push({ i: bi, g: { type: 'LineString', coordinates: c } }); hit.add(bi); } } }
+  baseFeats = out; onBase = hit; return true; }
 type Block = { lat: number; lng: number; xs: Raw[]; left: Raw[] };
 let blocks: Block[] = [];
 function pinFeatures() { const rows = dropRows().filter(x => x.lat != null), max = Math.max(1, ...rows.map(x => Number(x.score) || 0)), b = new Map<string, Block>();
@@ -167,7 +186,9 @@ export async function mountMap(el: HTMLElement, askFn: (q: string, ok: string) =
       if (f.layer.id === 'ext-dot') { const x = JSON.parse(f.properties.pop); showPop(m, (f.geometry as Raw).coordinates, popEl(x.t, x.l)); return; }
       streetPop(m, e.lngLat, f.properties.i, f.properties.tier); });
     for (const id of ['hh', 'pins', 'bld-fill', 'bld-loose', 'ext-dot', 'streets-hit']) { m.on('mouseenter', id, () => { m.getCanvas().style.cursor = 'pointer'; }); m.on('mouseleave', id, () => { m.getCanvas().style.cursor = ''; }); }
-    m.on('moveend', labels); }); }
+    m.on('moveend', labels);
+    let bt = 0; const rebase = () => { clearTimeout(bt); bt = window.setTimeout(() => { if (m.isMoving()) return; if (baseMatch(m)) setIf(m, 'streets', streetFeatures()); }, 150); };
+    m.on('moveend', rebase); m.on('sourcedata', e => { if (e.sourceId === 'openmaptiles' && e.isSourceLoaded) rebase(); }); rebase(); }); }
 
 // layers on or off from Filters, street colours, fresh data after a drop is marked
 export function sync() { const m = S.m; if (!m || !m.getSource('pins')) return; pop?.remove();
