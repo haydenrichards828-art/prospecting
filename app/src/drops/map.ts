@@ -34,6 +34,11 @@ const glyph = (url: string, kind: string) => kind === 'Glyphs' && /Noto(%20| )Sa
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Ex = any;
+// every street colour is as wide as the road under it (Hayden, 13 Dec: the greys didn't fill the street): the street map's
+// own width for a minor road, a touch wider so it covers it at every zoom
+const RW: [number, number][] = [[10, 2.5], [13, 3], [14, 3.5], [15, 5], [16, 7.5], [17, 11], [18, 17], [19, 26], [20, 40]];   // still easy to see zoomed out
+const ROADW: Ex = ['interpolate', ['linear'], ['zoom'], ...RW.flat()];
+const roadPx = (z: number) => { if (z <= RW[0][0]) return RW[0][1]; for (let i = 1; i < RW.length; i++) if (z <= RW[i][0]) { const [z0, w0] = RW[i - 1], [z1, w1] = RW[i]; return w0 + (w1 - w0) * (z - z0) / (z1 - z0); } return RW[RW.length - 1][1]; };
 const zw = (k: number): Ex => ['interpolate', ['linear'], ['zoom'], 11, ['*', ['get', 'w'], .55 * k], 14, ['*', ['get', 'w'], .9 * k], 16, ['*', ['get', 'w'], 1.25 * k], 18, ['*', ['get', 'w'], 2 * k]];
 const pinR: Ex = ['interpolate', ['linear'], ['zoom'], 11, ['max', 2.6, ['*', ['get', 'base'], .55 * 1.45]], 13, ['max', 3.5, ['*', ['get', 'base'], .7 * 1.45]], 15, ['*', ['get', 'base'], 1.45], 16, ['*', ['get', 'base'], 1.3 * 1.45], 18, ['*', ['get', 'base'], 1.9 * 1.45]];
 const FC = (features: Raw[] = []): Ex => ({ type: 'FeatureCollection' as const, features });
@@ -149,7 +154,7 @@ export async function mountMap(el: HTMLElement, askFn: (q: string, ok: string) =
     for (const id of ['hi', 'hh', 'ext', 'walk', 'dropline', 'glive']) m.addSource(id, { type: 'geojson', data: FC() });
     const H = MAP.heat; m.addLayer({ id: 'heat', type: 'heatmap', source: 'pins', filter: ['==', ['get', 'd'], 0], maxzoom: 19, paint: { 'heatmap-weight': ['max', .15, ['get', 't']], 'heatmap-intensity': ['interpolate', ['linear'], ['zoom'], 10, .6, 16, 1.6],
       'heatmap-radius': ['interpolate', ['exponential', 1.6], ['zoom'], 10, 10, 13, 22, 16, 44, 18, 90], 'heatmap-color': ['interpolate', ['linear'], ['heatmap-density'], 0, H[0], .15, H[1], .35, H[2], .55, H[3], .75, H[4], 1, H[5]], 'heatmap-opacity': .8 } });
-    m.addLayer({ id: 'streets', type: 'line', source: 'streets', layout: { 'line-cap': 'round', 'line-join': 'round', 'line-sort-key': ['get', 'rank'] }, paint: { 'line-color': ['match', ['get', 'tier'], 'most', MAP.most, 'likely', MAP.likely, 'some', MAP.some, 'done', MAP.painted, MAP.rest], 'line-opacity': ['match', ['get', 'tier'], 'rest', .45, 'done', .8, .9], 'line-width': zw(1) } });
+    m.addLayer({ id: 'streets', type: 'line', source: 'streets', layout: { 'line-cap': 'round', 'line-join': 'round', 'line-sort-key': ['get', 'rank'] }, paint: { 'line-color': ['match', ['get', 'tier'], 'most', MAP.most, 'likely', MAP.likely, 'some', MAP.some, 'done', MAP.painted, MAP.rest], 'line-opacity': ['match', ['get', 'tier'], 'rest', .75, .9], 'line-width': ROADW } });
     m.addLayer({ id: 'streets-done', type: 'line', source: 'streets', filter: ['==', ['get', 'tier'], 'done'], layout: { 'line-cap': 'butt' }, paint: { 'line-color': MAP.doneDash, 'line-width': zw(.5), 'line-dasharray': [2, 2] } });
     m.addLayer({ id: 'streets-hit', type: 'line', source: 'streets', paint: { 'line-color': MAP.black, 'line-opacity': .001, 'line-width': 22 } });
     m.addLayer({ id: 'hi-casing', type: 'line', source: 'hi', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': MAP.white, 'line-width': ['interpolate', ['linear'], ['zoom'], 12, 7, 16, 14, 18, 20] } });
@@ -162,8 +167,8 @@ export async function mountMap(el: HTMLElement, askFn: (q: string, ok: string) =
     m.addLayer({ id: 'walk-line', type: 'line', source: 'walk', filter: ['==', ['get', 'k'], 'route'], layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': MAP.walkLine, 'line-width': ['interpolate', ['linear'], ['zoom'], 13, 3.5, 17, 6] } });
     m.addLayer({ id: 'ext-dot', type: 'circle', source: 'ext', paint: { 'circle-radius': ['get', 'r'], 'circle-color': ['get', 'c'], 'circle-stroke-color': ['get', 'sc'], 'circle-stroke-width': ['get', 'sw'] } });
     // the green stretch of each street that has been dropped, drawn on the street like the coloured streets (Hayden, 13 Dec)
-    m.addLayer({ id: 'dropline', type: 'line', source: 'dropline', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': MAP.painted, 'line-width': ['interpolate', ['linear'], ['zoom'], 12, 4, 16, 9, 18, 14] } });
-    m.addLayer({ id: 'glive', type: 'line', source: 'glive', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': MAP.painted, 'line-width': ['interpolate', ['linear'], ['zoom'], 12, 4, 16, 9, 18, 14] } });
+    m.addLayer({ id: 'dropline', type: 'line', source: 'dropline', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': MAP.painted, 'line-width': ROADW } });
+    m.addLayer({ id: 'glive', type: 'line', source: 'glive', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': MAP.painted, 'line-width': ROADW } });
     slideSetup(m);
     m.addLayer({ id: 'hh', type: 'circle', source: 'hh', paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 13, 6, 16, 11, 18, 14], 'circle-color': ['case', ['==', ['get', 'd'], 1], MAP.painted, MAP.pin], 'circle-stroke-color': MAP.white, 'circle-stroke-width': 2 } });
     m.addLayer({ id: 'hh-n', type: 'symbol', source: 'hh', minzoom: 14.5, layout: { 'text-field': ['get', 'n'], 'text-font': ['Noto Sans Medium'], 'text-size': 11, 'text-allow-overlap': true }, paint: { 'text-color': MAP.white } });
@@ -334,7 +339,7 @@ function slideSetup(m: GLMap) {
   type Cur = { R: Road[]; homes: { h: Home; x: number; y: number }[]; grid: Map<string, number[]>; rpx: number; pts: number[][]; by: number[]; dir: number; last: { r: number; s: number } | null; moved: boolean; px: { x: number; y: number }; done: Set<number>; ids: Set<number>; svg: SVGSVGElement; line: SVGPathElement };
   let cur: Cur | null = null;
   const NS = 'http://www.w3.org/2000/svg', CELL = 40;
-  const width = () => { const z = m.getZoom(); return z <= 12 ? 4 : z <= 16 ? 4 + (z - 12) * 1.25 : z <= 18 ? 9 + (z - 16) * 2.5 : 14; };
+  const width = () => Math.max(3, roadPx(m.getZoom()));
   const colourNear = (x: number, y: number) => { if (!cur) return; const c = cur, gx = Math.floor(x / CELL), gy = Math.floor(y / CELL), k = Math.ceil(c.rpx / CELL);
     for (let i = gx - k; i <= gx + k; i++) for (let j = gy - k; j <= gy + k; j++) for (const n of c.grid.get(i + ':' + j) || []) { if (c.done.has(n)) continue; const o = c.homes[n];
       if (Math.hypot(o.x - x, o.y - y) > c.rpx) continue; c.done.add(n); c.by[n] = c.pts.length - 1; let any = false; for (const id of o.h.ids) if (!hDropped(id)) { c.ids.add(id); any = true; }
