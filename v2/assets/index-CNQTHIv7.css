@@ -1840,6 +1840,10 @@
   height: auto;
 }
 
+.x1aiz3ha:not(#\#):not(#\#):not(#\#):not(#\#) {
+  height: var(--card-h, auto);
+}
+
 .x1ypnk07:not(#\#):not(#\#):not(#\#):not(#\#) {
   left: -10px;
 }

@@ -73,6 +73,11 @@ const LSRC: Record<string, string> = { 'Card Drop': 'card_drop', 'Cold Call': 'c
 const oldApp = (q: string) => { location.href = '../index.html?' + q + (isDemo() ? '#demo' : ''); };
 const fmtPh = (p: string) => { const d = String(p).replace(/\D/g, ''); return d.length === 10 && d[0] === '0' ? `${d.slice(0, 4)} ${d.slice(4, 7)} ${d.slice(7)}` : p; };
 
+// cards stretch so a column shows only whole cards, no gap and no half card at the bottom (Hayden, 13 Dec)
+const CARD = 104, GAP = 4;
+const fitObs = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(es => es.forEach(e => { const el = e.target as HTMLElement, h = el.clientHeight - GAP;
+  const n = Math.max(1, Math.floor((h + GAP) / (CARD + GAP))); el.style.setProperty('--card-h', Math.floor((h - (n - 1) * GAP) / n) + 'px'); })) : null;
+const fitCards = (el: HTMLDivElement | null) => { if (el) fitObs?.observe(el); };
 export function Board({ store, pick, setPick, onGo }: { store: LeadStore; pick: Pick; setPick: (p: Pick) => void; onGo: (tab: 'leads' | 'appraisal' | 'listed') => void }) {
   const pipe = usePipe(), [askNode, ask] = useAsk();
   const [q, setQ] = useState<Record<K, string>>({ ld: '', ap: '', ls: '' }), [qOpen, setQOpen] = useState<Record<K, boolean>>({ ld: false, ap: false, ls: false });
@@ -136,7 +141,7 @@ export function Board({ store, pick, setPick, onGo }: { store: LeadStore; pick: 
         {(qOpen[k] || !!q[k]) && <label {...stylex.props(b.find)}><Icon name="search" px={14} />
           <input autoFocus type="search" placeholder={find} value={q[k]} {...stylex.props(b.input)} onChange={e => setQ({ ...q, [k]: e.target.value })}
             onKeyDown={e => { if (e.key === 'Escape') { setQ({ ...q, [k]: '' }); setQOpen({ ...qOpen, [k]: false }); } }} autoComplete="off" /></label>}
-        <div {...stylex.props(b.list)}>
+        <div ref={fitCards} {...stylex.props(b.list)}>
           {list.map(c => <CardView key={c.k + c.id} c={c} on={c.k === 'ld' ? pick.lead === c.id && !pick.deal : pick.deal === c.id} lifted={drag.card === c} onOpen={() => { if (!drag.justDropped()) open(c); }} onDown={e => drag.down(e, c)} />)}
           {!list.length && <p {...stylex.props(b.none)}>{q[k] ? 'No one matches' : 'Nothing here yet'}</p>}
         </div>
@@ -200,7 +205,7 @@ const b = stylex.create({
   find: { display: 'flex', alignItems: 'center', gap: space.s3, height: '40px', marginTop: space.s1, paddingLeft: space.s5, paddingRight: space.s4, backgroundColor: color.surface, boxShadow: `inset 3px 0 0 ${color.accent}`, color: color.text3, flexShrink: 0 },
   input: { flexGrow: 1, minWidth: 0, height: '100%', borderWidth: 0, outline: 'none', backgroundColor: 'transparent', color: color.text1, fontSize: size.md, fontFamily: 'inherit' },
   list: { flexGrow: 1, minHeight: 0, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: space.s1, paddingTop: space.s1, overscrollBehavior: 'contain' },
-  card: { display: 'flex', alignItems: 'center', gap: space.s4, minHeight: '60px', paddingBlock: space.s2, flexShrink: 0, paddingInline: space.s5, backgroundColor: { default: color.surface, ':hover': color.hover }, cursor: 'pointer', touchAction: 'pan-y', outlineOffset: '-2px' },
+  card: { display: 'flex', alignItems: 'center', gap: space.s4, minHeight: '60px', height: 'var(--card-h, auto)', boxSizing: 'border-box', overflow: 'hidden', paddingBlock: space.s2, flexShrink: 0, paddingInline: space.s5, backgroundColor: { default: color.surface, ':hover': color.hover }, cursor: 'pointer', touchAction: 'pan-y', outlineOffset: '-2px' },
   late: { boxShadow: `inset 3px 0 0 ${color.late}` },
   today: { boxShadow: `inset 3px 0 0 ${color.accent}` },
   on: { backgroundColor: { default: color.selected, ':hover': color.selected } },
