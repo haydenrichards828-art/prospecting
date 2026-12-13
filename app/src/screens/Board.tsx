@@ -70,7 +70,6 @@ function addrParts(l: Raw): Raw { let a = String(l.address || '').trim(), sub = 
   const n = a.match(/^(\d+[a-z]?(?:-\d+[a-z]?)?)\s+(.+)$/i); return n ? { house_number: n[1], street: n[2], suburb: sub } : { house_number: '', street: a, suburb: sub }; }
 const LSRC: Record<string, string> = { 'Card Drop': 'card_drop', 'Cold Call': 'calls', 'Just Listed': 'just_listed', 'Just Sold': 'just_sold', 'Open Home': 'open_home', Database: 'crm', Referral: 'referral', 'Door Knock': 'door_knock', 'Letterbox Drop': 'card_drop', 'Social Media': 'social', Website: 'website' };
 // the parts not rebuilt yet open in the current app (js/96-open-link.js), so nothing is lost on the way
-const oldApp = (q: string) => { location.href = '../index.html?' + q + (isDemo() ? '#demo' : ''); };
 const fmtPh = (p: string) => { const d = String(p).replace(/\D/g, ''); return d.length === 10 && d[0] === '0' ? `${d.slice(0, 4)} ${d.slice(4, 7)} ${d.slice(7)}` : p; };
 
 // cards stretch so a column shows only whole cards, no gap and no half card at the bottom (Hayden, 13 Dec)
@@ -109,8 +108,7 @@ export function Board({ store, pick, setPick, onGo }: { store: LeadStore; pick: 
   // opening a card: a lead opens them; a deal opens the person on it (js/91 pipeSheet), or its own sheet in the current app
   const open = (c: Card) => { if (c.k === 'ld') return setPick({ lead: c.id });
     if (c.lead) return setPick({ lead: c.lead.id, deal: c.id });
-    if (isDemo()) return setPick({ deal: c.id });
-    oldApp('home=' + c.id); };
+    setPick({ deal: c.id }); };   // a deal with nobody on it opens its own panel (DealPanel), no longer the current app
 
   // a drop (js/07 drop3, js/09 leadMove6, js/18 the add form when the address can't be read)
   async function drop(c: Card, to: K) {
