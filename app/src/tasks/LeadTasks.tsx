@@ -19,7 +19,7 @@ export function LeadTasks({ address, property_id }: { address: string; property_
       return <button key={f.id} {...stylex.props(s.row)} onClick={() => { PENDING.open = f.id; goTasks(); }}>
         <span {...stylex.props(s.icon)}><Icon name={f.icon} px={14} /></span>
         <span {...stylex.props(s.words)}><b {...stylex.props(u.rowName)}>{f.name}</b>{next && <span {...stylex.props(s.sub)}>{next}</span>}</span>
-        <span {...stylex.props(s.health, s[('h_' + h.tone) as 'h_ok'])}><i {...stylex.props(s.dot, s[('d_' + h.tone) as 'd_ok'])} />{h.label}</span>
+        
         <span {...stylex.props(s.prog)}><Ring pct={pct} />{progress(f)}/{f.steps.length}</span></button>; })}
     {!mine.length && <span {...stylex.props(s.none)}>No workflows for this home</span>}
   </Section>;
