@@ -1435,6 +1435,10 @@
   transition-duration: .3s;
 }
 
+.xs2xxs2:not(#\#):not(#\#):not(#\#) {
+  transition-property: background-color, color;
+}
+
 .xuo13n2:not(#\#):not(#\#):not(#\#) {
   transition-property: background-color, transform;
 }
@@ -1712,12 +1716,24 @@
   }
 }
 
+.xrop225:not(#\#):not(#\#):not(#\#):not(#\#) {
+  border-bottom-color: var(--p-line);
+}
+
 .xfrllxf:not(#\#):not(#\#):not(#\#):not(#\#), .x1qpouvc:not(#\#):not(#\#):not(#\#):not(#\#) {
   border-bottom-left-radius: 0;
 }
 
 .xjppbhk:not(#\#):not(#\#):not(#\#):not(#\#), .x1jwcgxp:not(#\#):not(#\#):not(#\#):not(#\#) {
   border-bottom-right-radius: 0;
+}
+
+.x1q0q8m5:not(#\#):not(#\#):not(#\#):not(#\#) {
+  border-bottom-style: solid;
+}
+
+.xso031l:not(#\#):not(#\#):not(#\#):not(#\#) {
+  border-bottom-width: 1px;
 }
 
 .x1pjslub:not(#\#):not(#\#):not(#\#):not(#\#) {

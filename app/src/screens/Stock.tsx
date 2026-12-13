@@ -132,10 +132,10 @@ function Page({ t, by, dom, onBack, onLead, onReject }: { t: Raw; by: Buyer[]; d
         <div {...stylex.props(k.mh)}><h3 {...stylex.props(k.h3)}>People who match</h3><span {...stylex.props(k.dim3)}>{by.length}</span></div>
         {by.length ? <><div role="tablist" {...stylex.props(k.sw)}>{([['near', 'In their area', near.length], ['far', 'Other areas', far.length]] as const).map(([key, l, n]) => <button key={key} role="tab" aria-selected={tab === key} disabled={!n} {...stylex.props(k.swb, tab === key && k.swOn)} onClick={() => setTab(key)}>{l}<b>{n}</b></button>)}</div>
           <div {...stylex.props(k.ml)}>{list.map(({ l, m }) => { const w = why(l), chk = m.unknown.length ? 'Check ' + m.unknown.join(', ') : '';
-            return <div key={l.id} {...stylex.props(k.p)}><button {...stylex.props(k.pn)} onClick={() => onLead(l.id)}><b {...stylex.props(k.ell)}>{l.name || 'No name'}</b><span {...stylex.props(k.dim, k.ell)}>{w || l.phone || 'No phone'}</span>{chk && <span {...stylex.props(k.chk)}>{chk}</span>}</button>
-              {l.phone && <a {...stylex.props(k.pa, k.call)} href={'tel:' + telOf(l.phone)} aria-label={'Call ' + l.name} title="Call"><Icon name="phone" /></a>}
-              {l.phone && <a {...stylex.props(k.pa, k.text)} href={smsLink(l.phone, pitch(l, t))} aria-label={'Text ' + l.name} title="Text them this home"><Icon name="msg" /></a>}
-              <button {...stylex.props(k.pa, k.x)} onClick={() => onReject(l)} aria-label={`Remove ${l.name} from this home`} title="Not a match for them"><Icon name="x" /></button></div>; })}</div>
+            return <div key={l.id} {...stylex.props(k.p)}><button {...stylex.props(k.pn)} onClick={() => onLead(l.id)}><span {...stylex.props(k.pi)}>{ini(l.name || '?')}</span><span {...stylex.props(k.pt)}><b {...stylex.props(k.ell, k.block)}>{l.name || 'No name'}</b><span {...stylex.props(k.dim, k.ell, k.block)}>{w || l.phone || 'No phone'}</span>{chk && <span {...stylex.props(k.chk)}>{chk}</span>}</span></button>
+              <span {...stylex.props(k.acts)}><button {...stylex.props(k.pa, k.x)} onClick={() => onReject(l)} aria-label={`Remove ${l.name} from this home`} title="Not a match for them"><Icon name="x" px={16} /></button>
+              {l.phone && <a {...stylex.props(k.pa, k.text)} href={smsLink(l.phone, pitch(l, t))} aria-label={'Text ' + l.name} title="Text them this home"><Icon name="msg" px={16} /></a>}
+              {l.phone && <a {...stylex.props(k.pa, k.call)} href={'tel:' + telOf(l.phone)} aria-label={'Call ' + l.name} title="Call"><Icon name="phone" px={16} /></a>}</span></div>; })}</div>
           <details {...stylex.props(k.txd)}><summary {...stylex.props(k.sum)}><Icon name="msg" px={14} />What the text says</summary><p {...stylex.props(k.txp)}>{pitch(by[0].l, t)}</p></details></>
           : <span {...stylex.props(k.dim3)}>Nobody matches this home yet</span>}
       </div>
@@ -249,12 +249,16 @@ const k = stylex.create({
   sw: { display: 'flex', gap: '2px' },
   swb: { flex: '1 1 0', height: '36px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: space.s2, borderWidth: 0, backgroundColor: { default: color.raised2, ':hover': color.hover, ':disabled': color.raised2 }, color: color.text2, fontSize: size.sm, fontWeight: 600, cursor: { default: 'pointer', ':disabled': 'default' }, opacity: { default: 1, ':disabled': 0.45 }, fontFamily: 'inherit' },
   swOn: { backgroundColor: { default: color.accent, ':hover': color.accent }, color: color.onColour },
-  ml: { flexGrow: 1, minHeight: 0, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '2px' },
-  p: { display: 'flex', alignItems: 'center', gap: '2px', minHeight: '56px', backgroundColor: color.bg, paddingLeft: space.s3 },
-  pn: { flexGrow: 1, minWidth: 0, display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: '2px', padding: 0, borderWidth: 0, backgroundColor: 'transparent', color: color.text1, textAlign: 'left', cursor: 'pointer', fontFamily: 'inherit', fontSize: size.md },
-  chk: { fontSize: size.xs, color: color.laterText },
-  pa: { width: '40px', height: '56px', display: 'grid', placeItems: 'center', borderWidth: 0, cursor: 'pointer', flexShrink: 0, textDecoration: 'none' },
-  call: { backgroundColor: { default: color.raised2, ':hover': color.done }, color: { default: color.winText, ':hover': color.onColour } }, text: { backgroundColor: color.raised2, color: color.accentText }, x: { backgroundColor: { default: color.raised2, ':hover': color.bad }, color: color.text2 },
+  ml: { flexGrow: 1, minHeight: 0, overflowY: 'auto', display: 'flex', flexDirection: 'column' },
+  // 13 Dec: flat rows with a hairline, an initials tile, and small icon tiles (not full height blocks). Not a match left, call right.
+  p: { display: 'flex', alignItems: 'center', gap: space.s3, minHeight: '60px', paddingBlock: space.s2, borderBottomWidth: '1px', borderBottomStyle: 'solid', borderBottomColor: color.line },
+  pn: { flexGrow: 1, minWidth: 0, display: 'flex', alignItems: 'center', gap: space.s3, padding: 0, borderWidth: 0, backgroundColor: 'transparent', color: color.text1, textAlign: 'left', cursor: 'pointer', fontFamily: 'inherit', fontSize: size.md },
+  pi: { width: '36px', height: '36px', display: 'grid', placeItems: 'center', backgroundColor: color.accentSoft, color: color.selectedText, fontSize: size.sm, fontWeight: 700, flexShrink: 0 },
+  pt: { minWidth: 0, display: 'flex', flexDirection: 'column', gap: '1px' },
+  acts: { display: 'flex', gap: space.s2, flexShrink: 0 },
+  chk: { fontSize: size.xs, fontWeight: 600, color: color.laterText },
+  pa: { width: '36px', height: '36px', display: 'grid', placeItems: 'center', borderWidth: 0, cursor: 'pointer', flexShrink: 0, textDecoration: 'none', transitionProperty: 'background-color, color', transitionDuration: '150ms' },
+  call: { backgroundColor: { default: color.raised, ':hover': color.done }, color: { default: color.winText, ':hover': color.onColour } }, text: { backgroundColor: { default: color.raised, ':hover': color.accent }, color: { default: color.accentText, ':hover': color.onColour } }, x: { backgroundColor: { default: color.raised, ':hover': color.bad }, color: { default: color.text3, ':hover': color.onColour } },
   txd: { fontSize: size.sm, color: color.text2 },
   sum: { display: 'flex', alignItems: 'center', gap: space.s2, cursor: 'pointer', fontWeight: 600, listStyle: 'none' },
   txp: { margin: 0, marginTop: space.s2, padding: space.s3, backgroundColor: color.bg, lineHeight: 1.5, boxShadow: `inset 3px 0 0 ${color.accent}` },
