@@ -49,7 +49,7 @@ export function FlowView({ f, onBack, openStep, tpl, onSaveTpl, onFull }: { f: F
         : <span {...stylex.props(s.crumbHere)}><b>{F.address || F.name}</b>{F.address && <span {...stylex.props(s.dimT)}>{F.name}</span>}</span>}
       <span {...stylex.props(u.grow)} />
       {!tpl && <><StageDots f={F} max={260} /><span {...stylex.props(s.dimT, s.hideI)}>{F.status === 'done' ? 'Finished ' + ago(F.done_at) : `${cur < 0 ? rs.length : cur + 1} of ${rs.length}`}</span>
-        <span {...stylex.props(s.hChip, s[('h_' + h.tone) as 'h_ok'])}>{h.label}</span></>}
+        </>}
       {tpl ? <><button {...stylex.props(u.btn)} onClick={onBack}>Cancel</button><button {...stylex.props(u.btn, u.btnAcc)} disabled={busy} onClick={async () => { setBusy(true); const ok = await onSaveTpl?.(F); setBusy(false); if (ok) onBack(); }}>{busy ? 'Saving' : 'Save'}</button></>
         : <button {...stylex.props(u.x)} aria-label="More" title="More" onClick={e => setMore(e.currentTarget)}><Icon name="more" px={16} /></button>}
       {more && <Pop at={more} onClose={() => setMore(null)} onPick={v => v === 'tpl' ? asTpl() : remove()} items={[{ v: 'tpl', label: 'Save as a template', icon: <Icon name="copy" px={14} /> }, { v: 'rm', label: 'Remove this workflow', icon: <Icon name="bin" px={14} /> }]} />}

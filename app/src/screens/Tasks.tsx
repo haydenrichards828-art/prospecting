@@ -124,7 +124,7 @@ function Flows({ flows, onOpen }: { flows: Flow[]; onOpen: (f: Flow) => void }) 
 function FlowBlock({ f, onOpen }: { f: Flow; onOpen: () => void }) {
   // one row like a task (Hayden, 14 Dec: higher quality, simpler): a ring that fills as steps get done, the home and
   // workflow, what's next, the people as overlapping faces, steps done, and a word only when something is wrong
-  const h = health(f), next = f.status === 'done' ? [] : holding(f), owners = [...new Set(f.steps.map(x => (x.who || '').trim()).filter(Boolean))];
+  const next = f.status === 'done' ? [] : holding(f), owners = [...new Set(f.steps.map(x => (x.who || '').trim()).filter(Boolean))];
   const done = f.steps.filter(finished).length, all = f.steps.length, n = all ? done / all : 0;
   return <div role="button" tabIndex={0} {...stylex.props(s.task)} onClick={onOpen} onKeyDown={e => { if (e.key === 'Enter') onOpen(); }}>
     <span {...stylex.props(s.fbRing)}><CircleArt k={n >= 1 ? 'done' : 'doing'} n={n >= 1 ? 1 : n} px={20} /></span>
@@ -132,7 +132,6 @@ function FlowBlock({ f, onOpen }: { f: Flow; onOpen: () => void }) {
       <span {...stylex.props(s.fbTop)}><b {...stylex.props(s.fbName)}>{f.address || f.name}</b>{f.address && <span {...stylex.props(s.fbType)}>{f.name}</span>}</span>
       <span {...stylex.props(s.fbNext)}>{f.status === 'done' ? 'All done' : next.length ? next.slice(0, 2).map(x => x.name).join(', ') + (next.length > 2 ? ` +${next.length - 2}` : '') : ''}</span>
     </div>
-    <b {...stylex.props(s.fbH)}>{h.tone === 'bad' || h.tone === 'warn' ? h.label : ''}</b>
     <span {...stylex.props(s.fbFaces)}>{owners.slice(0, 4).map(o => <span key={o} title={o} {...stylex.props(s.fbFace)}><Avatar name={o} px={20} /></span>)}</span>
     <span {...stylex.props(s.fbCount)}>{done}/{all}</span>
   </div>;
@@ -179,7 +178,7 @@ const s = stylex.create({
   fbTop: { display: 'flex', alignItems: 'center', gap: space.s3, minWidth: 0 },
   fbName: { fontSize: size.md, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }, fbType: { fontSize: size.xs, color: color.text3, whiteSpace: 'nowrap' },
   fbRing: { width: '28px', display: 'grid', placeItems: 'center', flexShrink: 0 }, fbWords: { display: 'flex', flexDirection: 'column', gap: '2px', flexGrow: 1, minWidth: 0 },
-  fbFaces: { display: { default: 'flex', '@media (max-width: 700px)': 'none' }, width: '84px', justifyContent: 'flex-end', flexShrink: 0 }, fbFace: { marginLeft: '-6px', borderRadius: '50%', boxShadow: `0 0 0 2px ${color.surface}`, display: 'inline-flex' },
+  fbFaces: { display: { default: 'flex', '@media (max-width: 700px)': 'none' }, paddingLeft: '6px', justifyContent: 'flex-end', flexShrink: 0 }, fbFace: { marginLeft: '-6px', borderRadius: '50%', boxShadow: `0 0 0 2px ${color.surface}`, display: 'inline-flex' },
   fbCount: { width: '44px', textAlign: 'right', flexShrink: 0, fontSize: size.sm, color: color.text3, fontVariantNumeric: 'tabular-nums' },
   fbH: { fontSize: size.xs, whiteSpace: 'nowrap', color: color.text2, width: '64px', textAlign: 'right', flexShrink: 0 }, h_ok: { color: color.text3 }, h_warn: { color: color.text3 }, h_bad: { color: color.text3 }, h_done: { color: color.text3 },
   fbNext: { fontSize: size.xs, color: color.text3, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', minHeight: '16px' },

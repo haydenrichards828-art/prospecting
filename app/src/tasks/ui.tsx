@@ -91,7 +91,7 @@ export const whenTxt = (d: string) => { const t = dateOf(d); return t.toLocaleDa
 export function StepWho({ f, s, onPick }: { f: Flow; s: Step; onPick?: (who: string) => void }) {
   const [at, setAt] = useState<HTMLElement | null>(null);
   const names = [...new Set([...people(B.flows).map(p => p.who), 'Agent', 'Associate', ...(s.who ? [s.who] : [])])].sort();
-  return <><NameChip name={s.who} onClick={setAt} />{at && <Pop at={at} onClose={() => setAt(null)} onPick={v => { const w = v === '*' ? '' : v; if (onPick) onPick(w); else stepAct(f, s.id, { who: w }); }}
+  return <><span {...stylex.props(u.whoCol)}><NameChip name={s.who} onClick={setAt} /></span>{at && <Pop at={at} onClose={() => setAt(null)} onPick={v => { const w = v === '*' ? '' : v; if (onPick) onPick(w); else stepAct(f, s.id, { who: w }); }}
     items={[{ v: '*', label: 'Anyone', icon: <Avatar px={18} />, on: !s.who }, ...names.map(n => ({ v: n, label: n, icon: <Avatar name={n} px={18} />, on: n === s.who }))]} />}</>; }
 export function StepWhen({ f, s, onPick }: { f: Flow; s: Step; onPick?: (d: string) => void }) {
   const d = dueAt(s), k = look(s, f.steps);
@@ -212,9 +212,10 @@ const growIn = stylex.keyframes({ from: { opacity: .4, transform: 'scale(.55)' }
 export const cx = (p: { className?: string; style?: object }, c: string) => ({ ...p, className: ((p.className || '') + ' ' + c).trim() });
 export const u = stylex.create({
   growIn: { transformOrigin: '8px 8px', animationName: { default: growIn, '@media (prefers-reduced-motion: reduce)': 'none' }, animationDuration: '.2s', animationTimingFunction: 'cubic-bezier(.2,.9,.3,1.2)' },
-  nc: { display: 'inline-flex', alignItems: 'center', gap: space.s2, height: '24px', paddingLeft: '3px', paddingRight: space.s3, backgroundColor: 'transparent', color: color.text2, fontSize: size.xs, fontWeight: 600, whiteSpace: 'nowrap', flexShrink: 0, width: '120px', borderWidth: 0, fontFamily: 'inherit' },
+  nc: { display: 'inline-flex', alignItems: 'center', gap: space.s2, height: '24px', paddingLeft: '3px', paddingRight: space.s3, backgroundColor: 'transparent', color: color.text2, fontSize: size.xs, fontWeight: 600, whiteSpace: 'nowrap', flexShrink: 0, maxWidth: '160px', borderWidth: 0, fontFamily: 'inherit' },
   ncBtn: { cursor: 'pointer', backgroundColor: { default: 'transparent', ':hover': color.hover } },
   ncName: { overflow: 'hidden', textOverflow: 'ellipsis' },
+  whoCol: { display: 'flex', width: '120px', flexShrink: 0 },
   when: { display: 'inline-flex', alignItems: 'center', gap: space.s2, height: '28px', paddingInline: space.s2, flexShrink: 0, borderWidth: 0, backgroundColor: { default: 'transparent', ':hover': color.hover }, color: color.text2, fontSize: size.sm, fontWeight: 500, fontFamily: 'inherit', whiteSpace: 'nowrap', cursor: 'pointer', minWidth: '96px', justifyContent: 'flex-end', fontVariantNumeric: 'tabular-nums' },
   whenNone: { color: color.text3 }, whenDone: { color: color.text3 }, whenLate: { color: color.late, display: 'inline-flex' },
   cal: { width: '34px', flexShrink: 0, display: 'inline-flex', flexDirection: 'column', textAlign: 'center', backgroundColor: color.raised, borderWidth: 0, padding: 0, fontFamily: 'inherit', color: color.text1, overflow: 'hidden' },
