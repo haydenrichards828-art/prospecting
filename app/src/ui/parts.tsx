@@ -173,10 +173,10 @@ const t = stylex.create({
   bad: { color: color.lateText },
   today: { color: color.accentText },
 });
-export type Fact = { icon: string; label: string; value?: string; tone?: 'add' | 'bad' | 'today'; wide?: boolean; on?: boolean; onClick?: () => void };
+export type Fact = { icon: string; label: string; value?: string; tone?: 'add' | 'bad' | 'today'; wide?: boolean; on?: boolean; onClick?: (el: HTMLElement) => void };
 export const Facts = ({ items, joined }: { items: Fact[]; joined?: boolean }) =>
   <div {...stylex.props(t.grid, items.length === 3 && t.three, joined && t.joined)}>{items.map(x =>
-    <button key={x.label} {...stylex.props(t.tile, x.wide && t.wide, x.on && t.tileOn)} onClick={x.onClick} aria-expanded={x.onClick ? !!x.on : undefined}><Icon name={x.icon} />
+    <button key={x.label} {...stylex.props(t.tile, x.wide && t.wide, x.on && t.tileOn)} onClick={x.onClick ? e => x.onClick!(e.currentTarget) : undefined} aria-expanded={x.onClick ? !!x.on : undefined}><Icon name={x.icon} />
       <span><span {...stylex.props(t.label)}>{x.label}</span><span {...stylex.props(t.value, x.tone === 'add' && t.add, x.tone === 'bad' && t.bad, x.tone === 'today' && t.today, !x.value && t.add)}>{x.value || 'Add'}</span></span></button>)}</div>;
 
 // ---- results: one joined bar, negatives left and positives right (hard rule) ----

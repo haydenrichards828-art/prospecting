@@ -10,7 +10,7 @@ import { Icon, Menu, Tag, useAsk, type TagKind } from '../ui/parts';
 import { aerial, dayK3, dueIn, isDemo, money, send, toast, todayKey, type LeadStore, type Raw } from '../live';
 import { loadPipe, setStage, usePipe } from '../pipe';
 import type { Lead } from '../data';
-import { openAdd } from '../ui/addperson';
+import { openAdd, leadToDeal } from '../ui/addperson';
 
 type K = 'ld' | 'ap' | 'ls';
 export type Pick = { lead?: number; deal?: number };
@@ -113,11 +113,7 @@ export function Board({ store, pick, setPick, onGo }: { store: LeadStore; pick: 
     if (c.k === 'ld') { const l = c.r || {}, stage = to === 'ap' ? 'appraisal' : 'listed';
       if (to !== 'ap' && to !== 'ls') return;
       if (l.property_id) return setStage(l.property_id, stage, ask, () => store.refresh());
-      const a = addrParts(l), where = stage === 'appraisal' ? 'Appraisals' : 'Listings';
-      if (isDemo()) { toast('Moved to ' + where); return; }
-      if (!(a.house_number && a.street && a.suburb)) return openAdd({ kind: stage as 'appraisal' | 'listed', fill: { name: l.name, phone: l.phone, addr: [[a.house_number, a.street].filter(Boolean).join(' '), a.suburb && a.suburb.toLowerCase().replace(/\b\w/g, (x: string) => x.toUpperCase())].filter(Boolean).join(', '), suburb: a.suburb, lead_id: c.id, src: LSRC[l.source] || '' } });
-      try { await send('add_pipeline', { ...a, owner_name: l.name || '', phone: l.phone || '', stage, source: LSRC[l.source] || 'other', lead_id: c.id }); toast('Moved to ' + where); store.refresh(); loadPipe(); }
-      catch (e) { toast((e as Error).message); } return; }
+      await leadToDeal(c.id, l, stage, () => { store.refresh(); loadPipe(); }); return; }
     if (to === 'ld') { const x = c.x || {};
       if (x.lead_id) return setPick({ lead: x.lead_id });
       if (isDemo()) return setPick({ deal: c.id });

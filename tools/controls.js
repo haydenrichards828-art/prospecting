@@ -21,6 +21,8 @@ const SCREENS = {
   'Board': { old: async p => { await p.evaluate(() => sideGo('board')); }, v2: 'board' },
   'Call screen': { old: async p => { await p.evaluate(() => setView('call')); }, v2: 'calls', v2open: async p => { await p.evaluate(() => { localStorage.setItem('dp_view', 'call'); }); await p.reload(); await p.waitForTimeout(1200); } },
   'Add person': { old: async p => { await p.evaluate(() => AD16.open('seller')); }, oldScope: '#sheet', v2: 'leads', v2open: async p => { await p.click('header button[aria-label="Add a person"]'); }, v2Scope: '[role=dialog]' },
+  'Appraisals list': { old: async p => { await p.evaluate(() => { S.pst = 'appraisal'; go('pipeline'); }); }, v2: 'appraisal' },
+  'Listings list': { old: async p => { await p.evaluate(() => { S.pst = 'listed'; go('pipeline'); }); }, v2: 'listed' },
   'Call list': { old: async p => { await p.evaluate(() => setView('list')); }, v2: 'calls', v2open: async p => { await p.evaluate(() => { localStorage.setItem('dp_view', 'list'); }); await p.reload(); await p.waitForTimeout(1200); } },
 };
 async function grab(p, scope) { return p.evaluate(sc => { const root = sc ? document.querySelector(sc) : document;

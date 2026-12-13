@@ -14,6 +14,8 @@ import { TagPicker, dayKey } from '../ui/pickers';
 import { TimeWheel } from '../ui/wheel';
 import { usePipe, loadPipe, appr, apptTxt, sydToISO, sydInput } from '../pipe';
 import { upload, usable, links, bare, type NoteFile } from '../notefiles';
+import { DealBlock, ON_DEAL } from '../ui/deal';
+import { leadToDeal } from '../ui/addperson';
 
 import { send } from '../live';
 import type { Note } from '../data';
@@ -32,9 +34,10 @@ const rowData = (l: Lead): LeadRowData => ({
 const STAGES: [string, string, string][] = [['Lead', 'Lead', 'var(--p-accentText)'], ['Appraisal Booked', 'Appraisal booked', 'var(--p-laterText)'], ['Appraisal', 'Appraisal done', 'var(--p-nothingText)'],
   ['Listed', 'Listed', 'var(--p-winText)'], ['Sold', 'Sold', 'var(--p-doneText)'], ['Purchased', 'Purchased', 'var(--p-leadText)'], ['Listed Elsewhere', 'Listed elsewhere', 'var(--p-text3)'],
   ['Not Ready', 'Not ready', 'var(--p-text3)'], ['Do Not Contact', 'Do not contact', 'var(--p-badText)']];
-const DEAL = ['Appraisal Booked', 'Appraisal', 'Listed', 'Sold', 'Listed Elsewhere'];   // stages that need their home on the board
+const DEAL = ['Appraisal Booked', 'Appraisal', 'Listed', 'Sold', 'Listed Elsewhere'];
+const DEAL90: Record<string, string> = { 'Appraisal Booked': 'appraisal', Appraisal: 'appraisal', Listed: 'listed', Sold: 'sold', 'Listed Elsewhere': 'listed_other' };   // stages that need their home on the board
 
-export function LeadPanel({ l, store, onClose }: { l: Lead; store?: LeadStore; onClose: () => void }) {
+export function LeadPanel({ l, store, onClose, ctx }: { l: Lead; store?: LeadStore; onClose: () => void; ctx?: number }) {
   const full = usePanelSize().full;
   const allTags = [...new Set((store?.data || []).flatMap(x => x.tags || []))].sort((a, b) => a.localeCompare(b));
   const [menu, setMenu] = useState<{ at: HTMLElement; kind: 'stage' | 'pass' | 'role' | 'fu' | 'tag' | 'appt' } | null>(null);
@@ -126,10 +129,12 @@ export function LeadPanel({ l, store, onClose }: { l: Lead; store?: LeadStore; o
       store?.change(l.id, 'save_lead', { id: l.id, lead: { lead_type: prev || null } }, { raw: { lead_type: prev || null }, demo: { role: back } }); } }); }
   // the appraisal button (js/40-facts.js ff40 and apptLeadGo40): books the home's deal and moves the lead with it
   const pipe = usePipe(), pid = r1.property_id as number | undefined, deal = pid ? pipe.find(x => x.property_id === pid) : undefined;
+  const [showDeal, setShowDeal] = useState(false), [was3, setWas3] = useState(l.id); if (was3 !== l.id) { setWas3(l.id); setShowDeal(false); }
+  const dealOn = !!deal && (ctx === deal.property_id || ON_DEAL.includes(r1.status) || showDeal);
   const ap = isDemo() ? { t: l.stage === 'Appraisal Booked' ? 'Booked' : 'Not yet', k: l.stage === 'Appraisal Booked' } : appr(r1, deal);
   function apTap(at: HTMLElement) {
     if (deal && deal.stage === 'appraisal' && !deal.appt_at && !deal.appraised_on) return setMenu({ at, kind: 'appt' });
-    if (deal) { location.href = `../index.html?lead=${l.id}`; return; }   // the deal sheet isn't rebuilt yet: the current app shows it
+    if (deal) { setShowDeal(true); return; }   // the deal block shows at the top with its tiles and results
     if (ap.k) return;
     if (!pid && !isDemo()) return toast('Link a house to this lead first: add it under Appraisals with +');
     setMenu({ at, kind: 'appt' }); }
@@ -167,7 +172,8 @@ export function LeadPanel({ l, store, onClose }: { l: Lead; store?: LeadStore; o
   const stage = STAGES.find(x => x[0] === (l.stage || 'Lead')) || STAGES[0];
   function pickStage(v: string) { setMenu(null); if (v === (l.stage || 'Lead')) return;
     // no home linked: the current app opens the add a home form first (js/90-one-stage.js); that form isn't rebuilt yet
-    if (DEAL.includes(v) && !l.home && !isDemo()) { location.href = `../index.html?lead=${l.id}`; return; }
+    if (DEAL.includes(v) && !l.home && !isDemo()) { const r = store?.raw(l.id); if (!r) return;
+      leadToDeal(l.id, r, DEAL90[v], () => { store?.refresh(); loadPipe(); }).then(ok => { if (ok && v === 'Appraisal Booked') send('lead_note', { id: l.id, body: '', status: v }).catch(() => {}); }); return; }
     const r = store?.raw(l.id);
     store?.change(l.id, 'lead_note', { id: l.id, body: '', status: v, next_action: r?.next_action ?? null }, { raw: { status: v }, demo: { stage: v } });
     toast(`Moved to ${STAGES.find(x => x[0] === v)?.[1]}`); }
@@ -178,6 +184,7 @@ export function LeadPanel({ l, store, onClose }: { l: Lead; store?: LeadStore; o
     <PanelTop name={l.name} role={l.role} status={stage[1]} statusColor={stage[2]} address={[l.address, l.suburb].filter(Boolean).join(", ")} spoke={l.spoke} phone={l.phone} followUp={fuLabel} tags={l.tags} onClose={onClose}
       acts={{ extra: <TopChip icon="house" label="Appraisal" value={ap.t} onClick={apTap} />, onStatus: at => setMenu({ at, kind: 'stage' }), onRole: at => setMenu({ at, kind: 'role' }), onFollowUp: at => setMenu({ at, kind: 'fu' }), onTag: at => setMenu({ at, kind: 'tag' }), onRemoveTag: removeTag }} tools={<><ToolButton icon={full ? 'shrink' : 'grow'} label={full ? 'Make smaller' : 'Full screen'} menu={false} onClick={toggleFull} /><ToolButton icon="pencil" label="Edit their details" menu={false} on={editing} onClick={() => setEditing(x => !x)} /><ToolButton icon="send" label="Hand over or refer" onClick={at => setMenu({ at, kind: 'pass' })} /></>} />
     {editing && <Section title="Their details"><DetailsForm start={draft || det} onSave={saveDet} onCancel={() => { setEditing(false); setDraft(null); }} onDelete={del} /></Section>}
+    {dealOn && deal && <DealBlock x={deal} p={r1} onBook={at => setMenu({ at, kind: 'appt' })} onTheirPrice={() => setFact('pr')} onPerson={pt => pt ? store?.patch(l.id, pt) : store?.refresh()} />}
     <Section title="What we know" aside={<Known n={known} of={4} />}>
       <Facts items={[{ icon: 'clock', label: 'Timeframe', value: l.timeframe, on: fact === 'tf', onClick: () => setFact(fact === 'tf' ? null : 'tf') },
         { icon: 'flag', label: 'Motivation', value: l.motivation, on: fact === 'mo', onClick: () => setFact(fact === 'mo' ? null : 'mo') },

@@ -1,37 +1,92 @@
-// Appraisals, Listings and Sold: one line rows in due groups, the first person open beside the list (Hayden's picks, 11 Dec).
-import { DEALS, type Deal } from '../data';
-import { ColHead, GroupBar, Row, Panel, PanelTop, Section, Facts, Results, Notes, type Fact, type Result } from '../ui/parts';
+// Appraisals, Listings and Sold (js/07 pipeTable3, js/93-pipe-list.js): one line rows lined up in columns (name, address,
+// their note, what is next), grouped by when they are due (Overdue, Today, Next 7 days, Later, No date; Sold is newest
+// first). A row opens the person with the deal at the top; a deal with nobody on it opens its own panel. On a wide screen
+// the first one opens beside the list on arrival, so the page is never empty.
+import * as stylex from '@stylexjs/stylex';
+import { useEffect, useState } from 'react';
+import { color, size, space } from '../tokens.stylex';
+import { GroupBar, Panel, PanelTop, Section, Empty, useAsk } from '../ui/parts';
+import { DealBlock, PLAB } from '../ui/deal';
+import { TimeWheel } from '../ui/wheel';
+import { openAdd } from '../ui/addperson';
+import { isDemo, send, toast, type LeadStore, type Raw } from '../live';
+import { usePipe, loadPipe, patchPipe, apptTxt, pName, ptab, apprCard, apprNoResult, sydInput, money2, PST } from '../pipe';
+import { fmtPh, telOf } from '../calls/logic';
+import type { Pick } from './Board';
 
-const GROUPS: [Deal['group'], string | undefined, boolean][] = [['Overdue', 'var(--p-late)', true], ['Today', 'var(--p-accent)', false], ['Next 7 days', undefined, false], ['Later', undefined, false], ['No date', undefined, false]];
-const STATUS: Record<string, string> = { 'Appraisal booked': 'var(--p-warn)', 'Appraisal done': 'var(--p-nothingText)', Listed: 'var(--p-done)', Sold: 'var(--p-doneText)' };
+const TZ = 'Australia/Sydney', syd = (d: string | number | Date) => new Date(d).toLocaleDateString('en-CA', { timeZone: TZ });
+const day = (d?: string | Date) => d ? new Date(d).toLocaleDateString('en-AU', { timeZone: TZ, weekday: 'short', day: 'numeric', month: 'short' }).replace(',', '') : '';
+// who needs calling: no result yet is overdue, else the next follow up or the appraisal time; a vendor is due a call a week after the last one
+function dueOf(x: Raw): Date | null { if (x.stage === 'appraisal') { if (apprNoResult(x)) return new Date(x.appt_at || x.updated_at); if (x.fu_at) return new Date(x.fu_at); if (x.appt_at) return new Date(x.appt_at); return null; }
+  if (x.stage === 'listed') { const b = x.last_call || x[PST.listed[2]] || x.updated_at; return b ? new Date(new Date(b).getTime() + 7 * 864e5) : null; } return null; }
+function bucket(x: Raw) { const d = dueOf(x), today = syd(Date.now()); if (!d) return 4; const k = syd(d); if (k < today || (x.stage === 'appraisal' && apprNoResult(x))) return 0; if (k === today) return 1; if (+d - Date.now() < 7 * 864e5) return 2; return 3; }
+const GN: [string, string | undefined, boolean][] = [['Overdue', 'var(--p-late)', true], ['Today', 'var(--p-accent)', false], ['Next 7 days', undefined, false], ['Later', undefined, false], ['No date', undefined, false]];
+const late = (d: Date | null) => { if (!d) return ''; const n = Math.round((+new Date(syd(d)) - +new Date(syd(Date.now()))) / 864e5); return n < 0 ? 'Overdue' : n === 0 ? 'Today' : n === 1 ? 'Tomorrow' : day(d); };
+const tm = (d: string) => new Date(d).toLocaleString('en-AU', { timeZone: TZ, weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }).replace(/:00/, '').replace(',', '');
+// what is next: what to do on top, when (or how late) under it
+function nextOf(x: Raw): [string, string, '' | 'od' | 'td' | 'q'] { const b = bucket(x), c = b === 0 ? 'od' : b === 1 ? 'td' : '';
+  if (x.stage === 'sold') return ['', '', ''];
+  if (x.stage === 'appraisal') { const r = apprCard(x); if (r) { const m = String(r.key).match(/^Follow up (.+)$/); return m ? ['Follow up', m[1].replace(/^(\w)/, v => v.toUpperCase()), r.cls] : [r.key, r.sub || '', r.cls]; }
+    if (apprNoResult(x)) return ['Add the result', x.appt_at ? 'Appraised ' + day(x.appt_at) : '', 'od']; if (x.appt_at) return ['Appraisal', tm(x.appt_at), c]; return ['Set a time', 'No time yet', 'q']; }
+  if (x.stage === 'listed') return ['Call the vendor', late(dueOf(x)), c];
+  return [PST[x.stage] ? PST[x.stage][1] : x.stage, day(x[PST[x.stage]?.[2]] || x.updated_at), '']; }
 
-function dealFacts(d: Deal): { title: string; facts: Fact[]; results: Result[] } {
-  if (d.stage === 'appraisal' && !d.ourPrice) return { title: 'Appraisal', results: [{ label: 'Lost', kind: 'bad' }, { label: 'Other agency', kind: 'none' }, { label: 'No decision', kind: 'nothing' }, { label: 'Listed with us', kind: 'win' }],
-    facts: [{ icon: 'cal', label: d.late ? 'Booked' : 'Booked, in 2 days', value: d.booked }, d.late ? { icon: 'chart', label: 'Result', value: 'Add the result', tone: 'bad' } : { icon: 'trend', label: 'Our estimate', value: d.estimate }] };
-  if (d.stage === 'appraisal') return { title: 'Appraisal', results: [{ label: 'Lost', kind: 'bad' }, { label: 'Other agency', kind: 'none' }, { label: 'No decision', kind: 'nothing' }, { label: 'Listed with us', kind: 'win' }],
-    facts: [{ icon: 'chart', label: 'Our price', value: d.ourPrice }, { icon: 'trend', label: 'Gap', value: d.gap, tone: d.gapBad ? 'bad' : undefined }, { icon: 'users', label: 'Up against', value: d.rivals }, { icon: 'flag', label: 'Deciding by', value: d.decideBy }] };
-  if (d.stage === 'listed') return { title: 'Listing', results: [{ label: 'Withdrawn', kind: 'none' }, { label: 'Sold', kind: 'win' }],
-    facts: [{ icon: 'star', label: 'On market', value: d.onMarket }, { icon: 'phone', label: 'Last spoke', value: d.lastSpoke, tone: d.lastSpokeLate ? 'bad' : undefined }] };
-  return { title: 'Sold', results: [], facts: [{ icon: 'tag', label: 'Sold', value: d.soldOn }, { icon: 'star', label: 'On market', value: d.onMarket }] };
-}
-
-export function PersonPanel({ d, onClose }: { d: Deal; onClose: () => void }) {
-  const x = dealFacts(d);
-  return <Panel>
-    <PanelTop name={d.name} role={d.role} status={d.status} statusColor={STATUS[d.status] || 'var(--p-text3)'} address={[d.address, d.suburb].filter(Boolean).join(", ")} spoke={d.spoke} phone={d.phone} followUp={d.followUp} onClose={onClose} />
-    <Section title={x.title} aside="From calls"><div><Facts items={x.facts} joined={x.results.length > 0} />{x.results.length > 0 && <Results items={x.results} />}</div></Section>
-    <Section title="What we know"><Facts items={[{ icon: 'clock', label: 'Timeframe', value: d.timeframe }, { icon: 'flag', label: 'Motivation', value: d.motivation }, { icon: 'trend', label: 'Their price', value: d.theirPrice }, { icon: 'house', label: 'Wants to buy', value: d.wants }]} /></Section>
-    <Section title="Notes"><Notes at={d.noteAt} body={d.note} /></Section>
-  </Panel>;
-}
-
-export function PipelineList({ stage, open, setOpen }: { stage: Deal['stage']; open: number | null; setOpen: (id: number | null) => void }) {
-  const deals = DEALS.filter(d => d.stage === stage);
+export function PipelineList({ stage, store, pick, setPick }: { stage: 'appraisal' | 'listed' | 'sold'; store: LeadStore; pick: Pick; setPick: (p: Pick) => void }) {
+  const pipe = usePipe(), list = pipe.filter(x => ptab(x.stage) === stage);
+  const open = (x: Raw) => { const all = store.all(), who = (x.lead_id && all.find(l => l.id === x.lead_id)) || all.find(l => l.property_id === x.property_id);
+    setPick(who ? { lead: who.id, deal: x.property_id } : { deal: x.property_id }); };
+  // wide screen: the first person opens beside the list when you arrive
+  useEffect(() => { if (!pick.deal && !pick.lead && innerWidth >= 1200 && list.length) open(stage === 'sold' ? list[0] : (GN.map((_, i) => list.filter(x => bucket(x) === i)).find(g => g.length) || list)[0]); }, [stage, list.length > 0]);   // eslint-disable-line react-hooks/exhaustive-deps
+  if (!list.length) return stage === 'appraisal' ? <Empty line="No appraisals yet" action="Start calling" onClick={() => window.dispatchEvent(new CustomEvent('v2tab', { detail: 'calls' }))} />
+    : <Empty line={stage === 'sold' ? 'Nothing sold yet' : 'No listings yet'} action="Add" onClick={() => openAdd({ kind: stage })} />;
   const what = stage === 'appraisal' ? 'Appraisal' : stage === 'listed' ? 'Listing' : 'Sale';
+  const row = (x: Raw) => { const [nx, nw, nc] = nextOf(x), b = bucket(x), on = pick.deal === x.property_id, since = day(x[PST[x.stage]?.[2]] || x.updated_at);
+    return <button key={x.property_id} {...stylex.props(p.row, on && p.on, stage !== 'sold' && b === 0 && p.lateEdge, stage !== 'sold' && b === 1 && p.todayEdge)} onClick={() => open(x)}>
+      <b {...stylex.props(p.cell)}>{pName(x) || 'Owner unknown'}</b><span {...stylex.props(p.cell, p.dim)}>{[x.street_address, x.suburb].filter(Boolean).join(', ')}</span>
+      <span {...stylex.props(p.cell, p.dim)} title={x.notes || ''}>{x.notes || ''}</span>
+      <span {...stylex.props(p.next)}>{stage === 'sold' ? <b>{since}</b> : <><b {...stylex.props(nc === 'od' && p.lateT, nc === 'td' && p.todayT)}>{nw}</b><i {...stylex.props(p.dim)}>{nx}</i></>}</span></button>; };
   return <div>
-    <ColHead cols={[what, 'Address', stage === 'sold' ? 'Sold' : 'Next']} />
-    {GROUPS.map(([g, edge, hot]) => { const rows = deals.filter(d => d.group === g); if (!rows.length) return null;
-      return <div key={g}><GroupBar name={g} n={rows.length} edge={edge} hot={hot} />
-        {rows.map(d => <Row key={d.id} name={d.name} place={`${d.address}, ${d.suburb}`} next={d.next} when={d.nextWhen} late={g === 'Overdue'} on={open === d.id} onClick={() => setOpen(d.id)} />)}</div>; })}
+    <div {...stylex.props(p.head)}>{[what, 'Address', 'Note', stage === 'sold' ? 'Sold' : 'Next'].map(c => <span key={c}>{c}</span>)}</div>
+    {stage === 'sold' ? list.slice().sort((a, b) => String(b.sold_at || '').localeCompare(String(a.sold_at || ''))).map(row)
+      : GN.map(([g, edge, hot], i) => { const xs = list.filter(x => bucket(x) === i).sort((a, b) => +(dueOf(a) || 0) - +(dueOf(b) || 0)); if (!xs.length) return null;
+        return <div key={g}><GroupBar name={g} n={xs.length} edge={edge} hot={hot} />{xs.map(row)}</div>; })}
   </div>;
 }
+
+// a deal with nobody on it (the current app's deal sheet): the deal, its value, make a lead, or delete it
+export function DealPanel({ x, store, onClose, onLead }: { x: Raw; store: LeadStore; onClose: () => void; onLead: (id: number) => void }) {
+  const [wheel, setWheel] = useState<HTMLElement | null>(null), [askNode, ask] = useAsk();
+  const name = pName(x) || 'Owner unknown', ph = x.lead_phone || x.phone;
+  async function makeLead() { if (isDemo()) return toast('Made a lead'); try { const r = await send('make_lead', { property_id: x.property_id }); patchPipe(x.property_id, { lead_id: r.lead_id }); store.refresh(); onLead(r.lead_id); } catch (e) { toast((e as Error).message); } }
+  async function del() { const where = PLAB[x.stage] === 'Listing' ? 'Listings' : PLAB[x.stage] === 'Appraisal' ? 'Appraisals' : (PLAB[x.stage] || 'the pipeline');
+    if (!(await ask(`Delete ${name} from ${where}?${x.lead_id ? ' Their lead and notes go too.' : ''} You can undo it straight after.`, 'Delete'))) return;
+    if (isDemo()) { onClose(); return toast(`${name} deleted`); }
+    let r: Raw; try { r = await send('delete_pipeline', { property_id: x.property_id, with_lead: true }); } catch (e) { return toast("Couldn't delete. " + (e as Error).message); }
+    onClose(); loadPipe(); store.refresh();
+    toast(`${name} deleted`, { label: 'Undo', run: async () => { try { await send('restore_trash', { id: r.trash_id }); loadPipe(); store.refresh(); toast('Brought back'); } catch (e) { toast("Couldn't bring it back. " + (e as Error).message); } } }); }
+  async function setAppt(v: string | null) { setWheel(null); if (!v) return; const prev = x.appt_at; patchPipe(x.property_id, { appt_at: v });
+    try { if (!isDemo()) await send('set_appt', { property_id: x.property_id, appt_at: v }); toast('Appraisal time saved'); } catch (e) { patchPipe(x.property_id, { appt_at: prev }); toast("Couldn't save that. " + (e as Error).message); } }
+  return <Panel>
+    <PanelTop name={name} role="Seller" status={PLAB[x.stage] || x.stage} statusColor="var(--p-text3)" address={[x.street_address, x.suburb].filter(Boolean).join(', ')} spoke={x.value_est ? 'Worth ' + money2(+x.value_est) : ''} phone={ph ? fmtPh(ph) : ''} onClose={onClose} />
+    <DealBlock x={x} onBook={setWheel} />
+    <Section title="Person"><div {...stylex.props(p.acts)}><button {...stylex.props(p.grey)} onClick={del}>Delete</button><button {...stylex.props(p.blue)} onClick={makeLead}>Make a lead</button></div></Section>
+    {wheel && <TimeWheel at={wheel} title="Appraisal time" iso={x.appt_at} label="Save" onClose={() => setWheel(null)} onGo={v => setAppt(v)} onSkip={() => setWheel(null)} />}
+    {askNode}
+  </Panel>;
+  void telOf; void sydInput; void apptTxt;
+}
+
+const p = stylex.create({
+  row: { display: 'grid', gridTemplateColumns: 'minmax(180px,1.15fr) minmax(160px,1fr) minmax(0,1.4fr) 230px', alignItems: 'center', columnGap: space.s5, width: '100%', height: '48px', marginTop: '2px', paddingInline: space.s5, borderWidth: 0,
+    backgroundColor: { default: color.surface, ':hover': color.hover }, color: color.text1, textAlign: 'left', cursor: 'pointer', fontFamily: 'inherit', fontSize: size.md },
+  on: { backgroundColor: { default: color.selected, ':hover': color.selected } },
+  head: { display: 'grid', gridTemplateColumns: 'minmax(180px,1.15fr) minmax(160px,1fr) minmax(0,1.4fr) 230px', columnGap: space.s5, alignItems: 'center', height: '28px', paddingInline: space.s5, fontSize: size.xs, color: color.text3, fontWeight: 500 },
+  lateEdge: { boxShadow: `inset 3px 0 0 ${color.late}` }, todayEdge: { boxShadow: `inset 3px 0 0 ${color.accent}` },
+  cell: { whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', minWidth: 0 },
+  dim: { color: color.text2, fontSize: size.sm, fontStyle: 'normal' },
+  next: { display: 'flex', alignItems: 'baseline', gap: space.s3, minWidth: 0, whiteSpace: 'nowrap', overflow: 'hidden' },
+  lateT: { color: color.lateText }, todayT: { color: color.accentText },
+  acts: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '2px' },
+  grey: { height: '40px', borderWidth: 0, backgroundColor: { default: color.raised2, ':hover': color.hover }, color: color.text1, fontSize: size.sm, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' },
+  blue: { height: '40px', borderWidth: 0, backgroundColor: { default: color.accent, ':hover': color.accentHover }, color: color.onColour, fontSize: size.sm, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' },
+});

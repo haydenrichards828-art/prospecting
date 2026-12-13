@@ -68,7 +68,7 @@
   "(sheet) More: Listed with us (asks first), Something is wrong (9 reasons), Do not call (asks)": "v2: More",
   "(sheet) More: Text them": "current (opened by link: ?call=ID&do=text, until Messages is rebuilt)",
   "(state) Called today: Change result": "v2: No answer",
-  "(state) Probate with no solicitor: Add solicitor's number": "current (opened by link: &do=solicitor)",
+  "(state) Probate with no solicitor: Add solicitor's number": "v2: #",
   "(state) second owner and second number": "v2: #",
   "(tap) the name: edit names and numbers": "current (opened by link: &do=edit)",
   "(button) Find in iD4me beside the number, for a missing or wrong number": "current",
@@ -122,5 +122,17 @@
   "(state) the address finds the house as you type; an existing lead says Open them": "v2: Address",
   "(state) a phone already on a lead says Open them": "v2: Phone",
   "(state) moving a lead with no address: Move to Appraisals or Listings": "v2: Appraisal"
+ },
+ "Appraisals list": {
+  "Overdue #": "v2: Overdue #",
+  "<person row>": "v2: <person row>",
+  "Next #days #": "v2: Next #days #",
+  "No date #": "v2: No date #",
+  "(person panel) the deal at the top: tiles, results, From source, How did it go?, Our estimate; a deal with nobody: Make a lead, Delete": "v2: <person row>"
+ },
+ "Listings list": {
+  "Overdue #": "v2: Overdue #",
+  "<person row>": "v2: <person row>",
+  "Next #days #": "v2: Overdue #"
  }
 }

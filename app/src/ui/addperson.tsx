@@ -160,3 +160,19 @@ export function AddHost({ allTags, onDone, onOpenLead }: { allTags: string[]; on
   if (!req) return null; const r = req, close = () => { req = null; tick(t => t + 1); };
   return <AddPerson key={JSON.stringify(r)} kind={r.kind} side={r.side} fill={r.fill} allTags={allTags} onClose={close} onDone={(w, x) => { close(); onDone(w, x); }} onOpenLead={id => { close(); onOpenLead(id); }} />;
 }
+
+// a lead moves into Appraisals or Listings (js/09 leadMove6, js/18 the form when the address can't be read, js/90 one stage)
+export function addrParts(l: Raw): Raw { let a = String(l.address || '').trim(), sub = String(l.suburb || '').trim();
+  if (a.includes(',')) { const ps = a.split(','); a = ps[0].trim(); if (!sub) sub = ps.slice(1).join(',').trim(); }
+  const u = a.match(/^(?:unit\s*|u\s*)?(\d+[a-z]?)\s*\/\s*(\d+[a-z]?(?:-\d+[a-z]?)?)\s+(.+)$/i); if (u) return { unit: u[1], house_number: u[2], street: u[3], suburb: sub };
+  const n = a.match(/^(\d+[a-z]?(?:-\d+[a-z]?)?)\s+(.+)$/i); return n ? { house_number: n[1], street: n[2], suburb: sub } : { house_number: '', street: a, suburb: sub }; }
+export const LSRC: Record<string, string> = { 'Card Drop': 'card_drop', 'Cold Call': 'calls', 'Just Listed': 'just_listed', 'Just Sold': 'just_sold', 'Open Home': 'open_home', Database: 'crm', Referral: 'referral', 'Door Knock': 'door_knock', 'Letterbox Drop': 'card_drop', 'Social Media': 'social', Website: 'website' };
+export async function leadToDeal(id: number, l: Raw, stage: string, after: () => void): Promise<boolean> {
+  const a = addrParts(l), first = stage === 'appraisal' ? 'appraisal' : 'listed', then = first === stage ? null : stage;
+  const where = ({ appraisal: 'Appraisals', listed: 'Listings', sold: 'Sold', listed_other: 'Listed elsewhere' } as Record<string, string>)[stage] || 'Listings';
+  if (a.house_number && a.street && a.suburb) { if (isDemo()) { toast('Moved to ' + where); return true; }
+    try { const r = await send('add_pipeline', { ...a, owner_name: l.name || '', phone: l.phone || '', stage: first, source: LSRC[l.source] || 'other', lead_id: id });
+      if (then && r && r.property_id) await send('set_stage', { property_id: r.property_id, stage: then }); toast('Moved to ' + where); after(); return true; }
+    catch (e) { toast((e as Error).message); return false; } }
+  openAdd({ kind: first as AddKind, fill: { name: l.name, phone: l.phone, addr: [[a.house_number, a.street].filter(Boolean).join(' '), a.suburb && nice(a.suburb)].filter(Boolean).join(', '), suburb: a.suburb, lead_id: id, after: then, src: LSRC[l.source] || '' } });
+  return false; }

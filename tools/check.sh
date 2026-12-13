@@ -32,4 +32,5 @@ echo "20. Rebuild controls: every button on the rebuilt screens is matched in th
 echo "21. Board moves: each drag sends exactly what the current app sends, Undo included (tools/board_requests.js)"; $W node tools/board_requests.js || ok=0
 echo "22. Call screen: each result, Skip, Undo and More sends exactly what the current app sends (tools/calls_requests.js)"; $W node tools/calls_requests.js || ok=0
 echo "23. Add a person: every kind sends exactly what the current app sends (tools/add_requests.js)"; $W node tools/add_requests.js || ok=0
+echo "24. The deal on a person: results, No decision, source and How did it go? send what the current app sends (tools/deal_requests.js)"; $W node tools/deal_requests.js || ok=0
 [ $ok = 1 ] && echo "All checks passed." || { echo "Something failed above."; exit 1; }

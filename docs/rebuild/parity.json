@@ -82,7 +82,7 @@
   "from": "js/46-delete-note.js"
  },
  "delete_pipeline": {
-  "status": "todo",
+  "status": "v2",
   "screen": "Pipeline",
   "from": "js/23-leads-pipeline.js"
  },
@@ -416,7 +416,7 @@
   "from": "js/15-inbox.js"
  },
  "set_appraisal": {
-  "status": "todo",
+  "status": "v2",
   "screen": "Pipeline",
   "from": "js/39-appraisals.js"
  },
@@ -426,12 +426,12 @@
   "from": "js/06-fixes-20nov.js, js/18-add-person.js, js/40-facts.js, js/75-appt-drop.js"
  },
  "set_solicitor": {
-  "status": "todo",
+  "status": "v2",
   "screen": "Pipeline",
   "from": "js/49-popups.js"
  },
  "set_source": {
-  "status": "todo",
+  "status": "v2",
   "screen": "Pipeline",
   "from": "js/91-standard.js, index.html"
  },

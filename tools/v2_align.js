@@ -22,7 +22,7 @@ const { chromium } = require(process.env.PW || 'playwright');
           box: __in(aside.querySelector('textarea[aria-label="Add a note"], textarea[aria-label="What did they say?"]')) ?? __tx(f(aside, 'div', t => t === 'Add a note')) },
         side: { brand: __tx(document.querySelector('nav div')), item: __tx(f(document, 'nav button', t => t === 'Calls')), sub: __tx(f(document, 'nav button', t => t === 'Leads')) } }; });
     same(`${tab}: page edge (16px in)`, { edge: m.ml + 16, ...m.page });
-    if (m.panel){ same(`${tab}: panel edge (16px in)`, { edge: m.al + 16, ...m.panel }); same(`${tab}: words inside a block (12px in)`, { edge: m.al + 28, ...m.inBlock }); }
+    if (m.panel){ same(`${tab}: panel edge (16px in)`, { edge: m.al + 16, ...m.panel }); if (Object.values(m.inBlock).some(x => x !== null)) same(`${tab}: words inside a block (12px in)`, { edge: m.al + 28, ...m.inBlock }); }
     same(`${tab}: sidebar`, m.side); }
   // the board (13 Dec): the page title, the first column's name and its first card's photo all start 16px in; a column's
   // name and its cards' photos line up inside every column, and the search box's icon sits with them

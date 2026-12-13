@@ -132,6 +132,14 @@
   flex: 1 1 0;
 }
 
+.x4r9l5d:not(#\#):not(#\#) {
+  flex: 140px;
+}
+
+.x12lumcd:not(#\#):not(#\#) {
+  flex: auto;
+}
+
 .x98rzlu:not(#\#):not(#\#) {
   flex: 1;
 }
@@ -398,6 +406,10 @@
 
 .x12nkbi7:not(#\#):not(#\#):not(#\#) {
   box-shadow: inset 3px 0 0 var(--p-accent);
+}
+
+.xw7x84i:not(#\#):not(#\#):not(#\#) {
+  box-shadow: inset 3px 0 0 var(--p-bad);
 }
 
 .x1c8v4m0:not(#\#):not(#\#):not(#\#) {
@@ -684,6 +696,10 @@
 
 .xcjjqqt:not(#\#):not(#\#):not(#\#) {
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+
+.xy3mwaj:not(#\#):not(#\#):not(#\#) {
+  grid-template-columns: minmax(180px, 1.15fr) minmax(160px, 1fr) minmax(0, 1.4fr) 230px;
 }
 
 .x1i28h4t:not(#\#):not(#\#):not(#\#) {
@@ -1462,6 +1478,10 @@
 
 .x1xc55vz:not(#\#):not(#\#):not(#\#):not(#\#) {
   width: 8px;
+}
+
+.x14atkfc:not(#\#):not(#\#):not(#\#):not(#\#) {
+  width: auto;
 }
 
 .x1ove4c:not(#\#):not(#\#):not(#\#):not(#\#) {

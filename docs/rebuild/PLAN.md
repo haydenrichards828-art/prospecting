@@ -59,6 +59,11 @@ and the narrow screen edge tabs (comes with the phone layout).
 Calls (13 Dec): built, see docs/rebuild/calls.md for what is done and what still opens the current app.
 Add person (13 Dec): built (app/src/ui/addperson.tsx). Opens from the top bar +, the board's column adds, the call
 list, Booked call backs and a board move with no address. tools/add_requests.js (check 23): 6 cases match.
+Pipeline lists and the deal (13 Dec): Appraisals, Listings and Sold read the real pipeline, grouped by when they are due,
+the first opening beside the list on a wide screen. A person opened from a deal shows the deal at the top (tiles per
+stage, results with their questions and Undo, No decision, From source, How did it go?, Our estimate). A deal with nobody
+on it has its own panel (Make a lead, Delete with Undo). A lead moved to a deal stage with no house goes through the same
+add or move form. tools/deal_requests.js (check 24): 5 cases match.
 Only real decisions go to Hayden: database changes, dropping anything, and design choices his taste profile doesn't settle
 (build the best guess, show him).
 

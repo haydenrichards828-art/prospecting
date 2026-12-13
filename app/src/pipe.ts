@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import { isDemo, send, toast, type Raw } from './live';
 import { DEALS } from './data';
+import { people } from './calls/logic';
 
 // the made up deals, shaped like the server's pipeline rows (the current demo's: two appraisals booked, one done, two listed, one sold)
 const hrs = (h: number) => new Date(Date.now() + h * 36e5).toISOString();
@@ -17,7 +18,7 @@ export async function loadPipe() { if (isDemo()) { cache = cache || DEMO.map(x =
   try { cache = (await send('pipeline', {})).rows || []; tell(); } catch { /* the lead panel works without it */ } }
 export function usePipe(): Raw[] {
   const [rows, set] = useState<Raw[]>(cache || []);
-  useEffect(() => { subs.add(set); if (!cache) loadPipe(); return () => { subs.delete(set); }; }, []);
+  useEffect(() => { subs.add(set); if (!cache) loadPipe(); else set(cache.slice()); return () => { subs.delete(set); }; }, []);
   return rows;
 }
 // change one deal on screen straight away (Undo puts the copy back)
@@ -73,3 +74,34 @@ export function appr(l: Raw, p?: Raw): { t: string; k: boolean; p?: Raw } {
   if (l.lead_type === 'Past Appraisal' || l.status === 'Appraisal') return { t: 'Done', k: true };
   return { t: l.property_id ? 'Book one' : 'Not yet', k: false };
 }
+
+// ---- appraisal results (js/39-appraisals.js): our price, their hope, who else, when they decide; the follow ups ----
+const sydDay = (d: string | number) => new Date(d).toLocaleDateString('en-CA', { timeZone: TZ });
+const todayK = () => sydDay(Date.now());
+const dueIn = (k: string) => Math.round((Date.parse(k + 'T00:00:00Z') - Date.parse(todayK() + 'T00:00:00Z')) / 864e5);
+const dk3 = (k: string) => new Date(k + 'T00:00:00').toLocaleDateString('en-AU', { weekday: 'short', day: 'numeric', month: 'short' }).replace(',', '');
+export const money2 = (v: number) => v ? (Math.abs(v) >= 999500 ? '$' + (Math.round(v / 1e4) / 100) + 'm' : '$' + Math.round(v / 1e3) + 'k') : '';
+export const AGENTS = ['Ray White', 'McGrath', 'LJ Hooker', 'Harcourts', 'Raine & Horne', 'PRD'];
+export const rangeOf = (x: Raw) => x.appr_low && x.appr_high && +x.appr_low !== +x.appr_high ? `${money2(+x.appr_low)} to ${money2(+x.appr_high)}` : (x.appr_high || x.appr_low) ? money2(+(x.appr_high || x.appr_low)) : '';
+export function gapOf(x: Raw) { const t = +(x.appr_high || x.appr_low) || 0, h = +x.expect_price || 0; if (!t || !h) return null; const d = h - t, pc = Math.round(d / t * 100);
+  if (d <= 0) return { t: 'Their hope is within our price', s: 'Hope within our price', bad: false };
+  return { t: `They hope for ${money2(d)} more than our top price (${pc}%)`, s: `Hopes ${money2(d)} over`, bad: pc > 10 }; }
+export function apprNext(x: Raw): [string, '' | 'od' | 'td'] | null { const today = todayK();
+  if (x.decide_by && x.decide_by < today) return [`Decision was due ${dk3(x.decide_by).replace(/^\w+ /, '')}`, 'od'];
+  if (x.fu_at) { const n = dueIn(sydDay(x.fu_at)); return [n < 0 ? 'Follow up overdue' : n === 0 ? 'Follow up today' : n === 1 ? 'Follow up tomorrow' : 'Follow up ' + dk3(sydDay(x.fu_at)).split(' ')[0], n < 0 ? 'od' : n === 0 ? 'td' : '']; }
+  if (+x.fu_step >= 4) return ['List, lose or set a date', 'td'];
+  if (x.decide_by) return ['Deciding by ' + dk3(x.decide_by).replace(/^\w+ /, ''), ''];
+  return null; }
+// a card's line once the appraisal has a result: what to do next and the price gap (apprCard39); null before
+export function apprCard(x: Raw) { if (x.stage !== 'appraisal' || !x.appraised_on) return null; const k = apprNext(x) || ['Appraised ' + dk3(x.appraised_on).replace(/^\w+ /, ''), '' as const];
+  const g = gapOf(x); return { key: k[0], cls: k[1], sub: g ? g.s : x.rivals ? 'Also ' + String(x.rivals).split(',')[0] : rangeOf(x) }; }
+// an appraisal whose time has passed with no result yet (apprNoResult39)
+export const apprNoResult = (x: Raw) => x.stage === 'appraisal' && !x.appraised_on && (x.appt_at ? Date.parse(x.appt_at) < Date.now() : Date.now() - Date.parse(x.appraisal_at || x.updated_at || 0) > 2 * 864e5);
+export const pName = (x: Raw) => x.lead_name || people(x.owner_name)[0] || '';
+// the pipeline tabs (js/03 PTABS, ptab): another agency and no decision sit under Lost
+export const ptab = (s: string) => s === 'listed_other' || s === 'no_decision' ? 'lost' : s;
+// negative choices on the left, positive on the right (Hayden's hard rule; js/03 PNEXT)
+export const PNEXT: Record<string, [string, string][]> = { appraisal: [['lost', 'Lost'], ['listed_other', 'Another agency'], ['no_decision', 'No decision'], ['listed', 'Listed with us']], listed: [['withdrawn', 'Withdrawn'], ['sold', 'Sold']],
+  withdrawn: [['listed_other', 'Another agency'], ['listed', 'Relisted']], sold: [], lost: [['appraisal', 'Reopen']], listed_other: [['appraisal', 'Reopen']], no_decision: [['appraisal', 'Reopen']] };
+export const SOURCES: Record<string, string> = { calls: 'Calls', card_drop: 'Card drop', crm: 'Database', referral: 'Referral', open_home: 'Open home', door_knock: 'Door knock', just_listed: 'Just listed', just_sold: 'Just sold', social: 'Social media', website: 'Website', other: 'Other' };
+export function pipeCache() { return cache || []; }

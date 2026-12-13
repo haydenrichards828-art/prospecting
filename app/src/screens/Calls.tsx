@@ -28,7 +28,7 @@ export function CallsScreen({ onLead }: { onLead: (id: number) => void }) {
 export function CallProgress() { const c = useCalls(); if (!c.ov) return null; const tg = c.ov.settings?.daily_target || 100;
   return <div {...stylex.props(s.prog)}><span><b {...stylex.props(s.progN)}>{c.ov.today_calls || 0}</b> / {tg} calls</span><span><b {...stylex.props(s.progN, s.progWin)}>{c.ov.today_appraisals || 0}</b> appraisals</span></div>; }
 
-type SheetKind = { kind: 'callback' | 'pick' | 'later' | 'more' | 'dnc' | 'wrong'; id: number } | null;
+type SheetKind = { kind: 'callback' | 'pick' | 'later' | 'more' | 'dnc' | 'wrong' | 'sol'; id: number } | null;
 function CallOne({ c, onLead }: { c: Calls; onLead: (id: number) => void }) {
   const r = curCall(c), [sheet, setSheet] = useState<SheetKind>(null), [appt, setAppt] = useState<HTMLElement | null>(null), [askNode, ask] = useAsk();
   const [note, setNote] = useState(''), noteRef = useRef<HTMLTextAreaElement>(null), callRef = useRef<HTMLAnchorElement>(null), apprRef = useRef<HTMLDivElement>(null);
@@ -78,7 +78,7 @@ function CallOne({ c, onLead }: { c: Calls; onLead: (id: number) => void }) {
       {r.today_outcome && <div {...stylex.props(s.today)}><Icon name="check" /><span {...stylex.props(s.grow)}>Called today: {LABEL[r.today_outcome] || r.today_outcome}</span>
         {today && <button {...stylex.props(s.change)} onClick={() => undoToday(r.property_id, today.id)}>Change result</button>}</div>}
       <div {...stylex.props(s.callRow)}>
-        {probate && !(r.solicitor && r.phone) ? <button {...stylex.props(s.call, s.callSol)} onClick={() => oldApp(`call=${r.property_id}&do=solicitor`)}><Icon name="plus" px={22} />Add solicitor's number</button>
+        {probate && !(r.solicitor && r.phone) ? <button {...stylex.props(s.call, s.callSol)} onClick={() => setSheet({ kind: 'sol', id: r.property_id })}><Icon name="plus" px={22} />Add solicitor's number</button>
           : !r.phone ? <div {...stylex.props(s.call, s.callNone)}>No phone number yet</div>
           : <a ref={callRef} {...stylex.props(s.call)} href={'tel:' + telOf(r.phone)} onClick={dial}><Icon name="phone" px={22} />{probate ? 'Solicitor ' : ''}{fmtPh(r.phone)}</a>}
         {r.phone2 && !probate && <a {...stylex.props(s.call, s.call2)} href={'tel:' + telOf(r.phone2)} onClick={dial}><Icon name="phone" px={18} />{fmtPh(r.phone2)}</a>}
@@ -106,6 +106,7 @@ function CallOne({ c, onLead }: { c: Calls; onLead: (id: number) => void }) {
     {sheet?.kind === 'dnc' && <Sheet title="Do not call" onClose={() => setSheet(null)} onBack={() => setSheet({ kind: 'more', id: r.property_id })}>
       <div {...stylex.props(s.dnc)}><b>Never call {firstName(r.owner_name)} again?</b><span>{r.phone ? fmtPh(r.phone) : 'This person'}</span></div>
       <div {...stylex.props(s.pair)}><button {...stylex.props(s.grey)} onClick={() => setSheet({ kind: 'more', id: r.property_id })}>Cancel</button><button {...stylex.props(s.red)} onClick={() => log('do_not_call')}>Do not call</button></div></Sheet>}
+    {sheet?.kind === 'sol' && <SolSheet id={r.property_id} onClose={() => setSheet(null)} />}
     {sheet?.kind === 'wrong' && <WrongSheet id={r.property_id} onBack={() => setSheet({ kind: 'more', id: r.property_id })} onClose={() => setSheet(null)} />}
     {appt && <TimeWheel at={appt} title={`Appraisal with ${firstName(r.owner_name) || nm}`} onClose={() => setAppt(null)} onGo={v => { setAppt(null); log('appraisal', null, v); }} onSkip={() => { setAppt(null); log('appraisal', null, ''); }} />}
     {askNode}
@@ -119,6 +120,15 @@ function PickSheet({ onBack, onClose, onSave }: { onBack: () => void; onClose: (
     <button {...stylex.props(s.blue)} onClick={() => { if (!v) return toast('Pick a date and time'); onSave(sydToISO(v)); }}>Save call back</button></Sheet>;
 }
 
+// a deceased estate's solicitor (js/49 addSolicitor, set_solicitor)
+function SolSheet({ id, onClose }: { id: number; onClose: () => void }) {
+  const [firm, setFirm] = useState(''), [ph, setPh] = useState(''), f = useRef<HTMLInputElement>(null), g = useRef<HTMLInputElement>(null);
+  const save = async () => { if (!firm.trim()) return f.current?.focus(); if (!ph.trim()) return g.current?.focus();
+    try { if (!isDemo()) await send('set_solicitor', { property_id: id, firm: firm.trim(), phone: ph.trim() }); onClose(); toast('Solicitor saved'); refreshCalls(); } catch (e) { toast((e as Error).message); } };
+  return <Sheet title="Solicitor" onClose={onClose}><input ref={f} autoFocus {...stylex.props(s.input)} placeholder="Firm" aria-label="Firm" autoComplete="off" value={firm} onChange={e => setFirm(e.target.value)} />
+    <input ref={g} {...stylex.props(s.input)} inputMode="tel" placeholder="Office phone" aria-label="Office phone" autoComplete="off" value={ph} onChange={e => setPh(e.target.value)} />
+    <button {...stylex.props(s.blue)} onClick={save}>Save</button></Sheet>;
+}
 // Something is wrong (js/02 wrongSheet2 and wrong2): the person is skipped at once with the rule, the report goes behind
 const WRONG: [string, string, string][] = [['sold', 'Already sold', 'Off the list for 2 years'], ['on_market', 'On the market now', 'Off until it sells, then 2 years from the sale'], ['dignam_listed', 'Listed with Dignam', 'Never called again'],
   ['rented', 'Rented out', 'Off the seller list for good, moves to the landlord list'], ['rented_dignam', 'Rented through Dignam', 'Never called again, on either list'], ['recent_buyer', 'Just bought', 'Off the list for 2 years'],

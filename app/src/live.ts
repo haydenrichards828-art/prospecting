@@ -69,7 +69,7 @@ export function toLead(r: Raw, listings: Raw[] = []): Lead {
 }
 
 export type Load<T> = { data: T | null; error: string | null; signedOut: boolean };
-export type LeadStore = Load<Lead[]> & { raw: (id: number) => Raw | undefined; change: (id: number, action: string, body: Raw, patch: Raw) => Promise<boolean>; remove: (id: number, label: string) => Promise<boolean>; refresh: () => void; listings: Raw[]; more: Lead[]; all: () => Raw[] };
+export type LeadStore = Load<Lead[]> & { raw: (id: number) => Raw | undefined; change: (id: number, action: string, body: Raw, patch: Raw) => Promise<boolean>; remove: (id: number, label: string) => Promise<boolean>; refresh: () => void; listings: Raw[]; more: Lead[]; all: () => Raw[]; patch: (id: number, p: Raw) => void };
 export type { Raw };
 
 // a change: shown at once, sent with a key so a resend never saves twice (api_ops), put back if the server says no
@@ -123,6 +123,8 @@ export function useLeads(): LeadStore {
     toast(`${label} deleted`, { label: 'Undo', run: async () => { try { await send('restore_trash', { id: r.trash_id }); setRows(x => x && { ...x, raw: [...x.raw, before] }); toast('Brought back'); }
       catch (e) { toast("Couldn't bring it back. " + (e as Error).message); } } });
     return true; }
+  // a change the server already has (sent elsewhere): shown here without sending again
+  const patch = (id: number, p: Raw) => setRows(r => r && { ...r, raw: r.raw.map(x => x.id === id ? { ...x, ...p } : x), more: (r.more || []).map(x => x.id === id ? { ...x, ...p } : x) });
   const more = useMemo(() => (rows?.more || []).map(x => toLead(x, rows?.listings)), [rows]);
-  return { ...st, raw, change, remove, refresh, listings: rows?.listings || [], more, all };
+  return { ...st, raw, change, remove, refresh, listings: rows?.listings || [], more, all, patch };
 }
