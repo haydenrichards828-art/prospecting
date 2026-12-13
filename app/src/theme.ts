@@ -17,7 +17,7 @@ export const MEANING = {
 
 // the card drop map draws on a light street map, so its colours are the current app's own (js/16), not the dark theme's
 export const MAP = {
-  pin: '#2563eb', done: '#a3acb9', rest: '#8a94a3', most: '#c5221f', likely: '#f29900', some: '#f6c026', white: '#ffffff', black: '#000000',
+  pin: '#2563eb', done: '#a3acb9', painted: '#16a34a', rest: '#8a94a3', most: '#c5221f', likely: '#f29900', some: '#f6c026', white: '#ffffff', black: '#000000',
   doneDash: '#e9edf2', listed: '#0d9488', appraisal: '#15803d', sale: '#f6c026', saleRing: '#111419',
   walkGlow: '#f6c026', walkCase: '#1a4fd6', walkLine: '#5b9bff', bldFill: '#f2f4f7', bldBest: '#9cc2ff', bldLine: '#8a93a0',
   num: '#1c2330', numDrop: '#4b5563', numHalo: 'rgba(255,255,255,.65)', land: '#f2efe9', circle: '#5b9bff', circleFill: '#2563eb', inside: '#ffc864', outside: '#636b79',

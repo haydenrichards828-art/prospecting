@@ -85,7 +85,7 @@ const TILE_URL = API.replace(/\/functions\/v1\/api$/, '') + '/storage/v1/object/
 function blds(m: GLMap) { if (isDemo() || m.getSource('bld')) return;
   m.addSource('bld', { type: 'vector', tiles: [TILE_URL], minzoom: 14, maxzoom: 15, bounds: [150.70, -34.62, 150.98, -34.23], attribution: 'Houses © Overture Maps' });
   const DROP: Ex = ['boolean', ['feature-state', 'd'], false], BEST: Ex = ['boolean', ['feature-state', 'b'], false], fade = (z: number): Ex => ['interpolate', ['linear'], ['zoom'], z, 0, z + .4, 1];
-  m.addLayer({ id: 'bld-fill', type: 'fill', source: 'bld', 'source-layer': 'b', minzoom: BLD_Z, paint: { 'fill-color': ['case', ['boolean', ['feature-state', 'h'], false], MAP.pin, DROP, MAP.done, BEST, MAP.bldBest, MAP.bldFill], 'fill-opacity': ['interpolate', ['linear'], ['zoom'], BLD_Z, 0, BLD_Z + .4, .95] } });
+  m.addLayer({ id: 'bld-fill', type: 'fill', source: 'bld', 'source-layer': 'b', minzoom: BLD_Z, paint: { 'fill-color': ['case', ['boolean', ['feature-state', 'h'], false], MAP.pin, DROP, MAP.painted, BEST, MAP.bldBest, MAP.bldFill], 'fill-opacity': ['interpolate', ['linear'], ['zoom'], BLD_Z, 0, BLD_Z + .4, .95] } });
   m.addLayer({ id: 'bld-line', type: 'line', source: 'bld', 'source-layer': 'b', minzoom: BLD_Z, paint: { 'line-color': ['case', BEST, MAP.pin, MAP.bldLine], 'line-width': ['case', BEST, 1.6, .7], 'line-opacity': fade(BLD_Z) } });
   m.addLayer({ id: 'bld-num', type: 'symbol', source: 'bld', 'source-layer': 'b', minzoom: 16.4, layout: { 'text-field': ['coalesce', ['get', 'n'], ''], 'text-font': ['Noto Sans Medium'], 'text-size': ['interpolate', ['linear'], ['zoom'], 16.4, 10, 18, 13, 19, 15], 'text-max-width': 6, 'text-padding': 1 },
     paint: { 'text-color': ['case', DROP, MAP.numDrop, MAP.num], 'text-halo-color': MAP.numHalo, 'text-halo-width': .8, 'text-opacity': fade(16.4) } });
@@ -127,7 +127,7 @@ export async function mountMap(el: HTMLElement, askFn: (q: string, ok: string) =
   new ResizeObserver(() => { try { if (host.offsetWidth && host.isConnected && host.parentElement?.id !== 'dp-park') { lastSize = [host.offsetWidth, host.offsetHeight]; m.resize(); } } catch { /* gone */ } }).observe(host);
   m.on('load', () => { if (S.m !== m) return;
     m.addSource('streets', { type: 'geojson', data: streetFeatures(), tolerance: .6, maxzoom: 15 }); m.addSource('pins', { type: 'geojson', data: pinFeatures(), maxzoom: 14 });
-    for (const id of ['hi', 'hh', 'ext', 'walk']) m.addSource(id, { type: 'geojson', data: FC() });
+    for (const id of ['hi', 'hh', 'ext', 'walk', 'paint', 'plive', 'ppts']) m.addSource(id, { type: 'geojson', data: FC() });
     const H = MAP.heat; m.addLayer({ id: 'heat', type: 'heatmap', source: 'pins', filter: ['==', ['get', 'd'], 0], maxzoom: 19, paint: { 'heatmap-weight': ['max', .15, ['get', 't']], 'heatmap-intensity': ['interpolate', ['linear'], ['zoom'], 10, .6, 16, 1.6],
       'heatmap-radius': ['interpolate', ['exponential', 1.6], ['zoom'], 10, 10, 13, 22, 16, 44, 18, 90], 'heatmap-color': ['interpolate', ['linear'], ['heatmap-density'], 0, H[0], .15, H[1], .35, H[2], .55, H[3], .75, H[4], 1, H[5]], 'heatmap-opacity': .8 } });
     m.addLayer({ id: 'streets', type: 'line', source: 'streets', layout: { 'line-cap': 'round', 'line-join': 'round', 'line-sort-key': ['get', 'rank'] }, paint: { 'line-color': ['match', ['get', 'tier'], 'most', MAP.most, 'likely', MAP.likely, 'some', MAP.some, 'done', MAP.done, MAP.rest], 'line-opacity': ['match', ['get', 'tier'], 'rest', .45, 'done', .8, .9], 'line-width': zw(1) } });
@@ -136,16 +136,21 @@ export async function mountMap(el: HTMLElement, askFn: (q: string, ok: string) =
     m.addLayer({ id: 'hi-casing', type: 'line', source: 'hi', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': MAP.white, 'line-width': ['interpolate', ['linear'], ['zoom'], 12, 7, 16, 14, 18, 20] } });
     m.addLayer({ id: 'hi-line', type: 'line', source: 'hi', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': MAP.pin, 'line-width': ['interpolate', ['linear'], ['zoom'], 12, 4, 16, 8, 18, 12] } });
     blds(m);
-    m.addLayer({ id: 'pins', type: 'circle', source: 'pins', maxzoom: 16.8, layout: { 'circle-sort-key': ['-', 1, ['get', 'd']] }, paint: { 'circle-radius': pinR, 'circle-color': ['case', ['==', ['get', 'd'], 1], MAP.done, MAP.pin],
+    m.addLayer({ id: 'pins', type: 'circle', source: 'pins', maxzoom: 16.8, layout: { 'circle-sort-key': ['-', 1, ['get', 'd']] }, paint: { 'circle-radius': pinR, 'circle-color': ['case', ['==', ['get', 'd'], 1], MAP.painted, MAP.pin],
       'circle-opacity': ['interpolate', ['linear'], ['zoom'], 16, ['case', ['==', ['get', 'd'], 1], .75, 1], 16.7, 0], 'circle-stroke-color': MAP.white, 'circle-stroke-opacity': ['interpolate', ['linear'], ['zoom'], 16, 1, 16.7, 0], 'circle-stroke-width': ['case', ['==', ['get', 'many'], 1], 2, 1.4] } });
     m.addLayer({ id: 'walk-glow', type: 'line', source: 'walk', filter: ['==', ['get', 'k'], 'glow'], layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': MAP.walkGlow, 'line-opacity': .5, 'line-width': ['interpolate', ['linear'], ['zoom'], 13, 9, 17, 18] } });
     m.addLayer({ id: 'walk-casing', type: 'line', source: 'walk', filter: ['==', ['get', 'k'], 'route'], layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': MAP.walkCase, 'line-width': ['interpolate', ['linear'], ['zoom'], 13, 6, 17, 10] } });
     m.addLayer({ id: 'walk-line', type: 'line', source: 'walk', filter: ['==', ['get', 'k'], 'route'], layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': MAP.walkLine, 'line-width': ['interpolate', ['linear'], ['zoom'], 13, 3.5, 17, 6] } });
     m.addLayer({ id: 'ext-dot', type: 'circle', source: 'ext', paint: { 'circle-radius': ['get', 'r'], 'circle-color': ['get', 'c'], 'circle-stroke-color': ['get', 'sc'], 'circle-stroke-width': ['get', 'sw'] } });
-    m.addLayer({ id: 'hh', type: 'circle', source: 'hh', paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 13, 6, 16, 11, 18, 14], 'circle-color': ['case', ['==', ['get', 'd'], 1], MAP.done, MAP.pin], 'circle-stroke-color': MAP.white, 'circle-stroke-width': 2 } });
+    const PL: Ex = { 'line-color': MAP.painted, 'line-width': ['interpolate', ['linear'], ['zoom'], 13, 8, 16, 18, 18, 30] };
+    m.addLayer({ id: 'paint', type: 'line', source: 'paint', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { ...PL, 'line-opacity': .45 } });
+    m.addLayer({ id: 'plive', type: 'line', source: 'plive', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { ...PL, 'line-opacity': .7 } });
+    m.addLayer({ id: 'ppts', type: 'circle', source: 'ppts', paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 13, 5, 16, 9, 18, 12], 'circle-color': MAP.painted, 'circle-stroke-color': MAP.white, 'circle-stroke-width': 2 } });
+    paintSetup(m); showPaint();
+    m.addLayer({ id: 'hh', type: 'circle', source: 'hh', paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 13, 6, 16, 11, 18, 14], 'circle-color': ['case', ['==', ['get', 'd'], 1], MAP.painted, MAP.pin], 'circle-stroke-color': MAP.white, 'circle-stroke-width': 2 } });
     m.addLayer({ id: 'hh-n', type: 'symbol', source: 'hh', minzoom: 14.5, layout: { 'text-field': ['get', 'n'], 'text-font': ['Noto Sans Medium'], 'text-size': 11, 'text-allow-overlap': true }, paint: { 'text-color': MAP.white } });
     sync(); extras();
-    m.on('click', e => { const layers = ['hh', 'pins', 'ext-dot', 'bld-fill', 'bld-loose', 'streets-hit'].filter(id => m.getLayer(id) && m.getLayoutProperty(id, 'visibility') !== 'none');
+    m.on('click', e => { if (PAINT.on) return; const layers = ['hh', 'pins', 'ext-dot', 'bld-fill', 'bld-loose', 'streets-hit'].filter(id => m.getLayer(id) && m.getLayoutProperty(id, 'visibility') !== 'none');
       const hit = m.queryRenderedFeatures([[e.point.x - 6, e.point.y - 6], [e.point.x + 6, e.point.y + 6]], { layers });
       const hh = hit.find(h => h.layer.id === 'hh'); if (hh) { toggleDrop([+hh.properties.id], hh.properties.d === 1); return; }
       if (HL.on) { const st = hit.find(h => h.layer.id === 'streets-hit'); let x = st ? D.streets[st.properties.i] : null;
@@ -226,3 +231,35 @@ export function walkOff() { S.wk.forEach(k => k.remove()); S.wk = []; const was 
 export const fitStop = (a: number[], b: number[]) => S.m?.fitBounds([[Math.min(a[1], b[1]), Math.min(a[0], b[0])], [Math.max(a[1], b[1]), Math.max(a[0], b[0])]], { padding: 60, maxZoom: 18, duration: 600 });
 export const resizeMap = () => { try { S.m?.resize(); } catch { /* hidden */ } };
 export { isDroppedAt };
+
+// Paint (Hayden, 13 Dec): drag along a street and it fills green as you go, and the houses along what you painted turn
+// green and are marked dropped when you let go (Undo puts them back). What you painted stays on the map on this device
+// for 60 days, the same time a drop counts for.
+const PK = 'dp_paint';
+type Stroke = { at: number; p: number[][] };
+const strokes = (): Stroke[] => { try { return (JSON.parse(localStorage.getItem(PK) || '[]') as Stroke[]).filter(x => Date.now() - x.at < 60 * 864e5); } catch { return []; } };
+function showPaint() { (S.m?.getSource('paint') as GeoJSONSource | undefined)?.setData(FC(strokes().map(x => ({ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: x.p } })))); }
+export const PAINT = { on: false };
+export function paintMode(on: boolean) { PAINT.on = on; const m = S.m; if (!m) return; if (on) { m.dragPan.disable(); m.getCanvas().style.cursor = 'crosshair'; } else { m.dragPan.enable(); m.getCanvas().style.cursor = ''; } }
+const NEAR = 28;   // metres from the painted line that count as on it (a letterbox sits a few metres back from the kerb)
+function paintSetup(m: GLMap) { let line: number[][] | null = null, got = new Map<number, Raw>();
+  const live = () => { (m.getSource('plive') as GeoJSONSource).setData(FC(line && line.length > 1 ? [{ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: line } }] : []));
+    (m.getSource('ppts') as GeoJSONSource).setData(FC([...got.values()].map(x => ({ type: 'Feature', properties: {}, geometry: { type: 'Point', coordinates: [x.lng, x.lat] } })))); };
+  const add = (ll: { lng: number; lat: number }) => { if (!line) return; const last = line[line.length - 1]; line.push([ll.lng, ll.lat]);
+    const a = last || [ll.lng, ll.lat], b = [ll.lng, ll.lat], pad = 0.0005;
+    const lo = [Math.min(a[0], b[0]) - pad, Math.min(a[1], b[1]) - pad], hi = [Math.max(a[0], b[0]) + pad, Math.max(a[1], b[1]) + pad];
+    for (const x of dropRows()) { if (x.lat == null || got.has(x.id) || isDropped(x) || x.lng < lo[0] || x.lng > hi[0] || x.lat < lo[1] || x.lat > hi[1]) continue;
+      if (segDist([x.lng, x.lat], a, b) <= NEAR) got.set(x.id, x); }
+    live(); };
+  const start = (e: Raw) => { if (!PAINT.on) return; e.preventDefault?.(); line = []; got = new Map(); add(e.lngLat); };
+  const move = (e: Raw) => { if (PAINT.on && line) add(e.lngLat); };
+  const end = () => { if (!line) return; const l = line, ids = [...got.keys()]; line = null; got = new Map(); live();
+    if (l.length > 1) { try { localStorage.setItem(PK, JSON.stringify([...strokes(), { at: Date.now(), p: l.map(q => [+q[0].toFixed(6), +q[1].toFixed(6)]) }])); } catch { /* full */ } showPaint(); }
+    if (ids.length) toggleDrop(ids, false, ask); };
+  m.on('mousedown', start); m.on('mousemove', move); m.on('mouseup', end);
+  m.on('touchstart', e => { if (PAINT.on && (e.originalEvent as TouchEvent).touches.length === 1) start(e); }); m.on('touchmove', move); m.on('touchend', end); m.on('touchcancel', end); }
+// metres from point p to the segment a to b (all [lng, lat]), flat earth is fine at street size
+function segDist(p: number[], a: number[], b: number[]) { const k = Math.cos(p[1] * Math.PI / 180) * 111320, K = 111320;
+  const ax = (a[0] - p[0]) * k, ay = (a[1] - p[1]) * K, bx = (b[0] - p[0]) * k, by = (b[1] - p[1]) * K, dx = bx - ax, dy = by - ay, L = dx * dx + dy * dy;
+  const t = L ? Math.max(0, Math.min(1, -(ax * dx + ay * dy) / L)) : 0; return Math.hypot(ax + t * dx, ay + t * dy); }
+export function clearPaint() { try { localStorage.removeItem(PK); } catch { /* private */ } showPaint(); }
