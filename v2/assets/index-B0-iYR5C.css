@@ -940,6 +940,10 @@
   color: var(--p-doneText);
 }
 
+.x17788tb:not(#\#):not(#\#):not(#\#) {
+  color: var(--p-late);
+}
+
 .x1mayge3:not(#\#):not(#\#):not(#\#) {
   color: var(--p-laterText);
 }

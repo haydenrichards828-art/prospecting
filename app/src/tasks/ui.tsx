@@ -6,8 +6,8 @@ import * as stylex from '@stylexjs/stylex';
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { color, size, space } from '../tokens.stylex';
 import { Icon } from '../ui/parts';
-import { addFile, stepAct, B } from './store';
-import { dueText, dueAt, fill, look, overdue, type Flow, type Look, type Step , dateOf } from './logic';
+import { addFile, stepAct, setSteps, B } from './store';
+import { dueText, dueAt, fill, look, overdue, type Flow, type Look, type Step , dateOf, people } from './logic';
 import { toast } from '../live';
 
 export const LOOK: Record<Look, string> = { done: 'Done', skipped: 'Skipped', stuck: 'Urgent', doing: 'Doing', ready: 'Not started', needsfile: 'Needs a file', waiting: 'Waiting' };
@@ -85,7 +85,20 @@ export function CalTile({ d, tone, label, onClick }: { d: number | Date | null; 
 export function WhenPick({ date, title, onPick, children }: { date?: string; title: string; onPick: (v: string) => void; children: (open: (el: HTMLElement) => void) => ReactNode }) {
   const [at, setAt] = useState<HTMLElement | null>(null);
   return <>{children(setAt)}{at && <TimeWheel at={at} title={title} day={date?.slice(0, 10)} iso={date && date.length > 10 ? new Date(date).toISOString() : undefined} auto fresh={!date} onGo={v => { setAt(null); onPick(v); }} onClose={() => setAt(null)} />}</>; }
-export const whenTxt = (d: string) => { const t = dateOf(d); return t.toLocaleDateString('en-AU', { weekday: 'short', day: 'numeric', month: 'short' }) + (d.length > 10 ? ' ' + t.toLocaleTimeString('en-AU', { hour: 'numeric', minute: '2-digit' }).replace(' ', '').toLowerCase() : ''); };
+export const whenTxt = (d: string) => { const t = dateOf(d); return t.toLocaleDateString('en-AU', { weekday: 'short', day: 'numeric', month: 'short' }).replace(',', '') + (d.length > 10 ? ' ' + t.toLocaleTimeString('en-AU', { hour: 'numeric', minute: '2-digit' }).replace(' ', '').toLowerCase() : ''); };
+// a step's person and date are buttons wherever they show (Hayden, 14 Dec): tap the name to give it to someone,
+// tap the date for the wheel. The date is a calendar icon and the day in words, like the follow up button.
+export function StepWho({ f, s, onPick }: { f: Flow; s: Step; onPick?: (who: string) => void }) {
+  const [at, setAt] = useState<HTMLElement | null>(null);
+  const names = [...new Set([...people(B.flows).map(p => p.who), 'Agent', 'Associate', ...(s.who ? [s.who] : [])])].sort();
+  return <><NameChip name={s.who} onClick={setAt} />{at && <Pop at={at} onClose={() => setAt(null)} onPick={v => { const w = v === '*' ? '' : v; if (onPick) onPick(w); else stepAct(f, s.id, { who: w }); }}
+    items={[{ v: '*', label: 'Anyone', icon: <Avatar px={18} />, on: !s.who }, ...names.map(n => ({ v: n, label: n, icon: <Avatar name={n} px={18} />, on: n === s.who }))]} />}</>; }
+export function StepWhen({ f, s, onPick }: { f: Flow; s: Step; onPick?: (d: string) => void }) {
+  const d = dueAt(s), k = look(s, f.steps), late = overdue(s, f.steps);
+  const txt = s.date ? whenTxt(s.date) : d ? new Date(d).toLocaleDateString('en-AU', { weekday: 'short', day: 'numeric', month: 'short' }).replace(',', '') : '';
+  return <WhenPick date={s.date} title="Pick the date" onPick={v => onPick ? onPick(v) : setSteps(f, f.steps.map(y => y.id === s.id ? { ...y, date: v } : y))}>
+    {open => <button {...stylex.props(u.when, !txt && u.whenNone, k === 'done' && u.whenDone)} aria-label={txt ? 'Date ' + txt : 'Add a date'} title={txt ? 'Change the date' : 'Add a date'} onClick={e => { e.stopPropagation(); open(e.currentTarget); }}>
+      <span {...stylex.props(late && k !== 'done' && u.whenLate)}><Icon name="cal" px={15} /></span>{txt && <span>{txt}</span>}</button>}</WhenPick>; }
 export const stepCal = (f: Flow, s: Step) => { const d = dueAt(s); if (!d) return null; const k = look(s, f.steps);
   return <CalTile d={s.date ? dateOf(s.date) : d} tone={k === 'done' ? 'done' : overdue(s, f.steps) ? 'late' : s.date ? 'booked' : undefined} />; };
 // the joined tab bar, blue when picked (Hayden's pick, 13 Dec)
@@ -200,6 +213,8 @@ export const u = stylex.create({
   nc: { display: 'inline-flex', alignItems: 'center', gap: space.s2, height: '24px', paddingLeft: '3px', paddingRight: space.s3, backgroundColor: 'transparent', color: color.text2, fontSize: size.xs, fontWeight: 600, whiteSpace: 'nowrap', flexShrink: 0, maxWidth: '160px', borderWidth: 0, fontFamily: 'inherit' },
   ncBtn: { cursor: 'pointer', backgroundColor: { default: 'transparent', ':hover': color.hover } },
   ncName: { overflow: 'hidden', textOverflow: 'ellipsis' },
+  when: { display: 'inline-flex', alignItems: 'center', gap: space.s2, height: '28px', paddingInline: space.s2, flexShrink: 0, borderWidth: 0, backgroundColor: { default: 'transparent', ':hover': color.hover }, color: color.text1, fontSize: size.sm, fontWeight: 600, fontFamily: 'inherit', whiteSpace: 'nowrap', cursor: 'pointer' },
+  whenNone: { color: color.text3 }, whenDone: { color: color.text3 }, whenLate: { color: color.late, display: 'inline-flex' },
   cal: { width: '34px', flexShrink: 0, display: 'inline-flex', flexDirection: 'column', textAlign: 'center', backgroundColor: color.raised, borderWidth: 0, padding: 0, fontFamily: 'inherit', color: color.text1, overflow: 'hidden' },
   calBtn: { cursor: 'pointer', backgroundColor: { default: color.raised, ':hover': color.raised2 } },
   calM: { display: 'block', fontSize: '9px', lineHeight: '13px', letterSpacing: '0.3px', backgroundColor: color.raised2, color: color.text2 },

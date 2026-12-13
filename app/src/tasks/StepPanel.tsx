@@ -9,7 +9,7 @@ import { Icon, Bin } from '../ui/parts';
 import { toast } from '../live';
 import { stepAct, addFile, removeFile, openFile, B } from './store';
 import { look, finished, overdue, people, when, rows, stageName, dateOf, type Flow, type Step, type Check } from './logic';
-import { Side, Pop, Avatar, CircleButton, NameChip, CalTile, stepCal, tapStep, LOOK, WhenPick, u } from './ui';
+import { Side, Pop, Avatar, CircleButton, NameChip, CalTile, stepCal, tapStep, LOOK, WhenPick, StepWhen, u } from './ui';
 import { ActLine } from './Line';
 import { StageDots } from './FlowView';
 import { useEd } from './ed';
@@ -41,8 +41,7 @@ export function StepPanel({ f, x, onClose, onOpenFlow, stuckNow, inline, focus, 
       <input {...stylex.props(s.title)} value={name} maxLength={120} aria-label="Step name" onChange={e => setName(e.target.value)} onBlur={() => { const n = name.trim(); if (n && n !== x.name) edit({ name: n }); else setName(x.name); }} onKeyDown={e => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur(); }} /></div>
     <div {...stylex.props(s.chips)}>
       <NameChip name={x.who} onClick={el => setMenu({ at: el, kind: 'who' })} />
-      {(x.needs_date || x.date) && !ed.tpl && <WhenPick date={x.date} title="Pick the date" onPick={v => edit({ date: v })}>{open => <CalTile d={x.date ? dateOf(x.date) : null} tone={lk === 'done' ? 'done' : late ? 'late' : x.date ? 'booked' : undefined} label="DATE" onClick={open} />}</WhenPick>}
-      {!(x.needs_date || x.date) && !ed.tpl && stepCal(f, x)}
+      {!ed.tpl && <StepWhen f={f} s={x} onPick={v => edit({ date: v })} />}
     </div>
     {lk === 'stuck' && !ed.tpl && <div {...stylex.props(s.stuckBox)}><Icon name="warn" px={14} />{x.reason || 'Urgent'}</div>}
     {lk === 'waiting' && !ed.tpl && si > 0 && <div {...stylex.props(s.banner)}><Icon name="clock" px={14} />Starts when {stageName(rs[si - 1], si - 1)} is done</div>}

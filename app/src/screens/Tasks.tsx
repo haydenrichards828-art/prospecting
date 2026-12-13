@@ -9,7 +9,7 @@ import { Icon, Back, Skeleton, Empty } from '../ui/parts';
 import { useBoards, PENDING, saveTpl, startFlow, reassignAll } from '../tasks/store';
 import { toast } from '../live';
 import { look, isReady, overdue, holding, finished, dueAt, type Flow, type Step, type Tpl } from '../tasks/logic';
-import { Tabs, Group, CircleButton, NameChip, stepCal, Avatar, Pop, WhenPick, whenTxt, u } from '../tasks/ui';
+import { Tabs, Group, CircleButton, NameChip, StepWho, StepWhen, stepCal, Avatar, Pop, WhenPick, whenTxt, u } from '../tasks/ui';
 import { FlowView, health, StageDots } from '../tasks/FlowView';
 import { StepPanel } from '../tasks/StepPanel';
 import { StartSheet } from '../tasks/Templates';
@@ -95,7 +95,7 @@ export function TaskRow({ f, s: x, onOpen }: { f: Flow; s: Step; onOpen: () => v
     <span {...stylex.props(s.taskWords)}><span {...stylex.props(s.taskName, finished(x) && s.taskDone)}>{x.name}</span>
       <span {...stylex.props(s.taskSub)}>{loose ? 'Single task' : f.address || f.name}{k === 'stuck' ? ` · ${x.reason || 'Urgent'}` : null}
         {(x.checks || []).length > 0 && ` · ${(x.checks || []).filter(c => c.done).length} of ${(x.checks || []).length}`}</span></span>
-    <NameChip name={x.who} />{stepCal(f, x)}
+    <StepWho f={f} s={x} /><StepWhen f={f} s={x} />
   </div>;
 }
 function MyTasks({ items, onOpen, searching, flows, onOpenFlow }: { items: X[]; onOpen: (x: X) => void; searching?: boolean; flows: Flow[]; onOpenFlow: (f: Flow) => void }) {

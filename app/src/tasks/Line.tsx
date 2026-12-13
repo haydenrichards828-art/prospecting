@@ -6,7 +6,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { color, size, space } from '../tokens.stylex';
 import { Icon } from '../ui/parts';
 import { look, rows, overdue, finished, newId, stageName, fill, when, stagesOf, fromStages, ACT, type Act, type Flow, type Step } from './logic';
-import { NameChip, stepCal, CircleButton, u } from './ui';
+import { NameChip, StepWho, StepWhen, stepCal, CircleButton, u } from './ui';
 import { useEd } from './ed';
 
 type Seg = 'done' | 'todo' | 'none';
@@ -89,7 +89,7 @@ function Block({ f, x, t, on, onOpen, grip }: { f: Flow; x: Step; t: string; on:
       <span {...stylex.props(l.name, (k === 'waiting' || k === 'skipped') && !ed.tpl && l.faint, k === 'done' && !ed.tpl && l.doneName)}>{x.name}</span>
       <span {...stylex.props(l.sub)}>{what}{checks.length > 0 && <span>{what ? ' · ' : ''}{checks.filter(c => c.done).length} of {checks.length}</span>}{files > 0 && <span {...stylex.props(l.clip)}><Icon name="clip" px={11} />{files}</span>}</span>
     </div>
-    <NameChip name={x.who} />{!ed.tpl && stepCal(f, x)}{grip}
+    <StepWho f={f} s={x} onPick={ed.tpl ? w => ed.save(f, f.steps.map(y => y.id === x.id ? { ...y, who: w } : y)) : undefined} />{!ed.tpl && <StepWhen f={f} s={x} />}{grip}
   </div>;
 }
 
