@@ -29,11 +29,12 @@ import { DropsBar } from './drops/bar';
 import { INT, startInt } from './integrations';
 import { WorkmailHost } from './screens/Integrations';
 import { SmsQRHost } from './ui/qr';
+const TasksScreen = lazy(() => import('./screens/Tasks').then(m => ({ default: m.TasksScreen })));
 const DropsScreen = lazy(() => import('./screens/Drops').then(m => ({ default: m.DropsScreen })));
 import { applyColours } from './colours';
 
-type Tab = 'calls' | 'board' | 'leads' | 'appraisal' | 'listed' | 'sold' | 'messages' | 'settings' | 'stats' | 'stock' | 'support' | 'drops';
-const TITLE: Record<Tab, string> = { calls: 'Calls', board: 'Pipeline', leads: 'Leads', appraisal: 'Appraisals', listed: 'Listings', sold: 'Sold', messages: 'Messages', settings: 'Settings', stats: 'Stats', stock: 'Stock', support: 'Support', drops: 'Card drops' };
+type Tab = 'calls' | 'board' | 'leads' | 'appraisal' | 'listed' | 'sold' | 'messages' | 'settings' | 'stats' | 'stock' | 'support' | 'drops' | 'tasks';
+const TITLE: Record<Tab, string> = { calls: 'Calls', board: 'Pipeline', leads: 'Leads', appraisal: 'Appraisals', listed: 'Listings', sold: 'Sold', messages: 'Messages', settings: 'Settings', stats: 'Stats', stock: 'Stock', support: 'Support', drops: 'Card drops', tasks: 'Tasks' };
 
 export default function App() {
   const q = new URLSearchParams(location.search);
@@ -60,7 +61,7 @@ export default function App() {
   useEffect(() => { const f = (e: Event) => toLead((e as CustomEvent).detail); addEventListener('v2lead', f); return () => removeEventListener('v2lead', f); });
   const toLead = (id: number) => { leads.refresh(); setSq(''); setTab('leads'); setPick({ lead: id }); };
   const who = (id?: number | null) => id == null ? undefined : (leads.data || []).find(x => x.id === id) || leads.more.find(x => x.id === id);
-  const lead = tab === 'calls' || tab === 'messages' || tab === 'settings' || tab === 'stats' || tab === 'support' || tab === 'drops' ? undefined : who(pick.lead), dealRow = !lead && pick.deal ? pipe.find(x => x.property_id === pick.deal) : undefined;
+  const lead = tab === 'calls' || tab === 'messages' || tab === 'settings' || tab === 'stats' || tab === 'support' || tab === 'drops' || tab === 'tasks' ? undefined : who(pick.lead), dealRow = !lead && pick.deal ? pipe.find(x => x.property_id === pick.deal) : undefined;
   const close = () => setPick({});
   if (q.get('view') === 'buttons') return <Buttons />;
   if (needsSignIn() || leads.signedOut) return <SignIn />;
@@ -73,10 +74,10 @@ export default function App() {
     { icon: 'msg', label: 'Messages', on: tab === 'messages' && !more, onClick: () => go('messages') },
     { icon: 'more', label: 'More', on: more || !['calls', 'messages', ...pipeTabs].includes(tab), onClick: () => setMore(true) }]} />;
   const moreItems = [{ icon: 'users', label: 'Leads', t: 'leads' }, { icon: 'appr', label: 'Appraisals', t: 'appraisal' }, { icon: 'house', label: 'Listings', t: 'listed' }, { icon: 'check', label: 'Sold', t: 'sold' },
-    { icon: 'house', label: 'Stock', t: 'stock' }, { icon: 'mail', label: 'Card drops', t: 'drops' }, { icon: 'chart', label: 'Stats', t: 'stats' }, { icon: 'help', label: 'Support', t: 'support' }, { icon: 'gear', label: 'Settings', t: 'settings' }]
+    { icon: 'house', label: 'Stock', t: 'stock' }, { icon: 'mail', label: 'Card drops', t: 'drops' }, { icon: 'check', label: 'Tasks', t: 'tasks' }, { icon: 'chart', label: 'Stats', t: 'stats' }, { icon: 'help', label: 'Support', t: 'support' }, { icon: 'gear', label: 'Settings', t: 'settings' }]
     .map(x => ({ icon: x.icon, label: x.label, on: tab === x.t, onClick: () => go(x.t as Tab) }))
     .concat([{ icon: 'eye', label: 'Colours', on: false, onClick: () => setEdit(true) }, { icon: 'back', label: 'Old version', on: false, onClick: () => { location.href = '../index.html?old=1' + (new URLSearchParams(location.search).get('demo') ? '#demo' : ''); } }]);
-  return <Frame title={searching ? 'Search' : TITLE[tab]} bottom={bottom} searching={searching} search={<SearchBox q={sq} setQ={setSq} />} onAdd={() => tab === 'stock' ? dispatchEvent(new Event('v2addlisting')) : openAdd(tab === 'calls' ? { kind: 'callback' } : tab === 'appraisal' ? { kind: 'appraisal' } : tab === 'listed' ? { kind: 'listed' } : tab === 'sold' ? { kind: 'sold' } : { kind: 'lead', side: 'seller' })} onBack={!searching && tab === 'calls' && cnav.view === 'call' ? () => setNav({ view: 'list' }) : undefined}
+  return <Frame title={searching ? 'Search' : TITLE[tab]} bottom={bottom} searching={searching} search={<SearchBox q={sq} setQ={setSq} />} onAdd={() => tab === 'stock' ? dispatchEvent(new Event('v2addlisting')) : tab === 'tasks' ? dispatchEvent(new Event('v2startflow')) : openAdd(tab === 'calls' ? { kind: 'callback' } : tab === 'appraisal' ? { kind: 'appraisal' } : tab === 'listed' ? { kind: 'listed' } : tab === 'sold' ? { kind: 'sold' } : { kind: 'lead', side: 'seller' })} onBack={!searching && tab === 'calls' && cnav.view === 'call' ? () => setNav({ view: 'list' }) : undefined}
     actions={searching ? null : tab === 'stock' ? <StockFilterButton /> : tab === 'drops' ? <DropsBar /> : tab === 'leads' ? <LeadFilterButton leads={leads.data || []} /> : tab === 'calls' ? <CallProgress /> : null}
     side={<><Brand />
       <NavItem icon="phone" label="Calls" on={tab === 'calls'} onClick={() => go('calls')} />
@@ -85,7 +86,7 @@ export default function App() {
       {!pShut && <NavItem label="Appraisals" sub on={tab === 'appraisal'} onClick={() => go('appraisal')} />}
       {!pShut && <NavItem label="Listings" sub on={tab === 'listed'} onClick={() => go('listed')} />}
       {!pShut && <NavItem label="Sold" sub on={tab === 'sold'} onClick={() => go('sold')} />}
-      <NavItem icon="house" label="Stock" on={tab === 'stock'} onClick={() => go('stock')} /><NavItem icon="mail" label="Card drops" on={tab === 'drops'} onClick={() => go('drops')} /><NavItem icon="msg" label="Messages" on={tab === 'messages'} onClick={() => go('messages')} /><NavItem icon="chart" label="Stats" on={tab === 'stats'} onClick={() => go('stats')} />
+      <NavItem icon="house" label="Stock" on={tab === 'stock'} onClick={() => go('stock')} /><NavItem icon="mail" label="Card drops" on={tab === 'drops'} onClick={() => go('drops')} /><NavItem icon="check" label="Tasks" on={tab === 'tasks'} onClick={() => go('tasks')} /><NavItem icon="msg" label="Messages" on={tab === 'messages'} onClick={() => go('messages')} /><NavItem icon="chart" label="Stats" on={tab === 'stats'} onClick={() => go('stats')} />
       <Grow />
       <NavItem icon="help" label="Support" on={tab === 'support'} onClick={() => go('support')} />
       <NavItem icon="gear" label="Settings" on={tab === 'settings'} onClick={() => go('settings')} />
@@ -105,6 +106,7 @@ export default function App() {
       : tab === 'calls' ? <CallsScreen onLead={toLead} />
       : tab === 'stock' ? leadsGate(<StockScreen store={leads} onLead={id => setPick({ lead: id })} />)
       : tab === 'stats' ? <StatsScreen />
+      : tab === 'tasks' ? <Suspense fallback={<Skeleton rows={6} />}><TasksScreen /></Suspense>
       : tab === 'drops' ? <Suspense fallback={<Skeleton rows={8} />}><DropsScreen /></Suspense>
       : tab === 'support' ? <SupportScreen from={TITLE[prevTab.current] || 'Calls'} onGo={t => go(t as Tab)} />
       : tab === 'settings' ? <SettingsScreen onGo={to => { if (to === 'booked') { go('calls'); setNav({ view: 'list' }); setTimeout(() => dispatchEvent(new Event('v2booked')), 300); } else { box.openOld = true; go('messages'); } }} />
