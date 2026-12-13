@@ -536,6 +536,10 @@
   align-items: start;
 }
 
+.x1qjc9v5:not(#\#):not(#\#):not(#\#) {
+  align-items: stretch;
+}
+
 .xamitd3:not(#\#):not(#\#):not(#\#) {
   align-self: center;
 }
@@ -558,6 +562,10 @@
 
 .xohmfeu:not(#\#):not(#\#):not(#\#) {
   animation-name: xb11x9y-B;
+}
+
+.xjyslct:not(#\#):not(#\#):not(#\#) {
+  appearance: none;
 }
 
 .xud4ty0:not(#\#):not(#\#):not(#\#) {
@@ -1186,10 +1194,6 @@
   grid-template-columns: 88px minmax(0, 1fr);
 }
 
-.x1p2kkm7:not(#\#):not(#\#):not(#\#) {
-  grid-template-columns: 90px 1fr;
-}
-
 .x4snb6g:not(#\#):not(#\#):not(#\#) {
   grid-template-columns: minmax(0, 1.5fr) minmax(330px, 1fr);
 }
@@ -1720,6 +1724,14 @@
   z-index: 80;
 }
 
+.xajoisn:focus-within:not(#\#):not(#\#):not(#\#) {
+  box-shadow: inset 3px 0 0 var(--p-accent);
+}
+
+.x1bqaal:focus-visible:not(#\#):not(#\#):not(#\#) {
+  outline-offset: -2px;
+}
+
 .x1oqui1x:disabled:not(#\#):not(#\#):not(#\#) {
   background-color: #0000;
 }
@@ -1734,6 +1746,10 @@
 
 .xtgyt42:disabled:not(#\#):not(#\#):not(#\#) {
   cursor: default;
+}
+
+.xijokvz:disabled:not(#\#):not(#\#):not(#\#) {
+  opacity: .5;
 }
 
 .x1kxnvfv:hover:not(#\#):not(#\#):not(#\#) {
@@ -2598,6 +2614,10 @@
 
 .x1m2p0i2:not(#\#):not(#\#):not(#\#):not(#\#) {
   padding-right: 32px;
+}
+
+.x1y0fnr0:not(#\#):not(#\#):not(#\#):not(#\#) {
+  padding-right: 4px;
 }
 
 .xges95c:not(#\#):not(#\#):not(#\#):not(#\#) {

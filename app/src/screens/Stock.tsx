@@ -5,6 +5,7 @@
 import * as stylex from '@stylexjs/stylex';
 import { Fragment, useEffect, useState, type ReactNode } from 'react';
 import { color, size, space } from '../tokens.stylex';
+import { Pop } from '../ui/pickers';
 import { Icon, Back, Sheet, Empty, GroupBar } from '../ui/parts';
 import { isDemo, send, toast, type Raw, type LeadStore } from '../live';
 import { matchLead, hasCriteria, ltype, priceShown, listingLine, pitch, smsLink, type Match } from '../matches';
@@ -52,18 +53,19 @@ function keep(t: Raw, F: F) {
   return true; }
 const count = (F: F) => F.type.length + (F.pmin || F.pmax ? 1 : 0) + (F.beds ? 1 : 0) + (F.baths ? 1 : 0) + (F.cars ? 1 : 0) + (F.land ? 1 : 0) + (F.kw.trim() ? 1 : 0);
 
-// the Filters button for the top bar
-let openFilters = () => {};
-export function StockFilterButton() { const s = useF(), n = count(s.f);
+// the Filters button for the top bar; it drops the filters down under itself (HAY-112: not a pop up)
+let shown: Raw[] = [];   // the homes on the Stock screen, so the drop can count what's left
+export function StockFilterButton() { const s = useF(), n = count(s.f), [at, setAt] = useState<HTMLElement | null>(null);
   return <div {...stylex.props(k.fb)}>{n > 0 && <button {...stylex.props(k.hbtn)} onClick={() => setF(blank())}>Clear</button>}
-    <button {...stylex.props(k.hbtn, n > 0 && k.hbtnOn)} onClick={() => openFilters()} aria-label="Filters"><Icon name="filter" px={14} />Filters{n > 0 && <span {...stylex.props(k.n)}>{n}</span>}</button></div>; }
+    <button {...stylex.props(k.hbtn, (n > 0 || at) && k.hbtnOn)} aria-expanded={!!at} onClick={e => setAt(at ? null : e.currentTarget)} aria-label="Filters"><Icon name="filter" px={14} />Filters{n > 0 && <span {...stylex.props(k.n)}>{n}</span>}</button>
+    {at && <FilterDrop at={at} onClose={() => setAt(null)} />}</div>; }
 
 let pendingOpen: number | null = null;
 export const openStock = (id: number) => { pendingOpen = id; };   // search opens a listing
 export function StockScreen({ store, onLead }: { store: LeadStore; onLead: (id: number) => void }) {
-  const s = useF(), [open, setOpen] = useState<number | null>(() => { const v = pendingOpen; pendingOpen = null; return v; }), [filt, setFilt] = useState(false), [add, setAdd] = useState(false), [, tick] = useState(0);
-  useEffect(() => { openFilters = () => setFilt(true); const a = () => setAdd(true); addEventListener('v2addlisting', a); return () => { openFilters = () => {}; removeEventListener('v2addlisting', a); }; }, []);
-  const listings: Raw[] = isDemo() ? demoListings() : store.listings, leads: Raw[] = isDemo() ? demoData.buyers : store.all();
+  const s = useF(), [open, setOpen] = useState<number | null>(() => { const v = pendingOpen; pendingOpen = null; return v; }), [add, setAdd] = useState(false), [, tick] = useState(0);
+  useEffect(() => { const a = () => setAdd(true); addEventListener('v2addlisting', a); return () => removeEventListener('v2addlisting', a); }, []);
+  const listings: Raw[] = shown = isDemo() ? demoListings() : store.listings, leads: Raw[] = isDemo() ? demoData.buyers : store.all();
   const first = listings.map(t => String(firstSeen(t) || '').slice(0, 10)).filter(Boolean).sort()[0] || '';
   const dom = (t: Raw) => { const d = days(t); if (d == null) return ''; if (d === 0) return 'Listed today'; const plus = first && String(firstSeen(t)).slice(0, 10) === first && !isDemo() ? '+' : ''; return `${d}${plus} day${d === 1 && !plus ? '' : 's'} on market`; };
   const reject = async (l: Raw, t: Raw) => { const prev = l.buy || {}, buy = { ...prev, no: [...new Set([...(prev.no || []), +t.id])] }; l.buy = buy; tick(n => n + 1);
@@ -74,7 +76,7 @@ export function StockScreen({ store, onLead }: { store: LeadStore; onLead: (id: 
   const body = t ? <Page t={t} by={buyersFor(t, leads)} dom={dom(t)} onBack={() => setOpen(null)} onLead={onLead} onReject={l => reject(l, t)} />
     : !listings.length ? <Empty line="No properties yet" action="Add a property" onClick={() => setAdd(true)} />
     : <List ts={listings.filter(x => keep(x, s.f))} grp={s.grp} leads={leads} dom={dom} onOpen={setOpen} onClear={() => setF(blank())} />;
-  return <>{body}{filt && <FilterSheet listings={listings} onClose={() => setFilt(false)} />}{add && <ListingSheet onClose={() => setAdd(false)} onSaved={() => { setAdd(false); store.refresh(); }} />}</>;
+  return <>{body}{add && <ListingSheet onClose={() => setAdd(false)} onSaved={() => { setAdd(false); store.refresh(); }} />}</>;
 }
 
 function List({ ts, grp, leads, dom, onOpen, onClear }: { ts: Raw[]; grp: string; leads: Raw[]; dom: (t: Raw) => string; onOpen: (id: number) => void; onClear: () => void }) {
@@ -154,22 +156,29 @@ function Viewer({ ps, i, onClose }: { ps: string[]; i: number; onClose: () => vo
     <div {...stylex.props(k.vs)}>{ps.map((u, j) => <button key={j} {...stylex.props(k.vsb, j === n && k.vsOn)} onClick={() => setN(j)}><img src={u} alt="" loading="lazy" {...stylex.props(k.img)} /></button>)}</div></div>;
 }
 
-// Filters (js/55): sort, type, price, size, keywords; the list behind updates as you tap
-function FilterSheet({ listings, onClose }: { listings: Raw[]; onClose: () => void }) {
-  const s = useF(), F = s.f, n = listings.filter(t => keep(t, F)).length;
-  const Row = ({ label, children }: { label: string; children: ReactNode }) => <div {...stylex.props(k.fr)}><span {...stylex.props(k.fl)}>{label}</span><div {...stylex.props(k.fv)}>{children}</div></div>;
-  const sel = (key: string, value: string, opts: [string, string][], on: (v: string) => void) => <select aria-label={key} {...stylex.props(k.sel)} value={value} onChange={e => on(e.target.value)}>{opts.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>;
-  const num = (key: 'beds' | 'baths' | 'cars', label: string) => sel(label, F[key] ? (F[('x' + key) as 'xbeds'] ? 'x' : 'm') + F[key] : '0', [['0', label + ': Any'], ...[1, 2, 3, 4, 5].map(n2 => ['m' + n2, `${label}: ${n2}+`] as [string, string]), ...[1, 2, 3, 4, 5].map(n2 => ['x' + n2, `${label}: exactly ${n2}`] as [string, string])],
-    v => setF({ [key]: +v.slice(1) || 0, ['x' + key]: v[0] === 'x' } as Partial<F>));
-  return <Sheet title="Filters" onClose={onClose}>
-    <Row label="Sort"><div {...stylex.props(k.seg)}>{[['agent', 'By agent'], ['new', 'Newest']].map(([v, l]) => <button key={v} aria-pressed={s.grp === v} {...stylex.props(k.sg, s.grp === v && k.sgOn)} onClick={() => setGrp(v)}>{l}</button>)}</div></Row>
-    <Row label="Type"><div {...stylex.props(k.seg)}>{TYPES.map(([v]) => <button key={v} aria-pressed={F.type.includes(v)} {...stylex.props(k.sg, F.type.includes(v) && k.sgOn)} onClick={() => { const a = F.type.includes(v) ? F.type.filter(x => x !== v) : [...F.type, v]; setF({ type: a.length === TYPES.length ? [] : a }); }}>{v}</button>)}</div></Row>
-    <Row label="Price"><div {...stylex.props(k.seg)}>{sel('Min price', String(F.pmin), [['0', 'No min'], ...PRICES.map(v => [String(v), money(v)] as [string, string])], v => setF({ pmin: +v, pmax: F.pmax && +v > F.pmax ? 0 : F.pmax }))}
-      {sel('Max price', String(F.pmax), [['0', 'No max'], ...PRICES.map(v => [String(v), money(v)] as [string, string])], v => setF({ pmax: +v, pmin: F.pmin && +v && +v < F.pmin ? 0 : F.pmin }))}</div></Row>
-    <Row label="Size"><div {...stylex.props(k.seg)}>{num('beds', 'Beds')}{num('baths', 'Baths')}{num('cars', 'Cars')}{sel('Land', String(F.land), LANDS.map(v => [String(v), v ? `Land: ${v}+ m²` : 'Land: Any'] as [string, string]), v => setF({ land: +v }))}</div></Row>
-    <Row label="Keywords"><input type="search" {...stylex.props(k.sel, k.kw)} placeholder="Street, waterfront, agent" aria-label="Keywords" value={F.kw} onChange={e => setF({ kw: e.target.value })} autoComplete="off" /></Row>
-    <div {...stylex.props(k.seg)}>{count(F) > 0 && <button {...stylex.props(k.sg, k.flex)} onClick={() => setF(blank())}>Clear all</button>}<button {...stylex.props(k.sg, k.flex, n ? k.sgOn : null)} onClick={onClose}>{n ? `Show ${n} home${n === 1 ? '' : 's'}` : 'No homes match'}</button></div>
-  </Sheet>;
+// Filters (js/55) as a drop under the button (HAY-112): an icon in front of each row instead of a word; the list behind
+// updates as you tap. Sort, type, price, then beds, baths, cars and land, then words.
+const NUMS = [1, 2, 3, 4, 5];
+function FilterDrop({ at, onClose }: { at: HTMLElement; onClose: () => void }) {
+  const s = useF(), F = s.f, n = shown.filter(t => keep(t, F)).length, on = count(F) > 0;
+  const line = (icon: string, label: string, body: ReactNode) => <div {...stylex.props(k.dl)} role="group" aria-label={label}><span {...stylex.props(k.dt)} title={label}><Icon name={icon} px={16} /></span>{body}</div>;
+  const pick = (icon: string, label: string, value: string, opts: [string, string][], set: (v: string) => void) =>
+    <label key={label} {...stylex.props(k.pk)} title={label}><Icon name={icon} px={14} /><select aria-label={label} {...stylex.props(k.ps)} value={value} onChange={e => set(e.target.value)}>{opts.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></label>;
+  const num = (key: 'beds' | 'baths' | 'cars', icon: string, label: string) => pick(icon, label, F[key] ? (F[('x' + key) as 'xbeds'] ? 'x' : 'm') + F[key] : '0',
+    [['0', 'Any'], ...NUMS.map(v => ['m' + v, v + '+'] as [string, string]), ...NUMS.map(v => ['x' + v, v + ' only'] as [string, string])], v => setF({ [key]: +v.slice(1) || 0, ['x' + key]: v[0] === 'x' } as Partial<F>));
+  const prices = (none: string) => [['0', none], ...PRICES.map(v => [String(v), money(v)] as [string, string])] as [string, string][];
+  return <Pop at={at} onClose={onClose} label="Filters" w={380}>
+    {line('sort', 'Sort', <div {...stylex.props(k.seg, k.grow)}>{[['agent', 'Agent'], ['new', 'Newest']].map(([v, l]) => <button key={v} aria-pressed={s.grp === v} {...stylex.props(k.sg, k.dsg, k.flex, s.grp === v && k.sgOn)} onClick={() => setGrp(v)}>{l}</button>)}</div>)}
+    {line('house', 'Type', <div {...stylex.props(k.seg, k.grow, k.nowrap)}>{TYPES.map(([v]) => <button key={v} aria-pressed={F.type.includes(v)} {...stylex.props(k.sg, k.dsg, k.flex, F.type.includes(v) && k.sgOn)} onClick={() => { const a = F.type.includes(v) ? F.type.filter(x => x !== v) : [...F.type, v]; setF({ type: a.length === TYPES.length ? [] : a }); }}>{v}</button>)}</div>)}
+    {line('trend', 'Price', <div {...stylex.props(k.seg, k.grow, k.nowrap)}>
+      {pick('down', 'Min price', String(F.pmin), prices('Min'), v => setF({ pmin: +v, pmax: F.pmax && +v > F.pmax ? 0 : F.pmax }))}
+      {pick('up', 'Max price', String(F.pmax), prices('Max'), v => setF({ pmax: +v, pmin: F.pmin && +v && +v < F.pmin ? 0 : F.pmin }))}</div>)}
+    <div {...stylex.props(k.seg, k.nowrap)} role="group" aria-label="Size">{num('beds', 'bed', 'Beds')}{num('baths', 'bath', 'Baths')}{num('cars', 'car', 'Cars')}
+      {pick('land', 'Land', String(F.land), LANDS.map(v => [String(v), v ? v + '+ m²' : 'Any'] as [string, string]), v => setF({ land: +v }))}</div>
+    <label {...stylex.props(k.pk, k.kwb)}><Icon name="search" px={14} /><input type="search" {...stylex.props(k.ps)} placeholder="Street, waterfront, agent" aria-label="Keywords" value={F.kw} onChange={e => setF({ kw: e.target.value })} autoComplete="off" /></label>
+    <div {...stylex.props(k.seg, k.nowrap)}>{on && <button {...stylex.props(k.sg, k.dsg, k.flex)} onClick={() => setF(blank())}>Clear all</button>}
+      <button {...stylex.props(k.sg, k.dsg, k.flex, n ? k.sgOn : null)} onClick={onClose}>{n ? `${n} home${n === 1 ? '' : 's'}` : 'No homes match'}</button></div>
+  </Pop>;
 }
 
 // Add a Dignam listing (index.html openListing, saveListing)
@@ -267,15 +276,19 @@ const k = stylex.create({
   vs: { gridColumn: '1 / -1', gridRow: 3, display: 'flex', gap: '4px', overflowX: 'auto', paddingInline: space.s5 },
   vsb: { position: 'relative', flexShrink: 0, width: '96px', height: '64px', padding: 0, borderWidth: 0, opacity: 0.5, cursor: 'pointer', backgroundColor: color.surface },
   vsOn: { opacity: 1, outline: `2px solid ${color.accent}`, outlineOffset: '-2px' },
-  fr: { display: 'grid', gridTemplateColumns: '90px 1fr', alignItems: 'center', gap: space.s3 },
-  fl: { fontSize: size.sm, fontWeight: 600, color: color.text2 },
-  fv: { minWidth: 0 },
   seg: { display: 'flex', gap: '2px', flexWrap: 'wrap' },
   sg: { height: '40px', paddingInline: space.s3, borderWidth: 0, backgroundColor: { default: color.raised2, ':hover': color.hover }, color: color.text1, fontSize: size.sm, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' },
   sgOn: { backgroundColor: { default: color.accent, ':hover': color.accentHover }, color: color.onColour },
   flex: { flex: '1 1 0' },
+  // the filter drop (HAY-112): 36px rows, a dark icon tile in front, controls joined 2px apart
+  dl: { display: 'flex', gap: '2px', alignItems: 'stretch' },
+  dt: { width: '36px', height: '36px', flexShrink: 0, display: 'grid', placeItems: 'center', backgroundColor: color.surface, color: color.accentText },
+  dsg: { height: '36px', minWidth: 0, paddingInline: space.s2, ':focus-visible': { outline: `2px solid ${color.accent}`, outlineOffset: '-2px' }, ':disabled': { opacity: 0.5, cursor: 'default' } },
+  nowrap: { flexWrap: 'nowrap' },
+  pk: { flex: '1 1 0', minWidth: 0, height: '36px', display: 'flex', alignItems: 'center', gap: space.s2, paddingLeft: space.s3, backgroundColor: { default: color.surface, ':hover': color.hover }, color: color.accentText, boxShadow: { default: 'none', ':focus-within': `inset 3px 0 0 ${color.accent}` }, cursor: 'pointer' },
+  ps: { flexGrow: 1, minWidth: 0, height: '100%', paddingInline: 0, paddingRight: space.s2, borderWidth: 0, outline: 'none', backgroundColor: 'transparent', color: color.text1, fontSize: size.sm, fontFamily: 'inherit', colorScheme: 'dark', cursor: 'pointer', appearance: 'none' },
+  kwb: { flex: 'none', cursor: 'text' },
   sel: { flex: '1 1 0', minWidth: 0, height: '40px', paddingInline: space.s3, borderWidth: 0, outline: 'none', backgroundColor: color.surface, boxShadow: { default: 'none', ':focus': `inset 3px 0 0 ${color.accent}` }, color: color.text1, fontSize: size.sm, fontFamily: 'inherit', colorScheme: 'dark', boxSizing: 'border-box', width: '100%' },
-  kw: { width: '100%' },
   bad: { boxShadow: `inset 3px 0 0 ${color.badText}` },
   ta: { height: '80px', paddingBlock: space.s3, resize: 'none' },
   g2: { display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '2px' }, g3: { display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '2px' }, g5: { display: 'grid', gridTemplateColumns: '1.4fr 1fr 1fr 1fr 1fr', gap: '2px' },

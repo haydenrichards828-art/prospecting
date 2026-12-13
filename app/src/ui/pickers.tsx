@@ -33,10 +33,11 @@ const s = stylex.create({
   s1: { height: '28px', paddingInline: space.s3, borderWidth: 0, backgroundColor: { default: color.surface, ':hover': color.hover }, color: color.text1, fontSize: size.xs, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' },
 });
 
-export function Pop({ at, onClose, children, label }: { at: HTMLElement; onClose: () => void; children: React.ReactNode; label: string }) {
-  const r = at.getBoundingClientRect(), left = Math.max(8, Math.min(r.left, innerWidth - 316)), top = r.bottom + 300 > innerHeight ? Math.max(8, r.top - 304) : r.bottom + 4;
+// w: a wider drop (Stock filters); it lines up with the button's right edge and never runs off a phone screen
+export function Pop({ at, onClose, children, label, w }: { at: HTMLElement; onClose: () => void; children: React.ReactNode; label: string; w?: number }) {
+  const r = at.getBoundingClientRect(), wd = w ? Math.min(w, innerWidth - 16) : 300, left = w ? Math.max(8, Math.min(r.right - wd, innerWidth - wd - 8)) : Math.max(8, Math.min(r.left, innerWidth - 316)), top = r.bottom + 300 > innerHeight ? Math.max(8, r.top - 304) : r.bottom + 4;
   return <><div {...stylex.props(s.shade)} onClick={onClose} />
-    <div role="dialog" aria-label={label} {...stylex.props(s.pop)} style={{ top, left }} onKeyDown={e => { if (e.key === 'Escape') { e.stopPropagation(); onClose(); } }}>{children}</div></>;
+    <div role="dialog" aria-label={label} {...stylex.props(s.pop)} style={{ top, left, width: wd }} onKeyDown={e => { if (e.key === 'Escape') { e.stopPropagation(); onClose(); } }}>{children}</div></>;
 }
 
 const TZ = 'Australia/Sydney';
