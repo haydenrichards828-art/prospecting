@@ -73,12 +73,15 @@ export type LeadStore = Load<Lead[]> & { raw: (id: number) => Raw | undefined; c
 export type { Raw };
 
 // a change: shown at once, sent with a key so a resend never saves twice (api_ops), put back if the server says no
+const READS = new Set(['list', 'leads', 'drops', 'today', 'callbacks', 'elists', 'overview', 'pipeline']);
 const EDITS = new Set(['set_value', 'set_tags', 'delete_lead', 'delete_pipeline', 'restore_trash', 'houses', 'house', 'blds']);   // these live in the edits function
 const INTEG = new Set(['fu_time', 'building_sales']);   // the integrations function (its list and save go by name: send(x, b, { fn: 'integrations' }))
 const EXTRA = new Set(['street_update', 'referrals', 'save_partner', 'archive_partner', 'save_referral', 'log_send']);   // the extra function (the current app's api2)
 const NOTES = new Set(['edit_lead_note', 'add_note', 'upload_url', 'attach', 'unattach', 'files']);   // and these in the notes function
 export async function send(action: string, body: Raw, opt: boolean | { keepalive?: boolean; fn?: string } = false) {
-  const op = 'v' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10), o = typeof opt === 'boolean' ? { keepalive: opt } : opt, keepalive = !!o.keepalive;
+  // 13 Dec: reads carry no op key. The server's once() saves a copy of each answer, and a compressed (large) answer
+  // can't be read back there, so the call list came back with no rows
+  const op = READS.has(action) ? undefined : 'v' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10), o = typeof opt === 'boolean' ? { keepalive: opt } : opt, keepalive = !!o.keepalive;
   const fn = o.fn || (EDITS.has(action) ? 'edits' : NOTES.has(action) ? 'notes' : INTEG.has(action) ? 'integrations' : EXTRA.has(action) ? 'extra' : 'api');
   let r: Response;
   try { r = await fetch(API.replace(/\/api$/, '/' + fn), { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-session': localStorage.getItem('dp_token') || '' }, body: JSON.stringify({ action, ...body, op }), keepalive }); }
