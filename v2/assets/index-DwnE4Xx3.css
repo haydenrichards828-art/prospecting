@@ -1038,10 +1038,6 @@
   grid-template-columns: 40px repeat(10, 1fr);
 }
 
-.xbsb9fi:not(#\#):not(#\#):not(#\#) {
-  grid-template-columns: 48px minmax(160px, 1fr) minmax(160px, 1.2fr) auto;
-}
-
 .xkx9gva:not(#\#):not(#\#):not(#\#) {
   grid-template-columns: 48px minmax(160px, 1fr) minmax(160px, 1.2fr) minmax(120px, .8fr) 16px;
 }

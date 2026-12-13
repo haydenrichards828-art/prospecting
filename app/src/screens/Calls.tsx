@@ -10,7 +10,6 @@ import { openAdd } from '../ui/addperson';
 import { EditContact } from '../calls/contact';
 import { ElistPane, OhDial, ImportSheet, demoElists } from '../calls/openhomes';
 import { AreaSheet } from '../calls/area';
-import { NNPane, useNN } from '../calls/nophone';
 import { openId4me } from '../calls/id4me';
 import { svGet, svDate } from '../calls/streetview';
 import { openText } from '../ui/textsheet';
@@ -234,7 +233,6 @@ function Rail({ c }: { c: Calls }) {
   const subs = [...sb.entries()].sort((a, b) => a[1].best - b[1].best || a[0].localeCompare(b[0]));
   const sol = sel.filter(r => !r.campaign && (r.signals || []).includes('probate') && left(r)).length, ll = lls ? lls.filter(r => !r.callback && left(r)).length : null;
   const cbN = c.callbacks.filter(x => !x.done && !x.today_outcome).length, buyers = c.el.filter(x => !x.archived), fin = c.el.filter(x => x.archived), bl = (x: Raw) => Math.max(0, (x.total || 0) - (x.done || 0));
-  const nnRows = useNN();
   const act = nav.nn ? 'nn' : nav.elist != null ? 'oh' : nav.lsub === 'Call backs' ? 'cb' : c.type === 'landlord' ? 'll' : nav.lsub === SOL_GROUP ? 'sol' : 'g:' + nav.lsub, actSec = act.startsWith('g:') ? (camps.has(nav.lsub || '') ? 'radius' : 'suburbs') : '';
   let open: Record<string, boolean> = {}; try { open = JSON.parse(localStorage.getItem(R22) || '{}') || {}; } catch { /* none */ }
   const isOpen = (k: string) => k in open ? !!open[k] : actSec === k;
@@ -263,7 +261,6 @@ function Rail({ c }: { c: Calls }) {
     {has(sum(subs.map(x => x[1].n)), 'suburbs') && <Sec k="suburbs" label="Suburbs" n={sum(subs.map(x => x[1].n))}>
       {subs.length > 8 && <input type="search" placeholder="Find a suburb" aria-label="Find a suburb" value={q} onChange={e => setQ(e.target.value)} {...stylex.props(s.subQ)} autoComplete="off" />}
       {subTop.map(([k, x]) => <Row key={k} k={'g:' + k} label={k} n={x.n} />)}{q && !subTop.length && <span {...stylex.props(s.dash, s.railPad)}>No suburb matches</span>}</Sec>}
-    {(nnRows.length > 0 || act === 'nn') && <Row k="nn" label="Needs a number" n={nnRows.length} icon="search" list />}
     {has(sol, 'sol') && <Row k="sol" label="Solicitors" n={sol} icon="scale" />}
     {has(ll, 'll') && <Row k="ll" label="Landlords" n={ll} icon="key" />}
   </nav>;
@@ -310,11 +307,10 @@ function CallList({ c }: { c: Calls }) {
     const g = callGroups(r); if (g.length) return [(LABEL[g[0].o] || g[0].o) + (g[0].n > 1 ? ' ×' + g[0].n : ''), 'You · ' + dayMon(g[0].at)];
     const d = (r.crm_notes || []).filter((n: Raw) => n.on).sort((a: Raw, b: Raw) => String(b.on).localeCompare(String(a.on)))[0]; if (d) return ['Dignam', new Date(d.on).toLocaleDateString('en-AU', { month: 'long', year: 'numeric' }) + (d.by ? ' · ' + d.by : '')];
     return ['', '']; };
-  const nn = useNN();
-  if (!all.length && !c.el.length && !nn.length) return <Empty line="No list yet for today" action="Build it now" onClick={buildNow} />;
+  if (!all.length && !c.el.length) return <Empty line="No list yet for today" action="Build it now" onClick={buildNow} />;
   return <div {...stylex.props(s.list)}>
     <Rail c={c} />
-    {nav.nn ? <NNPane /> : nav.elist != null ? <ElistPane c={c} id={nav.elist} s0={s} /> : <div {...stylex.props(s.lm)}>
+    {nav.elist != null ? <ElistPane c={c} id={nav.elist} s0={s} /> : <div {...stylex.props(s.lm)}>
       {left > 0 && <button {...stylex.props(s.go)} onClick={start}><Icon name="phone" px={20} /><b {...stylex.props(s.grow, s.left0)}>Start calling</b><span>{left} left</span></button>}
       <div {...stylex.props(s.rows)} aria-label="Call list">
         {rows.map((r, ix) => { const ws = r.callback ? 'Call back ' + dayMon(r.callback_at) : (whyRows(r)[0]?.text || ''), [lt, ls] = last(r), u = aerialUrl(r, 240, 240);
