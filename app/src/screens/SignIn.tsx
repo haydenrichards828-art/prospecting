@@ -2,7 +2,7 @@
 import * as stylex from '@stylexjs/stylex';
 import { useEffect, useState } from 'react';
 import { color, size, space } from '../tokens.stylex';
-import { Icon } from '../ui/parts';
+import { Icon, Logo } from '../ui/parts';
 import { send } from '../live';
 
 export const needsSignIn = () => { const q = new URLSearchParams(location.search); let tok = ''; try { tok = localStorage.getItem('dp_token') || ''; } catch { /* private */ }
@@ -15,7 +15,7 @@ export function SignIn() {
     setBusy(true); try { const r = await send('login', { password: pw }); localStorage.setItem('dp_token', r.token); location.reload(); } catch (x) { setBusy(false); setErr((x as Error).message); } };
   const demo = () => { const u = new URL(location.href); u.searchParams.set('demo', '1'); location.href = u.toString(); };
   return <div {...stylex.props(s.wrap)}><form {...stylex.props(s.box)} onSubmit={go}>
-    <div {...stylex.props(s.brand)}><span {...stylex.props(s.logo)}><Icon name="house" px={16} /></span>Prospect</div>
+    <div {...stylex.props(s.brand)}><Logo px={26} />Prospect</div>
     <input {...stylex.props(s.in)} type="text" autoCapitalize="off" autoCorrect="off" spellCheck={false} autoComplete={has ? 'current-password' : 'new-password'} autoFocus placeholder={has ? 'Password' : 'New password, 10 or more characters'} aria-label="Password" value={pw} onChange={e => { setErr(''); setPw(e.target.value); }} />
     {!has && <input {...stylex.props(s.in)} type="text" autoCapitalize="off" autoCorrect="off" spellCheck={false} autoComplete="new-password" placeholder="Confirm password" aria-label="Confirm password" value={pw2} onChange={e => { setErr(''); setPw2(e.target.value); }} />}
     {err && <div {...stylex.props(s.err)} role="alert"><Icon name="warn" />{err}</div>}

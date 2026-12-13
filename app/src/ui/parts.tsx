@@ -81,7 +81,12 @@ export function MoreSheet({ items, onClose }: { items: { icon: string; label: st
 // the sidebar can fold to icons only (Hayden, 13 Dec); the button by the name folds and unfolds it
 const Mini = createContext<{ mini: boolean; setMini: (v: boolean) => void }>({ mini: false, setMini: () => {} });
 export const Brand = () => { const { mini } = useContext(Mini);
-  return <div {...stylex.props(f.brand, mini && f.navMini)}><span {...stylex.props(f.logo)}><Icon name="house" px={14} /></span>{!mini && 'Prospect'}</div>; };
+  return <div {...stylex.props(f.brand, mini && f.navMini)}><Logo />{!mini && 'Prospect'}</div>; };
+// the Prospect logo, the same drawing as the current app (js/05 LOGO2): a house in a speech bubble
+export const Logo = ({ px = 22 }: { px?: number }) => <svg width={px} height={px} viewBox="0 0 24 24" aria-hidden="true" style={{ flex: 'none' }}>
+  <rect x="2" y="2.2" width="20" height="15.6" rx="4.2" fill="#3b82f6" /><path d="M5.2 16.8 4.4 22.4 10.6 17.4z" fill="#3b82f6" stroke="#3b82f6" strokeWidth="1" strokeLinejoin="round" />
+  <rect x="15.3" y="5.3" width="1.7" height="3.4" rx=".4" fill="#fff" /><path d="M5.8 9.9 12 5l6.2 4.9" fill="none" stroke="#fff" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+  <path d="M6.9 9.4 12 5.4l5.1 4v6.3H6.9z" fill="#fff" /><path d="M10.5 15.7v-4a.4.4 0 0 1 .4-.4h2.2a.4.4 0 0 1 .4.4v4z" fill="#3b82f6" /></svg>;
 // at the bottom of the sidebar (Hayden, 13 Dec): fold to icons only, or open again
 export const MiniToggle = () => { const { mini, setMini } = useContext(Mini);
   return <button {...stylex.props(f.nav, mini && f.navMini)} onClick={() => setMini(!mini)} aria-label={mini ? 'Show the sidebar' : 'Icons only'} title={mini ? 'Show the sidebar' : 'Icons only'}>

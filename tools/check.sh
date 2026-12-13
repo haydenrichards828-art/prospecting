@@ -24,7 +24,7 @@ for f in $(git diff --name-only origin/main -- v2.css 'js/*.js' 2>/dev/null; git
   [ -f "$f" ] || continue; was=$(git show origin/main:index.html 2>/dev/null | grep -o "$f?v=[0-9]*"); now=$(grep -o "$f?v=[0-9]*" index.html)
   if [ -z "$now" ]; then [ "$f" = js/README.md ] || { echo "   X $f is not loaded by index.html"; ok=0; }; elif [ "$was" = "$now" ]; then echo "   X $f changed but index.html still loads $now"; ok=0; fi; done; echo "   checked"
 echo "7. Version numbers";    grep -o '\(js/[0-9a-z-]*\.js\|v2\.css\)?v=[0-9]*' index.html | sed 's/.*?//' | sort | uniq -c
-echo "17. Backup paths hold: demo sends nothing, expired sign in, server down, refused change, no signal (tools/fallbacks.js)"; $W node tools/fallbacks.js || ok=0
+echo "17. Backup paths hold: demo sends nothing, expired sign in, server down, refused change, no signal, server replay copies (tools/fallbacks.js)"; $W node tools/fallbacks.js || ok=0
 echo "18. No database change file wipes linked tables (truncate, cascade, drop table need Hayden's yes and an ALLOW line)"
 for f in supabase/migrations/*.sql; do grep -qiE "^--.*ALLOW-DESTRUCTIVE" "$f" && continue; if grep -vE "^\s*--" "$f" | grep -qiE "truncate|on delete cascade|drop table|\bcascade\b"; then echo "   X $f"; ok=0; fi; done; echo "   checked"
 echo "19. Rebuild parity: every request the current app sends is done, still current, or dropped with Hayden's yes (tools/parity.js)"; node tools/parity.js || ok=0
