@@ -84,7 +84,7 @@ export function CalTile({ d, tone, label, onClick }: { d: number | Date | null; 
     : <span {...stylex.props(u.cal)} title={title}>{body}</span>; }
 export function WhenPick({ date, title, onPick, children }: { date?: string; title: string; onPick: (v: string) => void; children: (open: (el: HTMLElement) => void) => ReactNode }) {
   const [at, setAt] = useState<HTMLElement | null>(null);
-  return <>{children(setAt)}{at && <TimeWheel at={at} title={title} day={date?.slice(0, 10)} iso={date && date.length > 10 ? new Date(date).toISOString() : undefined} past label="Set" onSkip={d => { setAt(null); onPick(d); }} onGo={v => { setAt(null); onPick(v); }} onClose={() => setAt(null)} />}</>; }
+  return <>{children(setAt)}{at && <TimeWheel at={at} title={title} day={date?.slice(0, 10)} iso={date && date.length > 10 ? new Date(date).toISOString() : undefined} past allDay auto fresh={!date} onGo={v => { setAt(null); onPick(v); }} onClose={() => setAt(null)} />}</>; }
 export const whenTxt = (d: string) => { const t = dateOf(d); return t.toLocaleDateString('en-AU', { weekday: 'short', day: 'numeric', month: 'short' }).replace(',', '') + (d.length > 10 ? ' ' + t.toLocaleTimeString('en-AU', { hour: 'numeric', minute: '2-digit' }).replace(' ', '').toLowerCase() : ''); };
 // a step's person and date are buttons wherever they show (Hayden, 14 Dec): tap the name to give it to someone,
 // tap the date for the wheel. The date is a calendar icon and the day in words, like the follow up button.

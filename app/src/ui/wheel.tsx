@@ -23,6 +23,7 @@ const s = stylex.create({
   col: { position: 'relative', flex: '1', overflowY: 'auto', scrollSnapType: 'y mandatory', scrollbarWidth: 'none', outline: 'none',
     maskImage: 'linear-gradient(transparent, currentColor 30%, currentColor 70%, transparent)', WebkitMaskImage: 'linear-gradient(transparent, currentColor 30%, currentColor 70%, transparent)' },
   day: { flex: '2.4' },
+  hourWide: { flex: '1.5' }, off: { opacity: 0.25 },
   pad: { display: 'block', height: '72px' },
   item: { height: '36px', lineHeight: '36px', textAlign: 'center', scrollSnapAlign: 'center', fontSize: '15px', color: color.text3, cursor: 'pointer', whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums', userSelect: 'none' },
   on: { color: color.text1, fontWeight: 700 },
@@ -33,31 +34,32 @@ const s = stylex.create({
 });
 
 type Col = { name: string; items: [string | number, string][] };
-export function TimeWheel({ at, title, iso, day, auto, fresh, past, label = 'Book', onGo, onSkip, onClose }: { at: HTMLElement; title: string; iso?: string; day?: string; auto?: boolean; fresh?: boolean; past?: boolean; label?: string;
+export function TimeWheel({ at, title, iso, day, auto, fresh, past, allDay, label = 'Book', onGo, onSkip, onClose }: { at: HTMLElement; title: string; iso?: string; day?: string; auto?: boolean; fresh?: boolean; past?: boolean; allDay?: boolean; label?: string;
   onGo: (localSydney: string) => void; onSkip?: (day: string) => void; onClose: () => void }) {
   const today = sydInput(new Date()).slice(0, 10);
   const start = (() => { let k = day, h = 10, mi = 0;
     if (!k && iso) { const v = sydInput(new Date(iso)); k = v.slice(0, 10); h = +v.slice(11, 13); mi = +v.slice(14, 16); mi = MINS.includes(mi) ? mi : Math.min(45, Math.round(mi / 15) * 15); }
+    if (allDay && !iso) h = -1;   // a day with no time starts on All day
     if (!k || (k < today && !past)) k = addDays(today, 1);
     return { k, h, mi }; })();
   const days = useRef<string[]>((() => { const d: string[] = []; if (start.k < today) for (let x = start.k; x < today; x = addDays(x, 1)) d.push(x); for (let i = 0; i < DAYS; i++) d.push(addDays(today, i)); if (!d.includes(start.k)) d.push(start.k); return d; })()).current;
   const cols: Col[] = [
     { name: 'Day', items: days.map(x => [x, x === today ? 'Today' : x === addDays(today, 1) ? 'Tomorrow' : dayTxt(x)]) },
-    { name: 'Hour', items: [...Array(24).keys()].map(x => [x, String(x % 12 || 12)]) },   // the whole day in order, so 11 then 12 turns AM into PM
+    { name: 'Hour', items: [...(allDay ? [[-1, 'All day'] as [number, string]] : []), ...[...Array(24).keys()].map(x => [x, String(x % 12 || 12)] as [number, string])] },   // the whole day in order, so 11 then 12 turns AM into PM
     { name: 'Minutes', items: MINS.map(x => [x, pad(x)]) },
     { name: 'AM or PM', items: [['am', 'AM'], ['pm', 'PM']] }];
   const [v, setV] = useState<(string | number)[]>([start.k, start.h, start.mi, start.h < 12 ? 'am' : 'pm']);
   const vr = useRef(v); vr.current = v;
   const els = useRef<(HTMLDivElement | null)[]>([]), boxRef = useRef<HTMLDivElement>(null);
-  const local = (x = vr.current) => `${x[0]}T${pad(+x[1])}:${pad(+x[2])}`;
+  const local = (x = vr.current) => +x[1] < 0 ? String(x[0]) : `${x[0]}T${pad(+x[1])}:${pad(+x[2])}`;
   const first = useRef(local());
 
   const to = (c: number, i: number, smooth: boolean) => { const el = els.current[c]; if (!el) return; i = Math.max(0, Math.min(cols[c].items.length - 1, i)); el.scrollTo({ top: i * ROW, behavior: smooth ? 'smooth' : 'auto' }); pick(c, i); };
   const idx = (c: number) => cols[c].items.findIndex(x => x[0] === vr.current[c]);
   function pick(c: number, i: number) { const it = cols[c].items[i]; if (!it || vr.current[c] === it[0]) return;
     const n = [...vr.current]; n[c] = it[0];
-    if (c === 1 && (+n[1] < 12 ? 'am' : 'pm') !== n[3]) { n[3] = +n[1] < 12 ? 'am' : 'pm'; requestAnimationFrame(() => els.current[3]?.scrollTo({ top: (n[3] === 'am' ? 0 : 1) * ROW })); }
-    if (c === 3 && (+n[1] < 12) !== (n[3] === 'am')) { n[1] = +n[1] % 12 + (n[3] === 'pm' ? 12 : 0); requestAnimationFrame(() => els.current[1]?.scrollTo({ top: +n[1] * ROW })); }
+    if (c === 1 && +n[1] >= 0 && (+n[1] < 12 ? 'am' : 'pm') !== n[3]) { n[3] = +n[1] < 12 ? 'am' : 'pm'; requestAnimationFrame(() => els.current[3]?.scrollTo({ top: (n[3] === 'am' ? 0 : 1) * ROW })); }
+    if (c === 3 && +n[1] >= 0 && (+n[1] < 12) !== (n[3] === 'am')) { n[1] = +n[1] % 12 + (n[3] === 'pm' ? 12 : 0); requestAnimationFrame(() => els.current[1]?.scrollTo({ top: (+n[1] + (allDay ? 1 : 0)) * ROW })); }
     vr.current = n; setV(n); }
   const save = () => { const x = local(); if (auto && !fresh && x === first.current) return onClose(); onGo(x); };
 
@@ -83,7 +85,7 @@ export function TimeWheel({ at, title, iso, day, auto, fresh, past, label = 'Boo
   return <><div {...stylex.props(s.shade)} onPointerDown={() => auto ? save() : onClose()} />
     <div ref={boxRef} role="dialog" aria-label={title} {...stylex.props(s.box)} style={{ ...pos, width: W }}>
       <div {...stylex.props(s.wheels)}><i {...stylex.props(s.band)} />
-        {cols.map((c, ci) => <div key={c.name} ref={el => { els.current[ci] = el; }} role="listbox" aria-label={c.name} tabIndex={0} {...stylex.props(s.col, ci === 0 && s.day)}
+        {cols.map((c, ci) => <div key={c.name} ref={el => { els.current[ci] = el; }} role="listbox" aria-label={c.name} tabIndex={0} {...stylex.props(s.col, ci === 0 && s.day, ci === 1 && allDay && s.hourWide, ci > 1 && +h < 0 && s.off)}
           onScroll={e => pick(ci, Math.round(e.currentTarget.scrollTop / ROW))}>
           <i {...stylex.props(s.pad)} />{c.items.map((x, i) => <div key={String(x[0])} role="option" aria-selected={v[ci] === x[0]} {...stylex.props(s.item, v[ci] === x[0] && s.on)} onClick={() => to(ci, i, true)}>{x[1]}</div>)}<i {...stylex.props(s.pad)} /></div>)}
       </div>

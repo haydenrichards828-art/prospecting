@@ -270,6 +270,10 @@
   flex: 1.2 1 0;
 }
 
+.xec97fr:not(#\#):not(#\#) {
+  flex: 1.5;
+}
+
 .x98rzlu:not(#\#):not(#\#) {
   flex: 1;
 }
