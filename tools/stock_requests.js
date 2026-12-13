@@ -20,7 +20,7 @@ const reply = a => a === 'leads' ? { leads: LEADS, listings: L, more: [] } : a =
     await p.goto(old ? 'http://localhost:8765/index.html?old=1' : 'http://localhost:8765/v2/index.html?tab=stock'); await p.waitForTimeout(2500);
     if (old) { await p.evaluate(() => goProps68()); await p.waitForTimeout(1200); }
     for (const [k, v] of steps) {
-      if (k === 'add') { if (old) await p.evaluate(() => openListing()); else await p.click('button[aria-label="Add a person"]'); }
+      if (k === 'add') { if (old) await p.evaluate(() => openListing()); else await p.click('button[aria-label="Add a listing"]'); }
       else if (k === 'fill') { const [o, n, val] = v; await p.fill(old ? o : `[role=dialog] [aria-label="${n}"]`, val); }
       else if (k === 'type') { if (old) await p.selectOption('#t_ptype', v); else await p.selectOption('[role=dialog] select[aria-label=Type]', v); }
       else if (k === 'save') await p.click(old ? '#ls_go' : '[role=dialog] button:text-is("Save listing")');
