@@ -17,6 +17,7 @@ import { MessagesScreen } from './screens/Messages';
 import { tabFocus, box } from './messages/store';
 import { SettingsScreen } from './screens/Settings';
 import { StatsScreen } from './screens/Stats';
+import { SignIn, needsSignIn } from './screens/SignIn';
 import { StockScreen, StockFilterButton } from './screens/Stock';
 import { ColourEditor } from './screens/ColourEditor';
 import { applyColours } from './colours';
@@ -42,6 +43,7 @@ export default function App() {
   const lead = tab === 'calls' || tab === 'messages' || tab === 'settings' || tab === 'stats' ? undefined : who(pick.lead), dealRow = !lead && pick.deal ? pipe.find(x => x.property_id === pick.deal) : undefined;
   const close = () => setPick({});
   if (q.get('view') === 'buttons') return <Buttons />;
+  if (needsSignIn() || leads.signedOut) return <SignIn />;
   const leadsGate = (node: ReactNode) => leads.data ? node : leads.signedOut ? <Empty line="Signed out" action="Sign in" onClick={() => { location.href = '../index.html'; }} /> : leads.error ? <Empty line={leads.error} action="Retry" onClick={() => location.reload()} /> : <Skeleton rows={8} />;
   return <Frame title={TITLE[tab]} onAdd={() => tab === 'stock' ? dispatchEvent(new Event('v2addlisting')) : openAdd(tab === 'calls' ? { kind: 'callback' } : tab === 'appraisal' ? { kind: 'appraisal' } : tab === 'listed' ? { kind: 'listed' } : tab === 'sold' ? { kind: 'sold' } : { kind: 'lead', side: 'seller' })} onBack={tab === 'calls' && cnav.view === 'call' ? () => setNav({ view: 'list' }) : undefined}
     actions={tab === 'stock' ? <StockFilterButton /> : tab === 'leads' ? <HeadButton icon="filter" label="Filter" /> : tab === 'calls' ? <CallProgress /> : null}

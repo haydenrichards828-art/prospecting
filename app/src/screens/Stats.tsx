@@ -9,7 +9,7 @@ import { isDemo, send, toast, type Raw } from '../live';
 
 type Per = 'day' | 'week' | 'month' | 'quarter' | 'year';
 const PERS: Per[] = ['day', 'week', 'month', 'quarter', 'year'];
-const K: [string, string, string][] = [['so', 'Sold', '--p-warnText'], ['ap', 'Appraisal', '--p-winText'], ['ld', 'Lead', '--p-accent'], ['an', 'Answered', '--p-text3'], ['na', 'No answer', '--p-nothing']];
+const K: [string, string, string][] = [['so', 'Sold', '--p-warn'], ['ap', 'Appraisal', '--p-win'], ['ld', 'Lead', '--p-accent'], ['an', 'Answered', '--p-raised2'], ['na', 'No answer', '--p-nothing']];   // Hayden, 13 Dec: these colours
 const T: [string, string, string][] = [['talk', 'Talking', '--p-text1'], ['ring', 'Ringing', '--p-text3'], ['between', 'Between calls', '--p-raised2']];
 function today() { const p = Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone: 'Australia/Sydney', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date()).map(x => [x.type, x.value])); return new Date(Date.UTC(+p.year, +p.month - 1, +p.day)); }
 const iso = (d: Date) => d.toISOString().slice(0, 10);

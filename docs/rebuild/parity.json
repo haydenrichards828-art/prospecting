@@ -166,7 +166,7 @@
     "from": "js/87-lead-head.js"
   },
   "has_password": {
-    "status": "todo",
+    "status": "v2",
     "screen": "Sign in",
     "from": "index.html"
   },
@@ -227,7 +227,7 @@
     "from": "js/05-messages-sidebar.js, js/18-add-person.js"
   },
   "login": {
-    "status": "todo",
+    "status": "v2",
     "screen": "Sign in",
     "from": "index.html"
   },
