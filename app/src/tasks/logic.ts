@@ -22,7 +22,7 @@ export function look(s: Step, all: Step[]): Look {
 export const isReady = (k: Look) => k === 'ready' || k === 'needsfile' || k === 'doing';
 // how full a step's circle is: done is full; a checklist fills it as items are ticked; doing with no checklist is half
 export function fill(s: Step, all: Step[]): number { const k = look(s, all); if (k === 'done') return 1; if (k === 'waiting' || k === 'skipped') return 0;
-  const c = s.checks || []; if (c.length) { const n = c.filter(x => x.done).length / c.length; return k === 'doing' && n === 0 ? 0.25 : Math.min(n, 0.9); }
+  const c = s.checks || []; if (c.length) { const n = c.filter(x => x.done).length / c.length; return k === 'doing' ? Math.max(0.5, Math.min(n, 0.9)) : Math.min(n, 0.9); }
   return k === 'doing' ? 0.5 : 0; }
 export function rows(steps: Step[]): Step[][] {
   const by = new Map(steps.map(s => [s.id, s])), lv = new Map<string, number>();

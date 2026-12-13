@@ -2,7 +2,7 @@
 // header rows with a status icon and count, quiet one line rows with the status icon on the left and chips, person
 // and date on the right, and a side panel for one step. The status icon is the only control on a row.
 import * as stylex from '@stylexjs/stylex';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { color, size, space } from '../tokens.stylex';
 import { Icon } from '../ui/parts';
 import { addFile, stepAct, B } from './store';
@@ -14,15 +14,17 @@ export const LOOK: Record<Look, string> = { done: 'Done', skipped: 'Skipped', st
 // Hayden's circle (13 Dec): how full it is shows how far along a step is. Empty and red is not started, part full and
 // orange is under way (a checklist fills it as items are ticked), full and green is done. Waiting is a grey dashed ring.
 export function Circle({ f, s, px = 20 }: { f: Flow; s: Step; px?: number }) {
-  const k = look(s, f.steps), n = fill(s, f.steps), late = overdue(s, f.steps);
+  return <CircleArt k={look(s, f.steps)} n={fill(s, f.steps)} late={overdue(s, f.steps)} px={px} />;
+}
+export function CircleArt({ k, n, late, px = 20 }: { k: Look; n: number; late?: boolean; px?: number }) {
   const c = k === 'done' ? 'var(--p-done)' : k === 'stuck' || (n === 0 && late) ? 'var(--p-late)' : k === 'waiting' || k === 'skipped' ? 'var(--p-text4)' : n === 0 ? 'var(--p-text2)' : 'var(--p-warn)';
-  const r = 3.6, C = 2 * Math.PI * r;
+  const id = 'cf' + useId().replace(/:/g, '');
   return <svg width={px} height={px} viewBox="0 0 16 16" aria-hidden="true" style={{ flex: 'none' }}>
     {k === 'waiting' ? <circle cx="8" cy="8" r="7" fill="none" stroke={c} strokeWidth="1.6" strokeDasharray="2.4 2" />
       : k === 'stuck' ? <><circle cx="8" cy="8" r="8" fill={c} /><path d="M8 4.2v4.4M8 11.3v.1" stroke="var(--p-bg)" strokeWidth="1.9" strokeLinecap="round" /></>
       : k === 'skipped' ? <><circle cx="8" cy="8" r="8" fill={c} /><path d="M5.5 5.5l5 5M10.5 5.5l-5 5" stroke="var(--p-bg)" strokeWidth="1.6" strokeLinecap="round" /></>
       : k === 'done' ? <><circle cx="8" cy="8" r="8" fill={c} /><path d="M4.8 8.2l2.2 2.2 4.2-4.6" fill="none" stroke="var(--p-bg)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></>
-      : <><circle cx="8" cy="8" r="7" fill="none" stroke={c} strokeWidth="1.8" />{n > 0 && <circle cx="8" cy="8" r={r} fill="none" stroke={c} strokeWidth={r * 2} strokeDasharray={`${C * n} ${C}`} transform="rotate(-90 8 8)" />}</>}
+      : <><circle cx="8" cy="8" r="7" fill="none" stroke={c} strokeWidth="1.8" />{n > 0 && <><clipPath id={id}><circle cx="8" cy="8" r="5" /></clipPath><rect x="3" width="10" y={13 - 10 * n} height={10 * n} fill={c} clipPath={`url(#${id})`} /></>}</>}
   </svg>;
 }
 // a step that needs a file asks for it, and is done once it's on
@@ -36,25 +38,36 @@ export function tapStep(f: Flow, s: Step) { const k = look(s, f.steps);
   if (k === 'doing' || k === 'needsfile') { if (s.needs_doc && !(s.files || []).length) return pickThen(f, s);
     return stepAct(f, s.id, { state: 'done' }); }
   stepAct(f, s.id, { state: 'doing' }); }
-// press and hold the circle to say a step is stuck (Hayden, 14 Dec); the same box can skip the step instead
+// tapping the circle opens every status to pick from, as Linear does (Hayden, 14 Dec); 1 to 5 picks by key.
+// Stuck asks what's holding it up; Done on a step that needs a file asks for the file first.
+const STATES: { v: string; label: string; k: Look; n: number }[] = [
+  { v: 'open', label: 'Not started', k: 'ready', n: 0 }, { v: 'doing', label: 'Doing', k: 'doing', n: 0.5 }, { v: 'done', label: 'Done', k: 'done', n: 1 },
+  { v: 'stuck', label: 'Stuck', k: 'stuck', n: 0 }, { v: 'skipped', label: 'Skipped', k: 'skipped', n: 0 }];
 export function CircleButton({ f, s, px = 20 }: { f: Flow; s: Step; px?: number }) {
-  const k = look(s, f.steps), timer = useRef(0), held = useRef(false), [at, setAt] = useState<HTMLElement | null>(null);
-  const down = (e: React.PointerEvent<HTMLButtonElement>) => { if (k === 'waiting' || k === 'done' || k === 'skipped') return; held.current = false; const el = e.currentTarget;
-    timer.current = window.setTimeout(() => { held.current = true; setAt(el); }, 500); };
-  const up = () => clearTimeout(timer.current);
-  return <><button {...stylex.props(u.stBtn, k === 'waiting' && u.stStill)} style={{ width: px + 8, height: px + 8 }} aria-label={`${s.name}: ${LOOK[k]}${k === 'waiting' ? '' : '. Tap to move on, hold if stuck'}`} title={LOOK[k] + (k === 'waiting' ? '' : '. Hold if stuck')}
-    onPointerDown={down} onPointerUp={up} onPointerLeave={up} onContextMenu={e => { e.preventDefault(); if (k !== 'waiting' && k !== 'done' && k !== 'skipped') setAt(e.currentTarget); }}
-    onClick={e => { e.stopPropagation(); if (held.current) { held.current = false; return; } tapStep(f, s); }}><Circle f={f} s={s} px={px} /></button>
-    {at && <StuckBox at={at} f={f} s={s} onClose={() => setAt(null)} />}</>;
+  const k = look(s, f.steps), [at, setAt] = useState<HTMLElement | null>(null);
+  return <><button {...stylex.props(u.stBtn)} style={{ width: px + 8, height: px + 8 }} aria-label={`${s.name}: ${LOOK[k]}. Change status`} aria-haspopup="menu" title="Change status"
+    onClick={e => { e.stopPropagation(); setAt(e.currentTarget); }}><Circle f={f} s={s} px={px} /></button>
+    {at && <StatusMenu at={at} f={f} s={s} onClose={() => setAt(null)} />}</>;
 }
-function StuckBox({ at, f, s, onClose }: { at: HTMLElement; f: Flow; s: Step; onClose: () => void }) {
-  const [why, setWhy] = useState(s.state === 'stuck' ? s.reason || '' : ''), r = at.getBoundingClientRect(), w = 300, left = Math.max(8, Math.min(r.left, innerWidth - w - 8)), top = Math.min(r.bottom + 6, innerHeight - 140);
-  const go = () => { stepAct(f, s.id, { state: 'stuck', reason: why.trim() }); onClose(); };
-  return <><div {...stylex.props(u.popShade)} onClick={e => { e.stopPropagation(); onClose(); }} /><div role="dialog" aria-label="Stuck" {...stylex.props(u.pop, u.stuckBox)} style={{ top, left, width: w }} onClick={e => e.stopPropagation()}>
-    <input {...stylex.props(u.in)} autoFocus value={why} maxLength={200} placeholder="What's holding it up" aria-label="What's holding it up" onChange={e => setWhy(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') go(); if (e.key === 'Escape') { e.stopPropagation(); onClose(); } }} />
-    <div {...stylex.props(u.stuckRow)}>{s.state === 'stuck' ? <button {...stylex.props(u.btn)} onClick={() => { stepAct(f, s.id, { state: 'open' }); onClose(); }}>Not stuck</button>
-      : <button {...stylex.props(u.btn)} onClick={() => { stepAct(f, s.id, { state: 'skipped' }); onClose(); }}>Skip step</button>}<span {...stylex.props(u.grow)} />
-      <button {...stylex.props(u.btn, u.btnBadFill)} onClick={go}>Stuck</button></div></div></>;
+function StatusMenu({ at, f, s, onClose }: { at: HTMLElement; f: Flow; s: Step; onClose: () => void }) {
+  const k = look(s, f.steps), cur = k === 'needsfile' || k === 'ready' || k === 'waiting' ? 'open' : k, [why, setWhy] = useState<string | null>(null);
+  const r = at.getBoundingClientRect(), w = 260, h = 300, left = Math.max(8, Math.min(r.left, innerWidth - w - 8)), top = r.bottom + 4 + h <= innerHeight - 8 ? r.bottom + 4 : Math.max(8, r.top - 4 - h);
+  const pick = (v: string) => { if (v === cur && v !== 'stuck') return onClose();
+    if (v === 'stuck') return setWhy(s.reason || '');
+    if (v === 'done' && s.needs_doc && !(s.files || []).length) { onClose(); return pickThen(f, s); }
+    stepAct(f, s.id, { state: v }); onClose(); };
+  useEffect(() => { const key = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.stopPropagation(); onClose(); } else if (why === null && /^[1-5]$/.test(e.key)) { e.preventDefault(); pick(STATES[+e.key - 1].v); } };
+    addEventListener('keydown', key, true); return () => removeEventListener('keydown', key, true); });
+  return <><div {...stylex.props(u.popShade)} onClick={e => { e.stopPropagation(); onClose(); }} /><div role="menu" aria-label="Change status" {...stylex.props(u.pop, u.stMenu)} style={{ top, left, width: w }} onClick={e => e.stopPropagation()} onKeyDown={e => e.stopPropagation()}>
+    {why === null ? <>
+      <div {...stylex.props(u.stHead)}>{k === 'waiting' ? 'Waiting for the stage before' : 'Change status'}</div>
+      {STATES.map((x, i) => <button key={x.v} role="menuitemradio" aria-checked={cur === x.v} {...stylex.props(u.popItem, cur === x.v && u.stOn)} onClick={() => pick(x.v)}>
+        <CircleArt k={x.k} n={x.n} px={16} /><span {...stylex.props(u.popLab)}>{x.label}</span>{cur === x.v && <Icon name="check" px={14} />}<span {...stylex.props(u.stKey)}>{i + 1}</span></button>)}
+    </> : <div {...stylex.props(u.stuckBox)}>
+      <input {...stylex.props(u.in)} autoFocus value={why} maxLength={200} placeholder="What's holding it up" aria-label="What's holding it up" onChange={e => setWhy(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') { stepAct(f, s.id, { state: 'stuck', reason: why.trim() }); onClose(); } }} />
+      <div {...stylex.props(u.stuckRow)}><button {...stylex.props(u.btn)} onClick={() => setWhy(null)}>Back</button><span {...stylex.props(u.grow)} />
+        <button {...stylex.props(u.btn, u.btnBadFill)} onClick={() => { stepAct(f, s.id, { state: 'stuck', reason: why.trim() }); onClose(); }}>Stuck</button></div></div>}
+  </div></>;
 }
 // a person as a name chip with their initial (Hayden's pick, 13 Dec)
 export const NameChip = ({ name, onClick }: { name?: string; onClick?: (el: HTMLElement) => void }) => {
@@ -239,7 +252,9 @@ export const u = stylex.create({
   btnAcc: { backgroundColor: { default: color.accent, ':hover': color.accentHover, ':disabled': color.raised2 }, borderColor: 'transparent', color: color.onColour },
   btnBad: { color: color.badText },
   btnBadFill: { backgroundColor: { default: color.late, ':hover': color.late }, borderColor: 'transparent', color: color.onColour },
-  stuckBox: { padding: space.s3, gap: space.s2, maxHeight: 'none' }, stuckRow: { display: 'flex', gap: space.s2 },
+  stuckBox: { display: 'flex', flexDirection: 'column', padding: space.s3, gap: space.s2 }, stuckRow: { display: 'flex', gap: space.s2 },
+  stMenu: { maxHeight: 'none' }, stHead: { paddingInline: space.s4, paddingBlock: space.s3, fontSize: size.sm, color: color.text3, borderBottomWidth: '1px', borderBottomStyle: 'solid', borderBottomColor: color.line, marginBottom: space.s1 },
+  stOn: { backgroundColor: { default: color.raised2, ':hover': color.raised2 } }, stKey: { color: color.text3, fontSize: size.sm, width: '14px', textAlign: 'right' },
   in: { height: '36px', minWidth: 0, width: '100%', boxSizing: 'border-box', paddingInline: space.s3, borderWidth: '1px', borderStyle: 'solid', borderColor: { default: color.line, ':focus': color.accent }, borderRadius: '6px', outline: 'none', backgroundColor: color.surface, color: color.text1, fontSize: size.sm, fontFamily: 'inherit' },
   ghostIn: { height: '32px', minWidth: 0, width: '100%', boxSizing: 'border-box', paddingInline: space.s2, borderWidth: 0, borderRadius: '6px', outline: 'none', backgroundColor: { default: 'transparent', ':hover': color.hover, ':focus': color.surface }, color: color.text1, fontSize: size.sm, fontFamily: 'inherit' },
   lab: { fontSize: size.xs, color: color.text3, fontWeight: 600 },
