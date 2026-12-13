@@ -4,7 +4,7 @@
 import * as stylex from '@stylexjs/stylex';
 import { useEffect, useRef, useState } from 'react';
 import { color, size, space, radius, motion } from '../tokens.stylex';
-import { Icon, Results, Sheet, SheetRow, Empty, Skeleton, useAsk } from '../ui/parts';
+import { Icon, Results, Sheet, SheetRow, Empty, Skeleton, useAsk, useNarrow } from '../ui/parts';
 import { TimeWheel } from '../ui/wheel';
 import { openAdd } from '../ui/addperson';
 import { EditContact } from '../calls/contact';
@@ -67,6 +67,8 @@ function CallOne({ c, onLead }: { c: Calls; onLead: (id: number) => void }) {
       if (key === 't') openText({ name: people(r.owner_name)[0] || '', phone: r.owner_phone || r.phone || '', property_id: r.property_id, call: true }); else if (key === 's') skip(); else if (key === 'm') setSheet({ kind: 'more', id: r.property_id }); else if (key === 'n') noteRef.current?.focus(); else if (key === 'c') callRef.current?.click(); else if (key === 'a') copy(); else return; e.preventDefault(); };
     addEventListener('keydown', k); return () => removeEventListener('keydown', k); });
 
+  const narrow = useNarrow(), [pane, setPane] = useState<'call' | 'home'>('call');
+  useEffect(() => { setPane('call'); }, [r?.property_id]);
   if (!c.rows.length && !callQ(c).length) return <Empty line="No list yet for today" action="Build it now" onClick={buildNow} />;
   if (!r) { const f = nav.lsub || nav.focus, all = queue(c.rows, c.callbacks, nav.focus);
     return <div {...stylex.props(s.done)}><b {...stylex.props(s.doneLine)}>{f && (f === nav.focus || all.some(x => grpOf(x) === f)) ? `That's everyone in ${f.replace(/^(around|near)\s+/i, '')}` : "That's everyone for today"}</b>
@@ -77,9 +79,12 @@ function CallOne({ c, onLead }: { c: Calls; onLead: (id: number) => void }) {
   const two = r.owner2_name && !ppl.map(x => x.toLowerCase()).includes(String(r.owner2_name).toLowerCase());
   const rooms = ([['bed', r.bedrooms, 'bed'], ['bath', r.baths, 'bath'], ['car', r.cars, 'car']] as [string, number, string][]).filter(x => x[1] > 0 || (x[0] === 'car' && x[1] === 0 && false));
   const why = whyRows(r).slice(0, 4), today = r.today_outcome ? (r.history || []).find((h: Raw) => h.id && h.outcome === r.today_outcome) : null;
+  // phones: the call and the house are two panes with a joined switch at the top (the current app's phone call screen)
+  const paneBar = narrow && <div {...stylex.props(s.paneBar)} role="tablist">{([['call', 'phone', 'Call'], ['home', 'house', 'House']] as const).map(([v, ic, l]) => <button key={v} role="tab" aria-selected={pane === v} onClick={() => setPane(v)} {...stylex.props(s.paneBtn, pane === v && s.paneOn)}><Icon name={ic} />{l}</button>)}</div>;
   return <div key={r.property_id} {...stylex.props(s.page)}>
     {editC && <EditContact r={r} onClose={() => setEditC(false)} />}
-    <div {...stylex.props(s.left)}>
+    {(!narrow || pane === 'call') && <div {...stylex.props(s.left)}>
+      {paneBar}
       <div>
         <h1 {...stylex.props(s.name)} title="Tap to edit names and numbers" onClick={() => setEditC(true)}>{nm}{two && <span {...stylex.props(s.and)}> &amp; {firstName(r.owner2_name)}</span>}</h1>
         {(ppl.length > 1 || two) && <div {...stylex.props(s.also)}>{[ppl.length > 1 ? 'Also on file: ' + ppl.slice(1).join(', ') : '', two ? 'Second owner: ' + r.owner2_name : ''].filter(Boolean).join(' · ')}</div>}
@@ -99,8 +104,8 @@ function CallOne({ c, onLead }: { c: Calls; onLead: (id: number) => void }) {
       <div {...stylex.props(s.spacer)} />
       <div ref={apprRef}><Results alone tall items={OUT.map(o => ({ label: o.label, kind: o.kind, icon: o.icon, on: () => act(o.o) }))} /></div>
       <div {...stylex.props(s.tail)}><button {...stylex.props(s.skip)} onClick={skip}><Icon name="skip" />Skip</button><button {...stylex.props(s.more)} aria-label="More" title="More" onClick={() => setSheet({ kind: 'more', id: r.property_id })}><Icon name="more" /></button></div>
-    </div>
-    <Home r={r} rooms={rooms} />
+    </div>}
+    {(!narrow || pane === 'home') && (narrow ? <div {...stylex.props(s.paneN)}>{paneBar}<Home r={r} rooms={rooms} /></div> : <Home r={r} rooms={rooms} />)}
     {sheet?.kind === 'callback' && <Sheet title={`When to call ${people(r.owner_name)[0] || 'them'} back?`} onClose={() => setSheet(null)}>
       {callbackPicks(c.holidays).map(p => <SheetRow key={p.label} icon="clock" tone="later" title={p.label} sub={p.when} onClick={() => log('call_back', p.at)} />)}
       <SheetRow icon="cal" title="Pick a day and time" chev onClick={() => setSheet({ kind: 'pick', id: r.property_id })} />
@@ -322,8 +327,12 @@ function NewSheet({ c, onClose }: { c: Calls; onClose: () => void }) {
 }
 
 const s = stylex.create({
-  page: { display: 'grid', gridTemplateColumns: 'minmax(0,1fr) minmax(0,1fr)', gap: '2px', height: '100%', minHeight: 0, backgroundColor: color.side, animationName: stylex.keyframes({ from: { opacity: 0.4 }, to: { opacity: 1 } }), animationDuration: motion.base },
-  left: { display: 'flex', flexDirection: 'column', gap: space.s4, padding: space.s5, minHeight: 0, overflowY: 'auto', backgroundColor: color.bg },
+  page: { display: 'grid', gridTemplateColumns: { default: 'minmax(0,1fr) minmax(0,1fr)', '@media (max-width: 700px)': 'minmax(0,1fr)' }, gap: '2px', height: '100%', minHeight: 0, backgroundColor: color.side, animationName: stylex.keyframes({ from: { opacity: 0.4 }, to: { opacity: 1 } }), animationDuration: motion.base },
+  paneBar: { display: 'flex', gap: '2px', flexShrink: 0 },
+  paneBtn: { flex: '1 1 0', height: '36px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: space.s2, borderWidth: 0, backgroundColor: color.surface, color: color.text2, fontFamily: 'inherit', fontSize: size.sm, fontWeight: 600, cursor: 'pointer' },
+  paneOn: { backgroundColor: color.accent, color: color.onColour },
+  paneN: { display: 'flex', flexDirection: 'column', gap: '2px', minHeight: 0, backgroundColor: color.bg },
+  left: { display: 'flex', flexDirection: 'column', gap: space.s4, padding: { default: space.s5, '@media (max-width: 700px)': space.s3 }, minHeight: 0, overflowY: 'auto', backgroundColor: color.bg },
   name: { fontSize: size.xl, fontWeight: 600, letterSpacing: '-0.02em', margin: 0, lineHeight: 1.2, cursor: 'pointer' },
   and: { color: color.text2 },
   also: { color: color.text3, fontSize: size.sm, marginTop: space.s1 },
@@ -349,7 +358,7 @@ const s = stylex.create({
   tail: { display: 'grid', gridTemplateColumns: '1fr 56px', gap: '2px' },
   skip: { height: '44px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: space.s3, borderWidth: 0, borderRadius: 0, backgroundColor: { default: color.raised, ':hover': color.raised2 }, color: color.text1, fontSize: size.md, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' },
   more: { height: '44px', display: 'grid', placeItems: 'center', borderWidth: 0, borderRadius: radius.control, backgroundColor: { default: color.raised, ':hover': color.raised2 }, color: color.text1, cursor: 'pointer' },
-  right: { overflowY: 'auto', minHeight: 0, display: 'flex', flexDirection: 'column', backgroundColor: color.side },
+  right: { overflowY: 'auto', minHeight: 0, flexGrow: 1, display: 'flex', flexDirection: 'column', backgroundColor: color.side },
   zoom: { position: 'fixed', inset: 0, zIndex: 70, backgroundColor: color.shade, display: 'grid', placeItems: 'center', cursor: 'zoom-out' },
   zoomImg: { maxWidth: 'calc(100vw - 64px)', maxHeight: 'calc(100vh - 64px)' },
   photo: { cursor: 'zoom-in', position: 'relative', aspectRatio: '16 / 7', backgroundColor: color.surface, flexShrink: 0, overflow: 'hidden' },

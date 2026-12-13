@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { Frame, Brand, NavItem, Grow, HeadButton } from './ui/parts';
+import { Frame, Brand, NavItem, Grow, HeadButton, BottomTabs, MoreSheet } from './ui/parts';
 import { LeadsList, LeadPanel } from './screens/Leads';
 import { useLeads, onToast, type Act, type Raw } from './live';
 import { Empty, Skeleton, Toast } from './ui/parts';
@@ -40,12 +40,13 @@ export default function App() {
   const [msg, setMsg] = useState<{ m: string; a?: Act } | null>(null);
   useEffect(() => { let t = 0; onToast((m, a) => { setMsg({ m, a }); clearTimeout(t); t = window.setTimeout(() => setMsg(null), a ? 6000 : 3000); }); }, []);
   useEffect(() => { applyColours(); }, []);
-  const [edit, setEdit] = useState(false), [sq, setSq] = useState(''), prevTab = useRef<Tab>('calls');
+  const [more, setMore] = useState(false), [edit, setEdit] = useState(false), [sq, setSq] = useState(''), prevTab = useRef<Tab>('calls');
   const searching = !!sq.trim();
   // what is open beside the list: a person (lead) and, from the pipeline, the deal they were opened from
   const [pick, setPick] = useState<Pick>({});
   const go = (t: Tab) => { if (t === 'support') prevTab.current = tab; tabFocus(t); setTab(t); setPick({}); setSq(''); };
   useEffect(() => { const f = (e: Event) => go((e as CustomEvent).detail); addEventListener('v2tab', f); return () => removeEventListener('v2tab', f); }, []);
+  useEffect(() => { const f = () => setSq(''); addEventListener('v2clearsearch', f); return () => removeEventListener('v2clearsearch', f); }, []);
   const leads = useLeads(), cnav = useNav(), pipe = usePipe(), cnavCalls = useCalls();
   const allLeads = useMemo(() => leads.all(), [leads.data, leads.more]);   // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { const t = startTodayPoll(); return () => clearInterval(t); }, []);
@@ -61,7 +62,18 @@ export default function App() {
   if (q.get('view') === 'buttons') return <Buttons />;
   if (needsSignIn() || leads.signedOut) return <SignIn />;
   const leadsGate = (node: ReactNode) => leads.data ? node : leads.signedOut ? <Empty line="Signed out" action="Sign in" onClick={() => { location.href = '../index.html'; }} /> : leads.error ? <Empty line={leads.error} action="Retry" onClick={() => location.reload()} /> : <Skeleton rows={8} />;
-  return <Frame title={searching ? 'Search' : TITLE[tab]} search={<SearchBox q={sq} setQ={setSq} />} onAdd={() => tab === 'stock' ? dispatchEvent(new Event('v2addlisting')) : openAdd(tab === 'calls' ? { kind: 'callback' } : tab === 'appraisal' ? { kind: 'appraisal' } : tab === 'listed' ? { kind: 'listed' } : tab === 'sold' ? { kind: 'sold' } : { kind: 'lead', side: 'seller' })} onBack={!searching && tab === 'calls' && cnav.view === 'call' ? () => setNav({ view: 'list' }) : undefined}
+  // phones: tabs along the bottom (Calls, Pipeline, Messages, More), as the current app
+  const pipeTabs: Tab[] = ['board', 'leads', 'appraisal', 'listed', 'sold'];
+  const bottom = <BottomTabs items={[
+    { icon: 'phone', label: 'Calls', on: tab === 'calls' && !more, onClick: () => go('calls') },
+    { icon: 'appr', label: 'Pipeline', on: pipeTabs.includes(tab) && !more, onClick: () => go('board') },
+    { icon: 'msg', label: 'Messages', on: tab === 'messages' && !more, onClick: () => go('messages') },
+    { icon: 'more', label: 'More', on: more || !['calls', 'messages', ...pipeTabs].includes(tab), onClick: () => setMore(true) }]} />;
+  const moreItems = [{ icon: 'users', label: 'Leads', t: 'leads' }, { icon: 'appr', label: 'Appraisals', t: 'appraisal' }, { icon: 'house', label: 'Listings', t: 'listed' }, { icon: 'check', label: 'Sold', t: 'sold' },
+    { icon: 'house', label: 'Stock', t: 'stock' }, { icon: 'mail', label: 'Card drops', t: 'drops' }, { icon: 'chart', label: 'Stats', t: 'stats' }, { icon: 'help', label: 'Support', t: 'support' }, { icon: 'gear', label: 'Settings', t: 'settings' }]
+    .map(x => ({ icon: x.icon, label: x.label, on: tab === x.t, onClick: () => go(x.t as Tab) }))
+    .concat([{ icon: 'eye', label: 'Colours', on: false, onClick: () => setEdit(true) }, { icon: 'back', label: 'Old version', on: false, onClick: () => { location.href = '../index.html' + (new URLSearchParams(location.search).get('demo') ? '#demo' : ''); } }]);
+  return <Frame title={searching ? 'Search' : TITLE[tab]} bottom={bottom} searching={searching} search={<SearchBox q={sq} setQ={setSq} />} onAdd={() => tab === 'stock' ? dispatchEvent(new Event('v2addlisting')) : openAdd(tab === 'calls' ? { kind: 'callback' } : tab === 'appraisal' ? { kind: 'appraisal' } : tab === 'listed' ? { kind: 'listed' } : tab === 'sold' ? { kind: 'sold' } : { kind: 'lead', side: 'seller' })} onBack={!searching && tab === 'calls' && cnav.view === 'call' ? () => setNav({ view: 'list' }) : undefined}
     actions={searching ? null : tab === 'stock' ? <StockFilterButton /> : tab === 'drops' ? <DropsBar /> : tab === 'leads' ? <HeadButton icon="filter" label="Filter" /> : tab === 'calls' ? <CallProgress /> : null}
     side={<><Brand />
       <NavItem icon="phone" label="Calls" on={tab === 'calls'} onClick={() => go('calls')} />
@@ -79,6 +91,7 @@ export default function App() {
     </>}
     panel={lead ? <LeadPanel l={lead} store={leads} ctx={pick.deal} onClose={close} onOpen={id => setPick({ lead: id })} /> : dealRow && tab !== 'calls' ? <DealPanel x={dealRow} store={leads} onClose={close} onLead={toLead} /> : undefined}>
     {edit && <ColourEditor onClose={() => setEdit(false)} />}
+    {more && <MoreSheet items={moreItems} onClose={() => setMore(false)} />}
     <AddHost allTags={[...new Set((leads.data || []).flatMap(x => x.tags || []))].sort()} onOpenLead={toLead}
       onDone={w => { if (w === 'callback') refreshCalls(); else { leads.refresh(); if (w !== 'lead') loadPipe(); } }} />
     <TextHost listings={leads.listings} onLater={pid => openLater(pid)} />

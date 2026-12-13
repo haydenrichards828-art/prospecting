@@ -3,7 +3,7 @@
 import * as stylex from '@stylexjs/stylex';
 import { useEffect, useRef, useState } from 'react';
 import { color, size, space } from '../tokens.stylex';
-import { Icon, Sheet, Skeleton, useAsk } from '../ui/parts';
+import { Icon, Sheet, Skeleton, useAsk, useNarrow } from '../ui/parts';
 import { isDemo, send, toast, type Raw } from '../live';
 import { smsLink } from '../matches';
 import { useCalls } from '../calls/store';
@@ -31,6 +31,7 @@ export function MessagesScreen({ leads, onLead }: { leads: Raw[]; onLead: (id: n
   useEffect(() => { refresh(); const t = window.setInterval(() => { if (!document.querySelector('[role=dialog]') && document.activeElement?.tagName !== 'TEXTAREA') { box.at = 0; refresh(); } }, 60e3); return () => clearInterval(t); }, []);   // eslint-disable-line react-hooks/exhaustive-deps
   const msRef = useRef<HTMLDivElement>(null);
   useEffect(() => { if (msRef.current) msRef.current.scrollTop = msRef.current.scrollHeight; }, [sel, th, all]);
+  const narrow = useNarrow(), [pm, setPm] = useState(false);
   if (view === 'old') return <Scheduled onBack={() => setView('needs')} />;
   if (th === undefined) return <Skeleton rows={8} />;
   if (!th) return <div {...stylex.props(m.empty)}>
@@ -52,6 +53,8 @@ export function MessagesScreen({ leads, onLead }: { leads: Raw[]; onLead: (id: n
   const list = rows.filter(x => kindOk(x, f)).filter(x => { const qq = q.trim().toLowerCase(); return !qq || (x.t.name + ' ' + (x.t.lead?.address || '') + ' ' + x.vis.map(mm => mm.text).join(' ')).toLowerCase().includes(qq); })
     .sort((a, b) => ((last(b) || {}).at || 0) - ((last(a) || {}).at || 0));
   const cur = view === 'chat' && sel ? byId[sel] : null;
+  // phones: the chats, or one chat (or Needs you) full width with a back button, as iMessage and WhatsApp
+  const midOn = !narrow || !!cur || pm, back = () => { setPm(false); setView('needs'); setSel(null); };
   const open = (id: string) => { setView('chat'); setSel(id); setAll(false); setDraft(''); };
   const markDone = (id: string) => { done(id); tick(n => n + 1); };
   const cycle = (id: string) => { const k = ['needs', 'every', 'never'], c = s.groups[id] || 'needs', nx = k[(k.indexOf(c) + 1) % 3]; msSave({ groups: { ...s.groups, [id]: nx } }); toast('Notify me: ' + MODES[nx].toLowerCase()); tick(n => n + 1); };
@@ -62,13 +65,13 @@ export function MessagesScreen({ leads, onLead }: { leads: Raw[]; onLead: (id: n
   const menu = draft[0] === '/' && !draft.includes(' '), hits = menu ? tps.filter(x => !draft.slice(1) || x.n.toLowerCase().includes(draft.slice(1).toLowerCase())) : [];
   const useTpl = (x: { b: string }) => { const fn = String(cur?.t.name || '').split(' ')[0]; setDraft(x.b.replace(/\{first_name\}/g, fn).replace(/\{address\}/g, cur?.t.lead?.address || 'your place')); };
 
-  return <div {...stylex.props(m.page, cur?.t.kind === 'lead' && cur.t.lead && m.page3)}>
-    <nav {...stylex.props(m.left)} aria-label="Chats">
+  return <div {...stylex.props(m.page, !narrow && cur?.t.kind === 'lead' && cur.t.lead && m.page3, narrow && m.pageN)}>
+    {(!narrow || !midOn) && <nav {...stylex.props(m.left)} aria-label="Chats">
       <div {...stylex.props(m.lh)}><b {...stylex.props(m.lt)}>Chats</b>{fo > 0 && <><span {...stylex.props(m.fo)}>Focus until {clock(fo)}</span><button {...stylex.props(m.sm)} onClick={() => { focusEnd(); tick(n => n + 1); }}>End</button></>}</div>
       <label {...stylex.props(m.search)}><Icon name="search" px={14} /><input type="search" placeholder="Search or find a chat" aria-label="Search chats" value={q} onChange={e => setQ(e.target.value)} {...stylex.props(m.sIn)} autoComplete="off" /></label>
       <div role="group" aria-label="Show" {...stylex.props(m.chips)}>{Object.keys(KIND).filter(k => k === 'all' || k === 'unread' || rows.some(x => kindOk(x, k))).map(k =>
         <button key={k} aria-pressed={f === k} {...stylex.props(m.chip, f === k && m.chipOn)} onClick={() => setF(k)}>{KIND[k]}{k === 'unread' && unread > 0 ? ` ${unread}` : ''}</button>)}</div>
-      <button {...stylex.props(m.need, view === 'needs' && m.rowOn)} onClick={() => { setView('needs'); setSel(null); }}><Icon name="flag" /><b {...stylex.props(m.grow)}>Needs you</b>{!fo && acts.length > 0 && <span {...stylex.props(m.badge)}>{acts.length}</span>}</button>
+      <button {...stylex.props(m.need, view === 'needs' && m.rowOn)} onClick={() => { setView('needs'); setSel(null); setPm(true); }}><Icon name="flag" /><b {...stylex.props(m.grow)}>Needs you</b>{!fo && acts.length > 0 && <span {...stylex.props(m.badge)}>{acts.length}</span>}</button>
       <div {...stylex.props(m.list)}>{list.map(x => { const t = x.t, mode = t.group ? (s.groups[t.id] || 'needs') : '', b = !fo && x.badge > 0, lm = last(x);
         return <button key={t.id} {...stylex.props(m.chat, cur?.t.id === t.id && m.rowOn)} onClick={() => open(t.id)} aria-current={cur?.t.id === t.id || undefined}><Av t={t} />
           <span {...stylex.props(m.cb)}><span {...stylex.props(m.ct)}><b {...stylex.props(m.grow, b && m.bold)}>{t.name}</b>{lm && <time {...stylex.props(m.time, b && m.timeOn)}>{wt(lm.at)}</time>}</span>
@@ -76,8 +79,9 @@ export function MessagesScreen({ leads, onLead }: { leads: Raw[]; onLead: (id: n
               {mode === 'never' && <span {...stylex.props(m.dim)} role="img" aria-label="Muted"><Icon name="ban" px={14} /></span>}{b && <span {...stylex.props(m.badge)} aria-label={`${x.badge} for you`}>{x.badge}</span>}</span></span></button>; })}
         {!list.length && <span {...stylex.props(m.note)}>{q ? 'No chats match that' : f === 'unread' ? 'Nothing unread' : 'No chats here yet'}</span>}</div>
       <button {...stylex.props(m.need)} onClick={() => setView('old')}><Icon name="clock" /><span {...stylex.props(m.grow)}>Scheduled texts</span></button>
-    </nav>
-    <section {...stylex.props(m.mid)} aria-label={cur ? 'Conversation' : 'Needs you'}>
+    </nav>}
+    {midOn && <section {...stylex.props(m.mid)} aria-label={cur ? 'Conversation' : 'Needs you'}>
+      {narrow && <button {...stylex.props(m.backN)} onClick={back}><Icon name="back" />Chats</button>}
       {!cur ? <><div {...stylex.props(m.hd)}><h2 {...stylex.props(m.h2)}>Needs you</h2></div>
         <div {...stylex.props(m.ms)}>{fo ? <span {...stylex.props(m.note)}>{acts.length} waiting until focus ends</span> : acts.length ? acts.map((a, i) => <button key={i} {...stylex.props(m.act)} onClick={() => open(a.th.id)}>
             <Av t={a.th.group ? { name: a.m.who } : a.th} /><span {...stylex.props(m.cb)}><span {...stylex.props(m.ct)}><b>{a.m.who}</b><span {...stylex.props(m.dim)}>{a.th.group ? a.th.name + ', ' : ''}{clock(a.m.at)}</span>{a.th.group && <span {...stylex.props(m.why)}>{a.why}</span>}</span><span {...stylex.props(m.pv)}>{a.m.text}</span></span></button>)
@@ -103,8 +107,8 @@ export function MessagesScreen({ leads, onLead }: { leads: Raw[]; onLead: (id: n
               <textarea {...stylex.props(m.in)} rows={1} placeholder="Type a message" aria-label={'Message to ' + t.name} value={draft} onChange={e => setDraft(e.target.value)}
                 onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey && (matchMedia('(min-width:900px)').matches || e.metaKey || e.ctrlKey)) { e.preventDefault(); sendMsg(); } }} />
               <button {...stylex.props(m.tile, m.send)} aria-label="Send" title="Send" onClick={sendMsg}><Icon name="send" /></button></div></>; })()}
-    </section>
-    {cur?.t.kind === 'lead' && cur.t.lead && <aside {...stylex.props(m.side)} aria-label="Lead details">
+    </section>}
+    {!narrow && cur?.t.kind === 'lead' && cur.t.lead && <aside {...stylex.props(m.side)} aria-label="Lead details">
       <div {...stylex.props(m.card)}><span {...stylex.props(m.av, m.avBig, m[hue(cur.t.name)])} aria-hidden="true">{ini(cur.t.name)}</span><b {...stylex.props(m.cardName)}>{cur.t.lead.name || cur.t.name}</b><span {...stylex.props(m.dim)}>{cur.t.lead.stage}</span>
         <div {...stylex.props(m.acts)}>{cur.t.lead.phone && <a {...stylex.props(m.actT)} href={'tel:' + digits(cur.t.lead.phone)}><Icon name="phone" px={18} /><span>Call</span></a>}
           {cur.t.lead.id && <button {...stylex.props(m.actT)} onClick={() => onLead(+cur.t.lead!.id)}><Icon name="user" px={18} /><span>Lead</span></button>}</div></div>
@@ -172,6 +176,8 @@ export function MacSetup({ onClose }: { onClose: () => void }) {
 const m = stylex.create({
   page: { display: 'grid', gridTemplateColumns: '340px minmax(0,1fr)', gap: '2px', height: '100%', minHeight: 0, backgroundColor: color.side },
   page3: { gridTemplateColumns: '340px minmax(0,1fr) 280px' },
+  pageN: { gridTemplateColumns: 'minmax(0,1fr)' },
+  backN: { display: 'flex', alignItems: 'center', gap: space.s2, height: '40px', paddingInline: space.s3, flexShrink: 0, borderWidth: 0, backgroundColor: color.surface, color: color.accentText, fontFamily: 'inherit', fontSize: size.md, fontWeight: 600, cursor: 'pointer', textAlign: 'left' },
   left: { display: 'flex', flexDirection: 'column', gap: '2px', minHeight: 0, backgroundColor: color.bg },
   lh: { display: 'flex', alignItems: 'center', gap: space.s3, height: '44px', paddingInline: space.s5, flexShrink: 0 },
   lt: { flexGrow: 1, fontSize: size.md }, fo: { color: color.accentText, fontSize: size.sm },

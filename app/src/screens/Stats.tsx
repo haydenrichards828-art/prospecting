@@ -118,7 +118,7 @@ export function StatsScreen() {
 }
 
 const s = stylex.create({
-  page: { display: 'flex', flexDirection: 'column', gap: space.s4, height: '100%', minHeight: 0, padding: space.s5, boxSizing: 'border-box', transitionProperty: 'opacity', transitionDuration: '150ms' },
+  page: { display: 'flex', flexDirection: 'column', gap: space.s4, height: '100%', minHeight: 0, overflowY: { default: null, '@media (max-width: 700px)': 'auto' }, padding: { default: space.s5, '@media (max-width: 700px)': space.s3 }, boxSizing: 'border-box', transitionProperty: 'opacity', transitionDuration: '150ms' },
   busy: { opacity: 0.6 },
   no: { color: color.text2 },
   top: { display: 'flex', alignItems: 'center', gap: space.s4, flexShrink: 0 },
@@ -137,7 +137,7 @@ const s = stylex.create({
   big: { fontSize: size.xl, fontWeight: 700, fontVariantNumeric: 'tabular-nums', display: 'flex', alignItems: 'baseline', gap: space.s2 },
   pc: { fontSize: size.sm, fontWeight: 600, color: color.text2 },
   dots: { flex: '1 1 0', minHeight: '80px', overflow: 'hidden' }, cv: { display: 'block' },
-  bottom: { display: 'grid', gridTemplateColumns: '2fr 1fr', gap: space.s5, flexShrink: 0 },
+  bottom: { display: 'grid', gridTemplateColumns: { default: '2fr 1fr', '@media (max-width: 700px)': 'minmax(0,1fr)' }, gap: space.s5, flexShrink: 0 },
   col: { display: 'flex', flexDirection: 'column', gap: space.s3, minWidth: 0 },
   side: { padding: space.s4, backgroundColor: color.surface, alignSelf: 'stretch' },
   hrow: { display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: space.s3 },
