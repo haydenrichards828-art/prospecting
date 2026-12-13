@@ -8,7 +8,7 @@ import { Icon, Back, useAsk } from '../ui/parts';
 import { toast } from '../live';
 import { setSteps, archiveFlow, addFile, removeFile, openFile, saveTpl } from './store';
 import { look, rows, overdue, dueText, dueAt, newId, ago, when, isReady, finished, stageName, type Flow, type Step, type Look, type WFile } from './logic';
-import { Tabs, StatusButton, StatusIcon, StatusCell, Avatar, Chip, NameChip, u } from './ui';
+import { Pop, StatusButton, StatusIcon, StatusCell, Avatar, Chip, NameChip, u } from './ui';
 import { StepLine, ActLine } from './Line';
 import { EdCtx, type Ed } from './ed';
 import { StepPanel } from './StepPanel';
@@ -31,7 +31,7 @@ export function StageDots({ f, max }: { f: Flow; max?: number }) {
 }
 
 export function FlowView({ f, onBack, openStep, tpl, onSaveTpl }: { f: Flow; onBack: () => void; openStep?: string | null; tpl?: boolean; onSaveTpl?: (f: Flow) => Promise<boolean> }) {
-  const big = useWide(), [view, setView] = useState<View>(() => tpl ? 'steps' : (localStorage.getItem('dp_tview3') as View) || 'steps');
+  const big = useWide(), view: View = 'steps', [more, setMore] = useState<HTMLElement | null>(null);
   const [open, setOpen] = useState<string | null>(openStep || (big ? firstStep(f) : null)), [stuckNow, setStuckNow] = useState(false), [askNode, ask] = useAsk();
   // a template is edited here too; its changes stay on this page until Save
   const [draft, setDraft] = useState<Flow | null>(tpl ? f : null), F = draft || f, [title, setTitle] = useState(f.name), [busy, setBusy] = useState(false);
@@ -41,7 +41,6 @@ export function FlowView({ f, onBack, openStep, tpl, onSaveTpl }: { f: Flow; onB
   const asTpl = async () => { const t = await saveTpl({ name: F.name, icon: F.icon, steps: F.steps.map(({ state: _s, done_at: _d, ready_at: _r, files: _f, reason: _re, date: _dt, ...x }) => ({ ...x, checks: x.checks?.map(c => ({ id: c.id, name: c.name })) })) }); if (t) toast(`Saved as the ${t.name} template`); };
   const h = health(F), step = open ? F.steps.find(s => s.id === open) : null, rs = rows(F.steps), cur = rs.findIndex(r => !r.every(finished));
   const owners = [...new Set(F.steps.map(x => (x.who || '').trim()).filter(Boolean))];
-  const setV = (v: View) => { setView(v); if (!tpl) try { localStorage.setItem('dp_tview3', v); } catch { /* */ } };
   const panel = step && <StepPanel key={step.id + (stuckNow ? 's' : '')} f={F} x={step} stuckNow={stuckNow} inline={big && view === 'steps'} onClose={() => { setOpen(null); setStuckNow(false); }} />;
   return <EdCtx.Provider value={ed}><div {...stylex.props(s.wrap)}>
     <div {...stylex.props(s.top)}>
@@ -52,11 +51,9 @@ export function FlowView({ f, onBack, openStep, tpl, onSaveTpl }: { f: Flow; onB
       {!tpl && <><StageDots f={F} max={260} /><span {...stylex.props(s.dimT, s.hideI)}>{F.status === 'done' ? 'Finished ' + ago(F.done_at) : `${cur < 0 ? rs.length : cur + 1} of ${rs.length}`}</span>
         <span {...stylex.props(s.hChip, s[('h_' + h.tone) as 'h_ok'])}>{h.label}</span></>}
       {tpl ? <><button {...stylex.props(u.btn)} onClick={onBack}>Cancel</button><button {...stylex.props(u.btn, u.btnAcc)} disabled={busy} onClick={async () => { setBusy(true); const ok = await onSaveTpl?.(F); setBusy(false); if (ok) onBack(); }}>{busy ? 'Saving' : 'Save'}</button></>
-        : <><button {...stylex.props(u.x)} aria-label="Save as a template" title="Save as a template" onClick={asTpl}><Icon name="copy" px={15} /></button>
-          <button {...stylex.props(u.x)} aria-label="Remove this workflow" title="Remove" onClick={remove}><Icon name="bin" px={15} /></button></>}
+        : <button {...stylex.props(u.x)} aria-label="More" title="More" onClick={e => setMore(e.currentTarget)}><Icon name="more" px={16} /></button>}
+      {more && <Pop at={more} onClose={() => setMore(null)} onPick={v => v === 'tpl' ? asTpl() : remove()} items={[{ v: 'tpl', label: 'Save as a template', icon: <Icon name="copy" px={14} /> }, { v: 'rm', label: 'Remove this workflow', icon: <Icon name="bin" px={14} /> }]} />}
     </div>
-    {!tpl && <div {...stylex.props(s.tabsRow)}><Tabs on={view} set={setV} items={[{ v: 'steps', label: 'Steps' }, { v: 'table', label: 'Table' }, { v: 'chart', label: 'Chart' }, { v: 'files', label: 'Files', n: files.length }, { v: 'activity', label: 'Activity' }]} />
-      <span {...stylex.props(s.owners)}>{owners.slice(0, 3).map(n => <NameChip key={n} name={n} />)}</span></div>}
     {view === 'steps' ? <div {...stylex.props(s.split)}>
         <div {...stylex.props(s.lineCol, big && s.lineColBig)}><StepLine f={F} openId={open} onOpen={id => { setStuckNow(false); setOpen(id); }} /></div>
         {big && <div {...stylex.props(s.detail)}>{panel || <div {...stylex.props(u.empty)}>Pick a step</div>}</div>}</div>
