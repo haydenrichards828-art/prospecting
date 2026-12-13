@@ -1,7 +1,7 @@
 # Settings: what the current app does and where it is in the new version (13 Dec)
 
 Hayden's favourite screen: kept the same, grouped rows with a small dark tile and a coloured icon, value and chevron
-on the right, a switch for Auto dial. Two columns on a wide screen so it fits without scrolling.
+on the right, a switch for Auto dial. One column like now (Hayden, 13 Dec), so Settings scrolls like the Leads list.
 app/src/screens/Settings.tsx. tools/settings_requests.js (check 27).
 
 | Row | Current app | New version |

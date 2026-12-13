@@ -1,6 +1,7 @@
 // Settings (js/03 viewSettings plus js/06, js/15, js/19, js/76 additions). Hayden's favourite screen (13 Dec): kept as
-// it is, grouped rows with a small dark tile and a coloured icon, the value and a chevron on the right. Two columns on a
-// wide screen so it fits without scrolling. Integrations and Import a file still open in the current app.
+// it is, grouped rows with a small dark tile and a coloured icon, the value and a chevron on the right. One column, as
+// now (Hayden, 13 Dec: "no one column"), so Settings scrolls like the Leads list. Integrations and Import a file still
+// open in the current app.
 import * as stylex from '@stylexjs/stylex';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { color, size, space } from '../tokens.stylex';
@@ -225,8 +226,8 @@ function PasswordSheet({ onClose }: { onClose: () => void }) {
 }
 
 const k = stylex.create({
-  page: { display: 'flex', flexDirection: 'column', gap: space.s4, height: '100%', minHeight: 0 },
-  cols: { display: 'grid', gridTemplateColumns: { default: '1fr', '@media (min-width: 1100px)': '1fr 1fr' }, gap: space.s5, alignItems: 'start' },
+  page: { display: 'flex', flexDirection: 'column', gap: space.s4, height: '100%', minHeight: 0, overflowY: 'auto', paddingBottom: space.s5 },
+  cols: { display: 'flex', flexDirection: 'column', gap: space.s4 },
   col: { display: 'flex', flexDirection: 'column', gap: space.s4 },
   sec: { display: 'flex', flexDirection: 'column', gap: '2px' },
   sh: { margin: 0, height: '28px', display: 'flex', alignItems: 'center', paddingInline: space.s4, fontSize: size.xs, fontWeight: 600, color: color.text3 },

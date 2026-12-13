@@ -360,10 +360,6 @@
   align-items: flex-start;
 }
 
-.x7a106z:not(#\#):not(#\#):not(#\#) {
-  align-items: start;
-}
-
 .xpvyfi4:not(#\#):not(#\#):not(#\#) {
   align-self: flex-end;
 }
@@ -760,10 +756,6 @@
 
 .xpwsx2h:not(#\#):not(#\#):not(#\#) {
   grid-template-columns: 1fr 56px;
-}
-
-.x1y6fwsi:not(#\#):not(#\#):not(#\#) {
-  grid-template-columns: 1fr;
 }
 
 .xhng2wl:not(#\#):not(#\#):not(#\#) {
@@ -1180,12 +1172,6 @@
   transform: scale(.97);
 }
 
-@media (width >= 1100px) {
-  .xqyo47p.xqyo47p:not(#\#):not(#\#):not(#\#) {
-    grid-template-columns: 1fr 1fr;
-  }
-}
-
 .xfrllxf:not(#\#):not(#\#):not(#\#):not(#\#), .x1qpouvc:not(#\#):not(#\#):not(#\#):not(#\#) {
   border-bottom-left-radius: 0;
 }
@@ -1528,6 +1514,10 @@
 
 .x18d9i69:not(#\#):not(#\#):not(#\#):not(#\#) {
   padding-bottom: 0;
+}
+
+.xojbftm:not(#\#):not(#\#):not(#\#):not(#\#) {
+  padding-bottom: 16px;
 }
 
 .xabe7o7:not(#\#):not(#\#):not(#\#):not(#\#) {
