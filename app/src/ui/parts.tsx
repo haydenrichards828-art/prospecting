@@ -49,8 +49,8 @@ const f = stylex.create({
   logo: { width: '20px', height: '20px', borderRadius: radius.control, backgroundColor: color.accent, display: 'grid', placeItems: 'center', color: color.onColour },
   nav: { display: 'flex', alignItems: 'center', gap: space.s4, height: '32px', paddingInline: space.s3, borderRadius: radius.control, borderWidth: 0, backgroundColor: { default: 'transparent', ':hover': color.hover }, color: color.text2, fontSize: size.md, fontWeight: 500, cursor: 'pointer', textAlign: 'left', width: '100%', position: 'relative' },
   navSub: { paddingLeft: '36px' },
-  navCount: { minWidth: '18px', height: '18px', paddingInline: '4px', boxSizing: 'border-box', display: 'grid', placeItems: 'center', backgroundColor: color.bad, color: color.onColour, fontSize: size.xs, fontWeight: 700, flexShrink: 0 },
-  navCountMini: { position: 'absolute', top: '2px', right: '6px' },   // sub item words line up with their parent's words (icon 16 + gap 12 + padding 8)
+  navCount: { minWidth: '16px', height: '16px', paddingInline: '4px', borderRadius: '8px', boxSizing: 'border-box', display: 'grid', placeItems: 'center', backgroundColor: color.bad, color: color.onColour, fontSize: '10px', fontWeight: 700, lineHeight: 1, flexShrink: 0 },
+  navCountMini: { position: 'absolute', top: '4px', right: '8px' },   // sub item words line up with their parent's words (icon 16 + gap 12 + padding 8)
   navOn: { backgroundColor: { default: color.selected, ':hover': color.selected }, color: color.selectedText },
   grow: { flexGrow: 1, minWidth: 0 },
   appMini: { gridTemplateColumns: '56px minmax(0,1fr) auto' },
