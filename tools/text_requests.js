@@ -5,7 +5,7 @@ const { chromium } = require(process.env.PW || 'playwright');
 const SB = /hywtghpfhhvbygunokca\.supabase\.co/;
 const WRITES = /^(log_send|save_referral|save_partner|schedule_message)$/;
 (async () => { const b = await chromium.launch(); let bad = 0;
-  const d0 = await b.newPage(); await d0.route(/^https?:\/\/(?!localhost)/, r => r.abort()); await d0.goto('http://localhost:8765/index.html#demo'); await d0.waitForTimeout(1500);
+  const d0 = await b.newPage(); await d0.route(/^https?:\/\/(?!localhost)/, r => r.abort()); await d0.goto('http://localhost:8765/index.html?old=1#demo'); await d0.waitForTimeout(1500);
   const data = await d0.evaluate(() => ({ list: demoApi('list', { type: 'seller' }), today: demoApi('today', {}), cb: demoApi('callbacks', {}) })); await d0.close();
   const partners = { partners: [{ id: 1, name: 'Sarah Lee', business: 'Coast Mortgage Co', kind: 'finance', phone: '0400222333' }], referrals: [] };
   const reply = a => a === 'list' ? data.list : a === 'today' ? data.today : a === 'callbacks' ? data.cb : a === 'referrals' ? partners : a === 'templates' ? { rows: [{ id: 7, name: 'Appraisal confirmation', body: 'Hi {first_name}, see you {appt_date}. Marlowe', default_delay: 'now' }, { id: 8, name: 'Call back', body: 'Hi {first_name}, I will call you {callback_date}.', default_delay: '1w' }] } : a === 'preview_message' ? { body: 'Hi Tony, see you soon. Marlowe', phone: '0491570159' } : a === 'outcome' ? { id: 777 } : { ok: true, rows: [] };
@@ -18,7 +18,7 @@ const WRITES = /^(log_send|save_referral|save_partner|schedule_message)$/;
       r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(reply(j.action)) }); });
     await c.route(/^https?:\/\/(?!localhost)(?!hywtghpfhhvbygunokca)/, r => r.abort());
     const p = await c.newPage(), old = app === 'old';
-    await p.goto(old ? 'http://localhost:8765/index.html' : 'http://localhost:8765/v2/index.html?tab=calls'); await p.waitForTimeout(2500);
+    await p.goto(old ? 'http://localhost:8765/index.html?old=1' : 'http://localhost:8765/v2/index.html?tab=calls'); await p.waitForTimeout(2500);
     if (old) await p.evaluate(() => { if (S.view !== 'call') setView('call'); }); await p.waitForTimeout(400);
     if (steps[0] && steps[0][0] !== 'appr') { await p.keyboard.press('t'); await p.waitForTimeout(600); }
     for (const [k, v] of steps) {

@@ -12,7 +12,7 @@ for(const [w,h,tag] of [[1500,900,'d'],[400,860,'m']]) for(const [name,fn] of sc
   const p=await b.newPage({viewport:{width:w,height:h}});p.on('pageerror',e=>{errors++;console.log('ERROR',tag,name,e.message.slice(0,160));});
   await p.route(/tile|arcgis|openstreetmap|unpkg|jsdelivr|routing|nsw\.gov|google/,r=>r.abort());
   await p.addInitScript(()=>{Date.now=(()=>()=>Date.parse('2026-11-21T10:00:00+11:00'))();});
-  await p.goto('http://localhost:8765/index.html#demo');await p.waitForTimeout(1500);
+  await p.goto('http://localhost:8765/index.html?old=1#demo');await p.waitForTimeout(1500);
   try{await p.evaluate(fn);}catch(e){console.log('ERROR',tag,name,e.message.slice(0,120));errors++;}
   await p.waitForTimeout(1100);await p.addStyleTag({content:'*{animation:none!important;transition:none!important;caret-color:transparent!important}'});await p.waitForTimeout(200);
   await p.screenshot({path:path.join(out,`${tag}-${name}.png`)});await p.close();}

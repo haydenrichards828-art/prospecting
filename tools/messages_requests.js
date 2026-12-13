@@ -22,7 +22,7 @@ const reply = a => a === 'load' ? LOAD : a === 'messages' ? ROWS : a === 'templa
       r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(reply(j.action)) }); });
     await c.route(/^https?:\/\/(?!localhost)(?!hywtghpfhhvbygunokca)/, r => r.abort());
     const p = await c.newPage(), old = app === 'old';
-    await p.goto(old ? 'http://localhost:8765/index.html' : 'http://localhost:8765/v2/index.html?tab=messages'); await p.waitForTimeout(2500);
+    await p.goto(old ? 'http://localhost:8765/index.html?old=1' : 'http://localhost:8765/v2/index.html?tab=messages'); await p.waitForTimeout(2500);
     if (old) { await p.evaluate(() => go('messages')); await p.waitForTimeout(1200); }
     for (const [k, v] of steps) {
       if (k === 'open') { if (old) await p.evaluate(() => open15('c1')); else await p.click('nav[aria-label=Chats] button:has-text("Sarah Kim")'); }

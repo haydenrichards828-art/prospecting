@@ -13,6 +13,21 @@
 window.DEMO_ON = window.FORCE_DEMO === true || location.hash === "#demo";
 if (window.DEMO_ON) { const m = {}; try { Object.defineProperty(window, "localStorage", { configurable: true, value: { getItem: k => (k in m ? m[k] : null), setItem: (k, v) => { m[k] = String(v); }, removeItem: k => { delete m[k]; }, clear: () => {}, key: () => null, length: 0 } }); } catch (e) {} }
 </script>
+<script>
+// WHICH VERSION OPENS (13 Dec, Hayden: "switch it but make it easy to change").
+// Change "new" to "old" on the next line and push, and everyone opens the current app again. Nothing else to change.
+const PROSPECT_MAIN = "new";
+// One device can choose for itself: Old version in the new app keeps this device on the current app (?old=1), and New
+// version here moves it back (?new=1). Links that open a lead, a home or a screen (?lead=, ?add=, ?call=, ?tab=...) always
+// stay in the current app, because the new version sends people here for the few parts it hasn't rebuilt.
+(function(){ try {
+  const q = new URLSearchParams(location.search);
+  if (q.has("old")) { localStorage.setItem("dp_main", "old"); q.delete("old"); history.replaceState(null, "", location.pathname + (q.toString() ? "?" + q : "") + location.hash); }
+  if (q.has("new")) { localStorage.removeItem("dp_main"); q.delete("new"); }
+  const stay = localStorage.getItem("dp_main") === "old" || [...q.keys()].length > 0;
+  if (PROSPECT_MAIN === "new" && !stay) { document.documentElement.style.visibility = "hidden"; location.replace("v2/index.html" + (window.DEMO_ON ? "?demo=1" : "")); }
+} catch (e) {} })();
+</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" href="icon-192.png">
@@ -1487,7 +1502,7 @@ if (!DEMO && "serviceWorker" in navigator && location.protocol==="https:") navig
 <script src="js/90-one-stage.js?v=2"></script>
 <script src="js/91-standard.js?v=14"></script>
 <script src="js/92-organised.js?v=1"></script>
-<script src="js/93-pipe-list.js?v=31"></script>
+<script src="js/93-pipe-list.js?v=32"></script>
 <script src="js/95-live.js?v=1"></script>
 <script src="js/96-open-link.js?v=5"></script>
 <script src="js/74-lead-size.js?v=2"></script>

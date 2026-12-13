@@ -6,7 +6,7 @@ const { chromium } = require(process.env.PW || 'playwright');
 const SCREENS = [['leads', "sideGo('leads')"], ['appraisals', "sideGo('appraisal')"], ['board', "S.pview='board';sideGo('board')"]];
 (async () => { const b = await chromium.launch(); let bad = 0, seen = 0, slow = 0;
   for (const w of [1280, 390]){ const m = w < 900, p = await b.newPage({ viewport: { width: w, height: m ? 844 : 800 }, isMobile: m, hasTouch: m });
-    await p.goto('http://localhost:8765/index.html#demo'); await p.waitForTimeout(1500);
+    await p.goto('http://localhost:8765/index.html?old=1#demo'); await p.waitForTimeout(1500);
     for (const [n, f] of SCREENS){ await p.evaluate(f); await p.waitForTimeout(500);
       await p.waitForFunction(() => [...document.querySelectorAll('.am16')].filter(x => x.getBoundingClientRect().width).every(x => { const l = [...x.querySelectorAll('.ly16:not(.ld16)')].pop(); return l && [...l.querySelectorAll('img')].every(i => getComputedStyle(i).opacity == 1); }), null, { timeout: 10000 }).catch(() => {});
       const r = await p.evaluate(() => { const out = { n: 0, broken: [], wait: 0 };

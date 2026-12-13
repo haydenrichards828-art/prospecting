@@ -9,7 +9,7 @@ async function page(b,w,h,mobile){ const p=await b.newPage({viewport:{width:w,he
    r.fulfill({body:fs.readFileSync(f),contentType:u.endsWith('.css')?'text/css':'application/javascript'})});
  await p.route(/tile\.openstreetmap|arcgis|nsw\.gov/,r=>r.fulfill({status:200,contentType:'image/png',body:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==','base64')}));
  await p.route(/jsdelivr|routing|google|supabase/,r=>r.abort());
- await p.addInitScript(()=>{ window.__glForce=1; }); await p.goto('http://localhost:8765/index.html#demo');await p.waitForTimeout(1500); return p; }
+ await p.addInitScript(()=>{ window.__glForce=1; }); await p.goto('http://localhost:8765/index.html?old=1#demo');await p.waitForTimeout(1500); return p; }
 module.exports={page};
 if(require.main===module)(async()=>{const b=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
  const p=await page(b,1440,900);

@@ -7,7 +7,7 @@ for (const mode of ['leaflet default','new smooth']){
  await p.route(/unpkg\.com\/(leaflet.*)/,r=>{const u=r.request().url();const f=u.includes('heat')?'/tmp/lf/node_modules/leaflet.heat/dist/leaflet-heat.js':u.endsWith('.css')?'/tmp/lf/node_modules/leaflet/dist/leaflet.css':'/tmp/lf/node_modules/leaflet/dist/leaflet.js';r.fulfill({body:fs.readFileSync(f),contentType:u.endsWith('.css')?'text/css':'application/javascript'})});
  let tiles=0; await p.route(/tile\.openstreetmap|arcgis|nsw\.gov/,r=>{tiles++;r.fulfill({status:200,contentType:'image/png',body:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==','base64')})});
  await p.route(/jsdelivr|routing|google|supabase/,r=>r.abort());
- await p.goto('http://localhost:8765/index.html#demo');await p.waitForTimeout(1500);
+ await p.goto('http://localhost:8765/index.html?old=1#demo');await p.waitForTimeout(1500);
  await p.evaluate(()=>go('drops'));await p.waitForTimeout(2500);
  await p.evaluate((mode)=>{ let seed=1;const R=()=>(seed=(seed*16807)%2147483647)/2147483647; const D=[],St=[];let id=1e6;
    for(let s=0;s<1500;s++){ const la=-34.25-R()*0.35, lo=150.82+R()*0.12, pts=[];let a=la,o=lo;for(let k=0;k<6;k++){pts.push([o,a]);a+=(R()-.5)*.003;o+=(R()-.5)*.003;}

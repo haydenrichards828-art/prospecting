@@ -23,7 +23,7 @@ for(const [k,w,h,js,clip,targets] of SHOTS){
   const p=await b.newPage({viewport:{width:w,height:h},deviceScaleFactor:2});p.on('pageerror',e=>console.log('ERROR',k,e.message));
   await p.route(/tile|arcgis|openstreetmap|unpkg|jsdelivr|routing|nsw\.gov|google/,r=>r.abort());
   await p.addInitScript(()=>{Date.now=(()=>()=>Date.parse('2026-12-11T10:00:00+11:00'))();});
-  await p.goto('http://localhost:8765/index.html#demo');await p.waitForTimeout(1500);await p.evaluate(js);await p.waitForTimeout(3000);
+  await p.goto('http://localhost:8765/index.html?old=1#demo');await p.waitForTimeout(1500);await p.evaluate(js);await p.waitForTimeout(3000);
   await p.addStyleTag({content:'#demobar,.demobar{display:none!important}*{animation:none!important;transition:none!important;caret-color:transparent!important}'});
   const c=await p.evaluate(([s,mh])=>{const r=document.querySelector(s).getBoundingClientRect();return [r.x,r.y,r.width,Math.min(r.height,innerHeight-r.y,mh||1e4)]},typeof clip==='string'?[clip]:clip);
   const boxes=[];for(const t of targets){ const r=await p.evaluate(`(()=>{const e=typeof ${JSON.stringify(t)}==='string'?document.querySelector(${JSON.stringify(t)}):(${FIND})(${JSON.stringify(t)});if(!e)return null;const r=e.getBoundingClientRect();return [r.x,r.y,r.width,r.height]})()`);

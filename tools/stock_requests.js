@@ -17,7 +17,7 @@ const reply = a => a === 'leads' ? { leads: LEADS, listings: L, more: [] } : a =
       r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(reply(j.action)) }); });
     await c.route(/^https?:\/\/(?!localhost)(?!hywtghpfhhvbygunokca)/, r => r.abort());
     const p = await c.newPage(), old = app === 'old';
-    await p.goto(old ? 'http://localhost:8765/index.html' : 'http://localhost:8765/v2/index.html?tab=stock'); await p.waitForTimeout(2500);
+    await p.goto(old ? 'http://localhost:8765/index.html?old=1' : 'http://localhost:8765/v2/index.html?tab=stock'); await p.waitForTimeout(2500);
     if (old) { await p.evaluate(() => goProps68()); await p.waitForTimeout(1200); }
     for (const [k, v] of steps) {
       if (k === 'add') { if (old) await p.evaluate(() => openListing()); else await p.click('button[aria-label="Add a person"]'); }

@@ -16,7 +16,7 @@ const reply = a => a === 'search' ? { leads: [], props: [P], listings: [] } : a 
       r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(reply(j.action)) }); });
     await c.route(/^https?:\/\/(?!localhost)(?!hywtghpfhhvbygunokca)/, r => r.abort());
     const p = await c.newPage(), old = app === 'old';
-    await p.goto(old ? 'http://localhost:8765/index.html' : 'http://localhost:8765/v2/index.html?tab=leads'); await p.waitForTimeout(2500);
+    await p.goto(old ? 'http://localhost:8765/index.html?old=1' : 'http://localhost:8765/v2/index.html?tab=leads'); await p.waitForTimeout(2500);
     for (const [k, v] of steps) {
       if (k === 'type') await p.fill(old ? '#hq' : 'input[aria-label="Search everything"]', v);
       else if (k === 'open') await p.click(old ? '.srow:has-text("Tony Lee")' : 'main button:has-text("Tony Lee")');

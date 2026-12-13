@@ -19,7 +19,7 @@ const reply = a => a === 'overview' ? { settings: SET, versions: [{ version: 7, 
       r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(reply(j.action)) }); });
     await c.route(/^https?:\/\/(?!localhost)(?!hywtghpfhhvbygunokca)/, r => r.abort());
     const p = await c.newPage(), old = app === 'old', dlg = old ? '#sheet' : '[role=dialog]';
-    await p.goto(old ? 'http://localhost:8765/index.html' : 'http://localhost:8765/v2/index.html?tab=settings'); await p.waitForTimeout(2500);
+    await p.goto(old ? 'http://localhost:8765/index.html?old=1' : 'http://localhost:8765/v2/index.html?tab=settings'); await p.waitForTimeout(2500);
     if (old) { await p.evaluate(() => go('settings')); await p.waitForTimeout(1500); }
     for (const [k, v, w] of steps) {
       if (k === 'row') await p.click(old ? `#main .r2:has-text("${v}")` : `main button:has-text("${v}"), [role=main] button:has-text("${v}"), button:has-text("${v}") >> nth=0`);

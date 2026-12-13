@@ -5,7 +5,7 @@
 // typing is 0.4s to move to the keyboard plus 0.28s a character, a drag is think + point + press + point + release.
 // Usage: PW=/path/to/playwright node tools/tasks.js [--write]   (--write saves the numbers as the new budget)
 const {chromium}=require(process.env.PW||'playwright'); const fs=require('fs'), path=require('path');
-const BUD=path.join(__dirname,'tasks.json'), URL=process.env.URL||'http://localhost:8765/index.html#demo';
+const BUD=path.join(__dirname,'tasks.json'), URL=process.env.URL||'http://localhost:8765/index.html?old=1#demo';
 const KLM={tap:2.65,key:1.63,home:0.4,char:0.28,drag:3.75};
 const NUM='a.num2:visible, a.pnum2:visible', bar=t=>`.bar2x button:visible:has-text("${t}")`;
 const JOBS=[

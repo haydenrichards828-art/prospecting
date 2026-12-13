@@ -67,7 +67,7 @@ function scan([bar,LIST]){
     for(const [name,js] of STATES){ const ctx=await b.newContext({viewport:{width:w,height:h},isMobile:dev==='phone',hasTouch:dev==='phone'}); const p=await ctx.newPage();
       await p.route(/tile|arcgis|openstreetmap|unpkg|jsdelivr|routing|nsw\.gov|google/,r=>r.abort());
       await p.addInitScript(()=>{ const T=Date.parse('2026-11-23T10:30:00+11:00'),R=Date.now(),O=Date; Date.now=()=>T+(O.prototype.getTime.call(new O())-R); try{ localStorage.setItem('dp_hint6','1'); }catch{} });
-      await p.goto('http://localhost:8765/index.html#demo'); await p.waitForTimeout(1300); await p.evaluate(js).catch(()=>{}); await p.waitForTimeout(1300);
+      await p.goto('http://localhost:8765/index.html?old=1#demo'); await p.waitForTimeout(1300); await p.evaluate(js).catch(()=>{}); await p.waitForTimeout(1300);
       await p.addStyleTag({content:'*{animation:none!important;transition:none!important}#toast{display:none!important}'}); await p.waitForTimeout(150);
       const r=await p.evaluate(scan,[bar,list]); T.screens++; T.targets+=r.targets; T.small+=r.small.length; T.crowd+=r.crowd.length; T.txt+=r.txt; T.tiny+=r.tiny.length; T.cut+=r.cut.length; T.side+=r.side?1:0;
       console.log(name.padEnd(18)+String(r.targets).padStart(7)+String(r.small.length).padStart(7)+String(r.crowd.length).padStart(9)+String(r.tiny.length).padStart(9)+String(r.cut.length).padStart(9)+(r.side?'      yes':'       no'));

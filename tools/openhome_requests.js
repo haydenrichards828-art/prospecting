@@ -21,7 +21,7 @@ const reply = a => a === 'elists' ? { rows: EL } : a === 'elist' ? { rows: EC } 
       r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(reply(j.action)) }); });
     await c.route(/^https?:\/\/(?!localhost)(?!hywtghpfhhvbygunokca)/, r => r.abort());
     const p = await c.newPage(), old = app === 'old';
-    await p.goto(old ? 'http://localhost:8765/index.html' : 'http://localhost:8765/v2/index.html?tab=calls'); await p.waitForTimeout(2500);
+    await p.goto(old ? 'http://localhost:8765/index.html?old=1' : 'http://localhost:8765/v2/index.html?tab=calls'); await p.waitForTimeout(2500);
     for (const [k, v] of steps) {
       if (k === 'list') { if (old) { await p.evaluate(() => { S.view = 'list'; S.ohSel = 1; openEList(1); }); } else await p.click('nav[aria-label=Lists] button:has-text("14 Hill View")'); }
       else if (k === 'dial') { if (old) await p.evaluate(() => ohDial65()); else await p.click('button:has-text("Start calling")'); }

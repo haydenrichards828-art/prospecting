@@ -35,7 +35,7 @@ const jobs=[];for(const [w,h,dev] of [[1440,900,'desktop'],[390,844,'phone']]) f
 async function one([w,h,dev,n,f]){const p=await b.newPage({viewport:{width:w,height:h}});p.on('pageerror',e=>errs.push(dev+' '+n+': '+e.message.slice(0,100)));
  await p.route(/unpkg|jsdelivr|tile|arcgis|nsw|google|openstreetmap|routing/,r=>/unpkg\.com\/leaflet/.test(r.request().url())?r.continue().catch(()=>{}):r.fulfill({status:200,body:''}));
  await p.addInitScript(()=>{Date.now=(()=>()=>Date.parse('2026-11-21T10:00:00+11:00'))();});
- await p.goto('http://localhost:8765/index.html#demo');await p.waitForTimeout(1200);
+ await p.goto('http://localhost:8765/index.html?old=1#demo');await p.waitForTimeout(1200);
  try{await p.evaluate(`(async()=>{${W}${f}})()`);}catch(e){errs.push(dev+' '+n+': '+e.message.slice(0,100))}
  await p.waitForTimeout(1000);await p.addStyleTag({content:'*{animation:none!important;transition:none!important;caret-color:transparent!important}'});await p.waitForTimeout(150);
  const pop=n.startsWith('pop:');

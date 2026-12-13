@@ -26,7 +26,7 @@ function curCall(c: Calls) { const all = callQ(c); if (nav.pick) { const p = all
 
 export function CallsScreen({ onLead }: { onLead: (id: number) => void }) {
   const c = useCalls();
-  if (!c.loaded) return c.signedOut ? <Empty line="Signed out" action="Sign in" onClick={() => oldApp('')} /> : c.error ? <Empty line={c.error} action="Retry" onClick={() => refreshCalls(true)} /> : <Skeleton rows={8} />;
+  if (!c.loaded) return c.signedOut ? <Empty line="Signed out" action="Sign in" onClick={() => { try { localStorage.removeItem('dp_token'); } catch { /* private */ } location.reload(); }} /> : c.error ? <Empty line={c.error} action="Retry" onClick={() => refreshCalls(true)} /> : <Skeleton rows={8} />;
   demoElists(c);
   if (nav.elist != null && nav.ohd != null) return <OhDial c={c} />;
   return nav.view === 'list' || nav.elist != null ? <CallList c={c} /> : <CallOne c={c} onLead={onLead} />;

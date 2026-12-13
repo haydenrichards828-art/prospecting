@@ -8,7 +8,7 @@ const WRITES = /^(set_stage|add_pipeline|make_lead|lead_note|save_lead|set_value
 (async () => { const b = await chromium.launch(); let bad = 0;
   // the current demo's data, with two homes linked so every kind of move happens: Grace has a home not on the board yet,
   // Owen is the person on Ken's listing
-  const d0 = await b.newPage(); await d0.route(/^https?:\/\/(?!localhost)/, r => r.abort()); await d0.goto('http://localhost:8765/index.html#demo'); await d0.waitForTimeout(1500);
+  const d0 = await b.newPage(); await d0.route(/^https?:\/\/(?!localhost)/, r => r.abort()); await d0.goto('http://localhost:8765/index.html?old=1#demo'); await d0.waitForTimeout(1500);
   const data = await d0.evaluate(() => ({ leads: demoApi('leads', {}), pipe: demoApi('pipeline', {}) })); await d0.close();
   data.leads.leads.find(l => l.name === 'Grace Holloway').property_id = 201;
   data.leads.leads.find(l => l.name === 'Owen Fraser').property_id = 105;
@@ -24,7 +24,7 @@ const WRITES = /^(set_stage|add_pipeline|make_lead|lead_note|save_lead|set_value
       r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(reply(j.action)) }); });
     await c.route(/^https?:\/\/(?!localhost)(?!hywtghpfhhvbygunokca)/, r => r.abort());
     const p = await c.newPage(); p.on('framenavigated', f => { if (f === p.mainFrame() && app === 'v2' && !left && !/\/v2\//.test(f.url())) left = f.url(); });
-    if (app === 'old') { await p.goto('http://localhost:8765/index.html'); await p.waitForTimeout(2500); await p.evaluate(() => sideGo('board')); }
+    if (app === 'old') { await p.goto('http://localhost:8765/index.html?old=1'); await p.waitForTimeout(2500); await p.evaluate(() => sideGo('board')); }
     else await p.goto('http://localhost:8765/v2/index.html?tab=board');
     await p.waitForTimeout(2000);
     const col = k => app === 'old' ? `#main .bd3 .bc3.${k}` : `section[data-col=${k}]`;

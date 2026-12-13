@@ -19,7 +19,7 @@ fs.writeFileSync(D + '/crm.txt', 'Jane Smith Status: Active [Address]: 12 Ocean 
       r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(j.action === 'import' ? { imported: (j.rows || []).length } : j.action === 'leads' ? { leads: [], listings: [], more: [] } : { ok: true, rows: [] }) }); });
     await c.route(/^https?:\/\/(?!localhost)(?!hywtghpfhhvbygunokca)/, r => r.abort());
     const p = await c.newPage(), old = app === 'old';
-    await p.goto(old ? 'http://localhost:8765/index.html' : 'http://localhost:8765/v2/index.html?tab=settings'); await p.waitForTimeout(2500);
+    await p.goto(old ? 'http://localhost:8765/index.html?old=1' : 'http://localhost:8765/v2/index.html?tab=settings'); await p.waitForTimeout(2500);
     if (old) { await p.evaluate(() => { go('settings'); }); await p.waitForTimeout(600); await p.evaluate(() => setImport()); } else await p.click('button:has-text("Import a file")');
     await p.waitForTimeout(500);
     if (kind) await p.selectOption(old ? '#ik' : 'select[aria-label="What is it?"]', kind);

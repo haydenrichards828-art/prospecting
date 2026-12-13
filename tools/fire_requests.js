@@ -6,7 +6,7 @@ const { chromium } = require(process.env.PW || 'playwright');
 const SB = /hywtghpfhhvbygunokca\.supabase\.co/;
 const LIST = { calendar: { on: false }, leadform: { on: false }, workmail: { addr: null }, zapier: { on: true, url: 'https://hooks.zapier.com/x', events: ['lead_added'] }, slack: { on: false }, notion: { on: false } };
 (async () => { const b = await chromium.launch(); let bad = 0;
-  const d0 = await b.newPage(); await d0.route(/^https?:\/\/(?!localhost)/, r => r.abort()); await d0.goto('http://localhost:8765/index.html#demo'); await d0.waitForTimeout(1500);
+  const d0 = await b.newPage(); await d0.route(/^https?:\/\/(?!localhost)/, r => r.abort()); await d0.goto('http://localhost:8765/index.html?old=1#demo'); await d0.waitForTimeout(1500);
   const data = await d0.evaluate(() => ({ leads: demoApi('leads', {}), pipe: demoApi('pipeline', {}) })); await d0.close();
   const reply = (a, integ) => integ ? (a === 'test' ? { ok: true } : LIST) : a === 'leads' ? data.leads : a === 'pipeline' ? data.pipe : a === 'make_lead' ? { lead_id: 50 } : { ok: true, rows: [] };
   async function ctx(sent) { const c = await b.newContext({ viewport: { width: 1440, height: 900 } });
@@ -17,7 +17,7 @@ const LIST = { calendar: { on: false }, leadform: { on: false }, workmail: { add
       r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(reply(j.action, integ)) }); });
     await c.route(/^https?:\/\/(?!localhost)(?!hywtghpfhhvbygunokca)/, r => r.abort()); return c; }
   async function drag(app) { const sent = [], c = await ctx(sent), p = await c.newPage();
-    if (app === 'old') { await p.goto('http://localhost:8765/index.html'); await p.waitForTimeout(2500); await p.evaluate(() => sideGo('board')); } else await p.goto('http://localhost:8765/v2/index.html?tab=board');
+    if (app === 'old') { await p.goto('http://localhost:8765/index.html?old=1'); await p.waitForTimeout(2500); await p.evaluate(() => sideGo('board')); } else await p.goto('http://localhost:8765/v2/index.html?tab=board');
     await p.waitForTimeout(4500);   // the integrations list loads 4 seconds after opening
     const col = k => app === 'old' ? `#main .bd3 .bc3.${k}` : `section[data-col=${k}]`, card = app === 'old' ? `${col('ap')} .cd3:has-text("Helen Marsh")` : `${col('ap')} [role=button]:has-text("Helen Marsh")`;
     const a = await p.locator(card).first().boundingBox(), t = await p.locator(col('ld')).first().boundingBox();

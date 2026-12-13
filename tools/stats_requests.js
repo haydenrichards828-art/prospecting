@@ -12,7 +12,7 @@ const SB = /hywtghpfhhvbygunokca\.supabase\.co/;
       r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(j.action === 'stats' ? { calls: 0, goal: 500, mix: {}, time: {}, heat: [], heat_calls: 0, suburbs: [] } : { ok: true, rows: [] }) }); });
     await c.route(/^https?:\/\/(?!localhost)(?!hywtghpfhhvbygunokca)/, r => r.abort());
     const p = await c.newPage(), old = app === 'old';
-    await p.goto(old ? 'http://localhost:8765/index.html' : 'http://localhost:8765/v2/index.html?tab=stats'); await p.waitForTimeout(2500);
+    await p.goto(old ? 'http://localhost:8765/index.html?old=1' : 'http://localhost:8765/v2/index.html?tab=stats'); await p.waitForTimeout(2500);
     if (old) { await p.evaluate(() => go('insights')); await p.waitForTimeout(1200); }
     await p.click('button[role=tab]:text-is("Month")'); await p.waitForTimeout(1000);
     await c.close(); return [...new Set(sent)].sort(); }

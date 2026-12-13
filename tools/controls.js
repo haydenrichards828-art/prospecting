@@ -32,7 +32,7 @@ async function grab(p, scope) { return p.evaluate(sc => { const root = sc ? docu
 (async () => { const b = await chromium.launch(); const out = {};
   for (const [name, s] of Object.entries(SCREENS)) {
     const o = await b.newPage({ viewport: { width: 1440, height: 900 } }); await o.route(/^https?:\/\/(?!localhost)/, r => r.abort());
-    await o.goto('http://localhost:8765/index.html#demo'); await o.waitForTimeout(1800); await s.old(o); await o.waitForTimeout(900);
+    await o.goto('http://localhost:8765/index.html?old=1#demo'); await o.waitForTimeout(1800); await s.old(o); await o.waitForTimeout(900);
     const oldC = [...new Set((await grab(o, s.oldScope || (name === 'Lead panel' ? '#sheet' : '#main'))).map(shape))]; await o.close();
     const n = await b.newPage({ viewport: { width: 1440, height: 900 } }); await n.route(/^https?:\/\/(?!localhost)/, r => r.abort());
     await n.goto(`http://localhost:8765/v2/index.html?tab=${s.v2}&demo=1`); await n.waitForTimeout(1200); if (s.v2open) { await s.v2open(n); await n.waitForTimeout(500); }

@@ -18,7 +18,7 @@ const ON = { ...OFF, calendar: { on: true, url: 'https://x.invalid/cal?k=1', wha
       r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(integ ? list : j.action === 'leads' ? { leads: [], listings: [], more: [] } : { ok: true, rows: [] }) }); });
     await c.route(/^https?:\/\/(?!localhost)(?!hywtghpfhhvbygunokca)/, r => r.abort());
     const p = await c.newPage(), old = app === 'old';
-    await p.goto(old ? 'http://localhost:8765/index.html' : 'http://localhost:8765/v2/index.html?tab=settings'); await p.waitForTimeout(2500);
+    await p.goto(old ? 'http://localhost:8765/index.html?old=1' : 'http://localhost:8765/v2/index.html?tab=settings'); await p.waitForTimeout(2500);
     if (old) { await p.evaluate(() => { go('settings'); }); await p.waitForTimeout(800); await p.evaluate(() => set76('int')); }
     else await p.click('button:has-text("Integrations") >> nth=-1');
     await p.waitForTimeout(1200);

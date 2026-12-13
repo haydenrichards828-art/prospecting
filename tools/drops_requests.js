@@ -21,7 +21,7 @@ const reply = a => a === 'drops' ? { version: 'v1', rows, streets, dropped: [] }
       r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(reply(j.action)) }); });
     await c.route(/^https?:\/\/(?!localhost)(?!hywtghpfhhvbygunokca)/, r => r.abort());
     const p = await c.newPage(), old = app === 'old';
-    await p.goto(old ? 'http://localhost:8765/index.html' : 'http://localhost:8765/v2/index.html?tab=drops'); await p.waitForTimeout(2500);
+    await p.goto(old ? 'http://localhost:8765/index.html?old=1' : 'http://localhost:8765/v2/index.html?tab=drops'); await p.waitForTimeout(2500);
     if (old) { await p.evaluate(() => go('drops')); await p.waitForTimeout(1500); }
     for (const [k, v] of steps) {
       if (k === 'best') await p.click(old ? '.bsd14 >> nth=0' : 'button[aria-label="Mark Ocean St, Woonona dropped"]');

@@ -5,7 +5,7 @@ const { chromium } = require(process.env.PW || 'playwright');
 const SB = /hywtghpfhhvbygunokca\.supabase\.co/;
 const WRITES = /^(add_person|save_lead|lead_note|set_tags|add_pipeline|set_stage|set_appt)$/;
 (async () => { const b = await chromium.launch(); let bad = 0;
-  const d0 = await b.newPage(); await d0.route(/^https?:\/\/(?!localhost)/, r => r.abort()); await d0.goto('http://localhost:8765/index.html#demo'); await d0.waitForTimeout(1500);
+  const d0 = await b.newPage(); await d0.route(/^https?:\/\/(?!localhost)/, r => r.abort()); await d0.goto('http://localhost:8765/index.html?old=1#demo'); await d0.waitForTimeout(1500);
   const data = await d0.evaluate(() => ({ leads: demoApi('leads', {}), pipe: demoApi('pipeline', {}), list: demoApi('list', { type: 'seller' }), today: demoApi('today', {}), cb: demoApi('callbacks', {}) })); await d0.close();
   const reply = a => a === 'leads' ? data.leads : a === 'pipeline' ? data.pipe : a === 'list' ? data.list : a === 'today' ? data.today : a === 'callbacks' ? data.cb : a === 'save_lead' ? { id: 555 } : a === 'add_pipeline' ? { property_id: 900 } : a === 'search' ? { props: [], leads: [] } : { ok: true, rows: [] };
   async function run(app, c0) {
@@ -17,7 +17,7 @@ const WRITES = /^(add_person|save_lead|lead_note|set_tags|add_pipeline|set_stage
       r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(reply(j.action)) }); });
     await c.route(/^https?:\/\/(?!localhost)(?!hywtghpfhhvbygunokca)/, r => r.abort());
     const p = await c.newPage(), old = app === 'old';
-    await p.goto(old ? 'http://localhost:8765/index.html' : `http://localhost:8765/v2/index.html?tab=${c0.tab}`); await p.waitForTimeout(2500);
+    await p.goto(old ? 'http://localhost:8765/index.html?old=1' : `http://localhost:8765/v2/index.html?tab=${c0.tab}`); await p.waitForTimeout(2500);
     if (old) await p.evaluate(k => AD16.open(k), c0.open); else await p.click('header button[aria-label="Add a person"]');
     await p.waitForTimeout(500);
     const F = { name: old ? '#ap_name' : '[role=dialog] input[aria-label="Name"]', phone: old ? '#ap_phone' : '[role=dialog] input[aria-label="Phone"]', addr: old ? '#ap_addr' : '[role=dialog] input[aria-label="Address"]',

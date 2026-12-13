@@ -6,7 +6,7 @@ const { chromium } = require(process.env.PW || 'playwright');
 const SB = /hywtghpfhhvbygunokca\.supabase\.co/;
 const WRITES = /^(set_stage|save_lead|set_source|set_appraisal|lead_note|set_appt|make_lead|delete_pipeline)$/;
 (async () => { const b = await chromium.launch(); let bad = 0;
-  const d0 = await b.newPage(); await d0.route(/^https?:\/\/(?!localhost)/, r => r.abort()); await d0.goto('http://localhost:8765/index.html#demo'); await d0.waitForTimeout(1500);
+  const d0 = await b.newPage(); await d0.route(/^https?:\/\/(?!localhost)/, r => r.abort()); await d0.goto('http://localhost:8765/index.html?old=1#demo'); await d0.waitForTimeout(1500);
   const data = await d0.evaluate(() => ({ leads: demoApi('leads', {}), pipe: demoApi('pipeline', {}) })); await d0.close();
   // Grace is the person on Rita Cole's appraisal (104, booked, no result yet); Owen on Ken Adams' listing (105); Nina on Graham Hughes' appraisal (101)
   const link = (lead, pid, status) => { const l = data.leads.leads.find(x => x.name === lead), x = data.pipe.rows.find(r => r.property_id === pid); l.property_id = pid; l.status = status; x.lead_id = l.id; x.lead_name = l.name; x.lead_phone = l.phone; };
@@ -21,7 +21,7 @@ const WRITES = /^(set_stage|save_lead|set_source|set_appraisal|lead_note|set_app
       r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(reply(j.action)) }); });
     await c.route(/^https?:\/\/(?!localhost)(?!hywtghpfhhvbygunokca)/, r => r.abort());
     const p = await c.newPage(), old = app === 'old';
-    if (old) { await p.goto('http://localhost:8765/index.html'); await p.waitForTimeout(2500); await p.evaluate(t => { S.pst = t; go('pipeline'); }, c0.tab); await p.waitForTimeout(1200); await p.evaluate(id => pipeSheet(id), c0.pid); }
+    if (old) { await p.goto('http://localhost:8765/index.html?old=1'); await p.waitForTimeout(2500); await p.evaluate(t => { S.pst = t; go('pipeline'); }, c0.tab); await p.waitForTimeout(1200); await p.evaluate(id => pipeSheet(id), c0.pid); }
     else { await p.goto(`http://localhost:8765/v2/index.html?tab=${c0.tab}`); await p.waitForTimeout(2500); await p.click(`main button:has-text("${c0.who}")`); }
     await p.waitForTimeout(900);
     const deal = old ? '#sheet .dl91' : 'aside section:has(> div > span:text-matches("^(Appraisal|Listing)$"))';

@@ -13,7 +13,7 @@
 //  9 Smooth       opening a pop up, changing page and logging a call keep 60 frames a second on a slowed down phone
 // 10 Never stuck  every animation ends, so nothing is left half faded or half moved
 const {chromium}=require(process.env.PW||'playwright');const V=process.argv.includes('-v');
-const URL='http://localhost:8765/index.html#demo';
+const URL='http://localhost:8765/index.html?old=1#demo';
 const W='const w=ms=>new Promise(r=>setTimeout(r,ms)); const id=(S.rows&&S.rows[0]||{}).property_id; const lid=(S.leads&&S.leads[0]||{}).id;';
 // Loops (spinners, loading shimmer) and timers (the Undo bar) are allowed to be long or linear
 const LOOP=/^(sp8|pb8|sk6|sh54|bar8)$/;

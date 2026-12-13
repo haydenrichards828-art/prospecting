@@ -11,7 +11,7 @@ const SCREENS = [['call', "go('calls');S.view='call';render()"], ['list', "go('c
 const MEANT = /^(\.bc3|\.calls2|\.sales2|\.dside|\.ls30|\.sl28|\.tl32|\.il |\.ms |\.ms41 |#ms15 |#ms41 )/;
 (async () => { const b = await chromium.launch(); let bad = 0;
   for (const [w, h] of SIZES){ const m = w < 900; const p = await b.newPage({ viewport: { width: w, height: h }, isMobile: m, hasTouch: m });
-    await p.goto('http://localhost:8765/index.html#demo'); await p.waitForTimeout(2000);
+    await p.goto('http://localhost:8765/index.html?old=1#demo'); await p.waitForTimeout(2000);
     for (const [n, f] of SCREENS){ await p.evaluate(f); await p.waitForTimeout(700);
       const o = await p.evaluate(phone => { const out = []; document.querySelectorAll('#app *').forEach(e => { const cs = getComputedStyle(e); if (!/(auto|scroll)/.test(cs.overflowY)) return; const d = e.scrollHeight - e.clientHeight; if (d > 0 && e.clientHeight > 0) out.push((e.id ? '#' + e.id : '.' + String(e.className).split(' ')[0]) + ' ' + d); }); return out; }, m);
       // on a phone the page itself scrolls by design; only part screens that scroll count there

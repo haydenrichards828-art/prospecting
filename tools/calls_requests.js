@@ -7,7 +7,7 @@ const { chromium } = require(process.env.PW || 'playwright');
 const SB = /hywtghpfhhvbygunokca\.supabase\.co/;
 const WRITES = /^(outcome|undo_outcome|work_event|report_issue|set_value|save_contact|regenerate)$/;
 (async () => { const b = await chromium.launch(); let bad = 0;
-  const d0 = await b.newPage(); await d0.route(/^https?:\/\/(?!localhost)/, r => r.abort()); await d0.goto('http://localhost:8765/index.html#demo'); await d0.waitForTimeout(1500);
+  const d0 = await b.newPage(); await d0.route(/^https?:\/\/(?!localhost)/, r => r.abort()); await d0.goto('http://localhost:8765/index.html?old=1#demo'); await d0.waitForTimeout(1500);
   const data = await d0.evaluate(() => ({ list: demoApi('list', { type: 'seller' }), ll: demoApi('list', { type: 'landlord' }), today: demoApi('today', {}), cb: demoApi('callbacks', {}), el: demoApi('elists', {}) })); await d0.close();
   const reply = (a, j) => a === 'list' ? (j.type === 'landlord' ? data.ll : data.list) : a === 'today' ? data.today : a === 'callbacks' ? data.cb : a === 'elists' ? data.el : a === 'outcome' ? { id: 777, lead_id: j.outcome === 'lead' ? 9001 : undefined } : a === 'live' ? { topic: 't', key: 'k' } : { ok: true, rows: [] };
 
@@ -21,7 +21,7 @@ const WRITES = /^(outcome|undo_outcome|work_event|report_issue|set_value|save_co
       r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(reply(j.action, j)) }); });
     await c.route(/^https?:\/\/(?!localhost)(?!hywtghpfhhvbygunokca)/, r => r.abort());
     const p = await c.newPage();
-    await p.goto(app === 'old' ? 'http://localhost:8765/index.html' : 'http://localhost:8765/v2/index.html?tab=calls'); await p.waitForTimeout(2500);
+    await p.goto(app === 'old' ? 'http://localhost:8765/index.html?old=1' : 'http://localhost:8765/v2/index.html?tab=calls'); await p.waitForTimeout(2500);
     if (app === 'old') await p.evaluate(() => { if (S.view !== 'call') setView('call'); }); await p.waitForTimeout(500);
     const who = await p.evaluate(app => (app === 'old' ? document.querySelector('#main .nm2') : document.querySelector('main h1 + div h1, main [class] h1:not(:first-child)') || [...document.querySelectorAll('main h1')].pop())?.textContent || '', app);
     for (const s of steps) await s(p, app);

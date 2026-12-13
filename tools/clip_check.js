@@ -67,7 +67,7 @@ function scan(){
     const p=await b.newPage({viewport:{width:w,height:h}});
     await p.route(/tile|arcgis|openstreetmap|unpkg|jsdelivr|routing|nsw\.gov|google/,r=>r.abort());
     await p.addInitScript(()=>{ const T=Date.parse('2026-11-23T10:30:00+11:00'),R=Date.now(),O=Date; Date.now=()=>T+(O.prototype.getTime.call(new O())-R); try{ localStorage.setItem('dp_hint6','1'); }catch{} });
-    await p.goto('http://localhost:8765/index.html#demo'); await p.waitForTimeout(1300);
+    await p.goto('http://localhost:8765/index.html?old=1#demo'); await p.waitForTimeout(1300);
     await p.evaluate(js).catch(()=>{}); await p.waitForTimeout(1300);
     await p.addStyleTag({content:'*{animation:none!important;transition:none!important}#toast{display:none!important}'}); await p.waitForTimeout(150);
     const found=await p.evaluate(scan); if(found.length){ n+=found.length; console.log(`${tag} ${name}:`); found.forEach(f=>console.log('   '+f)); }

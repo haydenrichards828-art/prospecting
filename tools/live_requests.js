@@ -12,7 +12,7 @@ const SB = /hywtghpfhhvbygunokca\.supabase\.co/;
     await c.route(SB, r => { let j = {}; try { j = JSON.parse(r.request().postData() || '{}'); } catch {} if (on && /^(leads|pipeline)$/.test(j.action)) log.push(j.action);
       r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(j.action === 'leads' ? { leads: [], listings: [], more: [] } : { ok: true, rows: [] }) }); });
     await c.route(/^https?:\/\/(?!localhost)(?!hywtghpfhhvbygunokca)/, r => r.abort());
-    const p = await c.newPage(); await p.goto(app === 'old' ? 'http://localhost:8765/index.html' : 'http://localhost:8765/v2/index.html?tab=leads');
+    const p = await c.newPage(); await p.goto(app === 'old' ? 'http://localhost:8765/index.html?old=1' : 'http://localhost:8765/v2/index.html?tab=leads');
     await p.waitForTimeout(4500); if (app === 'old') { await p.evaluate(() => go('leads')); await p.waitForTimeout(800); }
     on = true; const bc = t => sock && sock.send(JSON.stringify({ event: 'broadcast', topic: 'realtime:t', payload: { event: 'change', payload: { t } } }));
     bc('leads'); await p.waitForTimeout(1500); bc('pipe'); await p.waitForTimeout(1500);

@@ -37,7 +37,7 @@ async function guide(b,name,fn){
   await ctx.route('**/*',route); await ctx.addInitScript(INIT);
   const t0=Date.now(); const p=await ctx.newPage(); p.on('pageerror',e=>console.log('  err',name,e.message.slice(0,90)));
   p.on('dialog',d=>d.dismiss().catch(()=>{}));
-  await p.goto('http://localhost:8765/index.html#demo'); await p.waitForTimeout(6500);   // the demo settles, and reloads once
+  await p.goto('http://localhost:8765/index.html?old=1#demo'); await p.waitForTimeout(6500);   // the demo settles, and reloads once
   await p.mouse.move(W/2,H/2); await p.waitForTimeout(300);
   const start=(Date.now()-t0)/1000;
   const vis=l=>l.filter({visible:true}).first();
