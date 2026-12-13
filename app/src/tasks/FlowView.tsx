@@ -4,7 +4,7 @@
 import * as stylex from '@stylexjs/stylex';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { color, size, space } from '../tokens.stylex';
-import { Icon, useAsk } from '../ui/parts';
+import { Icon, Back, useAsk } from '../ui/parts';
 import { toast } from '../live';
 import { stepAct, setSteps, archiveFlow, addFile, removeFile, openFile } from './store';
 import { look, rows, progress, overdue, dueText, newId, ago, when, dayOf, isReady, finished, ACT, type Flow, type Step, type WFile, type Look } from './logic';
@@ -23,8 +23,7 @@ export function FlowView({ f, onBack }: { f: Flow; onBack: () => void }) {
   const rename = () => { setNaming(false); const n = nm.trim(); if (n && n !== f.name) setSteps(f, f.steps, n); else setNm(f.name); };
   return <div {...stylex.props(s.wrap)}>
     <div {...stylex.props(s.head)}>
-      <button {...stylex.props(s.sq)} aria-label="Back to all workflows" onClick={onBack}><Icon name="back" /></button>
-      <span {...stylex.props(s.icon, f.status === 'done' && s.iconDone)}><Icon name={f.status === 'done' ? 'check' : f.icon} px={20} /></span>
+      <Back onClick={onBack} label="Back to all workflows" rich><span {...stylex.props(s.icon, f.status === 'done' && s.iconDone)}><Icon name={f.status === 'done' ? 'check' : f.icon} px={20} /></span></Back>
       <span {...stylex.props(s.titles)}>
         {naming ? <input {...stylex.props(u.in, s.nameIn)} autoFocus value={nm} maxLength={120} aria-label="Workflow name" onChange={e => setNm(e.target.value)} onBlur={rename} onKeyDown={e => { if (e.key === 'Enter') rename(); if (e.key === 'Escape') { setNm(f.name); setNaming(false); } }} />
           : <button {...stylex.props(s.name)} title="Rename" onClick={() => setNaming(true)}>{f.name}</button>}

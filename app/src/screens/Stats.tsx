@@ -125,7 +125,7 @@ const s = stylex.create({
   h: { margin: 0, fontSize: size.md, fontWeight: 700 },
   grow: { flexGrow: 1, minWidth: 0 },
   nav: { display: 'flex', alignItems: 'center', gap: '2px' },
-  arrow: { width: '36px', height: '36px', display: 'grid', placeItems: 'center', borderWidth: 0, backgroundColor: { default: color.surface, ':hover': color.hover, ':disabled': color.surface }, color: { default: color.text1, ':disabled': color.text4 }, cursor: { default: 'pointer', ':disabled': 'default' } },
+  arrow: { width: '36px', height: '36px', display: 'grid', placeItems: 'center', borderWidth: 0, backgroundColor: 'transparent', color: { default: color.text1, ':hover': color.accentText, ':disabled': color.text4 }, opacity: { default: 1, ':active': 0.7 }, cursor: { default: 'pointer', ':disabled': 'default' } },   // HAY-108: arrows with no box
   lab: { minWidth: '130px', textAlign: 'center', fontSize: size.md },
   seg: { display: 'flex', gap: '2px' },
   sg: { height: '36px', paddingInline: space.s4, borderWidth: 0, backgroundColor: { default: color.surface, ':hover': color.hover }, color: color.text2, fontSize: size.sm, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' },

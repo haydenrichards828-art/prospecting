@@ -4,7 +4,7 @@
 import * as stylex from '@stylexjs/stylex';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { color, size, space } from '../tokens.stylex';
-import { Icon, Menu } from '../ui/parts';
+import { Icon, Back, Menu } from '../ui/parts';
 import { isDemo, toast, API, type Raw } from '../live';
 import { OUT } from '../calls/logic';
 import D from '../support/data.json';
@@ -104,7 +104,7 @@ function Report({ from }: { from: string }) {
         onPick={v => { setF({ ...f, [menu.key]: v }); setMenu(null); }} onClose={() => setMenu(null)} />}
     </div>
     <aside {...stylex.props(s.col, s.side)} aria-live="polite">
-      {cur ? <><button {...stylex.props(s.ib)} onClick={() => setOpen(null)} aria-label="All reports"><Icon name="back" /></button><Thread r={cur} /></>
+      {cur ? <><h2 {...stylex.props(s.h2)}><Back onClick={() => setOpen(null)} label="All reports">Your reports</Back></h2><Thread r={cur} /></>
         : rows.length ? <><h2 {...stylex.props(s.h2)}>Your reports <span {...stylex.props(s.dim)}>{rows.length}</span></h2>
           {GROUPS.map(([k, l]) => { const g = rows.filter(r => (STAT[r.status] ? r.status : 'new') === k); return g.length ? <div key={k} {...stylex.props(s.grpBox)}><div {...stylex.props(s.gr)}><b>{l}</b><span {...stylex.props(s.dim)}>{g.length}</span></div>
             {g.map(r => <button key={r.id} {...stylex.props(s.row, unread(r) && s.rowNew)} onClick={() => setOpen(r.id)}><span {...stylex.props(s.dot, s[(STAT[r.status] || STAT.new)[1] + 'B' as 'accentB'])} /><span {...stylex.props(s.grow, s.min)}><b {...stylex.props(s.block, s.ell)}>{short(String(r.what || '').split('\n')[0], 64)}</b>

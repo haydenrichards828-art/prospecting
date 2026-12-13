@@ -4,7 +4,7 @@ import { QR, desk } from '../ui/qr';
 import * as stylex from '@stylexjs/stylex';
 import { useEffect, useRef, useState } from 'react';
 import { color, size, space } from '../tokens.stylex';
-import { Icon, Sheet, Skeleton, useAsk, useNarrow } from '../ui/parts';
+import { Icon, Back, Sheet, Skeleton, useAsk, useNarrow } from '../ui/parts';
 import { isDemo, send, toast, type Raw } from '../live';
 import { smsLink } from '../matches';
 import { useCalls } from '../calls/store';
@@ -82,7 +82,7 @@ export function MessagesScreen({ leads, onLead }: { leads: Raw[]; onLead: (id: n
       <button {...stylex.props(m.need)} onClick={() => setView('old')}><Icon name="clock" /><span {...stylex.props(m.grow)}>Scheduled texts</span></button>
     </nav>}
     {midOn && <section {...stylex.props(m.mid)} aria-label={cur ? 'Conversation' : 'Needs you'}>
-      {narrow && <button {...stylex.props(m.backN)} onClick={back}><Icon name="back" />Chats</button>}
+      {narrow && <div {...stylex.props(m.backN)}><Back onClick={back} label="Back to chats">Chats</Back></div>}
       {!cur ? <><div {...stylex.props(m.hd)}><h2 {...stylex.props(m.h2)}>Needs you</h2></div>
         <div {...stylex.props(m.ms)}>{fo ? <span {...stylex.props(m.note)}>{acts.length} waiting until focus ends</span> : acts.length ? acts.map((a, i) => <button key={i} {...stylex.props(m.act)} onClick={() => open(a.th.id)}>
             <Av t={a.th.group ? { name: a.m.who } : a.th} /><span {...stylex.props(m.cb)}><span {...stylex.props(m.ct)}><b>{a.m.who}</b><span {...stylex.props(m.dim)}>{a.th.group ? a.th.name + ', ' : ''}{clock(a.m.at)}</span>{a.th.group && <span {...stylex.props(m.why)}>{a.why}</span>}</span><span {...stylex.props(m.pv)}>{a.m.text}</span></span></button>)
@@ -127,7 +127,7 @@ function Scheduled({ onBack }: { onBack: () => void }) {
   const cancel = async (id: number) => { try { await send('cancel_message', { id }); toast('Message cancelled'); load2(); } catch (e) { toast((e as Error).message); } };
   const fmt = (d: string) => new Date(d).toLocaleString('en-AU', { timeZone: 'Australia/Sydney', weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
   return <div {...stylex.props(m.old)}>
-    <button {...stylex.props(m.need)} onClick={onBack}><Icon name="back" /><b>Scheduled texts</b></button>
+    <h2 {...stylex.props(m.h2, m.oldHd)}><Back onClick={onBack} label="Back to messages">Scheduled texts</Back></h2>
     {rows === null ? <Skeleton rows={4} /> : !rows.length ? <span {...stylex.props(m.note)}>No messages yet</span> : rows.map(x => { const p = x.properties || {}, st = ST[x.status] || [x.status, 'none'];
       return <div key={x.id} {...stylex.props(m.sch)}><div {...stylex.props(m.ct)}><b {...stylex.props(m.grow)}>{p.owner_name || 'Owner unknown'}</b><span {...stylex.props(m.dim)}>{fmt(x.send_at)}</span></div>
         <span {...stylex.props(m.dim)}>{[[p.house_number, p.street].filter(Boolean).join(' '), p.suburb].filter(Boolean).join(', ')}</span><span {...stylex.props(m.tx)}>{x.body}</span>
@@ -182,7 +182,8 @@ const m = stylex.create({
   page: { display: 'grid', gridTemplateColumns: '340px minmax(0,1fr)', gap: '2px', height: '100%', minHeight: 0, backgroundColor: color.side },
   page3: { gridTemplateColumns: '340px minmax(0,1fr) 280px' },
   pageN: { gridTemplateColumns: 'minmax(0,1fr)' },
-  backN: { display: 'flex', alignItems: 'center', gap: space.s2, height: '40px', paddingInline: space.s3, flexShrink: 0, borderWidth: 0, backgroundColor: color.surface, color: color.accentText, fontFamily: 'inherit', fontSize: size.md, fontWeight: 600, cursor: 'pointer', textAlign: 'left' },
+  backN: { display: 'flex', alignItems: 'center', height: '44px', paddingInline: space.s5, flexShrink: 0, backgroundColor: color.surface, fontSize: size.md, fontWeight: 600 },   // HAY-108: arrow and Chats are one button, no box
+  oldHd: { display: 'flex', alignItems: 'center', height: '44px', paddingInline: space.s5 },
   left: { display: 'flex', flexDirection: 'column', gap: '2px', minHeight: 0, backgroundColor: color.bg },
   lh: { display: 'flex', alignItems: 'center', gap: space.s3, height: '44px', paddingInline: space.s5, flexShrink: 0 },
   lt: { flexGrow: 1, fontSize: size.md }, fo: { color: color.accentText, fontSize: size.sm },

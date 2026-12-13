@@ -430,6 +430,10 @@
   text-decoration: underline;
 }
 
+.x17xcs8d:focus-visible:not(#\#):not(#\#) {
+  outline: 2px solid var(--p-accent);
+}
+
 @media (width <= 700px) {
   .x1wg68vu.x1wg68vu:not(#\#):not(#\#) {
     gap: 12px;
@@ -982,6 +986,10 @@
   flex-shrink: 0;
 }
 
+.xs83m0k:not(#\#):not(#\#):not(#\#) {
+  flex-shrink: 1;
+}
+
 .xozqiw3:not(#\#):not(#\#):not(#\#) {
   flex-wrap: nowrap;
 }
@@ -1018,6 +1026,10 @@
   font-size: 20px;
 }
 
+.x1qlqyl8:not(#\#):not(#\#):not(#\#) {
+  font-size: inherit;
+}
+
 .x1j61x8r:not(#\#):not(#\#):not(#\#) {
   font-style: normal;
 }
@@ -1044,6 +1056,10 @@
 
 .x1xlr1w8:not(#\#):not(#\#):not(#\#) {
   font-weight: 700;
+}
+
+.x1pd3egz:not(#\#):not(#\#):not(#\#) {
+  font-weight: inherit;
 }
 
 .x1rnidkh:not(#\#):not(#\#):not(#\#) {
@@ -1304,6 +1320,10 @@
 
 .x72az59:not(#\#):not(#\#):not(#\#) {
   letter-spacing: -.02em;
+}
+
+.x12oo3zp:not(#\#):not(#\#):not(#\#) {
+  letter-spacing: 0;
 }
 
 .x4gjf66:not(#\#):not(#\#):not(#\#) {
@@ -1676,10 +1696,6 @@
   background-color: var(--p-raised2);
 }
 
-.x8jm1bb:disabled:not(#\#):not(#\#):not(#\#) {
-  background-color: var(--p-surface);
-}
-
 .xcngny1:disabled:not(#\#):not(#\#):not(#\#) {
   color: var(--p-text4);
 }
@@ -1790,6 +1806,10 @@
 
 .x15ds0n0:active:not(#\#):not(#\#):not(#\#) {
   color: var(--p-onColour);
+}
+
+.x1d5wrs8:active:not(#\#):not(#\#):not(#\#) {
+  opacity: .7;
 }
 
 .xd3so5o:active:not(#\#):not(#\#):not(#\#) {

@@ -10,6 +10,22 @@ export function Icon({ name, px = 16 }: { name: string; px?: number }) {
   return <svg width={px} height={px} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={ICONS[name] || ''} /></svg>;
 }
 
+// Back (HAY-108, Hayden 13 Dec): the arrow has no box and the title is part of the same button, so tapping the arrow
+// or the title goes back. Every back arrow in the app uses this part.
+const bk = stylex.create({
+  b: { display: 'inline-flex', alignItems: 'center', gap: space.s2, minWidth: 0, height: '40px', marginLeft: '-6px', paddingInline: '6px', borderWidth: 0, borderRadius: radius.control,
+    backgroundColor: 'transparent', color: { default: color.text1, ':hover': color.accentText, ':disabled': color.text4 }, font: 'inherit', fontWeight: 'inherit', fontSize: 'inherit', letterSpacing: 'inherit',
+    cursor: { default: 'pointer', ':disabled': 'default' }, opacity: { default: 1, ':active': 0.7 }, outline: { default: 'none', ':focus-visible': `2px solid ${color.accent}` }, flexShrink: 1, textAlign: 'left' },
+  ic: { display: 'flex', flexShrink: 0 },
+  t: { whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', minWidth: 0 },
+  rich: { display: 'flex', alignItems: 'center', gap: space.s4, minWidth: 0, overflow: 'hidden' },   // a tile and two lines (a task's header)
+  tall: { height: 'auto', paddingBlock: space.s1 },
+  sub: { flexShrink: 0, color: color.text2, fontSize: size.sm, fontWeight: 400, letterSpacing: 0, marginLeft: space.s2 },
+});
+export function Back({ onClick, label, children, sub, px = 18, rich }: { onClick: () => void; label?: string; children?: ReactNode; sub?: ReactNode; px?: number; rich?: boolean }) {
+  return <button type="button" {...stylex.props(bk.b, rich && bk.tall)} onClick={onClick} aria-label={label}><span {...stylex.props(bk.ic)}><Icon name="back" px={px} /></span>{children != null && <span {...stylex.props(rich ? bk.rich : bk.t)}>{children}</span>}{sub != null && sub !== '' && <span {...stylex.props(bk.sub)}>{sub}</span>}</button>;
+}
+
 const press = { transitionProperty: 'background-color, transform', transitionDuration: motion.quick, transitionTimingFunction: motion.ease, ':active': { transform: 'scale(0.97)' } } as const;
 
 // ---- frame ----
@@ -34,7 +50,6 @@ const f = stylex.create({
   main: { display: 'flex', flexDirection: 'column', minWidth: 0, minHeight: 0, overflow: 'hidden' },
   head: { display: 'flex', alignItems: 'center', gap: space.s3, height: '48px', paddingInline: space.s5, backgroundColor: color.bg, color: color.text1, flexShrink: 0 },   // same as the page (Hayden, 12 Dec: the blue bar didn't look nice)
   title: { fontSize: size.xl, fontWeight: 600, margin: 0, flexGrow: 1, letterSpacing: '-0.02em' },
-  back: { display: 'inline-flex', alignItems: 'center', gap: space.s3, height: '40px', marginLeft: '-6px', padding: 0, borderWidth: 0, backgroundColor: 'transparent', color: { default: color.text1, ':hover': color.accentText }, font: 'inherit', letterSpacing: 'inherit', cursor: 'pointer' },
   search: { display: 'flex', alignItems: 'center', gap: space.s3, height: '32px', width: '220px', paddingInline: space.s4, borderRadius: radius.control, backgroundColor: color.surface, color: color.text3, fontSize: size.sm },
   addBtn: { width: '32px', height: '32px', display: 'grid', placeItems: 'center', borderRadius: radius.control, borderWidth: 0, backgroundColor: { default: color.accent, ':hover': color.accentHover }, color: color.onColour, cursor: 'pointer', ...press },
   body: { flexGrow: 1, overflow: 'auto', minHeight: 0 },
@@ -61,7 +76,7 @@ export function Frame({ side, title, children, panel, actions, onBack, onAdd, se
   const [mini, setMiniS] = useState(() => { try { return localStorage.getItem('dp_mini') === '1'; } catch { return false; } });
   const head = <header {...stylex.props(f.head, narrow && f.headN)}>
     {narrow && open ? <><div {...stylex.props(f.grow)}>{search}</div><button {...stylex.props(f.cancel)} onClick={() => { setFind(false); (document.activeElement as HTMLElement)?.blur(); dispatchEvent(new Event('v2clearsearch')); }}>Cancel</button></>
-      : <>{onBack ? <h1 {...stylex.props(f.title, narrow && f.titleN)}><button {...stylex.props(f.back)} onClick={onBack} aria-label="Back to the list"><Icon name="back" px={18} />{title}</button></h1> : <h1 {...stylex.props(f.title, narrow && f.titleN)}>{title}</h1>}
+      : <>{onBack ? <h1 {...stylex.props(f.title, narrow && f.titleN)}><Back onClick={onBack} label={'Back: ' + title}>{title}</Back></h1> : <h1 {...stylex.props(f.title, narrow && f.titleN)}>{title}</h1>}
       {actions}
       {narrow ? <button {...stylex.props(f.iconBtn)} aria-label="Search everything" onClick={() => { setFind(true); setTimeout(() => (document.querySelector('input[aria-label="Search everything"]') as HTMLInputElement | null)?.focus(), 30); }}><Icon name="search" px={18} /></button>
         : search || <div {...stylex.props(f.search)}><Icon name="search" px={14} />Search everything</div>}
@@ -433,7 +448,7 @@ export function Sheet({ title, onClose, onBack, children }: { title: string; onC
   useEffect(() => { const k = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.stopPropagation(); (onBack || onClose)(); } }; addEventListener('keydown', k, true); return () => removeEventListener('keydown', k, true); }, [onBack, onClose]);
   return <div {...stylex.props(sh.shade)} onClick={onClose}>
     <div role="dialog" aria-modal="true" aria-label={title} {...stylex.props(sh.box)} onClick={e => e.stopPropagation()}>
-      <div {...stylex.props(sh.head)}>{onBack && <button {...stylex.props(sh.x)} style={{ marginLeft: -14 }} aria-label="Back" onClick={onBack}><Icon name="back" /></button>}<h2 {...stylex.props(sh.title)}>{title}</h2><button {...stylex.props(sh.x)} aria-label="Close" onClick={onClose}><Icon name="x" /></button></div>
+      <div {...stylex.props(sh.head)}><h2 {...stylex.props(sh.title)}>{onBack ? <Back onClick={onBack} label={'Back: ' + title} px={16}>{title}</Back> : title}</h2><button {...stylex.props(sh.x)} aria-label="Close" onClick={onClose}><Icon name="x" /></button></div>
       <div {...stylex.props(sh.body)}>{children}</div>
     </div></div>;
 }

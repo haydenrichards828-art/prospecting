@@ -5,7 +5,7 @@
 import * as stylex from '@stylexjs/stylex';
 import { Fragment, useEffect, useState, type ReactNode } from 'react';
 import { color, size, space } from '../tokens.stylex';
-import { Icon, Sheet, Empty, GroupBar } from '../ui/parts';
+import { Icon, Back, Sheet, Empty, GroupBar } from '../ui/parts';
 import { isDemo, send, toast, type Raw, type LeadStore } from '../live';
 import { matchLead, hasCriteria, ltype, priceShown, listingLine, pitch, smsLink, type Match } from '../matches';
 import demoData from '../stock/demo.json';
@@ -113,7 +113,7 @@ function Page({ t, by, dom, onBack, onLead, onReject }: { t: Raw; by: Buyer[]; d
   const fact = (ic: string, v: unknown, l: string) => v == null || v === '' ? null : <span key={l} title={l} {...stylex.props(k.fact)}><Icon name={ic} px={18} /><b>{String(v)}</b></span>;
   const img = (u: string, i: number, big?: boolean) => <button key={i} {...stylex.props(k.gi, big && k.giBig)} onClick={() => setView(i)} aria-label={`Photo ${i + 1} of ${ps.length}`}><img src={u} alt="" loading={i ? 'lazy' : undefined} {...stylex.props(k.img)} /></button>;
   return <div {...stylex.props(k.page)}>
-    <div {...stylex.props(k.tb)}><button {...stylex.props(k.back)} onClick={onBack} aria-label="Back to stock"><Icon name="back" /></button><h2 {...stylex.props(k.h1, k.ell)}>{t.address}</h2>{t.suburb && <span {...stylex.props(k.dim)}>{t.suburb}</span>}</div>
+    <div {...stylex.props(k.tb)}><h2 {...stylex.props(k.h1, k.min)}><Back onClick={onBack} label={'Back to stock: ' + t.address} sub={t.suburb}>{t.address}</Back></h2></div>
     <div {...stylex.props(k.bd)}>
       <div {...stylex.props(k.left)}>
         {ps.length ? <div {...stylex.props(k.ga, ps.length < 3 && k.gaOne)}>{img(ps[0], 0, ps.length >= 3)}{ps.length >= 3 && img(ps[1], 1)}{ps.length >= 3 && img(ps[2], 2)}
@@ -215,7 +215,6 @@ const k = stylex.create({
   n: { minWidth: '18px', height: '18px', display: 'grid', placeItems: 'center', backgroundColor: color.accent, color: color.onColour, fontSize: size.xs, fontWeight: 700 },
   page: { display: 'flex', flexDirection: 'column', height: '100%', minHeight: 0 },
   tb: { display: 'flex', alignItems: 'center', gap: space.s4, height: '56px', paddingInline: space.s5, flexShrink: 0, backgroundColor: color.surface },
-  back: { width: '36px', height: '36px', display: 'grid', placeItems: 'center', borderWidth: 0, backgroundColor: { default: color.raised2, ':hover': color.hover }, color: color.text1, cursor: 'pointer', flexShrink: 0 },
   h1: { margin: 0, fontSize: size.xl, fontWeight: 700 },
   bd: { flexGrow: 1, minHeight: 0, overflowY: { default: null, '@media (max-width: 700px)': 'auto' }, display: 'grid', gridTemplateColumns: { default: 'minmax(0,1.5fr) minmax(330px,1fr)', '@media (max-width: 700px)': 'minmax(0,1fr)' }, gap: '2px' },
   left: { display: 'flex', flexDirection: 'column', gap: space.s5, padding: space.s5, overflowY: 'auto', minWidth: 0 },

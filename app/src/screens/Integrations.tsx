@@ -4,7 +4,7 @@
 import * as stylex from '@stylexjs/stylex';
 import { useEffect, useState, type ReactNode } from 'react';
 import { color, size, space } from '../tokens.stylex';
-import { Icon, Sheet } from '../ui/parts';
+import { Icon, Back, Sheet } from '../ui/parts';
 import { isDemo, toast, type Raw } from '../live';
 import { INT, intDo, intLoad, onInt } from '../integrations';
 import { box } from '../messages/store';
@@ -29,7 +29,7 @@ export function IntegrationsPage({ onBack, onPhone, onMac, leads }: { onBack: ()
     await intDo(on ? 'on' : 'off', { kind }); if (on) setOpen(kind as Open); else toast(kind === 'calendar' ? 'Calendar turned off' : 'Website enquiries turned off'); } catch (e) { toast((e as Error).message); } };
   const close = () => setOpen('');
   return <div {...stylex.props(sk.page)}>
-    <div {...stylex.props(s.head)}><button {...stylex.props(s.back)} aria-label="Back to Settings" onClick={onBack}><Icon name="back" px={18} /></button><b {...stylex.props(s.h)}>Integrations</b></div>
+    <div {...stylex.props(s.head)}><b {...stylex.props(s.h)}><Back onClick={onBack} label="Back to Settings">Integrations</Back></b></div>
     {x.error ? <div {...stylex.props(s.err)}><b>Couldn't load integrations</b><span {...stylex.props(sk.dim)}>{x.error}</span><button {...stylex.props(sk.btn, sk.btnBlue)} onClick={() => intLoad()}>Try again</button></div>
       : !INT.x ? <div {...stylex.props(s.err)}><span {...stylex.props(sk.dim)}>Loading</span></div> : <>
       <Sec title="Calendar and email">
@@ -182,8 +182,7 @@ function ViaSheet({ app, onClose, onZapier }: SheetP & { app: string; onZapier: 
 const s = stylex.create({
   pair: { display: 'flex', gap: '2px' }, grow: { flexGrow: 1, minWidth: 0 },
   flip: { width: '68px', display: 'grid', placeItems: 'center', borderWidth: 0, backgroundColor: { default: color.surface, ':hover': color.hover }, cursor: 'pointer', flexShrink: 0 },
-  head: { display: 'flex', alignItems: 'center', gap: space.s3, height: '48px', flexShrink: 0 },
-  back: { width: '40px', height: '40px', display: 'grid', placeItems: 'center', borderWidth: 0, backgroundColor: { default: color.surface, ':hover': color.hover }, color: color.text1, cursor: 'pointer' },
+  head: { display: 'flex', alignItems: 'center', gap: space.s3, height: '48px', paddingInline: space.s5, flexShrink: 0 },   // HAY-108: the arrow lost its box, so the header keeps the page edge
   h: { fontSize: size.xl, fontWeight: 600, letterSpacing: '-0.02em' },
   err: { display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: space.s3, padding: space.s5, backgroundColor: color.surface },
   static: { cursor: 'default' }, a: { textDecoration: 'none' },

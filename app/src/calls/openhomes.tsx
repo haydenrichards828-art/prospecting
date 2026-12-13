@@ -5,7 +5,7 @@
 import * as stylex from '@stylexjs/stylex';
 import { useEffect, useRef, useState } from 'react';
 import { color, size, space } from '../tokens.stylex';
-import { Icon, Sheet, SheetRow, useAsk } from '../ui/parts';
+import { Icon, Back, Sheet, SheetRow, useAsk } from '../ui/parts';
 import { isDemo, send, toast, type Raw } from '../live';
 import { sydToISO, sydInput, later } from '../pipe';
 import { smsLink } from '../matches';
@@ -87,7 +87,7 @@ export function OhDial({ c }: { c: Calls }) {
   const nm = eName(x), o = EOUT[x.outcome], addr = l.address ? `${l.address}${l.suburb ? ', ' + l.suburb : ''}` : (l.title || 'Open home'), txt = invite(l, x), can = x.phone && !x.dnc;
   return <div {...stylex.props(s.oh)}>
     <section {...stylex.props(s.l)}>
-      <div {...stylex.props(s.t)}><button {...stylex.props(s.ib)} onClick={exit} aria-label="Back to the list"><Icon name="back" /></button><span {...stylex.props(s.dim)}>{pos >= 0 ? `${pos + 1} of ${q.length}` : `${q.length} left`}</span></div>
+      <div {...stylex.props(s.t)}><Back onClick={exit} label="Back to the list">{pos >= 0 ? `${pos + 1} of ${q.length}` : `${q.length} left`}</Back></div>
       <div><h1 {...stylex.props(s.name)} title={x.name || ''}>{nm.name}</h1><p {...stylex.props(s.sub)}>{[nm.extra, enq(x), x.attempts ? x.attempts + (x.attempts === 1 ? ' call so far' : ' calls so far') : '', o ? 'Last: ' + o[0] : ''].filter(Boolean).join(' · ')}</p></div>
       {can ? <a data-dial {...stylex.props(s.num)} href={'tel:' + telOf(x.phone)}><Icon name="phone" px={26} /><span {...stylex.props(s.grow)}>{fmtPh(x.phone)}</span><span {...stylex.props(s.key)}>C</span></a>
         : <div {...stylex.props(s.num, s.numOff)} aria-disabled="true"><Icon name="phone" px={26} /><span>{x.dnc ? 'Do not call' : 'No phone'}</span></div>}
@@ -215,7 +215,6 @@ const s = stylex.create({
   l: { display: 'flex', flexDirection: 'column', gap: space.s3, minHeight: 0, padding: space.s5 },
   r: { display: 'flex', flexDirection: 'column', gap: space.s4, minHeight: 0, overflowY: 'auto', padding: space.s5, backgroundColor: color.side },
   t: { display: 'flex', alignItems: 'center', justifyContent: 'space-between' },
-  ib: { width: '36px', height: '36px', display: 'grid', placeItems: 'center', borderWidth: 0, backgroundColor: { default: color.raised2, ':hover': color.hover }, color: color.text1, cursor: 'pointer' },
   dim: { color: color.text2, fontSize: size.sm },
   name: { margin: 0, fontSize: size.xl, fontWeight: 700, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' },
   sub: { margin: 0, marginTop: space.s1, fontSize: size.sm, color: color.text2 },
