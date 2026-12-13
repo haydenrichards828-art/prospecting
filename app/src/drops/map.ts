@@ -130,7 +130,7 @@ export async function mountMap(el: HTMLElement, askFn: (q: string, ok: string) =
     for (const id of ['hi', 'hh', 'ext', 'walk', 'dropline', 'glive']) m.addSource(id, { type: 'geojson', data: FC() });
     const H = MAP.heat; m.addLayer({ id: 'heat', type: 'heatmap', source: 'pins', filter: ['==', ['get', 'd'], 0], maxzoom: 19, paint: { 'heatmap-weight': ['max', .15, ['get', 't']], 'heatmap-intensity': ['interpolate', ['linear'], ['zoom'], 10, .6, 16, 1.6],
       'heatmap-radius': ['interpolate', ['exponential', 1.6], ['zoom'], 10, 10, 13, 22, 16, 44, 18, 90], 'heatmap-color': ['interpolate', ['linear'], ['heatmap-density'], 0, H[0], .15, H[1], .35, H[2], .55, H[3], .75, H[4], 1, H[5]], 'heatmap-opacity': .8 } });
-    m.addLayer({ id: 'streets', type: 'line', source: 'streets', layout: { 'line-cap': 'round', 'line-join': 'round', 'line-sort-key': ['get', 'rank'] }, paint: { 'line-color': ['match', ['get', 'tier'], 'most', MAP.most, 'likely', MAP.likely, 'some', MAP.some, 'done', MAP.done, MAP.rest], 'line-opacity': ['match', ['get', 'tier'], 'rest', .45, 'done', .8, .9], 'line-width': zw(1) } });
+    m.addLayer({ id: 'streets', type: 'line', source: 'streets', layout: { 'line-cap': 'round', 'line-join': 'round', 'line-sort-key': ['get', 'rank'] }, paint: { 'line-color': ['match', ['get', 'tier'], 'most', MAP.most, 'likely', MAP.likely, 'some', MAP.some, 'done', MAP.painted, MAP.rest], 'line-opacity': ['match', ['get', 'tier'], 'rest', .45, 'done', .8, .9], 'line-width': zw(1) } });
     m.addLayer({ id: 'streets-done', type: 'line', source: 'streets', filter: ['==', ['get', 'tier'], 'done'], layout: { 'line-cap': 'butt' }, paint: { 'line-color': MAP.doneDash, 'line-width': zw(.5), 'line-dasharray': [2, 2] } });
     m.addLayer({ id: 'streets-hit', type: 'line', source: 'streets', paint: { 'line-color': MAP.black, 'line-opacity': .001, 'line-width': 22 } });
     m.addLayer({ id: 'hi-casing', type: 'line', source: 'hi', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': MAP.white, 'line-width': ['interpolate', ['linear'], ['zoom'], 12, 7, 16, 14, 18, 20] } });
@@ -173,7 +173,9 @@ export async function mountMap(el: HTMLElement, askFn: (q: string, ok: string) =
 export function sync() { const m = S.m; if (!m || !m.getSource('pins')) return; pop?.remove();
   setIf(m, 'pins', pinFeatures()); setIf(m, 'streets', streetFeatures());
   const vis = (id: string, on: boolean) => { if (m.getLayer(id)) m.setLayoutProperty(id, 'visibility', on && !S.walk ? 'visible' : 'none'); };
-  vis('pins', V.lays.has('pins')); vis('heat', V.lays.has('heat') && !GL.light); ['streets', 'streets-done', 'streets-hit'].forEach(id => vis(id, V.lays.has('streets')));
+  vis('pins', V.lays.has('pins')); vis('heat', V.lays.has('heat') && !GL.light); ['streets', 'streets-hit'].forEach(id => vis(id, V.lays.has('streets'))); vis('streets-done', false);
+  // done is green (Hayden, 13 Dec): streets coloured with Highlight show as done streets, so only with Streets and Done on
+  vis('dropline', V.lays.has('streets') && V.tiers.has('done'));
   const shown = [...V.tiers]; m.setFilter('streets', ['in', ['get', 'tier'], ['literal', shown]]); m.setFilter('streets-hit', ['in', ['get', 'tier'], ['literal', shown]]);
   m.setFilter('streets-done', ['all', ['==', ['get', 'tier'], 'done'], ['in', 'done', ['literal', shown]]]);
   if (HL.on && !S.walk) { m.setLayoutProperty('streets-hit', 'visibility', 'visible'); m.setFilter('streets-hit', null); }   // Highlight: every street can be tapped, shown or not

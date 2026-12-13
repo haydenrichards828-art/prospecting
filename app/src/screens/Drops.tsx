@@ -14,7 +14,7 @@ import { GL, HL, canStep, stepBack, stepFwd, onSteps, baseStyle, mountMap, parkM
 import { W, onWalk, walk, clearWalk, walkSuburb, soldHomes, openHomes, type Home } from '../drops/walk';
 import { known } from '../calls/openhomes';
 
-const TIER_COL: Record<string, string> = { most: MAP.most, likely: MAP.likely, some: MAP.some, done: MAP.done, rest: MAP.rest };
+const TIER_COL: Record<string, string> = { most: MAP.most, likely: MAP.likely, some: MAP.some, done: MAP.painted, rest: MAP.rest };
 const nice = (s: string) => String(s).toLowerCase().replace(/\b\w/g, c => c.toUpperCase());
 const m2 = (r: number) => r >= 1000 ? '1 km' : r + ' m';
 
