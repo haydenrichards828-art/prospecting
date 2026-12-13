@@ -99,13 +99,13 @@ const nodeTag = (x: Step, lk: Look, late: boolean) => lk === 'stuck' ? <span {..
   : lk === 'ready' && dueText(x) ? <span {...stylex.props(s.tag)}>{dueText(x).replace(/^due /, '')}</span> : null;
 
 // Table (from Asana, monday.com, Trello and Notion, which all lay a listing out this way): the steps grouped by stage,
-// a stage being the steps that can happen at the same time, with Owner, a solid Status cell, Due, Blocked by and Files.
+// a stage being the steps that can happen at the same time, with Owner, a solid Status cell, Due and Files.
 function TableView({ f, onOpen, onStuck, openId }: { f: Flow; onOpen: (id: string) => void; onStuck: (id: string) => void; openId: string | null }) {
   const [adding, setAdding] = useState<number | null>(null), [n, setN] = useState(''), rs = rows(f.steps);
   const add = (stage: number) => { const name = n.trim(); if (!name) return; const before = rs[stage - 1] || [];
     setSteps(f, [...f.steps, { id: newId(f.steps), name, who: '', waits: before.map(x => x.id) }]); setN(''); };
   return <div {...stylex.props(s.table)} role="table" aria-label="Steps">
-    <div {...stylex.props(s.tr, s.th)} role="row"><span>Step</span><span>Owner</span><span>Status</span><span {...stylex.props(s.hideN)}>Due</span><span {...stylex.props(s.hideN)}>Blocked by</span><span {...stylex.props(s.hideN)}>Files</span></div>
+    <div {...stylex.props(s.tr, s.th)} role="row"><span>Step</span><span>Owner</span><span>Status</span><span {...stylex.props(s.hideN)}>Due</span><span {...stylex.props(s.hideN)}>Files</span></div>
     {[...rs, []].map((r, i) => (r.length > 0 || adding === i) && <div key={i} role="rowgroup">
       {r.length > 0 && <div {...stylex.props(s.stage)}><b>Stage {i + 1}</b><span {...stylex.props(s.dimT)}>{r.length > 1 ? `${r.length} at the same time` : ''}</span><span {...stylex.props(u.grow)} />
         <span {...stylex.props(s.dimT)}>{r.filter(finished).length}/{r.length}</span><button {...stylex.props(u.groupAdd)} aria-label={`Add a step to stage ${i + 1}`} onClick={() => setAdding(i)}><Icon name="plus" px={14} /></button></div>}
@@ -115,7 +115,7 @@ function TableView({ f, onOpen, onStuck, openId }: { f: Flow; onOpen: (id: strin
           <span {...stylex.props(s.ownerCell)}><Avatar name={x.who} /><span {...stylex.props(s.ellip, !x.who && s.mute)}>{x.who || 'Anyone'}</span></span>
           <span {...stylex.props(s.statusCell)}><StatusCell f={f} s={x} onStuck={() => onStuck(x.id)} /></span>
           <span {...stylex.props(s.hideN, s.ellip, late && s.badT)}>{look(x, f.steps) === 'done' ? ago(x.done_at) : late ? new Date(dueAt(x)!).toLocaleDateString('en-AU', { weekday: 'short', day: 'numeric', month: 'short' }) : dueText(x).replace(/^due /, '') || '—'}</span>
-          <span {...stylex.props(s.hideN, s.ellip, s.mute)}>{ws.length ? ws.map(w => w.name).join(', ') : '—'}</span>
+          
           <span {...stylex.props(s.hideN, s.mute)}>{(x.files || []).length ? <><Icon name="clip" px={12} /> {(x.files || []).length}</> : x.needs_doc ? <span {...stylex.props(s.warnT)}>Needed</span> : '—'}</span>
         </div>; })}
       {adding === i && <div {...stylex.props(s.tr, s.td)}><span {...stylex.props(s.nameCell)}><StatusIcon k="waiting" /><input {...stylex.props(u.ghostIn)} autoFocus value={n} maxLength={120} placeholder="Step name, then Enter"
@@ -162,7 +162,7 @@ const s = stylex.create({
   hero: { display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: space.s4, paddingInline: space.s5, paddingTop: space.s5, paddingBottom: space.s4 },
   heroWords: { display: 'flex', flexDirection: 'column', gap: '2px', minWidth: 0, flexGrow: 1 },
   table: { display: 'flex', flexDirection: 'column', paddingInline: space.s5, paddingBottom: space.s6 },
-  tr: { display: 'grid', gridTemplateColumns: { default: 'minmax(220px, 2.4fr) minmax(120px, 1fr) 120px 96px minmax(120px, 1.4fr) 64px', '@media (max-width: 700px)': 'minmax(0, 1fr) 40px 96px' }, alignItems: 'center', columnGap: space.s4, minHeight: '36px', paddingInline: space.s3, fontSize: size.sm },
+  tr: { display: 'grid', gridTemplateColumns: { default: 'minmax(220px, 2.4fr) minmax(120px, 1fr) 120px 96px 64px', '@media (max-width: 700px)': 'minmax(0, 1fr) 40px 96px' }, alignItems: 'center', columnGap: space.s4, minHeight: '36px', paddingInline: space.s3, fontSize: size.sm },
   th: { minHeight: '32px', color: color.text3, fontSize: size.xs, fontWeight: 600, borderBottomWidth: '1px', borderBottomStyle: 'solid', borderBottomColor: color.line },
   td: { borderBottomWidth: '1px', borderBottomStyle: 'solid', borderBottomColor: color.line, cursor: 'pointer', backgroundColor: { default: 'transparent', ':hover': color.hover }, outline: 'none' },
   trOn: { backgroundColor: { default: color.selected, ':hover': color.selected } },

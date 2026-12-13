@@ -67,11 +67,6 @@ export function StepPanel({ f, x, onClose, onOpenFlow, stuckNow, inline, focus }
     {!ed.tpl && acts.length > 0 && <Sec title="Activity"><ActLine acts={acts} step /></Sec>}
     <details {...stylex.props(s.details)} open={ed.tpl || undefined}><summary {...stylex.props(s.sum)}>Details</summary><div {...stylex.props(s.detBody)}>
     <div {...stylex.props(s.kv)}>
-      <span {...stylex.props(s.k)}>Waits for</span>
-      <div {...stylex.props(s.vals)}>{waits.map(w => <span key={w.id} {...stylex.props(s.rel)}>{!ed.tpl && finished(w) && <Icon name="check" px={12} />}{w.name}<button {...stylex.props(s.relX)} aria-label={`Stop waiting for ${w.name}`} onClick={() => edit({ waits: (x.waits || []).filter(i => i !== w.id) })}><Icon name="x" px={11} /></button></span>)}
-        {can.length > 0 && <button {...stylex.props(s.addLink)} onClick={e => setMenu({ at: e.currentTarget, kind: 'waits' })}>{waits.length ? '+' : 'Nothing · add'}</button>}</div>
-      <span {...stylex.props(s.k)}>Then</span>
-      <div {...stylex.props(s.vals)}>{unlocks.length ? unlocks.map(w => <span key={w.id} {...stylex.props(s.rel)}>{w.name}</span>) : <span {...stylex.props(s.dim)}>The end</span>}</div>
       <span {...stylex.props(s.k)}>Needs</span>
       <div {...stylex.props(s.vals)}>
         <button {...stylex.props(s.tog, x.needs_doc && s.togOn)} aria-pressed={!!x.needs_doc} onClick={() => edit({ needs_doc: !x.needs_doc || undefined })}><Icon name="clip" px={13} />A file</button>
