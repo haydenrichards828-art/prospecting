@@ -1,68 +1,51 @@
-// Team (from the audit's admin screen): ready, overdue and stuck at a glance, the stuck steps first with a tile to
-// give each to someone else, then everyone steps are given to with their ready, overdue and stuck counts. Tap a
-// person to hand all their open steps to someone else, for holidays or when someone leaves.
+// Team: the steps that are stuck or overdue first (open one to give it to someone else), then a table of everyone with
+// steps, with their ready, overdue and stuck counts. Clicking a person shows their tasks; the one button on a person's
+// row hands all their open steps to someone else, for holidays or when someone leaves.
 import * as stylex from '@stylexjs/stylex';
 import { useState } from 'react';
 import { color, size, space } from '../tokens.stylex';
 import { Icon } from '../ui/parts';
 import { toast } from '../live';
-import { stepAct, reassignAll } from './store';
-import { look, isReady, overdue, people, ago, type Flow, type Step } from './logic';
-import { Bar, Avatar, Wide, u } from './ui';
+import { reassignAll } from './store';
+import { overdue, people, type Flow, type Step } from './logic';
+import { Group, StepRow, Avatar, Modal, u } from './ui';
 
-export function Team({ flows, onOpen }: { flows: Flow[]; onOpen: (f: Flow, s?: Step) => void }) {
+export function Team({ flows, onStep, onPerson }: { flows: Flow[]; onStep: (f: Flow, s: Step) => void; onPerson: (who: string) => void }) {
   const run = flows.filter(f => f.status === 'running'), all = run.flatMap(f => f.steps.map(s => ({ f, s })));
-  const stuck = all.filter(x => x.s.state === 'stuck'), late = all.filter(x => overdue(x.s, x.f.steps)), ready = all.filter(x => isReady(look(x.s, x.f.steps)) && !overdue(x.s, x.f.steps));
-  const ppl = people(flows), [give, setGive] = useState<{ from?: string; f?: Flow; s?: Step } | null>(null);
+  const hot = [...all.filter(x => x.s.state === 'stuck'), ...all.filter(x => x.s.state !== 'stuck' && overdue(x.s, x.f.steps))];
+  const ppl = people(flows), [give, setGive] = useState<string | null>(null);
   return <div>
-    <div {...stylex.props(s.nums)}>
-      <Num icon="list" tone="accent" n={ready.length} label="Ready" /><Num icon="clock" tone="bad" n={late.length} label="Overdue" /><Num icon="warn" tone="warn" n={stuck.length} label="Stuck" /></div>
-    {[...stuck, ...late].length > 0 && <><Bar tone="bad" label="Stuck and overdue" n={stuck.length + late.length} />
-      {[...stuck, ...late].map(({ f, s: st }) => <div key={f.id + st.id} {...stylex.props(u.row, u.e_stuck)}>
-        <button {...stylex.props(u.rowBody)} onClick={() => onOpen(f, st)}><b {...stylex.props(u.rowName)}>{st.name}</b>
-          <span {...stylex.props(u.rowSub, u.badT)}>{[f.address || f.name, st.who || 'Anyone', st.state === 'stuck' ? st.reason : 'Overdue', st.ready_at ? 'ready ' + ago(st.ready_at) : ''].filter(Boolean).join(' · ')}</span></button>
-        <button {...stylex.props(u.tile, u.tileBig, s.grey)} aria-label={`Open ${f.name}`} title="Open" onClick={() => onOpen(f, st)}><Icon name="ext" px={18} /></button>
-        <button {...stylex.props(u.tile, u.tileBig, u.t_ready)} aria-label={`Give ${st.name} to someone else`} title="Give to someone else" onClick={() => setGive({ f, s: st })}><Icon name="users" px={18} /></button>
-      </div>)}</>}
-    <Bar tone="grey" label="People" n={ppl.length} />
-    {ppl.map(p => <div key={p.who} {...stylex.props(u.row, p.stuck + p.overdue ? u.e_stuck : u.e_done)}>
-      <button {...stylex.props(u.rowBody, s.person)} onClick={() => setGive({ from: p.who })} title={`Give ${p.who}'s steps to someone else`}><Avatar name={p.who} /><b {...stylex.props(u.rowName)}>{p.who}</b></button>
-      <span {...stylex.props(s.cell, p.ready ? s.cA : s.c0)} title="Ready">{p.ready}</span>
-      <span {...stylex.props(s.cell, p.overdue ? s.cB : s.c0)} title="Overdue">{p.overdue}</span>
-      <span {...stylex.props(s.cell, p.stuck ? s.cW : s.c0)} title="Stuck">{p.stuck}</span>
+    {hot.length > 0 && <><Group k="stuck" label="Stuck or overdue" n={hot.length} />{hot.map(x => <StepRow key={x.f.id + x.s.id} f={x.f} s={x.s} place onOpen={() => onStep(x.f, x.s)} />)}</>}
+    <Group label="People" n={ppl.length} />
+    <div role="row" {...stylex.props(s.tr, s.th)}><span>Person</span><span {...stylex.props(s.num)}>Ready</span><span {...stylex.props(s.num)}>Overdue</span><span {...stylex.props(s.num)}>Stuck</span><span /></div>
+    {ppl.map(p => <div key={p.who} role="row" tabIndex={0} {...stylex.props(s.tr, s.td)} onClick={() => onPerson(p.who)} onKeyDown={e => { if (e.key === 'Enter') onPerson(p.who); }}>
+      <span {...stylex.props(s.person)}><Avatar name={p.who} px={22} /><b {...stylex.props(u.rowName)}>{p.who}</b></span>
+      <span {...stylex.props(s.num, !p.ready && s.zero)}>{p.ready}</span>
+      <span {...stylex.props(s.num, p.overdue ? s.warnN : s.zero)}>{p.overdue}</span>
+      <span {...stylex.props(s.num, p.stuck ? s.badN : s.zero)}>{p.stuck}</span>
+      <button {...stylex.props(u.x)} aria-label={`Hand ${p.who}'s steps to someone else`} title="Hand over" onClick={e => { e.stopPropagation(); setGive(p.who); }}><Icon name="users" px={15} /></button>
     </div>)}
-    {!ppl.length && <div {...stylex.props(s.none)}>Give steps to people and they show here</div>}
-    {give && <Give names={ppl.map(p => p.who)} from={give.from} step={give.s} onClose={() => setGive(null)} onPick={async to => {
-      if (give.f && give.s) { await stepAct(give.f, give.s.id, { who: to }); toast(`Given to ${to}`); }
-      else if (give.from) { const n = await reassignAll(give.from, to); toast(`${n} step${n === 1 ? '' : 's'} given to ${to}`); }
-      setGive(null); }} />}
+    {!ppl.length && <div {...stylex.props(u.empty)}>No one has steps yet</div>}
+    {give && <Give names={ppl.map(p => p.who)} from={give} onClose={() => setGive(null)} onPick={async to => { const n = await reassignAll(give, to); toast(`${n} step${n === 1 ? '' : 's'} given to ${to}`); setGive(null); }} />}
   </div>;
 }
 
-const Num = ({ icon, tone, n, label }: { icon: string; tone: 'accent' | 'bad' | 'warn'; n: number; label: string }) =>
-  <div {...stylex.props(s.num)}><span {...stylex.props(s.numTile, s[('t_' + tone) as 't_accent'])}><Icon name={icon} px={18} /></span><b {...stylex.props(s.numN)}>{n}</b><span {...stylex.props(s.numL)}>{label}</span></div>;
-
-function Give({ names, from, step, onPick, onClose }: { names: string[]; from?: string; step?: Step; onPick: (to: string) => void; onClose: () => void }) {
-  const [v, setV] = useState(''), list = names.filter(n => n.toLowerCase() !== (from || step?.who || '').toLowerCase());
-  return <Wide title={from ? `Give all of ${from}'s steps to` : `Give ${step?.name} to`} onClose={onClose} foot={<>
+function Give({ names, from, onPick, onClose }: { names: string[]; from: string; onPick: (to: string) => void; onClose: () => void }) {
+  const [v, setV] = useState(''), list = names.filter(n => n.toLowerCase() !== from.toLowerCase());
+  return <Modal title={`Hand ${from}'s open steps to`} onClose={onClose} foot={<>
     <button {...stylex.props(u.btn)} onClick={onClose}>Cancel</button>
-    <button {...stylex.props(u.btn, u.btnAcc, u.btnGrow)} disabled={!v.trim()} onClick={() => onPick(v.trim())}>Give</button></>}>
-    <div {...stylex.props(s.pick)}>{list.map(n => <button key={n} {...stylex.props(s.pickRow)} onClick={() => onPick(n)}><Avatar name={n} /><b>{n}</b></button>)}</div>
-    <label {...stylex.props(u.field)}><span {...stylex.props(u.lab)}>Someone else</span><input {...stylex.props(u.in)} autoFocus={!list.length} value={v} onChange={e => setV(e.target.value)} placeholder="Their name" maxLength={40} onKeyDown={e => { if (e.key === 'Enter' && v.trim()) onPick(v.trim()); }} /></label>
-  </Wide>;
+    <button {...stylex.props(u.btn, u.btnAcc)} disabled={!v.trim()} onClick={() => onPick(v.trim())}>Hand over</button></>}>
+    {list.map(n => <button key={n} {...stylex.props(s.pick)} onClick={() => onPick(n)}><Avatar name={n} px={22} /><b>{n}</b></button>)}
+    <input {...stylex.props(u.in)} autoFocus={!list.length} value={v} onChange={e => setV(e.target.value)} placeholder="Someone else" aria-label="Someone else" maxLength={40} onKeyDown={e => { if (e.key === 'Enter' && v.trim()) onPick(v.trim()); }} />
+  </Modal>;
 }
 
 const s = stylex.create({
-  nums: { display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '2px' },
-  num: { display: 'grid', gridTemplateColumns: 'auto 1fr', gridTemplateRows: 'auto auto', columnGap: space.s4, alignItems: 'center', padding: space.s4, backgroundColor: color.surface },
-  numTile: { width: '40px', height: '40px', display: 'grid', placeItems: 'center', color: color.onColour },
-  t_accent: { backgroundColor: color.accent }, t_bad: { backgroundColor: color.bad }, t_warn: { backgroundColor: color.warn },
-  numN: { fontSize: size.xl }, numL: { gridColumn: '1 / 3', color: color.text3, fontSize: size.sm, marginTop: space.s2 },
-  grey: { backgroundColor: { default: color.raised2, ':hover': color.hover }, color: color.text1 },
-  person: { flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-start', gap: space.s4 },
-  cell: { width: '64px', flexShrink: 0, display: 'grid', placeItems: 'center', fontSize: size.md, fontWeight: 700 },
-  cA: { backgroundColor: color.accent, color: color.onColour }, cB: { backgroundColor: color.bad, color: color.onColour }, cW: { backgroundColor: color.warn, color: color.onColour }, c0: { backgroundColor: color.raised, color: color.text4 },
-  none: { padding: space.s6, color: color.text3, textAlign: 'center', backgroundColor: color.surface, marginTop: '2px' },
-  pick: { display: 'flex', flexDirection: 'column', gap: '2px' },
-  pickRow: { display: 'flex', alignItems: 'center', gap: space.s4, height: '56px', paddingInline: space.s4, borderWidth: 0, backgroundColor: { default: color.surface, ':hover': color.hover }, color: color.text1, fontFamily: 'inherit', fontSize: size.md, cursor: 'pointer', textAlign: 'left' },
+  tr: { display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) 80px 80px 80px 28px', alignItems: 'center', columnGap: space.s4, minHeight: '44px', paddingInline: space.s4, fontSize: size.sm },
+  th: { minHeight: '32px', color: color.text3, fontSize: size.xs, fontWeight: 600, borderBottomWidth: '1px', borderBottomStyle: 'solid', borderBottomColor: color.line },
+  td: { borderBottomWidth: '1px', borderBottomStyle: 'solid', borderBottomColor: color.line, cursor: 'pointer', color: color.text1, backgroundColor: { default: 'transparent', ':hover': color.hover }, outline: 'none' },
+  person: { display: 'flex', alignItems: 'center', gap: space.s3, minWidth: 0 },
+  num: { textAlign: 'right', fontVariantNumeric: 'tabular-nums', fontWeight: 600 },
+  zero: { color: color.text4, fontWeight: 400 }, warnN: { color: color.warnText }, badN: { color: color.badText },
+  pick: { display: 'flex', alignItems: 'center', gap: space.s3, height: '40px', paddingInline: space.s3, borderWidth: 0, borderRadius: '6px', backgroundColor: { default: 'transparent', ':hover': color.hover }, color: color.text1, fontFamily: 'inherit', fontSize: size.sm, cursor: 'pointer', textAlign: 'left' },
 });

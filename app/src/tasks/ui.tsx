@@ -1,5 +1,6 @@
-// Shared pieces for the Tasks screens, in Prospect's look: solid blocks 2px apart, a coloured left edge for state,
-// square action tiles on the right, joined tab bars with the current one filled blue.
+// Shared pieces for Tasks, copied from Linear (Hayden, 13 Dec: "copy from the software"): small pill tabs, group
+// header rows with a status icon and count, quiet one line rows with the status icon on the left and chips, person
+// and date on the right, and a side panel for one step. The status icon is the only control on a row.
 import * as stylex from '@stylexjs/stylex';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { color, size, space } from '../tokens.stylex';
@@ -9,91 +10,156 @@ import { dueText, look, overdue, type Flow, type Look, type Step } from './logic
 
 export const LOOK: Record<Look, string> = { done: 'Done', skipped: 'Skipped', stuck: 'Stuck', ready: 'Ready', needsfile: 'Needs a file', waiting: 'Waiting' };
 
-// joined tabs: the current one filled blue, counts beside the words
-export function Tabs<T extends string>({ items, on, set, small }: { items: { v: T; label: string; n?: number; hot?: boolean }[]; on: T; set: (v: T) => void; small?: boolean }) {
-  return <div role="tablist" {...stylex.props(u.tabs)}>{items.map(x => <button key={x.v} role="tab" aria-selected={x.v === on} {...stylex.props(u.tab, small && u.tabS, x.v === on && u.tabOn)} onClick={() => set(x.v)}>
-    {x.label}{x.n != null && x.n > 0 && <span {...stylex.props(u.tabN, x.hot && u.tabHot, x.v === on && u.tabNOn)}>{x.n}</span>}</button>)}</div>;
+// Linear's status circles: dashed for waiting, empty for ready, half for needs a file, filled for done, stuck and skipped
+export function StatusIcon({ k, late, px = 14 }: { k: Look; late?: boolean; px?: number }) {
+  const c = k === 'done' ? 'var(--p-done)' : k === 'stuck' ? 'var(--p-late)' : k === 'needsfile' ? 'var(--p-warn)' : k === 'skipped' ? 'var(--p-text4)' : late ? 'var(--p-late)' : k === 'ready' ? 'var(--p-text1)' : 'var(--p-text3)';
+  return <svg width={px} height={px} viewBox="0 0 14 14" aria-hidden="true" style={{ flex: 'none' }}>
+    {k === 'waiting' && <circle cx="7" cy="7" r="6" fill="none" stroke={c} strokeWidth="1.5" strokeDasharray="2.2 1.8" />}
+    {k === 'ready' && <circle cx="7" cy="7" r="6" fill="none" stroke={c} strokeWidth="1.5" />}
+    {k === 'needsfile' && <><circle cx="7" cy="7" r="6" fill="none" stroke={c} strokeWidth="1.5" /><path d="M7 3.5A3.5 3.5 0 0 1 7 10.5z" fill={c} /></>}
+    {(k === 'done' || k === 'stuck' || k === 'skipped') && <circle cx="7" cy="7" r="7" fill={c} />}
+    {k === 'done' && <path d="M4.2 7.2l1.9 1.9 3.7-4" fill="none" stroke="var(--p-bg)" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />}
+    {k === 'stuck' && <path d="M7 3.8v3.6M7 9.8v.1" stroke="var(--p-bg)" strokeWidth="1.7" strokeLinecap="round" />}
+    {k === 'skipped' && <path d="M4.8 4.8l4.4 4.4M9.2 4.8l-4.4 4.4" stroke="var(--p-bg)" strokeWidth="1.5" strokeLinecap="round" />}
+  </svg>;
 }
-// a solid coloured bar over a group of rows
-export const Bar = ({ label, n, tone }: { label: string; n?: number; tone: 'win' | 'bad' | 'accent' | 'grey' | 'warn' }) =>
-  <div {...stylex.props(u.bar, u[('bar_' + tone) as 'bar_win'])}><span>{label}</span>{n != null && <b>{n}</b>}</div>;
+// a project's progress ring, as on Linear's projects list
+export const Ring = ({ pct, px = 14 }: { pct: number; px?: number }) => { const r = 5.5, c = 2 * Math.PI * r;
+  return <svg width={px} height={px} viewBox="0 0 14 14" aria-hidden="true" style={{ flex: 'none' }}><circle cx="7" cy="7" r={r} fill="none" stroke="var(--p-raised2)" strokeWidth="2" />
+    <circle cx="7" cy="7" r={r} fill="none" stroke={pct >= 100 ? 'var(--p-done)' : 'var(--p-accent)'} strokeWidth="2" strokeDasharray={`${c * Math.min(1, pct / 100)} ${c}`} transform="rotate(-90 7 7)" strokeLinecap="round" /></svg>; };
 
-// the square tile on the right of a step: tick it, attach its file, or see that it's locked or done
-export function StepTile({ f, s, big, inNode }: { f: Flow; s: Step; big?: boolean; inNode?: boolean }) {
-  const lk = look(s, f.steps), [flash, setFlash] = useState(false), pick = useRef<HTMLInputElement>(null);
-  useEffect(() => { if (!flash) return; const t = setTimeout(() => setFlash(false), 1400); return () => clearTimeout(t); }, [flash]);
-  if (flash) return <span {...stylex.props(u.tile, big && u.tileBig, u.t_done)} role="status"><Icon name="check" px={18} /><span {...stylex.props(u.tileWord)}>Done</span></span>;
-  if (lk === 'needsfile') return <>
-    <button {...stylex.props(u.tile, big && u.tileBig, u.t_warn, inNode && u.t_in)} aria-label={`Attach the file for ${s.name}`} title="Attach the file" onClick={() => pick.current?.click()}><Icon name="clip" px={18} /></button>
-    <input ref={pick} type="file" hidden accept=".pdf,.doc,.docx,.xls,.xlsx,.txt,image/*" onChange={e => { const x = e.target.files?.[0]; e.target.value = ''; if (x) addFile(f, s.id, x); }} /></>;
-  if (lk === 'ready') return <button {...stylex.props(u.tile, big && u.tileBig, u.t_ready, inNode && u.t_in)} aria-label={`Done: ${s.name}`} title="Done" onClick={() => { setFlash(true); stepAct(f, s.id, { state: 'done' }); }}><Icon name="check" px={18} /></button>;
-  return <span {...stylex.props(u.tile, big && u.tileBig, u[('t_' + lk) as 't_done'], inNode && u.t_inQuiet)} aria-hidden="true"><Icon name={lk === 'done' ? 'check' : lk === 'stuck' ? 'warn' : lk === 'skipped' ? 'skip' : 'lock'} px={16} /></span>;
+// the status icon is the button: a ready step is done with one click, a step that needs a file asks for the file
+export function StatusButton({ f, s }: { f: Flow; s: Step }) {
+  const lk = look(s, f.steps), pick = useRef<HTMLInputElement>(null), late = overdue(s, f.steps);
+  if (lk === 'ready') return <button {...stylex.props(u.stBtn)} aria-label={`Mark done: ${s.name}`} title="Mark done" onClick={e => { e.stopPropagation(); stepAct(f, s.id, { state: 'done' }); }}><StatusIcon k={lk} late={late} /></button>;
+  if (lk === 'needsfile') return <><button {...stylex.props(u.stBtn)} aria-label={`Attach the file for ${s.name}`} title="Attach the file" onClick={e => { e.stopPropagation(); pick.current?.click(); }}><StatusIcon k={lk} /></button>
+    <input ref={pick} type="file" hidden accept=".pdf,.doc,.docx,.xls,.xlsx,.txt,image/*" onClick={e => e.stopPropagation()} onChange={e => { const x = e.target.files?.[0]; e.target.value = ''; if (x) addFile(f, s.id, x); }} /></>;
+  return <span {...stylex.props(u.stBtn, u.stStill)} title={LOOK[lk]}><StatusIcon k={lk} /></span>;
 }
 
-// one step as a row: edge colour for state (red when overdue), name, where it is and when it's due, then its tile
-export function StepRow({ f, s, place, onOpen }: { f: Flow; s: Step; place?: boolean; onOpen: () => void }) {
-  const lk = look(s, f.steps), late = overdue(s, f.steps), waits = (s.waits || []).map(w => f.steps.find(x => x.id === w)).filter(x => x && !(x.state === 'done' || x.state === 'skipped')) as Step[];
-  const sub = lk === 'stuck' ? s.reason : lk === 'waiting' ? 'Waits for ' + (waits.length > 1 ? waits.length + ' steps' : waits[0]?.name.toLowerCase() || 'another step')
-    : lk === 'done' ? 'Done' : [lk === 'needsfile' ? 'needs a file' : '', dueText(s)].filter(Boolean).join(' · ');
-  return <div {...stylex.props(u.row, u[('e_' + (late ? 'late' : lk)) as 'e_done'])}>
-    <button {...stylex.props(u.rowBody)} onClick={onOpen}>
-      <b {...stylex.props(u.rowName, lk === 'waiting' && u.faint, lk === 'skipped' && u.struck)}>{s.name}</b>
-      <span {...stylex.props(u.rowSub, lk === 'stuck' && u.badT, late && u.badT)}>{[place ? f.address || f.name : '', sub, s.who].filter(Boolean).join(' · ')}</span>
-    </button>
-    <StepTile f={f} s={s} big />
+// monday's status cell: a solid colour block with the word, which opens the status menu
+export function StatusCell({ f, s: st, onStuck }: { f: Flow; s: Step; onStuck: () => void }) {
+  const lk = look(st, f.steps), late = overdue(st, f.steps), [at, setAt] = useState<HTMLElement | null>(null), pick = useRef<HTMLInputElement>(null);
+  const items = lk === 'waiting' ? [] : lk === 'done' || lk === 'skipped' ? [{ v: 'open', label: 'Reopen', icon: <StatusIcon k="ready" /> }]
+    : [...(lk === 'needsfile' ? [{ v: 'file', label: 'Attach the file', icon: <StatusIcon k="needsfile" /> }] : [{ v: 'done', label: 'Done', icon: <StatusIcon k="done" /> }]),
+      { v: 'skipped', label: 'Skip', icon: <StatusIcon k="skipped" /> }, ...(lk === 'stuck' ? [{ v: 'open', label: 'Not stuck', icon: <StatusIcon k="ready" /> }] : [{ v: 'stuck', label: 'Stuck', icon: <StatusIcon k="stuck" /> }])];
+  return <>
+    <button {...stylex.props(u.cell, u[('c_' + (late ? 'late' : lk)) as 'c_done'])} disabled={!items.length} title={lk === 'waiting' ? 'Waiting on another step' : 'Change status'} onClick={e => { e.stopPropagation(); setAt(e.currentTarget); }}>{late ? 'Overdue' : LOOK[lk]}</button>
+    {at && <Pop at={at} items={items} onClose={() => setAt(null)} onPick={v => { if (v === 'file') pick.current?.click(); else if (v === 'stuck') onStuck(); else stepAct(f, st.id, { state: v }); }} />}
+    <input ref={pick} type="file" hidden accept=".pdf,.doc,.docx,.xls,.xlsx,.txt,image/*" onChange={e => { const x = e.target.files?.[0]; e.target.value = ''; if (x) addFile(f, st.id, x); }} />
+  </>;
+}
+
+export function Pills<T extends string>({ items, on, set }: { items: { v: T; label: string; n?: number }[]; on: T; set: (v: T) => void }) {
+  return <div role="tablist" {...stylex.props(u.pills)}>{items.map(x => <button key={x.v} role="tab" aria-selected={x.v === on} {...stylex.props(u.pill, x.v === on && u.pillOn)} onClick={() => set(x.v)}>
+    {x.label}{x.n != null && x.n > 0 && <span {...stylex.props(u.pillN)}>{x.n}</span>}</button>)}</div>;
+}
+export const Group = ({ k, label, n, open, onToggle, add }: { k?: Look; label: string; n: number; open?: boolean; onToggle?: () => void; add?: () => void }) =>
+  <div {...stylex.props(u.group)}>
+    <button {...stylex.props(u.groupBtn)} onClick={onToggle} aria-expanded={open}>
+      {onToggle && <span {...stylex.props(u.caret, !open && u.caretShut)}><Icon name="down" px={12} /></span>}
+      {k && <StatusIcon k={k} />}<b {...stylex.props(u.groupName)}>{label}</b><span {...stylex.props(u.groupN)}>{n}</span></button>
+    {add && <button {...stylex.props(u.groupAdd)} aria-label={`Add to ${label}`} onClick={add}><Icon name="plus" px={14} /></button>}
+  </div>;
+export const Avatar = ({ name, px = 18 }: { name?: string; px?: number }) => { if (!name) return <span {...stylex.props(u.avEmpty)} style={{ width: px, height: px }} title="Anyone"><Icon name="user" px={px - 6} /></span>;
+  let h = 0; for (const c of name) h = (h * 31 + c.charCodeAt(0)) % 5;
+  return <span {...stylex.props(u.av, u[('av' + h) as 'av0'])} style={{ width: px, height: px, fontSize: px * 0.48 }} title={name}>{name.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]!.toUpperCase()).join('')}</span>; };
+export const Chip = ({ icon, children, tone }: { icon?: string; children: ReactNode; tone?: 'warn' | 'bad' }) =>
+  <span {...stylex.props(u.chip, tone === 'warn' && u.chipWarn, tone === 'bad' && u.chipBad)}>{icon && <Icon name={icon} px={12} />}{children}</span>;
+
+// one step as a Linear issue row: status, name, then on the right where it is, who, and when it's due
+export function StepRow({ f, s, place, on, onOpen }: { f: Flow; s: Step; place?: boolean; on?: boolean; onOpen: () => void }) {
+  const lk = look(s, f.steps), late = overdue(s, f.steps), waits = (s.waits || []).filter(w => { const x = f.steps.find(y => y.id === w); return x && x.state !== 'done' && x.state !== 'skipped'; }).length;
+  const due = lk === 'done' ? '' : late ? 'Overdue' : dueText(s).replace(/^due /, '');
+  return <div role="button" tabIndex={0} {...stylex.props(u.row, on && u.rowOn)} onClick={onOpen} onKeyDown={e => { if (e.key === 'Enter') onOpen(); }}>
+    <StatusButton f={f} s={s} />
+    <span {...stylex.props(u.rowName, (lk === 'waiting' || lk === 'skipped') && u.faint, lk === 'skipped' && u.struck)}>{s.name}</span>
+    {lk === 'stuck' && s.reason && <span {...stylex.props(u.reason)}>{s.reason}</span>}
+    <span {...stylex.props(u.grow)} />
+    {waits > 0 && <Chip icon="flag" tone="warn">{waits === 1 ? 'Waiting on 1' : `Waiting on ${waits}`}</Chip>}
+    {(s.files || []).length > 0 && <Chip icon="clip">{(s.files || []).length}</Chip>}
+    {place && <Chip icon={f.icon}>{f.address || f.name}</Chip>}
+    <span {...stylex.props(u.due, late && u.dueLate)}>{due}</span>
+    <Avatar name={s.who} />
   </div>;
 }
 
-export const Avatar = ({ name }: { name: string }) => { let h = 0; for (const c of name) h = (h * 31 + c.charCodeAt(0)) % 5;
-  return <span {...stylex.props(u.av, u[('av' + h) as 'av0'])}>{name.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]!.toUpperCase()).join('') || '?'}</span>; };
-
-// a wide sheet for editing templates and steps (the app's Sheet is 440px)
-export function Wide({ title, onClose, children, foot }: { title: string; onClose: () => void; children: ReactNode; foot?: ReactNode }) {
+// a side panel over the right of the page, like Linear's issue peek
+export function Side({ children, onClose, label }: { children: ReactNode; onClose: () => void; label: string }) {
   useEffect(() => { const k = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.stopPropagation(); onClose(); } }; addEventListener('keydown', k, true); return () => removeEventListener('keydown', k, true); }, [onClose]);
-  return <div {...stylex.props(u.shade)} onClick={onClose}><div role="dialog" aria-modal="true" aria-label={title} {...stylex.props(u.wide)} onClick={e => e.stopPropagation()}>
-    <div {...stylex.props(u.wHead)}><h2 {...stylex.props(u.wTitle)}>{title}</h2><button {...stylex.props(u.x)} aria-label="Close" onClick={onClose}><Icon name="x" /></button></div>
-    <div {...stylex.props(u.wBody)}>{children}</div>{foot && <div {...stylex.props(u.wFoot)}>{foot}</div>}</div></div>;
+  return <><div {...stylex.props(u.sideShade)} onClick={onClose} /><aside role="dialog" aria-label={label} {...stylex.props(u.side)}>{children}</aside></>;
+}
+// a centred box for starting a workflow and building templates
+export function Modal({ title, onClose, children, foot, wide }: { title: string; onClose: () => void; children: ReactNode; foot?: ReactNode; wide?: boolean }) {
+  useEffect(() => { const k = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.stopPropagation(); onClose(); } }; addEventListener('keydown', k, true); return () => removeEventListener('keydown', k, true); }, [onClose]);
+  return <div {...stylex.props(u.shade)} onClick={onClose}><div role="dialog" aria-modal="true" aria-label={title} {...stylex.props(u.modal, wide && u.modalWide)} onClick={e => e.stopPropagation()}>
+    <div {...stylex.props(u.mHead)}><h2 {...stylex.props(u.mTitle)}>{title}</h2><button {...stylex.props(u.x)} aria-label="Close" onClick={onClose}><Icon name="x" px={16} /></button></div>
+    <div {...stylex.props(u.mBody)}>{children}</div>{foot && <div {...stylex.props(u.mFoot)}>{foot}</div>}</div></div>;
+}
+
+// a small menu under the control that opened it (above the side panel), with ticks for things that are on
+export function Pop({ at, items, onPick, onClose, keep }: { at: HTMLElement; items: { v: string; label: string; icon?: ReactNode; on?: boolean }[]; onPick: (v: string) => void; onClose: () => void; keep?: boolean }) {
+  const r = at.getBoundingClientRect(), h = Math.min(items.length * 34 + 8, 320), w = 260, left = Math.max(8, Math.min(r.left, innerWidth - w - 8));
+  const top = r.bottom + 4 + h <= innerHeight - 8 ? r.bottom + 4 : Math.max(8, r.top - 4 - h);
+  useEffect(() => { const k = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.stopPropagation(); onClose(); } }; addEventListener('keydown', k, true); return () => removeEventListener('keydown', k, true); }, [onClose]);
+  return <><div {...stylex.props(u.popShade)} onClick={onClose} /><div role="menu" {...stylex.props(u.pop)} style={{ top, left, width: w }}>
+    {items.map(x => <button key={x.v} role={keep ? 'menuitemcheckbox' : 'menuitem'} aria-checked={keep ? !!x.on : undefined} {...stylex.props(u.popItem)} onClick={() => { onPick(x.v); if (!keep) onClose(); }}>
+      {x.icon}<span {...stylex.props(u.popLab)}>{x.label}</span>{x.on && <Icon name="check" px={14} />}</button>)}
+    {!items.length && <span {...stylex.props(u.popNone)}>Nothing to pick</span>}</div></>;
 }
 
 export const u = stylex.create({
-  tabs: { display: 'flex', gap: '2px', flexShrink: 0 },
-  tab: { flex: '1 1 0', minWidth: 0, overflow: 'hidden', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: space.s3, height: '44px', paddingInline: { default: space.s4, '@media (max-width: 700px)': space.s2 }, borderWidth: 0, backgroundColor: { default: color.surface, ':hover': color.hover }, color: color.text2, fontSize: { default: size.md, '@media (max-width: 700px)': size.sm }, fontWeight: 700, fontFamily: 'inherit', cursor: 'pointer', whiteSpace: 'nowrap' },
-  tabS: { height: '36px', fontSize: size.sm },
-  tabOn: { backgroundColor: { default: color.accent, ':hover': color.accent }, color: color.onColour },
-  tabN: { minWidth: '20px', height: '20px', paddingInline: '5px', display: 'inline-grid', placeItems: 'center', boxSizing: 'border-box', backgroundColor: color.raised2, color: color.text1, fontSize: size.xs, fontWeight: 700 },
-  tabHot: { backgroundColor: color.bad, color: color.onColour },
-  tabNOn: { backgroundColor: color.shade, color: color.onColour },
-  bar: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', height: '36px', paddingInline: space.s4, marginTop: '2px', fontSize: size.sm, fontWeight: 700, color: color.onColour },
-  bar_win: { backgroundColor: color.win }, bar_bad: { backgroundColor: color.bad }, bar_accent: { backgroundColor: color.accent }, bar_grey: { backgroundColor: color.raised2, color: color.text1 }, bar_warn: { backgroundColor: color.warn },
-  row: { display: 'flex', alignItems: 'stretch', minHeight: '60px', marginTop: '2px', backgroundColor: color.surface },
-  e_done: { boxShadow: `inset 4px 0 0 ${color.win}` }, e_skipped: { boxShadow: `inset 4px 0 0 ${color.text4}` }, e_stuck: { boxShadow: `inset 4px 0 0 ${color.bad}` }, e_late: { boxShadow: `inset 4px 0 0 ${color.bad}` },
-  e_ready: { boxShadow: `inset 4px 0 0 ${color.accent}` }, e_needsfile: { boxShadow: `inset 4px 0 0 ${color.warn}` }, e_waiting: { boxShadow: `inset 4px 0 0 ${color.raised2}` },
-  rowBody: { flexGrow: 1, minWidth: 0, display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: '3px', paddingInline: space.s5, paddingBlock: space.s3, borderWidth: 0, backgroundColor: { default: 'transparent', ':hover': color.hover }, color: color.text1, textAlign: 'left', fontFamily: 'inherit', cursor: 'pointer' },
-  rowName: { fontSize: size.md, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' },
-  rowSub: { fontSize: size.sm, color: color.text3, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' },
-  faint: { color: color.text3 }, struck: { textDecoration: 'line-through', color: color.text3 }, badT: { color: color.badText },
-  tile: { width: '52px', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: space.s2, borderWidth: 0, color: color.onColour, cursor: 'pointer', fontFamily: 'inherit' },
-  tileBig: { width: '64px' },
-  tileWord: { fontSize: size.sm, fontWeight: 700 },
-  t_ready: { backgroundColor: { default: color.accent, ':hover': color.win } }, t_warn: { backgroundColor: { default: color.warn, ':hover': color.warnText } },
-  t_done: { backgroundColor: color.win, cursor: 'default', width: 'auto', paddingInline: space.s4, minWidth: '64px' }, t_skipped: { backgroundColor: color.raised, color: color.text3, cursor: 'default' },
-  t_stuck: { backgroundColor: color.bad, cursor: 'default' }, t_waiting: { backgroundColor: color.raised, color: color.text3, cursor: 'default' }, t_needsfile: {},
-  t_in: { backgroundColor: { default: color.shade, ':hover': color.win } }, t_inQuiet: { backgroundColor: 'transparent', color: 'inherit' },
-  av: { width: '36px', height: '36px', display: 'grid', placeItems: 'center', flexShrink: 0, color: color.onColour, fontSize: size.sm, fontWeight: 700 },
-  av0: { backgroundColor: color.accent }, av1: { backgroundColor: color.win }, av2: { backgroundColor: color.later }, av3: { backgroundColor: color.lead }, av4: { backgroundColor: color.done },
-  shade: { position: 'fixed', inset: 0, zIndex: 60, backgroundColor: color.shade, display: 'grid', placeItems: 'center' },
-  wide: { width: 'min(820px, calc(100vw - 24px))', maxHeight: 'calc(100vh - 24px)', display: 'flex', flexDirection: 'column', backgroundColor: color.bg },
-  wHead: { display: 'flex', alignItems: 'center', gap: space.s4, height: '56px', paddingInline: space.s5, backgroundColor: color.surface, flexShrink: 0 },
-  wTitle: { margin: 0, fontSize: size.md, fontWeight: 700, flexGrow: 1 },
-  x: { width: '36px', height: '36px', display: 'grid', placeItems: 'center', borderWidth: 0, backgroundColor: { default: 'transparent', ':hover': color.hover }, color: color.text2, cursor: 'pointer' },
-  wBody: { flexGrow: 1, minHeight: 0, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '2px', paddingTop: '2px' },
-  wFoot: { display: 'flex', gap: '2px', marginTop: '2px', flexShrink: 0 },
-  // buttons and boxes
-  btn: { flex: '1 1 0', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: space.s2, height: '48px', paddingInline: space.s4, borderWidth: 0, backgroundColor: { default: color.raised2, ':hover': color.hover }, color: color.text1, fontSize: size.sm, fontWeight: 700, fontFamily: 'inherit', cursor: 'pointer', whiteSpace: 'nowrap' },
-  btnBad: { color: color.badText }, btnWin: { backgroundColor: { default: color.win, ':hover': color.win }, color: color.onColour },
-  btnAcc: { backgroundColor: { default: color.accent, ':hover': color.accentHover }, color: color.onColour }, btnWarn: { backgroundColor: { default: color.warn, ':hover': color.warn }, color: color.onColour },
-  btnGrow: { flexGrow: 2 },
-  in: { height: '44px', minWidth: 0, width: '100%', boxSizing: 'border-box', paddingInline: space.s4, borderWidth: 0, outline: 'none', backgroundColor: { default: color.surface, ':hover': color.raised, ':focus': color.raised }, boxShadow: { default: 'none', ':focus': `inset 3px 0 0 ${color.accent}` }, color: color.text1, fontSize: size.md, fontFamily: 'inherit' },
-  field: { display: 'flex', flexDirection: 'column', minWidth: 0, backgroundColor: color.surface },
-  lab: { fontSize: size.sm, color: color.text3, paddingInline: space.s4, paddingTop: space.s3 },
+  cell: { width: '100%', height: '100%', minHeight: '36px', display: 'grid', placeItems: 'center', borderWidth: 0, color: color.onColour, fontSize: size.xs, fontWeight: 700, fontFamily: 'inherit', cursor: 'pointer', whiteSpace: 'nowrap', paddingInline: space.s2 },
+  c_done: { backgroundColor: color.done }, c_ready: { backgroundColor: color.accent }, c_needsfile: { backgroundColor: color.warn }, c_stuck: { backgroundColor: color.late }, c_late: { backgroundColor: color.late },
+  c_waiting: { backgroundColor: color.raised2, color: color.text2, cursor: 'default' }, c_skipped: { backgroundColor: color.raised2, color: color.text3 },
+  popShade: { position: 'fixed', inset: 0, zIndex: 70 },
+  pop: { position: 'fixed', zIndex: 71, maxHeight: '320px', overflowY: 'auto', paddingBlock: space.s2, backgroundColor: color.raised, borderWidth: '1px', borderStyle: 'solid', borderColor: color.lineStrong, borderRadius: '8px', display: 'flex', flexDirection: 'column' },
+  popItem: { display: 'flex', alignItems: 'center', gap: space.s3, minHeight: '34px', paddingInline: space.s4, borderWidth: 0, backgroundColor: { default: 'transparent', ':hover': color.raised2 }, color: color.text1, fontSize: size.sm, fontFamily: 'inherit', textAlign: 'left', cursor: 'pointer' },
+  popLab: { flexGrow: 1, minWidth: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' },
+  popNone: { padding: space.s4, color: color.text3, fontSize: size.sm },
+  // pills, as Linear's view tabs
+  pills: { display: 'flex', gap: space.s1, flexShrink: 0 },
+  pill: { display: 'inline-flex', alignItems: 'center', gap: space.s2, height: '28px', paddingInline: space.s3, borderWidth: '1px', borderStyle: 'solid', borderColor: 'transparent', borderRadius: '6px', backgroundColor: { default: 'transparent', ':hover': color.hover }, color: color.text2, fontSize: size.sm, fontWeight: 600, fontFamily: 'inherit', cursor: 'pointer', whiteSpace: 'nowrap' },
+  pillOn: { backgroundColor: { default: color.raised2, ':hover': color.raised2 }, borderColor: color.line, color: color.text1 },
+  pillN: { color: color.text3, fontWeight: 500 },
+  // group headers
+  group: { display: 'flex', alignItems: 'center', height: '36px', paddingInline: space.s4, backgroundColor: color.surface, position: 'sticky', top: 0, zIndex: 1 },
+  groupBtn: { display: 'flex', alignItems: 'center', gap: space.s3, flexGrow: 1, height: '100%', padding: 0, borderWidth: 0, backgroundColor: 'transparent', color: color.text1, fontFamily: 'inherit', cursor: 'pointer', textAlign: 'left' },
+  caret: { display: 'grid', placeItems: 'center', color: color.text3, width: '12px' }, caretShut: { transform: 'rotate(-90deg)' },
+  groupName: { fontSize: size.sm, fontWeight: 600 }, groupN: { fontSize: size.sm, color: color.text3 },
+  groupAdd: { width: '28px', height: '28px', display: 'grid', placeItems: 'center', borderWidth: 0, borderRadius: '6px', backgroundColor: { default: 'transparent', ':hover': color.hover }, color: color.text3, cursor: 'pointer' },
+  // rows
+  row: { display: 'flex', alignItems: 'center', gap: space.s3, height: '44px', paddingInline: space.s4, borderBottomWidth: '1px', borderBottomStyle: 'solid', borderBottomColor: color.line, backgroundColor: { default: 'transparent', ':hover': color.hover }, cursor: 'pointer', color: color.text1, outline: 'none', minWidth: 0 },
+  rowOn: { backgroundColor: { default: color.selected, ':hover': color.selected } },
+  rowName: { fontSize: size.sm, fontWeight: 500, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', minWidth: 0, flexShrink: 1 },
+  reason: { fontSize: size.sm, color: color.badText, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', minWidth: 0, flexShrink: 2 },
+  faint: { color: color.text3 }, struck: { textDecoration: 'line-through' },
+  grow: { flexGrow: 1, minWidth: space.s3 },
+  stBtn: { width: '24px', height: '24px', flexShrink: 0, display: 'grid', placeItems: 'center', borderWidth: 0, borderRadius: '6px', padding: 0, backgroundColor: { default: 'transparent', ':hover': color.raised2 }, cursor: 'pointer' },
+  stStill: { cursor: 'inherit', backgroundColor: 'transparent' },
+  chip: { display: { default: 'inline-flex', '@media (max-width: 700px)': 'none' }, alignItems: 'center', gap: space.s2, height: '22px', paddingInline: space.s3, borderWidth: '1px', borderStyle: 'solid', borderColor: color.line, borderRadius: '11px', color: color.text2, fontSize: size.xs, fontWeight: 500, whiteSpace: 'nowrap', maxWidth: '220px', overflow: 'hidden', textOverflow: 'ellipsis', flexShrink: 0 },
+  chipWarn: { color: color.warnText }, chipBad: { color: color.badText },
+  due: { fontSize: size.xs, color: color.text3, width: '64px', textAlign: 'right', flexShrink: 0, whiteSpace: 'nowrap' }, dueLate: { color: color.badText, fontWeight: 600 },
+  av: { borderRadius: '50%', display: 'grid', placeItems: 'center', flexShrink: 0, color: color.onColour, fontWeight: 700, lineHeight: 1 },
+  av0: { backgroundColor: color.accent }, av1: { backgroundColor: color.done }, av2: { backgroundColor: color.warn }, av3: { backgroundColor: color.late }, av4: { backgroundColor: color.nothing },
+  avEmpty: { borderRadius: '50%', display: 'grid', placeItems: 'center', flexShrink: 0, borderWidth: '1px', borderStyle: 'dashed', borderColor: color.text4, color: color.text4, boxSizing: 'border-box' },
+  // side panel and modal
+  sideShade: { position: 'fixed', inset: 0, zIndex: 50 },
+  side: { position: 'fixed', top: '8px', right: '8px', bottom: '8px', zIndex: 51, width: 'min(520px, calc(100vw - 16px))', display: 'flex', flexDirection: 'column', backgroundColor: color.bg, borderWidth: '1px', borderStyle: 'solid', borderColor: color.lineStrong, borderRadius: '10px', overflow: 'hidden' },
+  shade: { position: 'fixed', inset: 0, zIndex: 60, backgroundColor: color.shade, display: 'grid', placeItems: 'start center', paddingTop: '6vh' },
+  modal: { width: 'min(560px, calc(100vw - 24px))', maxHeight: '88vh', display: 'flex', flexDirection: 'column', backgroundColor: color.bg, borderWidth: '1px', borderStyle: 'solid', borderColor: color.lineStrong, borderRadius: '10px', overflow: 'hidden' },
+  modalWide: { width: 'min(860px, calc(100vw - 24px))' },
+  mHead: { display: 'flex', alignItems: 'center', gap: space.s3, height: '48px', paddingInline: space.s5, flexShrink: 0 },
+  mTitle: { margin: 0, fontSize: size.sm, fontWeight: 600, flexGrow: 1, color: color.text2 },
+  x: { width: '28px', height: '28px', display: 'grid', placeItems: 'center', borderWidth: 0, borderRadius: '6px', backgroundColor: { default: 'transparent', ':hover': color.hover }, color: color.text3, cursor: 'pointer' },
+  mBody: { flexGrow: 1, minHeight: 0, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: space.s3, paddingInline: space.s5, paddingBottom: space.s4 },
+  mFoot: { display: 'flex', justifyContent: 'flex-end', gap: space.s3, paddingInline: space.s5, paddingBlock: space.s4, borderTopWidth: '1px', borderTopStyle: 'solid', borderTopColor: color.line, flexShrink: 0 },
+  // buttons and boxes, Linear sized
+  btn: { display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: space.s2, height: '32px', paddingInline: space.s4, borderWidth: '1px', borderStyle: 'solid', borderColor: color.line, borderRadius: '6px', backgroundColor: { default: color.raised, ':hover': color.hover }, color: color.text1, fontSize: size.sm, fontWeight: 600, fontFamily: 'inherit', cursor: 'pointer', whiteSpace: 'nowrap' },
+  btnAcc: { backgroundColor: { default: color.accent, ':hover': color.accentHover, ':disabled': color.raised2 }, borderColor: 'transparent', color: color.onColour },
+  btnBad: { color: color.badText },
+  in: { height: '36px', minWidth: 0, width: '100%', boxSizing: 'border-box', paddingInline: space.s3, borderWidth: '1px', borderStyle: 'solid', borderColor: { default: color.line, ':focus': color.accent }, borderRadius: '6px', outline: 'none', backgroundColor: color.surface, color: color.text1, fontSize: size.sm, fontFamily: 'inherit' },
+  ghostIn: { height: '32px', minWidth: 0, width: '100%', boxSizing: 'border-box', paddingInline: space.s2, borderWidth: 0, borderRadius: '6px', outline: 'none', backgroundColor: { default: 'transparent', ':hover': color.hover, ':focus': color.surface }, color: color.text1, fontSize: size.sm, fontFamily: 'inherit' },
+  lab: { fontSize: size.xs, color: color.text3, fontWeight: 600 },
+  empty: { padding: space.s7, color: color.text3, textAlign: 'center', fontSize: size.sm },
 });

@@ -1,133 +1,138 @@
-// Templates: the agency's workflows, built once and started on any home. Each step names who does it, what it waits
-// for, whether it needs a file, and when it's due once it's ready. Starting one copies the steps, so editing a template
-// never changes workflows already running.
+// Templates: the agency's workflows, built once and started on any home. Laid out like the sample listing in Asana,
+// monday.com, Notion and Trello: steps grouped by stage (a stage is the steps that can run at the same time), each
+// with an owner, a due time, whether it needs a file, and what it's blocked by. Starting one copies the steps, so
+// editing a template never changes workflows already running.
 import * as stylex from '@stylexjs/stylex';
 import { useState } from 'react';
 import { color, size, space } from '../tokens.stylex';
 import { Icon, useAsk } from '../ui/parts';
 import { toast } from '../live';
-import { startFlow, saveTpl, archiveTpl } from './store';
-import { rows, rowOf, newId, ICONS, type Flow, type Step, type Tpl } from './logic';
-import { Wide, u } from './ui';
+import { startFlow, saveTpl, archiveTpl, B } from './store';
+import { rows, newId, people, ICONS, type Flow, type Step, type Tpl } from './logic';
+import { Modal, Pop, Avatar, Group, u } from './ui';
 
 export function TemplateList({ tpls, onStart, onEdit }: { tpls: Tpl[]; onStart: (t: Tpl) => void; onEdit: (t: Tpl | null) => void }) {
-  return <div>
-    {tpls.map(t => <div key={t.id} {...stylex.props(u.row, u.e_ready, s.tRow)}>
-      <span {...stylex.props(s.icon)}><Icon name={t.icon} px={18} /></span>
-      <button {...stylex.props(u.rowBody)} onClick={() => onEdit(t)}><b {...stylex.props(u.rowName)}>{t.name}</b>
-        <span {...stylex.props(u.rowSub)}>{t.key === 'task' ? 'One step' : `${t.steps.length} steps · ${rows(t.steps).length} rows`}{t.steps.some(x => x.needs_doc) ? ' · files' : ''}</span></button>
-      <span {...stylex.props(s.mini)} aria-hidden="true">{rows(t.steps).map((r, i) => <span key={i} {...stylex.props(s.miniRow)}>{r.map(x => <i key={x.id} {...stylex.props(s.miniB, x.needs_doc && s.miniW)} />)}</span>)}</span>
-      {t.key !== 'task' && <button {...stylex.props(u.tile, u.tileBig, s.edit)} aria-label={`Edit ${t.name}`} title="Edit" onClick={() => onEdit(t)}><Icon name="pencil" px={16} /></button>}
-      <button {...stylex.props(u.tile, u.tileBig, u.t_ready)} aria-label={`Start ${t.name}`} title="Start" onClick={() => onStart(t)}><Icon name="play" px={16} /></button>
-    </div>)}
-    <button {...stylex.props(s.newRow)} onClick={() => onEdit(null)}><Icon name="plus" px={16} />New template</button>
+  return <div role="table" aria-label="Templates">
+    <div role="row" {...stylex.props(s.tr, s.th)}><span>Template</span><span {...stylex.props(s.hideN)}>Steps</span><span {...stylex.props(s.hideN)}>Stages</span><span {...stylex.props(s.hideN)}>Files</span><span /></div>
+    {tpls.map(t => { const one = t.key === 'task', open = () => one ? onStart(t) : onEdit(t);
+      return <div key={t.id} role="row" tabIndex={0} {...stylex.props(s.tr, s.td)} onClick={open} onKeyDown={e => { if (e.key === 'Enter') open(); }}>
+        <span {...stylex.props(s.nameCell)}><span {...stylex.props(s.tIcon)}><Icon name={t.icon} px={14} /></span><b {...stylex.props(u.rowName)}>{t.name}</b></span>
+        <span {...stylex.props(s.hideN, s.mute)}>{t.steps.length}</span>
+        <span {...stylex.props(s.hideN, s.mute)}>{one ? 1 : rows(t.steps).length}</span>
+        <span {...stylex.props(s.hideN, s.mute)}>{t.steps.filter(x => x.needs_doc).length || ''}</span>
+        <button {...stylex.props(u.btn)} onClick={e => { e.stopPropagation(); onStart(t); }}>Start</button>
+      </div>; })}
+    <button {...stylex.props(s.add)} onClick={() => onEdit(null)}><Icon name="plus" px={14} />New template</button>
   </div>;
 }
 
-// the start sheet: pick a template (or come in with one), say which home, see the steps, start
+// the steps by stage, read only, as they'll start
+function Stages({ steps }: { steps: Step[] }) {
+  return <div {...stylex.props(s.prev)}>{rows(steps).map((r, i) => <div key={i}>
+    <div {...stylex.props(s.stage)}><b>Stage {i + 1}</b><span {...stylex.props(s.mute)}>{r.length > 1 ? `${r.length} at the same time` : ''}</span></div>
+    {r.map(x => <div key={x.id} {...stylex.props(s.pRow)}><span {...stylex.props(u.rowName)}>{x.name}</span><span {...stylex.props(u.grow)} />
+      {x.needs_doc && <span {...stylex.props(s.fileChip)}><Icon name="clip" px={12} />File</span>}
+      {x.due_days ? <span {...stylex.props(s.mute)}>{x.due_days}d</span> : null}<Avatar name={x.who} /></div>)}
+  </div>)}</div>;
+}
+
+// start a workflow: pick a template (or come in with one), say which home, check the stages, start
 export function StartSheet({ tpls, first, at, onClose, onStarted }: { tpls: Tpl[]; first?: Tpl | null; at?: { address?: string; property_id?: number | null }; onClose: () => void; onStarted: (f: Flow | null) => void }) {
   const [t, setT] = useState<Tpl | null>(first || null), [addr, setAddr] = useState(at?.address || ''), [name, setName] = useState(''), [who, setWho] = useState(''), [doc, setDoc] = useState(false), [busy, setBusy] = useState(false);
   const single = t?.key === 'task';
   const go = async () => { if (!t || busy) return; if (single && !name.trim()) return toast('Say what needs doing');
     setBusy(true); const f = await startFlow(t, { name: single ? name.trim() : '', address: addr.trim(), property_id: at?.property_id ?? null, steps: single ? [{ id: 'a', name: name.trim(), who: who.trim(), waits: [], ...(doc ? { needs_doc: true } : {}) }] : undefined });
     setBusy(false); if (f) toast(`${f.name} started`); onStarted(f); };
-  if (!t) return <Wide title="Start a workflow" onClose={onClose}>
-    <div {...stylex.props(s.grid)}>{tpls.map(x => <button key={x.id} {...stylex.props(s.tplBtn)} onClick={() => setT(x)}>
-      <span {...stylex.props(s.icon)}><Icon name={x.icon} px={18} /></span><span {...stylex.props(s.tplWords)}><b>{x.name}</b><span {...stylex.props(u.rowSub)}>{x.key === 'task' ? 'One step' : `${x.steps.length} steps`}</span></span></button>)}</div>
-  </Wide>;
-  return <Wide title={t.name} onClose={onClose} foot={<>
+  if (!t) return <Modal title="New workflow" onClose={onClose}>
+    {tpls.map(x => <button key={x.id} {...stylex.props(s.pick)} onClick={() => setT(x)}><span {...stylex.props(s.tIcon)}><Icon name={x.icon} px={14} /></span>
+      <b {...stylex.props(u.rowName)}>{x.name}</b><span {...stylex.props(u.grow)} /><span {...stylex.props(s.mute)}>{x.key === 'task' ? '1 step' : `${x.steps.length} steps`}</span></button>)}
+  </Modal>;
+  return <Modal title={t.name} onClose={onClose} foot={<>
     <button {...stylex.props(u.btn)} onClick={() => first ? onClose() : setT(null)}>{first ? 'Cancel' : 'Back'}</button>
-    <button {...stylex.props(u.btn, u.btnAcc, u.btnGrow)} disabled={busy || (single && !name.trim())} onClick={go}><Icon name="play" px={16} />{busy ? 'Starting' : 'Start'}</button></>}>
-    {single && <><label {...stylex.props(u.field)}><span {...stylex.props(u.lab)}>Task</span><input {...stylex.props(u.in)} autoFocus value={name} onChange={e => setName(e.target.value)} placeholder="What needs doing" maxLength={120} /></label>
-      <div {...stylex.props(s.two)}><label {...stylex.props(u.field)}><span {...stylex.props(u.lab)}>Who</span><input {...stylex.props(u.in)} value={who} onChange={e => setWho(e.target.value)} placeholder="Anyone" maxLength={40} /></label>
-        <button {...stylex.props(s.toggle, doc && s.toggleOn)} aria-pressed={doc} onClick={() => setDoc(!doc)}><span {...stylex.props(s.tTile, doc && s.tTileWarn)}><Icon name="clip" px={16} /></span>Needs a file</button></div></>}
-    <label {...stylex.props(u.field)}><span {...stylex.props(u.lab)}>Address</span><input {...stylex.props(u.in)} autoFocus={!single} value={addr} onChange={e => setAddr(e.target.value)} placeholder="12 Example St, Thirroul" maxLength={160} onKeyDown={e => { if (e.key === 'Enter') go(); }} /></label>
-    {!single && <Preview steps={t.steps} />}
-  </Wide>;
+    <button {...stylex.props(u.btn, u.btnAcc)} disabled={busy || (single && !name.trim())} onClick={go}>{busy ? 'Starting' : 'Start'}</button></>}>
+    {single && <>
+      <input {...stylex.props(u.in)} autoFocus value={name} onChange={e => setName(e.target.value)} placeholder="What needs doing" aria-label="Task" maxLength={120} />
+      <div {...stylex.props(s.two)}><input {...stylex.props(u.in)} value={who} onChange={e => setWho(e.target.value)} placeholder="Owner" aria-label="Owner" maxLength={40} list="tpl-people" />
+        <button {...stylex.props(u.btn, doc && s.fileOn)} aria-pressed={doc} onClick={() => setDoc(!doc)}><Icon name="clip" px={14} />Needs a file</button></div></>}
+    <input {...stylex.props(u.in)} autoFocus={!single} value={addr} onChange={e => setAddr(e.target.value)} placeholder="Address" aria-label="Address" maxLength={160} onKeyDown={e => { if (e.key === 'Enter') go(); }} />
+    {!single && <Stages steps={t.steps} />}
+    <PeopleList />
+  </Modal>;
 }
+const PeopleList = () => <datalist id="tpl-people">{[...new Set([...people(B.flows).map(p => p.who), 'Agent', 'Associate', 'Admin', 'Photographer'])].map(n => <option key={n} value={n} />)}</datalist>;
 
-// the steps laid out in their rows, as they'll start
-function Preview({ steps }: { steps: Step[] }) {
-  return <div {...stylex.props(s.prev)}>{rows(steps).map((r, i) => <div key={i} {...stylex.props(s.pRow)}><span {...stylex.props(s.pN)}>{i + 1}</span>
-    <div {...stylex.props(s.pSteps)}>{r.map(x => <div key={x.id} {...stylex.props(s.pStep, i === 0 ? s.pReady : null, x.needs_doc && s.pWarn)}>
-      <b {...stylex.props(s.pName)}>{x.name}</b><span {...stylex.props(s.pSub)}>{[x.who, x.needs_doc ? 'needs a file' : '', x.due_days ? `due in ${x.due_days} day${x.due_days > 1 ? 's' : ''}` : ''].filter(Boolean).join(' · ')}</span></div>)}</div></div>)}</div>;
-}
-
-// build or change a template: steps in order, each with who, what it waits for, needs a file and due within
+// build or change a template: a table of steps grouped by stage. What a step is blocked by decides its stage, so
+// adding a step to a stage makes it wait on the stage before, and changing Blocked by moves it.
 export function TemplateEditor({ t, onClose }: { t: Tpl | null; onClose: () => void }) {
   const [name, setName] = useState(t?.name || ''), [icon, setIcon] = useState(t?.icon || 'check'), [busy, setBusy] = useState(false), [askNode, ask] = useAsk();
   const [steps, setStepsS] = useState<Step[]>(t?.steps.map(x => ({ ...x, waits: [...(x.waits || [])] })) || [{ id: 'a', name: '', who: '', waits: [] }]);
-  const rowN = rowOf(steps.filter(x => x.name.trim() || true));
-  const set = (id: string, p: Partial<Step>) => setStepsS(steps.map(x => x.id === id ? { ...x, ...p } : x));
-  const add = () => { const rs = rows(steps), last = rs[rs.length - 1] || []; setStepsS([...steps, { id: newId(steps), name: '', who: '', waits: last.map(x => x.id) }]); };
-  const del = (id: string) => { const gone = steps.find(x => x.id === id)!; setStepsS(steps.filter(x => x.id !== id).map(x => ({ ...x, waits: (x.waits || []).includes(id) ? [...new Set([...(x.waits || []).filter(w => w !== id), ...(gone.waits || [])])] : x.waits }))); };
-  // a step can wait on any step that doesn't already wait on it
-  const later = (id: string) => { const out = new Set<string>(); const walk = (k: string) => { for (const y of steps) if ((y.waits || []).includes(k) && !out.has(y.id)) { out.add(y.id); walk(y.id); } }; walk(id); return out; };
+  const [menu, setMenu] = useState<{ at: HTMLElement; id?: string } | null>(null);
+  const rs = rows(steps);
+  const set = (id: string, p: Partial<Step>) => setStepsS(st => st.map(x => x.id === id ? { ...x, ...p } : x));
+  const addTo = (i: number) => setStepsS(st => { const r = rows(st); return [...st, { id: newId(st), name: '', who: '', waits: (r[i - 1] || []).map(x => x.id) }]; });
+  const del = (id: string) => setStepsS(st => { const gone = st.find(x => x.id === id)!; return st.filter(x => x.id !== id).map(x => ({ ...x, waits: (x.waits || []).includes(id) ? [...new Set([...(x.waits || []).filter(w => w !== id), ...(gone.waits || [])])] : x.waits })); });
+  // a step can be blocked by any step that isn't itself and doesn't already wait on it
+  const later = (id: string) => { const out = new Set<string>([id]); const walk = (k: string) => { for (const y of steps) if ((y.waits || []).includes(k) && !out.has(y.id)) { out.add(y.id); walk(y.id); } }; walk(id); return out; };
+  const label = (y: Step) => y.name.trim() || 'Step ' + (steps.indexOf(y) + 1);
   const save = async () => { const clean = steps.filter(x => x.name.trim()).map(x => ({ ...x, name: x.name.trim(), who: (x.who || '').trim() }));
     if (!name.trim() || !clean.length) return toast('Give it a name and at least one step');
     setBusy(true); const r = await saveTpl({ id: t?.id, key: t?.key, name: name.trim(), icon, steps: clean }); setBusy(false); if (r) { toast('Template saved'); onClose(); } };
   const remove = async () => { if (!t || !await ask(`Remove the ${t.name} template? Workflows already running keep going.`, 'Remove')) return; archiveTpl(t); onClose(); toast('Template removed', { label: 'Undo', run: () => archiveTpl(t, true) }); };
-  return <Wide title={t ? 'Edit template' : 'New template'} onClose={onClose} foot={<>
-    {t && <button {...stylex.props(u.btn, u.btnBad)} onClick={remove}><Icon name="bin" px={16} />Remove</button>}
+  const m = menu?.id ? steps.find(x => x.id === menu.id) : null;
+  return <Modal wide title={t ? 'Edit template' : 'New template'} onClose={onClose} foot={<>
+    {t && <button {...stylex.props(u.btn, u.btnBad)} onClick={remove}><Icon name="bin" px={14} />Remove</button>}<span {...stylex.props(u.grow)} />
     <button {...stylex.props(u.btn)} onClick={onClose}>Cancel</button>
-    <button {...stylex.props(u.btn, u.btnAcc, u.btnGrow)} disabled={busy} onClick={save}>{busy ? 'Saving' : 'Save'}</button></>}>
-    <div {...stylex.props(s.topRow)}>
-      <label {...stylex.props(u.field, s.grow)}><span {...stylex.props(u.lab)}>Name</span><input {...stylex.props(u.in)} autoFocus={!t} value={name} onChange={e => setName(e.target.value)} placeholder="Open home" maxLength={80} /></label>
-      <div {...stylex.props(s.icons)} role="radiogroup" aria-label="Icon">{ICONS.map(i => <button key={i} role="radio" aria-checked={icon === i} aria-label={i} {...stylex.props(s.iconPick, icon === i && s.iconOn)} onClick={() => setIcon(i)}><Icon name={i} px={16} /></button>)}</div>
+    <button {...stylex.props(u.btn, u.btnAcc)} disabled={busy} onClick={save}>{busy ? 'Saving' : 'Save'}</button></>}>
+    <div {...stylex.props(s.head)}>
+      <button {...stylex.props(s.iconBtn)} aria-label="Icon" title="Icon" onClick={e => setMenu({ at: e.currentTarget })}><Icon name={icon} px={18} /></button>
+      <input {...stylex.props(s.title)} autoFocus={!t} value={name} onChange={e => setName(e.target.value)} placeholder="Template name" aria-label="Template name" maxLength={80} />
     </div>
-    {steps.map((x, k) => { const bad = later(x.id); return <div key={x.id} {...stylex.props(s.ed)}>
-      <span {...stylex.props(s.edN)} title="Row">{rowN.get(x.id)}</span>
-      <div {...stylex.props(s.edMain)}>
-        <div {...stylex.props(s.edTop)}>
-          <input {...stylex.props(u.in, s.edName)} value={x.name} placeholder={`Step ${k + 1}`} aria-label={`Step ${k + 1} name`} maxLength={120} autoFocus={!x.name && k > 0} onChange={e => set(x.id, { name: e.target.value })} />
-          <input {...stylex.props(u.in, s.edWho)} value={x.who || ''} placeholder="Who" aria-label="Who does it" maxLength={40} onChange={e => set(x.id, { who: e.target.value })} />
-          <input {...stylex.props(u.in, s.edDue)} value={x.due_days ? String(x.due_days) : ''} placeholder="Days" aria-label="Due within days" title="Due within so many days of being ready" inputMode="numeric" onChange={e => set(x.id, { due_days: Number(e.target.value.replace(/\D/g, '').slice(0, 3)) || undefined })} />
-          <button {...stylex.props(s.sq, x.needs_doc && s.sqWarn)} aria-pressed={!!x.needs_doc} aria-label="Needs a file" title="Needs a file" onClick={() => set(x.id, { needs_doc: !x.needs_doc || undefined })}><Icon name="clip" px={16} /></button>
-          <button {...stylex.props(s.sq, s.sqBad)} aria-label={`Delete step ${k + 1}`} title="Delete step" disabled={steps.length < 2} onClick={() => del(x.id)}><Icon name="bin" px={16} /></button>
-        </div>
-        {k > 0 && <div {...stylex.props(s.waits)}><span {...stylex.props(s.wLab)}>Waits for</span>{steps.slice(0, k).filter(y => !bad.has(y.id)).map(y => { const on = (x.waits || []).includes(y.id);
-          return <button key={y.id} {...stylex.props(s.chip, on && s.chipOn)} aria-pressed={on} onClick={() => set(x.id, { waits: on ? (x.waits || []).filter(w => w !== y.id) : [...(x.waits || []), y.id] })}>{y.name.trim() || 'Step ' + (steps.indexOf(y) + 1)}</button>; })}</div>}
-      </div></div>; })}
-    <button {...stylex.props(s.newRow)} onClick={add}><Icon name="plus" px={16} />Add a step</button>
-    <Preview steps={steps.filter(x => x.name.trim())} />
+    <div role="table" aria-label="Steps" {...stylex.props(s.scrollX)}>
+      <div role="row" {...stylex.props(s.er, s.th)}><span>Step</span><span>Owner</span><span>Due in</span><span>File</span><span>Blocked by</span><span /></div>
+      {[...rs, []].map((r, i) => r.length > 0 && <div key={i} role="rowgroup">
+        <Group label={`Stage ${i + 1}`} n={r.length} add={() => addTo(i)} />
+        {r.map(x => { const ws = (x.waits || []).map(w => steps.find(y => y.id === w)).filter(Boolean) as Step[];
+          return <div key={x.id} role="row" {...stylex.props(s.er, s.erRow)}>
+            <input {...stylex.props(u.ghostIn)} value={x.name} placeholder="Step name" aria-label="Step name" maxLength={120} autoFocus={!x.name && steps.length > 1} onChange={e => set(x.id, { name: e.target.value })} />
+            <input {...stylex.props(u.ghostIn)} value={x.who || ''} placeholder="Anyone" aria-label="Owner" maxLength={40} list="tpl-people" onChange={e => set(x.id, { who: e.target.value })} />
+            <input {...stylex.props(u.ghostIn)} value={x.due_days ? String(x.due_days) : ''} placeholder="Days" aria-label="Due within days of being ready" inputMode="numeric" onChange={e => set(x.id, { due_days: Number(e.target.value.replace(/\D/g, '').slice(0, 3)) || undefined })} />
+            <button {...stylex.props(s.fileBtn, x.needs_doc && s.fileOn)} aria-pressed={!!x.needs_doc} aria-label="Needs a file" title="Needs a file" onClick={() => set(x.id, { needs_doc: !x.needs_doc || undefined })}><Icon name="clip" px={14} /></button>
+            <button {...stylex.props(s.waitBtn, !ws.length && s.mute)} onClick={e => setMenu({ at: e.currentTarget, id: x.id })}>{ws.length ? ws.map(label).join(', ') : 'Nothing'}</button>
+            <button {...stylex.props(u.x)} aria-label={`Delete ${label(x)}`} title="Delete step" disabled={steps.length < 2} onClick={() => del(x.id)}><Icon name="x" px={14} /></button>
+          </div>; })}
+      </div>)}
+      <button {...stylex.props(s.add)} onClick={() => addTo(rs.length)}><Icon name="plus" px={14} />Add a stage</button>
+    </div>
+    {menu && !menu.id && <Pop at={menu.at} onClose={() => setMenu(null)} onPick={setIcon} items={ICONS.map(i => ({ v: i, label: i, icon: <Icon name={i} px={14} />, on: i === icon }))} />}
+    {menu && m && <Pop keep at={menu.at} onClose={() => setMenu(null)} onPick={v => { const w = m.waits || []; set(m.id, { waits: w.includes(v) ? w.filter(y => y !== v) : [...w, v] }); }}
+      items={steps.filter(y => !later(m.id).has(y.id)).map(y => ({ v: y.id, label: label(y), on: (m.waits || []).includes(y.id) }))} />}
+    <PeopleList />
     {askNode}
-  </Wide>;
+  </Modal>;
 }
 
 const s = stylex.create({
-  tRow: { minHeight: '64px' },
-  icon: { width: '40px', height: '40px', display: 'grid', placeItems: 'center', alignSelf: 'center', marginLeft: space.s4, flexShrink: 0, backgroundColor: color.accent, color: color.onColour },
-  mini: { display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: '2px', paddingInline: space.s4, width: '120px', flexShrink: 0 },
-  miniRow: { display: 'flex', gap: '2px' }, miniB: { width: '10px', height: '6px', display: 'block', backgroundColor: color.text4 }, miniW: { backgroundColor: color.warn },
-  edit: { backgroundColor: { default: color.raised2, ':hover': color.hover }, color: color.text1 },
-  newRow: { display: 'flex', alignItems: 'center', justifyContent: 'center', gap: space.s2, width: '100%', height: '48px', marginTop: '2px', borderWidth: 0, backgroundColor: { default: color.surface, ':hover': color.hover }, color: color.accentText, fontSize: size.sm, fontWeight: 700, fontFamily: 'inherit', cursor: 'pointer' },
-  grid: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))', gap: '2px' },
-  tplBtn: { display: 'flex', alignItems: 'center', gap: space.s4, minHeight: '72px', paddingInline: space.s4, borderWidth: 0, backgroundColor: { default: color.surface, ':hover': color.hover }, color: color.text1, fontFamily: 'inherit', fontSize: size.md, textAlign: 'left', cursor: 'pointer' },
-  tplWords: { display: 'flex', flexDirection: 'column', gap: '2px', minWidth: 0 },
-  two: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '2px' },
-  toggle: { display: 'flex', alignItems: 'center', gap: space.s3, paddingInline: space.s4, minHeight: '68px', borderWidth: 0, backgroundColor: { default: color.surface, ':hover': color.hover }, color: color.text1, fontSize: size.md, fontWeight: 600, fontFamily: 'inherit', cursor: 'pointer', textAlign: 'left' },
-  toggleOn: { color: color.warnText },
-  tTile: { width: '32px', height: '32px', display: 'grid', placeItems: 'center', backgroundColor: color.raised2, color: color.text3 }, tTileWarn: { backgroundColor: color.warn, color: color.onColour },
-  prev: { display: 'flex', flexDirection: 'column', gap: '2px', paddingTop: space.s3 },
-  pRow: { display: 'flex', gap: '2px' },
-  pN: { width: '36px', flexShrink: 0, display: 'grid', placeItems: 'center', backgroundColor: color.surface, color: color.text3, fontWeight: 700 },
-  pSteps: { flexGrow: 1, display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))', gap: '2px' },
-  pStep: { display: 'flex', flexDirection: 'column', gap: '2px', padding: space.s3, backgroundColor: color.surface, boxShadow: `inset 4px 0 0 ${color.raised2}` },
-  pReady: { boxShadow: `inset 4px 0 0 ${color.accent}` }, pWarn: { boxShadow: `inset 4px 0 0 ${color.warn}` },
-  pName: { fontSize: size.sm }, pSub: { fontSize: size.xs, color: color.text3 },
-  topRow: { display: 'flex', gap: '2px', alignItems: 'stretch' }, grow: { flexGrow: 1 },
-  icons: { display: 'grid', gridTemplateColumns: 'repeat(6, 36px)', gap: '2px', padding: space.s2, backgroundColor: color.surface, alignContent: 'center' },
-  iconPick: { width: '36px', height: '32px', display: 'grid', placeItems: 'center', borderWidth: 0, backgroundColor: { default: color.raised2, ':hover': color.hover }, color: color.text2, cursor: 'pointer' },
-  iconOn: { backgroundColor: { default: color.accent, ':hover': color.accent }, color: color.onColour },
-  ed: { display: 'flex', gap: '2px' },
-  edN: { width: '36px', flexShrink: 0, display: 'grid', placeItems: 'center', backgroundColor: color.surface, color: color.text3, fontWeight: 700 },
-  edMain: { flexGrow: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: '2px' },
-  edTop: { display: 'flex', gap: '2px' },
-  edName: { flexGrow: 1 }, edWho: { width: '140px', flexShrink: 0 }, edDue: { width: '72px', flexShrink: 0 },
-  sq: { width: '44px', height: '44px', flexShrink: 0, display: 'grid', placeItems: 'center', borderWidth: 0, backgroundColor: { default: color.raised2, ':hover': color.hover, ':disabled': color.raised }, color: color.text2, cursor: 'pointer' },
-  sqWarn: { backgroundColor: { default: color.warn, ':hover': color.warn }, color: color.onColour }, sqBad: { color: color.badText },
-  waits: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '2px', padding: space.s2, backgroundColor: color.surface },
-  wLab: { fontSize: size.xs, color: color.text3, paddingInline: space.s3 },
-  chip: { height: '30px', paddingInline: space.s3, borderWidth: 0, backgroundColor: { default: color.raised2, ':hover': color.hover }, color: color.text2, fontSize: size.xs, fontWeight: 600, fontFamily: 'inherit', cursor: 'pointer', maxWidth: '220px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' },
-  chipOn: { backgroundColor: { default: color.accent, ':hover': color.accentHover }, color: color.onColour },
+  tr: { display: 'grid', gridTemplateColumns: { default: 'minmax(0, 1fr) 72px 72px 72px 64px', '@media (max-width: 700px)': 'minmax(0, 1fr) 64px' }, alignItems: 'center', columnGap: space.s4, minHeight: '44px', paddingInline: space.s4, fontSize: size.sm },
+  th: { minHeight: '32px', color: color.text3, fontSize: size.xs, fontWeight: 600, borderBottomWidth: '1px', borderBottomStyle: 'solid', borderBottomColor: color.line },
+  td: { borderBottomWidth: '1px', borderBottomStyle: 'solid', borderBottomColor: color.line, cursor: 'pointer', color: color.text1, backgroundColor: { default: 'transparent', ':hover': color.hover }, outline: 'none' },
+  nameCell: { display: 'flex', alignItems: 'center', gap: space.s3, minWidth: 0 },
+  tIcon: { width: '24px', height: '24px', flexShrink: 0, display: 'grid', placeItems: 'center', borderRadius: '6px', backgroundColor: color.accent, color: color.onColour },
+  hideN: { display: { default: 'block', '@media (max-width: 700px)': 'none' } },
+  mute: { color: color.text3, fontSize: size.xs },
+  add: { display: 'flex', alignItems: 'center', gap: space.s2, height: '40px', paddingInline: space.s4, borderWidth: 0, backgroundColor: { default: 'transparent', ':hover': color.hover }, color: color.text3, fontSize: size.sm, fontFamily: 'inherit', cursor: 'pointer', width: '100%' },
+  pick: { display: 'flex', alignItems: 'center', gap: space.s3, minHeight: '40px', paddingInline: space.s3, borderWidth: 0, borderRadius: '6px', backgroundColor: { default: 'transparent', ':hover': color.hover }, color: color.text1, fontFamily: 'inherit', fontSize: size.sm, cursor: 'pointer', textAlign: 'left' },
+  two: { display: 'grid', gridTemplateColumns: '1fr auto', gap: space.s3, alignItems: 'center' },
+  prev: { display: 'flex', flexDirection: 'column', borderWidth: '1px', borderStyle: 'solid', borderColor: color.line, borderRadius: '8px', overflow: 'hidden' },
+  stage: { display: 'flex', alignItems: 'center', gap: space.s3, height: '32px', paddingInline: space.s3, backgroundColor: color.surface, fontSize: size.sm },
+  pRow: { display: 'flex', alignItems: 'center', gap: space.s3, height: '36px', paddingInline: space.s3, borderTopWidth: '1px', borderTopStyle: 'solid', borderTopColor: color.line },
+  fileChip: { display: 'inline-flex', alignItems: 'center', gap: space.s1, fontSize: size.xs, color: color.warnText, fontWeight: 600 },
+  head: { display: 'flex', alignItems: 'center', gap: space.s3 },
+  iconBtn: { width: '36px', height: '36px', flexShrink: 0, display: 'grid', placeItems: 'center', borderWidth: 0, borderRadius: '8px', backgroundColor: { default: color.accent, ':hover': color.accentHover }, color: color.onColour, cursor: 'pointer' },
+  title: { flexGrow: 1, minWidth: 0, height: '40px', borderWidth: 0, outline: 'none', backgroundColor: 'transparent', color: color.text1, fontSize: size.xl, fontWeight: 700, fontFamily: 'inherit' },
+  scrollX: { overflowX: 'auto' },
+  er: { minWidth: '540px', display: 'grid', gridTemplateColumns: 'minmax(160px, 2fr) minmax(100px, 1fr) 64px 36px minmax(120px, 1.4fr) 28px', alignItems: 'center', columnGap: space.s2, paddingInline: space.s2 },
+  erRow: { minHeight: '36px', borderBottomWidth: '1px', borderBottomStyle: 'solid', borderBottomColor: color.line },
+  fileBtn: { width: '28px', height: '28px', display: 'grid', placeItems: 'center', borderWidth: 0, borderRadius: '6px', backgroundColor: { default: 'transparent', ':hover': color.hover }, color: color.text4, cursor: 'pointer' },
+  fileOn: { backgroundColor: { default: color.warn, ':hover': color.warn }, color: color.onColour },
+  waitBtn: { height: '32px', minWidth: 0, paddingInline: space.s2, borderWidth: 0, borderRadius: '6px', backgroundColor: { default: 'transparent', ':hover': color.hover }, color: color.text2, fontSize: size.sm, fontFamily: 'inherit', textAlign: 'left', cursor: 'pointer', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' },
 });
