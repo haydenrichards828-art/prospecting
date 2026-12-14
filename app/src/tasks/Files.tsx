@@ -39,8 +39,8 @@ export function StepFiles({ f, x }: { f: Flow; x: Step }) {
         <Bin small px={14} label={`Remove ${fl.name}`} onClick={() => removeFile(f, x.id, fl as WFile)} /></div>; })}
     {more > 0 && <button {...stylex.props(s.row, s.moreRow)} onClick={() => setAll(true)}><span {...stylex.props(s.tile)}><Icon name="down" px={14} /></span><span {...stylex.props(s.name, s.moreName)}>{more} more</span></button>}
     {all && files.length > SHOW && <button {...stylex.props(s.row, s.moreRow)} onClick={() => setAll(false)}><span {...stylex.props(s.tile)}><Icon name="up" px={14} /></span><span {...stylex.props(s.name, s.moreName)}>Fewer</span></button>}
-    {n === 0 && <button {...stylex.props(s.row, s.moreRow)} onClick={() => pick.current?.click()}>
-      <span {...stylex.props(s.tile, x.needs_doc && s.tileNeed)}><Icon name="clip" px={14} /></span><span {...stylex.props(s.name, s.addName)}>Add a file</span>
+    {n === 0 && <button {...stylex.props(s.row, s.moreRow, s.addPad)} onClick={() => pick.current?.click()}>
+      <span {...stylex.props(s.addBox, x.needs_doc && s.tileNeed)}><Icon name="clip" px={12} /></span><span {...stylex.props(s.name, s.addName)}>Add a file</span>
       {x.needs_doc && <span {...stylex.props(s.need)}>Needed</span>}</button>}
     <input ref={pick} type="file" multiple hidden accept=".pdf,.doc,.docx,.xls,.xlsx,.csv,.txt,image/*" onChange={e => { const l = [...(e.target.files || [])]; e.target.value = ''; add(l); }} />
   </div>;
@@ -66,7 +66,10 @@ const s = stylex.create({
   ext: { fontSize: '9px', fontWeight: 700, letterSpacing: '0.02em', color: color.text2 },
   name: { flexGrow: 1, minWidth: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', fontSize: size.sm, fontWeight: 600 },
   moreName: { color: color.text2, fontWeight: 500 },
-  addName: { color: color.text2, fontWeight: 500 },
+  addName: { color: color.text3, fontWeight: 400 },
+  // 14 Dec: the same small outlined square as the checklist's add row
+  addPad: { minHeight: '36px', paddingInline: space.s2, borderTopWidth: '1px', borderTopStyle: 'solid', borderTopColor: color.line },
+  addBox: { width: '18px', height: '18px', flexShrink: 0, display: 'grid', placeItems: 'center', borderRadius: '4px', boxShadow: `inset 0 0 0 1.5px ${color.line}`, color: color.text3 },
   need: { fontSize: size.xs, fontWeight: 600, color: color.warnText, paddingRight: space.s2 },
   meta: { flexShrink: 0, fontSize: size.xs, color: color.text3, whiteSpace: 'pre', paddingRight: space.s2 },
 });

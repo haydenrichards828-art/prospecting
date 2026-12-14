@@ -91,10 +91,10 @@ type X = { f: Flow; s: Step; lk: ReturnType<typeof look> };
 export function TaskRow({ f, s: x, onOpen }: { f: Flow; s: Step; onOpen: () => void }) {
   const k = look(x, f.steps), late = overdue(x, f.steps), bad = k === 'stuck' || late, loose = f.steps.length === 1 && !f.address;
   return <div role="button" tabIndex={0} {...cx(stylex.props(s.task, bad && s.taskBad), "hvp")} onClick={onOpen} onKeyDown={e => { if (e.key === 'Enter') onOpen(); }}>
-    <CircleButton f={f} s={x} px={22} />
-    <span {...stylex.props(s.taskWords)}><span {...stylex.props(s.taskName, finished(x) && s.taskDone)}>{x.name}</span>
+    <CircleButton f={f} s={x} px={20} />
+    <span {...stylex.props(s.taskWords)}><span {...stylex.props(s.taskName, finished(x) && s.taskDone, (k === 'waiting' || k === 'skipped') && s.taskFaint)}>{x.name}</span>
       <span {...stylex.props(s.taskSub)}>{loose ? 'Single task' : f.address || f.name}{k === 'stuck' ? ` · ${x.reason || 'Urgent'}` : null}
-        {(x.checks || []).length > 0 && ` · ${(x.checks || []).filter(c => c.done).length} of ${(x.checks || []).length}`}</span></span>
+        {(x.checks || []).length > 0 && ` · ${(x.checks || []).filter(c => c.done).length}/${(x.checks || []).length}`}</span></span>
     <StepWho short f={f} s={x} /><StepWhen short f={f} s={x} />
   </div>;
 }
@@ -158,7 +158,7 @@ const s = stylex.create({
   list: { display: 'flex', flexDirection: 'column', gap: '2px', paddingInline: space.s3, paddingBottom: space.s5 },
   add: { marginInline: space.s3, marginBottom: space.s2, backgroundColor: color.surface },
   addTop: { display: 'flex', alignItems: 'center', gap: space.s3, height: '52px', paddingInline: space.s4 },
-  addRing: { width: '18px', height: '18px', borderRadius: '50%', flexShrink: 0, boxShadow: `inset 0 0 0 2px ${color.text3}` },
+  addRing: { width: '20px', height: '20px', borderRadius: '50%', flexShrink: 0, boxShadow: `inset 0 0 0 1.5px ${color.text3}` },
   addIn: { flexGrow: 1, minWidth: 0, height: '100%', borderWidth: 0, outline: 'none', backgroundColor: 'transparent', color: color.text1, fontSize: size.md, fontFamily: 'inherit', '::placeholder': { color: color.text3 } },
   addBar: { display: 'flex', alignItems: 'center', gap: space.s2, paddingInline: space.s3, paddingBlock: space.s2, borderTopWidth: '1px', borderTopStyle: 'solid', borderTopColor: color.line, position: 'relative' },
   addTool: { display: 'inline-flex', alignItems: 'center', gap: space.s2, height: '32px', paddingInline: space.s2, borderWidth: 0, backgroundColor: { default: 'transparent', ':hover': color.hover }, color: color.text2, fontSize: size.sm, fontWeight: 600, fontFamily: 'inherit', cursor: 'pointer' },
@@ -170,7 +170,7 @@ const s = stylex.create({
   task: { display: 'flex', alignItems: 'center', gap: space.s3, minHeight: '56px', paddingInline: space.s3, backgroundColor: { default: 'transparent', ':hover': color.hover }, boxShadow: `inset 0 -1px 0 ${color.line}`, cursor: 'pointer', outline: 'none', minWidth: 0 },
   taskBad: {},
   taskWords: { display: 'flex', flexDirection: 'column', gap: '2px', minWidth: 0, flexGrow: 1 },
-  taskName: { fontSize: size.md, fontWeight: 600, color: color.text1, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }, taskDone: { color: color.text2, fontWeight: 500 },
+  taskName: { fontSize: size.md, fontWeight: 600, color: color.text1, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }, taskDone: { color: color.text2, fontWeight: 500 }, taskFaint: { color: color.text3, fontWeight: 500 },
   taskSub: { fontSize: size.xs, color: color.text3, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' },
   badT: { color: color.text3 },
   fb: { display: 'flex', flexDirection: 'column', gap: space.s2, paddingBlock: space.s3, paddingLeft: space.s4, paddingRight: space.s4, backgroundColor: { default: color.surface, ':hover': color.hover }, cursor: 'pointer', outline: 'none' },

@@ -39,8 +39,8 @@ export function StepPanel({ f, x, onClose, onOpenFlow, stuckNow, inline, focus, 
     {!inline && <button {...stylex.props(u.x)} aria-label="Close" onClick={onClose}><Icon name="x" px={16} /></button>}</div>;
   const body = <div {...stylex.props(s.body)}>
     {focus && <FlowCard f={f} si={si} rs={rs} onOpenFlow={onOpenFlow} />}
-    <div {...stylex.props(s.titleRow)}>{!ed.tpl && <CircleButton f={f} s={x} px={26} />}
-      <input {...stylex.props(s.title)} value={name} maxLength={120} aria-label="Step name" onChange={e => setName(e.target.value)} onBlur={() => { const n = name.trim(); if (n && n !== x.name) edit({ name: n }); else setName(x.name); }} onKeyDown={e => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur(); }} /></div>
+    <div {...stylex.props(s.titleRow)}>{!ed.tpl && <CircleButton f={f} s={x} px={24} />}
+      <textarea {...stylex.props(s.title)} rows={1} ref={el => { if (el) { el.style.height = "auto"; el.style.height = el.scrollHeight + "px"; } }} value={name} maxLength={120} aria-label="Step name" onChange={e => setName(e.target.value)} onBlur={() => { const n = name.trim(); if (n && n !== x.name) edit({ name: n }); else setName(x.name); }} onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); (e.target as HTMLTextAreaElement).blur(); } }} onInput={e => { const el = e.currentTarget; el.style.height = 'auto'; el.style.height = el.scrollHeight + 'px'; }} /></div>
     <div {...stylex.props(s.chips)}>
       <NameChip name={x.who} onClick={el => setMenu({ at: el, kind: 'who' })} />
       {!ed.tpl && <StepWhen f={f} s={x} onPick={v => edit({ date: v })} />}
@@ -53,7 +53,7 @@ export function StepPanel({ f, x, onClose, onOpenFlow, stuckNow, inline, focus, 
     <div {...stylex.props(s.sec)}>
       <div {...stylex.props(s.secHead)}><span {...stylex.props(u.lab)}>Checklist</span>
         {checks.length > 0 && <span {...stylex.props(s.prog)}><span {...stylex.props(s.progBar)}><i {...stylex.props(s.progFill)} style={{ width: `${Math.round(100 * checks.filter(c => c.done).length / checks.length)}%` }} /></span>
-          <span {...stylex.props(s.progN, checks.every(c => c.done) && s.progAll)}>{checks.filter(c => c.done).length} of {checks.length}</span></span>}</div>
+          <span {...stylex.props(s.progN, checks.every(c => c.done) && s.progAll)}>{checks.filter(c => c.done).length}/{checks.length}</span></span>}</div>
       <div {...stylex.props(s.chkList)}>
         {checks.map(c => <div key={c.id} {...stylex.props(s.chk)}>
           <button {...stylex.props(s.tick, c.done && s.tickOn)} aria-label={c.done ? `Untick ${c.name}` : `Tick ${c.name}`} disabled={ed.tpl} onClick={() => { const nc = checks.map(y => y.id === c.id ? { ...y, done: !y.done || undefined } : y); setChecks(nc);
@@ -68,7 +68,8 @@ export function StepPanel({ f, x, onClose, onOpenFlow, stuckNow, inline, focus, 
 
     {!ed.tpl && <StepFiles f={f} x={x} />}
 
-    <textarea {...stylex.props(s.note)} value={note} rows={1} maxLength={500} placeholder="Add a note" aria-label="Note" onChange={e => setNote(e.target.value)} onBlur={() => { if (note.trim() !== (x.note || '')) ed.tpl ? edit({ note: note.trim() || undefined }) : stepAct(f, x.id, { note: note.trim() }); }} />
+    <div {...stylex.props(s.sec)}><div {...stylex.props(s.secHead)}><span {...stylex.props(u.lab)}>Note</span></div>
+    <textarea {...stylex.props(s.note)} value={note} rows={1} maxLength={500} placeholder="Add a note" aria-label="Note" onChange={e => setNote(e.target.value)} onBlur={() => { if (note.trim() !== (x.note || '')) ed.tpl ? edit({ note: note.trim() || undefined }) : stepAct(f, x.id, { note: note.trim() }); }} /></div>
     {!ed.tpl && acts.length > 0 && <Sec title="Activity"><ActLine acts={acts} step /></Sec>}
     <StepDetails x={x} tpl={ed.tpl} edit={edit} due={due} setDue={setDue} onDelete={del} />
     {menu?.kind === 'who' && <WhoPop at={menu.at} names={names} cur={x.who} who={who} setWho={setWho} onPick={setWhoTo} onClose={() => setMenu(null)} />}
@@ -159,8 +160,8 @@ const s = stylex.create({
   crumb: { display: 'inline-flex', alignItems: 'center', gap: space.s2, height: '28px', paddingInline: space.s2, borderWidth: 0, backgroundColor: { default: 'transparent', ':hover': color.hover }, color: color.text2, fontFamily: 'inherit', fontSize: size.sm, cursor: 'pointer', minWidth: 0 },
   crumbT: { whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', fontSize: size.sm }, sep: { color: color.text4 },
   body: { flexGrow: 1, minHeight: 0, overflowY: 'auto', display: 'grid', alignContent: 'start', gridTemplateColumns: 'minmax(0, 1fr)', gap: space.s4, paddingInline: space.s5, paddingBottom: space.s5, paddingTop: space.s2 },
-  titleRow: { display: 'flex', alignItems: 'center', gap: space.s2 },
-  title: { flexGrow: 1, minWidth: 0, borderWidth: 0, outline: 'none', backgroundColor: 'transparent', color: color.text1, fontSize: size.xl, fontWeight: 700, fontFamily: 'inherit', padding: 0 },
+  titleRow: { display: 'flex', alignItems: 'flex-start', gap: space.s2 },
+  title: { flexGrow: 1, minWidth: 0, borderWidth: 0, outline: 'none', backgroundColor: 'transparent', color: color.text1, fontSize: size.xl, fontWeight: 700, fontFamily: 'inherit', padding: 0, lineHeight: 1.25, resize: 'none', overflow: 'hidden', marginTop: '-1px' },
   chips: { display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: space.s3, position: 'relative' },
   dateWrap: { position: 'relative', display: 'inline-flex', cursor: 'pointer' },
   dateOver: { position: 'absolute', inset: 0, width: '100%', height: '100%', opacity: 0, cursor: 'pointer', borderWidth: 0, padding: 0 },
@@ -194,7 +195,7 @@ const s = stylex.create({
   progAll: { color: color.winText },
   sec: { display: 'flex', flexDirection: 'column', gap: space.s1 },
   secHead: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', height: '26px' },
-  note: { borderWidth: 0, outline: 'none', backgroundColor: color.surface, color: color.text1, fontSize: size.sm, fontFamily: 'inherit', paddingBlock: space.s3, paddingLeft: space.s3, paddingRight: space.s3, resize: 'none', lineHeight: 1.5 },
+  note: { minHeight: '36px', borderWidth: 0, borderTopWidth: '1px', borderBottomWidth: '1px', borderStyle: 'solid', borderColor: color.line, outline: 'none', backgroundColor: { default: 'transparent', ':hover': color.hover, ':focus': color.hover }, color: color.text1, fontSize: size.sm, fontFamily: 'inherit', paddingBlock: '9px', paddingInline: space.s2, resize: 'none', lineHeight: 1.5, '::placeholder': { color: color.text3 } },
   del: { alignSelf: 'flex-start', display: 'inline-flex', alignItems: 'center', gap: space.s2, height: '28px', paddingInline: space.s2, borderWidth: 0, backgroundColor: { default: 'transparent', ':hover': color.hover }, color: color.badText, fontSize: size.sm, fontFamily: 'inherit', cursor: 'pointer' },
   dim: { color: color.text3 },
   whoIn: { padding: space.s2 },

@@ -75,7 +75,7 @@ export function StepLine({ f, onOpen, openId }: { f: Flow; onOpen: (id: string) 
           {r.length > 0 && rs.length > 1 && grip({ kind: 'stage', i }, `Move ${stageName(r, i)}`)}</div></div>;
       const steps = r.map((x, j) => { const t = tone(f, x);
         return <div key={x.id} data-st={i} data-sp={j} {...stylex.props(l.row, l.rel, drag?.kind === 'step' && drag.id === x.id && l.lifted)}>{lineAt(i, j)}
-          {rail(x.id, ed.tpl ? <i {...stylex.props(l.dot, l.d_wait)} /> : <CircleButton f={f} s={x} px={18} />)}
+          {rail(x.id, ed.tpl ? <i {...stylex.props(l.dot, l.d_wait)} /> : <CircleButton f={f} s={x} px={20} />)}
           <Block f={f} x={x} t={ed.tpl ? 'wait' : t} on={openId === x.id} onOpen={() => onOpen(x.id)} grip={grip({ kind: 'step', id: x.id }, `Move ${x.name}`)} />
           {j === r.length - 1 && lineAt(i, j + 1) && <i {...stylex.props(l.drop, l.dropLow)} />}
         </div>; });
@@ -97,7 +97,7 @@ function Block({ f, x, t, on, onOpen, grip }: { f: Flow; x: Step; t: string; on:
   return <div role="button" tabIndex={0} {...cx(stylex.props(l.block, l[('e_' + t) as 'e_done'], on && l.blockOn), 'hvp')} onClick={onOpen} onKeyDown={e => { if (e.key === 'Enter') onOpen(); }}>
     <div {...stylex.props(l.words)}>
       <span {...stylex.props(l.name, (k === 'waiting' || k === 'skipped') && !ed.tpl && l.faint, k === 'done' && !ed.tpl && l.doneName)}>{x.name}</span>
-      {(what || checks.length > 0 || files > 0) && <span {...stylex.props(l.sub)}>{what}{checks.length > 0 && <span>{what ? ' · ' : ''}{checks.filter(c => c.done).length} of {checks.length}</span>}{files > 0 && <span {...stylex.props(l.clip)}><Icon name="clip" px={11} />{files}</span>}</span>}
+      {(what || checks.length > 0 || files > 0) && <span {...stylex.props(l.sub)}>{what}{checks.length > 0 && <span>{what ? ' · ' : ''}{checks.filter(c => c.done).length}/{checks.length}</span>}{files > 0 && <span {...stylex.props(l.clip)}><Icon name="clip" px={11} />{files}</span>}</span>}
     </div>
     <StepWho short f={f} s={x} onPick={ed.tpl ? w => ed.save(f, f.steps.map(y => y.id === x.id ? { ...y, who: w } : y)) : undefined} />{!ed.tpl && <StepWhen short f={f} s={x} />}{grip}
   </div>;

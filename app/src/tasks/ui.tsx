@@ -120,6 +120,7 @@ export function StatusIcon({ k, late, px = 14 }: { k: Look; late?: boolean; px?:
   return <svg width={px} height={px} viewBox="0 0 14 14" aria-hidden="true" style={{ flex: 'none' }}>
     {k === 'waiting' && <circle cx="7" cy="7" r="6" fill="none" stroke={c} strokeWidth="1.5" strokeDasharray="2.2 1.8" />}
     {k === 'ready' && <circle cx="7" cy="7" r="6" fill="none" stroke={c} strokeWidth="1.5" />}
+    {k === 'doing' && <><circle cx="7" cy="7" r="6" fill="none" stroke="var(--p-warn)" strokeWidth="1.5" /><path d="M1.5 7H12.5A5.5 5.5 0 0 1 1.5 7z" fill="var(--p-warn)" /></>}
     {k === 'needsfile' && <><circle cx="7" cy="7" r="6" fill="none" stroke={c} strokeWidth="1.5" /><path d="M7 3.5A3.5 3.5 0 0 1 7 10.5z" fill={c} /></>}
     {(k === 'done' || k === 'stuck' || k === 'skipped') && <circle cx="7" cy="7" r="7" fill={c} />}
     {k === 'done' && <path d="M4.2 7.2l1.9 1.9 3.7-4" fill="none" stroke="var(--p-bg)" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />}

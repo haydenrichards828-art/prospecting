@@ -1645,6 +1645,10 @@
   line-height: 1.2;
 }
 
+.x132q4wb:not(#\#):not(#\#):not(#\#) {
+  line-height: 1.25;
+}
+
 .xwn7fz2:not(#\#):not(#\#):not(#\#) {
   line-height: 1.3;
 }
@@ -2216,6 +2220,10 @@
   background-color: #0000;
 }
 
+.x1eanp0y:focus:not(#\#):not(#\#):not(#\#) {
+  background-color: var(--p-hover);
+}
+
 .xplgtaa:focus:not(#\#):not(#\#):not(#\#) {
   background-color: var(--p-raised);
 }
@@ -2770,6 +2778,10 @@
 
 .xlqzrbn:not(#\#):not(#\#):not(#\#):not(#\#) {
   margin-right: 8px;
+}
+
+.x1y332i5:not(#\#):not(#\#):not(#\#):not(#\#) {
+  margin-top: -1px;
 }
 
 .xdj266r:not(#\#):not(#\#):not(#\#):not(#\#) {
