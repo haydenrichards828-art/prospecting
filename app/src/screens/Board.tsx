@@ -139,12 +139,13 @@ export function Board({ store, pick, setPick, onGo }: { store: LeadStore; pick: 
   // (HAY-111) search lives in the column's top bar: the title stays, the box fills the space beside it (on a phone Sort and + step aside while searching)
   const finding = (k: K) => qOpen[k] || !!q[k], shut = (k: K) => { setQ(o => ({ ...o, [k]: '' })); setQOpen(o => ({ ...o, [k]: false })); };
   const COLS: [K, string, string, string][] = [['ld', 'Leads', 'Find a lead', 'lead'], ['ap', 'Appraisals', 'Find an appraisal', 'appraisal'], ['ls', 'Listings', 'Find a listing', 'listed']];
+  const HEAD: Record<K, [string, 'hLead' | 'hWin' | 'hLater']> = { ld: ['user', 'hLead'], ap: ['house', 'hWin'], ls: ['star', 'hLater'] };
   return <div {...stylex.props(b.board)}>
     {COLS.map(([k, title, find, add]) => { const list = shown(k), how = sorts[k] || OPTS[k][0][0], hl = (OPTS[k].find(o => o[0] === how) || OPTS[k][0])[1];
       return <section key={k} data-col={k} {...stylex.props(b.col, drag.over === k && b.over)}>
         <div {...stylex.props(b.head)}>
           <button {...stylex.props(b.title)} onClick={() => onGo(k === 'ld' ? 'leads' : k === 'ap' ? 'appraisal' : 'listed')}>
-            {title}{!finding(k) && <Icon name="chev" px={14} />}</button>
+            <i {...stylex.props(b.hTile, b[HEAD[k][1]])}><Icon name={HEAD[k][0]} px={14} /></i>{title}</button>
           {finding(k) ? <label {...stylex.props(b.find)}>
             <input autoFocus type="text" inputMode="search" enterKeyHint="search" placeholder="Find" aria-label={find} value={q[k]} {...stylex.props(b.input)} onChange={e => setQ({ ...q, [k]: e.target.value })}
               onBlur={() => { if (!q[k]) shut(k); }} onKeyDown={e => { if (e.key === 'Escape') shut(k); }} autoComplete="off" />
@@ -169,8 +170,8 @@ function CardView({ c, on, lifted, ghost, onOpen, onDown }: { c: Card; on?: bool
   return <div data-row={c.k === 'ld' ? `lead-${c.id}` : `deal-${c.id}${c.r?.id ? ' lead-' + c.r.id : ''}`} role="button" tabIndex={0} aria-label={`${c.name}, ${c.addr}${c.role ? ', ' + c.role : ''}`} {...stylex.props(b.card, c.tone === 'od' && b.late, c.tone === 'td' && b.today, on && b.on, lifted && b.src, ghost && b.ghost)}
     onClick={onOpen} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onOpen?.(); } }} onPointerDown={onDown}>
     {c.photo && <img {...stylex.props(b.photo)} src={c.photo} alt="" loading="lazy" decoding="async" draggable={false} onError={e => { (e.target as HTMLElement).style.display = 'none'; }} />}
-    <span {...stylex.props(b.stack)}><span {...stylex.props(b.name)}>{c.name}</span><span {...stylex.props(b.addr)}>{c.addr}</span>
-      <TagRow items={[...(c.role ? [{ kind: tagOf(c.role), label: c.role }] : []), ...(c.lead?.tags || []).map(t => ({ kind: 'own' as const, label: t }))]} /></span>
+    <span {...stylex.props(b.stack)}><span {...stylex.props(b.top)}><span {...stylex.props(b.name)}>{c.name}</span>
+      <TagRow items={[...(c.role ? [{ kind: tagOf(c.role), label: c.role }] : []), ...(c.lead?.tags || []).map(t => ({ kind: 'own' as const, label: t }))]} show={1} /></span><span {...stylex.props(b.addr)}>{c.addr}</span></span>
     {(c.key || c.sub) && <span {...stylex.props(b.right)}>
       {c.key && <b {...stylex.props(b.key, c.tone === 'od' && b.keyLate, c.tone === 'td' && b.keyToday)}>{c.key}</b>}
       {c.sub && <span {...stylex.props(b.line)}><span {...stylex.props(b.sub)}>{c.sub}</span></span>}</span>}
@@ -209,18 +210,21 @@ const b = stylex.create({
   gap: space.s1, height: '100%', minHeight: 0, overflowX: 'auto', overflowY: 'hidden', scrollSnapType: 'x mandatory', userSelect: 'none' },
   col: { display: 'flex', flexDirection: 'column', minHeight: 0, minWidth: 0, scrollSnapAlign: 'start', transitionProperty: 'background-color', transitionDuration: motion.quick },
   over: { backgroundColor: color.accentSoft },
-  head: { display: 'flex', alignItems: 'center', gap: space.s1, height: '40px', paddingLeft: space.s5, paddingRight: space.s1, backgroundColor: color.raised, flexShrink: 0 },
+  head: { display: 'flex', alignItems: 'center', gap: '2px', height: '40px', paddingLeft: space.s5, paddingRight: '2px', backgroundColor: color.surface, flexShrink: 0 },
+  hTile: { width: '24px', height: '24px', display: 'grid', placeItems: 'center', color: color.onColour, flexShrink: 0 },
+  hLead: { backgroundColor: color.lead }, hWin: { backgroundColor: color.win }, hLater: { backgroundColor: color.later },
+  top: { display: 'flex', alignItems: 'center', gap: space.s3, minWidth: 0 },
   title: { display: 'inline-flex', alignItems: 'center', gap: space.s3, height: '40px', flexShrink: 0, whiteSpace: 'nowrap', padding: 0, borderWidth: 0, backgroundColor: 'transparent', color: { default: color.text1, ':hover': color.accentText }, fontSize: size.md, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' },
   grow: { flexGrow: 1 },
   tile: { width: '36px', height: '36px', display: 'grid', placeItems: 'center', borderWidth: 0, borderRadius: radius.control, backgroundColor: { default: color.raised2, ':hover': color.raised3 }, color: color.text1, cursor: 'pointer', flexShrink: 0 },
   tileOn: { backgroundColor: { default: color.accent, ':hover': color.accentHover }, color: color.onColour },
-  add: { backgroundColor: { default: color.accent, ':hover': color.accentHover }, color: color.onColour },
+  add: {},   // + is grey like Find and Sort: one blue button on the screen, the + at the top (Hayden, 14 Dec)
   narrowHide: { display: { default: 'grid', '@media (max-width: 700px)': 'none' } },
   find: { display: 'flex', alignItems: 'center', gap: space.s3, flexGrow: 1, minWidth: 0, height: '36px', marginLeft: space.s3, paddingLeft: space.s4, backgroundColor: color.surface, boxShadow: `inset 3px 0 0 ${color.accent}`, color: color.accentText, cursor: 'text' },
   shut: { width: '36px', height: '36px', display: 'grid', placeItems: 'center', padding: 0, borderWidth: 0, backgroundColor: { default: 'transparent', ':hover': color.hover }, color: { default: color.text3, ':hover': color.text1 }, cursor: 'pointer', flexShrink: 0 },
   input: { flexGrow: 1, minWidth: 0, height: '100%', borderWidth: 0, outline: 'none', backgroundColor: 'transparent', color: color.text1, fontSize: size.md, fontFamily: 'inherit' },
   list: { flexGrow: 1, minHeight: 0, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: space.s1, paddingTop: space.s1, overscrollBehavior: 'contain' },
-  card: { display: 'flex', alignItems: 'center', gap: space.s4, minHeight: '60px', height: 'var(--card-h, auto)', boxSizing: 'border-box', overflow: 'hidden', paddingBlock: space.s2, flexShrink: 0, paddingInline: space.s5, backgroundColor: { default: color.surface, ':hover': color.hover }, cursor: 'pointer', touchAction: 'pan-y', outlineOffset: '-2px' },
+  card: { display: 'flex', alignItems: 'center', gap: space.s4, minHeight: '52px', height: 'var(--card-h, auto)', boxSizing: 'border-box', overflow: 'hidden', paddingBlock: space.s2, flexShrink: 0, paddingInline: space.s5, backgroundColor: { default: color.surface, ':hover': color.hover }, cursor: 'pointer', touchAction: 'pan-y', outlineOffset: '-2px' },
   late: { boxShadow: `inset 3px 0 0 ${color.late}` },
   today: { boxShadow: `inset 3px 0 0 ${color.accent}` },
   on: { backgroundColor: { default: color.selected, ':hover': color.selected } },
@@ -229,7 +233,7 @@ const b = stylex.create({
   float: { position: 'fixed', zIndex: 80, pointerEvents: 'none', willChange: 'transform' },
   photo: { width: '40px', height: '40px', flexShrink: 0, objectFit: 'cover', backgroundColor: color.raised },
   stack: { display: 'flex', flexDirection: 'column', minWidth: 0, flexGrow: 1 },
-  name: { fontSize: size.md, fontWeight: 600, lineHeight: '20px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', color: color.text1 },
+  name: { minWidth: 0, flexShrink: 1, fontSize: size.md, fontWeight: 600, lineHeight: '20px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', color: color.text1 },
   addr: { fontSize: size.sm, lineHeight: '18px', color: color.text2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' },
   right: { display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: space.s1, maxWidth: '62%', minWidth: 0, flexShrink: 0, overflow: 'hidden' },
   key: { fontSize: size.sm, fontWeight: 600, color: color.text1, whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' },
