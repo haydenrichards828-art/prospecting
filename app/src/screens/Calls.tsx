@@ -372,7 +372,7 @@ const s = stylex.create({
   also: { color: color.text3, fontSize: size.sm, marginTop: space.s1 },
   addr: { display: 'flex', alignItems: 'center', gap: space.s3, marginTop: space.s2, padding: 0, borderWidth: 0, backgroundColor: 'transparent', color: { default: color.text2, ':hover': color.text1 }, fontSize: size.md, fontFamily: 'inherit', cursor: 'pointer', maxWidth: '100%' },
   addrT: { whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' },
-  copy: { width: '28px', height: '28px', display: 'grid', placeItems: 'center', backgroundColor: color.surface, color: color.text2, flexShrink: 0 },
+  copy: { width: '20px', height: '28px', display: 'grid', placeItems: 'center', color: 'inherit', flexShrink: 0 },   // HAY-119: the icon floats, no box
   today: { display: 'flex', alignItems: 'center', gap: space.s3, minHeight: '44px', paddingInline: space.s4, backgroundColor: color.surface, boxShadow: `inset 3px 0 0 ${color.win}`, color: color.winText, fontWeight: 600 },
   change: { height: '32px', paddingInline: space.s4, borderWidth: 0, backgroundColor: { default: color.raised2, ':hover': color.raised3 }, color: color.text1, fontSize: size.sm, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' },
   callRow: { display: 'flex', gap: '2px' },
