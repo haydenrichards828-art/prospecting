@@ -228,7 +228,9 @@ export function LeadPanel({ l, store, onClose: close, ctx, onOpen }: { l: Lead; 
       {/* one strip like the dial screen's facts: an icon and the answer, no words; + when not known yet (Hayden, 14 Dec, option B) */}
       <div {...stylex.props(bw.strip)}>{([['tf', 'clock', 'Timeframe', l.timeframe], ['mo', 'flag', 'Motivation', l.motivation], ['pr', 'tag', 'Their price', l.theirPrice], ['buy', 'house', 'Wants to buy', l.wants && /\bto \$/.test(l.wants) ? l.wants.replace(/^.* to /, '') : l.wants]] as const).map(([k, ic, lab, v]) =>
         <button key={k} type="button" title={v ? `${lab}: ${v}` : `Add ${lab.toLowerCase()}`} aria-label={v ? `${lab}: ${v}. Change` : `Add ${lab.toLowerCase()}`} aria-expanded={fact === k}
-          {...stylex.props(bw.cell, !v && bw.cellAdd, fact === k && bw.addOn)} onClick={() => setFact(fact === k ? null : k)}><Icon name={ic} px={16} /><span {...stylex.props(bw.cellV)}>{v || <Icon name="plus" px={14} />}</span></button>)}</div>
+          {...stylex.props(bw.cell, !v && bw.cellAdd, fact === k && bw.addOn)} onClick={() => setFact(fact === k ? null : k)}><Icon name={ic} px={16} /><span {...stylex.props(bw.cellV)}>{!v ? <Icon name="plus" px={14} /> : k === 'mo' && v.length > LONG ? <Icon name="check" px={14} /> : v}</span></button>)}</div>
+      {/* a long motivation gets its own line under the strip, all of it, so nothing is cut off (Hayden, 14 Dec) */}
+      {l.motivation && l.motivation.length > LONG && fact !== 'mo' && <button type="button" {...stylex.props(bw.long)} onClick={() => setFact('mo')} aria-label={`Motivation: ${l.motivation}. Change`}><span {...stylex.props(bw.longI)}><Icon name="flag" px={16} /></span><span {...stylex.props(bw.longT)}>{l.motivation}</span></button>}
       {fact === 'tf' && <TimeframeEdit value={r1.timeframe} onPick={v => saveFact({ timeframe: v }, { timeframe: TFS[v] })} />}
       {fact === 'mo' && <TextEdit value={r1.motivation ?? l.motivation} placeholder="Downsizing, moving for work, kids left home…" onCancel={() => setFact(null)} onSave={v => saveFact({ motivation: v || null }, { motivation: v || undefined })} />}
       {fact === 'pr' && <PriceEdit value={r1.expect_price ? +r1.expect_price : null} onCancel={() => setFact(null)} onSave={v => saveFact({ expect_price: v }, { theirPrice: showMoney(v) || undefined })} />}
@@ -284,7 +286,11 @@ export function LeadFilterButton({ leads }: { leads: Lead[] }) { useLF(); const 
       { title: 'Suburb', all: uniq(leads.map(l => l.suburb)), have: LF.suburb, onSet: v => setLF('suburb', v) },
       { title: 'Tag', all: uniq(leads.flatMap(l => l.tags || [])), have: LF.tag, onSet: v => setLF('tag', v) }]} />}</>; }
 
-const bw = stylex.create({ wrap: { marginTop: '2px', cursor: 'pointer' },
+const LONG = 14;
+const bw = stylex.create({
+  long: { width: '100%', display: 'flex', alignItems: 'flex-start', gap: space.s3, marginTop: '2px', paddingInline: space.s4, paddingBlock: space.s3, borderWidth: 0, backgroundColor: { default: color.surface, ':hover': color.hover }, color: color.text1, fontFamily: 'inherit', fontSize: size.sm, lineHeight: 1.45, textAlign: 'left', cursor: 'pointer' },
+  longI: { flexShrink: 0, display: 'flex', paddingTop: '2px' },
+  longT: { minWidth: 0, display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' }, wrap: { marginTop: '2px', cursor: 'pointer' },
   strip: { display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: '2px' },
   cell: { height: '48px', minWidth: 0, display: 'flex', alignItems: 'center', gap: space.s3, paddingInline: space.s4, borderWidth: 0, backgroundColor: { default: color.surface, ':hover': color.hover }, color: color.text1, fontFamily: 'inherit', fontSize: size.sm, fontWeight: 600, cursor: 'pointer', textAlign: 'left' },
   cellAdd: { color: color.accentText },

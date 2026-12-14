@@ -49,6 +49,7 @@ export function TimeframeEdit({ value, onPick }: { value?: string; onPick: (v: s
 export function TextEdit({ value, placeholder, onSave, onCancel }: { value?: string; placeholder: string; onSave: (v: string) => void; onCancel: () => void }) {
   const [v, setV] = useState(value || ''), r = useRef<HTMLTextAreaElement>(null);
   useEffect(() => { r.current?.focus(); }, []);
+  useEffect(() => { const t = r.current; if (t) { t.style.height = 'auto'; t.style.height = Math.min(t.scrollHeight + 2, 240) + 'px'; } }, [v]);   // grows as you type (Hayden, 14 Dec)
   return <div {...stylex.props(s.wrap)}><textarea ref={r} {...stylex.props(s.box, s.area)} value={v} placeholder={placeholder} aria-label={placeholder} onChange={e => setV(e.target.value)}
     onKeyDown={e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) onSave(v.trim()); if (e.key === 'Escape') onCancel(); }} />
     <Bar onCancel={onCancel} onSave={() => onSave(v.trim())} /></div>;
