@@ -206,8 +206,10 @@ const p = stylex.create({
   secTitleOn: { display: 'inline-flex', alignItems: 'center', gap: space.s3, color: color.text1, fontWeight: 600 },
   secTile: { width: '24px', height: '24px', display: 'grid', placeItems: 'center', color: color.onColour, flexShrink: 0 },
   st_lead: { backgroundColor: color.lead }, st_win: { backgroundColor: color.win }, st_later: { backgroundColor: color.later }, st_accent: { backgroundColor: color.accent }, st_nothing: { backgroundColor: color.nothing },
-  section: { paddingInline: space.s5, paddingBlock: space.s5, backgroundColor: color.bg, display: 'flex', flexDirection: 'column', gap: space.s3 },
-  secHead: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', height: '20px' },
+  // sections run edge to edge like the call screen's right side: a heading bar, then the rows, 2px lines between,
+  // so nothing floats in the panel (Hayden, 14 Dec)
+  section: { marginTop: space.s3, backgroundColor: color.bg, display: 'flex', flexDirection: 'column', gap: '2px' },
+  secHead: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', height: '44px', paddingInline: space.s5, backgroundColor: color.surface, flexShrink: 0 },
   secTitle: { fontSize: size.sm, fontWeight: 600, color: color.text2 },
   secAside: { fontSize: size.xs, color: color.text3, display: 'flex', alignItems: 'center', gap: space.s2 },
   pips: { display: 'flex', gap: '2px' },
@@ -278,7 +280,7 @@ const t = stylex.create({
   grid: { display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0,1fr))', gap: '2px', borderRadius: radius.box, overflow: 'hidden' },
   three: { gridTemplateColumns: 'repeat(3, minmax(0,1fr))' },
   joined: { borderBottomLeftRadius: 0, borderBottomRightRadius: 0 },
-  tile: { display: 'grid', gridTemplateColumns: 'minmax(0,1fr)', alignItems: 'center', minHeight: '52px', paddingBlock: space.s3, paddingInline: space.s4, borderWidth: 0, backgroundColor: { default: color.surface, ':hover': color.hover }, textAlign: 'left', cursor: 'pointer', color: color.text3 },
+  tile: { display: 'grid', gridTemplateColumns: 'minmax(0,1fr)', alignItems: 'center', minHeight: '52px', paddingBlock: space.s3, paddingInline: space.s5, borderWidth: 0, backgroundColor: { default: color.surface, ':hover': color.hover }, textAlign: 'left', cursor: 'pointer', color: color.text3 },
   wide: { gridColumn: '1 / -1' },
   still: { cursor: 'default', backgroundColor: { default: color.surface, ':hover': color.surface } },
   tileOn: { backgroundColor: { default: color.selected, ':hover': color.selected }, color: color.selectedText },
@@ -318,7 +320,7 @@ export const Results = ({ items, alone, tall }: { items: Result[]; alone?: boole
 
 // ---- notes ----
 const n = stylex.create({
-  item: { display: 'flex', flexDirection: 'column', gap: space.s1, paddingBlock: space.s3, paddingInline: space.s4, backgroundColor: color.surface },   // a block, like the lead panel's notes
+  item: { display: 'flex', flexDirection: 'column', gap: space.s1, paddingBlock: space.s3, paddingInline: space.s5, backgroundColor: color.surface },   // a block, like the lead panel's notes
   meta: { display: 'flex', alignItems: 'center', gap: space.s3 },
   dot: { width: '6px', height: '6px', borderRadius: '3px', backgroundColor: color.accentText },
   when: { fontSize: size.xs, color: color.text3 },
@@ -412,7 +414,7 @@ const lb = stylex.create({
   cellWide: { flexGrow: 0, flexShrink: 0, flexBasis: 'auto', paddingInline: space.s4 }, cellMid: { flexGrow: 0, flexShrink: 0, flexBasis: 'auto', paddingInline: space.s4 }, ic: { flexShrink: 0, display: 'flex', color: color.text2 },
   cell: { flexGrow: 1, flexBasis: 0, minWidth: 0, height: '48px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: space.s3, paddingInline: space.s3, backgroundColor: color.surface, color: color.text1, fontSize: size.sm },   // icon beside the value, like Selling's boxes (Hayden, 14 Dec: cohesive)
   val: { minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', color: color.text1, fontWeight: 600, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' },
-  row: { display: 'flex', alignItems: 'center', gap: space.s3, minHeight: '44px', paddingInline: space.s4, marginTop: '2px', backgroundColor: color.surface, fontSize: size.sm },
+  row: { display: 'flex', alignItems: 'center', gap: space.s3, minHeight: '44px', paddingInline: space.s5, marginTop: '2px', backgroundColor: color.surface, fontSize: size.sm },
   where: { boxShadow: `inset 3px 0 0 ${color.lead}`, color: color.text1 },
   must: { boxShadow: `inset 3px 0 0 ${color.win}`, color: color.text1 },
   wi: { color: color.leadText, display: 'flex' }, mi: { color: color.winText, display: 'flex' },

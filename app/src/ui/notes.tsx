@@ -12,7 +12,7 @@ import type { NoteFile } from '../notefiles';
 
 const s = stylex.create({
   list: { display: 'flex', flexDirection: 'column', gap: space.s1 },
-  item: { display: 'flex', flexDirection: 'column', gap: space.s2, paddingBlock: space.s3, paddingInline: space.s4, backgroundColor: color.surface },
+  item: { display: 'flex', flexDirection: 'column', gap: space.s2, paddingBlock: space.s3, paddingInline: space.s5, backgroundColor: color.surface },
   meta: { display: 'flex', alignItems: 'center', gap: space.s3, height: '24px' },
   dot: { width: '6px', height: '6px', borderRadius: '3px', backgroundColor: color.accentText, flexShrink: 0 },
   when: { fontSize: size.xs, fontWeight: 600, color: color.text3, flexGrow: 1 },
@@ -25,7 +25,7 @@ const s = stylex.create({
   link: { color: color.accentText, textDecoration: 'underline', textUnderlineOffset: '2px' },
   drop: { outlineWidth: '2px', outlineStyle: 'dashed', outlineColor: color.accent, outlineOffset: '-2px' },
   composeRow: { display: 'flex', alignItems: 'flex-end', backgroundColor: color.raised, boxShadow: `inset 3px 0 0 ${color.accent}`, paddingLeft: '3px' },
-  boxPlain: { borderLeftWidth: 0, paddingLeft: '9px', backgroundColor: { default: 'transparent', ':focus': 'transparent' } },
+  boxPlain: { borderLeftWidth: 0, paddingLeft: '17px', backgroundColor: { default: 'transparent', ':focus': 'transparent' } },
   send: { width: '40px', height: '40px', flexShrink: 0, display: 'grid', placeItems: 'center', borderWidth: 0, backgroundColor: { default: color.accent, ':hover': color.accentHover }, color: color.onColour, cursor: 'pointer' },
   clip: { width: '40px', height: '40px', flexShrink: 0, display: 'grid', placeItems: 'center', borderWidth: 0, backgroundColor: { default: 'transparent', ':hover': color.raised2 }, color: color.text2, cursor: 'pointer' },
   tool: { width: '28px', height: '24px', display: 'grid', placeItems: 'center', borderWidth: 0, backgroundColor: { default: 'transparent', ':hover': color.hover }, color: { default: color.text3, ':hover': color.text1 }, cursor: 'pointer' },
