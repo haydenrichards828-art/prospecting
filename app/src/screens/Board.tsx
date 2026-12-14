@@ -34,7 +34,7 @@ function apprLine(x: Raw): [string, '' | 'od' | 'td', string] {
     else if (+x.fu_step >= 4) k = ['List, lose or set a date', 'td'];
     else if (x.decide_by) k = ['Deciding by ' + noDay(x.decide_by), ''];
     const range = x.appr_low && x.appr_high && +x.appr_low !== +x.appr_high ? `${money(+x.appr_low)} to ${money(+x.appr_high)}` : (x.appr_high || x.appr_low) ? money(+(x.appr_high || x.appr_low)) : '';
-    const sub = top && hope ? (hope - top <= 0 ? 'Hope within our price' : `Hopes ${money(hope - top)} over`) : x.rivals ? 'Also ' + String(x.rivals).split(',')[0] : range;
+    const sub = top && hope ? (hope - top <= 0 ? 'Hope within our price' : `Hopes ${money(hope - top)} over`) : range;
     return [...(k || ['Appraised ' + noDay(x.appraised_on), '']), sub] as [string, '' | 'od' | 'td', string]; }
   if (x.appt_at ? Date.parse(x.appt_at) < Date.now() : Date.now() - Date.parse(x.appraisal_at || x.updated_at || 0) > 2 * 864e5) return ['Needs a result', 'od', ''];
   if (!x.appt_at) return ['Book a time', 'td', ''];

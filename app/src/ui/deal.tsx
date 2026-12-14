@@ -37,7 +37,6 @@ export function DealBlock({ x, p, onBook, onTheirPrice, onPerson }: { x: Raw; p?
     const hope = +(p?.expect_price || x.expect_price) || 0, top = +(x.appr_high || x.appr_low) || 0, over = hope && top && hope > top ? Math.round((hope - top) / top * 100) : 0;
     t.push({ icon: 'chart', label: 'Our price', value: price || 'Add', tone: price ? undefined : 'add', onClick: apForm });
     t.push({ icon: 'trend', label: 'Gap', value: !hope ? 'Add their price' : !top ? 'Add our price' : over ? `+${money2(hope - top)} (${over}%)` : 'Within our price', tone: !hope || !top ? 'add' : over > 10 ? 'bad' : undefined, onClick: !hope ? (onTheirPrice || apForm) : apForm });
-    t.push({ icon: 'users', label: 'Up against', value: x.rivals ? String(x.rivals).split(',').map((r: string) => r.trim()).filter(Boolean).join(', ') : 'No one', onClick: apForm });
     t.push({ icon: 'flag', label: 'Deciding by', value: x.decide_by ? day(x.decide_by) : 'Add', tone: !x.decide_by ? 'add' : x.decide_by < todayK() ? 'bad' : undefined, onClick: apForm });
   } else if (s === 'listed') { const n = x.listed_at ? Math.max(0, Math.round((Date.now() - Date.parse(x.listed_at)) / 864e5)) : null;
     const last = [p?.last_contact, x.last_call && sydInput(new Date(x.last_call)).slice(0, 10)].filter(Boolean).sort().pop() as string | undefined, q = last ? Math.round((Date.now() - Date.parse(last + 'T12:00:00')) / 864e5) : null;
@@ -85,16 +84,15 @@ function EstEdit({ value, onSave }: { value?: number | null; onSave: (v: number 
 // How did it go? (js/39 apprEdit39 and apprSave39)
 function ApprForm({ x, p, onClose, onSaved }: { x: Raw; p?: Raw; onClose: () => void; onSaved: (hope: number | null) => void }) {
   const on0 = x.appraised_on || (x.appt_at && Date.parse(x.appt_at) < Date.now() ? sydInput(new Date(x.appt_at)).slice(0, 10) : todayK());
-  const rv = String(x.rivals || '').split(',').map((s: string) => s.trim()).filter(Boolean);
   const [low, setLow] = useState(x.appr_low ? showMoney(+x.appr_low) : ''), [high, setHigh] = useState(x.appr_high ? showMoney(+x.appr_high) : ''), [hope, setHope] = useState(x.expect_price ? showMoney(+x.expect_price) : '');
-  const [ag, setAg] = useState<string[]>(rv.filter((r: string) => AGENTS.includes(r))), [other, setOther] = useState(rv.filter((r: string) => !AGENTS.includes(r)).join(', '));
+  // Other agents removed (Hayden, 14 Dec: not relevant); anything saved before is left as it was
   const [dec, setDec] = useState(x.decide_by || ''), [ddOn, setDdOn] = useState<number | null>(null), [on, setOn] = useState(on0), [busy, setBusy] = useState(false), [bad, setBad] = useState('');
   async function save() { const v: Raw = {};
     for (const [raw, k] of [[low, 'appr_low'], [high, 'appr_high'], [hope, 'expect_price']] as [string, string][]) { const n = raw.trim() ? readMoney(raw.trim()) : null;
       if (raw.trim() && (n == null || isNaN(n))) { setBad(k); return toast('Type the price like 1.2m or 950k'); } v[k] = n || null; }
     if (v.appr_low && v.appr_high && v.appr_low > v.appr_high) [v.appr_low, v.appr_high] = [v.appr_high, v.appr_low];
     if (!v.appr_high && v.appr_low) v.appr_high = v.appr_low;
-    v.rivals = [...ag, ...other.split(',').map(s => s.trim()).filter(Boolean)].join(', '); v.decide_by = dec || null; v.appraised_on = on || todayK();
+    v.decide_by = dec || null; v.appraised_on = on || todayK();
     setBusy(true); const first = +x.fu_step === 0;
     try { if (isDemo()) patchPipe(x.property_id, v); else { await send('set_appraisal', { property_id: x.property_id, ...v }); await loadPipe(); }
       onSaved(v.expect_price); onClose(); toast(first ? 'Saved. Follow up 1 is booked in Call backs' : 'Saved'); }
@@ -106,9 +104,6 @@ function ApprForm({ x, p, onClose, onSaved }: { x: Raw; p?: Raw; onClose: () => 
       <input {...stylex.props(d.input, bad === 'appr_low' && d.bad)} inputMode="decimal" autoComplete="off" placeholder="Our price from" aria-label="Our price from" value={low} onChange={e => setLow(e.target.value)} />
       <input {...stylex.props(d.input, bad === 'appr_high' && d.bad)} inputMode="decimal" autoComplete="off" placeholder="Our price to" aria-label="Our price to" value={high} onChange={e => setHigh(e.target.value)} />
       <input {...stylex.props(d.input, bad === 'expect_price' && d.bad)} inputMode="decimal" autoComplete="off" placeholder="They hope for" aria-label="They hope for" value={hope} onChange={e => setHope(e.target.value)} /></div>
-    <span {...stylex.props(d.lab)}>Other agents</span>
-    <div role="group" aria-label="Other agents" {...stylex.props(d.chips)}>{AGENTS.map(a => <button key={a} type="button" aria-pressed={ag.includes(a)} {...stylex.props(d.chip, ag.includes(a) && d.chipOn)} onClick={() => setAg(ag.includes(a) ? ag.filter(y => y !== a) : [...ag, a])}>{a}</button>)}</div>
-    <input {...stylex.props(d.input)} autoComplete="off" placeholder="Anyone else" aria-label="Anyone else" value={other} onChange={e => setOther(e.target.value)} />
     <span {...stylex.props(d.lab)}>Deciding by</span>
     <div {...stylex.props(d.chips)}>{dd.map(([l, n]) => <button key={l} type="button" {...stylex.props(d.chip, ddOn === n && d.chipOn)} onClick={() => { setDdOn(n); setDec(addDaysKey(n)); }}>{l}</button>)}
       <input type="date" {...stylex.props(d.input, d.date)} aria-label="Deciding by" value={dec} onChange={e => { setDec(e.target.value); setDdOn(null); }} /></div>
