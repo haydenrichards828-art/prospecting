@@ -19,7 +19,7 @@ import { matchesFor, newMatches, hasCriteria, pitch, smsLink, type Match } from 
 import { TimeframeEdit, TextEdit, PriceEdit, BuyEdit, showMoney, type BuyRaw } from '../ui/factedit';
 import { TagPicker, dayKey } from '../ui/pickers';
 import { TimeWheel } from '../ui/wheel';
-import { usePipe, loadPipe, appr, apptTxt, sydToISO, sydInput } from '../pipe';
+import { usePipe, loadPipe, appr, apptTxt, sydToISO, sydInput, apprNoResult } from '../pipe';
 import { upload, usable, links, bare, type NoteFile } from '../notefiles';
 import { DealBlock, ON_DEAL } from '../ui/deal';
 import { leadToDeal } from '../ui/addperson';
@@ -152,11 +152,15 @@ export function LeadPanel({ l, store, onClose: close, ctx, onOpen }: { l: Lead; 
   const dealOn = !!deal && (ctx === deal.property_id || ON_DEAL.includes(r1.status) || showDeal);
   const ap = isDemo() ? { t: l.stage === 'Appraisal Booked' ? 'Booked' : 'Not yet', k: l.stage === 'Appraisal Booked' } : appr(r1, deal);
   function apTap(at: HTMLElement) {
-    if (deal && deal.stage === 'appraisal' && !deal.appt_at && !deal.appraised_on) return setMenu({ at, kind: 'appt' });
+    if (deal && deal.stage === 'appraisal' && !deal.appt_at && !deal.appraised_on && r1.status !== 'Appraisal' && r1.lead_type !== 'Past Appraisal' && !apprNoResult(deal)) return setMenu({ at, kind: 'appt' });
     if (deal) { setShowDeal(true);   // the deal block shows at the top with its tiles and results
-      if (deal.stage === 'appraisal' && !deal.appraised_on) return setMenu({ at, kind: 'appt' });   // booked: change the time
-      requestAnimationFrame(() => dispatchEvent(new CustomEvent('v2apprform', { detail: deal.property_id }))); return; }   // done: How did it go, to edit (Hayden, 14 Dec)
+      const done = deal.appraised_on || r1.status === 'Appraisal' || r1.lead_type === 'Past Appraisal' || apprNoResult(deal);
+      if (deal.stage === 'appraisal' && !done) return setMenu({ at, kind: 'appt' });   // booked, still to come: change the time
+      setTimeout(() => dispatchEvent(new CustomEvent('v2apprform', { detail: deal.property_id })), 60); return; }   // done: How did it go, to edit (Hayden, 14 Dec)
     if (!pid && !isDemo()) return toast('Link a house to this lead first: add it under Appraisals with +');
+    if (pid && (r1.status === 'Appraisal' || r1.lead_type === 'Past Appraisal')) {   // done before it was ever booked here: put it in Appraisals, then How did it go
+      (async () => { try { await send('set_stage', { property_id: pid, stage: 'appraisal' }); await loadPipe(); setShowDeal(true); setTimeout(() => dispatchEvent(new CustomEvent('v2apprform', { detail: pid })), 120); }
+        catch (e) { toast("Couldn't open it. " + (e as Error).message); } })(); return; }
     setMenu({ at, kind: 'appt' }); }
   async function book(local: string | null) {   // no time: booked now, the time added later (the current app's No time)
     setMenu(null); const iso = local ? sydToISO(local) : '', when = iso ? apptTxt(iso) : '', fu = iso ? sydInput(new Date(iso)).slice(0, 10) : dayKey(1);

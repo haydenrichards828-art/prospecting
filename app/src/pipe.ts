@@ -71,6 +71,8 @@ export const apptTxt = (iso?: string) => iso ? new Date(iso).toLocaleString('en-
 export function appr(l: Raw, p?: Raw): { t: string; k: boolean; p?: Raw } {
   if (p?.appraised_on) return { t: 'Done ' + new Date(p.appraised_on + 'T00:00').toLocaleDateString('en-AU', { day: 'numeric', month: 'short' }), k: true, p };
   if (p && ['listed', 'sold'].includes(p.stage)) return { t: 'Done', k: true, p };
+  // already done (the lead says so, or the booked time has passed) but no details yet: say Done, not Set a time (Hayden, 14 Dec)
+  if (p?.stage === 'appraisal' && (l.status === 'Appraisal' || l.lead_type === 'Past Appraisal' || apprNoResult(p))) return { t: 'Done, add details', k: true, p };
   if (p?.stage === 'appraisal') return { t: p.appt_at ? apptTxt(p.appt_at) : 'Set a time', k: true, p };
   if (l.status === 'Appraisal Booked') return { t: 'Booked', k: true };
   if (l.lead_type === 'Past Appraisal' || l.status === 'Appraisal') return { t: 'Done', k: true };
