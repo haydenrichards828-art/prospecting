@@ -30,7 +30,7 @@ export const V: { dtop: number; topChosen: boolean; dview: 'map' | 'list'; dgrou
   dtop: +(ls('dp_dtop') || 0) || 0, topChosen: ls('dp_dtop') !== null, dview: 'map', dgroup: 'street',
   lays: (() => { try { const v = JSON.parse(ls('dp_dlays') || 'null'); return new Set<string>(Array.isArray(v) ? v : ['pins']); } catch { return new Set(['pins']); } })(),
   tiers: (() => { try { const v = JSON.parse(ls('dp_stiers') || 'null'); return new Set<string>(Array.isArray(v) ? v : STREET_KEYS); } catch { return new Set(STREET_KEYS); } })(),
-  mx: (() => { try { return { sales: false, pipe: true, ...JSON.parse(ls('dp_mx') || '{}') }; } catch { return { sales: false, pipe: true }; } })(),
+  mx: (() => { try { return { sales: false, pipe: false, ...JSON.parse(ls('dp_mx') || '{}') }; } catch { return { sales: false, pipe: false }; } })(),   // 14 Dec: just pins by default
   focus: (() => { try { return JSON.parse(ls('dp_dfocus') || 'null'); } catch { return null; } })() };
 export function setV(p: Partial<typeof V>) { Object.assign(V, p);
   if ('lays' in p) ls('dp_dlays', JSON.stringify([...V.lays])); if ('tiers' in p) { if (V.tiers.size === STREET_KEYS.length) ls('dp_stiers', null); else ls('dp_stiers', JSON.stringify([...V.tiers])); }
