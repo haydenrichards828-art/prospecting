@@ -399,7 +399,7 @@ const s = stylex.create({
   hot: { color: color.winText }, add: { color: color.accentText },
   valIn: { height: '28px', borderWidth: 0, outline: 'none', backgroundColor: 'transparent', color: color.text1, fontSize: size.md, fontWeight: 600, fontFamily: 'inherit', width: '100%' },
   sec: { marginTop: '2px', backgroundColor: color.bg, display: 'flex', flexDirection: 'column', gap: '2px' },   // edge to edge like the strip above, so nothing floats (Hayden, 14 Dec)
-  secHead: { fontSize: size.sm, fontWeight: 600, color: color.text1, height: '40px', paddingInline: space.s5, display: 'flex', alignItems: 'center', gap: space.s3 },
+  secHead: { fontSize: size.sm, fontWeight: 600, color: color.text1, height: '40px', paddingInline: space.s5, backgroundColor: color.surface, display: 'flex', alignItems: 'center', gap: space.s3 },
   secTile: { width: '20px', height: '20px', display: 'grid', placeItems: 'center', color: color.onColour },
   accent: { backgroundColor: color.accent }, win: { backgroundColor: color.win }, later: { backgroundColor: color.later }, lead: { backgroundColor: color.lead },
   nothing: { backgroundColor: color.nothing }, bad: { backgroundColor: color.bad }, office: { backgroundColor: color.doneText },
