@@ -247,7 +247,7 @@ export const u = stylex.create({
   calD: { display: 'block', fontSize: size.md, lineHeight: '20px' }, calDNone: { color: color.text3 },
   tabs: { display: 'flex', gap: '2px', minWidth: 0, flexGrow: 1 },
   tab: { flexGrow: 1, flexBasis: 0, minWidth: 0, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: space.s2, height: '36px', paddingInline: space.s3, borderWidth: 0, backgroundColor: { default: color.surface, ':hover': color.hover }, color: color.text2, fontSize: size.sm, fontWeight: 700, fontFamily: 'inherit', cursor: 'pointer', whiteSpace: 'nowrap' },
-  tabOn: { backgroundColor: { default: color.raised2, ':hover': color.raised2 }, color: color.text1 },
+  tabOn: { backgroundColor: { default: color.raised2, ':hover': color.raised3 }, color: color.text1 },
   tabIcon: { display: { default: 'none', '@media (max-width: 700px)': 'grid' }, placeItems: 'center' },
   tabWord: { display: { default: 'inline', '@media (max-width: 700px)': 'none' } },
   tabN: { color: color.text3, fontWeight: 600 }, tabNOn: { color: color.text2 },
@@ -262,7 +262,7 @@ export const u = stylex.create({
   // pills, as Linear's view tabs
   pills: { display: 'flex', gap: space.s1, flexShrink: 0 },
   pill: { display: 'inline-flex', alignItems: 'center', gap: space.s2, height: '28px', paddingInline: space.s3, borderWidth: '1px', borderStyle: 'solid', borderColor: 'transparent', borderRadius: '6px', backgroundColor: { default: 'transparent', ':hover': color.hover }, color: color.text2, fontSize: size.sm, fontWeight: 600, fontFamily: 'inherit', cursor: 'pointer', whiteSpace: 'nowrap' },
-  pillOn: { backgroundColor: { default: color.raised2, ':hover': color.raised2 }, borderColor: color.line, color: color.text1 },
+  pillOn: { backgroundColor: { default: color.raised2, ':hover': color.raised3 }, borderColor: color.line, color: color.text1 },
   pillN: { color: color.text3, fontWeight: 500 },
   // group headers
   group: { display: 'flex', alignItems: 'center', height: '36px', paddingInline: space.s4, backgroundColor: color.surface, position: 'sticky', top: 0, zIndex: 1 },
@@ -297,13 +297,13 @@ export const u = stylex.create({
   mBody: { flexGrow: 1, minHeight: 0, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: space.s3, paddingInline: space.s5, paddingBottom: space.s4 },
   mFoot: { display: 'flex', justifyContent: 'flex-end', gap: space.s3, paddingInline: space.s5, paddingBlock: space.s4, borderTopWidth: '1px', borderTopStyle: 'solid', borderTopColor: color.line, flexShrink: 0 },
   // buttons and boxes, Linear sized
-  btn: { display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: space.s2, height: '32px', paddingInline: space.s4, borderWidth: '1px', borderStyle: 'solid', borderColor: color.line, borderRadius: '6px', backgroundColor: { default: color.raised, ':hover': color.hover }, color: color.text1, fontSize: size.sm, fontWeight: 600, fontFamily: 'inherit', cursor: 'pointer', whiteSpace: 'nowrap' },
+  btn: { display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: space.s2, height: '32px', paddingInline: space.s4, borderWidth: '1px', borderStyle: 'solid', borderColor: color.line, borderRadius: '6px', backgroundColor: { default: color.raised, ':hover': color.raised2 }, color: color.text1, fontSize: size.sm, fontWeight: 600, fontFamily: 'inherit', cursor: 'pointer', whiteSpace: 'nowrap' },
   btnAcc: { backgroundColor: { default: color.accent, ':hover': color.accentHover, ':disabled': color.raised2 }, borderColor: 'transparent', color: color.onColour },
   btnBad: { color: color.badText },
   btnBadFill: { backgroundColor: { default: color.late, ':hover': color.late }, borderColor: 'transparent', color: color.onColour },
   stuckBox: { display: 'flex', flexDirection: 'column', padding: space.s3, gap: space.s2 }, stuckRow: { display: 'flex', gap: space.s2 },
   stMenu: { maxHeight: 'none' }, stHead: { paddingInline: space.s4, paddingBlock: space.s3, fontSize: size.sm, color: color.text3, borderBottomWidth: '1px', borderBottomStyle: 'solid', borderBottomColor: color.line, marginBottom: space.s1 },
-  stOn: { backgroundColor: { default: color.raised2, ':hover': color.raised2 } }, stKey: { color: color.text3, fontSize: size.sm, width: '14px', textAlign: 'right' },
+  stOn: { backgroundColor: { default: color.raised2, ':hover': color.raised3 } }, stKey: { color: color.text3, fontSize: size.sm, width: '14px', textAlign: 'right' },
   in: { height: '36px', minWidth: 0, width: '100%', boxSizing: 'border-box', paddingInline: space.s3, borderWidth: '1px', borderStyle: 'solid', borderColor: { default: color.line, ':focus': color.accent }, borderRadius: '6px', outline: 'none', backgroundColor: color.surface, color: color.text1, fontSize: size.sm, fontFamily: 'inherit' },
   ghostIn: { height: '32px', minWidth: 0, width: '100%', boxSizing: 'border-box', paddingInline: space.s2, borderWidth: 0, borderRadius: '6px', outline: 'none', backgroundColor: { default: 'transparent', ':hover': color.hover, ':focus': color.surface }, color: color.text1, fontSize: size.sm, fontFamily: 'inherit' },
   lab: { fontSize: size.xs, color: color.text3, fontWeight: 600 },

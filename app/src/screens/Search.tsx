@@ -102,6 +102,6 @@ const s = stylex.create({
   note: { padding: space.s5, color: color.text3, fontSize: size.sm },
   call: { height: '48px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: space.s3, backgroundColor: { default: color.accent, ':hover': color.accentHover }, color: color.onColour, fontSize: size.md, fontWeight: 700, textDecoration: 'none' },
   pair: { display: 'flex', gap: '2px' },
-  btn: { flex: '1 1 0', height: '44px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: space.s2, borderWidth: 0, backgroundColor: { default: color.raised2, ':hover': color.hover }, color: color.text1, fontSize: size.sm, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit', textDecoration: 'none' },
+  btn: { flex: '1 1 0', height: '44px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: space.s2, borderWidth: 0, backgroundColor: { default: color.raised2, ':hover': color.raised3 }, color: color.text1, fontSize: size.sm, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit', textDecoration: 'none' },
   blue: { backgroundColor: { default: color.accent, ':hover': color.accentHover }, color: color.onColour },
 });

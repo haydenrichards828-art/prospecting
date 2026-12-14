@@ -71,6 +71,6 @@ const l = stylex.create({
   chip: { flex: '1 1 0', height: '40px', borderWidth: 0, backgroundColor: { default: color.surface, ':hover': color.hover }, color: color.text1, fontSize: size.sm, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' },
   on: { backgroundColor: { default: color.accent, ':hover': color.accent }, color: color.onColour },
   pair: { display: 'grid', gridTemplateColumns: '1fr 2fr', gap: '2px' },
-  btn: { height: '44px', borderWidth: 0, backgroundColor: { default: color.raised2, ':hover': color.hover }, color: color.text1, fontSize: size.sm, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' },
+  btn: { height: '44px', borderWidth: 0, backgroundColor: { default: color.raised2, ':hover': color.raised3 }, color: color.text1, fontSize: size.sm, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' },
   main: { backgroundColor: { default: color.accent, ':hover': color.accentHover }, color: color.onColour },
 });

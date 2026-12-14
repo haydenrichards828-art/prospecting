@@ -8,6 +8,7 @@ export const color = stylex.defineConsts({
   hover: 'var(--p-hover)',
   raised: 'var(--p-raised)',
   raised2: 'var(--p-raised2)',
+  raised3: 'var(--p-raised3)',   // what a raised2 button turns to under the pointer: hover is always one step lighter (Hayden, 14 Dec)
   line: 'var(--p-line)',
   lineStrong: 'var(--p-lineStrong)',
   text1: 'var(--p-text1)',

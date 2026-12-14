@@ -446,7 +446,7 @@ const ak = stylex.create({
   q: { padding: space.s5, fontSize: size.md, fontWeight: 600, color: color.text1, lineHeight: 1.4 },
   row: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: space.s1 },
   btn: { height: '40px', borderWidth: 0, borderRadius: radius.control, fontSize: size.sm, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit', ...press },
-  no: { backgroundColor: { default: color.raised2, ':hover': color.hover }, color: color.text1 },
+  no: { backgroundColor: { default: color.raised2, ':hover': color.raised3 }, color: color.text1 },
   yes: { backgroundColor: { default: color.accent, ':hover': color.accentHover }, color: color.onColour },
 });
 export function useAsk(): [ReactNode, (q: string, ok: string) => Promise<boolean>] {

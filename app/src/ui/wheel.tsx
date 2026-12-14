@@ -29,7 +29,7 @@ const s = stylex.create({
   on: { color: color.text1, fontWeight: 700 },
   bar: { display: 'flex', gap: '2px', marginTop: space.s1 },
   btn: { height: '44px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: space.s2, borderWidth: 0, fontSize: size.md, fontWeight: 700, fontFamily: 'inherit', cursor: 'pointer' },
-  skip: { paddingInline: space.s4, backgroundColor: { default: color.raised2, ':hover': color.hover }, color: color.text1 },
+  skip: { paddingInline: space.s4, backgroundColor: { default: color.raised2, ':hover': color.raised3 }, color: color.text1 },
   go: { flexGrow: 1, backgroundColor: { default: color.accent, ':hover': color.accentHover }, color: color.onColour },
 });
 

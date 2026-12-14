@@ -95,7 +95,7 @@ export function ImportFile({ onClose }: { onClose: () => void }) {
 const s = stylex.create({
   in: { height: '44px', paddingInline: space.s4, borderWidth: 0, outline: 'none', backgroundColor: color.surface, boxShadow: { default: 'none', ':focus': `inset 3px 0 0 ${color.accent}` }, color: color.text1, fontSize: size.md, fontFamily: 'inherit', colorScheme: 'dark', width: '100%' },
   pair: { display: 'flex', gap: '2px' }, flex: { flex: '1 1 0' }, grow: { flexGrow: 1, minWidth: 0 }, block: { display: 'block' }, ell: { whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', minWidth: 0 },
-  btn: { height: '40px', paddingInline: space.s4, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: space.s2, borderWidth: 0, backgroundColor: { default: color.raised2, ':hover': color.hover }, color: color.text1, fontSize: size.sm, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' },
+  btn: { height: '40px', paddingInline: space.s4, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: space.s2, borderWidth: 0, backgroundColor: { default: color.raised2, ':hover': color.raised3 }, color: color.text1, fontSize: size.sm, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' },
   main: { backgroundColor: { default: color.accent, ':hover': color.accentHover, ':disabled': color.raised2 }, color: color.onColour },
   dim: { color: color.text2, fontSize: size.sm },
   prog: { display: 'flex', flexDirection: 'column', gap: space.s2, padding: space.s4, backgroundColor: color.surface },

@@ -267,7 +267,7 @@ const dp = stylex.create({
   row: { display: 'flex', alignItems: 'center', gap: space.s3, minHeight: '40px', paddingLeft: space.s4, backgroundColor: color.surface, boxShadow: `inset 3px 0 0 ${color.warn}` },
   t: { flexGrow: 1, minWidth: 0, fontSize: size.sm, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' },
   why: { fontStyle: 'normal', color: color.warnText, fontWeight: 600 },
-  btn: { height: '40px', paddingInline: space.s4, borderWidth: 0, backgroundColor: { default: color.raised2, ':hover': color.hover }, color: color.text1, fontSize: size.sm, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' },
+  btn: { height: '40px', paddingInline: space.s4, borderWidth: 0, backgroundColor: { default: color.raised2, ':hover': color.raised3 }, color: color.text1, fontSize: size.sm, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' },
 });
 
 // the Filter button above Leads

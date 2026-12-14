@@ -40,6 +40,6 @@ const s = stylex.create({
   bad: { boxShadow: `inset 3px 0 0 ${color.badText}` },
   err: { display: 'flex', alignItems: 'center', gap: space.s3, minHeight: '40px', paddingInline: space.s4, backgroundColor: color.bad, color: color.onColour, fontSize: size.sm, fontWeight: 600 },
   pair: { display: 'flex', gap: '2px' },
-  btn: { flex: '1 1 0', height: '44px', borderWidth: 0, backgroundColor: { default: color.raised2, ':hover': color.hover }, color: color.text1, fontSize: size.sm, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' },
+  btn: { flex: '1 1 0', height: '44px', borderWidth: 0, backgroundColor: { default: color.raised2, ':hover': color.raised3 }, color: color.text1, fontSize: size.sm, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' },
   blue: { backgroundColor: { default: color.accent, ':hover': color.accentHover }, color: color.onColour },
 });

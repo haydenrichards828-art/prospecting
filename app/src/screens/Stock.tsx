@@ -277,7 +277,7 @@ const k = stylex.create({
   vsb: { position: 'relative', flexShrink: 0, width: '96px', height: '64px', padding: 0, borderWidth: 0, opacity: 0.5, cursor: 'pointer', backgroundColor: color.surface },
   vsOn: { opacity: 1, outline: `2px solid ${color.accent}`, outlineOffset: '-2px' },
   seg: { display: 'flex', gap: '2px', flexWrap: 'wrap' },
-  sg: { height: '40px', paddingInline: space.s3, borderWidth: 0, backgroundColor: { default: color.raised2, ':hover': color.hover }, color: color.text1, fontSize: size.sm, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' },
+  sg: { height: '40px', paddingInline: space.s3, borderWidth: 0, backgroundColor: { default: color.raised2, ':hover': color.raised3 }, color: color.text1, fontSize: size.sm, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' },
   sgOn: { backgroundColor: { default: color.accent, ':hover': color.accentHover }, color: color.onColour },
   flex: { flex: '1 1 0' },
   // the filter drop (HAY-112): 36px rows, a dark icon tile in front, controls joined 2px apart

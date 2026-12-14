@@ -77,7 +77,7 @@ const s = stylex.create({
   big: { fontSize: size.xl, fontWeight: 700 },
   range: { width: '100%', accentColor: color.accent },
   zones: { display: 'flex', flexWrap: 'wrap', gap: '2px' },
-  z: { height: '36px', paddingInline: space.s3, display: 'inline-flex', alignItems: 'center', gap: space.s2, borderWidth: 0, backgroundColor: { default: color.raised2, ':hover': color.hover }, color: color.text1, fontSize: size.sm, cursor: 'pointer', fontFamily: 'inherit' },
+  z: { height: '36px', paddingInline: space.s3, display: 'inline-flex', alignItems: 'center', gap: space.s2, borderWidth: 0, backgroundColor: { default: color.raised2, ':hover': color.raised3 }, color: color.text1, fontSize: size.sm, cursor: 'pointer', fontFamily: 'inherit' },
   zOn: { backgroundColor: { default: color.accent, ':hover': color.accent }, color: color.onColour },
   zn: { color: 'inherit', opacity: 0.8 },
   go: { height: '48px', borderWidth: 0, backgroundColor: { default: color.accent, ':hover': color.accentHover, ':disabled': color.raised2 }, color: color.onColour, fontSize: size.md, fontWeight: 700, cursor: { default: 'pointer', ':disabled': 'default' }, fontFamily: 'inherit' },

@@ -97,6 +97,6 @@ const p = stylex.create({
   next: { display: 'flex', alignItems: 'baseline', gap: space.s3, minWidth: 0, whiteSpace: 'nowrap', overflow: 'hidden' },
   lateT: { color: color.lateText }, todayT: { color: color.accentText },
   acts: { display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '2px' },
-  grey: { height: '40px', borderWidth: 0, backgroundColor: { default: color.raised2, ':hover': color.hover }, color: color.text1, fontSize: size.sm, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' },
+  grey: { height: '40px', borderWidth: 0, backgroundColor: { default: color.raised2, ':hover': color.raised3 }, color: color.text1, fontSize: size.sm, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' },
   blue: { height: '40px', borderWidth: 0, backgroundColor: { default: color.accent, ':hover': color.accentHover }, color: color.onColour, fontSize: size.sm, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' },
 });

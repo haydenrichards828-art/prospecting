@@ -34,6 +34,6 @@ const s = stylex.create({
   wrap: { display: 'grid', placeItems: 'center', padding: space.s4, backgroundColor: color.surface },
   code: { width: '220px', height: '220px', backgroundColor: color.onColour, color: color.bg },
   pair: { display: 'flex', gap: '2px' },
-  btn: { flex: '1 1 0', height: '44px', borderWidth: 0, backgroundColor: { default: color.raised2, ':hover': color.hover }, color: color.text1, fontSize: size.sm, fontWeight: 600, fontFamily: 'inherit', cursor: 'pointer' },
+  btn: { flex: '1 1 0', height: '44px', borderWidth: 0, backgroundColor: { default: color.raised2, ':hover': color.raised3 }, color: color.text1, fontSize: size.sm, fontWeight: 600, fontFamily: 'inherit', cursor: 'pointer' },
   blue: { backgroundColor: { default: color.accent, ':hover': color.accentHover }, color: color.onColour },
 });

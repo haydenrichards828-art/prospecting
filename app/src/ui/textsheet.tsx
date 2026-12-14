@@ -114,7 +114,7 @@ const t = stylex.create({
   optOn: { backgroundColor: { default: color.selected, ':hover': color.selected }, color: color.selectedText, boxShadow: `inset 3px 0 0 ${color.accent}` },
   body: { minHeight: '96px', padding: space.s4, borderWidth: 0, outline: 'none', resize: 'none', fieldSizing: 'content', maxHeight: '260px', backgroundColor: color.surface, boxShadow: { default: 'none', ':focus': `inset 3px 0 0 ${color.accent}` }, color: color.text1, fontSize: size.md, lineHeight: 1.45, fontFamily: 'inherit' },
   row: { display: 'flex', gap: '2px' },
-  btn: { flex: '1 1 0', height: '44px', borderWidth: 0, backgroundColor: { default: color.raised2, ':hover': color.hover }, color: color.text1, fontSize: size.sm, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' },
+  btn: { flex: '1 1 0', height: '44px', borderWidth: 0, backgroundColor: { default: color.raised2, ':hover': color.raised3 }, color: color.text1, fontSize: size.sm, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' },
   main: { backgroundColor: { default: color.accent, ':hover': color.accentHover }, color: color.onColour },
   dim: { color: color.text3, fontSize: size.sm, paddingInline: space.s4, minHeight: '36px', display: 'flex', alignItems: 'center' },
   partner: { display: 'flex', flexDirection: 'column', alignItems: 'flex-start', justifyContent: 'center', gap: space.s1, minHeight: '56px', paddingInline: space.s5, borderWidth: 0, backgroundColor: { default: color.surface, ':hover': color.hover }, color: color.text1, textAlign: 'left', cursor: 'pointer', fontFamily: 'inherit', fontSize: size.md },

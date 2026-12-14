@@ -37,7 +37,7 @@ export function GroupsSheet({ onClose }: { onClose: () => void }) {
 
 const k = stylex.create({
   seg: { display: 'flex', gap: '2px' },
-  sg: { flex: '1 1 0', height: '44px', paddingInline: space.s3, borderWidth: 0, backgroundColor: { default: color.raised2, ':hover': color.hover }, color: color.text1, fontSize: size.sm, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' },
+  sg: { flex: '1 1 0', height: '44px', paddingInline: space.s3, borderWidth: 0, backgroundColor: { default: color.raised2, ':hover': color.raised3 }, color: color.text1, fontSize: size.sm, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' },
   on: { backgroundColor: { default: color.accent, ':hover': color.accentHover }, color: color.onColour },
   tg: { display: 'flex', alignItems: 'center', gap: space.s3, width: '100%', height: '44px', paddingInline: space.s4, borderWidth: 0, backgroundColor: { default: color.surface, ':hover': color.hover }, color: color.text1, fontSize: size.md, textAlign: 'left', cursor: 'pointer', fontFamily: 'inherit' },
   tgOn: { backgroundColor: { default: color.accent, ':hover': color.accentHover }, color: color.onColour },

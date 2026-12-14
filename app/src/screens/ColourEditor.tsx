@@ -20,7 +20,7 @@ const s = stylex.create({
   pick: { width: '40px', height: '24px', borderWidth: 0, padding: 0, backgroundColor: 'transparent', cursor: 'pointer' },
   hex: { marginLeft: 'auto', color: color.text3, fontVariantNumeric: 'tabular-nums', fontSize: size.xs },
   btns: { display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '2px', marginTop: space.s2 },
-  btn: { height: '36px', borderWidth: 0, borderRadius: radius.control, backgroundColor: { default: color.raised2, ':hover': color.hover }, color: color.text1, fontWeight: 600, cursor: 'pointer' },
+  btn: { height: '36px', borderWidth: 0, borderRadius: radius.control, backgroundColor: { default: color.raised2, ':hover': color.raised3 }, color: color.text1, fontWeight: 600, cursor: 'pointer' },
 });
 const ORDER = ['tna', 'tns', 'tcb', 'tld', 'tap'];
 export function ColourEditor({ onClose }: { onClose: () => void }) {
