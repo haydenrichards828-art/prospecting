@@ -44,7 +44,7 @@ export function makeTheme({ base, accent, contrast }: ThemeInput, meaning: Recor
     // thin lines (Hayden, 14 Dec): the page sits a touch below the rows, so the 2px gaps between rows read as thin lines.
     // Lifted 4 steps the same day (Hayden: too dark, hard to read); the gaps between layers are unchanged.
     bg: at(-0.25), side: at(-2.25),
-     surface: at(2.5), hover: at(6.5), raised: at(10.5), raised2: at(15), raised3: at(19.5), line: at(8, 0.8), lineStrong: at(13, 0.8),
+     surface: at(5.5), hover: at(8.5), raised: at(12.5), raised2: at(17), raised3: at(21.5), line: at(14, 0.8), lineStrong: at(20, 0.8),   // clearer lines (Hayden, 14 Dec): rows a step further from the page so the gaps between them show, and borders brighter
     text1: txt(95), text2: txt(74), text3: txt(62), text4: txt(50),   // grey words lifted for reading on the page (Hayden, 14 Dec); faint words still pass 3:1 onColour: '#ffffff', shade: 'rgba(0,0,0,0.5)',
     accent: acc(0), accentHover: acc(6),
      accentText: light(accent), accentSoft: '#253253', selected: '#253253', selectedText: '#93c0ff',   // selected tabs and rows: a true soft blue, as in the old version (Hayden, 11 Dec: blue, not violet)
