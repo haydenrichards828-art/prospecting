@@ -25,3 +25,7 @@ button{font:inherit;color:inherit}
 
 /* controls that only matter when you reach for them show on hover or focus (Hayden, 14 Dec: simplify) */
 @media (hover: hover) { .hvp .hv { opacity: 0; transition: opacity .12s; } .hvp:hover .hv, .hvp:focus-within .hv, .hv:focus-visible { opacity: 1; } }
+
+/* icons only sidebar: a parent's pages show beside it on hover or keyboard focus (parts.tsx NavItem fly) */
+.fly { display: none; } .flyp:hover .fly, .flyp:focus-within .fly { display: flex; }
+.flyp .fly::before { content: ''; position: absolute; left: -10px; top: 0; bottom: 0; width: 10px; }

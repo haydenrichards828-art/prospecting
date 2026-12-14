@@ -86,7 +86,8 @@ export default function App() {
     actions={searching ? null : tab === 'stock' ? <StockFilterButton /> : tab === 'drops' ? <DropsBar /> : tab === 'leads' ? <LeadFilterButton leads={leads.data || []} /> : tab === 'calls' ? <CallProgress /> : null}
     side={<><Brand />
       <NavItem icon="phone" label="Calls" on={tab === 'calls'} onClick={() => go('calls')} />
-      <NavItem icon="board" label="Pipeline" on={tab === 'board' || (pShut && ['leads', 'appraisal', 'listed', 'sold'].includes(tab))} onClick={() => go('board')} shut={pShut} onToggle={() => { setPShut(!pShut); try { localStorage.setItem('dp_pshut', pShut ? '' : '1'); } catch { /* */ } }} />
+      <NavItem icon="board" label="Pipeline" on={tab === 'board' || (pShut && ['leads', 'appraisal', 'listed', 'sold'].includes(tab))} onClick={() => go('board')} shut={pShut} onToggle={() => { setPShut(!pShut); try { localStorage.setItem('dp_pshut', pShut ? '' : '1'); } catch { /* */ } }}
+        fly={[{ label: 'Leads', on: tab === 'leads', onClick: () => go('leads') }, { label: 'Appraisals', on: tab === 'appraisal', onClick: () => go('appraisal') }, { label: 'Listings', on: tab === 'listed', onClick: () => go('listed') }, { label: 'Sold', on: tab === 'sold', onClick: () => go('sold') }]} />
       {!pShut && <NavItem label="Leads" sub on={tab === 'leads'} onClick={() => go('leads')} />}
       {!pShut && <NavItem label="Appraisals" sub on={tab === 'appraisal'} onClick={() => go('appraisal')} />}
       {!pShut && <NavItem label="Listings" sub on={tab === 'listed'} onClick={() => go('listed')} />}

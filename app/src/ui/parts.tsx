@@ -49,6 +49,9 @@ const f = stylex.create({
   logo: { width: '20px', height: '20px', borderRadius: radius.control, backgroundColor: color.accent, display: 'grid', placeItems: 'center', color: color.onColour },
   nav: { display: 'flex', alignItems: 'center', gap: space.s4, height: '32px', paddingInline: space.s3, borderRadius: radius.control, borderWidth: 0, backgroundColor: { default: 'transparent', ':hover': color.hover }, color: color.text2, fontSize: size.md, fontWeight: 500, cursor: 'pointer', textAlign: 'left', width: '100%', position: 'relative' },
   navSub: { paddingLeft: '36px' },
+  flyWrap: { position: 'relative' },
+  fly: { position: 'absolute', left: '100%', top: '-6px', zIndex: 60, minWidth: '170px', padding: space.s2, flexDirection: 'column', gap: '2px', backgroundColor: color.raised, borderWidth: '1px', borderStyle: 'solid', borderColor: color.lineStrong, borderRadius: '8px' },
+  flyHead: { paddingInline: space.s3, paddingBlock: space.s2, fontSize: size.xs, fontWeight: 600, color: color.text3 },
   navCount: { minWidth: '16px', height: '16px', paddingInline: '4px', borderRadius: '8px', boxSizing: 'border-box', display: 'grid', placeItems: 'center', backgroundColor: color.bad, color: color.onColour, fontSize: '10px', fontWeight: 700, lineHeight: 1, flexShrink: 0 },
   navCountMini: { position: 'absolute', top: '2px', left: 'calc(50% + 9px)', right: 'auto', minWidth: '14px', height: '14px', fontSize: '9px', paddingInline: '3px', borderRadius: '7px' },   // sub item words line up with their parent's words (icon 16 + gap 12 + padding 8)
   navOn: { backgroundColor: { default: color.selected, ':hover': color.selected }, color: color.selectedText },
@@ -123,8 +126,16 @@ export const MiniToggle = () => { const { mini, setMini } = useContext(Mini);
   return <button {...stylex.props(f.nav, mini && f.navMini)} onClick={() => setMini(!mini)} aria-label={mini ? 'Show the sidebar' : 'Icons only'} title={mini ? 'Show the sidebar' : 'Icons only'}>
     <Icon name={mini ? 'right' : 'left'} />{!mini && <span {...stylex.props(f.navLab)}>Icons only</span>}</button>; };
 // shut / onToggle: a parent with sub pages (Pipeline) gets an arrow that folds them away
-export const NavItem = ({ icon, label, on, sub, onClick, shut, onToggle, count }: { icon?: string; label: string; on?: boolean; sub?: boolean; onClick?: () => void; shut?: boolean; onToggle?: () => void; count?: number }) => {
+// fly: with the sidebar on icons only, hovering this shows its sub pages beside it (Hayden, 14 Dec: Leads, Appraisals and
+// Listings must still be one move away)
+export const NavItem = ({ icon, label, on, sub, onClick, shut, onToggle, count, fly }: { icon?: string; label: string; on?: boolean; sub?: boolean; onClick?: () => void; shut?: boolean; onToggle?: () => void; count?: number; fly?: { label: string; on?: boolean; onClick: () => void }[] }) => {
   const { mini } = useContext(Mini); if (mini && sub) return null;
+  const btn = <NavBtn icon={icon} label={label} on={on} sub={sub} onClick={onClick} shut={shut} onToggle={onToggle} count={count} mini={mini} />;
+  if (!mini || !fly) return btn;
+  return <div className="flyp" {...stylex.props(f.flyWrap)}>{btn}<div className="fly" role="menu" aria-label={label} {...stylex.props(f.fly)}>
+    <div {...stylex.props(f.flyHead)}>{label}</div>
+    {fly.map(x => <button key={x.label} role="menuitem" {...stylex.props(f.nav, x.on && f.navOn)} onClick={x.onClick}><span {...stylex.props(f.navLab)}>{x.label}</span></button>)}</div></div>; };
+const NavBtn = ({ icon, label, on, sub, onClick, shut, onToggle, count, mini }: { icon?: string; label: string; on?: boolean; sub?: boolean; onClick?: () => void; shut?: boolean; onToggle?: () => void; count?: number; mini: boolean }) => {
   return <button {...stylex.props(f.nav, sub && f.navSub, on && f.navOn, mini && f.navMini)} onClick={onClick} aria-current={on ? 'page' : undefined} aria-label={mini ? label : undefined} title={mini ? label : undefined}>
     {icon && <Icon name={icon} />}{!mini && <span {...stylex.props(f.navLab)}>{label}</span>}
     {!!count && <span {...stylex.props(f.navCount, mini && f.navCountMini)} aria-label={`${count} need you`}>{count}</span>}
