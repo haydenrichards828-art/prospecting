@@ -39,10 +39,10 @@ export async function refreshCalls(first = false) {
   const type = st.type;
   try { const [l, ov, cb] = await Promise.all([send('list', { type }), send('today', {}), send('callbacks', {}).catch(() => null)]);
     if (st.type !== type) return;
-    st.rows = l.rows || []; st.byType[type] = st.rows; st.ov = ov; if (cb) st.callbacks = cb.rows || []; st.holidays = new Set(ov.holidays || []); st.error = null; st.signedOut = false; st.loaded = true; cacheSave(); tell();
+    st.rows = l.rows || []; st.byType[type] = st.rows; st.ov = ov; if (cb) st.callbacks = cb.rows || []; st.holidays = new Set(ov.holidays || []); st.error = null; st.signedOut = false; st.loaded = true; loadedDay = todayKey(); cacheSave(); tell();
     other(); send('elists', {}).then(x => { st.el = x.rows || []; tell(); }).catch(() => {}); }
   catch (e) { const m = (e as Error).message; if (/sign|session|401/i.test(m)) st.signedOut = true; else if (!st.loaded) st.error = m; tell(); } }
-let otherAt = 0;
+let otherAt = 0, loadedDay = '';   // a list left open overnight reloads when the phone is picked up the next day
 async function other() { if (Date.now() - otherAt < 5 * 60e3) return; otherAt = Date.now(); const want = st.type === 'landlord' ? 'seller' : 'landlord';
   try { const r = await send('list', { type: want }); st.byType[want] = r.rows || []; tell(); } catch { otherAt = 0; } }
 export function setType(t: 'seller' | 'landlord') { if (st.type === t) return; st.type = t; setListType(t); const cached = st.byType[t];
@@ -59,7 +59,7 @@ export const markDial = (pid: number) => { if (tm.pid !== pid) { tm.pid = pid; t
 let hiddenAt = 0;
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') { hiddenAt = Date.now(); return; }
   if (tm.dial && !tm.back && hiddenAt >= tm.dial - 2000) tm.back = Date.now();
-  if (hiddenAt && Date.now() - hiddenAt > 30 * 60e3) refreshCalls(); });
+  if ((hiddenAt && Date.now() - hiddenAt > 30 * 60e3) || loadedDay !== todayKey()) refreshCalls(); });
 
 // notes typed for a person, kept until their result is logged
 export const notes: Record<number, string> = {};
