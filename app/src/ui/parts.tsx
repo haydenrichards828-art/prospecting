@@ -174,7 +174,7 @@ export const Row = ({ name, place, next, when, late, on, onClick }: { name: stri
 
 // ---- the person panel ----
 const p = stylex.create({
-  panel: { position: 'relative', width: '460px', backgroundColor: color.side, overflow: 'auto', display: 'flex', flexDirection: 'column', gap: '2px' },
+  panel: { position: 'relative', width: '460px', backgroundColor: color.bg, borderLeftWidth: '1px', borderLeftStyle: 'solid', borderLeftColor: color.line, overflow: 'auto', display: 'flex', flexDirection: 'column', gap: '2px' },
   popShade: { position: 'fixed', inset: 0, zIndex: 38, backgroundColor: color.shade },
   popBox: { position: 'fixed', zIndex: 39, top: '50%', left: '50%', transform: 'translate(-50%, -50%)', width: 'min(560px, 92vw)', maxHeight: '92vh' },
   panelN: { position: 'fixed', inset: 0, width: '100%', zIndex: 40, backgroundColor: color.bg },
@@ -196,7 +196,7 @@ const p = stylex.create({
   bare: { padding: 0, borderWidth: 0, backgroundColor: 'transparent', cursor: 'pointer', display: 'inline-flex' },
   tagChip: { cursor: 'default', color: color.text1, paddingRight: 0, gap: space.s1 },
   tagX: { width: '28px', height: '28px', display: 'grid', placeItems: 'center', borderWidth: 0, backgroundColor: { default: 'transparent', ':hover': color.hover }, color: { default: color.text3, ':hover': color.text1 }, cursor: 'pointer', padding: 0 },
-  chip: { display: 'inline-flex', alignItems: 'center', gap: space.s3, height: '28px', paddingInline: space.s4, borderWidth: 0, borderRadius: radius.control, backgroundColor: { default: color.surface, ':hover': color.hover }, color: color.text2, fontSize: size.sm, cursor: 'pointer' },
+  chip: { display: 'inline-flex', alignItems: 'center', gap: space.s3, height: '28px', paddingInline: space.s4, borderWidth: 0, borderRadius: radius.control, backgroundColor: { default: color.raised, ':hover': color.raised2 }, color: color.text2, fontSize: size.sm, cursor: 'pointer' },
   chipVal: { color: color.text1, fontWeight: 500 },
   callRow: { display: 'grid', gridTemplateColumns: '1fr 44px', gap: space.s1, marginTop: space.s4 },
   call: { height: '44px', display: 'flex', alignItems: 'center', justifyContent: 'center', textDecoration: 'none', gap: space.s3, borderWidth: 0, borderRadius: 0, backgroundColor: { default: color.accent, ':hover': color.accentHover }, color: color.onColour, fontSize: size.md, fontWeight: 650, fontVariantNumeric: 'tabular-nums', cursor: 'pointer', ...press },

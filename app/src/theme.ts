@@ -38,10 +38,11 @@ export function makeTheme({ base, accent, contrast }: ThemeInput, meaning: Recor
   const t: Record<string, string> = {
     // Strong layers, the darkest shade (Hayden's pick C1, 14 Dec): a near black page so rows and the boxes on them stand
     // out clearly; with the default base that is page #0a0c10, rows #20252c, boxes #333943, the sidebar #12151a
-    // Even steps (Hayden, 14 Dec: measure the shading): every layer is 5 lightness above the one below it (page 3,
-    // sidebar 8, rows 13, boxes on rows two steps up at 23), and pointing at something lifts it half a step
-    bg: at(-6.25), side: at(-1.25),
-     surface: at(3.75), hover: at(6.25), raised: at(13.75), raised2: at(18.75), raised3: at(23.75), line: at(8.75, 0.8), lineStrong: at(13.75, 0.8),
+    // One board (Hayden's pick C, 14 Dec): the content is one surface and rows sit flat on it, so a screen reads as a
+    // whole board, not a pile of separate boxes. Only the sidebar (darker), things you can press (boxes, chips) and the
+    // row you point at or open stand out. Rows use surface, which now matches the page.
+    bg: at(-1.5), side: at(-6.25),
+     surface: at(-1.5), hover: at(2.5), raised: at(6.5), raised2: at(11), raised3: at(15.5), line: at(4, 0.8), lineStrong: at(9, 0.8),
     text1: txt(95), text2: txt(72), text3: txt(56), text4: txt(42), onColour: '#ffffff', shade: 'rgba(0,0,0,0.5)',
     accent: acc(0), accentHover: acc(6),
      accentText: light(accent), accentSoft: '#253253', selected: '#253253', selectedText: '#93c0ff',   // selected tabs and rows: a true soft blue, as in the old version (Hayden, 11 Dec: blue, not violet)
