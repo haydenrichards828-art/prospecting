@@ -6,5 +6,5 @@ import stylex from '@stylexjs/unplugin';
 export default defineConfig({
   base: './',
   plugins: [stylex.vite(), react()],
-  build: { outDir: '../v2', emptyOutDir: true },
+  build: { outDir: '../v2', emptyOutDir: true, manifest: 'files.json' },   // files.json: every built file, fetched ahead by sw.js
 });

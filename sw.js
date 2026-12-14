@@ -1,6 +1,6 @@
 // Keeps a copy of the app on the phone so it opens instantly, even on weak signal.
 // The page itself is always fetched fresh first, so a new version shows straight away when there is signal.
-const C = "prospect-v5", P = "photos-v1";
+const C = "prospect-v6", P = "photos-v1";
 self.addEventListener("install", e => { self.skipWaiting(); e.waitUntil(caches.open(C).then(c => c.addAll(["./", "index.html"]).catch(() => {}))); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== C && k !== P).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener("fetch", e => {
@@ -13,6 +13,7 @@ self.addEventListener("fetch", e => {
       return hit || net; }));
     return;
   }
+  if (req.mode === "navigate" && /\/v2\/(index\.html)?$/.test(url.pathname)) { e.respondWith(v2page(req, url)); return; }
   if (req.mode === "navigate") {                                               // the page: fresh if it arrives within 1s, else the saved copy (refreshed quietly for next time)
     e.respondWith(caches.open(C).then(async c => {
       const net = fetch(req.url, { cache: "no-cache", credentials: "same-origin" }).then(r => { if (r.ok) c.put(url.pathname.endsWith("/") ? "./" : req, r.clone()); return r; });   // always check for a new version, never the browser's 10 minute copy
@@ -36,3 +37,37 @@ async function photo(req) {
   } catch (e) { return fetch(req); }
 }
 async function trim(c) { const ks = await c.keys(); if (ks.length > 3000) await Promise.all(ks.slice(0, ks.length - 2600).map(k => c.delete(k))); }   // about 3000 tiles, roughly 60MB at most
+
+// The new version (14 Dec, Hayden: an update made the screen go white for a long time). The saved page opens straight
+// away. Meanwhile the newest page is fetched; if it is a new build, every one of its files is downloaded first, and only
+// then does it become the saved page and the open app is told an update is ready (it swaps over when nobody is looking).
+const V2 = new URL("v2/index.html", self.registration.scope).href;
+let checking = null;
+async function v2page(req, url) {
+  const c = await caches.open(C), saved = await c.match(V2);
+  if (saved && await hasAll(c, await saved.clone().text())) { checking = checking || refreshV2(c, await saved.clone().text()).finally(() => { checking = null; }); return saved; }
+  const r = await fetch(V2, { cache: "no-cache", credentials: "same-origin" });   // nothing usable saved: the network, as before
+  if (r.ok) { const t = await r.clone().text(); fetchAll(c, t).then(() => c.put(V2, r)).catch(() => {}); return new Response(t, { headers: r.headers }); }
+  return r;
+}
+const mainFiles = t => [...t.matchAll(/(?:src|href)="\.\/(assets\/[^"]+)"/g)].map(m => new URL("v2/" + m[1], self.registration.scope).href);
+async function hasAll(c, t) { const fs = mainFiles(t); if (!fs.length) return false; for (const f of fs) if (!(await c.match(f))) return false; return true; }
+async function fetchAll(c, t) {
+  let list = mainFiles(t);
+  try { const m = await (await fetch(new URL("v2/files.json", self.registration.scope).href, { cache: "no-cache" })).json();
+    for (const k in m) { const x = m[k]; for (const f of [x.file, ...(x.css || [])]) if (f) list.push(new URL("v2/" + f, self.registration.scope).href); } } catch (e) {}
+  list = [...new Set(list)];
+  await Promise.all(list.map(async f => { if (await c.match(f)) return; const r = await fetch(f); if (!r.ok) throw new Error(f); await c.put(f, r); }));
+}
+async function refreshV2(c, old) {
+  try { const r = await fetch(V2, { cache: "no-cache", credentials: "same-origin" }); if (!r.ok) return; const t = await r.clone().text();
+    if (t === old) return;
+    await fetchAll(c, t); await c.put(V2, r);
+    const keep = new Set([...mainFiles(t), ...mainFiles(old)]), m = await fetch(new URL("v2/files.json", self.registration.scope).href).then(x => x.json()).catch(() => ({}));
+    for (const k in m) for (const f of [m[k].file, ...(m[k].css || [])]) if (f) keep.add(new URL("v2/" + f, self.registration.scope).href);
+    for (const k of await c.keys()) if (k.url.includes("/v2/assets/") && !keep.has(k.url)) c.delete(k);   // builds before the last two are dropped
+    (await self.clients.matchAll({ type: "window" })).forEach(w => w.postMessage({ type: "v2-ready" }));
+  } catch (e) {}
+}
+// the open app asks now and then (when it comes back into view) whether there's a newer build
+self.addEventListener("message", e => { if (e.data && e.data.type === "v2-check" && !checking) checking = caches.open(C).then(async c => { const saved = await c.match(V2); if (saved) await refreshV2(c, await saved.text()); }).finally(() => { checking = null; }); });

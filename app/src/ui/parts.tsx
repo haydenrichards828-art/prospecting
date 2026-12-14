@@ -163,7 +163,7 @@ export const Row = ({ name, place, next, when, late, on, onClick }: { name: stri
 // ---- the person panel ----
 const p = stylex.create({
   panel: { position: 'relative', width: '460px', backgroundColor: color.side, overflow: 'auto', display: 'flex', flexDirection: 'column', gap: '2px' },
-  popShade: { position: 'fixed', inset: 0, zIndex: 38, backgroundColor: 'rgba(0,0,0,.5)' },
+  popShade: { position: 'fixed', inset: 0, zIndex: 38, backgroundColor: color.shade },
   popBox: { position: 'fixed', zIndex: 39, top: '50%', left: '50%', transform: 'translate(-50%, -50%)', width: 'min(560px, 92vw)', maxHeight: '92vh' },
   panelN: { position: 'fixed', inset: 0, width: '100%', zIndex: 40, backgroundColor: color.bg },
   edge: { position: 'absolute', left: 0, top: 0, bottom: 0, width: '6px', cursor: 'col-resize', zIndex: 5, backgroundColor: { default: 'transparent', ':hover': color.accent } },
