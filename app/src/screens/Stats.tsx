@@ -92,8 +92,8 @@ export function StatsScreen() {
   const bst = best as { r: number; d: string; h: number } | null;
   return <div {...stylex.props(s.page, busy && s.busy)}>
     <div {...stylex.props(s.top)}><h2 {...stylex.props(s.h)}>Call results</h2><span {...stylex.props(s.grow)} />
-      <div {...stylex.props(s.nav)}><button {...stylex.props(s.arrow)} onClick={() => setOff(off - 1)} aria-label={'Previous ' + per}><Icon name="back" px={18} /></button><b {...stylex.props(s.lab)}>{label(per, a, b)}</b>
-        <button {...stylex.props(s.arrow)} onClick={() => off < 0 && setOff(off + 1)} disabled={off >= 0} aria-label={'Next ' + per}><Icon name="chev" px={18} /></button></div>
+      <div {...stylex.props(s.nav)}><button {...stylex.props(s.arrow)} onClick={() => setOff(off - 1)} aria-label={'Previous ' + per}><Icon name="back" px={16} /></button><b {...stylex.props(s.lab)}>{label(per, a, b)}</b>
+        <button {...stylex.props(s.arrow)} onClick={() => off < 0 && setOff(off + 1)} disabled={off >= 0} aria-label={'Next ' + per}><Icon name="chev" px={16} /></button></div>
       <div role="tablist" {...stylex.props(s.seg)}>{PERS.map(p => <button key={p} role="tab" aria-selected={p === per} {...stylex.props(s.sg, p === per && s.sgOn)} onClick={() => pick(p)}>{p[0].toUpperCase() + p.slice(1)}</button>)}</div></div>
     <div {...stylex.props(s.res)}>{K.map(([key, l, v]) => <div key={key} {...stylex.props(s.rc)} style={{ boxShadow: `inset 3px 0 0 var(${v})` }}><span {...stylex.props(s.dim)}>{l}</span><b {...stylex.props(s.big)}><Roll k={l} v={mix[key] || 0} /><small {...stylex.props(s.pc)}>{pc(mix[key] || 0, N)}%</small></b></div>)}
       <div {...stylex.props(s.tot)}><span {...stylex.props(s.dim)}>Calls</span><b {...stylex.props(s.big)}><Roll k="Calls" v={N} /><small {...stylex.props(s.pc)}>of {goal.toLocaleString('en-AU')}</small></b></div></div>

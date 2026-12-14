@@ -29,7 +29,7 @@ function Stages({ steps }: { steps: Step[] }) {
   return <div {...stylex.props(s.prev)}>{rows(steps).map((r, i) => <div key={i}>
     <div {...stylex.props(s.stage)}><b>Stage {i + 1}</b><span {...stylex.props(s.mute)}>{r.length > 1 ? `${r.length} at the same time` : ''}</span></div>
     {r.map(x => <div key={x.id} {...stylex.props(s.pRow)}><span {...stylex.props(u.rowName)}>{x.name}</span><span {...stylex.props(u.grow)} />
-      {x.needs_doc && <span {...stylex.props(s.fileChip)}><Icon name="clip" px={12} />File</span>}
+      {x.needs_doc && <span {...stylex.props(s.fileChip)}><Icon name="clip" px={14} />File</span>}
       {x.due_days ? <span {...stylex.props(s.mute)}>{x.due_days}d</span> : null}<Avatar name={x.who} /></div>)}
   </div>)}</div>;
 }
@@ -91,7 +91,7 @@ export function TemplateEditor({ t, onClose }: { t: Tpl | null; onClose: () => v
     <button {...stylex.props(u.btn)} onClick={onClose}>Cancel</button>
     <button {...stylex.props(u.btn, u.btnAcc)} disabled={busy} onClick={save}>{busy ? 'Saving' : 'Save'}</button></>}>
     <div {...stylex.props(s.head)}>
-      <button {...stylex.props(s.iconBtn)} aria-label="Icon" title="Icon" onClick={e => setMenu({ at: e.currentTarget })}><Icon name={icon} px={18} /></button>
+      <button {...stylex.props(s.iconBtn)} aria-label="Icon" title="Icon" onClick={e => setMenu({ at: e.currentTarget })}><Icon name={icon} px={16} /></button>
       <input {...stylex.props(s.title)} autoFocus={!t} value={name} onChange={e => setName(e.target.value)} placeholder="Template name" aria-label="Template name" maxLength={80} />
     </div>
     <div role="table" aria-label="Steps" {...stylex.props(s.scrollX)}>

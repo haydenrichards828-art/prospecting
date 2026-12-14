@@ -1393,10 +1393,6 @@
   grid-template-columns: 160px minmax(0, 760px);
 }
 
-.x1qpdrs7:not(#\#):not(#\#):not(#\#) {
-  grid-template-columns: 16px minmax(0, 1fr);
-}
-
 .x1rp53t7:not(#\#):not(#\#):not(#\#) {
   grid-template-columns: 1fr 1fr 1fr;
 }

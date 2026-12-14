@@ -30,7 +30,7 @@ export function DropsScreen() { const d = useDrops(), [askEl, ask] = useAsk(), [
 
 // the bar while a walk around a home is set
 function FocusBar({ onChange }: { onChange: () => void }) { const f = V.focus!, rows = focusRows(), left = rows.filter(x => !isDropped(x)).length;
-  return <div {...stylex.props(s.fbar)}><span {...stylex.props(s.tile)}><Icon name={f.kind === 'open' ? 'clock' : f.kind === 'sold' ? 'house' : 'pin'} px={18} /></span>
+  return <div {...stylex.props(s.fbar)}><span {...stylex.props(s.tile)}><Icon name={f.kind === 'open' ? 'clock' : f.kind === 'sold' ? 'house' : 'pin'} px={16} /></span>
     <div {...stylex.props(s.grow, s.min)}><b {...stylex.props(s.ell, s.block)}>{f.label}</b><span {...stylex.props(s.dim, s.block, s.ell)}>{f.suburb} · {m2(f.r)} around · {left ? `${left.toLocaleString('en-AU')} of ${rows.length.toLocaleString('en-AU')} to drop` : 'All dropped'}</span></div>
     <div {...stylex.props(s.seg)}><button {...stylex.props(s.sb)} onClick={onChange}>Change</button><button {...stylex.props(s.sb, s.sbOn)} onClick={() => { clearWalk(); setV({ focus: null }); }}>Done</button></div></div>; }
 
@@ -46,8 +46,8 @@ function MapView({ ask, onAround }: { ask: (q: string, ok: string) => Promise<bo
   return <div {...stylex.props(s.split)}>
     <div {...stylex.props(s.map, full && s.full)}>
       <div ref={box} {...stylex.props(s.fill)}>{!GL.ok && <div {...stylex.props(s.empty)}><b>This browser can't draw the map</b></div>}</div>
-      <div {...stylex.props(s.ctl)}>{hl && <><button {...stylex.props(s.mb, s.ic2)} aria-label="Back" title="Back" disabled={!canStep().back} onClick={stepBack}><Icon name="left" px={18} /></button><button {...stylex.props(s.mb, s.ic2)} aria-label="Forward" title="Forward" disabled={!canStep().fwd} onClick={stepFwd}><Icon name="right" px={18} /></button></>}<button {...stylex.props(s.mb, hl && s.mbOn)} aria-pressed={hl} onClick={() => { HL.on = !hl; setHl(!hl); freeMap(); sync(); if (hl) clearHi(); else toast('Tap a street, or drag along it to mark houses dropped'); }}><Icon name="pin" px={16} />Highlight</button><button {...stylex.props(s.mb, filt && s.mbOn)} aria-expanded={filt} onClick={() => setFilt(!filt)}><Icon name="filter" px={16} />Filters{changed() && <i {...stylex.props(s.dot)} />}</button></div>
-      <button {...stylex.props(s.mb, s.fs)} aria-label={full ? 'Leave full screen' : 'Full screen map'} title="Full screen" onClick={() => setFull(!full)}><Icon name={full ? 'shrink' : 'grow'} px={18} /></button>
+      <div {...stylex.props(s.ctl)}>{hl && <><button {...stylex.props(s.mb, s.ic2)} aria-label="Back" title="Back" disabled={!canStep().back} onClick={stepBack}><Icon name="left" px={16} /></button><button {...stylex.props(s.mb, s.ic2)} aria-label="Forward" title="Forward" disabled={!canStep().fwd} onClick={stepFwd}><Icon name="right" px={16} /></button></>}<button {...stylex.props(s.mb, hl && s.mbOn)} aria-pressed={hl} onClick={() => { HL.on = !hl; setHl(!hl); freeMap(); sync(); if (hl) clearHi(); else toast('Tap a street, or drag along it to mark houses dropped'); }}><Icon name="pin" px={16} />Highlight</button><button {...stylex.props(s.mb, filt && s.mbOn)} aria-expanded={filt} onClick={() => setFilt(!filt)}><Icon name="filter" px={16} />Filters{changed() && <i {...stylex.props(s.dot)} />}</button></div>
+      <button {...stylex.props(s.mb, s.fs)} aria-label={full ? 'Leave full screen' : 'Full screen map'} title="Full screen" onClick={() => setFull(!full)}><Icon name={full ? 'shrink' : 'grow'} px={16} /></button>
       {filt && <Filters onClose={() => setFilt(false)} />}
     </div>
     <aside {...stylex.props(s.side)}>
@@ -160,7 +160,7 @@ function Checklist({ ask }: { ask: (q: string, ok: string) => Promise<boolean> }
               {xs.map(x => { const d = isDropped(x), n = [x.unit && x.unit + '/', x.house_number].filter(Boolean).join('') || '?', hk = dropHook(x), t = tier(x);
                 return <button key={x.id} aria-pressed={d} onClick={() => toggleDrop([x.id], d)} aria-label={`${n} ${st}, ${hk.t}, ${['', 'worth a card', 'good', 'one of the best'][t]}${d ? ', dropped, tap to undo' : ', tap when dropped'}`} {...stylex.props(s.hr, d && s.hrOn)}>
                   <span {...stylex.props(s.circ, d && s.circOn)}>{d && <Icon name="check" px={14} />}</span>
-                  <span {...stylex.props(s.grow, s.min)}><b {...stylex.props(s.block, s.ell, d && s.strike)}>{n} {st}</b><span {...stylex.props(s.hook)}><span {...stylex.props(s.hi, HT[hk.tone as keyof typeof HT])}><Icon name={hk.i} px={12} /></span><span {...stylex.props(s.ell)}>{hk.t}</span>{hk.s && <em {...stylex.props(s.dim)}>{hk.s}</em>}</span></span>
+                  <span {...stylex.props(s.grow, s.min)}><b {...stylex.props(s.block, s.ell, d && s.strike)}>{n} {st}</b><span {...stylex.props(s.hook)}><span {...stylex.props(s.hi, HT[hk.tone as keyof typeof HT])}><Icon name={hk.i} px={14} /></span><span {...stylex.props(s.ell)}>{hk.t}</span>{hk.s && <em {...stylex.props(s.dim)}>{hk.s}</em>}</span></span>
                   <span {...stylex.props(s.str)} aria-hidden="true">{[1, 2, 3].map(b => <i key={b} {...stylex.props(s.blk, b <= t && s.blkOn)} />)}</span></button>; })}
             </div>; })}</div>}
         </section>; })}

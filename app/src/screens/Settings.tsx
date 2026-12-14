@@ -175,7 +175,7 @@ function HealthSheet({ onClose }: { onClose: () => void }) {
   const sub = [h.list_size != null ? `${Number(h.list_size).toLocaleString()} people on the list` : '', c && c.removed ? `${c.removed} taken off this morning` : '', h.data_checked_on ? `checked ${dayMon(h.data_checked_on)}` : ''].filter(Boolean).join(', ');
   const wk: Raw[] = (h.accuracy || []).filter((w: Raw) => w.called > 0).slice(0, 6).reverse();
   return <Sheet title="List health" onClose={onClose}>
-    <div {...stylex.props(k.hs, stop ? k.hsStop : needs.length ? k.hsFix : k.hsOk)}><Icon name={needs.length ? 'warn' : 'check'} px={22} /><span><b {...stylex.props(k.block)}>{head}</b><span>{sub}</span></span></div>
+    <div {...stylex.props(k.hs, stop ? k.hsStop : needs.length ? k.hsFix : k.hsOk)}><Icon name={needs.length ? 'warn' : 'check'} px={16} /><span><b {...stylex.props(k.block)}>{head}</b><span>{sub}</span></span></div>
     {needs.map((x, i) => <div key={i}><button {...stylex.props(k.row)} onClick={() => x.list?.length && setOpenI(openI === i ? -1 : i)} aria-expanded={x.list?.length ? openI === i : undefined}>
       <span {...stylex.props(k.tile, x.lvl === 'stop' ? k.bad : k.warn)}><Icon name="warn" /></span><span {...stylex.props(k.grow)}><b {...stylex.props(k.block)}>{x.t}</b>{x.sub && <span {...stylex.props(k.dim)}>{x.sub}</span>}</span>
       {x.n != null && <span {...stylex.props(k.val)}>{Number(x.n).toLocaleString()}</span>}</button>
@@ -215,7 +215,7 @@ function TemplatesSheet({ rows, reload, onClose }: { rows: Raw[]; reload: () => 
   if (ed) return <Sheet title={ed.id ? 'Edit template' : 'New template'} onClose={onClose} onBack={() => setEd(null)}>
     <input {...stylex.props(k.in)} placeholder="Name" aria-label="Name" autoComplete="off" value={ed.name} onChange={e => setEd({ ...ed, name: e.target.value })} />
     <textarea ref={ta} {...stylex.props(k.in, k.ta)} placeholder="Message" aria-label="Message" value={ed.body} onChange={e => setEd({ ...ed, body: e.target.value })} />
-    <div {...stylex.props(k.fills)} aria-label="Add a fill in">{FILL.map(([key, l]) => <button key={key} type="button" {...stylex.props(k.chip)} onMouseDown={e => e.preventDefault()} onClick={() => ins(`{${key}}`)}><Icon name="plus" px={12} />{l}</button>)}</div>
+    <div {...stylex.props(k.fills)} aria-label="Add a fill in">{FILL.map(([key, l]) => <button key={key} type="button" {...stylex.props(k.chip)} onMouseDown={e => e.preventDefault()} onClick={() => ins(`{${key}}`)}><Icon name="plus" px={14} />{l}</button>)}</div>
     <div role="radiogroup" aria-label="Sends" {...stylex.props(k.pair)}>{WHEN.map(([key, l]) => <button key={key} type="button" role="radio" aria-checked={ed.default_delay === key} {...stylex.props(k.btn, k.flex, ed.default_delay === key && k.btnBlue)} onClick={() => setEd({ ...ed, default_delay: key })}>{l}</button>)}</div>
     <div {...stylex.props(k.pair)}>{ed.id ? <button type="button" {...stylex.props(k.btn, k.btnRed, k.flex)} onClick={del}>Delete</button> : null}<button type="button" {...stylex.props(k.btn, k.flex)} onClick={() => setEd(null)}>Back</button><button type="button" {...stylex.props(k.btn, k.btnBlue, k.flex)} onClick={save}>{ed.id ? 'Save' : 'Add template'}</button></div>
     {askNode}</Sheet>;

@@ -56,7 +56,7 @@ export function ElistPane({ c, id, s0 }: { c: Calls; id: number; s0: Raw }) {
   if (!rows) return <div {...stylex.props(s0.lm)}><span {...stylex.props(s.note)}>Loading</span></div>;
   const q = queueOf(rows);
   return <div {...stylex.props(s0.lm)}>
-    <button {...stylex.props(s0.go)} disabled={!q.length} onClick={() => setNav({ ohd: q[0].id })}><Icon name="phone" px={20} /><b {...stylex.props(s0.grow, s0.left0)}>{q.length ? 'Start calling' : 'Everyone has been called'}</b><span>{q.length} left</span></button>
+    <button {...stylex.props(s0.go)} disabled={!q.length} onClick={() => setNav({ ohd: q[0].id })}><Icon name="phone" px={16} /><b {...stylex.props(s0.grow, s0.left0)}>{q.length ? 'Start calling' : 'Everyone has been called'}</b><span>{q.length} left</span></button>
     <div {...stylex.props(s0.rows)} aria-label="Open home call list">{rows.length ? rows.map(x => { const nm = eName(x), o = EOUT[x.outcome], last = x.dnc ? ['Do not call', 'bad'] : o;
       return <button key={x.id} {...stylex.props(s0.row, !!x.outcome && x.outcome !== 'no_answer' && s0.rowDone)} onClick={() => setNav({ ohd: x.id })} title={x.name || ''}>
         <span {...stylex.props(s0.thumb, s.ini)}>{ini(nm.name)}</span>
@@ -89,11 +89,11 @@ export function OhDial({ c }: { c: Calls }) {
     <section {...stylex.props(s.l)}>
       <div {...stylex.props(s.t)}><Back onClick={exit} label="Back to the list">{pos >= 0 ? `${pos + 1} of ${q.length}` : `${q.length} left`}</Back></div>
       <div><h1 {...stylex.props(s.name)} title={x.name || ''}>{nm.name}</h1><p {...stylex.props(s.sub)}>{[nm.extra, enq(x), x.attempts ? x.attempts + (x.attempts === 1 ? ' call so far' : ' calls so far') : '', o ? 'Last: ' + o[0] : ''].filter(Boolean).join(' · ')}</p></div>
-      {can ? <a data-dial {...stylex.props(s.num)} href={'tel:' + telOf(x.phone)}><Icon name="phone" px={26} /><span {...stylex.props(s.grow)}>{fmtPh(x.phone)}</span><span {...stylex.props(s.key)}>C</span></a>
-        : <div {...stylex.props(s.num, s.numOff)} aria-disabled="true"><Icon name="phone" px={26} /><span>{x.dnc ? 'Do not call' : 'No phone'}</span></div>}
+      {can ? <a data-dial {...stylex.props(s.num)} href={'tel:' + telOf(x.phone)}><Icon name="phone" px={16} /><span {...stylex.props(s.grow)}>{fmtPh(x.phone)}</span><span {...stylex.props(s.key)}>C</span></a>
+        : <div {...stylex.props(s.num, s.numOff)} aria-disabled="true"><Icon name="phone" px={16} /><span>{x.dnc ? 'Do not call' : 'No phone'}</span></div>}
       <textarea key={x.id} ref={noteRef} {...stylex.props(s.note2)} placeholder="Notes" aria-label="Notes" defaultValue={x.note || ''} onChange={e => { x.note = e.target.value; }} onBlur={e => { if (!isDemo()) send('econtact', { id: x.id, outcome: x.outcome || null, note: e.target.value }).catch(() => {}); }} />
-      <div {...stylex.props(s.bar)}>{RES.map(([k, t, tone, ic], i) => <button key={k} {...stylex.props(s.res, s[(tone + 'B') as 'winB'])} aria-pressed={x.outcome === k || undefined} onClick={() => act(k)}><Icon name={ic} px={22} /><span>{t}</span><span {...stylex.props(s.k)}>{i + 1}</span></button>)}</div>
-      <div {...stylex.props(s.ends)}><button {...stylex.props(s.end)} onClick={skip} aria-label="Skip" title="Skip"><Icon name="skip" px={20} />Skip<span {...stylex.props(s.k)}>S</span></button><button {...stylex.props(s.end)} onClick={() => setMore(true)} aria-label="More" title="More"><Icon name="more" px={20} />More<span {...stylex.props(s.k)}>M</span></button></div>
+      <div {...stylex.props(s.bar)}>{RES.map(([k, t, tone, ic], i) => <button key={k} {...stylex.props(s.res, s[(tone + 'B') as 'winB'])} aria-pressed={x.outcome === k || undefined} onClick={() => act(k)}><Icon name={ic} px={16} /><span>{t}</span><span {...stylex.props(s.k)}>{i + 1}</span></button>)}</div>
+      <div {...stylex.props(s.ends)}><button {...stylex.props(s.end)} onClick={skip} aria-label="Skip" title="Skip"><Icon name="skip" px={16} />Skip<span {...stylex.props(s.k)}>S</span></button><button {...stylex.props(s.end)} onClick={() => setMore(true)} aria-label="More" title="More"><Icon name="more" px={16} />More<span {...stylex.props(s.k)}>M</span></button></div>
     </section>
     <section {...stylex.props(s.r)}>
       <div {...stylex.props(s.card)}><span {...stylex.props(s.lab)}><i {...stylex.props(s.labT, s.doneB)}><Icon name="house" px={14} /></i>The open home</span><b {...stylex.props(s.ad)}>{addr}</b>

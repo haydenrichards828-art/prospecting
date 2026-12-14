@@ -49,7 +49,7 @@ export function TasksScreen() {
     {/* one row (Hayden, 14 Dec: simplify): whose tasks, and find. Tasks and workflows share one list. New is the + at the top. */}
     <div {...stylex.props(s.bar)}>
       {(finding ? <label {...stylex.props(s.search)}><Icon name="search" px={14} /><input {...stylex.props(s.searchIn)} autoFocus value={q} onChange={e => setQ(e.target.value)} onBlur={() => { if (!q) setFinding(false); }} placeholder="Find a task, home or person" aria-label="Find a task" />
-          <button {...stylex.props(u.x)} aria-label="Stop finding" onClick={() => { setQ(''); setFinding(false); }}><Icon name="x" px={12} /></button></label>
+          <button {...stylex.props(u.x)} aria-label="Stop finding" onClick={() => { setQ(''); setFinding(false); }}><Icon name="x" px={14} /></button></label>
         : <><div {...stylex.props(s.people)} role="radiogroup" aria-label="Whose tasks">
           <button role="radio" aria-checked={!who} {...stylex.props(s.pChip, !who && s.pOn)} onClick={() => setWho('')}>Everyone<span {...stylex.props(s.pN)}>{all.filter(todo).length}</span></button>
           {ppl.map(([n, c]) => <button key={n} role="radio" aria-checked={who === n} {...stylex.props(s.pChip, who === n && s.pOn)} onClick={() => setWho(who === n ? '' : n)}>{n}<span {...stylex.props(s.pN)}>{c}</span></button>)}

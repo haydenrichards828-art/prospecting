@@ -111,7 +111,7 @@ export const stepCal = (f: Flow, s: Step) => { const d = dueAt(s); if (!d) retur
 // on a phone, tabs that have an icon show only the icon (Hayden's pick, 14 Dec)
 export function Tabs<T extends string>({ items, on, set }: { items: { v: T; label: string; n?: number; icon?: string }[]; on: T; set: (v: T) => void }) {
   return <div role="tablist" {...stylex.props(u.tabs)}>{items.map(x => <button key={x.v} role="tab" aria-selected={x.v === on} aria-label={x.label} title={x.label} {...stylex.props(u.tab, x.v === on && u.tabOn)} onClick={() => set(x.v)}>
-    {x.icon && <span {...stylex.props(u.tabIcon)}><Icon name={x.icon} px={18} /></span>}<span {...stylex.props(!!x.icon && u.tabWord)}>{x.label}</span>{x.n != null && x.n > 0 && <span {...stylex.props(u.tabN, x.v === on && u.tabNOn, !!x.icon && u.tabWord)}>{x.n}</span>}</button>)}</div>;
+    {x.icon && <span {...stylex.props(u.tabIcon)}><Icon name={x.icon} px={16} /></span>}<span {...stylex.props(!!x.icon && u.tabWord)}>{x.label}</span>{x.n != null && x.n > 0 && <span {...stylex.props(u.tabN, x.v === on && u.tabNOn, !!x.icon && u.tabWord)}>{x.n}</span>}</button>)}</div>;
 }
 
 // Linear's status circles: dashed for waiting, empty for ready, half for needs a file, filled for done, stuck and skipped
@@ -161,7 +161,7 @@ export function Pills<T extends string>({ items, on, set }: { items: { v: T; lab
 export const Group = ({ k, label, n, open, onToggle, add }: { k?: Look; label: string; n: number; open?: boolean; onToggle?: () => void; add?: () => void }) =>
   <div {...stylex.props(u.group)}>
     <button {...stylex.props(u.groupBtn)} onClick={onToggle} aria-expanded={open}>
-      {onToggle && <span {...stylex.props(u.caret, !open && u.caretShut)}><Icon name="down" px={12} /></span>}
+      {onToggle && <span {...stylex.props(u.caret, !open && u.caretShut)}><Icon name="down" px={14} /></span>}
       {k && <StatusIcon k={k} />}<b {...stylex.props(u.groupName)}>{label}</b><span {...stylex.props(u.groupN)}>{n}</span></button>
     {add && <button {...stylex.props(u.groupAdd)} aria-label={`Add to ${label}`} onClick={add}><Icon name="plus" px={14} /></button>}
   </div>;
@@ -169,7 +169,7 @@ export const Avatar = ({ name, px = 18 }: { name?: string; px?: number }) => { i
   let h = 0; for (const c of name) h = (h * 31 + c.charCodeAt(0)) % 5;
   return <span {...stylex.props(u.av, u[('av' + h) as 'av0'])} style={{ width: px, height: px, fontSize: px * 0.48 }} title={name}>{name.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]!.toUpperCase()).join('')}</span>; };
 export const Chip = ({ icon, children, tone }: { icon?: string; children: ReactNode; tone?: 'warn' | 'bad' }) =>
-  <span {...stylex.props(u.chip, tone === 'warn' && u.chipWarn, tone === 'bad' && u.chipBad)}>{icon && <Icon name={icon} px={12} />}{children}</span>;
+  <span {...stylex.props(u.chip, tone === 'warn' && u.chipWarn, tone === 'bad' && u.chipBad)}>{icon && <Icon name={icon} px={14} />}{children}</span>;
 
 // one step as a Linear issue row: status, name, then on the right where it is, who, and when it's due
 export function StepRow({ f, s, place, on, onOpen }: { f: Flow; s: Step; place?: boolean; on?: boolean; onOpen: () => void }) {

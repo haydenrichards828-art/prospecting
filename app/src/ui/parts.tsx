@@ -94,7 +94,7 @@ export function Frame({ side, title, children, panel, actions, onBack, onAdd, ad
     {narrow && open ? <><div {...stylex.props(f.grow)}>{search}</div><button {...stylex.props(f.cancel)} onClick={() => { setFind(false); (document.activeElement as HTMLElement)?.blur(); dispatchEvent(new Event('v2clearsearch')); }}>Cancel</button></>
       : <>{onBack ? <h1 {...stylex.props(f.title, narrow && f.titleN)}><Back onClick={onBack} label={'Back: ' + title}>{title}</Back></h1> : <h1 {...stylex.props(f.title, narrow && f.titleN)}>{title}</h1>}
       {actions}
-      {narrow ? <button {...stylex.props(f.iconBtn)} aria-label="Search everything" onClick={() => { setFind(true); setTimeout(() => (document.querySelector('input[aria-label="Search everything"]') as HTMLInputElement | null)?.focus(), 30); }}><Icon name="search" px={18} /></button>
+      {narrow ? <button {...stylex.props(f.iconBtn)} aria-label="Search everything" onClick={() => { setFind(true); setTimeout(() => (document.querySelector('input[aria-label="Search everything"]') as HTMLInputElement | null)?.focus(), 30); }}><Icon name="search" px={16} /></button>
         : search || <div {...stylex.props(f.search)}><Icon name="search" px={14} />Search everything</div>}
       <button {...stylex.props(f.addBtn, narrow && f.addN)} aria-label={addLabel} title={addLabel} onClick={onAdd}><Icon name="plus" /></button></>}
   </header>;
@@ -109,9 +109,9 @@ export function Frame({ side, title, children, panel, actions, onBack, onAdd, ad
 }
 // the tabs along the bottom on a phone, and More with everything else as a grid of tiles
 export const BottomTabs = ({ items }: { items: { icon: string; label: string; on?: boolean; onClick: () => void }[] }) =>
-  <nav {...stylex.props(f.tabs)} aria-label="Pages">{items.map(x => <button key={x.label} {...stylex.props(f.tab, x.on && f.tabOn)} aria-current={x.on ? 'page' : undefined} onClick={x.onClick}><Icon name={x.icon} px={20} /><span>{x.label}</span></button>)}</nav>;
+  <nav {...stylex.props(f.tabs)} aria-label="Pages">{items.map(x => <button key={x.label} {...stylex.props(f.tab, x.on && f.tabOn)} aria-current={x.on ? 'page' : undefined} onClick={x.onClick}><Icon name={x.icon} px={16} /><span>{x.label}</span></button>)}</nav>;
 export function MoreSheet({ items, onClose }: { items: { icon: string; label: string; on?: boolean; onClick: () => void }[]; onClose: () => void }) {
-  return <Sheet title="More" onClose={onClose}><div {...stylex.props(f.more)}>{items.map(x => <button key={x.label} {...stylex.props(f.mt, x.on && f.tabOn)} onClick={() => { onClose(); x.onClick(); }}><Icon name={x.icon} px={22} /><span>{x.label}</span></button>)}</div></Sheet>; }
+  return <Sheet title="More" onClose={onClose}><div {...stylex.props(f.more)}>{items.map(x => <button key={x.label} {...stylex.props(f.mt, x.on && f.tabOn)} onClick={() => { onClose(); x.onClick(); }}><Icon name={x.icon} px={16} /><span>{x.label}</span></button>)}</div></Sheet>; }
 // the sidebar can fold to icons only (Hayden, 13 Dec); the button by the name folds and unfolds it
 const Mini = createContext<{ mini: boolean; setMini: (v: boolean) => void }>({ mini: false, setMini: () => {} });
 export const Brand = () => { const { mini } = useContext(Mini);
@@ -212,7 +212,7 @@ const p = stylex.create({
 });
 // a chip in the panel's top row (Follow up, Appraisal): label then value
 export const TopChip = ({ icon, label, value, onClick }: { icon: string; label: string; value: string; onClick: (el: HTMLElement) => void }) =>
-  <button {...stylex.props(p.chip)} onClick={e => onClick(e.currentTarget)} aria-haspopup="dialog" aria-label={`${label}: ${value}`}><Icon name={icon} px={14} />{label} <span {...stylex.props(p.chipVal)}>{value}</span></button>;
+  <button {...stylex.props(p.chip)} onClick={e => onClick(e.currentTarget)} aria-haspopup="dialog" aria-label={`${label}: ${value}`}>{label} <span {...stylex.props(p.chipVal)}>{value}</span></button>;
 export type TopActs = { onStatus?: (el: HTMLElement) => void; onRole?: (el: HTMLElement) => void; onFollowUp?: (el: HTMLElement) => void; onTag?: (el: HTMLElement) => void; onRemoveTag?: (t: string) => void; extra?: ReactNode };
 export function PanelTop({ name, role, status, statusColor, address, spoke, phone, followUp, tags, onClose, tools, acts = {} }: { name: string; role: string; status: string; statusColor: string; address: string; spoke: string; phone: string; followUp?: string; tags?: string[]; onClose: () => void; tools?: ReactNode; acts?: TopActs }) {
   const tel = phone.split(/\s*[,/;]\s*/)[0].replace(/[^\d+]/g, '');
@@ -223,11 +223,11 @@ export function PanelTop({ name, role, status, statusColor, address, spoke, phon
       <button {...stylex.props(p.tag, p.stBtn)} onClick={e => acts.onStatus?.(e.currentTarget)} aria-haspopup="menu" aria-label={`Stage: ${status}. Change`}><i {...stylex.props(p.dot(statusColor))} />{status}</button></div>
     <span {...stylex.props(p.sub)}>{address}</span><span {...stylex.props(p.faint)}>{spoke}</span>
     <div {...stylex.props(p.chips)}>
-      <button {...stylex.props(p.chip)} onClick={e => acts.onFollowUp?.(e.currentTarget)} aria-haspopup="dialog"><Icon name="cal" px={14} />Follow up <span {...stylex.props(p.chipVal)}>{followUp || 'Set a date'}</span></button>
+      <button {...stylex.props(p.chip)} onClick={e => acts.onFollowUp?.(e.currentTarget)} aria-haspopup="dialog">Follow up <span {...stylex.props(p.chipVal)}>{followUp || 'Set a date'}</span></button>
       {acts.extra}
       {(tags || []).map(t => <button key={t} {...stylex.props(p.bare)} aria-label={`Tag ${t}. Change tags`} onClick={e => acts.onTag?.(e.currentTarget)}><Tag kind="own">{t}</Tag></button>)}
       <button {...stylex.props(p.chip)} onClick={e => acts.onTag?.(e.currentTarget)} aria-haspopup="dialog"><Icon name="plus" px={14} />Tag</button></div>
-    <div {...stylex.props(p.callRow)}><a {...stylex.props(p.call)} href={tel ? `tel:${tel}` : undefined}><Icon name="phone" px={18} />{phone || 'No number'}</a><a {...stylex.props(p.msg)} href={tel ? `sms:${tel}` : undefined} aria-label="Text them"><Icon name="msg" /></a></div>
+    <div {...stylex.props(p.callRow)}><a {...stylex.props(p.call)} href={tel ? `tel:${tel}` : undefined}><Icon name="phone" px={16} />{phone || 'No number'}</a><a {...stylex.props(p.msg)} href={tel ? `sms:${tel}` : undefined} aria-label="Text them"><Icon name="msg" /></a></div>
   </div>;
 }
 export const Section = ({ title, aside, children }: { title: string; aside?: ReactNode; children: ReactNode }) =>
@@ -268,7 +268,7 @@ const t = stylex.create({
   grid: { display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0,1fr))', gap: '2px', borderRadius: radius.box, overflow: 'hidden' },
   three: { gridTemplateColumns: 'repeat(3, minmax(0,1fr))' },
   joined: { borderBottomLeftRadius: 0, borderBottomRightRadius: 0 },
-  tile: { display: 'grid', gridTemplateColumns: '16px minmax(0,1fr)', columnGap: space.s4, alignItems: 'center', minHeight: '52px', paddingBlock: space.s3, paddingInline: space.s4, borderWidth: 0, backgroundColor: { default: color.surface, ':hover': color.hover }, textAlign: 'left', cursor: 'pointer', color: color.text3 },
+  tile: { display: 'grid', gridTemplateColumns: 'minmax(0,1fr)', alignItems: 'center', minHeight: '52px', paddingBlock: space.s3, paddingInline: space.s4, borderWidth: 0, backgroundColor: { default: color.surface, ':hover': color.hover }, textAlign: 'left', cursor: 'pointer', color: color.text3 },
   wide: { gridColumn: '1 / -1' },
   tileOn: { backgroundColor: { default: color.selected, ':hover': color.selected }, color: color.selectedText },
   label: { display: 'block', fontSize: size.xs, color: color.text3 },
@@ -280,7 +280,7 @@ const t = stylex.create({
 export type Fact = { icon: string; label: string; value?: string; tone?: 'add' | 'bad' | 'today'; wide?: boolean; on?: boolean; onClick?: (el: HTMLElement) => void };
 export const Facts = ({ items, joined }: { items: Fact[]; joined?: boolean }) =>
   <div {...stylex.props(t.grid, items.length === 3 && t.three, joined && t.joined)}>{items.map(x =>
-    <button key={x.label} {...stylex.props(t.tile, x.wide && t.wide, x.on && t.tileOn)} onClick={x.onClick ? e => x.onClick!(e.currentTarget) : undefined} aria-expanded={x.onClick ? !!x.on : undefined}><Icon name={x.icon} />
+    <button key={x.label} {...stylex.props(t.tile, x.wide && t.wide, x.on && t.tileOn)} onClick={x.onClick ? e => x.onClick!(e.currentTarget) : undefined} aria-expanded={x.onClick ? !!x.on : undefined}>
       <span><span {...stylex.props(t.label)}>{x.label}</span><span {...stylex.props(t.value, x.tone === 'add' && t.add, x.tone === 'bad' && t.bad, x.tone === 'today' && t.today, !x.value && t.add)}>{x.value || 'Add'}</span></span></button>)}</div>;
 
 // ---- results: one joined bar, negatives left and positives right (hard rule) ----

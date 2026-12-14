@@ -38,8 +38,8 @@ export function MessagesScreen({ leads, onLead }: { leads: Raw[]; onLead: (id: n
   if (!th) return <div {...stylex.props(m.empty)}>
     {err ? <><b {...stylex.props(m.emptyT)}>Messages couldn’t load</b><span {...stylex.props(m.dim)}>{err}</span><div {...stylex.props(m.row2)}><button {...stylex.props(m.grey)} onClick={() => setSetup('mac')}>Check the connection</button><button {...stylex.props(m.blue)} onClick={() => refresh(true)}>Try again</button></div></>
       : <><b {...stylex.props(m.emptyT)}>Get replies to your texts right here</b>
-        <div {...stylex.props(m.row2)}><button {...stylex.props(m.big)} onClick={() => setSetup('phone')}><Icon name="phone" px={24} /><b>I have an iPhone</b><span {...stylex.props(m.dim)}>Texts and iMessages</span></button>
-          <button {...stylex.props(m.big)} onClick={() => setSetup('phone')}><Icon name="phone" px={24} /><b>I have an Android</b><span {...stylex.props(m.dim)}>Texts and WhatsApp</span></button></div>
+        <div {...stylex.props(m.row2)}><button {...stylex.props(m.big)} onClick={() => setSetup('phone')}><Icon name="phone" px={16} /><b>I have an iPhone</b><span {...stylex.props(m.dim)}>Texts and iMessages</span></button>
+          <button {...stylex.props(m.big)} onClick={() => setSetup('phone')}><Icon name="phone" px={16} /><b>I have an Android</b><span {...stylex.props(m.dim)}>Texts and WhatsApp</span></button></div>
         <div {...stylex.props(m.row2)}><button {...stylex.props(m.grey)} onClick={() => setSetup('mac')}>Use a Mac instead</button><button {...stylex.props(m.grey)} onClick={() => setView('old')}>Scheduled texts</button></div></>}
     {setup === 'phone' && <PhoneSetup onClose={() => { setSetup(''); refresh(true); }} />}
     {setup === 'mac' && <MacSetup onClose={() => { setSetup(''); refresh(true); }} />}
@@ -111,8 +111,8 @@ export function MessagesScreen({ leads, onLead }: { leads: Raw[]; onLead: (id: n
     </section>}
     {!narrow && cur?.t.kind === 'lead' && cur.t.lead && <aside {...stylex.props(m.side)} aria-label="Lead details">
       <div {...stylex.props(m.card)}><span {...stylex.props(m.av, m.avBig, m[hue(cur.t.name)])} aria-hidden="true">{ini(cur.t.name)}</span><b {...stylex.props(m.cardName)}>{cur.t.lead.name || cur.t.name}</b><span {...stylex.props(m.dim)}>{cur.t.lead.stage}</span>
-        <div {...stylex.props(m.acts)}>{cur.t.lead.phone && <a {...stylex.props(m.actT)} href={'tel:' + digits(cur.t.lead.phone)}><Icon name="phone" px={18} /><span>Call</span></a>}
-          {cur.t.lead.id && <button {...stylex.props(m.actT)} onClick={() => onLead(+cur.t.lead!.id)}><Icon name="user" px={18} /><span>Lead</span></button>}</div></div>
+        <div {...stylex.props(m.acts)}>{cur.t.lead.phone && <a {...stylex.props(m.actT)} href={'tel:' + digits(cur.t.lead.phone)}><Icon name="phone" px={16} /><span>Call</span></a>}
+          {cur.t.lead.id && <button {...stylex.props(m.actT)} onClick={() => onLead(+cur.t.lead!.id)}><Icon name="user" px={16} /><span>Lead</span></button>}</div></div>
       <div {...stylex.props(m.facts)}>{([['Address', cur.t.lead.address], ['Next step', cur.t.lead.next], ['Phone', cur.t.lead.phone], ['OK to message', cur.t.lead.ok]] as [string, string][]).filter(x => x[1]).map(([k, v]) => <div key={k} {...stylex.props(m.fact)}><span {...stylex.props(m.dim)}>{k}</span><span>{v}</span></div>)}</div></aside>}
   </div>;
 }
@@ -148,8 +148,8 @@ export function PhoneSetup({ onClose }: { onClose: () => void }) {
     return () => { gone = true; clearInterval(iv); }; }, [kind]);
   const off = async () => { if (!(await ask('Stop messages coming in from your phone?', 'Turn off'))) return; try { await ib('phone_off'); } catch (e) { return toast((e as Error).message); } toast('Turned off'); onClose(); };
   if (!kind) return <Sheet title="Connect your phone" onClose={onClose}>
-    <div {...stylex.props(m.row2)}><button {...stylex.props(m.big)} onClick={() => setKind('iphone')}><Icon name="phone" px={24} /><b>iPhone</b><span {...stylex.props(m.dim)}>Texts and iMessages</span></button>
-      <button {...stylex.props(m.big)} onClick={() => setKind('android')}><Icon name="phone" px={24} /><b>Android</b><span {...stylex.props(m.dim)}>Texts and WhatsApp</span></button></div></Sheet>;
+    <div {...stylex.props(m.row2)}><button {...stylex.props(m.big)} onClick={() => setKind('iphone')}><Icon name="phone" px={16} /><b>iPhone</b><span {...stylex.props(m.dim)}>Texts and iMessages</span></button>
+      <button {...stylex.props(m.big)} onClick={() => setKind('android')}><Icon name="phone" px={16} /><b>Android</b><span {...stylex.props(m.dim)}>Texts and WhatsApp</span></button></div></Sheet>;
   const f = kind === 'android' ? 'android' : 'iphone';
   return <Sheet title={kind === 'iphone' ? 'Connect your iPhone' : 'Connect your Android'} onClose={onClose} onBack={() => setKind('')}>
     {desk() && url && <div {...stylex.props(m.qrRow)}><QR text={phonePage(kind, url)} /><b>Scan with your phone</b></div>}

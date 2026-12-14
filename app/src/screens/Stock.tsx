@@ -112,7 +112,7 @@ function Page({ t, by, dom, onBack, onLead, onReject }: { t: Raw; by: Buyer[]; d
   const mid = t.price_min != null && t.price_max != null ? (t.price_min + t.price_max) / 2 : t.price_min ?? t.price_max, fsn = firstSeen(t);
   const spec = ([['house', 'Property type', ltype(t.ptype)], ['land', 'Land area', t.land ? Math.round(t.land).toLocaleString('en-AU') + ' m²' : ''], ['chart', 'Price per m² of land', mid && t.land ? '$' + Math.round(mid / t.land).toLocaleString('en-AU') : ''],
     ['clock', 'On the market', dom.replace(' on market', '')], ['cal', 'First listed', fsn ? new Date(fsn).toLocaleDateString('en-AU', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Australia/Sydney' }) : ''], ['users', 'Leads who match', String(by.length)]] as [string, string, string][]).filter(x => x[2]);
-  const fact = (ic: string, v: unknown, l: string) => v == null || v === '' ? null : <span key={l} title={l} {...stylex.props(k.fact)}><Icon name={ic} px={18} /><b>{String(v)}</b></span>;
+  const fact = (ic: string, v: unknown, l: string) => v == null || v === '' ? null : <span key={l} title={l} {...stylex.props(k.fact)}><Icon name={ic} px={16} /><b>{String(v)}</b></span>;
   const img = (u: string, i: number, big?: boolean) => <button key={i} {...stylex.props(k.gi, big && k.giBig)} onClick={() => setView(i)} aria-label={`Photo ${i + 1} of ${ps.length}`}><img src={u} alt="" loading={i ? 'lazy' : undefined} {...stylex.props(k.img)} /></button>;
   return <div {...stylex.props(k.page)}>
     <div {...stylex.props(k.tb)}><h2 {...stylex.props(k.h1, k.min)}><Back onClick={onBack} label={'Back to stock: ' + t.address} sub={t.suburb}>{t.address}</Back></h2></div>
@@ -151,8 +151,8 @@ function Viewer({ ps, i, onClose }: { ps: string[]; i: number; onClose: () => vo
   useEffect(() => { const f = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.stopPropagation(); onClose(); } else if (e.key === 'ArrowLeft') go(-1); else if (e.key === 'ArrowRight') go(1); }; addEventListener('keydown', f, true); return () => removeEventListener('keydown', f, true); });
   let x0: number | null = null;
   return <div role="dialog" aria-label="Photos" {...stylex.props(k.vw)} onClick={e => { if (e.target === e.currentTarget) onClose(); }} onTouchStart={e => { x0 = e.touches[0].clientX; }} onTouchEnd={e => { if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 40) go(dx < 0 ? 1 : -1); x0 = null; }}>
-    <div {...stylex.props(k.vt)}><span>{n + 1} / {ps.length}</span><button {...stylex.props(k.vb)} onClick={onClose} aria-label="Close"><Icon name="x" px={20} /></button></div>
-    <button {...stylex.props(k.vb, k.vp, k.vl)} onClick={() => go(-1)} aria-label="Previous photo"><Icon name="back" px={22} /></button><img src={ps[n]} alt="" {...stylex.props(k.vimg)} /><button {...stylex.props(k.vb, k.vp, k.vr)} onClick={() => go(1)} aria-label="Next photo"><Icon name="chev" px={22} /></button>
+    <div {...stylex.props(k.vt)}><span>{n + 1} / {ps.length}</span><button {...stylex.props(k.vb)} onClick={onClose} aria-label="Close"><Icon name="x" px={16} /></button></div>
+    <button {...stylex.props(k.vb, k.vp, k.vl)} onClick={() => go(-1)} aria-label="Previous photo"><Icon name="back" px={16} /></button><img src={ps[n]} alt="" {...stylex.props(k.vimg)} /><button {...stylex.props(k.vb, k.vp, k.vr)} onClick={() => go(1)} aria-label="Next photo"><Icon name="chev" px={16} /></button>
     <div {...stylex.props(k.vs)}>{ps.map((u, j) => <button key={j} {...stylex.props(k.vsb, j === n && k.vsOn)} onClick={() => setN(j)}><img src={u} alt="" loading="lazy" {...stylex.props(k.img)} /></button>)}</div></div>;
 }
 

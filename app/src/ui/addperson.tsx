@@ -97,7 +97,7 @@ export function AddPerson({ kind: k0, side: s0 = 'seller', fill, allTags = [], o
     <datalist id="ad_tl">{allTags.map(t => <option key={t} value={t} />)}</datalist>
     {tags.length > 0 && <div {...stylex.props(a.chips, a.wrap)}>{tags.map((t, i) => <button key={t} type="button" {...stylex.props(a.tagX)} aria-label={'Remove tag ' + t} onClick={() => setTags(tags.filter((_, j) => j !== i))}><Tag kind="buyer">{t} ×</Tag></button>)}</div>}</div>;
   return <Sheet title="Add a person" onClose={onClose}>
-    <div role="tablist" aria-label="What are they" {...stylex.props(a.kinds)}>{KINDS.map(([k, l, ic]) => <button key={k} role="tab" type="button" aria-selected={k === kind} {...stylex.props(a.kind, k === kind && a.kindOn)} onClick={() => setKind(k)}><Icon name={ic} px={18} /><span>{l}</span></button>)}</div>
+    <div role="tablist" aria-label="What are they" {...stylex.props(a.kinds)}>{KINDS.map(([k, l, ic]) => <button key={k} role="tab" type="button" aria-selected={k === kind} {...stylex.props(a.kind, k === kind && a.kindOn)} onClick={() => setKind(k)}><Icon name={ic} px={16} /><span>{l}</span></button>)}</div>
     {kind === 'lead' && <Chips items={[['seller', 'Selling'], ['buyer', 'Buying'], ['both', 'Both']] as ['seller' | 'buyer' | 'both', string][]} on={side} pick={setSide} label="Selling or buying" />}
     <div {...stylex.props(a.body)}>
       <Field f="name" err={err}><input ref={nameRef} {...stylex.props(a.input)} autoComplete="off" placeholder="Name" aria-label="Name" value={name} onChange={e => setName(e.target.value)} /></Field>

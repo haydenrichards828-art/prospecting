@@ -91,7 +91,7 @@ export function TimeWheel({ at, title, iso, day, auto, fresh, past, allDay, labe
       </div>
       {!auto && <div {...stylex.props(s.bar)}>
         {onSkip && <button {...stylex.props(s.btn, s.skip)} aria-label="Book it, no time yet" title="Book it, add the time later" onClick={() => onSkip(d)}><Icon name="skip" px={16} />No time</button>}
-        <button {...stylex.props(s.btn, s.go)} onClick={save}><Icon name="check" px={18} />{label} {dayTxt(d)}, {hl(+h, +mi)}</button></div>}
+        <button {...stylex.props(s.btn, s.go)} onClick={save}><Icon name="check" px={16} />{label} {dayTxt(d)}, {hl(+h, +mi)}</button></div>}
     </div></>;
 }
 export const toISO = sydToISO;

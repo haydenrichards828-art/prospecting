@@ -101,7 +101,7 @@ function Chart({ f, onOpen }: { f: Flow; onOpen: (id: string) => void }) {
   </div>;
 }
 const nodeTag = (x: Step, lk: Look, late: boolean) => lk === 'stuck' ? <span {...stylex.props(s.tagBad)}>Urgent</span> : late ? <span {...stylex.props(s.tagBad)}>Overdue</span>
-  : lk === 'needsfile' ? <span {...stylex.props(s.tagWarn)}><Icon name="clip" px={11} />File</span> : lk === 'done' ? <span {...stylex.props(s.tag)}>{ago(x.done_at)}</span>
+  : lk === 'needsfile' ? <span {...stylex.props(s.tagWarn)}><Icon name="clip" px={14} />File</span> : lk === 'done' ? <span {...stylex.props(s.tag)}>{ago(x.done_at)}</span>
   : lk === 'ready' && dueText(x) ? <span {...stylex.props(s.tag)}>{dueText(x).replace(/^due /, '')}</span> : null;
 
 // Table (from Asana, monday.com, Trello and Notion, which all lay a listing out this way): the steps grouped by stage,
@@ -122,7 +122,7 @@ function TableView({ f, onOpen, onStuck, openId }: { f: Flow; onOpen: (id: strin
           <span {...stylex.props(s.statusCell)}><StatusCell f={f} s={x} onStuck={() => onStuck(x.id)} /></span>
           <span {...stylex.props(s.hideN, s.ellip, late && s.badT)}>{look(x, f.steps) === 'done' ? ago(x.done_at) : late ? new Date(dueAt(x)!).toLocaleDateString('en-AU', { weekday: 'short', day: 'numeric', month: 'short' }) : dueText(x).replace(/^due /, '') || '—'}</span>
           
-          <span {...stylex.props(s.hideN, s.mute)}>{(x.files || []).length ? <><Icon name="clip" px={12} /> {(x.files || []).length}</> : x.needs_doc ? <span {...stylex.props(s.warnT)}>Needed</span> : '—'}</span>
+          <span {...stylex.props(s.hideN, s.mute)}>{(x.files || []).length ? <><Icon name="clip" px={14} /> {(x.files || []).length}</> : x.needs_doc ? <span {...stylex.props(s.warnT)}>Needed</span> : '—'}</span>
         </div>; })}
       {adding === i && <div {...stylex.props(s.tr, s.td)}><span {...stylex.props(s.nameCell)}><StatusIcon k="waiting" /><input {...stylex.props(u.ghostIn)} autoFocus value={n} maxLength={120} placeholder="Step name, then Enter"
         onChange={e => setN(e.target.value)} onBlur={() => { if (!n.trim()) setAdding(null); }} onKeyDown={e => { if (e.key === 'Enter') add(i); if (e.key === 'Escape') { setN(''); setAdding(null); } }} /></span></div>}
@@ -139,7 +139,7 @@ function Files({ f, files }: { f: Flow; files: { x: WFile; step: Step | null }[]
     {files.map(({ x, step }) => <div key={x.path} role="button" tabIndex={0} {...stylex.props(u.row)} onClick={() => openFile(x)} onKeyDown={e => { if (e.key === 'Enter') openFile(x); }}>
       <Icon name="clip" px={14} /><span {...stylex.props(u.rowName)}>{x.name}</span><span {...stylex.props(u.grow)} />{step && <Chip>{step.name}</Chip>}
       <span {...stylex.props(u.due, s.actWhen)}>{when(x.at)}</span>
-      <button {...stylex.props(u.x)} aria-label={`Remove ${x.name}`} onClick={e => { e.stopPropagation(); removeFile(f, step?.id || null, x); toast('File removed'); }}><Icon name="x" px={12} /></button></div>)}
+      <button {...stylex.props(u.x)} aria-label={`Remove ${x.name}`} onClick={e => { e.stopPropagation(); removeFile(f, step?.id || null, x); toast('File removed'); }}><Icon name="x" px={14} /></button></div>)}
     {!files.length && <div {...stylex.props(u.empty)}>No files yet</div>}
   </div>;
 }

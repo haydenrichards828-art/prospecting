@@ -97,7 +97,7 @@ export function BuyEdit({ value, onSave, onCancel }: { value: BuyRaw; onSave: (b
       <input {...stylex.props(s.box)} value={must} placeholder="Something else, press Enter" aria-label="Another must have" onChange={e => setMust(e.target.value)}
         onKeyDown={e => { if (e.key === 'Enter' && must.trim()) { e.preventDefault(); setB(x => ({ ...x, musts: [...new Set([...(x.musts || []), must.trim()])] })); setMust(''); } }} /></div>
     <div {...stylex.props(s.group)}><span {...stylex.props(s.lab)}>Suburbs</span>
-      {!!(b.suburbs || []).length && <div {...stylex.props(s.chips)}>{(b.suburbs || []).map(t => <span key={t} {...stylex.props(s.sub)}>{t}<button {...stylex.props(s.x)} aria-label={`Remove ${t}`} onClick={() => setB(x => ({ ...x, suburbs: (x.suburbs || []).filter(y => y !== t) }))}><Icon name="x" px={12} /></button></span>)}</div>}
+      {!!(b.suburbs || []).length && <div {...stylex.props(s.chips)}>{(b.suburbs || []).map(t => <span key={t} {...stylex.props(s.sub)}>{t}<button {...stylex.props(s.x)} aria-label={`Remove ${t}`} onClick={() => setB(x => ({ ...x, suburbs: (x.suburbs || []).filter(y => y !== t) }))}><Icon name="x" px={14} /></button></span>)}</div>}
       <input {...stylex.props(s.box)} value={sub} placeholder="Add a suburb, press Enter" aria-label="Add a suburb" onChange={e => setSub(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); addSub(); } }} /></div>
     <Bar onCancel={onCancel} onSave={go} left={Object.keys(value).length ? <button {...stylex.props(s.btn, s.red)} onClick={() => onSave({})}>Clear</button> : undefined} />
   </div>;

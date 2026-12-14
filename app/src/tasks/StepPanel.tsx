@@ -35,7 +35,7 @@ export function StepPanel({ f, x, onClose, onOpenFlow, stuckNow, inline, focus, 
   const head = <div {...stylex.props(s.head)}>
     {!inline && <><button {...stylex.props(s.crumb)} onClick={onOpenFlow} disabled={!onOpenFlow}><Icon name={f.icon} px={14} /><span {...stylex.props(s.crumbT)}>{f.address || f.name}</span></button><span {...stylex.props(s.sep)}>›</span></>}
     <span {...stylex.props(s.crumbT, s.dim)}>{si >= 0 ? (rs[si].some(y => y.stage) ? `${stageName(rs[si], si)} · Stage ${si + 1}` : `Stage ${si + 1}`) : ''}</span>
-    <span {...stylex.props(u.grow)} />{onFull && <button {...stylex.props(u.x)} aria-label="Full screen" title="Full screen" onClick={onFull}><Icon name="grow" px={15} /></button>}
+    <span {...stylex.props(u.grow)} />{onFull && <button {...stylex.props(u.x)} aria-label="Full screen" title="Full screen" onClick={onFull}><Icon name="grow" px={16} /></button>}
     {!inline && <button {...stylex.props(u.x)} aria-label="Close" onClick={onClose}><Icon name="x" px={16} /></button>}</div>;
   const body = <div {...stylex.props(s.body)}>
     {focus && <FlowCard f={f} si={si} rs={rs} onOpenFlow={onOpenFlow} />}
@@ -57,10 +57,10 @@ export function StepPanel({ f, x, onClose, onOpenFlow, stuckNow, inline, focus, 
       <div {...stylex.props(s.chkList)}>
         {checks.map(c => <div key={c.id} {...stylex.props(s.chk)}>
           <button {...stylex.props(s.tick, c.done && s.tickOn)} aria-label={c.done ? `Untick ${c.name}` : `Tick ${c.name}`} disabled={ed.tpl} onClick={() => { const nc = checks.map(y => y.id === c.id ? { ...y, done: !y.done || undefined } : y); setChecks(nc);
-            if (!ed.tpl && lk !== 'doing' && nc.some(y => y.done) && (lk === 'ready' || lk === 'needsfile')) stepAct(f, x.id, { state: 'doing' }); }}>{c.done && <Icon name="check" px={12} />}</button>
+            if (!ed.tpl && lk !== 'doing' && nc.some(y => y.done) && (lk === 'ready' || lk === 'needsfile')) stepAct(f, x.id, { state: 'doing' }); }}>{c.done && <Icon name="check" px={14} />}</button>
           <span {...stylex.props(s.chkName, c.done && s.chkDone)}>{c.name}</span>
-          <button {...stylex.props(s.relX, s.chkX)} aria-label={`Remove ${c.name}`} onClick={() => setChecks(checks.filter(y => y.id !== c.id))}><Icon name="x" px={12} /></button></div>)}
-        <label {...stylex.props(s.chk, s.addRow)}><span {...stylex.props(s.addPlus)}><Icon name="plus" px={12} /></span>
+          <button {...stylex.props(s.relX, s.chkX)} aria-label={`Remove ${c.name}`} onClick={() => setChecks(checks.filter(y => y.id !== c.id))}><Icon name="x" px={14} /></button></div>)}
+        <label {...stylex.props(s.chk, s.addRow)}><span {...stylex.props(s.addPlus)}><Icon name="plus" px={14} /></span>
           <input {...stylex.props(s.addIn)} value={chk} maxLength={120} placeholder="Add an item" aria-label="Add a checklist item" onChange={e => setChk(e.target.value)}
             onKeyDown={e => { if (e.key === 'Enter' && chk.trim()) { setChecks([...checks, { id: 'c' + Date.now().toString(36), name: chk.trim() }]); setChk(''); } }} /></label>
       </div>
@@ -110,13 +110,13 @@ function StepDetails({ x, tpl, edit, due, setDue, onDelete }: { x: Step; tpl: bo
           <label {...stylex.props(s.stepV)}><input {...stylex.props(s.stepIn)} inputMode="numeric" value={due} placeholder="None" aria-label="Days to do it once ready" style={{ width: due ? `${Math.max(1, due.length)}ch` : '4.2ch' }}
             onChange={e => setDue(e.target.value.replace(/\D/g, '').slice(0, 3))} onBlur={() => put(Number(due) || 0)} onKeyDown={e => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur(); if (e.key === 'ArrowUp') { e.preventDefault(); put(n + 1); } if (e.key === 'ArrowDown') { e.preventDefault(); put(n - 1); } }} />
             {!!due && <span {...stylex.props(s.stepU)}>{n === 1 ? 'day' : 'days'}</span>}</label>
-          <button {...stylex.props(s.stepB)} aria-label="One day more" disabled={n >= 365} onClick={() => put(n + 1)}><Icon name="plus" px={13} /></button></span></div>
+          <button {...stylex.props(s.stepB)} aria-label="One day more" disabled={n >= 365} onClick={() => put(n + 1)}><Icon name="plus" px={14} /></button></span></div>
       <button {...stylex.props(s.dRow, s.dBtn, s.dDel)} onClick={onDelete}><span {...stylex.props(s.dTile, s.tDel)}><Icon name="bin" px={14} /></span><span {...stylex.props(s.dName)}>Delete step</span></button>
     </>}</div>;
 }
 const Need = ({ on, icon, name, tone, onClick }: { on: boolean; icon: string; name: string; tone: stylex.StyleXStyles; onClick: () => void }) =>
   <button {...stylex.props(s.dRow, s.dBtn)} aria-pressed={on} onClick={onClick}><span {...stylex.props(s.dTile, tone)}><Icon name={icon} px={14} /></span>
-    <span {...stylex.props(s.dName)}>{name}</span><span {...stylex.props(s.box, on && s.boxOn)}>{on && <Icon name="check" px={13} />}</span></button>;
+    <span {...stylex.props(s.dName)}>{name}</span><span {...stylex.props(s.box, on && s.boxOn)}>{on && <Icon name="check" px={14} />}</span></button>;
 
 const Sec = ({ title, add, children }: { title: string; add?: () => void; children: ReactNode }) =>
   <div {...stylex.props(s.sec)}><div {...stylex.props(s.secHead)}><span {...stylex.props(u.lab)}>{title}</span>{add && <button {...stylex.props(u.groupAdd)} aria-label={`Add to ${title}`} onClick={add}><Icon name="plus" px={14} /></button>}</div>{children}</div>;

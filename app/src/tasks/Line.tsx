@@ -97,7 +97,7 @@ function Block({ f, x, t, on, onOpen, grip }: { f: Flow; x: Step; t: string; on:
   return <div role="button" tabIndex={0} {...cx(stylex.props(l.block, l[('e_' + t) as 'e_done'], on && l.blockOn), 'hvp')} onClick={onOpen} onKeyDown={e => { if (e.key === 'Enter') onOpen(); }}>
     <div {...stylex.props(l.words)}>
       <span {...stylex.props(l.name, (k === 'waiting' || k === 'skipped') && !ed.tpl && l.faint, k === 'done' && !ed.tpl && l.doneName)}>{x.name}</span>
-      {(what || checks.length > 0 || files > 0) && <span {...stylex.props(l.sub)}>{what}{checks.length > 0 && <span>{what ? ' · ' : ''}{checks.filter(c => c.done).length} of {checks.length}</span>}{files > 0 && <span {...stylex.props(l.clip)}><Icon name="clip" px={11} />{files}</span>}</span>}
+      {(what || checks.length > 0 || files > 0) && <span {...stylex.props(l.sub)}>{what}{checks.length > 0 && <span>{what ? ' · ' : ''}{checks.filter(c => c.done).length} of {checks.length}</span>}{files > 0 && <span {...stylex.props(l.clip)}><Icon name="clip" px={14} />{files}</span>}</span>}
     </div>
     <StepWho short f={f} s={x} onPick={ed.tpl ? w => ed.save(f, f.steps.map(y => y.id === x.id ? { ...y, who: w } : y)) : undefined} />{!ed.tpl && <StepWhen short f={f} s={x} />}{grip}
   </div>;
