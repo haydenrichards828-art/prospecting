@@ -409,7 +409,7 @@ export const Empty = ({ line, action, onClick }: { line: string; action: string;
 const lb = stylex.create({
   price: { fontSize: size.xl, fontWeight: 600, letterSpacing: '-0.02em', fontVariantNumeric: 'tabular-nums' },
   strip: { display: 'flex', gap: '2px' },
-  cellWide: { flexGrow: 2.2 }, ic: { flexShrink: 0, display: 'flex', color: color.text2 },
+  cellWide: { flexGrow: 0, flexShrink: 0, flexBasis: 'auto', paddingInline: space.s4 }, cellMid: { flexGrow: 0, flexShrink: 0, flexBasis: 'auto', paddingInline: space.s4 }, ic: { flexShrink: 0, display: 'flex', color: color.text2 },
   cell: { flexGrow: 1, flexBasis: 0, minWidth: 0, height: '48px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: space.s3, paddingInline: space.s3, backgroundColor: color.surface, color: color.text1, fontSize: size.sm },   // icon beside the value, like Selling's boxes (Hayden, 14 Dec: cohesive)
   val: { minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', color: color.text1, fontWeight: 600, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' },
   row: { display: 'flex', alignItems: 'center', gap: space.s3, minHeight: '44px', paddingInline: space.s4, marginTop: '2px', backgroundColor: color.surface, fontSize: size.sm },
@@ -422,7 +422,7 @@ export function BuyStrip({ b, noPrice }: { b: Buy; noPrice?: boolean }) {
   // the budget sits in the strip with the rooms, not as a big heading; land size dropped (Hayden, 14 Dec)
   const cells = [b.price && !noPrice && ['tag', b.price.replace(/^\$?([\d.]+)([mk]) to \$([\d.]+)\2$/, '$$$1 to $3$2')], b.beds && ['bed', `${b.beds}+`], b.baths && ['bath', `${b.baths}+`], b.cars && ['car', `${b.cars}+`], b.type && ['house', b.type]].filter(Boolean) as [string, string][];
   return <>
-    {cells.length > 0 && <div {...stylex.props(lb.strip)}>{cells.map(([i, v]) => <div key={i} {...stylex.props(lb.cell, i === 'tag' && lb.cellWide)}><span {...stylex.props(lb.ic)}><Icon name={i} px={16} /></span><span {...stylex.props(lb.val)}>{v}</span></div>)}</div>}
+    {cells.length > 0 && <div {...stylex.props(lb.strip)}>{cells.map(([i, v]) => <div key={i} {...stylex.props(lb.cell, i === 'tag' && lb.cellWide, i === 'house' && lb.cellMid)}><span {...stylex.props(lb.ic)}><Icon name={i} px={16} /></span><span {...stylex.props(lb.val)}>{v}</span></div>)}</div>}
     {b.suburbs && b.suburbs.length > 0 && <div {...stylex.props(lb.row, lb.where)}><span {...stylex.props(lb.wi)}><Icon name="pin" /></span>{b.suburbs.join(', ')}</div>}
     {(b.musts || []).map(m => <div key={m} {...stylex.props(lb.row, lb.must)}><span {...stylex.props(lb.mi)}><Icon name="check" /></span>{m}</div>)}
   </>;
