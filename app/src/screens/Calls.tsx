@@ -186,7 +186,7 @@ function Home({ r, rooms }: { r: Raw; rooms: [string, number, string][] }) {
         <button {...stylex.props(s.svB, mode === 'ae' && s.svOn)} aria-pressed={mode === 'ae'} onClick={() => setMode('ae')}>Aerial</button></span>}
       <a {...stylex.props(s.maps)} href={mapsUrl(r)} target="_blank" rel="noopener" aria-label="Open in Google Maps" title="Google Maps"><Icon name="ext" px={16} /></a></div>
     {big && <div {...stylex.props(s.zoom)} onClick={() => setBig(false)} role="dialog" aria-label={`Photo of ${r.street_address || 'the house'}`} onKeyDown={e => { if (e.key === 'Escape') setBig(false); }}><img src={showSv ? sv!.url : aerialUrl(r, 1280, 880)} alt="" {...stylex.props(s.zoomImg)} /></div>}
-    {rooms.length > 0 && <div {...stylex.props(s.facts)}>{rooms.map(([i, n, l]) => <span key={i} {...stylex.props(s.fact)}>{n} {l}{n === 1 ? '' : 's'}</span>)}</div>}
+    {rooms.length > 0 && <div {...stylex.props(s.facts)}>{rooms.map(([i, n, l]) => <span key={i} {...stylex.props(s.fact)}><span {...stylex.props(s.factIc)}><Icon name={i} /></span>{n} {l}{n === 1 ? '' : 's'}</span>)}</div>}
     <div {...stylex.props(s.cells)}>
       <ValueCell r={r} />
       {bd && <div {...stylex.props(s.cell)}><span {...stylex.props(s.cellL)}>Bought</span><b {...stylex.props(s.cellV)}>{bp ? price2(bp) : 'Undisclosed'}</b><em {...stylex.props(s.cellS)}>{String(bd).slice(0, 4)}{yrsSince(bd) != null ? ` · ${yrsSince(bd)} yrs` : ''}</em></div>}
