@@ -6,13 +6,14 @@ import { converter, formatHex, clampChroma } from 'culori';
 const lch = converter('lch'), okl = converter('oklch');
 export type ThemeInput = { base: string; accent: string; contrast: number };
 export const PRESETS: Record<string, ThemeInput> = {
-  cool: { base: '#1b1b1b', accent: '#352bca', contrast: 50 },   // plain black, no blue tint, like Linear (Hayden, 14 Dec); was #171b21
+  cool: { base: '#1b1b1b', accent: '#5e6ad2', contrast: 50 },   // Linear's indigo (Hayden, 14 Dec); was #352bca   // plain black, no blue tint, like Linear (Hayden, 14 Dec); was #171b21
   warm: { base: '#1a1918', accent: '#352bca', contrast: 50 },
 };
 // meaning colours (Hayden's set, 11 Dec): results, and the alerts the app uses for late and done
 export const MEANING = {
-  nothing: '#4d016f', bad: '#7b1f06', later: '#7c3f06', lead: '#1d287b', win: '#2d4a14', none: '#3d2b1a',
-  late: '#dc2626', done: '#16a34a', warn: '#d97706',
+  // Linear's palette (Hayden, 14 Dec): their purple, red, orange, indigo, green and grey, deep enough to carry white words
+  nothing: '#5a4596', bad: '#9c3b3b', later: '#9a5b1e', lead: '#4651b0', win: '#2f7550', none: '#47484d',
+  late: '#eb5757', done: '#4cb782', warn: '#f2994a',
 } as const;
 
 // the card drop map draws on a light street map, so its colours are the current app's own (js/16), not the dark theme's
@@ -42,7 +43,7 @@ export function makeTheme({ base, accent, contrast }: ThemeInput, meaning: Recor
      surface: at(4.85), hover: at(7.4), raised: at(14.15), raised2: at(19), raised3: at(24), line: at(9, 0.8), lineStrong: at(16, 0.8),
     text1: txt(95), text2: txt(72), text3: txt(56), text4: txt(42), onColour: '#ffffff', shade: 'rgba(0,0,0,0.5)',
     accent: acc(0), accentHover: acc(6),
-     accentText: light(accent), accentSoft: '#162544', selected: '#162544', selectedText: '#93c0ff',   // selected tabs and rows: a true soft blue, as in the old version (Hayden, 11 Dec: blue, not violet)
+     accentText: light(accent), accentSoft: '#22243a', selected: '#22243a', selectedText: '#a8b0f5',   // selected tabs and rows: a true soft blue, as in the old version (Hayden, 11 Dec: blue, not violet)
   };
   for (const [n, h] of Object.entries(meaning)) { t[n] = h; t[n + 'Text'] = light(h); }
   return t;
