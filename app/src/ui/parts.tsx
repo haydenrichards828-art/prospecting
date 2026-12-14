@@ -132,9 +132,10 @@ export const NavItem = ({ icon, label, on, sub, onClick, shut, onToggle, count, 
   const { mini } = useContext(Mini); if (mini && sub) return null;
   const btn = <NavBtn icon={icon} label={label} on={on} sub={sub} onClick={onClick} shut={shut} onToggle={onToggle} count={count} mini={mini} />;
   if (!mini || !fly) return btn;
-  return <div className="flyp" {...stylex.props(f.flyWrap)}>{btn}<div className="fly" role="menu" aria-label={label} {...stylex.props(f.fly)}>
+  return <div {...withClass(stylex.props(f.flyWrap), "flyp")}>{btn}<div role="menu" aria-label={label} {...withClass(stylex.props(f.fly), "fly")}>
     <div {...stylex.props(f.flyHead)}>{label}</div>
-    {fly.map(x => <button key={x.label} role="menuitem" {...stylex.props(f.nav, x.on && f.navOn)} onClick={x.onClick}><span {...stylex.props(f.navLab)}>{x.label}</span></button>)}</div></div>; };
+    {fly.map(x => <button key={x.label} role="menuitem" {...stylex.props(f.nav, x.on && f.navOn)} onClick={e => { e.currentTarget.blur(); x.onClick(); }}><span {...stylex.props(f.navLab)}>{x.label}</span></button>)}</div></div>; };
+const withClass = (p: { className?: string }, c: string) => ({ ...p, className: ((p.className || '') + ' ' + c).trim() });   // stylex's className would replace a plain one
 const NavBtn = ({ icon, label, on, sub, onClick, shut, onToggle, count, mini }: { icon?: string; label: string; on?: boolean; sub?: boolean; onClick?: () => void; shut?: boolean; onToggle?: () => void; count?: number; mini: boolean }) => {
   return <button {...stylex.props(f.nav, sub && f.navSub, on && f.navOn, mini && f.navMini)} onClick={onClick} aria-current={on ? 'page' : undefined} aria-label={mini ? label : undefined} title={mini ? label : undefined}>
     {icon && <Icon name={icon} />}{!mini && <span {...stylex.props(f.navLab)}>{label}</span>}
