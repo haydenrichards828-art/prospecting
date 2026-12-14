@@ -7,7 +7,7 @@ import { LeadTasks } from '../tasks/LeadTasks';
 import * as stylex from '@stylexjs/stylex';
 import { useEffect, useState } from 'react';
 import { color, size, space } from '../tokens.stylex';
-import { GroupBar, Panel, PanelTop, Section, Empty, useAsk } from '../ui/parts';
+import { GroupBar, Panel, PanelTop, Empty, useAsk, ToolButton, Menu, toggleFull, usePanelSize } from '../ui/parts';
 import { DealBlock, PLAB } from '../ui/deal';
 import { TimeWheel } from '../ui/wheel';
 import { openAdd } from '../ui/addperson';
@@ -60,7 +60,7 @@ export function PipelineList({ stage, store, pick, setPick }: { stage: 'appraisa
 
 // a deal with nobody on it (the current app's deal sheet): the deal, its value, make a lead, or delete it
 export function DealPanel({ x, store, onClose, onLead }: { x: Raw; store: LeadStore; onClose: () => void; onLead: (id: number) => void }) {
-  const [wheel, setWheel] = useState<HTMLElement | null>(null), [askNode, ask] = useAsk();
+  const [wheel, setWheel] = useState<HTMLElement | null>(null), [askNode, ask] = useAsk(), [more, setMore] = useState<HTMLElement | null>(null), full = usePanelSize().full;
   const name = pName(x) || 'Owner unknown', ph = x.lead_phone || x.phone;
   async function makeLead() { if (isDemo()) return toast('Made a lead'); try { const r = await send('make_lead', { property_id: x.property_id }); patchPipe(x.property_id, { lead_id: r.lead_id }); store.refresh(); onLead(r.lead_id); } catch (e) { toast((e as Error).message); } }
   async function del() { const where = PLAB[x.stage] === 'Listing' ? 'Listings' : PLAB[x.stage] === 'Appraisal' ? 'Appraisals' : (PLAB[x.stage] || 'the pipeline');
@@ -73,10 +73,13 @@ export function DealPanel({ x, store, onClose, onLead }: { x: Raw; store: LeadSt
   async function setAppt(v: string | null) { setWheel(null); if (!v) return; const prev = x.appt_at; patchPipe(x.property_id, { appt_at: v });
     try { if (!isDemo()) await send('set_appt', { property_id: x.property_id, appt_at: v }); toast('Appraisal time saved'); } catch (e) { patchPipe(x.property_id, { appt_at: prev }); toast("Couldn't save that. " + (e as Error).message); } }
   return <Panel>
-    <PanelTop name={name} role="Seller" status={PLAB[x.stage] || x.stage} statusColor="var(--p-text3)" address={[x.street_address, x.suburb].filter(Boolean).join(', ')} spoke={x.value_est ? 'Worth ' + money2(+x.value_est) : ''} phone={ph ? fmtPh(ph) : ''} onClose={onClose} />
+    <PanelTop name={name} role="Seller" status={PLAB[x.stage] || x.stage} statusColor="var(--p-text3)" address={[x.street_address, x.suburb].filter(Boolean).join(', ')} spoke={x.value_est ? 'Worth ' + money2(+x.value_est) : ''} phone={ph ? fmtPh(ph) : ''} onClose={onClose}
+      tools={<><ToolButton icon={full ? 'shrink' : 'grow'} label={full ? 'Make smaller' : 'Full screen'} menu={false} onClick={toggleFull} /><ToolButton icon="more" label="More" onClick={setMore} /></>} />
     <DealBlock x={x} onBook={setWheel} />
     <LeadTasks address={[x.street_address, x.suburb].filter(Boolean).join(', ')} property_id={x.property_id ?? null} />
-    <Section title="Person"><div {...stylex.props(p.acts)}><button {...stylex.props(p.grey)} onClick={del}>Delete</button><button {...stylex.props(p.grey)} onClick={() => openText({ name: pName(x) || '', phone: x.lead_phone || x.phone || '', property_id: x.property_id, lead_id: x.lead_id || null })}>Text them</button><button {...stylex.props(p.blue)} onClick={makeLead}>Make a lead</button></div></Section>
+    {/* the Person buttons moved into the ⋯ menu at the top, like a lead's panel (Hayden, 14 Dec) */}
+    {more && <Menu at={more} items={[{ v: 'text', label: 'Text them' }, { v: 'lead', label: 'Make a lead' }, { v: 'del', label: 'Delete' }]} onClose={() => setMore(null)}
+      onPick={v => { setMore(null); if (v === 'text') openText({ name: pName(x) || '', phone: x.lead_phone || x.phone || '', property_id: x.property_id, lead_id: x.lead_id || null }); else if (v === 'lead') makeLead(); else del(); }} />}
     {wheel && <TimeWheel at={wheel} title="Appraisal time" iso={x.appt_at} label="Save" onClose={() => setWheel(null)} onGo={v => setAppt(v)} onSkip={() => setWheel(null)} />}
     {askNode}
   </Panel>;
