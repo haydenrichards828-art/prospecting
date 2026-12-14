@@ -103,8 +103,8 @@ export function StepWhen({ f, s, onPick, short }: { f: Flow; s: Step; onPick?: (
   const txt = s.date ? whenTxt(s.date) : d ? new Date(d).toLocaleDateString('en-AU', { weekday: 'short', day: 'numeric', month: 'short' }).replace(',', '') : '';
   const shown = s.date || (d ? new Date(d - 6e4).toLocaleDateString('en-CA') : undefined);
   return <WhenPick date={shown} title="Pick the date" onPick={v => onPick ? onPick(v) : setSteps(f, f.steps.map(y => y.id === s.id ? { ...y, date: v } : y))}>
-    {open => <button {...cx(stylex.props(u.when, !txt && u.whenNone, k === 'done' && u.whenDone, short && u.whenShort), txt ? '' : 'hv')} aria-label={txt ? 'Date ' + txt : 'Add a date'} title={txt ? 'Change the date' : 'Add a date'} onClick={e => { e.stopPropagation(); open(e.currentTarget); }}>
-      <Icon name="cal" px={14} />{txt ? <span {...stylex.props(u.whenVal, k === 'done' && u.whenDone)}>{txt}</span> : <span>Add a date</span>}</button>}</WhenPick>; }
+    {open => <button {...cx(stylex.props(u.when, !txt && u.whenNone, k === 'done' && u.whenDone, short && u.whenShort, short && !txt && u.whenShortNone), txt ? '' : 'hv')} aria-label={txt ? 'Date ' + txt : 'Add a date'} title={txt ? 'Change the date' : 'Add a date'} onClick={e => { e.stopPropagation(); open(e.currentTarget); }}>
+      <Icon name="cal" px={14} />{txt ? <span {...stylex.props(u.whenVal, k === 'done' && u.whenDone)}>{short ? <><span {...stylex.props(u.wkShort)}>{txt.slice(0, 4)}</span>{txt.slice(4)}</> : txt}</span> : <span {...stylex.props(short && u.wkShort)}>Add a date</span>}</button>}</WhenPick>; }
 export const stepCal = (f: Flow, s: Step) => { const d = dueAt(s); if (!d) return null; const k = look(s, f.steps);
   return <CalTile d={s.date ? dateOf(s.date) : d} tone={k === 'done' ? 'done' : overdue(s, f.steps) ? 'late' : s.date ? 'booked' : undefined} />; };
 // the joined tab bar, blue when picked (Hayden's pick, 13 Dec)
@@ -228,11 +228,17 @@ export const u = stylex.create({
   ncName: { overflow: 'hidden', textOverflow: 'ellipsis' },
   // on a phone, inside the step line, a person is just their initial and the date only as wide as it is, so the step name gets the room (HAY-114)
   ncShort: { display: { default: null, '@media (max-width: 640px)': 'none' } },
-  // a default of null would wipe the column width at every size; only a phone lets these shrink (Hayden, 14 Dec: keep the columns even)
-  whoShort: { width: { default: '120px', '@media (max-width: 640px)': 'auto' } }, whenShort: { width: { default: '136px', '@media (max-width: 640px)': 'auto' } },
+  // a default of null would wipe the column width at every size (Hayden, 14 Dec: keep the columns even)
+  // the step line (HAY-114): person and date keep the same width on every row, so they line up down the page whether or
+  // not a step has a date; on a phone the person is their initial and the date drops the weekday
+  whoShort: { width: { default: '104px', '@media (max-width: 640px)': '26px' } },
+  whenShort: { width: { default: '124px', '@media (max-width: 640px)': '84px' }, paddingInline: { default: space.s3, '@media (max-width: 640px)': space.s2 }, gap: { default: space.s2, '@media (max-width: 640px)': '6px' } },
+  // an empty date on a phone is just a faint calendar icon, no box (there's no room for the words)
+  whenShortNone: { backgroundColor: { default: color.raised, '@media (max-width: 640px)': 'transparent' }, color: { default: color.text3, '@media (max-width: 640px)': color.text4 } },
+  wkShort: { display: { default: null, '@media (max-width: 640px)': 'none' } },
   whoCol: { display: 'flex', width: '120px', flexShrink: 0 },
   when: { display: 'inline-flex', alignItems: 'center', gap: space.s3, height: '28px', width: '136px', paddingInline: space.s3, flexShrink: 0, borderWidth: 0, borderRadius: '4px', backgroundColor: { default: color.raised, ':hover': color.raised2 }, color: color.text3, fontSize: size.sm, fontFamily: 'inherit', whiteSpace: 'nowrap', cursor: 'pointer', fontVariantNumeric: 'tabular-nums' },
-  whenVal: { color: color.text1, fontWeight: 500 },
+  whenVal: { color: color.text1, fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis' },
   whenNone: { color: color.text3 }, whenDone: { color: color.text3 }, whenLate: { color: color.late, display: 'inline-flex' },
   cal: { width: '34px', flexShrink: 0, display: 'inline-flex', flexDirection: 'column', textAlign: 'center', backgroundColor: color.raised, borderWidth: 0, padding: 0, fontFamily: 'inherit', color: color.text1, overflow: 'hidden' },
   calBtn: { cursor: 'pointer', backgroundColor: { default: color.raised, ':hover': color.raised2 } },
