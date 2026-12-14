@@ -63,7 +63,7 @@ function MapView({ ask, onAround }: { ask: (q: string, ok: string) => Promise<bo
       </div> : <WalkPick mode={panel} setMode={setP} onPick={h => onAround(h)} />}
     </aside>
   </div>; }
-const changed = () => !(V.lays.size === 1 && V.lays.has('pins')) || V.tiers.size < STREET_KEYS.length || V.mx.sales || !V.mx.pipe;
+const changed = () => !(V.lays.size === 1 && V.lays.has('pins')) || V.tiers.size < STREET_KEYS.length || V.mx.sales || V.mx.pipe;
 function BestRow({ g, i, on, ask }: { g: Group; i: number; on: boolean; ask: (q: string, ok: string) => Promise<boolean> }) { const [st, ...rest] = g.k.split(', '), sub = rest.join(', '), n = g.ids.length;
   return <div {...stylex.props(s.br, on && s.bmOn)}><button {...stylex.props(s.bm)} onClick={() => zoomTo(g, i)} title={`Show ${g.k} on the map`}><span {...stylex.props(s.min, s.grow)}><b {...stylex.props(s.ell, s.block)}>{st}</b><span {...stylex.props(s.dim, s.ell, s.block)}>{sub ? sub + ', ' : ''}{n} letterbox{n === 1 ? '' : 'es'}</span></span></button>
     <button {...stylex.props(s.tick)} aria-label={`Mark ${g.k} dropped`} title="Dropped" onClick={() => toggleDrop(g.ids, false, ask)}><span {...stylex.props(s.tickDot)}><Icon name="check" px={16} /></span></button></div>; }
@@ -73,7 +73,7 @@ function Filters({ onClose }: { onClose: () => void }) { useDrops(); const [, t]
   const tier = (k: string) => { const T = new Set(V.tiers); T.has(k) ? T.delete(k) : T.add(k); setV({ tiers: T }); };
   const mx = (k: 'pipe' | 'sales', on: boolean) => { setV({ mx: { ...V.mx, [k]: on } }); extras(() => t(n => n + 1)); };
   return <div {...stylex.props(s.fp)} role="dialog" aria-label="Map filters">
-    <div {...stylex.props(s.fh)}><b {...stylex.props(s.grow)}>Map</b><button {...stylex.props(s.sb)} onClick={() => { setV({ lays: new Set(['pins']), tiers: new Set(STREET_KEYS), mx: { sales: false, pipe: true } }); extras(); }}>Clear all</button><button {...stylex.props(s.sb, s.ic)} aria-label="Close" onClick={onClose}><Icon name="x" px={16} /></button></div>
+    <div {...stylex.props(s.fh)}><b {...stylex.props(s.grow)}>Map</b><button {...stylex.props(s.sb)} onClick={() => { setV({ lays: new Set(['pins']), tiers: new Set(STREET_KEYS), mx: { sales: false, pipe: false } }); extras(); }}>Clear all</button><button {...stylex.props(s.sb, s.ic)} aria-label="Close" onClick={onClose}><Icon name="x" px={16} /></button></div>
     <div {...stylex.props(s.seg)}>{([['pins', 'Pins'], ['heat', 'Heat'], ['streets', 'Streets']] as const).filter(([v]) => !(v === 'heat' && GL.light)).map(([v, l]) => <button key={v} aria-pressed={V.lays.has(v)} onClick={() => lay(v)} {...stylex.props(s.sb, s.grow, V.lays.has(v) && s.sbOn)}>{l}</button>)}</div>
     {V.lays.has('streets') && <div {...stylex.props(s.seg)}>{STREET_KEYS.map(k => <button key={k} aria-pressed={V.tiers.has(k)} onClick={() => tier(k)} {...stylex.props(s.sb, s.grow, s.tierB, !V.tiers.has(k) && s.tierOff)}><i {...stylex.props(s.sw)} style={{ backgroundColor: TIER_COL[k] }} />{STREET_LABELS[k]}</button>)}</div>}
     {([['pipe', 'Our appraisals and listings', c.pipe], ['sales', 'Sold in the last 3 months', c.sales]] as const).map(([k, l, n]) =>
