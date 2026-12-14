@@ -117,7 +117,8 @@ export function Board({ store, pick, setPick, onGo }: { store: LeadStore; pick: 
   const pickSort = (k: K, v: string) => { const n = { ...sorts, [k]: v }; setSorts(n); SORTS = n; try { localStorage.setItem('dp_sort83', JSON.stringify(n)); } catch { /* private mode */ } setMenu(null); };
 
   // opening a card: a lead opens them; a deal opens the person on it (js/91 pipeSheet), or its own sheet in the current app
-  const open = (c: Card) => { setOpenK(c.k); if (c.k === 'ld') return setPick({ lead: c.id });
+  // (Hayden, 14 Dec) tapping someone goes straight to their tab (Leads, Appraisals or Listings) with them open
+  const open = (c: Card) => { onGo(c.k === 'ld' ? 'leads' : c.k === 'ap' ? 'appraisal' : 'listed'); if (c.k === 'ld') return setPick({ lead: c.id });
     if (c.lead) return setPick({ lead: c.lead.id, deal: c.id });
     setPick({ deal: c.id }); };   // a deal with nobody on it opens its own panel (DealPanel), no longer the current app
 
