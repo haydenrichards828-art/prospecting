@@ -69,7 +69,7 @@ const s = stylex.create({
   addName: { color: color.text3, fontWeight: 400 },
   // 14 Dec: the same small outlined square as the checklist's add row
   addPad: { minHeight: '36px', paddingInline: space.s2, borderTopWidth: '1px', borderTopStyle: 'solid', borderTopColor: color.line },
-  addBox: { width: '18px', height: '18px', flexShrink: 0, display: 'grid', placeItems: 'center', borderRadius: '4px', boxShadow: `inset 0 0 0 1.5px ${color.line}`, color: color.text3 },
+  addBox: { width: '18px', height: '18px', flexShrink: 0, display: 'grid', placeItems: 'center', borderRadius: 0, boxShadow: `inset 0 0 0 1.5px ${color.line}`, color: color.text3 },
   need: { fontSize: size.xs, fontWeight: 600, color: color.warnText, paddingRight: space.s2 },
   meta: { flexShrink: 0, fontSize: size.xs, color: color.text3, whiteSpace: 'pre', paddingRight: space.s2 },
 });

@@ -26,12 +26,13 @@ export function TemplateList({ tpls, onStart, onEdit }: { tpls: Tpl[]; onStart: 
 
 // the steps by stage, read only, as they'll start
 function Stages({ steps }: { steps: Step[] }) {
-  return <div {...stylex.props(s.prev)}>{rows(steps).map((r, i) => <div key={i}>
-    <div {...stylex.props(s.stage)}><b>Stage {i + 1}</b><span {...stylex.props(s.mute)}>{r.length > 1 ? `${r.length} at the same time` : ''}</span></div>
-    {r.map(x => <div key={x.id} {...stylex.props(s.pRow)}><span {...stylex.props(u.rowName)}>{x.name}</span><span {...stylex.props(u.grow)} />
-      {x.needs_doc && <span {...stylex.props(s.fileChip)}><Icon name="clip" px={14} />File</span>}
-      {x.due_days ? <span {...stylex.props(s.mute)}>{x.due_days}d</span> : null}<Avatar name={x.who} /></div>)}
-  </div>)}</div>;
+  // one list of steps, square and joined like the rest of the app; the number shows the order, steps with the same
+  // number happen together; who does it and how long it has, in words (Hayden, 14 Dec)
+  return <div {...stylex.props(s.prev)}>{rows(steps).map((r, i) => r.map(x => <div key={x.id} {...stylex.props(s.pRow)}>
+      <span {...stylex.props(s.pNum)} aria-label={`Stage ${i + 1}`}>{i + 1}</span><span {...stylex.props(u.rowName)}>{x.name}</span><span {...stylex.props(u.grow)} />
+      {x.needs_doc && <span {...stylex.props(s.fileChip)} title="Needs a file" aria-label="Needs a file"><Icon name="clip" px={14} /></span>}
+      {x.due_days ? <span {...stylex.props(s.pMeta)}>{x.due_days === 1 ? '1 day' : `${x.due_days} days`}</span> : null}
+      {x.who && <span {...stylex.props(s.pMeta, s.pWho)}>{x.who}</span>}</div>))}</div>;
 }
 
 // start a workflow: pick a template (or come in with one), say which home, check the stages, start
@@ -133,23 +134,25 @@ const s = stylex.create({
   th: { minHeight: '32px', color: color.text3, fontSize: size.xs, fontWeight: 600, borderBottomWidth: '1px', borderBottomStyle: 'solid', borderBottomColor: color.line },
   td: { borderBottomWidth: '1px', borderBottomStyle: 'solid', borderBottomColor: color.line, cursor: 'pointer', color: color.text1, backgroundColor: { default: 'transparent', ':hover': color.hover }, outline: 'none' },
   nameCell: { display: 'flex', alignItems: 'center', gap: space.s3, minWidth: 0 },
-  tIcon: { width: '32px', height: '32px', flexShrink: 0, display: 'grid', placeItems: 'center', borderRadius: '6px', backgroundColor: color.accent, color: color.onColour },
+  tIcon: { width: '32px', height: '32px', flexShrink: 0, display: 'grid', placeItems: 'center', borderRadius: 0, backgroundColor: color.accent, color: color.onColour },
   hideN: { display: { default: 'block', '@media (max-width: 700px)': 'none' } },
   mute: { color: color.text3, fontSize: size.xs },
   add: { display: 'flex', alignItems: 'center', gap: space.s2, height: '40px', paddingInline: space.s4, borderWidth: 0, backgroundColor: { default: 'transparent', ':hover': color.hover }, color: color.text3, fontSize: size.sm, fontFamily: 'inherit', cursor: 'pointer', width: '100%' },
-  pick: { display: 'flex', alignItems: 'center', gap: space.s3, minHeight: '40px', paddingInline: space.s3, borderWidth: 0, borderRadius: '6px', backgroundColor: { default: 'transparent', ':hover': color.hover }, color: color.text1, fontFamily: 'inherit', fontSize: size.sm, cursor: 'pointer', textAlign: 'left' },
+  pick: { display: 'flex', alignItems: 'center', gap: space.s3, minHeight: '40px', paddingInline: space.s3, borderWidth: 0, borderRadius: 0, backgroundColor: { default: 'transparent', ':hover': color.hover }, color: color.text1, fontFamily: 'inherit', fontSize: size.sm, cursor: 'pointer', textAlign: 'left' },
   two: { display: 'grid', gridTemplateColumns: '1fr auto', gap: space.s3, alignItems: 'center' },
-  prev: { display: 'flex', flexDirection: 'column', borderWidth: '1px', borderStyle: 'solid', borderColor: color.line, borderRadius: '8px', overflow: 'hidden' },
+  prev: { display: 'flex', flexDirection: 'column', gap: '2px' },
+  pNum: { width: '22px', height: '22px', display: 'grid', placeItems: 'center', flexShrink: 0, backgroundColor: color.raised2, color: color.text2, fontSize: size.xs, fontWeight: 600, fontVariantNumeric: 'tabular-nums' },
+  pMeta: { fontSize: size.xs, color: color.text3, whiteSpace: 'nowrap', flexShrink: 0 }, pWho: { width: '72px', textAlign: 'right', overflow: 'hidden', textOverflow: 'ellipsis' },
   stage: { display: 'flex', alignItems: 'center', gap: space.s3, height: '32px', paddingInline: space.s3, backgroundColor: color.surface, fontSize: size.sm },
-  pRow: { display: 'flex', alignItems: 'center', gap: space.s3, height: '36px', paddingInline: space.s3, borderTopWidth: '1px', borderTopStyle: 'solid', borderTopColor: color.line },
+  pRow: { display: 'flex', alignItems: 'center', gap: space.s3, height: '40px', paddingInline: space.s3, backgroundColor: color.surface },
   fileChip: { display: 'inline-flex', alignItems: 'center', gap: space.s1, fontSize: size.xs, color: color.warnText, fontWeight: 600 },
   head: { display: 'flex', alignItems: 'center', gap: space.s3 },
-  iconBtn: { width: '36px', height: '36px', flexShrink: 0, display: 'grid', placeItems: 'center', borderWidth: 0, borderRadius: '8px', backgroundColor: { default: color.accent, ':hover': color.accentHover }, color: color.onColour, cursor: 'pointer' },
+  iconBtn: { width: '36px', height: '36px', flexShrink: 0, display: 'grid', placeItems: 'center', borderWidth: 0, borderRadius: 0, backgroundColor: { default: color.accent, ':hover': color.accentHover }, color: color.onColour, cursor: 'pointer' },
   title: { flexGrow: 1, minWidth: 0, height: '40px', borderWidth: 0, outline: 'none', backgroundColor: 'transparent', color: color.text1, fontSize: size.xl, fontWeight: 600, fontFamily: 'inherit' },
   scrollX: { overflowX: 'auto' },
   er: { minWidth: '540px', display: 'grid', gridTemplateColumns: 'minmax(160px, 2fr) minmax(100px, 1fr) 64px 36px minmax(120px, 1.4fr) 28px', alignItems: 'center', columnGap: space.s2, paddingInline: space.s2 },
   erRow: { minHeight: '36px', borderBottomWidth: '1px', borderBottomStyle: 'solid', borderBottomColor: color.line },
-  fileBtn: { width: '28px', height: '28px', display: 'grid', placeItems: 'center', borderWidth: 0, borderRadius: '6px', backgroundColor: { default: 'transparent', ':hover': color.hover }, color: color.text4, cursor: 'pointer' },
+  fileBtn: { width: '28px', height: '28px', display: 'grid', placeItems: 'center', borderWidth: 0, borderRadius: 0, backgroundColor: { default: 'transparent', ':hover': color.hover }, color: color.text4, cursor: 'pointer' },
   fileOn: { backgroundColor: { default: color.warn, ':hover': color.warn }, color: color.onColour },
-  waitBtn: { height: '32px', minWidth: 0, paddingInline: space.s2, borderWidth: 0, borderRadius: '6px', backgroundColor: { default: 'transparent', ':hover': color.hover }, color: color.text2, fontSize: size.sm, fontFamily: 'inherit', textAlign: 'left', cursor: 'pointer', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' },
+  waitBtn: { height: '32px', minWidth: 0, paddingInline: space.s2, borderWidth: 0, borderRadius: 0, backgroundColor: { default: 'transparent', ':hover': color.hover }, color: color.text2, fontSize: size.sm, fontFamily: 'inherit', textAlign: 'left', cursor: 'pointer', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' },
 });

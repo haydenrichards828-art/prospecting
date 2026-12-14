@@ -47,5 +47,5 @@ const s = stylex.create({
   person: { display: 'flex', alignItems: 'center', gap: space.s3, minWidth: 0 },
   num: { textAlign: 'right', fontVariantNumeric: 'tabular-nums', fontWeight: 600 },
   zero: { color: color.text4, fontWeight: 400 }, warnN: { color: color.warnText }, badN: { color: color.badText },
-  pick: { display: 'flex', alignItems: 'center', gap: space.s3, height: '40px', paddingInline: space.s3, borderWidth: 0, borderRadius: '6px', backgroundColor: { default: 'transparent', ':hover': color.hover }, color: color.text1, fontFamily: 'inherit', fontSize: size.sm, cursor: 'pointer', textAlign: 'left' },
+  pick: { display: 'flex', alignItems: 'center', gap: space.s3, height: '40px', paddingInline: space.s3, borderWidth: 0, borderRadius: 0, backgroundColor: { default: 'transparent', ':hover': color.hover }, color: color.text1, fontFamily: 'inherit', fontSize: size.sm, cursor: 'pointer', textAlign: 'left' },
 });

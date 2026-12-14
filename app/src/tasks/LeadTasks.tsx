@@ -35,7 +35,7 @@ export function LeadTasks({ address, property_id }: { address: string; property_
 }
 const s = stylex.create({
   row: { width: '100%', display: 'flex', alignItems: 'center', gap: space.s3, minHeight: '48px', paddingInline: space.s4, borderWidth: 0, textAlign: 'left', fontFamily: 'inherit', color: color.text1, cursor: 'pointer', backgroundColor: { default: color.surface, ':hover': color.hover } },
-  icon: { width: '24px', height: '24px', display: 'grid', placeItems: 'center', flexShrink: 0, borderRadius: '6px', backgroundColor: color.accent, color: color.onColour },
+  icon: { width: '24px', height: '24px', display: 'grid', placeItems: 'center', flexShrink: 0, borderRadius: 0, backgroundColor: color.accent, color: color.onColour },
   words: { display: 'flex', flexDirection: 'column', minWidth: 0, flexGrow: 1 },
   sub: { fontSize: size.xs, color: color.text3, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' },
   health: { display: 'inline-flex', alignItems: 'center', gap: space.s2, fontSize: size.xs, fontWeight: 600, whiteSpace: 'nowrap', flexShrink: 0 },
