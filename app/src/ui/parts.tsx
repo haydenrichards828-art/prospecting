@@ -357,8 +357,8 @@ export type LeadRowData = { name: string; tag: TagKind; tagLabel: string; tags?:
   next: string; when?: string; tone?: 'late' | 'today'; noteAt?: string; note?: string };
 export const LeadHead = ({ wide }: { wide: boolean }) =>
   <div {...stylex.props(lr.cols, wide ? lr.four : lr.three, l.colHead)}><span>Lead</span>{wide && <span {...stylex.props(lr.hideN)}>About them</span>}<span>Next</span><span {...stylex.props(lr.hideN)}>Last note</span></div>;
-export const LeadRow = ({ d, edge, on, wide, onClick }: { d: LeadRowData; edge?: string; on?: boolean; wide: boolean; onClick: () => void }) =>
-  <button {...stylex.props(lr.cols, wide ? lr.four : lr.three, lr.row, edge ? l.edge(edge) : null, on && lr.on)} onClick={onClick}>
+export const LeadRow = ({ d, edge, on, wide, onClick, row }: { d: LeadRowData; edge?: string; on?: boolean; wide: boolean; onClick: () => void; row?: string }) =>
+  <button data-row={row} {...stylex.props(lr.cols, wide ? lr.four : lr.three, lr.row, edge ? l.edge(edge) : null, on && lr.on)} onClick={onClick}>
     <span {...stylex.props(lr.who)}>{d.photo && <img {...stylex.props(lr.photo)} src={d.photo} alt="" />}
       <span {...stylex.props(lr.stack)}><span {...stylex.props(lr.name)}>{d.name}</span>
         <span {...stylex.props(lr.dim)}>{d.place}</span>

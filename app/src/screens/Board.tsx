@@ -158,7 +158,7 @@ export function Board({ store, pick, setPick, onGo }: { store: LeadStore; pick: 
 }
 
 function CardView({ c, on, lifted, ghost, onOpen, onDown }: { c: Card; on?: boolean; lifted?: boolean; ghost?: boolean; onOpen?: () => void; onDown?: (e: React.PointerEvent) => void }) {
-  return <div role="button" tabIndex={0} aria-label={`${c.name}, ${c.addr}${c.role ? ', ' + c.role : ''}`} {...stylex.props(b.card, c.tone === 'od' && b.late, c.tone === 'td' && b.today, on && b.on, lifted && b.src, ghost && b.ghost)}
+  return <div data-row={c.k === 'ld' ? `lead-${c.id}` : `deal-${c.id}${c.r?.id ? ' lead-' + c.r.id : ''}`} role="button" tabIndex={0} aria-label={`${c.name}, ${c.addr}${c.role ? ', ' + c.role : ''}`} {...stylex.props(b.card, c.tone === 'od' && b.late, c.tone === 'td' && b.today, on && b.on, lifted && b.src, ghost && b.ghost)}
     onClick={onOpen} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onOpen?.(); } }} onPointerDown={onDown}>
     {c.photo && <img {...stylex.props(b.photo)} src={c.photo} alt="" loading="lazy" decoding="async" draggable={false} onError={e => { (e.target as HTMLElement).style.display = 'none'; }} />}
     <span {...stylex.props(b.stack)}><span {...stylex.props(b.name)}>{c.name}</span><span {...stylex.props(b.addr)}>{c.addr}</span>

@@ -2,6 +2,7 @@
 // as blocks 2px apart, a coloured left edge for when each lead is due, coloured tag blocks, short even width numbers.
 // Each group bar folds and unfolds its group (Overdue and Today start open); a long list scrolls (Hayden, 12 Dec:
 // the fit to screen arrows under each group were janky, back to the original).
+import { animateIn, animateOut } from '../ui/leave';
 import { LeadTasks } from '../tasks/LeadTasks';
 import { useEffect, useState } from 'react';
 import { useLF, lfCount, lfMatch, clearLF, setLF, LF } from '../leadfilter';
@@ -193,8 +194,9 @@ export function LeadPanel({ l, store, onClose: close, ctx, onOpen }: { l: Lead; 
     if (!isDemo() && (dl || !store?.raw(l.id))) {
       let r: Raw; try { r = dl ? await send('delete_pipeline', { property_id: dl.property_id, with_lead: true }) : await send('delete_lead', { id: l.id }); }
       catch (e) { toast("Couldn't delete. " + (e as Error).message); return; }
-      onClose(); loadPipe(); store?.refresh();
-      toast(`${l.name} deleted`, { label: 'Undo', run: async () => { try { await send('restore_trash', { id: r.trash_id }); loadPipe(); store?.refresh(); toast('Brought back'); } catch (e) { toast("Couldn't bring it back. " + (e as Error).message); } } });
+      const keys = [`lead-${l.id}`, dl && `deal-${dl.property_id}`];
+      onClose(); await animateOut(keys); loadPipe(); store?.refresh();
+      toast(`${l.name} deleted`, { label: 'Undo', run: async () => { try { await send('restore_trash', { id: r.trash_id }); loadPipe(); store?.refresh(); animateIn(keys); toast('Brought back'); } catch (e) { toast("Couldn't bring it back. " + (e as Error).message); } } });
       return; }
     if (await store?.remove(l.id, l.name)) onClose(); }
   const stage = STAGES.find(x => x[0] === (l.stage || 'Lead')) || STAGES[0];
@@ -253,7 +255,7 @@ export function LeadsList({ leads, open, setOpen }: { leads: Lead[]; open: numbe
     {groups.map(x => { const [, edge, hot] = GROUPS.find(y => y[0] === x.g)!;
       return <div key={x.g}>
         <GroupBar name={x.g} n={x.n} edge={edge} hot={hot} shut={!x.open} onToggle={() => setShut({ ...shut, [x.g]: x.open })} />
-        {x.open && x.rows.map(l => <LeadRow key={l.id} d={rowData(l)} edge={edge} wide={wide} on={open === l.id} onClick={() => setOpen(open === l.id ? null : l.id)} />)}
+        {x.open && x.rows.map(l => <LeadRow key={l.id} row={`lead-${l.id}`} d={rowData(l)} edge={edge} wide={wide} on={open === l.id} onClick={() => setOpen(open === l.id ? null : l.id)} />)}
       </div>; })}
   </div>;
 }

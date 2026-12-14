@@ -2,6 +2,7 @@
 // their note, what is next), grouped by when they are due (Overdue, Today, Next 7 days, Later, No date; Sold is newest
 // first). A row opens the person with the deal at the top; a deal with nobody on it opens its own panel. On a wide screen
 // the first one opens beside the list on arrival, so the page is never empty.
+import { animateIn, animateOut } from '../ui/leave';
 import { LeadTasks } from '../tasks/LeadTasks';
 import * as stylex from '@stylexjs/stylex';
 import { useEffect, useState } from 'react';
@@ -45,7 +46,7 @@ export function PipelineList({ stage, store, pick, setPick }: { stage: 'appraisa
   const hasNote = list.some(x => x.notes), cols = hasNote ? undefined : p.noNote;
   const what = stage === 'appraisal' ? 'Appraisal' : stage === 'listed' ? 'Listing' : 'Sale';
   const row = (x: Raw) => { const [nx, nw, nc] = nextOf(x), b = bucket(x), on = pick.deal === x.property_id, since = day(x[PST[x.stage]?.[2]] || x.updated_at);
-    return <button key={x.property_id} {...stylex.props(p.row, cols, on && p.on, stage !== 'sold' && b === 0 && p.lateEdge, stage !== 'sold' && b === 1 && p.todayEdge)} onClick={() => open(x)}>
+    return <button key={x.property_id} data-row={`deal-${x.property_id}${x.lead_id ? ' lead-' + x.lead_id : ''}`} {...stylex.props(p.row, cols, on && p.on, stage !== 'sold' && b === 0 && p.lateEdge, stage !== 'sold' && b === 1 && p.todayEdge)} onClick={() => open(x)}>
       <b {...stylex.props(p.cell)}>{pName(x) || 'Owner unknown'}</b><span {...stylex.props(p.cell, p.dim, p.wide)}>{[x.street_address, x.suburb].filter(Boolean).join(', ')}</span>
       {hasNote && <span {...stylex.props(p.cell, p.dim, p.wide)} title={x.notes || ''}>{x.notes || ''}</span>}
       <span {...stylex.props(p.next)}>{stage === 'sold' ? <b>{since}</b> : <><b {...stylex.props(nc === 'od' && p.lateT, nc === 'td' && p.todayT)}>{nw}</b><i {...stylex.props(p.dim)}>{nx}</i></>}</span></button>; };
@@ -64,10 +65,11 @@ export function DealPanel({ x, store, onClose, onLead }: { x: Raw; store: LeadSt
   async function makeLead() { if (isDemo()) return toast('Made a lead'); try { const r = await send('make_lead', { property_id: x.property_id }); patchPipe(x.property_id, { lead_id: r.lead_id }); store.refresh(); onLead(r.lead_id); } catch (e) { toast((e as Error).message); } }
   async function del() { const where = PLAB[x.stage] === 'Listing' ? 'Listings' : PLAB[x.stage] === 'Appraisal' ? 'Appraisals' : (PLAB[x.stage] || 'the pipeline');
     if (!(await ask(`Delete ${name} from ${where}?${x.lead_id ? ' Their lead and notes go too.' : ''} You can undo it straight after.`, 'Delete'))) return;
-    if (isDemo()) { onClose(); return toast(`${name} deleted`); }
+    const keys = [`deal-${x.property_id}`, x.lead_id && `lead-${x.lead_id}`];
+    if (isDemo()) { onClose(); await animateOut(keys); return toast(`${name} deleted`); }
     let r: Raw; try { r = await send('delete_pipeline', { property_id: x.property_id, with_lead: true }); } catch (e) { return toast("Couldn't delete. " + (e as Error).message); }
-    onClose(); loadPipe(); store.refresh();
-    toast(`${name} deleted`, { label: 'Undo', run: async () => { try { await send('restore_trash', { id: r.trash_id }); loadPipe(); store.refresh(); toast('Brought back'); } catch (e) { toast("Couldn't bring it back. " + (e as Error).message); } } }); }
+    onClose(); await animateOut(keys); loadPipe(); store.refresh();
+    toast(`${name} deleted`, { label: 'Undo', run: async () => { try { await send('restore_trash', { id: r.trash_id }); loadPipe(); store.refresh(); animateIn(keys); toast('Brought back'); } catch (e) { toast("Couldn't bring it back. " + (e as Error).message); } } }); }
   async function setAppt(v: string | null) { setWheel(null); if (!v) return; const prev = x.appt_at; patchPipe(x.property_id, { appt_at: v });
     try { if (!isDemo()) await send('set_appt', { property_id: x.property_id, appt_at: v }); toast('Appraisal time saved'); } catch (e) { patchPipe(x.property_id, { appt_at: prev }); toast("Couldn't save that. " + (e as Error).message); } }
   return <Panel>
