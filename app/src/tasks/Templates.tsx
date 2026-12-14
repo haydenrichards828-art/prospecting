@@ -26,13 +26,15 @@ export function TemplateList({ tpls, onStart, onEdit }: { tpls: Tpl[]; onStart: 
 
 // the steps by stage, read only, as they'll start
 function Stages({ steps }: { steps: Step[] }) {
-  // one list of steps, square and joined like the rest of the app; the number shows the order, steps with the same
-  // number happen together; who does it and how long it has, in words (Hayden, 14 Dec)
-  return <div {...stylex.props(s.prev)}>{rows(steps).map((r, i) => r.map(x => <div key={x.id} {...stylex.props(s.pRow)}>
-      <span {...stylex.props(s.pNum)} aria-label={`Stage ${i + 1}`}>{i + 1}</span><span {...stylex.props(u.rowName)}>{x.name}</span><span {...stylex.props(u.grow)} />
+  // a timeline down the side (Hayden, 14 Dec, option D with circles): First, Then, Last, steps that happen together
+  // share one point; who does it, how long it has and whether it needs a file stay on each step
+  const rs = rows(steps);
+  return <div {...stylex.props(s.tl)}>{rs.map((r, i) => <div key={i} {...stylex.props(s.tlStage)}>
+    <i {...stylex.props(s.tlDot)} aria-hidden="true" /><span {...stylex.props(s.tlWhen)}>{i === 0 ? 'First' : i === rs.length - 1 ? 'Last' : 'Then'}</span>
+    {r.map(x => <div key={x.id} {...stylex.props(s.pRow)}><span {...stylex.props(u.rowName)}>{x.name}</span><span {...stylex.props(u.grow)} />
       {x.needs_doc && <span {...stylex.props(s.fileChip)} title="Needs a file" aria-label="Needs a file"><Icon name="clip" px={14} /></span>}
       {x.due_days ? <span {...stylex.props(s.pMeta)}>{x.due_days === 1 ? '1 day' : `${x.due_days} days`}</span> : null}
-      {x.who && <span {...stylex.props(s.pMeta, s.pWho)}>{x.who}</span>}</div>))}</div>;
+      {x.who && <span {...stylex.props(s.pMeta, s.pWho)}>{x.who}</span>}</div>)}</div>)}</div>;
 }
 
 // start a workflow: pick a template (or come in with one), say which home, check the stages, start
@@ -141,6 +143,11 @@ const s = stylex.create({
   pick: { display: 'flex', alignItems: 'center', gap: space.s3, minHeight: '40px', paddingInline: space.s3, borderWidth: 0, borderRadius: 0, backgroundColor: { default: 'transparent', ':hover': color.hover }, color: color.text1, fontFamily: 'inherit', fontSize: size.sm, cursor: 'pointer', textAlign: 'left' },
   two: { display: 'grid', gridTemplateColumns: '1fr auto', gap: space.s3, alignItems: 'center' },
   prev: { display: 'flex', flexDirection: 'column', gap: '2px' },
+  tl: { position: 'relative', display: 'flex', flexDirection: 'column', gap: space.s3, paddingLeft: '28px',
+    '::before': { content: '""', position: 'absolute', left: '9px', top: '8px', bottom: '20px', width: '2px', backgroundColor: color.accent } },
+  tlStage: { position: 'relative', display: 'flex', flexDirection: 'column', gap: '2px' },
+  tlDot: { position: 'absolute', left: '-26px', top: '2px', width: '14px', height: '14px', borderRadius: '50%', backgroundColor: color.accent, boxShadow: `0 0 0 3px ${color.bg}` },
+  tlWhen: { fontSize: size.xs, fontWeight: 600, color: color.text3, height: '18px', display: 'flex', alignItems: 'center' },
   pNum: { width: '22px', height: '22px', display: 'grid', placeItems: 'center', flexShrink: 0, backgroundColor: color.raised2, color: color.text2, fontSize: size.xs, fontWeight: 600, fontVariantNumeric: 'tabular-nums' },
   pMeta: { fontSize: size.xs, color: color.text3, whiteSpace: 'nowrap', flexShrink: 0 }, pWho: { width: '72px', textAlign: 'right', overflow: 'hidden', textOverflow: 'ellipsis' },
   stage: { display: 'flex', alignItems: 'center', gap: space.s3, height: '32px', paddingInline: space.s3, backgroundColor: color.surface, fontSize: size.sm },
