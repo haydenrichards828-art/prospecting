@@ -153,7 +153,7 @@ export function Board({ store, pick, setPick, onGo }: { store: LeadStore; pick: 
           : <><span {...stylex.props(b.grow)} />
           <button {...stylex.props(b.tile)} aria-label={find} title={find} onClick={() => setQOpen({ ...qOpen, [k]: true })}><Icon name="search" /></button></>}
           <button {...stylex.props(b.tile, how !== OPTS[k][0][0] && b.tileOn, finding(k) && b.narrowHide)} aria-label={'Sort: ' + hl} title={'Sort: ' + hl} aria-haspopup="menu" onClick={e => setMenu({ k, at: e.currentTarget })}><Icon name="sort" /></button>
-          <button {...stylex.props(b.tile, b.add, finding(k) && b.narrowHide)} aria-label={'Add to ' + title} title={'Add to ' + title} onClick={() => openAdd(add === 'lead' ? { kind: 'lead', side: 'seller' } : { kind: add as 'appraisal' | 'listed' })}><Icon name="plus" /></button>
+          {/* no + per column: the + at the top adds anything (Hayden, 14 Dec) */}
         </div>
         <div ref={fitCards} data-fit {...stylex.props(b.list)}>
           {list.map(c => <CardView key={c.k + c.id} c={c} on={c.k === 'ld' ? pick.lead === c.id && !pick.deal : pick.deal === c.id} lifted={drag.card === c} onOpen={() => { if (!drag.justDropped()) open(c); }} onDown={e => drag.down(e, c)} />)}
@@ -207,8 +207,9 @@ function useDrag(onDrop: (c: Card, to: K) => void) {
 
 const b = stylex.create({
   board: { display: 'grid', gridTemplateColumns: { default: 'repeat(3, minmax(232px, 1fr))', '@media (max-width: 599px)': 'repeat(3, calc(100% - 28px))' },   // 14 Dec: on a phone one whole column at a time, swipe for the next (its edge peeks in)
-  gap: space.s1, height: '100%', minHeight: 0, overflowX: 'auto', overflowY: 'hidden', scrollSnapType: 'x mandatory', userSelect: 'none' },
-  col: { display: 'flex', flexDirection: 'column', minHeight: 0, minWidth: 0, scrollSnapAlign: 'start', transitionProperty: 'background-color', transitionDuration: motion.quick },
+  gap: 0, height: '100%', minHeight: 0, overflowX: 'auto', overflowY: 'hidden', scrollSnapType: 'x mandatory', userSelect: 'none' },
+  col: { display: 'flex', flexDirection: 'column', minHeight: 0, minWidth: 0, borderLeftWidth: { default: 0, ':not(:first-child)': '1px' }, borderLeftStyle: 'solid', borderLeftColor: color.line,   // thin lines between columns, one board (Hayden, 14 Dec)
+    scrollSnapAlign: 'start', transitionProperty: 'background-color', transitionDuration: motion.quick },
   over: { backgroundColor: color.accentSoft },
   head: { display: 'flex', alignItems: 'center', gap: '2px', height: '40px', paddingLeft: space.s5, paddingRight: '2px', backgroundColor: color.surface, flexShrink: 0 },
   hTile: { width: '24px', height: '24px', display: 'grid', placeItems: 'center', color: color.onColour, flexShrink: 0 },
