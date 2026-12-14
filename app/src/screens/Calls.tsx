@@ -221,7 +221,7 @@ function Why({ why }: { why: WhyRow[] }) {
   const w = why[0];
   return <button {...stylex.props(s.reason, s.whyBtn)} onClick={flip} aria-expanded="false" aria-label={`${w.text}, and ${why.length - 1} more reasons`}>
     <span {...stylex.props(s.tile)}><Icon name={w.icon} px={14} /></span><span {...stylex.props(s.grow)}>{w.text}</span>
-    <span {...stylex.props(s.whyMore)}>+{why.length - 1}</span>{why.slice(1).map(x => <span key={x.text} {...stylex.props(s.tile)}><Icon name={x.icon} px={14} /></span>)}<Icon name="down" px={16} /></button>;
+    {why.slice(1).map(x => <span key={x.text} {...stylex.props(s.tile)}><Icon name={x.icon} px={14} /></span>)}<span {...stylex.props(s.whyMore)}>+{why.length - 1}</span><Icon name="down" px={16} /></button>;
 }
 // the home's value: your guess at its price today (js/23 valueSet23, set_value)
 function ValueCell({ r }: { r: Raw }) {
