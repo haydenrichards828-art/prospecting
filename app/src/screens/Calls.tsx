@@ -363,11 +363,11 @@ const s = stylex.create({
   callNone: { backgroundColor: { default: color.surface, ':hover': color.surface }, color: color.text3, fontSize: size.md, cursor: 'default' },
   strip: { display: 'grid', gap: '2px' },
   reason: { display: 'flex', alignItems: 'center', gap: space.s4, height: '44px', paddingInline: space.s4, backgroundColor: color.surface, fontSize: size.md, fontWeight: 600 },
-  tile: { width: '24px', height: '24px', borderRadius: radius.control, display: 'grid', placeItems: 'center', backgroundColor: color.raised, color: color.warnText, flexShrink: 0 },
+  tile: { width: '24px', height: '24px', borderRadius: radius.control, display: 'grid', placeItems: 'center', backgroundColor: color.later, color: color.onColour, flexShrink: 0 },   /* solid tile like History and Their street */
   grow: { flexGrow: 1, minWidth: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' },
   blocks: { display: 'flex', gap: '2px' },
   block: { width: '10px', height: '6px', borderRadius: '1px', backgroundColor: color.raised2 },
-  blockOn: { backgroundColor: color.doneText },
+  blockOn: { backgroundColor: color.winText },   /* the Appraisal green family, not a separate bright green (Hayden, 14 Dec) */
   note: { minHeight: '72px', flexGrow: 1, resize: 'none', width: '100%', borderWidth: 0, borderRadius: radius.box, backgroundColor: 'transparent', boxShadow: `inset 3px 0 0 ${color.accent}, inset 0 0 0 1px ${color.line}`, color: color.text1, paddingBlock: space.s4, paddingRight: space.s4, paddingLeft: space.s4, fontSize: size.md, fontFamily: 'inherit', lineHeight: 1.45, outline: 'none', flexShrink: 0 },
   spacer: { flexGrow: 0 },   // the notes box takes the room now
   tail: { display: 'grid', gridTemplateColumns: '1fr 56px', gap: '2px' },
