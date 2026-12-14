@@ -1463,6 +1463,10 @@
   flex-grow: 1;
 }
 
+.xpl71m0:not(#\#):not(#\#):not(#\#) {
+  flex-grow: 2.2;
+}
+
 .xgyuaek:not(#\#):not(#\#):not(#\#) {
   flex-grow: 2;
 }
@@ -1553,14 +1557,6 @@
 
 .x1pd3egz:not(#\#):not(#\#):not(#\#) {
   font-weight: inherit;
-}
-
-.x1rnidkh:not(#\#):not(#\#):not(#\#) {
-  grid-auto-columns: minmax(0, 1fr);
-}
-
-.x1mt1orb:not(#\#):not(#\#):not(#\#) {
-  grid-auto-flow: column;
 }
 
 .x1fszliw:not(#\#):not(#\#):not(#\#) {
