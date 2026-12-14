@@ -69,7 +69,7 @@ export function DealBlock({ x, p, onBook, onTheirPrice, onPerson }: { x: Raw; p?
     try { if (!isDemo()) await send('set_value', { property_id: pid, value: v || null }); toast(v ? `Value saved: ${money2(v)}` : 'Value cleared'); } catch (e) { patchPipe(pid, was); toast("Couldn't save the value. " + (e as Error).message); } }
   return <Section title={PLAB[s] || 'Deal'} >
     <div><Facts items={t} joined={acts.length > 0} />
-      {acts.length > 0 && <Results tall items={acts} />}</div>
+      {acts.length > 0 && <Results items={acts} />}   {/* one thin bar, icon beside the word (Hayden, 14 Dec: the appraisal block was too heavy) */}</div>
     {est && <Sheet title="Our estimate" onClose={() => setEst(false)}><EstEdit value={x.value_est} onSave={saveEst} /></Sheet>}
     {form && <ApprForm x={x} p={p} onClose={() => setForm(false)} onSaved={hope => onPerson?.({ expect_price: hope })} />}
     {menu && <Menu at={menu} items={Object.entries(SOURCES).map(([v, label]) => ({ v, label, on: (x.source || 'calls') === v }))} onPick={source} onClose={() => setMenu(null)} />}

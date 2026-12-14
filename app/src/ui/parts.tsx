@@ -305,8 +305,8 @@ export type Meaning = 'nothing' | 'bad' | 'later' | 'lead' | 'win' | 'none';
 const r = stylex.create({
   bar: { display: 'flex', gap: '2px', marginTop: '2px', borderBottomLeftRadius: radius.box, borderBottomRightRadius: radius.box, overflow: 'hidden' },
   alone: { marginTop: 0, borderRadius: radius.box },
-  btn: { flex: '1 1 0', minWidth: 0, height: '40px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: space.s3, borderWidth: 0, color: color.onColour, fontSize: size.sm, fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap', transitionProperty: 'filter, transform', transitionDuration: motion.quick, transitionTimingFunction: motion.ease, ':hover': { filter: 'brightness(1.15)' }, ':active': { transform: 'scale(0.97)' } },
-  tall: { height: '64px', flexDirection: 'column', gap: space.s2, fontSize: size.md, whiteSpace: 'normal', textAlign: 'center', lineHeight: 1.15, paddingInline: space.s2 },
+  btn: { flex: '1 1 auto', minWidth: 0, height: '40px', paddingInline: space.s2, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: space.s2, borderWidth: 0, color: color.onColour, fontSize: size.sm, fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap', transitionProperty: 'filter, transform', transitionDuration: motion.quick, transitionTimingFunction: motion.ease, ':hover': { filter: 'brightness(1.15)' }, ':active': { transform: 'scale(0.97)' } },
+  tall: { flex: '1 1 0', height: '64px', flexDirection: 'column', gap: space.s2, fontSize: size.md, whiteSpace: 'normal', textAlign: 'center', lineHeight: 1.15, paddingInline: space.s2 },
   nothing: { backgroundColor: color.nothing, '--ic': color.nothingText }, bad: { backgroundColor: color.bad, '--ic': color.badText }, later: { backgroundColor: color.later, '--ic': color.laterText },
   lead: { backgroundColor: color.lead, '--ic': color.leadText }, win: { backgroundColor: color.win, '--ic': color.winText }, none: { backgroundColor: color.none, '--ic': color.noneText },
   ic: { color: 'var(--ic)', display: 'flex' },

@@ -229,6 +229,7 @@ export function LeadPanel({ l, store, onClose: close, ctx, onOpen }: { l: Lead; 
         {fact === 'tf' && <TimeframeEdit value={r1.timeframe} onPick={v => saveFact({ timeframe: v }, { timeframe: TFS[v] })} />}
         {fact === 'mo' && <TextEdit value={r1.motivation ?? l.motivation} placeholder="Motivation" onCancel={() => setFact(null)} onSave={v => saveFact({ motivation: v || null }, { motivation: v || undefined })} />}
         {fact === 'pr' && <PriceEdit value={r1.expect_price ? +r1.expect_price : null} onCancel={() => setFact(null)} onSave={v => saveFact({ expect_price: v }, { theirPrice: showMoney(v) || undefined })} />}
+        {!buying && <button type="button" {...stylex.props(bw.also)} onClick={() => setFact('buy')}><Icon name="plus" px={14} />Also buying</button>}   {/* inside Selling, not floating */}
       </Section>}
   </>;
   const buySec = <>
@@ -250,7 +251,6 @@ export function LeadPanel({ l, store, onClose: close, ctx, onOpen }: { l: Lead; 
     {/* three blocks (Hayden, 14 Dec): their sale (Selling, then the appraisal or listing), their purchase (Buying, then matching homes), the work (Tasks, Notes) */}
     {sellSec}
     {dealOn && deal && <DealBlock x={deal} p={r1} onBook={at => setMenu({ at, kind: 'appt' })} onTheirPrice={() => setFact('pr')} onPerson={pt => pt ? store?.patch(l.id, pt) : store?.refresh()} />}
-    {!buyer && !buying && <div {...stylex.props(bw.alsoWrap)}><button type="button" {...stylex.props(bw.also)} onClick={() => setFact('buy')}><Icon name="plus" px={14} />Also buying</button></div>}
     <div {...stylex.props(bw.gap)} />
     {buySec}
     <div {...stylex.props(bw.gap)} />

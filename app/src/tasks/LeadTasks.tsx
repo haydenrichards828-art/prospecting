@@ -22,8 +22,9 @@ export function LeadTasks({ address, property_id }: { address: string; property_
   const start = () => setStarting(true);
   const sheet = starting && <StartSheet tpls={B.tpls} at={{ address, property_id: property_id ?? null }} onClose={() => setStarting(false)} onStarted={() => setStarting(false)} />;
   // no tasks yet: one thin row instead of a heading and an empty box (Hayden, 14 Dec)
-  if (!mine.length) return <div {...stylex.props(s.startWrap)}><button type="button" {...stylex.props(s.startRow)} onClick={start}><Icon name="plus" px={14} />Start a task</button>{sheet}</div>;
-  return <Section title="Tasks" aside={<SectionButton label="Start" onClick={start} />}>
+  // always a Tasks section, so Start a task sits inside it rather than floating (Hayden, 14 Dec)
+  return <Section title="Tasks" aside={mine.length ? <SectionButton label="Start" onClick={start} /> : undefined}>
+    {!mine.length && <button type="button" {...stylex.props(s.startRow)} onClick={start}><Icon name="plus" px={14} />Start a task</button>}
     {mine.map(f => { const h = health(f), next = f.status === 'done' ? '' : holding(f)[0]?.name || '', pct = Math.round(progress(f) / Math.max(1, f.steps.length) * 100);
       return <button key={f.id} {...stylex.props(s.row)} onClick={() => { PENDING.open = f.id; goTasks(); }}>
         <span {...stylex.props(s.icon)}><Icon name={f.icon} px={14} /></span>
