@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { Frame, Brand, NavItem, Grow, MiniToggle, BottomTabs, MoreSheet } from './ui/parts';
+import { Frame, Brand, NavItem, Grow, MiniToggle, BottomTabs, MoreSheet, PanelPop } from './ui/parts';
 import { LeadsList, LeadPanel, LeadFilterButton } from './screens/Leads';
 import { useLeads, onToast, type Act, type Raw } from './live';
 import { Empty, Skeleton, Toast } from './ui/parts';
@@ -97,7 +97,7 @@ export default function App() {
       <NavItem icon="gear" label="Settings" on={tab === 'settings'} onClick={() => go('settings')} />
       <MiniToggle />
     </>}
-    panel={lead ? <LeadPanel l={lead} store={leads} ctx={pick.deal} onClose={close} onOpen={id => setPick({ lead: id })} /> : dealRow && tab !== 'calls' ? <DealPanel x={dealRow} store={leads} onClose={close} onLead={toLead} /> : undefined}>
+    panel={tab === 'board' && (lead || dealRow) ? <PanelPop.Provider value={close}>{lead ? <LeadPanel l={lead} store={leads} ctx={pick.deal} onClose={close} onOpen={id => setPick({ lead: id })} /> : dealRow ? <DealPanel x={dealRow} store={leads} onClose={close} onLead={toLead} /> : null}</PanelPop.Provider> : lead ? <LeadPanel l={lead} store={leads} ctx={pick.deal} onClose={close} onOpen={id => setPick({ lead: id })} /> : dealRow && tab !== 'calls' ? <DealPanel x={dealRow} store={leads} onClose={close} onLead={toLead} /> : undefined}>
     {edit && <ColourEditor onClose={() => setEdit(false)} />}
     {more && <MoreSheet items={moreItems} onClose={() => setMore(false)} />}
     <AddHost allTags={[...new Set((leads.data || []).flatMap(x => x.tags || []))].sort()} onOpenLead={toLead}

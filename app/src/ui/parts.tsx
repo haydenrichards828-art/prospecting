@@ -163,6 +163,8 @@ export const Row = ({ name, place, next, when, late, on, onClick }: { name: stri
 // ---- the person panel ----
 const p = stylex.create({
   panel: { position: 'relative', width: '460px', backgroundColor: color.side, overflow: 'auto', display: 'flex', flexDirection: 'column', gap: '2px' },
+  popShade: { position: 'fixed', inset: 0, zIndex: 38, backgroundColor: 'rgba(0,0,0,.5)' },
+  popBox: { position: 'fixed', zIndex: 39, top: '50%', left: '50%', transform: 'translate(-50%, -50%)', width: 'min(560px, 92vw)', maxHeight: '92vh' },
   panelN: { position: 'fixed', inset: 0, width: '100%', zIndex: 40, backgroundColor: color.bg },
   edge: { position: 'absolute', left: 0, top: 0, bottom: 0, width: '6px', cursor: 'col-resize', zIndex: 5, backgroundColor: { default: 'transparent', ':hover': color.accent } },
   top: { paddingBlock: space.s5, paddingInline: space.s5, display: 'flex', flexDirection: 'column', gap: space.s2, backgroundColor: color.bg },
@@ -230,7 +232,12 @@ const subs = new Set<() => void>();
 const setSize = (n: typeof psz) => { psz = n; try { localStorage.setItem(K, String(Math.round(n.w))); localStorage.setItem(K + 'f', n.full ? '1' : ''); } catch { /* private mode */ } subs.forEach(f => f()); };
 export function usePanelSize() { const [, tick] = useState(0); useEffect(() => { const f = () => tick(t => t + 1); subs.add(f); addEventListener('resize', f); return () => { subs.delete(f); removeEventListener('resize', f); }; }, []); return psz; }
 export const toggleFull = () => { const m = innerWidth - SIDE; setSize({ full: !psz.full, w: !psz.full || psz.w <= m - ROOM ? psz.w : STD }); };
+// On the Pipeline board a person opens in a centred box over the board, not a side panel (Hayden, 14 Dec: the side
+// panel takes too much room there). The board sets this; tapping outside or Escape closes it.
+export const PanelPop = createContext<null | (() => void)>(null);
 export function Panel({ children }: { children: ReactNode }) {
+  const pop = useContext(PanelPop);
+  useEffect(() => { if (!pop) return; const k = (e: KeyboardEvent) => { if (e.key === 'Escape' && !(e.target as HTMLElement).closest?.('input,textarea,[role=dialog]')) pop(); }; addEventListener('keydown', k); return () => removeEventListener('keydown', k); }, [pop]);
   const sz = usePanelSize(), m = innerWidth - SIDE, part = Math.max(MIN, Math.min(sz.w, m - ROOM)), last = useRef(0);
   function drag(e: React.PointerEvent<HTMLDivElement>) { if (e.button) return; e.preventDefault();
     const now = Date.now(); if (now - last.current < 400) { last.current = 0; setSize({ w: STD, full: false }); return; } last.current = now;
@@ -239,6 +246,7 @@ export function Panel({ children }: { children: ReactNode }) {
     const up = () => { h.removeEventListener('pointermove', mv); h.removeEventListener('pointerup', up); h.removeEventListener('pointercancel', up); };
     h.addEventListener('pointermove', mv); h.addEventListener('pointerup', up); h.addEventListener('pointercancel', up); }
   if (matchMedia('(max-width: 700px)').matches) return <aside {...stylex.props(p.panel, p.panelN)}>{children}</aside>;
+  if (pop) return <><div {...stylex.props(p.popShade)} onClick={pop} /><aside {...stylex.props(p.panel, p.popBox)}>{children}</aside></>;
   return <aside {...stylex.props(p.panel)} style={{ width: sz.full ? m : part }}>
     <div {...stylex.props(p.edge)} role="separator" aria-orientation="vertical" aria-label="Resize lead panel" onPointerDown={drag} />{children}</aside>;
 }

@@ -648,6 +648,10 @@
   aspect-ratio: 16 / 9;
 }
 
+.xcpsgoo:not(#\#):not(#\#):not(#\#) {
+  background-color: #00000080;
+}
+
 .xjbqb8w:not(#\#):not(#\#):not(#\#) {
   background-color: #0000;
 }
@@ -1848,6 +1852,14 @@
   z-index: 30;
 }
 
+.x1rqavoe:not(#\#):not(#\#):not(#\#) {
+  z-index: 38;
+}
+
+.x1orn75v:not(#\#):not(#\#):not(#\#) {
+  z-index: 39;
+}
+
 .xf5e64p:not(#\#):not(#\#):not(#\#) {
   z-index: 40;
 }
@@ -2552,6 +2564,10 @@
   max-height: 88vh;
 }
 
+.xycw5lm:not(#\#):not(#\#):not(#\#):not(#\#) {
+  max-height: 92vh;
+}
+
 .x12ajvvl:not(#\#):not(#\#):not(#\#):not(#\#) {
   max-height: calc(100vh - 32px);
 }
@@ -3000,6 +3016,10 @@
   top: 4px;
 }
 
+.xwa60dl:not(#\#):not(#\#):not(#\#):not(#\#) {
+  top: 50%;
+}
+
 .x1ng4z2i:not(#\#):not(#\#):not(#\#):not(#\#) {
   top: 56px;
 }
@@ -3206,6 +3226,10 @@
 
 .x1b7x6b7:not(#\#):not(#\#):not(#\#):not(#\#) {
   width: min(560px, 48%);
+}
+
+.xql66rd:not(#\#):not(#\#):not(#\#):not(#\#) {
+  width: min(560px, 92vw);
 }
 
 .x18nlu7x:not(#\#):not(#\#):not(#\#):not(#\#) {
