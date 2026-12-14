@@ -202,6 +202,9 @@ const p = stylex.create({
   callRow: { display: 'grid', gridTemplateColumns: '1fr 44px', gap: space.s1, marginTop: space.s4 },
   call: { height: '44px', display: 'flex', alignItems: 'center', justifyContent: 'center', textDecoration: 'none', gap: space.s3, borderWidth: 0, borderRadius: 0, backgroundColor: { default: color.accent, ':hover': color.accentHover }, color: color.onColour, fontSize: size.md, fontWeight: 650, fontVariantNumeric: 'tabular-nums', cursor: 'pointer', ...press },
   msg: { height: '44px', display: 'grid', placeItems: 'center', textDecoration: 'none', borderWidth: 0, borderRadius: radius.control, backgroundColor: { default: color.raised, ':hover': color.raised2 }, color: color.text1, cursor: 'pointer', ...press },
+  secTitleOn: { display: 'inline-flex', alignItems: 'center', gap: space.s3, color: color.text1, fontWeight: 600 },
+  secTile: { width: '24px', height: '24px', display: 'grid', placeItems: 'center', color: color.onColour, flexShrink: 0 },
+  st_lead: { backgroundColor: color.lead }, st_win: { backgroundColor: color.win }, st_later: { backgroundColor: color.later }, st_accent: { backgroundColor: color.accent }, st_nothing: { backgroundColor: color.nothing },
   section: { paddingInline: space.s5, paddingBlock: space.s5, backgroundColor: color.bg, display: 'flex', flexDirection: 'column', gap: space.s3 },
   secHead: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', height: '20px' },
   secTitle: { fontSize: size.sm, fontWeight: 600, color: color.text2 },
@@ -231,8 +234,11 @@ export function PanelTop({ name, role, status, statusColor, address, spoke, phon
     <div {...stylex.props(p.callRow)}><a {...stylex.props(p.call)} href={tel ? `tel:${tel}` : undefined}><Icon name="phone" px={16} />{phone || 'No number'}</a><a {...stylex.props(p.msg)} href={tel ? `sms:${tel}` : undefined} aria-label="Text them"><Icon name="msg" /></a></div>
   </div>;
 }
-export const Section = ({ title, aside, children }: { title: string; aside?: ReactNode; children: ReactNode }) =>
-  <section {...stylex.props(p.section)}><div {...stylex.props(p.secHead)}><span {...stylex.props(p.secTitle)}>{title}</span>{aside && <span {...stylex.props(p.secAside)}>{aside}</span>}</div>{children}</section>;
+// section headings like the dial screen's: a small solid colour tile with an icon, then a bold white title (Hayden, 14 Dec)
+const SEC_ICON: Record<string, [string, 'lead' | 'win' | 'later' | 'accent' | 'nothing']> = { Appraisal: ['house', 'win'], Listing: ['star', 'later'], Sale: ['tag', 'win'], 'What we know': ['user', 'lead'],
+  Tasks: ['check', 'accent'], Notes: ['msg', 'nothing'], 'Matching Dignam homes': ['house', 'later'], 'Their details': ['pencil', 'accent'] };
+export const Section = ({ title, aside, children }: { title: string; aside?: ReactNode; children: ReactNode }) => { const ic = SEC_ICON[title];
+  return <section {...stylex.props(p.section)}><div {...stylex.props(p.secHead)}><span {...stylex.props(p.secTitle, !!ic && p.secTitleOn)}>{ic && <i {...stylex.props(p.secTile, p['st_' + ic[1] as 'st_lead'])}><Icon name={ic[0]} px={14} /></i>}{title}</span>{aside && <span {...stylex.props(p.secAside)}>{aside}</span>}</div>{children}</section>; };
 // how many of the four facts are known: a row of small blocks filling in, then the count (Hayden's taste: progress as blocks)
 export const Known = ({ n, of }: { n: number; of: number }) => <><span {...stylex.props(p.pips)} aria-hidden="true">{Array.from({ length: of }, (_, i) => <i key={i} {...stylex.props(p.pip, i < n && p.pipOn)} />)}</span>{n} of {of}</>;
 export const SectionButton = ({ label, onClick }: { label: string; onClick: () => void }) => <button {...stylex.props(p.secBtn)} onClick={onClick}>{label}</button>;

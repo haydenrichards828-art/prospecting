@@ -20,7 +20,7 @@ const rel = (iso: string) => { const n = dueIn(sydInput(new Date(iso)).slice(0, 
 const days = (n: number) => n === 1 ? '1 day' : n + ' days';
 const ago = (k: string) => { const n = -dueIn(k); return n <= 0 ? 'Today' : n === 1 ? 'Yesterday' : n < 7 ? `${n} days ago` : n < 30 ? `${Math.round(n / 7)} week${Math.round(n / 7) > 1 ? 's' : ''} ago` : `${Math.round(n / 30.4)} month${Math.round(n / 30.4) > 1 ? 's' : ''} ago`; };
 export const PLAB: Record<string, string> = { appraisal: 'Appraisal', listed: 'Listing', sold: 'Sold', withdrawn: 'Withdrawn', listed_other: 'Listed elsewhere', lost: 'Lost', no_decision: 'No decision' };
-const RIC: Record<string, string> = { listed: 'star', sold: 'star', appraisal: 'check', listed_other: 'house', withdrawn: 'back', no_decision: 'clock', lost: 'x' };
+const RIC: Record<string, string> = { listed: 'star', sold: 'tag', appraisal: 'check', listed_other: 'house', withdrawn: 'ban', no_decision: 'clock', lost: 'x' };
 const RES: Record<string, Meaning> = { listed: 'win', sold: 'win', appraisal: 'win', listed_other: 'none', withdrawn: 'none', no_decision: 'nothing', lost: 'bad' };
 export const ON_DEAL = ['Appraisal Booked', 'Appraisal', 'Listed', 'Sold', 'Listed Elsewhere'];
 
@@ -34,7 +34,8 @@ export function DealBlock({ x, p, onBook, onTheirPrice, onPerson }: { x: Raw; p?
   if (s === 'appraisal' && !x.appraised_on) {
     const at = x.appt_at, late = apprNoResult(x) || p?.status === 'Appraisal';
     if (at || !late) t.push(at ? { icon: 'cal', label: late ? 'Booked' : 'Booked, ' + rel(at).toLowerCase(), value: apptTxt(at), tone: rel(at) === 'Today' && !late ? 'today' : undefined, onClick: onBook } : { icon: 'cal', label: 'Booked', value: 'Add time', tone: 'add', onClick: onBook });
-    if (late) t.push({ icon: 'chart', label: 'Our price', value: price || 'Add', tone: price ? undefined : 'add', onClick: apForm });   // was Result / Add the result next to the result buttons, which read as two ways to do one thing (Hayden, 14 Dec)
+    if (late) t.push({ icon: 'chart', label: 'Our price', value: price || 'Add', tone: price ? undefined : 'add', onClick: apForm });
+    if (late) { const hope = +(p?.expect_price || x.expect_price) || 0; t.push({ icon: 'trend', label: 'Their price', value: hope ? money2(hope) : 'Add', tone: hope ? undefined : 'add', onClick: onTheirPrice || apForm }); }   // both prices side by side (Hayden, 14 Dec)   // was Result / Add the result next to the result buttons, which read as two ways to do one thing (Hayden, 14 Dec)
     else t.push({ icon: 'trend', label: 'Our estimate', value: x.value_est ? money2(+x.value_est) : 'Add', tone: x.value_est ? undefined : 'add', onClick: () => setEst(true) });
   } else if (s === 'appraisal') {
     const hope = +(p?.expect_price || x.expect_price) || 0, top = +(x.appr_high || x.appr_low) || 0, over = hope && top && hope > top ? Math.round((hope - top) / top * 100) : 0;

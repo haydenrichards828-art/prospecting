@@ -14,7 +14,10 @@ export const goTasks = () => { dispatchEvent(new Event('v2gotasks')); setTimeout
 export function LeadTasks({ address, property_id }: { address: string; property_id?: number | null }) {
   const B = useBoards(), a = norm(address);
   const mine = B.flows.filter(f => f.status !== 'archived' && ((property_id && f.property_id === property_id) || (a && norm(f.address).startsWith(a.split(' ').slice(0, 3).join(' ')))));
-  return <Section title="Tasks" aside={<SectionButton label="Start" onClick={() => { PENDING.start = { address, property_id: property_id ?? null }; goTasks(); }} />}>
+  const start = () => { PENDING.start = { address, property_id: property_id ?? null }; goTasks(); };
+  // no tasks yet: one thin row instead of a heading and an empty box (Hayden, 14 Dec)
+  if (!mine.length) return <div {...stylex.props(s.startWrap)}><button type="button" {...stylex.props(s.startRow)} onClick={start}><Icon name="plus" px={14} />Start a task</button></div>;
+  return <Section title="Tasks" aside={<SectionButton label="Start" onClick={start} />}>
     {mine.map(f => { const h = health(f), next = f.status === 'done' ? '' : holding(f)[0]?.name || '', pct = Math.round(progress(f) / Math.max(1, f.steps.length) * 100);
       return <button key={f.id} {...stylex.props(s.row)} onClick={() => { PENDING.open = f.id; goTasks(); }}>
         <span {...stylex.props(s.icon)}><Icon name={f.icon} px={14} /></span>
@@ -34,5 +37,7 @@ const s = stylex.create({
   dot: { width: '8px', height: '8px', borderRadius: '50%', display: 'block' },
   d_ok: { backgroundColor: color.done }, d_bad: { backgroundColor: color.late }, d_warn: { backgroundColor: color.warn }, d_done: { backgroundColor: color.text4 },
   prog: { display: 'inline-flex', alignItems: 'center', gap: space.s2, fontSize: size.xs, color: color.text3, width: '52px', justifyContent: 'flex-end', flexShrink: 0 },
+  startWrap: { paddingInline: space.s5, paddingBlock: space.s2 },
+  startRow: { width: '100%', height: '36px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: space.s2, borderWidth: 0, backgroundColor: { default: color.surface, ':hover': color.hover }, color: color.accentText, fontFamily: 'inherit', fontSize: size.sm, fontWeight: 600, cursor: 'pointer' },
   none: { display: 'block', padding: space.s4, backgroundColor: color.surface, color: color.text3, fontSize: size.sm },
 });
