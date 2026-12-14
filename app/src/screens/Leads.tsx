@@ -225,7 +225,7 @@ export function LeadPanel({ l, store, onClose: close, ctx, onOpen }: { l: Lead; 
     {askNode}
     {dealOn && deal && <DealBlock x={deal} p={r1} onBook={at => setMenu({ at, kind: 'appt' })} onTheirPrice={() => setFact('pr')} onPerson={pt => pt ? store?.patch(l.id, pt) : store?.refresh()} />}
     <Section title="What we know">
-      {(() => { const priceInDeal = dealOn && deal?.stage === 'appraisal';   // the appraisal shows their price beside ours
+      {(() => { const priceInDeal = false;   // the appraisal shows their price beside ours
         const all = [{ k: 'tf' as const, icon: 'clock', label: 'Timeframe', value: l.timeframe }, { k: 'mo' as const, icon: 'flag', label: 'Motivation', value: l.motivation },
           ...(priceInDeal ? [] : [{ k: 'pr' as const, icon: 'trend', label: 'Their price', value: l.theirPrice }]), { k: 'buy' as const, icon: 'house', label: 'Wants to buy', value: l.wants }];
         const has = all.filter(f => f.value), none = all.filter(f => !f.value);

@@ -288,10 +288,10 @@ const t = stylex.create({
 export type Fact = { icon: string; label: string; value?: string; tone?: 'add' | 'bad' | 'today'; wide?: boolean; on?: boolean; onClick?: (el: HTMLElement) => void };
 export const Facts = ({ items, joined }: { items: Fact[]; joined?: boolean }) =>
   <div {...stylex.props(t.grid, items.length === 3 && t.three, joined && t.joined)}>{items.map(x =>
-    x.onClick ? <button key={x.label} {...stylex.props(t.tile, x.wide && t.wide, x.on && t.tileOn)} onClick={e => x.onClick!(e.currentTarget)} aria-expanded={!!x.on}>
+    x.onClick ? <button key={x.label} {...stylex.props(t.tile, (x.wide || items.length === 1) && t.wide, x.on && t.tileOn)} onClick={e => x.onClick!(e.currentTarget)} aria-expanded={!!x.on}>
       <span><span {...stylex.props(t.label)}>{x.label}</span><span {...stylex.props(t.value, x.tone === 'add' && t.add, x.tone === 'bad' && t.bad, x.tone === 'today' && t.today, !x.value && t.add)}>{x.value || 'Add'}</span></span></button>
     // a fact you can't change is plain text, not a button that does nothing (Hayden, 14 Dec: buttons that didn't work)
-    : <div key={x.label} {...stylex.props(t.tile, t.still, x.wide && t.wide)}><span><span {...stylex.props(t.label)}>{x.label}</span><span {...stylex.props(t.value, x.tone === 'bad' && t.bad, x.tone === 'today' && t.today)}>{x.value || ''}</span></span></div>)}</div>;
+    : <div key={x.label} {...stylex.props(t.tile, t.still, (x.wide || items.length === 1) && t.wide)}><span><span {...stylex.props(t.label)}>{x.label}</span><span {...stylex.props(t.value, x.tone === 'bad' && t.bad, x.tone === 'today' && t.today)}>{x.value || ''}</span></span></div>)}</div>;
 
 // ---- results: one joined bar, negatives left and positives right (hard rule) ----
 // Every result has one meaning, and each meaning one tint everywhere in the app (Hayden, 11 Dec: "tinting like this

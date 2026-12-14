@@ -35,13 +35,10 @@ export function DealBlock({ x, p, onBook, onTheirPrice, onPerson }: { x: Raw; p?
     const at = x.appt_at, late = apprNoResult(x) || p?.status === 'Appraisal';
     if (at || !late) t.push(at ? { icon: 'cal', label: late ? 'Booked' : 'Booked, ' + rel(at).toLowerCase(), value: apptTxt(at), tone: rel(at) === 'Today' && !late ? 'today' : undefined, onClick: onBook } : { icon: 'cal', label: 'Booked', value: 'Add time', tone: 'add', onClick: onBook });
     if (late) t.push({ icon: 'chart', label: 'Our price', value: price || 'Add', tone: price ? undefined : 'add', onClick: apForm });
-    if (late) { const hope = +(p?.expect_price || x.expect_price) || 0; t.push({ icon: 'trend', label: 'Their price', value: hope ? money2(hope) : 'Add', tone: hope ? undefined : 'add', onClick: onTheirPrice || apForm }); }   // both prices side by side (Hayden, 14 Dec)   // was Result / Add the result next to the result buttons, which read as two ways to do one thing (Hayden, 14 Dec)
     else t.push({ icon: 'trend', label: 'Our estimate', value: x.value_est ? money2(+x.value_est) : 'Add', tone: x.value_est ? undefined : 'add', onClick: () => setEst(true) });
-  } else if (s === 'appraisal') {
+  } else if (s === 'appraisal') {   // just Our price (Hayden, 14 Dec: "we just need our price nothing else"); Gap and Deciding by stay in How did it go
     const hope = +(p?.expect_price || x.expect_price) || 0, top = +(x.appr_high || x.appr_low) || 0, over = hope && top && hope > top ? Math.round((hope - top) / top * 100) : 0;
     t.push({ icon: 'chart', label: 'Our price', value: price || 'Add', tone: price ? undefined : 'add', onClick: apForm });
-    t.push({ icon: 'trend', label: 'Gap', value: !hope ? 'Add their price' : !top ? 'Add our price' : over ? `+${money2(hope - top)} (${over}%)` : 'Within our price', tone: !hope || !top ? 'add' : over > 10 ? 'bad' : undefined, onClick: !hope ? (onTheirPrice || apForm) : apForm });
-    t.push({ icon: 'flag', label: 'Deciding by', value: x.decide_by ? day(x.decide_by) : 'Add', tone: !x.decide_by ? 'add' : x.decide_by < todayK() ? 'bad' : undefined, onClick: apForm });
   } else if (s === 'listed') { const n = x.listed_at ? Math.max(0, Math.round((Date.now() - Date.parse(x.listed_at)) / 864e5)) : null;
     const last = [p?.last_contact, x.last_call && sydInput(new Date(x.last_call)).slice(0, 10)].filter(Boolean).sort().pop() as string | undefined, q = last ? Math.round((Date.now() - Date.parse(last + 'T12:00:00')) / 864e5) : null;
     t.push({ icon: 'star', label: 'On market', value: n == null ? 'Not known' : days(n) });
