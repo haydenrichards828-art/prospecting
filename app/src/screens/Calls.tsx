@@ -188,9 +188,10 @@ function Home({ r, rooms }: { r: Raw; rooms: [string, number, string][] }) {
     {big && <div {...stylex.props(s.zoom)} onClick={() => setBig(false)} role="dialog" aria-label={`Photo of ${r.street_address || 'the house'}`} onKeyDown={e => { if (e.key === 'Escape') setBig(false); }}><img src={showSv ? sv!.url : aerialUrl(r, 1280, 880)} alt="" {...stylex.props(s.zoomImg)} /></div>}
     {/* the house in one joined strip (Hayden, 14 Dec): rooms, value and sale side by side in equal cells, split by thin lines */}
     <div {...stylex.props(s.cells)}>
-      {rooms.map(([i, n, l]) => <div key={i} {...stylex.props(s.cell)} aria-label={`${n} ${l === 'bath' ? 'baths' : l === 'car' ? 'cars' : 'beds'}`}><b {...stylex.props(s.cellV, s.cellLi)}><Icon name={i} px={18} />{n}</b></div>)}
+      {/* rooms share one cell once the strip is full (Hayden, 14 Dec) */}
+      {xs.length >= 2 ? rooms.length > 0 && <div {...stylex.props(s.cell, s.cellRooms)} aria-label={rooms.map(([, n, l]) => `${n} ${l === 'bath' ? 'baths' : l === 'car' ? 'cars' : 'beds'}`).join(', ')}>{rooms.map(([i, n]) => <b key={i} {...stylex.props(s.cellV, s.cellLi)}><Icon name={i} px={18} />{n}</b>)}</div>
+        : rooms.map(([i, n, l]) => <div key={i} {...stylex.props(s.cell)} aria-label={`${n} ${l === 'bath' ? 'baths' : l === 'car' ? 'cars' : 'beds'}`}><b {...stylex.props(s.cellV, s.cellLi)}><Icon name={i} px={18} />{n}</b></div>)}
       <ValueCell r={r} />
-      {bd && <div {...stylex.props(s.cell)}><span {...stylex.props(s.cellL)}>Bought</span><b {...stylex.props(s.cellV)}>{bp ? price2(bp) : 'Undisclosed'}</b><em {...stylex.props(s.cellS)}>{String(bd).slice(0, 4)}{yrsSince(bd) != null ? ` · ${yrsSince(bd)} yrs` : ''}</em></div>}
       {xs.map(([l, v, sub, hot]) => <div key={l} {...stylex.props(s.cell)}><span {...stylex.props(s.cellL)}>{l}</span><b {...stylex.props(s.cellV)}>{v}</b>{sub && <em {...stylex.props(s.cellS, hot && s.hot)}>{sub}</em>}</div>)}
     </div>
     <Sec icon="phone" tone="accent" title="History" n={tl.length}>
@@ -220,7 +221,7 @@ function ValueCell({ r }: { r: Raw }) {
     <span {...stylex.props(s.cellL)}>Value</span><b {...stylex.props(s.cellV, !r.value_est && s.add)}>{r.value_est ? price2(r.value_est) : 'Add'}</b>{r.value_est && r.value_at && <em {...stylex.props(s.cellS)}>Set {dayMon(r.value_at)}</em>}</button>;
 }
 const Sec = ({ icon, tone, title, n, children }: { icon: string; tone: 'accent' | 'win' | 'later' | 'lead'; title: string; n?: number; children: React.ReactNode }) =>
-  <section {...stylex.props(s.sec)}><span {...stylex.props(s.secHead)}><i {...stylex.props(s.secTile, s[tone])}><Icon name={icon} px={14} /></i>{title}{n !== undefined && n > 2 && <span {...stylex.props(s.dim)}>{n}</span>}</span>{children}</section>;
+  <section {...stylex.props(s.sec)}><span {...stylex.props(s.secHead)}><i {...stylex.props(s.secTile, s[tone])}><Icon name={icon} px={14} /></i>{title}</span>{children}</section>;
 
 // ---- the list: pick who to call (js/02 drawList2, js/22 the rail as one list with dropdowns) ----
 const R22 = 'dp_r22';
@@ -393,7 +394,7 @@ const s = stylex.create({
   cell: { display: 'flex', flexDirection: 'column', flexGrow: 1, flexBasis: '96px', minWidth: 0, justifyContent: 'center', gap: space.s1, minHeight: '64px', paddingInline: space.s5, backgroundColor: color.surface, textAlign: 'left', borderWidth: 0, color: color.text1, fontFamily: 'inherit' },
   cellBtn: { cursor: 'pointer', backgroundColor: { default: color.surface, ':hover': color.hover } },
   cellEdit: { boxShadow: `inset 3px 0 0 ${color.accent}` },
-  cellL: { fontSize: size.xs, color: color.text3 }, cellLi: { display: 'flex', alignItems: 'center', gap: space.s3, color: color.text1 },
+  cellL: { fontSize: size.xs, color: color.text3 }, cellRooms: { flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-start', gap: space.s5, flexBasis: '200px' }, cellLi: { display: 'flex', alignItems: 'center', gap: space.s3, color: color.text1 },
   cellV: { fontSize: size.md, fontWeight: 600, fontVariantNumeric: 'tabular-nums' },
   cellS: { fontSize: size.xs, color: color.text2, fontStyle: 'normal', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' },
   hot: { color: color.winText }, add: { color: color.accentText },

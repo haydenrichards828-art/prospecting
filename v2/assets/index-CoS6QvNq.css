@@ -1269,6 +1269,10 @@
   flex-basis: 0;
 }
 
+.xjpgo6f:not(#\#):not(#\#):not(#\#) {
+  flex-basis: 200px;
+}
+
 .x16db5w7:not(#\#):not(#\#):not(#\#) {
   flex-basis: 36%;
 }
@@ -1283,6 +1287,10 @@
 
 .xdt5ytf:not(#\#):not(#\#):not(#\#) {
   flex-direction: column;
+}
+
+.x1q0g3np:not(#\#):not(#\#):not(#\#) {
+  flex-direction: row;
 }
 
 .x1c4vz4f:not(#\#):not(#\#):not(#\#) {
