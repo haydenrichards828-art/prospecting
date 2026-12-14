@@ -47,15 +47,23 @@ export function StepPanel({ f, x, onClose, onOpenFlow, stuckNow, inline, focus, 
     {lk === 'stuck' && !ed.tpl && <div {...stylex.props(s.stuckBox)}><Icon name="warn" px={14} />{x.reason || 'Urgent'}</div>}
     {lk === 'waiting' && !ed.tpl && si > 0 && <div {...stylex.props(s.banner)}><Icon name="clock" px={14} />Starts when {stageName(rs[si - 1], si - 1)} is done</div>}
 
-    <Sec title="Checklist">
-      {checks.map(c => <div key={c.id} {...stylex.props(s.chk)}>
-        <button {...stylex.props(s.tick, c.done && s.tickOn)} aria-label={c.done ? `Untick ${c.name}` : `Tick ${c.name}`} disabled={ed.tpl} onClick={() => { const nc = checks.map(y => y.id === c.id ? { ...y, done: !y.done || undefined } : y); setChecks(nc);
-          if (!ed.tpl && lk !== 'doing' && nc.some(y => y.done) && (lk === 'ready' || lk === 'needsfile')) stepAct(f, x.id, { state: 'doing' }); }}>{c.done && <Icon name="check" px={11} />}</button>
-        <span {...stylex.props(s.chkName, c.done && s.dim)}>{c.name}</span>
-        <button {...stylex.props(s.relX)} aria-label={`Remove ${c.name}`} onClick={() => setChecks(checks.filter(y => y.id !== c.id))}><Icon name="x" px={11} /></button></div>)}
-      <input {...stylex.props(u.ghostIn)} value={chk} maxLength={120} placeholder="Add an item, then Enter" aria-label="Add a checklist item" onChange={e => setChk(e.target.value)}
-        onKeyDown={e => { if (e.key === 'Enter' && chk.trim()) { setChecks([...checks, { id: 'c' + Date.now().toString(36), name: chk.trim() }]); setChk(''); } }} />
-    </Sec>
+    {/* 14 Dec: the checklist as one tidy list: progress beside the title, square ticks that go green, done items
+        crossed out, remove only shows strongly on hover, and the add row lines up with the items under a plus. */}
+    <div {...stylex.props(s.sec)}>
+      <div {...stylex.props(s.secHead)}><span {...stylex.props(u.lab)}>Checklist</span>
+        {checks.length > 0 && <span {...stylex.props(s.prog)}><span {...stylex.props(s.progBar)}><i {...stylex.props(s.progFill)} style={{ width: `${Math.round(100 * checks.filter(c => c.done).length / checks.length)}%` }} /></span>
+          <span {...stylex.props(s.progN, checks.every(c => c.done) && s.progAll)}>{checks.filter(c => c.done).length} of {checks.length}</span></span>}</div>
+      <div {...stylex.props(s.chkList)}>
+        {checks.map(c => <div key={c.id} {...stylex.props(s.chk)}>
+          <button {...stylex.props(s.tick, c.done && s.tickOn)} aria-label={c.done ? `Untick ${c.name}` : `Tick ${c.name}`} disabled={ed.tpl} onClick={() => { const nc = checks.map(y => y.id === c.id ? { ...y, done: !y.done || undefined } : y); setChecks(nc);
+            if (!ed.tpl && lk !== 'doing' && nc.some(y => y.done) && (lk === 'ready' || lk === 'needsfile')) stepAct(f, x.id, { state: 'doing' }); }}>{c.done && <Icon name="check" px={12} />}</button>
+          <span {...stylex.props(s.chkName, c.done && s.chkDone)}>{c.name}</span>
+          <button {...stylex.props(s.relX, s.chkX)} aria-label={`Remove ${c.name}`} onClick={() => setChecks(checks.filter(y => y.id !== c.id))}><Icon name="x" px={12} /></button></div>)}
+        <label {...stylex.props(s.chk, s.addRow)}><span {...stylex.props(s.addPlus)}><Icon name="plus" px={12} /></span>
+          <input {...stylex.props(s.addIn)} value={chk} maxLength={120} placeholder="Add an item" aria-label="Add a checklist item" onChange={e => setChk(e.target.value)}
+            onKeyDown={e => { if (e.key === 'Enter' && chk.trim()) { setChecks([...checks, { id: 'c' + Date.now().toString(36), name: chk.trim() }]); setChk(''); } }} /></label>
+      </div>
+    </div>
 
     {!ed.tpl && <StepFiles f={f} x={x} />}
 
@@ -138,12 +146,25 @@ const s = stylex.create({
   addLink: { height: '26px', paddingInline: space.s2, borderWidth: 0, backgroundColor: { default: 'transparent', ':hover': color.hover }, color: color.accentText, fontSize: size.sm, fontWeight: 600, fontFamily: 'inherit', cursor: 'pointer' },
   tog: { display: 'inline-flex', alignItems: 'center', gap: space.s1, height: '28px', paddingInline: space.s3, borderWidth: '1px', borderStyle: 'solid', borderColor: color.line, backgroundColor: { default: 'transparent', ':hover': color.hover }, color: color.text3, fontSize: size.sm, fontWeight: 600, fontFamily: 'inherit', cursor: 'pointer' },
   togOn: { backgroundColor: { default: color.raised2, ':hover': color.raised2 }, borderColor: color.text3, color: color.text1 },
+  chkList: { display: 'flex', flexDirection: 'column', borderTopWidth: '1px', borderTopStyle: 'solid', borderTopColor: color.line },
+  chk: { display: 'flex', alignItems: 'center', gap: space.s3, minHeight: '36px', paddingInline: space.s2, borderBottomWidth: '1px', borderBottomStyle: 'solid', borderBottomColor: color.line,
+    backgroundColor: { default: 'transparent', ':hover': color.hover }, transitionProperty: 'background-color', transitionDuration: '120ms' },
+  tick: { width: '18px', height: '18px', flexShrink: 0, display: 'grid', placeItems: 'center', borderWidth: 0, borderRadius: '4px', padding: 0, backgroundColor: { default: 'transparent', ':hover': color.raised2 },
+    boxShadow: `inset 0 0 0 1.5px ${color.text3}`, color: color.onColour, cursor: 'pointer', transitionProperty: 'background-color, box-shadow, transform', transitionDuration: '150ms', transform: { default: 'scale(1)', ':active': 'scale(0.88)' } },
+  tickOn: { backgroundColor: { default: color.done, ':hover': color.done }, boxShadow: `inset 0 0 0 1.5px ${color.done}` },
+  chkName: { flexGrow: 1, minWidth: 0, fontSize: size.sm, color: color.text1, overflowWrap: 'anywhere', transitionProperty: 'color', transitionDuration: '150ms' },
+  chkDone: { color: color.text3, textDecorationLine: 'line-through', textDecorationColor: color.text4 },
+  chkX: { opacity: { default: 0.35, ':hover': 1, ':focus-visible': 1 } },
+  addRow: { cursor: 'text', borderBottomWidth: 0 },
+  addPlus: { width: '18px', height: '18px', flexShrink: 0, display: 'grid', placeItems: 'center', borderRadius: '4px', boxShadow: `inset 0 0 0 1.5px ${color.line}`, color: color.text3 },
+  addIn: { flexGrow: 1, minWidth: 0, height: '34px', padding: 0, borderWidth: 0, outline: 'none', backgroundColor: 'transparent', color: color.text1, fontSize: size.sm, fontFamily: 'inherit', '::placeholder': { color: color.text3 } },
+  prog: { display: 'inline-flex', alignItems: 'center', gap: space.s2 },
+  progBar: { width: '56px', height: '4px', borderRadius: '2px', backgroundColor: color.raised2, overflow: 'hidden' },
+  progFill: { display: 'block', height: '100%', backgroundColor: color.done, transitionProperty: 'width', transitionDuration: '300ms', transitionTimingFunction: 'cubic-bezier(0.23, 1, 0.32, 1)' },
+  progN: { fontSize: size.xs, fontWeight: 600, color: color.text3, fontVariantNumeric: 'tabular-nums' },
+  progAll: { color: color.winText },
   sec: { display: 'flex', flexDirection: 'column', gap: space.s1 },
   secHead: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', height: '26px' },
-  chk: { display: 'flex', alignItems: 'center', gap: space.s3, minHeight: '32px' },
-  tick: { width: '18px', height: '18px', flexShrink: 0, display: 'grid', placeItems: 'center', borderWidth: 0, borderRadius: '50%', padding: 0, backgroundColor: 'transparent', boxShadow: `inset 0 0 0 2px ${color.text4}`, color: color.onColour, cursor: 'pointer' },
-  tickOn: { backgroundColor: color.done, boxShadow: 'none' },
-  chkName: { flexGrow: 1, minWidth: 0, fontSize: size.sm },
   note: { borderWidth: 0, outline: 'none', backgroundColor: color.surface, color: color.text1, fontSize: size.sm, fontFamily: 'inherit', paddingBlock: space.s3, paddingLeft: space.s3, paddingRight: space.s3, resize: 'none', lineHeight: 1.5 },
   del: { alignSelf: 'flex-start', display: 'inline-flex', alignItems: 'center', gap: space.s2, height: '28px', paddingInline: space.s2, borderWidth: 0, backgroundColor: { default: 'transparent', ':hover': color.hover }, color: color.badText, fontSize: size.sm, fontFamily: 'inherit', cursor: 'pointer' },
   dim: { color: color.text3 },
