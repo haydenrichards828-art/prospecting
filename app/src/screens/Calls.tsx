@@ -186,8 +186,9 @@ function Home({ r, rooms }: { r: Raw; rooms: [string, number, string][] }) {
         <button {...stylex.props(s.svB, mode === 'ae' && s.svOn)} aria-pressed={mode === 'ae'} onClick={() => setMode('ae')}>Aerial</button></span>}
       <a {...stylex.props(s.maps)} href={mapsUrl(r)} target="_blank" rel="noopener" aria-label="Open in Google Maps" title="Google Maps"><Icon name="ext" px={16} /></a></div>
     {big && <div {...stylex.props(s.zoom)} onClick={() => setBig(false)} role="dialog" aria-label={`Photo of ${r.street_address || 'the house'}`} onKeyDown={e => { if (e.key === 'Escape') setBig(false); }}><img src={showSv ? sv!.url : aerialUrl(r, 1280, 880)} alt="" {...stylex.props(s.zoomImg)} /></div>}
-    {rooms.length > 0 && <div {...stylex.props(s.facts)}>{rooms.map(([i, n, l]) => <span key={i} {...stylex.props(s.fact)}><span {...stylex.props(s.factIc)}><Icon name={i} /></span>{n} {l}{n === 1 ? '' : 's'}</span>)}</div>}
+    {/* the house in one joined strip (Hayden, 14 Dec): rooms, value and sale side by side in equal cells, split by thin lines */}
     <div {...stylex.props(s.cells)}>
+      {rooms.map(([i, n, l]) => <div key={i} {...stylex.props(s.cell)}><span {...stylex.props(s.cellL, s.cellLi)}><Icon name={i} px={14} />{l === 'bath' ? 'Baths' : l === 'car' ? 'Cars' : 'Beds'}</span><b {...stylex.props(s.cellV)}>{n}</b></div>)}
       <ValueCell r={r} />
       {bd && <div {...stylex.props(s.cell)}><span {...stylex.props(s.cellL)}>Bought</span><b {...stylex.props(s.cellV)}>{bp ? price2(bp) : 'Undisclosed'}</b><em {...stylex.props(s.cellS)}>{String(bd).slice(0, 4)}{yrsSince(bd) != null ? ` · ${yrsSince(bd)} yrs` : ''}</em></div>}
       {xs.map(([l, v, sub, hot]) => <div key={l} {...stylex.props(s.cell)}><span {...stylex.props(s.cellL)}>{l}</span><b {...stylex.props(s.cellV)}>{v}</b>{sub && <em {...stylex.props(s.cellS, hot && s.hot)}>{sub}</em>}</div>)}
@@ -388,11 +389,11 @@ const s = stylex.create({
   facts: { display: 'flex', gap: space.s6, paddingInline: space.s5, marginTop: '2px' },   // one line of facts on the 16px edge, like everything else
   fact: { display: 'flex', alignItems: 'center', justifyContent: 'flex-start', gap: space.s3, height: '44px', backgroundColor: color.bg, fontSize: size.md, fontWeight: 600, whiteSpace: 'nowrap', color: color.text1 },
   factIc: { color: color.text3, display: 'flex' },
-  cells: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))', gap: '2px', marginTop: '2px' },
-  cell: { display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: space.s1, minHeight: '64px', paddingInline: space.s5, backgroundColor: color.bg, textAlign: 'left', borderWidth: 0, color: color.text1, fontFamily: 'inherit' },
-  cellBtn: { cursor: 'pointer', backgroundColor: { default: color.bg, ':hover': color.hover } },
+  cells: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(96px, 1fr))', gap: '2px', marginTop: '2px', backgroundColor: color.bg },
+  cell: { display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: space.s1, minHeight: '64px', paddingInline: space.s5, backgroundColor: color.surface, textAlign: 'left', borderWidth: 0, color: color.text1, fontFamily: 'inherit' },
+  cellBtn: { cursor: 'pointer', backgroundColor: { default: color.surface, ':hover': color.hover } },
   cellEdit: { boxShadow: `inset 3px 0 0 ${color.accent}` },
-  cellL: { fontSize: size.xs, color: color.text3 },
+  cellL: { fontSize: size.xs, color: color.text3 }, cellLi: { display: 'flex', alignItems: 'center', gap: space.s2 },
   cellV: { fontSize: size.md, fontWeight: 600, fontVariantNumeric: 'tabular-nums' },
   cellS: { fontSize: size.xs, color: color.text2, fontStyle: 'normal', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' },
   hot: { color: color.winText }, add: { color: color.accentText },
