@@ -1605,6 +1605,10 @@
   justify-content: flex-end;
 }
 
+.x1nhvcw1:not(#\#):not(#\#):not(#\#) {
+  justify-content: flex-start;
+}
+
 .x1qughib:not(#\#):not(#\#):not(#\#) {
   justify-content: space-between;
 }
