@@ -196,12 +196,12 @@ function Home({ r, rooms }: { r: Raw; rooms: [string, number, string][] }) {
     </div>
     <Sec icon="phone" tone="accent" title="History" n={tl.length}>
       {r.callback && r.notes && <div {...stylex.props(s.ev)}><i {...stylex.props(s.evBar, s.later)} /><span {...stylex.props(s.evHead)}><b {...stylex.props(s.laterT)}>Call back note</b><span {...stylex.props(s.dim)}>{dayMon(r.callback_at)}</span></span><span {...stylex.props(s.evText)}>{r.notes}</span></div>}
-      {tl.slice(0, 2).map((e, i) => <div key={i} {...stylex.props(s.ev)}><i {...stylex.props(s.evBar, e.mine ? s[(TONE[e.o || ''] || 'nothing') as 'nothing'] : s.office)} />
+      {tl.slice(0, 5).map((e, i) => <div key={i} {...stylex.props(s.ev)}><i {...stylex.props(s.evBar, e.mine ? s[(TONE[e.o || ''] || 'nothing') as 'nothing'] : s.office)} />
         <span {...stylex.props(s.evHead)}><b {...stylex.props(e.mine ? s[(TONE[e.o || ''] || 'nothing') + 'T' as 'nothingT'] : s.officeT)}>{e.mine ? (LABEL[e.o || ''] || e.o) + ((e.n || 1) > 1 ? ` ×${e.n}` : '') : e.who || 'Dignam'}</b>
           <span {...stylex.props(s.dim)}>{e.mine ? `You · ${(e.n || 1) > 1 ? 'latest ' : ''}${whenShort(e.at)}` : whenShort(e.at)}</span></span>{e.text && <span {...stylex.props(s.evText)}>{e.text}</span>}</div>)}
       {!tl.length && !(r.callback && r.notes) && <span {...stylex.props(s.dash)}>No calls yet</span>}
     </Sec>
-    {ev.length > 0 && <Sec icon="trend" tone="win" title="Sales" n={ev.length}>{ev.slice(0, 2).map((h, i) => <div key={i} {...stylex.props(s.line)}><span {...stylex.props(s.lineMain)}>{h.lab}{h.agency && <span {...stylex.props(s.dim)}> · {h.agency}</span>}</span><span {...stylex.props(s.dim)}>{h.when}</span>
+    {ev.length > 0 && <Sec icon="trend" tone="win" title="Sales" n={ev.length}>{ev.slice(0, 5).map((h, i) => <div key={i} {...stylex.props(s.line)}><span {...stylex.props(s.lineMain)}>{h.lab}{h.agency && <span {...stylex.props(s.dim)}> · {h.agency}</span>}</span><span {...stylex.props(s.dim)}>{h.when}</span>
       <span {...stylex.props(s.gain, h.gain.startsWith('+') && s.up, h.gain.startsWith('−') && s.down)}>{h.gain.replace(/\s+in\s.*$/, '')}</span><span {...stylex.props(s.price, h.warn && s.warnT)}>{h.val}</span></div>)}</Sec>}
     {/* one Their street list: other units in the building first, then the street (Hayden, 14 Dec: four sections could not fit) */}
     {(wantStreet || (units && units.length > 0)) && <Sec icon="house" tone="later" title="Their street">{[
@@ -224,7 +224,7 @@ function ValueCell({ r }: { r: Raw }) {
 }
 // a section shows whole rows only: a row that would be cut off at the bottom is hidden (Hayden, 14 Dec: "this cant fit")
 function fitRows(el: HTMLElement) { const lim = el.getBoundingClientRect().bottom + 0.5; let gone = false;
-  for (const c of Array.from(el.children).slice(1) as HTMLElement[]) { c.style.visibility = ''; if (gone || c.getBoundingClientRect().bottom > lim) { gone = true; c.style.visibility = 'hidden'; } } }
+  for (const [i, c] of (Array.from(el.children).slice(1) as HTMLElement[]).entries()) { c.style.visibility = ''; if (gone || (i > 0 && c.getBoundingClientRect().bottom > lim)) { gone = true; c.style.visibility = 'hidden'; } } }
 function Sec({ icon, tone, title, children }: { icon: string; tone: 'accent' | 'win' | 'later' | 'lead'; title: string; n?: number; children: React.ReactNode }) {
   const ref = useRef<HTMLElement>(null);
   useLayoutEffect(() => { const el = ref.current; if (!el) return; fitRows(el); const ro = new ResizeObserver(() => fitRows(el)); ro.observe(el); return () => ro.disconnect(); });
@@ -398,7 +398,7 @@ const s = stylex.create({
   fact: { display: 'flex', alignItems: 'center', justifyContent: 'flex-start', gap: space.s3, height: '44px', backgroundColor: color.bg, fontSize: size.md, fontWeight: 600, whiteSpace: 'nowrap', color: color.text1 },
   factIc: { color: color.text3, display: 'flex' },
   cells: { display: 'flex', flexWrap: 'wrap', gap: '2px', flexShrink: 0, marginTop: '2px', backgroundColor: color.bg },
-  cell: { display: 'flex', flexDirection: 'column', flexGrow: 1, flexBasis: '96px', minWidth: 0, justifyContent: 'center', gap: space.s1, minHeight: '64px', paddingInline: space.s5, backgroundColor: color.surface, textAlign: 'left', borderWidth: 0, color: color.text1, fontFamily: 'inherit' },
+  cell: { display: 'flex', flexDirection: 'column', flexGrow: 1, flexBasis: '96px', minWidth: 0, justifyContent: 'center', gap: '2px', minHeight: '52px', paddingInline: space.s5, backgroundColor: color.surface, textAlign: 'left', borderWidth: 0, color: color.text1, fontFamily: 'inherit' },
   cellBtn: { cursor: 'pointer', backgroundColor: { default: color.surface, ':hover': color.hover } },
   cellEdit: { boxShadow: `inset 3px 0 0 ${color.accent}` },
   cellL: { fontSize: size.xs, color: color.text3 }, cellRooms: { flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-start', gap: space.s5, flexBasis: '200px' }, cellLi: { display: 'flex', alignItems: 'center', gap: space.s3, color: color.text1 },
@@ -406,22 +406,22 @@ const s = stylex.create({
   cellS: { fontSize: size.xs, color: color.text2, fontStyle: 'normal', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' },
   hot: { color: color.winText }, add: { color: color.accentText },
   valIn: { height: '28px', borderWidth: 0, outline: 'none', backgroundColor: 'transparent', color: color.text1, fontSize: size.md, fontWeight: 600, fontFamily: 'inherit', width: '100%' },
-  sec: { marginTop: '2px', backgroundColor: color.surface, display: 'flex', flexDirection: 'column', gap: '2px', flexGrow: 1, flexShrink: 1, flexBasis: 'auto', minHeight: '82px', overflow: 'hidden', boxShadow: `0 2px 0 ${color.bg} inset` },   // edge to edge like the strip above, so nothing floats (Hayden, 14 Dec)
-  secHead: { fontSize: size.sm, fontWeight: 600, color: color.text1, height: '40px', paddingInline: space.s5, backgroundColor: color.surface, display: 'flex', alignItems: 'center', gap: space.s3 },
+  sec: { marginTop: '2px', backgroundColor: color.surface, display: 'flex', flexDirection: 'column', gap: 0, flexGrow: 1, flexShrink: 1, flexBasis: 'auto', minHeight: '72px', overflow: 'hidden', boxShadow: `0 2px 0 ${color.bg} inset` },   // edge to edge like the strip above, so nothing floats (Hayden, 14 Dec)
+  secHead: { fontSize: size.sm, fontWeight: 600, color: color.text1, height: '34px', flexShrink: 0, paddingInline: space.s5, backgroundColor: color.surface, display: 'flex', alignItems: 'center', gap: space.s3 },
   secTile: { width: '20px', height: '20px', display: 'grid', placeItems: 'center', color: color.onColour },
   accent: { backgroundColor: color.accent }, win: { backgroundColor: color.win }, later: { backgroundColor: color.later }, lead: { backgroundColor: color.lead },
   nothing: { backgroundColor: color.nothing }, bad: { backgroundColor: color.bad }, office: { backgroundColor: color.doneText },
   nothingT: { color: color.nothingText }, badT: { color: color.badText }, laterT: { color: color.laterText }, leadT: { color: color.leadText }, winT: { color: color.winText }, officeT: { color: color.doneText },
-  ev: { position: 'relative', display: 'flex', flexDirection: 'column', gap: space.s1, paddingBlock: space.s3, paddingLeft: space.s5, paddingRight: space.s5, backgroundColor: color.surface },
+  ev: { position: 'relative', flexShrink: 0, display: 'flex', flexDirection: 'column', gap: '2px', paddingBlock: space.s2, paddingLeft: space.s5, paddingRight: space.s5, backgroundColor: color.surface },
   evBar: { position: 'absolute', left: 0, top: 0, bottom: 0, width: '3px' },
   evHead: { display: 'flex', alignItems: 'baseline', gap: space.s3, fontSize: size.sm },
-  evText: { fontSize: size.md, lineHeight: 1.45, color: color.text1 },
-  line: { display: 'grid', gridTemplateColumns: 'minmax(0,1fr) auto auto auto', columnGap: space.s4, alignItems: 'center', minHeight: '40px', paddingInline: space.s5, backgroundColor: color.surface, fontSize: size.md },
+  evText: { fontSize: size.sm, lineHeight: 1.4, color: color.text1, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' },   // two lines at most so a call always fits (Hayden, 14 Dec: denser)
+  line: { display: 'grid', gridTemplateColumns: 'minmax(0,1fr) auto auto auto', columnGap: space.s4, alignItems: 'center', minHeight: '32px', flexShrink: 0, paddingInline: space.s5, backgroundColor: color.surface, fontSize: size.sm },
   lineMain: { fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' },
   dim: { color: color.text3, fontSize: size.sm, fontVariantNumeric: 'tabular-nums', fontWeight: 400 },
   gain: { fontSize: size.sm, fontVariantNumeric: 'tabular-nums', color: color.text2 }, up: { color: color.winText }, down: { color: color.badText },
   price: { fontWeight: 600, fontVariantNumeric: 'tabular-nums', minWidth: '64px', textAlign: 'right' }, warnT: { color: color.warnText },
-  dash: { color: color.text3, minHeight: '40px', paddingInline: space.s5, display: 'flex', alignItems: 'center', margin: 0, fontSize: size.sm },
+  dash: { color: color.text3, minHeight: '32px', paddingInline: space.s5, display: 'flex', alignItems: 'center', margin: 0, fontSize: size.sm },
   prog: { display: 'flex', alignItems: 'baseline', gap: space.s5, fontSize: size.sm, color: color.text3, fontVariantNumeric: 'tabular-nums', marginRight: space.s4 },
   progN: { fontSize: size.xl, fontWeight: 600, color: color.text1 }, progWin: { color: color.winText },
   done: { display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: space.s4, padding: space.s5 },
