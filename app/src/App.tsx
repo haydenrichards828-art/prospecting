@@ -75,7 +75,7 @@ export default function App() {
   const pipeTabs: Tab[] = ['board', 'leads', 'appraisal', 'listed', 'sold'];
   const bottom = <BottomTabs items={[
     { icon: 'phone', label: 'Calls', on: tab === 'calls' && !more, onClick: () => go('calls') },
-    { icon: 'appr', label: 'Pipeline', on: pipeTabs.includes(tab) && !more, onClick: () => go('board') },
+    { icon: 'board', label: 'Pipeline', on: pipeTabs.includes(tab) && !more, onClick: () => go('board') },
     { icon: 'msg', label: 'Messages', on: tab === 'messages' && !more, onClick: () => go('messages') },
     { icon: 'more', label: 'More', on: more || !['calls', 'messages', ...pipeTabs].includes(tab), onClick: () => setMore(true) }]} />;
   const moreItems = [{ icon: 'users', label: 'Leads', t: 'leads' }, { icon: 'appr', label: 'Appraisals', t: 'appraisal' }, { icon: 'house', label: 'Listings', t: 'listed' }, { icon: 'check', label: 'Sold', t: 'sold' },
@@ -86,7 +86,7 @@ export default function App() {
     actions={searching ? null : tab === 'stock' ? <StockFilterButton /> : tab === 'drops' ? <DropsBar /> : tab === 'leads' ? <LeadFilterButton leads={leads.data || []} /> : tab === 'calls' ? <CallProgress /> : null}
     side={<><Brand />
       <NavItem icon="phone" label="Calls" on={tab === 'calls'} onClick={() => go('calls')} />
-      <NavItem icon="appr" label="Pipeline" on={tab === 'board' || (pShut && ['leads', 'appraisal', 'listed', 'sold'].includes(tab))} onClick={() => go('board')} shut={pShut} onToggle={() => { setPShut(!pShut); try { localStorage.setItem('dp_pshut', pShut ? '' : '1'); } catch { /* */ } }} />
+      <NavItem icon="board" label="Pipeline" on={tab === 'board' || (pShut && ['leads', 'appraisal', 'listed', 'sold'].includes(tab))} onClick={() => go('board')} shut={pShut} onToggle={() => { setPShut(!pShut); try { localStorage.setItem('dp_pshut', pShut ? '' : '1'); } catch { /* */ } }} />
       {!pShut && <NavItem label="Leads" sub on={tab === 'leads'} onClick={() => go('leads')} />}
       {!pShut && <NavItem label="Appraisals" sub on={tab === 'appraisal'} onClick={() => go('appraisal')} />}
       {!pShut && <NavItem label="Listings" sub on={tab === 'listed'} onClick={() => go('listed')} />}
