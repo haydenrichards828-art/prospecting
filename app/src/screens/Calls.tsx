@@ -101,8 +101,7 @@ function CallOne({ c, onLead }: { c: Calls; onLead: (id: number) => void }) {
         {r.phone2 && !probate && <a {...stylex.props(s.call, s.call2)} href={'tel:' + telOf(r.phone2)} onClick={dial}><Icon name="phone" px={16} />{fmtPh(r.phone2)}</a>}
         {!probate && <button {...stylex.props(s.id4)} title="Copy the address, open iD4me, then copy the number there" aria-label="Find the number on iD4me" onClick={() => { openId4me([r.street_address, r.suburb].filter(Boolean).join(', ')); setId4(true); }}><Icon name="search" px={16} /><span>iD4me</span></button>}
       </div>
-      {why.length > 0 && <div {...stylex.props(s.strip)}>{why.map(w => <div key={w.text} {...stylex.props(s.reason)} title={w.text}><span {...stylex.props(s.tile)}><Icon name={w.icon} px={14} /></span><span {...stylex.props(s.grow)}>{w.text}</span>
-        {w.level !== 'Note' && <span {...stylex.props(s.blocks)} role="img" aria-label={w.level === 'Strong' ? 'Strong sign' : w.level === 'Medium' ? 'Some sign' : 'Weak sign'}>{[0, 1, 2].map(k => <i key={k} {...stylex.props(s.block, k < STRENGTH[w.level] && s.blockOn)} />)}</span>}</div>)}</div>}
+      {why.length > 0 && <Why why={why} />}
       <textarea ref={noteRef} {...stylex.props(s.note)} placeholder="Notes" aria-label="Notes" value={note} onChange={e => { setNote(e.target.value); if (e.target.value.trim()) notes[r.property_id] = e.target.value; else delete notes[r.property_id]; }} />
       <div {...stylex.props(s.spacer)} />
       <div ref={apprRef}><Results alone tall items={OUT.map(o => ({ label: o.label, kind: o.kind, icon: o.icon, on: () => act(o.o) }))} /></div>
@@ -210,6 +209,19 @@ function Home({ r, rooms }: { r: Raw; rooms: [string, number, string][] }) {
         : merged.slice(0, 6).map(g => { const ps = g.map(x => x.price).filter(Boolean), lo = Math.min(...ps), hi = Math.max(...ps);
           return <div key={g.a} {...stylex.props(s.line)}><span {...stylex.props(s.lineMain)}>{g.a}</span><span {...stylex.props(s.dim)}>{g.length > 1 ? `${g.length} sales · ` : ''}{new Date(String(g[0].d).slice(0, 10) + 'T12:00:00Z').toLocaleDateString('en-AU', { month: 'short', year: 'numeric', timeZone: 'UTC' })}</span><span /><span {...stylex.props(s.price)}>{!ps.length ? 'Undisclosed' : lo === hi ? price2(lo) : price2(lo) + ' to ' + price2(hi)}</span></div>; }))]}</Sec>}
   </div>;
+}
+// reasons to call: one row to begin with, tap to see them all; the choice is remembered (Hayden, 14 Dec: they take up too much space)
+type WhyRow = ReturnType<typeof whyRows>[number];
+function Why({ why }: { why: WhyRow[] }) {
+  const [open, setOpen] = useState(() => { try { return localStorage.getItem('dp_why') === '1'; } catch { return false; } });
+  const flip = () => { setOpen(o => { try { localStorage.setItem('dp_why', o ? '0' : '1'); } catch { /* private mode */ } return !o; }); };
+  const row = (w: WhyRow) => <div key={w.text} {...stylex.props(s.reason)}><span {...stylex.props(s.tile)}><Icon name={w.icon} px={14} /></span><span {...stylex.props(s.grow)}>{w.text}</span>
+        {w.level !== 'Note' && <span {...stylex.props(s.blocks)} role="img" aria-label={w.level === 'Strong' ? 'Strong sign' : w.level === 'Medium' ? 'Some sign' : 'Weak sign'}>{[0, 1, 2].map(k => <i key={k} {...stylex.props(s.block, k < STRENGTH[w.level] && s.blockOn)} />)}</span>}</div>;
+  if (open || why.length === 1) return <div {...stylex.props(s.strip)}>{why.map(row)}{why.length > 1 && <button {...stylex.props(s.whyLess)} onClick={flip} aria-expanded="true">Show less</button>}</div>;
+  const w = why[0];
+  return <button {...stylex.props(s.reason, s.whyBtn)} onClick={flip} aria-expanded="false" aria-label={`${w.text}, and ${why.length - 1} more reasons`}>
+    <span {...stylex.props(s.tile)}><Icon name={w.icon} px={14} /></span><span {...stylex.props(s.grow)}>{w.text}</span>
+    <span {...stylex.props(s.whyMore)}>+{why.length - 1}</span>{why.slice(1).map(x => <span key={x.text} {...stylex.props(s.tile)}><Icon name={x.icon} px={14} /></span>)}<Icon name="down" px={16} /></button>;
 }
 // the home's value: your guess at its price today (js/23 valueSet23, set_value)
 function ValueCell({ r }: { r: Raw }) {
@@ -370,6 +382,8 @@ const s = stylex.create({
   callSol: { backgroundColor: { default: color.later, ':hover': color.later }, fontSize: size.md },
   callNone: { backgroundColor: { default: color.surface, ':hover': color.surface }, color: color.text3, fontSize: size.md, cursor: 'default' },
   strip: { display: 'grid', gap: '2px' },
+  whyBtn: { width: '100%', borderWidth: 0, color: color.text1, fontFamily: 'inherit', textAlign: 'left', cursor: 'pointer', height: '36px', gap: space.s3, backgroundColor: { default: color.surface, ':hover': color.hover } }, whyMore: { color: color.text2, fontSize: size.sm, fontWeight: 600, fontVariantNumeric: 'tabular-nums' },
+  whyLess: { height: '28px', borderWidth: 0, backgroundColor: { default: color.surface, ':hover': color.hover }, color: color.text2, fontFamily: 'inherit', fontSize: size.sm, fontWeight: 600, cursor: 'pointer' },
   reason: { display: 'flex', alignItems: 'center', gap: space.s4, height: '44px', paddingInline: space.s4, backgroundColor: color.surface, fontSize: size.md, fontWeight: 600 },
   tile: { width: '24px', height: '24px', borderRadius: radius.control, display: 'grid', placeItems: 'center', backgroundColor: color.later, color: color.onColour, flexShrink: 0 },   /* solid tile like History and Their street */
   grow: { flexGrow: 1, minWidth: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' },
