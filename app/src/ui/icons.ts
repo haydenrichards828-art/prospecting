@@ -25,7 +25,7 @@ export const ICONS: Record<string, string> = {
  "copy": "M9 9h10v10H9zM5 15V5h10",
  "scale": "M16 16l3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1zM2 16l3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1zM7 21h10M12 3v18M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2",
  "key": "M11.4 11.6L21 2m-3 3l3 3m-6-0l2.5 2.5M2.5 15.5a5 5 0 1 0 10 0a5 5 0 1 0 -10 0",
- "filter": "M3 5h18l-7 8v6l-4 2v-8z",
+ "filter": "M4 6h16M4 12h16M4 18h16M9 4v4M15 10v4M7 16v4",   // filters are sliders now; the funnel is Pipeline (Hayden, 14 Dec)
  "clock": "M12 7v5l3 2M21 12a9 9 0 1 1-9-9",
  "lead": "M16 21v-2a4 4 0 0 0-8 0v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M19 8v6M22 11h-6",
  "appr": "M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1zM9 14l2 2 4-4",
@@ -49,7 +49,7 @@ export const ICONS: Record<string, string> = {
  "cal": "M4 6h16v14H4zM4 10h16M8 3v4M16 3v4",
  "search": "M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14M20 20l-4-4",
  "house": "M3 11l9-7 9 7v9H3z",
- "board": "M4 4h4v16H4zM10 4h4v10h-4zM16 4h4v13h-4z",   // Pipeline: columns, so it no longer looks like Stock's house (Hayden, 14 Dec)
+ "board": "M3 5h18l-7 8v6l-4 2v-8z",   // Pipeline: a funnel (Hayden's pick, 14 Dec)
  "send": "M4 12l16-8-6 16-3-7z",
  "chart": "M4 20V10M10 20V4M16 20v-7M22 20H2",
  "gear": "M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z",
