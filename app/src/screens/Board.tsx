@@ -205,7 +205,8 @@ function useDrag(onDrop: (c: Card, to: K) => void) {
 }
 
 const b = stylex.create({
-  board: { display: 'grid', gridTemplateColumns: 'repeat(3, minmax(232px, 1fr))', gap: space.s1, height: '100%', minHeight: 0, overflowX: 'auto', overflowY: 'hidden', scrollSnapType: 'x mandatory', userSelect: 'none' },
+  board: { display: 'grid', gridTemplateColumns: { default: 'repeat(3, minmax(232px, 1fr))', '@media (max-width: 599px)': 'repeat(3, calc(100% - 28px))' },   // 14 Dec: on a phone one whole column at a time, swipe for the next (its edge peeks in)
+  gap: space.s1, height: '100%', minHeight: 0, overflowX: 'auto', overflowY: 'hidden', scrollSnapType: 'x mandatory', userSelect: 'none' },
   col: { display: 'flex', flexDirection: 'column', minHeight: 0, minWidth: 0, scrollSnapAlign: 'start', transitionProperty: 'background-color', transitionDuration: motion.quick },
   over: { backgroundColor: color.accentSoft },
   head: { display: 'flex', alignItems: 'center', gap: space.s1, height: '40px', paddingLeft: space.s5, paddingRight: space.s1, backgroundColor: color.raised, flexShrink: 0 },

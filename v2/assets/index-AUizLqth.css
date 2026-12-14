@@ -511,6 +511,10 @@
   overscroll-behavior: contain;
 }
 
+.xt970qd:not(#\#):not(#\#) {
+  padding-block: 0;
+}
+
 .xp59q4u:not(#\#):not(#\#) {
   padding-block: 10px;
 }
@@ -632,6 +636,20 @@
 @media (width <= 640px) {
   .xz7lfyz.xz7lfyz:not(#\#):not(#\#) {
     gap: 6px;
+  }
+}
+
+@media (width <= 599px) {
+  .xuqp0yp.xuqp0yp:not(#\#):not(#\#) {
+    gap: 2px;
+  }
+
+  .xct6iub.xct6iub:not(#\#):not(#\#) {
+    padding-block: 4px;
+  }
+
+  .x1coi8s5.x1coi8s5:not(#\#):not(#\#) {
+    padding-block: 8px;
   }
 }
 
@@ -1347,6 +1365,10 @@
 
 .xdt5ytf:not(#\#):not(#\#):not(#\#) {
   flex-direction: column;
+}
+
+.x1q0g3np:not(#\#):not(#\#):not(#\#) {
+  flex-direction: row;
 }
 
 .x1c4vz4f:not(#\#):not(#\#):not(#\#) {
@@ -2352,6 +2374,12 @@
   transform: scale(.97);
 }
 
+@media (width <= 599px) {
+  .x1u4ccp1.x1u4ccp1:not(#\#):not(#\#):not(#\#) {
+    align-items: flex-end;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .xdn7m2a.xdn7m2a:not(#\#):not(#\#):not(#\#) {
     animation-duration: 1ms;
@@ -2407,8 +2435,20 @@
 }
 
 @media (width <= 599px) {
+  .x4t6y1d.x4t6y1d:not(#\#):not(#\#):not(#\#) {
+    display: block;
+  }
+
+  .x178mb51.x178mb51:not(#\#):not(#\#):not(#\#) {
+    display: flex;
+  }
+
   .xjwlzi0.xjwlzi0:not(#\#):not(#\#):not(#\#) {
     display: none;
+  }
+
+  .xz35z2r.xz35z2r:not(#\#):not(#\#):not(#\#) {
+    flex-direction: column;
   }
 }
 
@@ -2421,6 +2461,10 @@
 @media (width <= 599px) {
   .x9zjnrn.x9zjnrn:not(#\#):not(#\#):not(#\#) {
     flex-wrap: wrap;
+  }
+
+  .x3k3p8e.x3k3p8e:not(#\#):not(#\#):not(#\#) {
+    font-size: 13px;
   }
 }
 
@@ -2451,6 +2495,10 @@
 @media (width <= 599px) {
   .xx7ax52.xx7ax52:not(#\#):not(#\#):not(#\#) {
     grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .xlzgpc6.xlzgpc6:not(#\#):not(#\#):not(#\#) {
+    grid-template-columns: repeat(3, calc(100% - 28px));
   }
 }
 
@@ -2884,7 +2932,7 @@
   margin-top: 2px;
 }
 
-.xhgs0rx:not(#\#):not(#\#):not(#\#):not(#\#) {
+.x1gslohp:not(#\#):not(#\#):not(#\#):not(#\#), .xhgs0rx:not(#\#):not(#\#):not(#\#):not(#\#) {
   margin-top: 4px;
 }
 
@@ -3634,6 +3682,16 @@
 
 .x2n2dv4:focus:not(#\#):not(#\#):not(#\#):not(#\#) {
   border-left-color: var(--p-accent);
+}
+
+@media (width <= 599px) {
+  .x1071taf.x1071taf:not(#\#):not(#\#):not(#\#):not(#\#) {
+    height: auto;
+  }
+
+  .x8236s9.x8236s9:not(#\#):not(#\#):not(#\#):not(#\#) {
+    min-height: 58px;
+  }
 }
 
 @media (width <= 700px) {

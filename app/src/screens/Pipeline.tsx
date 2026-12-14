@@ -47,7 +47,7 @@ export function PipelineList({ stage, store, pick, setPick }: { stage: 'appraisa
   const what = stage === 'appraisal' ? 'Appraisal' : stage === 'listed' ? 'Listing' : 'Sale';
   const row = (x: Raw) => { const [nx, nw, nc] = nextOf(x), b = bucket(x), on = pick.deal === x.property_id, since = day(x[PST[x.stage]?.[2]] || x.updated_at);
     return <button key={x.property_id} data-row={`deal-${x.property_id}${x.lead_id ? ' lead-' + x.lead_id : ''}`} {...stylex.props(p.row, cols, on && p.on, stage !== 'sold' && b === 0 && p.lateEdge, stage !== 'sold' && b === 1 && p.todayEdge)} onClick={() => open(x)}>
-      <b {...stylex.props(p.cell)}>{pName(x) || 'Owner unknown'}</b><span {...stylex.props(p.cell, p.dim, p.wide)}>{[x.street_address, x.suburb].filter(Boolean).join(', ')}</span>
+      <span {...stylex.props(p.who)}><b {...stylex.props(p.cell)}>{pName(x) || 'Owner unknown'}</b><span {...stylex.props(p.cell, p.dim, p.phoneOnly)}>{x.street_address || x.suburb || ''}</span></span><span {...stylex.props(p.cell, p.dim, p.wide)}>{[x.street_address, x.suburb].filter(Boolean).join(', ')}</span>
       {hasNote && <span {...stylex.props(p.cell, p.dim, p.wide)} title={x.notes || ''}>{x.notes || ''}</span>}
       <span {...stylex.props(p.next)}>{stage === 'sold' ? <b>{since}</b> : <><b {...stylex.props(nc === 'od' && p.lateT, nc === 'td' && p.todayT)}>{nw}</b><i {...stylex.props(p.dim)}>{nx}</i></>}</span></button>; };
   return <div>
@@ -84,7 +84,7 @@ export function DealPanel({ x, store, onClose, onLead }: { x: Raw; store: LeadSt
 }
 
 const p = stylex.create({
-  row: { display: 'grid', gridTemplateColumns: { default: 'minmax(180px,1.15fr) minmax(160px,1fr) minmax(0,1.4fr) 230px', '@media (max-width: 599px)': 'minmax(0,1fr) auto' }, alignItems: 'center', columnGap: space.s5, width: '100%', height: '48px', marginTop: '2px', paddingInline: space.s5, borderWidth: 0,
+  row: { display: 'grid', gridTemplateColumns: { default: 'minmax(180px,1.15fr) minmax(160px,1fr) minmax(0,1.4fr) 230px', '@media (max-width: 599px)': 'minmax(0,1fr) auto' }, alignItems: 'center', columnGap: space.s5, width: '100%', height: { default: '48px', '@media (max-width: 599px)': 'auto' }, minHeight: { default: null, '@media (max-width: 599px)': '58px' }, paddingBlock: { default: 0, '@media (max-width: 599px)': space.s2 }, marginTop: '2px', paddingInline: space.s5, borderWidth: 0,
     backgroundColor: { default: color.surface, ':hover': color.hover }, color: color.text1, textAlign: 'left', cursor: 'pointer', fontFamily: 'inherit', fontSize: size.md },
   on: { backgroundColor: { default: color.selected, ':hover': color.selected } },
   noNote: { gridTemplateColumns: { default: 'minmax(180px,1.15fr) minmax(160px,1.6fr) 230px', '@media (max-width: 599px)': 'minmax(0,1fr) auto' } },
@@ -94,7 +94,10 @@ const p = stylex.create({
   lateEdge: { boxShadow: `inset 3px 0 0 ${color.late}` }, todayEdge: { boxShadow: `inset 3px 0 0 ${color.accent}` },
   cell: { whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', minWidth: 0 },
   dim: { color: color.text2, fontSize: size.sm, fontStyle: 'normal' },
-  next: { display: 'flex', alignItems: 'baseline', gap: space.s3, minWidth: 0, whiteSpace: 'nowrap', overflow: 'hidden' },
+  // 14 Dec, phones hide instead of squeeze: left is the name over the street, right is what's next over its hint
+  next: { display: 'flex', flexDirection: { default: 'row', '@media (max-width: 599px)': 'column' }, alignItems: { default: 'baseline', '@media (max-width: 599px)': 'flex-end' }, gap: { default: space.s3, '@media (max-width: 599px)': '2px' }, minWidth: 0, whiteSpace: 'nowrap', overflow: 'hidden', fontSize: { default: null, '@media (max-width: 599px)': size.sm } },
+  who: { display: 'flex', flexDirection: 'column', gap: '2px', minWidth: 0 },
+  phoneOnly: { display: { default: 'none', '@media (max-width: 599px)': 'block' }, fontSize: size.sm },
   lateT: { color: color.lateText }, todayT: { color: color.accentText },
   acts: { display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '2px' },
   grey: { height: '40px', borderWidth: 0, backgroundColor: { default: color.raised2, ':hover': color.raised3 }, color: color.text1, fontSize: size.sm, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' },

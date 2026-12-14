@@ -83,11 +83,14 @@ function List({ ts, grp, leads, dom, onOpen, onClear }: { ts: Raw[]; grp: string
   if (!ts.length) return <Empty line="No homes match" action="Clear filters" onClick={onClear} />;
   const row = (t: Raw, grouped: boolean) => { const by = buyersFor(t, leads), top = by.filter(x => x.m.tier === 1).length, w = who(t), ph = photos(t)[0];
     const meta = (grouped ? [dom(t)] : [w.a, w.s, dom(t)]).filter(Boolean).join(' · ');
+    const pill = <Tag kind={top ? 'own' : 'plain'}>{top ? `${top} buyer${top > 1 ? 's' : ''} to call` : by.length ? `${by.length} nearby` : 'No buyers'}</Tag>;
     return <button key={t.id} {...stylex.props(k.row, top ? k.edgeOn : k.edgeOff)} onClick={() => onOpen(t.id)}>
       {ph && <img src={ph} alt="" loading="lazy" {...stylex.props(k.thumb)} onError={e => e.currentTarget.remove()} />}
-      <span {...stylex.props(k.tx)}><span {...stylex.props(k.addr)}><b {...stylex.props(k.ell)}>{t.address}{t.suburb ? `, ${t.suburb}` : ''}</b>{underOffer(t) && <Tag kind="seller">Under offer</Tag>}</span>
-        <span {...stylex.props(k.dim, k.ell)}>{listingLine(t)}{meta && <span {...stylex.props(k.meta)}> · {meta}</span>}</span></span>
-      {/* 14 Dec: the same pill as the tags on Leads; a green dot when there are buyers to call */}<Tag kind={top ? 'own' : 'plain'}>{top ? `${top} buyer${top > 1 ? 's' : ''} to call` : by.length ? `${by.length} nearby` : 'No buyers'}</Tag><Icon name="chev" /></button>; };
+      <span {...stylex.props(k.tx)}><span {...stylex.props(k.addr)}><b {...stylex.props(k.ell)}>{t.address}{t.suburb ? `, ${t.suburb}` : ''}</b>{underOffer(t) && <span {...stylex.props(k.deskOnly)}><Tag kind="seller">Under offer</Tag></span>}</span>
+        <span {...stylex.props(k.dim, k.ell)}>{listingLine(t)}{meta && <span {...stylex.props(k.meta, k.deskOnlyIn)}> · {meta}</span>}</span>
+        {/* 14 Dec, phones hide instead of squeeze: the pills drop to their own line under the facts, like the tags on Leads */}
+        <span {...stylex.props(k.phoneTags)}>{pill}{underOffer(t) && <Tag kind="seller">Under offer</Tag>}</span></span>
+      {/* 14 Dec: the same pill as the tags on Leads; a green dot when there are buyers to call */}<span {...stylex.props(k.deskOnly)}>{pill}</span><Icon name="chev" /></button>; };
   if (grp !== 'agent') return <div {...stylex.props(k.list)}>{[...ts].sort(newest).map(t => row(t, false))}</div>;
   const m = new Map<string, { a: string; s: string; ts: Raw[] }>(); for (const t of ts) { const w = who(t), key = w.a + '\u0001' + w.s; if (!m.has(key)) m.set(key, { ...w, ts: [] }); m.get(key)!.ts.push(t); }
   const gs = [...m.values()].sort((x, y) => (+!x.a - +!y.a) || x.a.localeCompare(y.a) || (+!x.s - +!y.s) || x.s.localeCompare(y.s));
@@ -206,13 +209,16 @@ const k = stylex.create({
   list: { display: 'flex', flexDirection: 'column', gap: '2px', height: '100%', overflowY: 'auto' },
   grp: { display: 'flex', flexDirection: 'column', gap: '2px' },
   gh: { display: 'flex', alignItems: 'center', gap: space.s3, height: '34px', paddingInline: space.s5, backgroundColor: color.raised, fontSize: size.sm, flexShrink: 0 },
-  row: { display: 'flex', alignItems: 'center', gap: space.s4, minHeight: '64px', paddingInline: space.s5, borderWidth: 0, backgroundColor: { default: color.surface, ':hover': color.hover }, color: color.text1, textAlign: 'left', cursor: 'pointer', fontFamily: 'inherit', flexShrink: 0 },
+  row: { display: 'flex', alignItems: 'center', gap: space.s4, minHeight: '64px', paddingInline: space.s5, paddingBlock: { default: 0, '@media (max-width: 599px)': space.s3 }, borderWidth: 0, backgroundColor: { default: color.surface, ':hover': color.hover }, color: color.text1, textAlign: 'left', cursor: 'pointer', fontFamily: 'inherit', flexShrink: 0 },
   edgeOn: { boxShadow: `inset 3px 0 0 ${color.winText}` }, edgeOff: { boxShadow: `inset 3px 0 0 ${color.raised2}` },
   thumb: { width: '48px', height: '48px', objectFit: 'cover', flexShrink: 0 },
   tx: { display: 'flex', flexDirection: 'column', gap: space.s1, minWidth: 0, flexGrow: 1 },
   addr: { display: 'flex', alignItems: 'center', gap: space.s3, minWidth: 0, fontSize: size.md },
   uo: { flexShrink: 0, paddingInline: space.s2, height: '20px', display: 'inline-flex', alignItems: 'center', backgroundColor: color.later, color: color.laterText, fontSize: size.xs, fontWeight: 700 },
   meta: { color: color.text3 },
+  deskOnly: { display: { default: 'inline-flex', '@media (max-width: 599px)': 'none' }, flexShrink: 0 },
+  deskOnlyIn: { display: { default: 'inline', '@media (max-width: 599px)': 'none' } },
+  phoneTags: { display: { default: 'none', '@media (max-width: 599px)': 'flex' }, gap: space.s1, marginTop: '4px', flexWrap: 'wrap' },
   mt: { flexShrink: 0, height: '28px', paddingInline: space.s3, display: 'inline-flex', alignItems: 'center', fontSize: size.sm, fontWeight: 700 },
   // 13 Dec: no olive fill. Green text on the same chip as 'nearby', so the count reads without a block of colour.
   mtOn: { backgroundColor: color.raised2, color: color.winText }, mtOff: { backgroundColor: color.raised2, color: color.text2 },
