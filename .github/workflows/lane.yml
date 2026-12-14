@@ -27,6 +27,7 @@ jobs:
           LANE: ${{ github.event.action }}
         run: |
           case "$ISSUE" in HAY-[0-9]*) ;; *) echo "bad issue id"; exit 1;; esac
+          date -u +%Y-%m-%dT%H:%M:%SZ > /tmp/job_started
           L=${LANE#lane-}
           NAME=$(echo "$L" | sed 's/./\U&/')
           if [ "$L" = followup ]; then
@@ -91,6 +92,13 @@ jobs:
           BODY="🤖 The agent failed twice on this. Comment retry to try again."
           jq -n --arg id "$ID" --arg b "$BODY" '{query:"mutation($id:String!,$b:String!){commentCreate(input:{issueId:$id,body:$b}){success}}",variables:{id:$id,b:$b}}' \
             | curl -s https://api.linear.app/graphql -H "Authorization: $LINEAR_API_KEY" -H "Content-Type: application/json" -d @- >/dev/null
+      - name: Never leave an issue hanging
+        if: always() && steps.tok.outcome == 'success'
+        env:
+          LINEAR_API_KEY: ${{ secrets.LINEAR_API_KEY }}
+          ISSUE: ${{ github.event.client_payload.issue }}
+          LANE: ${{ github.event.action }}
+        run: STARTED=$(cat /tmp/job_started) node .github/scripts/hang-guard.mjs || true
       - name: Show the error line only
         if: failure()
         run: jq -r '[.[] | select(.type=="result")][0].result // "no result"' /home/runner/work/_temp/claude-execution-output.json | head -c 300
