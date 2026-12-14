@@ -69,6 +69,7 @@ export function StepLine({ f, onOpen, openId }: { f: Flow; onOpen: (id: string) 
         <div {...cx(stylex.props(l.stage), "hvp")}>
           {naming?.i === i ? <input {...stylex.props(l.stageIn)} autoFocus value={naming.v} maxLength={40} aria-label="Stage name" onChange={e => setNaming({ i, v: e.target.value })} onBlur={() => rename(i, naming.v)} onKeyDown={e => { if (e.key === 'Enter') rename(i, naming.v); if (e.key === 'Escape') setNaming(null); }} />
             : <button {...stylex.props(l.stageName)} title="Rename this stage" onClick={() => r.length && setNaming({ i, v: r.find(x => x.stage)?.stage || '' })}>{r.length ? stageName(r, i) : 'New stage'}</button>}
+          {r.length > 0 && !ed.tpl && (() => { const d = r.filter(finished).length; return <span {...stylex.props(l.count, d === r.length && l.countDone)} aria-label={`${d} of ${r.length} done`}>{d}/{r.length}</span>; })()}
           <span {...stylex.props(u.grow)} />
           <button {...cx(stylex.props(l.plus), "hv")} aria-label={`Add a step to ${stageName(r, i)}`} title="Add a step" onClick={() => setAdding(i)}><Icon name="plus" px={14} /></button>
           {r.length > 0 && rs.length > 1 && grip({ kind: 'stage', i }, `Move ${stageName(r, i)}`)}</div></div>;
@@ -119,7 +120,8 @@ const l = stylex.create({
   lifted: { opacity: 0.35 },
   drop: { position: 'absolute', left: '40px', right: 0, top: '-3px', height: '3px', backgroundColor: color.accent, display: 'block', zIndex: 2, pointerEvents: 'none' },
   dropLow: { top: 'auto', bottom: '1px' },
-  grip: { width: '28px', height: '32px', flexShrink: 0, display: 'grid', placeItems: 'center', color: color.text4, cursor: 'grab', touchAction: 'none' },
+  // on a touch screen there's no hover to hide the grip, so it's narrow and faint there; still there to hold and drag
+  grip: { width: { default: '28px', '@media (hover: none)': '20px' }, height: '32px', flexShrink: 0, display: 'grid', placeItems: 'center', color: color.text4, opacity: { default: null, '@media (hover: none)': 0.45 }, cursor: 'grab', touchAction: 'none' },
   wrap: { display: 'flex', flexDirection: 'column', paddingInline: space.s3, paddingBottom: space.s5 },
   row: { display: 'grid', gridTemplateColumns: '28px minmax(0, 1fr)', columnGap: space.s3 },
   rail: { position: 'relative', minHeight: '100%' },
@@ -127,11 +129,11 @@ const l = stylex.create({
   fill: { position: 'absolute', inset: 0, display: 'block', backgroundColor: color.done, transformOrigin: 'top', transform: 'scaleY(0)',
     transitionProperty: { default: 'transform', '@media (prefers-reduced-motion: reduce)': 'none' }, transitionDuration: '70ms', transitionTimingFunction: 'linear' },
   fillOn: { transform: 'none' },
-  // the middle of the block beside it (a block has 2px under it), whatever its height
-  above: { top: 0, height: 'calc(50% - 1px)' }, below: { top: 'calc(50% - 1px)', bottom: 0 },
+  // the middle of the block beside it, whatever its height
+  above: { top: 0, height: '50%' }, below: { top: '50%', bottom: 0 },
   // centred on the line with a zero height grid, not a transform: a transform here traps the status menu (a fixed pop up)
   // inside the dot, so it opened in the wrong place under the rows below (HAY-114)
-  dotAt: { position: 'absolute', top: 'calc(50% - 1px)', left: 0, width: '28px', height: 0, display: 'grid', gridTemplateColumns: '28px', gridTemplateRows: '0px', placeItems: 'center' },
+  dotAt: { position: 'absolute', top: '50%', left: 0, width: '28px', height: 0, display: 'grid', gridTemplateColumns: '28px', gridTemplateRows: '0px', placeItems: 'center' },
   cut: { display: 'grid', placeItems: 'center', padding: '3px', borderRadius: '50%', backgroundColor: color.bg },
   dotBtn: { width: '26px', height: '26px', display: 'grid', placeItems: 'center', borderWidth: 0, padding: 0, borderRadius: '50%', backgroundColor: 'transparent', cursor: 'pointer' },
   dot: { width: '14px', height: '14px', borderRadius: '50%', display: 'block' },
@@ -139,12 +141,15 @@ const l = stylex.create({
   d_wait: { backgroundColor: color.bg, boxShadow: `inset 0 0 0 2px ${color.text4}` }, d_grey: { backgroundColor: color.text3 },
   node: { width: '20px', height: '20px', borderRadius: '50%', display: 'block', backgroundColor: color.bg, boxShadow: `inset 0 0 0 3px ${color.text3}` },
   nodeDone: { boxShadow: `inset 0 0 0 3px ${color.done}` }, nodeNow: { boxShadow: `inset 0 0 0 3px ${color.text1}` },
-  stage: { display: 'flex', alignItems: 'center', gap: space.s3, minHeight: '44px', minWidth: 0 },
-  stageName: { userSelect: 'none', borderWidth: 0, padding: 0, backgroundColor: 'transparent', color: color.text1, fontSize: size.md, fontWeight: 700, fontFamily: 'inherit', cursor: 'text', whiteSpace: 'nowrap' },
+  stage: { display: 'flex', alignItems: 'center', gap: space.s2, minHeight: '40px', paddingTop: space.s3, paddingLeft: space.s3, paddingRight: space.s2, minWidth: 0, boxShadow: `inset 0 -1px 0 ${color.line}` },
+  count: { color: color.text3, fontSize: size.xs, fontWeight: 600, fontVariantNumeric: 'tabular-nums' },
+  countDone: { color: color.done },
+  stageName: { userSelect: 'none', borderWidth: 0, padding: 0, backgroundColor: 'transparent', color: color.text2, fontSize: size.sm, fontWeight: 700, fontFamily: 'inherit', cursor: 'text', whiteSpace: 'nowrap' },
   stageIn: { height: '28px', width: '180px', paddingInline: space.s2, borderWidth: 0, outline: 'none', backgroundColor: color.surface, color: color.text1, fontSize: size.md, fontWeight: 700, fontFamily: 'inherit', boxShadow: `inset 0 -2px 0 ${color.accent}` },
   dim: { color: color.text3, fontSize: size.xs, whiteSpace: 'nowrap' },
   plus: { width: '26px', height: '26px', display: 'grid', placeItems: 'center', borderWidth: 0, backgroundColor: { default: 'transparent', ':hover': color.hover }, color: color.text3, cursor: 'pointer' },
-  block: { display: 'flex', alignItems: 'center', gap: space.s3, minHeight: '48px', marginBottom: '2px', paddingBlock: space.s2, paddingLeft: space.s4, paddingRight: space.s3, backgroundColor: { default: color.surface, ':hover': color.hover }, transitionProperty: 'background-color', transitionDuration: '.12s', cursor: 'pointer', outline: 'none', minWidth: 0 },
+  // rows sit flat on the page with a thin line under each, like Settings (HAY-114: the filled boxes looked unfinished at rest)
+  block: { display: 'flex', alignItems: 'center', gap: space.s3, minHeight: '52px', paddingBlock: space.s2, paddingLeft: space.s3, paddingRight: space.s2, backgroundColor: { default: 'transparent', ':hover': color.hover }, boxShadow: `inset 0 -1px 0 ${color.line}`, transitionProperty: 'background-color', transitionDuration: '.12s', cursor: 'pointer', outline: 'none', minWidth: 0 },
   blockOn: { backgroundColor: { default: color.selected, ':hover': color.selected } },
   words: { display: 'flex', flexDirection: 'column', gap: '2px', minWidth: 0, flexGrow: 1 },
   name: { fontSize: size.md, fontWeight: 600, color: color.text1, lineHeight: 1.3, overflowWrap: 'anywhere', transitionProperty: 'color', transitionDuration: '.3s', transitionTimingFunction: 'ease-out' },
@@ -152,7 +157,7 @@ const l = stylex.create({
   sub: { display: 'flex', alignItems: 'center', gap: space.s1, fontSize: size.xs, color: color.text3, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', minHeight: '16px' },
   clip: { display: 'inline-flex', alignItems: 'center', gap: '2px', marginLeft: space.s2 },
   bad: { color: color.text3 }, warn: { color: color.text3 },
-  addStage: { display: 'flex', alignItems: 'center', gap: space.s2, height: '36px', marginLeft: '40px', paddingInline: space.s2, borderWidth: 0, backgroundColor: { default: 'transparent', ':hover': color.hover }, color: color.text3, fontSize: size.sm, fontFamily: 'inherit', cursor: 'pointer', alignSelf: 'flex-start' },
+  addStage: { display: 'flex', alignItems: 'center', gap: space.s2, height: '40px', marginTop: space.s2, marginLeft: '40px', paddingInline: space.s2, borderWidth: 0, backgroundColor: { default: 'transparent', ':hover': color.hover }, color: color.text3, fontSize: size.sm, fontFamily: 'inherit', cursor: 'pointer', alignSelf: 'flex-start' },
   thin: { width: '2px', left: '13px', backgroundColor: color.line },
   aboveA: { top: 0, height: '16px' }, belowA: { top: '16px', bottom: 0 }, dotAtA: { position: 'absolute', top: '16px', left: '14px', transform: 'translate(-50%, -50%)' },
   small: { width: '8px', height: '8px', borderRadius: '50%', display: 'block' },

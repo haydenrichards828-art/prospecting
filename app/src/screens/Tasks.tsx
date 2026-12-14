@@ -95,7 +95,7 @@ export function TaskRow({ f, s: x, onOpen }: { f: Flow; s: Step; onOpen: () => v
     <span {...stylex.props(s.taskWords)}><span {...stylex.props(s.taskName, finished(x) && s.taskDone)}>{x.name}</span>
       <span {...stylex.props(s.taskSub)}>{loose ? 'Single task' : f.address || f.name}{k === 'stuck' ? ` · ${x.reason || 'Urgent'}` : null}
         {(x.checks || []).length > 0 && ` · ${(x.checks || []).filter(c => c.done).length} of ${(x.checks || []).length}`}</span></span>
-    <StepWho f={f} s={x} /><StepWhen f={f} s={x} />
+    <StepWho short f={f} s={x} /><StepWhen short f={f} s={x} />
   </div>;
 }
 function MyTasks({ items, onOpen, searching, flows, onOpenFlow }: { items: X[]; onOpen: (x: X) => void; searching?: boolean; flows: Flow[]; onOpenFlow: (f: Flow) => void }) {
@@ -167,7 +167,7 @@ const s = stylex.create({
   over: { position: 'absolute', inset: 0, width: '100%', height: '100%', opacity: 0, cursor: 'pointer', borderWidth: 0, padding: 0 },
   hidden: { position: 'absolute', left: '40px', bottom: 0, opacity: 0, width: '1px', height: '1px', pointerEvents: 'none' },
   fold: { display: 'flex', flexDirection: 'column', gap: '2px', marginTop: space.s3 },
-  task: { display: 'flex', alignItems: 'center', gap: space.s3, minHeight: '56px', paddingInline: space.s3, backgroundColor: { default: color.surface, ':hover': color.hover }, cursor: 'pointer', outline: 'none', minWidth: 0 },
+  task: { display: 'flex', alignItems: 'center', gap: space.s3, minHeight: '56px', paddingInline: space.s3, backgroundColor: { default: 'transparent', ':hover': color.hover }, boxShadow: `inset 0 -1px 0 ${color.line}`, cursor: 'pointer', outline: 'none', minWidth: 0 },
   taskBad: {},
   taskWords: { display: 'flex', flexDirection: 'column', gap: '2px', minWidth: 0, flexGrow: 1 },
   taskName: { fontSize: size.md, fontWeight: 600, color: color.text1, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }, taskDone: { color: color.text2, fontWeight: 500 },
