@@ -188,8 +188,8 @@ function Home({ r, rooms }: { r: Raw; rooms: [string, number, string][] }) {
     {big && <div {...stylex.props(s.zoom)} onClick={() => setBig(false)} role="dialog" aria-label={`Photo of ${r.street_address || 'the house'}`} onKeyDown={e => { if (e.key === 'Escape') setBig(false); }}><img src={showSv ? sv!.url : aerialUrl(r, 1280, 880)} alt="" {...stylex.props(s.zoomImg)} /></div>}
     {/* the house in one joined strip (Hayden, 14 Dec): rooms, value and sale side by side in equal cells, split by thin lines */}
     <div {...stylex.props(s.cells)}>
-      {/* rooms share one cell once the strip is full (Hayden, 14 Dec) */}
-      {xs.length >= 2 ? rooms.length > 0 && <div {...stylex.props(s.cell, s.cellRooms)} aria-label={rooms.map(([, n, l]) => `${n} ${l === 'bath' ? 'baths' : l === 'car' ? 'cars' : 'beds'}`).join(', ')}>{rooms.map(([i, n]) => <b key={i} {...stylex.props(s.cellV, s.cellLi)}><Icon name={i} px={18} />{n}</b>)}</div>
+      {/* rooms keep a box each (Hayden, 14 Dec) */}
+      {false ? rooms.length > 0 && <div {...stylex.props(s.cell, s.cellRooms)} aria-label={rooms.map(([, n, l]) => `${n} ${l === 'bath' ? 'baths' : l === 'car' ? 'cars' : 'beds'}`).join(', ')}>{rooms.map(([i, n]) => <b key={i} {...stylex.props(s.cellV, s.cellLi)}><Icon name={i} px={18} />{n}</b>)}</div>
         : rooms.map(([i, n, l]) => <div key={i} {...stylex.props(s.cell)} aria-label={`${n} ${l === 'bath' ? 'baths' : l === 'car' ? 'cars' : 'beds'}`}><b {...stylex.props(s.cellV, s.cellLi)}><Icon name={i} px={18} />{n}</b></div>)}
       {/* Value cell removed (Hayden, 14 Dec) */}
       {xs.map(([l, v, sub, hot]) => <div key={l} {...stylex.props(s.cell)}><span {...stylex.props(s.cellL)}>{l}</span><b {...stylex.props(s.cellV)}>{v}</b>{sub && <em {...stylex.props(s.cellS, hot && s.hot)}>{sub}</em>}</div>)}
