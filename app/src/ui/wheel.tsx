@@ -4,9 +4,10 @@
 // Follow ups use it with no buttons: it saves when you click away or press Enter (Escape closes without saving).
 // Appraisals add No time and one blue button that says what it will book.
 import * as stylex from '@stylexjs/stylex';
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { color, size, space } from '../tokens.stylex';
 import { Icon } from './parts';
+import { mo, place } from './motion';
 import { sydInput, sydToISO } from '../pipe';
 
 const ROW = 36, DAYS = 120, MINS = [0, 15, 30, 45];
@@ -77,20 +78,19 @@ export function TimeWheel({ at, title, iso, day, auto, fresh, past, allDay, labe
     el.addEventListener('wheel', w, { passive: false }); return () => el.removeEventListener('wheel', w); }); return () => offs.forEach(f => f()); }, []);   // eslint-disable-line react-hooks/exhaustive-deps
 
   // under the button, centred on it; above it when there's no room below
-  const [pos, setPos] = useState<{ left: number; top: number }>({ left: -9999, top: 0 }), W = 336;
-  useLayoutEffect(() => { const r = at.getBoundingClientRect(), ht = boxRef.current?.offsetHeight || 260, below = innerHeight - r.bottom - 8, above = r.top - 8;
-    setPos({ left: Math.max(8, Math.min(r.left + r.width / 2 - W / 2, innerWidth - W - 8)), top: below < ht && above > below ? Math.max(8, r.top - 6 - ht) : Math.max(8, Math.min(r.bottom + 6, innerHeight - ht - 8)) }); }, [at]);
+  const [pos, setPos] = useState<CSSProperties>({ left: -9999, top: 0 }), W = 336;
+  useLayoutEffect(() => { setPos(place(at.getBoundingClientRect(), W, boxRef.current?.offsetHeight || 260, { centre: true, gap: 6 })); }, [at]);
 
   const [d, h, mi] = v as [string, number, number];
   return <><div {...stylex.props(s.shade)} onPointerDown={() => auto ? save() : onClose()} />
-    <div ref={boxRef} role="dialog" aria-label={title} {...stylex.props(s.box)} style={{ ...pos, width: W }}>
+    <div ref={boxRef} role="dialog" aria-label={title} {...stylex.props(s.box, mo.pop)} style={{ ...pos, width: W }}>
       <div {...stylex.props(s.wheels)}><i {...stylex.props(s.band)} />
         {cols.map((c, ci) => <div key={c.name} ref={el => { els.current[ci] = el; }} role="listbox" aria-label={c.name} tabIndex={0} {...stylex.props(s.col, ci === 0 && s.day, ci === 1 && allDay && s.hourWide, ci > 1 && +h < 0 && s.off)}
           onScroll={e => pick(ci, Math.round(e.currentTarget.scrollTop / ROW))}>
           <i {...stylex.props(s.pad)} />{c.items.map((x, i) => <div key={String(x[0])} role="option" aria-selected={v[ci] === x[0]} {...stylex.props(s.item, v[ci] === x[0] && s.on)} onClick={() => to(ci, i, true)}>{x[1]}</div>)}<i {...stylex.props(s.pad)} /></div>)}
       </div>
       {!auto && <div {...stylex.props(s.bar)}>
-        {onSkip && <button {...stylex.props(s.btn, s.skip)} aria-label="Book it, no time yet" title="Book it, add the time later" onClick={() => onSkip(d)}><Icon name="skip" px={16} />No time</button>}
+        {onSkip && <button {...stylex.props(s.btn, s.skip)} aria-label="Book it, no time yet" data-tip="Book it, add the time later" onClick={() => onSkip(d)}><Icon name="skip" px={16} />No time</button>}
         <button {...stylex.props(s.btn, s.go)} onClick={save}><Icon name="check" px={16} />{label} {dayTxt(d)}, {hl(+h, +mi)}</button></div>}
     </div></>;
 }

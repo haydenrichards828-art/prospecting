@@ -32,7 +32,7 @@ function Stages({ steps }: { steps: Step[] }) {
   return <div {...stylex.props(s.tl)}>{rs.map((r, i) => <div key={i} {...stylex.props(s.tlStage)}>
     <i {...stylex.props(s.tlDot)} aria-hidden="true" /><span {...stylex.props(s.tlWhen)}>Stage {i + 1}</span>
     {r.map(x => <div key={x.id} {...stylex.props(s.pRow)}><span {...stylex.props(u.rowName)}>{x.name}</span><span {...stylex.props(u.grow)} />
-      {x.needs_doc && <span {...stylex.props(s.fileChip)} title="Needs a file" aria-label="Needs a file"><Icon name="clip" px={14} /></span>}
+      {x.needs_doc && <span {...stylex.props(s.fileChip)} data-tip="Needs a file" aria-label="Needs a file"><Icon name="clip" px={14} /></span>}
       {x.due_days ? <span {...stylex.props(s.pMeta)}>{x.due_days === 1 ? '1 day' : `${x.due_days} days`}</span> : null}
       {x.who && <span {...stylex.props(s.pMeta, s.pWho)}>{x.who}</span>}</div>)}</div>)}</div>;
 }
@@ -51,7 +51,7 @@ export function StartSheet({ tpls, first, at, onClose, onStarted, onEditTpl }: {
     {taskT && <button {...stylex.props(s.pick)} onClick={() => { setBlank(true); setT(taskT); }}><span {...stylex.props(s.tIcon, s.tIconGrey)}><Icon name="plus" px={14} /></span><b {...stylex.props(u.rowName)}>Blank workflow</b><span {...stylex.props(u.grow)} /><span {...stylex.props(s.mute)}>Type the steps</span></button>}
     {tpls.map(x => <button key={x.id} {...stylex.props(s.pick)} onClick={() => setT(x)}><span {...stylex.props(s.tIcon)}><Icon name={x.icon} px={14} /></span>
       <b {...stylex.props(u.rowName)}>{x.name}</b><span {...stylex.props(u.grow)} /><span {...stylex.props(s.mute)}>{x.key === 'task' ? '1 step' : `${x.steps.length} steps`}</span>
-      {onEditTpl && x.key !== 'task' && <span role="button" tabIndex={0} {...stylex.props(u.x)} aria-label={`Change the ${x.name} template`} title="Change template" onClick={e => { e.stopPropagation(); onEditTpl(x); }} onKeyDown={e => { if (e.key === 'Enter') { e.stopPropagation(); onEditTpl(x); } }}><Icon name="pencil" px={14} /></span>}</button>)}
+      {onEditTpl && x.key !== 'task' && <span role="button" tabIndex={0} {...stylex.props(u.x)} aria-label={`Change the ${x.name} template`} data-tip="Change template" onClick={e => { e.stopPropagation(); onEditTpl(x); }} onKeyDown={e => { if (e.key === 'Enter') { e.stopPropagation(); onEditTpl(x); } }}><Icon name="pencil" px={14} /></span>}</button>)}
     {onEditTpl && <button {...stylex.props(s.add)} onClick={() => onEditTpl(null)}><Icon name="plus" px={14} />New template</button>}
   </Modal>;
   return <Modal title={blank ? 'Blank workflow' : t.name} onClose={onClose} foot={<>
@@ -94,7 +94,7 @@ export function TemplateEditor({ t, onClose }: { t: Tpl | null; onClose: () => v
     <button {...stylex.props(u.btn)} onClick={onClose}>Cancel</button>
     <button {...stylex.props(u.btn, u.btnAcc)} disabled={busy} onClick={save}>{busy ? 'Saving' : 'Save'}</button></>}>
     <div {...stylex.props(s.head)}>
-      <button {...stylex.props(s.iconBtn)} aria-label="Icon" title="Icon" onClick={e => setMenu({ at: e.currentTarget })}><Icon name={icon} px={16} /></button>
+      <button {...stylex.props(s.iconBtn)} aria-label="Icon" data-tip="Icon" onClick={e => setMenu({ at: e.currentTarget })}><Icon name={icon} px={16} /></button>
       <input {...stylex.props(s.title)} autoFocus={!t} value={name} onChange={e => setName(e.target.value)} placeholder="Template name" aria-label="Template name" maxLength={80} />
     </div>
     <div role="table" aria-label="Steps" {...stylex.props(s.scrollX)}>
@@ -106,9 +106,9 @@ export function TemplateEditor({ t, onClose }: { t: Tpl | null; onClose: () => v
             <input {...stylex.props(u.ghostIn)} value={x.name} placeholder="Step name" aria-label="Step name" maxLength={120} autoFocus={!x.name && steps.length > 1} onChange={e => set(x.id, { name: e.target.value })} />
             <input {...stylex.props(u.ghostIn)} value={x.who || ''} placeholder="Anyone" aria-label="Owner" maxLength={40} list="tpl-people" onChange={e => set(x.id, { who: e.target.value })} />
             <input {...stylex.props(u.ghostIn)} value={x.due_days ? String(x.due_days) : ''} placeholder="Days" aria-label="Due within days of being ready" inputMode="numeric" onChange={e => set(x.id, { due_days: Number(e.target.value.replace(/\D/g, '').slice(0, 3)) || undefined })} />
-            <button {...stylex.props(s.fileBtn, x.needs_doc && s.fileOn)} aria-pressed={!!x.needs_doc} aria-label="Needs a file" title="Needs a file" onClick={() => set(x.id, { needs_doc: !x.needs_doc || undefined })}><Icon name="clip" px={14} /></button>
+            <button {...stylex.props(s.fileBtn, x.needs_doc && s.fileOn)} aria-pressed={!!x.needs_doc} aria-label="Needs a file" data-tip="Needs a file" onClick={() => set(x.id, { needs_doc: !x.needs_doc || undefined })}><Icon name="clip" px={14} /></button>
             <button {...stylex.props(s.waitBtn, !ws.length && s.mute)} onClick={e => setMenu({ at: e.currentTarget, id: x.id })}>{ws.length ? ws.map(label).join(', ') : 'Nothing'}</button>
-            <button {...stylex.props(u.x)} aria-label={`Delete ${label(x)}`} title="Delete step" disabled={steps.length < 2} onClick={() => del(x.id)}><Icon name="x" px={14} /></button>
+            <button {...stylex.props(u.x)} aria-label={`Delete ${label(x)}`} data-tip="Delete step" disabled={steps.length < 2} onClick={() => del(x.id)}><Icon name="x" px={14} /></button>
           </div>; })}
       </div>)}
       <button {...stylex.props(s.add)} onClick={() => addTo(rs.length)}><Icon name="plus" px={14} />Add a stage</button>

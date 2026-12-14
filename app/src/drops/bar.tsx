@@ -10,11 +10,11 @@ import { onWalk } from './walk-state';
 const TOPS: [number, string][] = [[0, 'All'], [1000, '1000'], [500, '500'], [250, '250'], [100, '100'], [50, '50']];
 export function DropsBar() { useDrops(); const narrow = useNarrow(); const [, t] = useState(0); useEffect(() => onWalk(() => t(n => n + 1)), []);
   return <div {...stylex.props(s.bar)}>
-    <div {...stylex.props(s.seg)} role="group" aria-label="View">{([['map', 'map', 'Map'], ['list', 'list', 'List']] as const).map(([v, ic, l]) => <button key={v} aria-pressed={V.dview === v} aria-label={l} title={l} onClick={() => setV({ dview: v })} {...stylex.props(s.sb, s.ic, V.dview === v && s.sbOn)}><Icon name={ic} px={16} /></button>)}</div>
+    <div {...stylex.props(s.seg)} role="group" aria-label="View">{([['map', 'map', 'Map'], ['list', 'list', 'List']] as const).map(([v, ic, l]) => <button key={v} aria-pressed={V.dview === v} aria-label={l} data-tip={l} onClick={() => setV({ dview: v })} {...stylex.props(s.sb, s.ic, V.dview === v && s.sbOn)}><Icon name={ic} px={16} /></button>)}</div>
     {!V.focus && narrow && <select {...stylex.props(s.sel)} aria-label="How many" value={V.dtop} onChange={e => setV({ dtop: +e.target.value })}>{TOPS.map(([n, l]) => <option key={n} value={n}>{n ? 'Top ' + l : l}</option>)}</select>}
     {!V.focus && !narrow && <TopPick />}
-    {V.dview === 'list' && !narrow && <button {...stylex.props(s.sb, s.ic)} aria-label="Print" title="Print" onClick={() => print()}><Icon name="print" px={16} /></button>}
-    <button {...stylex.props(s.sb, s.ic)} aria-label="Download" title="Download" onClick={downloadDrops}><Icon name="download" px={16} /></button>
+    {V.dview === 'list' && !narrow && <button {...stylex.props(s.sb, s.ic)} aria-label="Print" data-tip="Print" onClick={() => print()}><Icon name="print" px={16} /></button>}
+    <button {...stylex.props(s.sb, s.ic)} aria-label="Download" data-tip="Download" onClick={downloadDrops}><Icon name="download" px={16} /></button>
   </div>; }
 
 // Top N as one button (Hayden, 13 Dec: the row took too much space): only the chosen one shows; hover, tap or tab to it and

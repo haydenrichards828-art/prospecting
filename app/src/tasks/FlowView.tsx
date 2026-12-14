@@ -27,7 +27,7 @@ export function StageDots({ f, max }: { f: Flow; max?: number }) {
   const rs = rows(f.steps), cur = rs.findIndex(r => !r.every(finished)), at = cur < 0 ? rs.length : cur;
   return <span {...stylex.props(s.sd)} style={max ? { maxWidth: max } : undefined} aria-label={cur < 0 ? 'All stages done' : `Stage ${at + 1} of ${rs.length}, ${stageName(rs[at], at)}`}>
     {rs.map((r, i) => <span key={i} {...stylex.props(s.sdPart, i === 0 && s.sdFirst)}>{i > 0 && <i {...stylex.props(s.sdLine, i <= at && s.sdLineDone)} />}
-      <i title={stageName(r, i)} {...stylex.props(s.sdDot, i < at && s.sdDone, i === at && s.sdNow)} /></span>)}</span>;
+      <i data-tip={stageName(r, i)} {...stylex.props(s.sdDot, i < at && s.sdDone, i === at && s.sdNow)} /></span>)}</span>;
 }
 
 export function FlowView({ f, onBack, openStep, tpl, onSaveTpl, onFull }: { f: Flow; onBack: () => void; openStep?: string | null; tpl?: boolean; onSaveTpl?: (f: Flow) => Promise<boolean>; onFull?: (step: string) => void }) {
@@ -59,12 +59,12 @@ export function FlowView({ f, onBack, openStep, tpl, onSaveTpl, onFull }: { f: F
       {!tpl && <><StageDots f={F} max={260} /><span {...stylex.props(s.dimT, s.hideI)}>{F.status === 'done' ? 'Finished ' + ago(F.done_at) : `${cur < 0 ? rs.length : cur + 1}/${rs.length}`}</span>
         </>}
       {tpl ? <><button {...stylex.props(u.btn)} onClick={onBack}>Cancel</button><button {...stylex.props(u.btn, u.btnAcc)} disabled={busy} onClick={async () => { setBusy(true); const ok = await onSaveTpl?.(F); setBusy(false); if (ok) onBack(); }}>{busy ? 'Saving' : 'Save'}</button></>
-        : <button {...stylex.props(u.x)} aria-label="More" title="More" onClick={e => setMore(e.currentTarget)}><Icon name="more" px={16} /></button>}
+        : <button {...stylex.props(u.x)} aria-label="More" data-tip="More" onClick={e => setMore(e.currentTarget)}><Icon name="more" px={16} /></button>}
       {more && <Pop at={more} onClose={() => setMore(null)} onPick={v => v === 'tpl' ? asTpl() : remove()} items={[{ v: 'tpl', label: 'Save as a template', icon: <Icon name="copy" px={14} /> }, { v: 'rm', label: 'Remove this workflow', icon: <Icon name="bin" px={14} /> }]} />}
     </div>
     {view === 'steps' ? <div {...stylex.props(s.split)}>
         <div ref={colRef} {...stylex.props(s.lineCol, big && s.lineColBig)} style={big && lineW ? { width: lineW } : undefined}><StepLine f={F} openId={open} onOpen={id => { setStuckNow(false); if (!big && onFull) onFull(id); else setOpen(id); }} /></div>
-        {big && <div {...stylex.props(s.grab)} role="separator" aria-orientation="vertical" aria-label="Drag to resize" title="Drag to resize. Double click to reset" onPointerDown={dragSplit} onDoubleClick={() => setLineW(0)} />}
+        {big && <div {...stylex.props(s.grab)} role="separator" aria-orientation="vertical" aria-label="Drag to resize" data-tip="Drag to resize. Double click to reset" onPointerDown={dragSplit} onDoubleClick={() => setLineW(0)} />}
         {big && <div {...stylex.props(s.detail)}>{panel || <div {...stylex.props(u.empty)}>Pick a step</div>}</div>}</div>
       : <div {...stylex.props(s.main)}>
         {view === 'table' && <TableView f={F} onOpen={id => { setStuckNow(false); setOpen(id); }} onStuck={id => { setStuckNow(true); setOpen(id); }} openId={open} />}

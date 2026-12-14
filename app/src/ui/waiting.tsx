@@ -17,6 +17,6 @@ export function Waiting() {
   useEffect(() => onOutbox(() => setN(outbox().length)), []);
   useEffect(() => { const f = () => setN(outbox().length); addEventListener('online', f); addEventListener('offline', f); return () => { removeEventListener('online', f); removeEventListener('offline', f); }; }, []);
   if (!n) return null;
-  return <button {...stylex.props(s.pill)} onClick={() => drain()} title="Try sending now">
+  return <button {...stylex.props(s.pill)} onClick={() => drain()} data-tip="Try sending now">
     <i {...stylex.props(s.dot)} />{n} change{n > 1 ? 's' : ''} waiting for signal</button>;
 }

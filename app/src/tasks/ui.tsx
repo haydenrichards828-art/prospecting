@@ -6,24 +6,30 @@ import * as stylex from '@stylexjs/stylex';
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { color, size, space } from '../tokens.stylex';
 import { Icon } from '../ui/parts';
+import { mo, place } from '../ui/motion';
 import { addFile, stepAct, setSteps, B } from './store';
 import { dueText, dueAt, fill, look, overdue, type Flow, type Look, type Step , dateOf, dayGap, people } from './logic';
 import { toast } from '../live';
+// stylex reads these from this file (it can't follow plain constants imported from elsewhere); same values as ui/motion.ts
+const MOVE = '@media (prefers-reduced-motion: no-preference)', EASE = 'cubic-bezier(0.23, 1, 0.32, 1)';
 
 export const LOOK: Record<Look, string> = { done: 'Done', skipped: 'Skipped', stuck: 'Urgent', doing: 'Doing', ready: 'Not started', needsfile: 'Needs a file', waiting: 'Waiting' };
 
 // Hayden's circle (13 Dec): how full it is shows how far along a step is. Empty and red is not started, part full and
 // orange is under way (a checklist fills it as items are ticked), full and green is done. Waiting is a grey dashed ring.
 export function Circle({ f, s, px = 20 }: { f: Flow; s: Step; px?: number }) {
-  return <CircleArt k={look(s, f.steps)} n={fill(s, f.steps)} late={overdue(s, f.steps)} px={px} />;
+  return <CircleArt k={look(s, f.steps)} n={fill(s, f.steps)} late={overdue(s, f.steps)} px={px} sid={s.id} />;
 }
+// the last status each step was drawn with, so a circle that is drawn afresh (a row whose button became a plain icon)
+// still knows the step has just changed and animates it; a first draw never does
+const LAST = new Map<string, Look>();
 // HAY-114 (Hayden, 14 Dec: "the animations when a task is changed need to be very well done"): only a real change
 // animates, never the first draw. Done pops in, the tick draws itself and a soft ring spreads out once; Urgent and
 // Skipped pop in; the fill of a step under way rises. Nothing moves for people who ask for less motion.
-export function CircleArt({ k, n, late, px = 20 }: { k: Look; n: number; late?: boolean; px?: number }) {
+export function CircleArt({ k, n, late, px = 20, sid }: { k: Look; n: number; late?: boolean; px?: number; sid?: string }) {
   const c = k === 'done' ? 'var(--p-done)' : k === 'stuck' || (n === 0 && late) ? 'var(--p-late)' : k === 'waiting' || k === 'skipped' ? 'var(--p-text4)' : n === 0 ? 'var(--p-text2)' : 'var(--p-warn)';
-  const id = 'cf' + useId().replace(/:/g, ''), seen = useRef(k), [moved, setMoved] = useState(0);
-  useLayoutEffect(() => { if (seen.current !== k) { seen.current = k; setMoved(m => m + 1); } }, [k]);
+  const id = 'cf' + useId().replace(/:/g, ''), seen = useRef((sid && LAST.get(sid)) || k), [moved, setMoved] = useState(0);
+  useLayoutEffect(() => { if (sid) LAST.set(sid, k); if (seen.current !== k) { seen.current = k; setMoved(m => m + 1); } }, [k, sid]);
   const T = { transition: 'fill .22s ease-out, stroke .22s ease-out, y .32s cubic-bezier(.3,.7,.2,1), height .32s cubic-bezier(.3,.7,.2,1), opacity .15s' }, pop = moved > 0 && u.growIn;
   return <svg width={px} height={px} viewBox="0 0 16 16" aria-hidden="true" overflow="visible" style={{ flex: 'none', ...T }}>
     {moved > 0 && k === 'done' && <circle key={'p' + moved} cx="8" cy="8" r="8" fill="none" stroke={c} strokeWidth="1.5" {...stylex.props(u.ping)} />}
@@ -52,20 +58,20 @@ const STATES: { v: string; label: string; k: Look; n: number }[] = [
   { v: 'stuck', label: 'Urgent', k: 'stuck', n: 0 }, { v: 'skipped', label: 'Skipped', k: 'skipped', n: 0 }];
 export function CircleButton({ f, s, px = 20 }: { f: Flow; s: Step; px?: number }) {
   const k = look(s, f.steps), [at, setAt] = useState<HTMLElement | null>(null);
-  return <><button {...stylex.props(u.stBtn)} style={{ width: px + 8, height: px + 8 }} aria-label={`${s.name}: ${LOOK[k]}. Change status`} aria-haspopup="menu" title="Change status"
+  return <><button {...stylex.props(u.stBtn)} style={{ width: px + 8, height: px + 8 }} aria-label={`${s.name}: ${LOOK[k]}. Change status`} aria-haspopup="menu" data-tip="Change status"
     onClick={e => { e.stopPropagation(); setAt(e.currentTarget); }}><Circle f={f} s={s} px={px} /></button>
     {at && <StatusMenu at={at} f={f} s={s} onClose={() => setAt(null)} />}</>;
 }
 function StatusMenu({ at, f, s, onClose }: { at: HTMLElement; f: Flow; s: Step; onClose: () => void }) {
   const k = look(s, f.steps), cur = k === 'needsfile' || k === 'ready' || k === 'waiting' ? 'open' : k, [why, setWhy] = useState<string | null>(null);
-  const r = at.getBoundingClientRect(), w = 260, h = 300, left = Math.max(8, Math.min(r.left, innerWidth - w - 8)), top = r.bottom + 4 + h <= innerHeight - 8 ? r.bottom + 4 : Math.max(8, r.top - 4 - h);
+  const w = 260, pos = place(at.getBoundingClientRect(), w, 300);
   const pick = (v: string) => { if (v === cur && v !== 'stuck') return onClose();
     if (v === 'stuck') return setWhy(s.reason || '');
     if (v === 'done' && s.needs_doc && !(s.files || []).length) { onClose(); return pickThen(f, s); }
     stepAct(f, s.id, { state: v }); onClose(); };
   useEffect(() => { const key = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.stopPropagation(); onClose(); } else if (why === null && /^[1-5]$/.test(e.key)) { e.preventDefault(); pick(STATES[+e.key - 1].v); } };
     addEventListener('keydown', key, true); return () => removeEventListener('keydown', key, true); });
-  return <><div {...stylex.props(u.popShade)} onClick={e => { e.stopPropagation(); onClose(); }} /><div role="menu" aria-label="Change status" {...stylex.props(u.pop, u.stMenu)} style={{ top, left, width: w }} onClick={e => e.stopPropagation()} onKeyDown={e => e.stopPropagation()}>
+  return <><div {...stylex.props(u.popShade)} onClick={e => { e.stopPropagation(); onClose(); }} /><div role="menu" aria-label="Change status" {...stylex.props(u.pop, mo.pop, u.stMenu)} style={{ ...pos, width: w }} onClick={e => e.stopPropagation()} onKeyDown={e => e.stopPropagation()}>
     {why === null ? <>
       <div {...stylex.props(u.stHead)}>{k === 'waiting' ? 'Waiting for the stage before' : 'Change status'}</div>
       {STATES.map((x, i) => <button key={x.v} role="menuitemradio" aria-checked={cur === x.v} {...stylex.props(u.popItem, cur === x.v && u.stOn)} onClick={() => pick(x.v)}>
@@ -85,8 +91,8 @@ export function CalTile({ d, tone, label, onClick }: { d: number | Date | null; 
   const t = d == null ? null : new Date(d), mon = t ? t.toLocaleString('en-AU', { month: 'short' }).toUpperCase() : (label || 'DATE'), day = t ? t.getDate() : '+';
   const body = <><b {...stylex.props(u.calM, tone === 'late' && u.calLate, (tone === 'done' || tone === 'booked') && u.calDone, !t && u.calNone)}>{mon}</b><b {...stylex.props(u.calD, !t && u.calDNone)}>{day}</b></>;
   const title = t ? t.toLocaleDateString('en-AU', { weekday: 'long', day: 'numeric', month: 'long' }) : 'Pick a date';
-  return onClick ? <button {...stylex.props(u.cal, u.calBtn)} title={title} aria-label={title} onClick={e => { e.stopPropagation(); onClick(e.currentTarget); }}>{body}</button>
-    : <span {...stylex.props(u.cal)} title={title}>{body}</span>; }
+  return onClick ? <button {...stylex.props(u.cal, u.calBtn)} data-tip={title} aria-label={title} onClick={e => { e.stopPropagation(); onClick(e.currentTarget); }}>{body}</button>
+    : <span {...stylex.props(u.cal)} data-tip={title}>{body}</span>; }
 export function WhenPick({ date, title, onPick, children }: { date?: string; title: string; onPick: (v: string) => void; children: (open: (el: HTMLElement) => void) => ReactNode }) {
   const [at, setAt] = useState<HTMLElement | null>(null);
   return <>{children(setAt)}{at && <TimeWheel at={at} title={title} day={date?.slice(0, 10)} iso={date && date.length > 10 ? new Date(date).toISOString() : undefined} past allDay auto fresh={!date} onGo={v => { setAt(null); onPick(v); }} onClose={() => setAt(null)} />}</>; }
@@ -105,14 +111,14 @@ export function StepWhen({ f, s, onPick, short }: { f: Flow; s: Step; onPick?: (
   const wk = t && near > 1 ? t.toLocaleDateString('en-AU', { weekday: 'short' }) + ' ' : '', rest = !t ? '' : near === 0 ? 'Today' + hm : near === 1 ? 'Tomorrow' + hm : t.toLocaleDateString('en-AU', { day: 'numeric', month: 'short' }) + hm, txt = wk + rest;
   const shown = s.date || (d ? new Date(d - 6e4).toLocaleDateString('en-CA') : undefined);
   return <WhenPick date={shown} title="Pick the date" onPick={v => onPick ? onPick(v) : setSteps(f, f.steps.map(y => y.id === s.id ? { ...y, date: v } : y))}>
-    {open => <button {...cx(stylex.props(u.when, !txt && u.whenNone, k === 'done' && u.whenDone, short && u.whenShort, short && !txt && u.whenShortNone), txt ? '' : 'hv')} aria-label={txt ? 'Date ' + txt : 'Add a date'} title={txt ? 'Change the date' : 'Add a date'} onClick={e => { e.stopPropagation(); open(e.currentTarget); }}>
+    {open => <button {...cx(stylex.props(u.when, !txt && u.whenNone, k === 'done' && u.whenDone, short && u.whenShort, short && !txt && u.whenShortNone), txt ? '' : 'hv')} aria-label={txt ? 'Date ' + txt : 'Add a date'} data-tip={txt ? 'Change the date' : 'Add a date'} onClick={e => { e.stopPropagation(); open(e.currentTarget); }}>
       {short && txt ? <span {...stylex.props(u.wkShort)}><Icon name="cal" px={14} /></span> : <Icon name="cal" px={14} />}{txt ? <span {...stylex.props(u.whenVal, k === 'done' && u.whenDone, late && u.whenLateVal)}>{short ? <><span {...stylex.props(u.wkShort)}>{wk}</span>{rest}</> : txt}</span> : <span {...stylex.props(short && u.wkShort)}>Add a date</span>}</button>}</WhenPick>; }
 export const stepCal = (f: Flow, s: Step) => { const d = dueAt(s); if (!d) return null; const k = look(s, f.steps);
   return <CalTile d={s.date ? dateOf(s.date) : d} tone={k === 'done' ? 'done' : overdue(s, f.steps) ? 'late' : s.date ? 'booked' : undefined} />; };
 // the joined tab bar, blue when picked (Hayden's pick, 13 Dec)
 // on a phone, tabs that have an icon show only the icon (Hayden's pick, 14 Dec)
 export function Tabs<T extends string>({ items, on, set }: { items: { v: T; label: string; n?: number; icon?: string }[]; on: T; set: (v: T) => void }) {
-  return <div role="tablist" {...stylex.props(u.tabs)}>{items.map(x => <button key={x.v} role="tab" aria-selected={x.v === on} aria-label={x.label} title={x.label} {...stylex.props(u.tab, x.v === on && u.tabOn)} onClick={() => set(x.v)}>
+  return <div role="tablist" {...stylex.props(u.tabs)}>{items.map(x => <button key={x.v} role="tab" aria-selected={x.v === on} aria-label={x.label} data-tip={x.label} {...stylex.props(u.tab, x.v === on && u.tabOn)} onClick={() => set(x.v)}>
     {x.icon && <span {...stylex.props(u.tabIcon)}><Icon name={x.icon} px={16} /></span>}<span {...stylex.props(!!x.icon && u.tabWord)}>{x.label}</span>{x.n != null && x.n > 0 && <span {...stylex.props(u.tabN, x.v === on && u.tabNOn, !!x.icon && u.tabWord)}>{x.n}</span>}</button>)}</div>;
 }
 
@@ -137,11 +143,11 @@ export const Ring = ({ pct, px = 14 }: { pct: number; px?: number }) => { const 
 
 // the status icon is the button: a ready step is done with one click, a step that needs a file asks for the file
 export function StatusButton({ f, s }: { f: Flow; s: Step }) {
-  const lk = look(s, f.steps), pick = useRef<HTMLInputElement>(null), late = overdue(s, f.steps);
-  if (lk === 'ready') return <button {...stylex.props(u.stBtn)} aria-label={`Mark done: ${s.name}`} title="Mark done" onClick={e => { e.stopPropagation(); stepAct(f, s.id, { state: 'done' }); }}><StatusIcon k={lk} late={late} /></button>;
-  if (lk === 'needsfile') return <><button {...stylex.props(u.stBtn)} aria-label={`Attach the file for ${s.name}`} title="Attach the file" onClick={e => { e.stopPropagation(); pick.current?.click(); }}><StatusIcon k={lk} /></button>
+  const lk = look(s, f.steps), pick = useRef<HTMLInputElement>(null);
+  if (lk === 'ready') return <button {...stylex.props(u.stBtn)} aria-label={`Mark done: ${s.name}`} data-tip="Mark done" onClick={e => { e.stopPropagation(); stepAct(f, s.id, { state: 'done' }); }}><Circle f={f} s={s} px={14} /></button>;
+  if (lk === 'needsfile') return <><button {...stylex.props(u.stBtn)} aria-label={`Attach the file for ${s.name}`} data-tip="Attach the file" onClick={e => { e.stopPropagation(); pick.current?.click(); }}><Circle f={f} s={s} px={14} /></button>
     <input ref={pick} type="file" hidden accept=".pdf,.doc,.docx,.xls,.xlsx,.txt,image/*" onClick={e => e.stopPropagation()} onChange={e => { const x = e.target.files?.[0]; e.target.value = ''; if (x) addFile(f, s.id, x); }} /></>;
-  return <span {...stylex.props(u.stBtn, u.stStill)} title={LOOK[lk]}><StatusIcon k={lk} /></span>;
+  return <span {...stylex.props(u.stBtn, u.stStill)} data-tip={LOOK[lk]}><Circle f={f} s={s} px={14} /></span>;
 }
 
 // monday's status cell: a solid colour block with the word, which opens the status menu
@@ -151,7 +157,7 @@ export function StatusCell({ f, s: st, onStuck }: { f: Flow; s: Step; onStuck: (
     : [...(lk === 'needsfile' ? [{ v: 'file', label: 'Attach the file', icon: <StatusIcon k="needsfile" /> }] : [{ v: 'done', label: 'Done', icon: <StatusIcon k="done" /> }]),
       { v: 'skipped', label: 'Skip', icon: <StatusIcon k="skipped" /> }, ...(lk === 'stuck' ? [{ v: 'open', label: 'Not urgent', icon: <StatusIcon k="ready" /> }] : [{ v: 'stuck', label: 'Urgent', icon: <StatusIcon k="stuck" /> }])];
   return <>
-    <button {...stylex.props(u.cell, u[('c_' + (late ? 'late' : lk)) as 'c_done'])} disabled={!items.length} title={lk === 'waiting' ? 'Waiting on another step' : 'Change status'} onClick={e => { e.stopPropagation(); setAt(e.currentTarget); }}>{late ? 'Overdue' : LOOK[lk]}</button>
+    <button {...stylex.props(u.cell, u[('c_' + (late ? 'late' : lk)) as 'c_done'])} disabled={!items.length} data-tip={lk === 'waiting' ? 'Waiting on another step' : 'Change status'} onClick={e => { e.stopPropagation(); setAt(e.currentTarget); }}>{late ? 'Overdue' : LOOK[lk]}</button>
     {at && <Pop at={at} items={items} onClose={() => setAt(null)} onPick={v => { if (v === 'file') pick.current?.click(); else if (v === 'stuck') onStuck(); else stepAct(f, st.id, { state: v }); }} />}
     <input ref={pick} type="file" hidden accept=".pdf,.doc,.docx,.xls,.xlsx,.txt,image/*" onChange={e => { const x = e.target.files?.[0]; e.target.value = ''; if (x) addFile(f, st.id, x); }} />
   </>;
@@ -168,9 +174,9 @@ export const Group = ({ k, label, n, open, onToggle, add, bad }: { k?: Look; lab
       {k && <StatusIcon k={k} />}<b {...stylex.props(u.groupName, bad && u.groupBad)}>{label}</b><span {...stylex.props(u.groupN)}>{n}</span></button>
     {add && <button {...stylex.props(u.groupAdd)} aria-label={`Add to ${label}`} onClick={add}><Icon name="plus" px={14} /></button>}
   </div>;
-export const Avatar = ({ name, px = 18 }: { name?: string; px?: number }) => { if (!name) return <span {...stylex.props(u.avEmpty)} style={{ width: px, height: px }} title="Anyone"><Icon name="user" px={px - 6} /></span>;
+export const Avatar = ({ name, px = 18 }: { name?: string; px?: number }) => { if (!name) return <span {...stylex.props(u.avEmpty)} style={{ width: px, height: px }} data-tip="Anyone"><Icon name="user" px={px - 6} /></span>;
   let h = 0; for (const c of name) h = (h * 31 + c.charCodeAt(0)) % 5;
-  return <span {...stylex.props(u.av, u[('av' + h) as 'av0'])} style={{ width: px, height: px, fontSize: px * 0.48 }} title={name}>{name.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]!.toUpperCase()).join('')}</span>; };
+  return <span {...stylex.props(u.av, u[('av' + h) as 'av0'])} style={{ width: px, height: px, fontSize: px * 0.48 }} data-tip={name}>{name.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]!.toUpperCase()).join('')}</span>; };
 export const Chip = ({ icon, children, tone }: { icon?: string; children: ReactNode; tone?: 'warn' | 'bad' }) =>
   <span {...stylex.props(u.chip, tone === 'warn' && u.chipWarn, tone === 'bad' && u.chipBad)}>{icon && <Icon name={icon} px={14} />}{children}</span>;
 
@@ -206,16 +212,14 @@ export function Modal({ title, onClose, children, foot, wide }: { title: string;
 
 // a small menu under the control that opened it (above the side panel), with ticks for things that are on
 export function Pop({ at, items, onPick, onClose, keep }: { at: HTMLElement; items: { v: string; label: string; icon?: ReactNode; on?: boolean }[]; onPick: (v: string) => void; onClose: () => void; keep?: boolean }) {
-  const r = at.getBoundingClientRect(), h = Math.min(items.length * 34 + 8, 320), w = 260, left = Math.max(8, Math.min(r.left, innerWidth - w - 8));
-  const top = r.bottom + 4 + h <= innerHeight - 8 ? r.bottom + 4 : Math.max(8, r.top - 4 - h);
+  const w = 260, pos = place(at.getBoundingClientRect(), w, Math.min(items.length * 34 + 8, 320));
   useEffect(() => { const k = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.stopPropagation(); onClose(); } }; addEventListener('keydown', k, true); return () => removeEventListener('keydown', k, true); }, [onClose]);
-  return <><div {...stylex.props(u.popShade)} onClick={onClose} /><div role="menu" {...stylex.props(u.pop)} style={{ top, left, width: w }}>
+  return <><div {...stylex.props(u.popShade)} onClick={onClose} /><div role="menu" {...stylex.props(u.pop, mo.pop)} style={{ ...pos, width: w }}>
     {items.map(x => <button key={x.v} role={keep ? 'menuitemcheckbox' : 'menuitem'} aria-checked={keep ? !!x.on : undefined} {...stylex.props(u.popItem)} onClick={() => { onPick(x.v); if (!keep) onClose(); }}>
       {x.icon}<span {...stylex.props(u.popLab)}>{x.label}</span>{x.on && <Icon name="check" px={14} />}</button>)}
     {!items.length && <span {...stylex.props(u.popNone)}>Nothing to pick</span>}</div></>;
 }
 
-export const popIn = stylex.keyframes({ from: { opacity: 0, transform: 'translateY(-4px) scale(.98)' }, to: { opacity: 1, transform: 'none' } });
 const growIn = stylex.keyframes({ '0%': { opacity: .3, transform: 'scale(.45)' }, '60%': { opacity: 1, transform: 'scale(1.12)' }, '100%': { opacity: 1, transform: 'none' } });
 const pingOut = stylex.keyframes({ from: { opacity: .55, transform: 'scale(1)' }, to: { opacity: 0, transform: 'scale(1.9)' } });
 const tickDraw = stylex.keyframes({ from: { strokeDashoffset: 1 }, to: { strokeDashoffset: 0 } });
@@ -259,7 +263,7 @@ export const u = stylex.create({
   c_done: { backgroundColor: color.done }, c_ready: { backgroundColor: color.accent }, c_needsfile: { backgroundColor: color.warn }, c_stuck: { backgroundColor: color.late }, c_late: { backgroundColor: color.late },
   c_waiting: { backgroundColor: color.raised2, color: color.text2, cursor: 'default' }, c_skipped: { backgroundColor: color.raised2, color: color.text3 },
   popShade: { position: 'fixed', inset: 0, zIndex: 70 },
-  pop: { position: 'fixed', zIndex: 71, maxHeight: '320px', overflowY: 'auto', paddingBlock: space.s2, backgroundColor: color.raised, borderWidth: '1px', borderStyle: 'solid', borderColor: color.lineStrong, borderRadius: 0, display: 'flex', flexDirection: 'column', transformOrigin: 'top', animationName: { default: popIn, '@media (prefers-reduced-motion: reduce)': 'none' }, animationDuration: '.12s', animationTimingFunction: 'ease-out' },
+  pop: { position: 'fixed', zIndex: 71, maxHeight: '320px', overflowY: 'auto', paddingBlock: space.s2, backgroundColor: color.raised, borderWidth: '1px', borderStyle: 'solid', borderColor: color.lineStrong, borderRadius: 0, display: 'flex', flexDirection: 'column' },
   popItem: { display: 'flex', alignItems: 'center', gap: space.s3, minHeight: '34px', paddingInline: space.s4, borderWidth: 0, backgroundColor: { default: 'transparent', ':hover': color.raised2 }, color: color.text1, fontSize: size.sm, fontFamily: 'inherit', textAlign: 'left', cursor: 'pointer' },
   popLab: { flexGrow: 1, minWidth: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' },
   popNone: { padding: space.s4, color: color.text3, fontSize: size.sm },
@@ -272,7 +276,7 @@ export const u = stylex.create({
   // flat on the page like Settings (HAY-114, Hayden 14 Dec: more relaxed and tidy): no band, a thin line under
   group: { display: 'flex', alignItems: 'center', height: '36px', paddingInline: space.s3, backgroundColor: color.bg, boxShadow: `inset 0 -1px 0 ${color.line}`, position: 'sticky', top: 0, zIndex: 1 },
   groupBtn: { display: 'flex', alignItems: 'center', gap: space.s3, flexGrow: 1, height: '100%', padding: 0, borderWidth: 0, backgroundColor: 'transparent', color: color.text1, fontFamily: 'inherit', cursor: 'pointer', textAlign: 'left' },
-  caret: { display: 'grid', placeItems: 'center', color: color.text3, width: '12px' }, caretShut: { transform: 'rotate(-90deg)' },
+  caret: { display: 'grid', placeItems: 'center', color: color.text3, width: '12px', transition: { default: 'none', [MOVE]: `transform 180ms ${EASE}` } }, caretShut: { transform: 'rotate(-90deg)' },
   groupName: { fontSize: size.sm, fontWeight: 600 }, groupBad: { color: color.late }, groupN: { fontSize: size.sm, color: color.text3 },
   groupAdd: { width: '28px', height: '28px', display: 'grid', placeItems: 'center', borderWidth: 0, borderRadius: 0, backgroundColor: { default: 'transparent', ':hover': color.hover }, color: color.text3, cursor: 'pointer' },
   // rows

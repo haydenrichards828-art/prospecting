@@ -48,7 +48,7 @@ export function PipelineList({ stage, store, pick, setPick }: { stage: 'appraisa
   const row = (x: Raw) => { const [nx, nw, nc] = nextOf(x), b = bucket(x), on = pick.deal === x.property_id, since = day(x[PST[x.stage]?.[2]] || x.updated_at);
     return <button key={x.property_id} data-row={`deal-${x.property_id}${x.lead_id ? ' lead-' + x.lead_id : ''}`} {...stylex.props(p.row, cols, on && p.on, stage !== 'sold' && b === 0 && p.lateEdge, stage !== 'sold' && b === 1 && p.todayEdge)} onClick={() => open(x)}>
       <span {...stylex.props(p.who)}><b {...stylex.props(p.cell)}>{pName(x) || 'Owner unknown'}</b><span {...stylex.props(p.cell, p.dim, p.phoneOnly)}>{x.street_address || x.suburb || ''}</span></span><span {...stylex.props(p.cell, p.dim, p.wide)}>{[x.street_address, x.suburb].filter(Boolean).join(', ')}</span>
-      {hasNote && <span {...stylex.props(p.cell, p.dim, p.wide)} title={x.notes || ''}>{x.notes || ''}</span>}
+      {hasNote && <span {...stylex.props(p.cell, p.dim, p.wide)} data-tip={x.notes || ''}>{x.notes || ''}</span>}
       <span {...stylex.props(p.next)}>{stage === 'sold' ? <b>{since}</b> : <><b {...stylex.props(nc === 'od' && p.lateT, nc === 'td' && p.todayT)}>{nw}</b><i {...stylex.props(p.dim)}>{nx}</i></>}</span></button>; };
   return <div>
     <div {...stylex.props(p.head, cols)}>{[what, 'Address', ...(hasNote ? ['Note'] : []), stage === 'sold' ? 'Sold' : 'Next'].map(c => <span key={c}>{c}</span>)}</div>

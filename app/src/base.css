@@ -28,4 +28,33 @@ button{font:inherit;color:inherit}
 
 /* icons only sidebar: a parent's pages show beside it on hover or keyboard focus (parts.tsx NavItem fly) */
 .fly { display: none; } .flyp:hover .fly, .flyp:has(:focus-visible) .fly { display: flex; }
-.flyp .fly::before { content: ''; position: absolute; left: -10px; top: 0; bottom: 0; width: 10px; }
+/* 15 Dec (Linear): the safe triangle. From where the pointer last was over the parent to the top and bottom of the
+   sub pages, so moving diagonally down to Sold keeps them open instead of landing on the next page in the sidebar.
+   --tx and --ty are set on pointer move (NavItem); before the first move it is the old plain 10px bridge. */
+.flyp .fly::before { content: ''; position: absolute; left: -80px; top: 0; bottom: 0; width: 81px;
+  clip-path: polygon(var(--tx, 70px) var(--ty, 0), 100% 0, 100% 100%, var(--tx, 70px) calc(var(--ty, 100%) + 1px)); }
+/* it grows out of the parent, from the corner beside it; reduced motion keeps a plain fade */
+@keyframes flyFade { from { opacity: 0; } }
+@keyframes flyIn { from { opacity: 0; transform: translateX(-4px) scale(0.97); } }
+.flyp:hover .fly, .flyp:has(:focus-visible) .fly { transform-origin: 0 20px; animation: flyFade 120ms cubic-bezier(0.23, 1, 0.32, 1); }
+@media (prefers-reduced-motion: no-preference) { .flyp:hover .fly, .flyp:has(:focus-visible) .fly { animation: flyIn 150ms cubic-bezier(0.23, 1, 0.32, 1); } }
+
+/* 15 Dec (useanimations, on Prospect's own icons, parts.tsx Icon): a few icons move to show what the button is about to
+   do, on hover or keyboard focus, and only those: the bin's lid lifts, Send leans forward, a plus turns. Copy turns into
+   a green tick for a moment once it has copied (ui/motion.ts startIconMotion). Nothing moves for reduced motion. */
+svg[data-ic] path { transform-box: view-box; }
+svg[data-ic="bin"] .ic-lid { transform-origin: 4px 7px; }
+svg[data-ic="plus"] path { transform-origin: 12px 12px; }
+svg[data-ic="copy"] .ic-ok { opacity: 0; stroke: var(--p-done); }
+svg[data-ic="copy"].ic-done .ic-cp { opacity: 0; }
+svg[data-ic="copy"].ic-done .ic-ok { opacity: 1; }
+@keyframes icDraw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: no-preference) {
+  svg[data-ic="bin"] .ic-lid, svg[data-ic="send"] path, svg[data-ic="plus"] path { transition: transform 200ms cubic-bezier(0.23, 1, 0.32, 1); }
+  svg[data-ic="copy"].ic-done .ic-ok { stroke-dasharray: 1; animation: icDraw 240ms cubic-bezier(0.23, 1, 0.32, 1) both; }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  :is(button, a, [role="button"], [role="menuitem"]):is(:hover, :focus-visible) svg[data-ic="bin"] .ic-lid { transform: translateY(-1.5px) rotate(-14deg); }
+  :is(button, a, [role="button"], [role="menuitem"]):is(:hover, :focus-visible) svg[data-ic="send"] path { transform: translate(1.5px, -1.5px); }
+  :is(button, a, [role="button"], [role="menuitem"]):is(:hover, :focus-visible) svg[data-ic="plus"] path { transform: rotate(90deg); }
+}

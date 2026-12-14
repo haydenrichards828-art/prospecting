@@ -101,15 +101,15 @@ export function MessagesScreen({ leads, onLead }: { leads: Raw[]; onLead: (id: n
                 {mm.replyMine && <span {...stylex.props(m.reply)}><b>You</b> {mm.replyMine}</span>}<span {...stylex.props(m.tx)}>{mm.text}</span><span {...stylex.props(m.tm)}>{hhmm(mm.at)}</span></div></div>); });
           flush();
           return <><div {...stylex.props(m.hd)}><button {...stylex.props(m.hw)} onClick={() => t.lead?.id && onLead(+t.lead.id)} disabled={!t.lead?.id}><Av t={t} /><span><h2 {...stylex.props(m.h2)}>{t.name}</h2><span {...stylex.props(m.dim)}>{t.group ? t.members : t.kind === 'lead' && t.lead ? [t.lead.stage, t.via].filter(Boolean).join(', ') : t.via}</span></span></button>
-              <span {...stylex.props(m.grow)} />{ph && <a {...stylex.props(m.tile)} href={'tel:' + digits(ph)} aria-label={'Call ' + t.name} title="Call"><Icon name="phone" /></a>}
-              {t.group && <button {...stylex.props(m.tile)} onClick={() => cycle(t.id)} title="Notifications for this group" aria-label={`Notifications for this group: ${MODES[mode]}. Click to change.`}><Icon name={mode === 'never' ? 'ban' : 'flag'} /></button>}
-              {cur.badge > 0 && <button {...stylex.props(m.tile)} onClick={() => markDone(t.id)} title="Mark done" aria-label="Mark done"><Icon name="check" /></button>}</div>
+              <span {...stylex.props(m.grow)} />{ph && <a {...stylex.props(m.tile)} href={'tel:' + digits(ph)} aria-label={'Call ' + t.name} data-tip="Call"><Icon name="phone" /></a>}
+              {t.group && <button {...stylex.props(m.tile)} onClick={() => cycle(t.id)} data-tip="Notifications for this group" aria-label={`Notifications for this group: ${MODES[mode]}. Click to change.`}><Icon name={mode === 'never' ? 'ban' : 'flag'} /></button>}
+              {cur.badge > 0 && <button {...stylex.props(m.tile)} onClick={() => markDone(t.id)} data-tip="Mark done" aria-label="Mark done"><Icon name="check" /></button>}</div>
             <div ref={msRef} {...stylex.props(m.ms)}>{out}{cur.waiting > 0 && <span {...stylex.props(m.note)}>{cur.waiting} more at the next delivery</span>}</div>
             <div {...stylex.props(m.cp)}>{menu && <div {...stylex.props(m.menu)} role="menu">{hits.length ? hits.map((x, i) => <button key={i} role="menuitem" {...stylex.props(m.mi)} onClick={() => useTpl(x)}><b>{x.n}</b><span {...stylex.props(m.dim)}>{x.b}</span></button>) : <span {...stylex.props(m.note)}>No template called that</span>}</div>}
-              <button {...stylex.props(m.tile)} aria-label="Templates" title="Templates" onClick={() => setDraft(menu ? '' : '/')}><Icon name="plus" /></button>
+              <button {...stylex.props(m.tile)} aria-label="Templates" data-tip="Templates" onClick={() => setDraft(menu ? '' : '/')}><Icon name="plus" /></button>
               <textarea {...stylex.props(m.in)} rows={1} placeholder="Type a message" aria-label={'Message to ' + t.name} value={draft} onChange={e => setDraft(e.target.value)}
                 onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey && (matchMedia('(min-width:900px)').matches || e.metaKey || e.ctrlKey)) { e.preventDefault(); sendMsg(); } }} />
-              <button {...stylex.props(m.tile, m.send)} aria-label="Send" title="Send" onClick={sendMsg}><Icon name="send" /></button></div></>; })()}
+              <button {...stylex.props(m.tile, m.send)} aria-label="Send" data-tip="Send" onClick={sendMsg}><Icon name="send" /></button></div></>; })()}
     </section>}
     {!narrow && cur?.t.kind === 'lead' && cur.t.lead && <aside {...stylex.props(m.side)} aria-label="Lead details">
       <div {...stylex.props(m.card)}><span {...stylex.props(m.av, m.avBig, m[hue(cur.t.name)])} aria-hidden="true">{ini(cur.t.name)}</span><b {...stylex.props(m.cardName)}>{cur.t.lead.name || cur.t.name}</b><span {...stylex.props(m.dim)}>{cur.t.lead.stage}</span>

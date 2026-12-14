@@ -51,7 +51,7 @@ export function StepLine({ f, onOpen, openId }: { f: Flow; onOpen: (id: string) 
       ed.save(f, fromStages(gs)); };
     addEventListener('pointermove', move); addEventListener('pointerup', up, { once: true });
     return () => { removeEventListener('pointermove', move); removeEventListener('pointerup', up); }; }, [drag, f, ed]);
-  const grip = (d: Drag, label: string) => <span role="button" tabIndex={-1} aria-label={label} title="Drag to move" {...cx(stylex.props(l.grip), "hv")} onPointerDown={e => { e.preventDefault(); e.stopPropagation(); setDrag(d); }} onClick={e => e.stopPropagation()}><Icon name="menu" px={14} /></span>;
+  const grip = (d: Drag, label: string) => <span role="button" tabIndex={-1} aria-label={label} data-tip="Drag to move" {...cx(stylex.props(l.grip), "hv")} onPointerDown={e => { e.preventDefault(); e.stopPropagation(); setDrag(d); }} onClick={e => e.stopPropagation()}><Icon name="menu" px={14} /></span>;
   const lineAt = (st: number, pos: number) => drag?.kind === 'step' && over?.st === st && over.pos === pos && <i {...stylex.props(l.drop)} />;
   const stageLine = (st: number) => drag?.kind === 'stage' && over?.st === st && <i {...stylex.props(l.drop)} />;
   // every place on the line in order, so the green can be one run from the top
@@ -68,10 +68,10 @@ export function StepLine({ f, onOpen, openId }: { f: Flow; onOpen: (id: string) 
         {rail('g' + i, null)}   {/* stages are headings on the line, not circles (Hayden, 14 Dec) */}
         <div {...cx(stylex.props(l.stage), "hvp")}>
           {naming?.i === i ? <input {...stylex.props(l.stageIn)} autoFocus value={naming.v} maxLength={40} aria-label="Stage name" onChange={e => setNaming({ i, v: e.target.value })} onBlur={() => rename(i, naming.v)} onKeyDown={e => { if (e.key === 'Enter') rename(i, naming.v); if (e.key === 'Escape') setNaming(null); }} />
-            : <button {...stylex.props(l.stageName)} title="Rename this stage" onClick={() => r.length && setNaming({ i, v: r.find(x => x.stage)?.stage || '' })}>{r.length ? stageName(r, i) : 'New stage'}</button>}
+            : <button {...stylex.props(l.stageName)} data-tip="Rename this stage" onClick={() => r.length && setNaming({ i, v: r.find(x => x.stage)?.stage || '' })}>{r.length ? stageName(r, i) : 'New stage'}</button>}
           {r.length > 0 && !ed.tpl && (() => { const d = r.filter(finished).length; return <span {...stylex.props(l.count, d === r.length && l.countDone)} aria-label={`${d} of ${r.length} done`}>{d}/{r.length}</span>; })()}
           <span {...stylex.props(u.grow)} />
-          <button {...cx(stylex.props(l.plus), "hv")} aria-label={`Add a step to ${stageName(r, i)}`} title="Add a step" onClick={() => setAdding(i)}><Icon name="plus" px={14} /></button>
+          <button {...cx(stylex.props(l.plus), "hv")} aria-label={`Add a step to ${stageName(r, i)}`} data-tip="Add a step" onClick={() => setAdding(i)}><Icon name="plus" px={14} /></button>
           {r.length > 0 && rs.length > 1 && grip({ kind: 'stage', i }, `Move ${stageName(r, i)}`)}</div></div>;
       const steps = r.map((x, j) => { const t = tone(f, x);
         return <div key={x.id} data-st={i} data-sp={j} {...stylex.props(l.row, l.rel, drag?.kind === 'step' && drag.id === x.id && l.lifted)}>{lineAt(i, j)}

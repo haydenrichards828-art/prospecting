@@ -63,7 +63,7 @@ function withPhones(t: string): ReactNode[] {
 }
 
 function Files({ files, urls, onRemove }: { files: NoteFile[]; urls: Record<string, string>; onRemove: (f: NoteFile) => void }) {
-  return <div {...stylex.props(s.thumbs)}>{files.map(f => { const url = f.url || urls[f.path], x = <button {...stylex.props(s.x)} aria-label={`Remove ${f.name}`} title="Remove" onClick={e => { e.preventDefault(); onRemove(f); }}><Icon name="x" px={14} /></button>;
+  return <div {...stylex.props(s.thumbs)}>{files.map(f => { const url = f.url || urls[f.path], x = <button {...stylex.props(s.x)} aria-label={`Remove ${f.name}`} data-tip="Remove" onClick={e => { e.preventDefault(); onRemove(f); }}><Icon name="x" px={14} /></button>;
     return /^image\//.test(f.type)
       ? <a key={f.path} {...stylex.props(s.thumb)} href={url || undefined} target="_blank" rel="noopener noreferrer" aria-label={f.name}>{url && <img {...stylex.props(s.img)} src={url} alt={f.name} loading="lazy" />}{x}</a>
       : <a key={f.path} {...stylex.props(s.chip)} href={url || undefined} target="_blank" rel="noopener noreferrer"><Icon name="clip" px={14} /><span {...stylex.props(s.chipName)}>{f.name}</span>{x}</a>; })}</div>;
@@ -86,7 +86,7 @@ export function NotesPanel({ notes, urls = {}, onAdd, onEdit, onDelete, onFiles,
     {shown.map((n, i) => { const k = key(n, i), on = edit?.key === k;
       return <div key={k} {...stylex.props(s.item, !seen.current!.has(n.body) && mo.row)}>
         <span {...stylex.props(s.meta)}><i {...stylex.props(s.dot)} /><span {...stylex.props(s.when)}>{n.at}</span>
-          {n.id != null && !on && <><button {...stylex.props(s.tool)} aria-label="Add a photo or file to this note" title="Add a photo or file" onClick={() => pick(fs => files(fs, n))}><Icon name="clip" px={14} /></button><button {...stylex.props(s.tool)} aria-label="Edit note" title="Edit note" onClick={() => setEdit({ key: k, body: n.body })}><Icon name="pencil" px={14} /></button>
+          {n.id != null && !on && <><button {...stylex.props(s.tool)} aria-label="Add a photo or file to this note" data-tip="Add a photo or file" onClick={() => pick(fs => files(fs, n))}><Icon name="clip" px={14} /></button><button {...stylex.props(s.tool)} aria-label="Edit note" data-tip="Edit note" onClick={() => setEdit({ key: k, body: n.body })}><Icon name="pencil" px={14} /></button>
             <Bin small onClick={() => onDelete(n)} label="Delete note" px={14} /></>}</span>
         {on ? <><Grow value={edit!.body} onChange={v => setEdit({ key: k, body: v })} label="Edit note" autoFocus onKey={saveKey(() => save(n), () => setEdit(null))} />
           <div {...stylex.props(s.bar)}><button {...stylex.props(s.btn, s.grey)} onClick={() => setEdit(null)}>Cancel</button><button {...stylex.props(s.btn, s.blue)} onClick={() => save(n)}>Save</button></div></>
@@ -100,8 +100,8 @@ export function NotesPanel({ notes, urls = {}, onAdd, onEdit, onDelete, onFiles,
       {/* one box (Hayden, 13 Dec: it looked like two mismatched pieces): the words, the clip and, once there is text, a blue Save
           tile, all inside one filled block with the blue edge. Ctrl or Cmd Enter saves, Escape clears. */}
       <div {...stylex.props(s.composeRow)}><Grow value={draft} onChange={setDraft} label="Add a note" onKey={saveKey(add, () => setDraft(''))} plain />
-        <button {...stylex.props(s.clip)} aria-label="Add a photo or file" title="Photo or file" onClick={() => pick(fs => files(fs))}><Icon name="clip" px={16} /></button>
-        {draft.trim() && <button {...stylex.props(s.send)} aria-label="Save note" title="Save note" onClick={add}><Icon name="check" px={16} /></button>}</div>
+        <button {...stylex.props(s.clip)} aria-label="Add a photo or file" data-tip="Photo or file" onClick={() => pick(fs => files(fs))}><Icon name="clip" px={16} /></button>
+        {draft.trim() && <button {...stylex.props(s.send)} aria-label="Save note" data-tip="Save note" onClick={add}><Icon name="check" px={16} /></button>}</div>
     </div>
   </div>;
 }

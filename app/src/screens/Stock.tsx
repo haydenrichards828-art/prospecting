@@ -115,7 +115,7 @@ function Page({ t, by, dom, onBack, onLead, onReject }: { t: Raw; by: Buyer[]; d
   const mid = t.price_min != null && t.price_max != null ? (t.price_min + t.price_max) / 2 : t.price_min ?? t.price_max, fsn = firstSeen(t);
   const spec = ([['house', 'Property type', ltype(t.ptype)], ['land', 'Land area', t.land ? Math.round(t.land).toLocaleString('en-AU') + ' m²' : ''], ['chart', 'Price per m² of land', mid && t.land ? '$' + Math.round(mid / t.land).toLocaleString('en-AU') : ''],
     ['clock', 'On the market', dom.replace(' on market', '')], ['cal', 'First listed', fsn ? new Date(fsn).toLocaleDateString('en-AU', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Australia/Sydney' }) : ''], ['users', 'Leads who match', String(by.length)]] as [string, string, string][]).filter(x => x[2]);
-  const fact = (ic: string, v: unknown, l: string) => v == null || v === '' ? null : <span key={l} title={l} {...stylex.props(k.fact)}><Icon name={ic} px={16} /><b>{String(v)}</b></span>;
+  const fact = (ic: string, v: unknown, l: string) => v == null || v === '' ? null : <span key={l} data-tip={l} {...stylex.props(k.fact)}><Icon name={ic} px={16} /><b>{String(v)}</b></span>;
   const img = (u: string, i: number, big?: boolean) => <button key={i} {...stylex.props(k.gi, big && k.giBig)} onClick={() => setView(i)} aria-label={`Photo ${i + 1} of ${ps.length}`}><img src={u} alt="" loading={i ? 'lazy' : undefined} {...stylex.props(k.img)} /></button>;
   return <div {...stylex.props(k.page)}>
     <div {...stylex.props(k.tb)}><h2 {...stylex.props(k.h1, k.min)}><Back onClick={onBack} label={'Back to stock: ' + t.address} sub={t.suburb}>{t.address}</Back></h2></div>
@@ -137,9 +137,9 @@ function Page({ t, by, dom, onBack, onLead, onReject }: { t: Raw; by: Buyer[]; d
         <div {...stylex.props(k.mh)}><h3 {...stylex.props(k.h3)}>People who match</h3><span {...stylex.props(k.dim3)}>{by.length}</span></div>
         {by.length ? <><div {...stylex.props(k.ml)}>{[...near, ...(showFar ? far : [])].map(({ l, m }, i) => { const w = why(l), chk = m.unknown.length ? 'Check ' + m.unknown.join(', ') : '';
             return <Fragment key={l.id}>{far.length > 0 && i === near.length && <GroupBar name="Other areas" n={far.length} shut={false} onToggle={() => setFarOpen(false)} />}<div {...stylex.props(k.p)}><button {...stylex.props(k.pn)} onClick={() => onLead(l.id)}><span {...stylex.props(k.pi)}>{ini(l.name || '?')}</span><span {...stylex.props(k.pt)}><b {...stylex.props(k.ell, k.block)}>{l.name || 'No name'}</b><span {...stylex.props(k.dim, k.ell, k.block)}>{w || l.phone || 'No phone'}</span>{chk && <span {...stylex.props(k.chk)}>{chk}</span>}</span></button>
-              <span {...stylex.props(k.acts)}><button {...stylex.props(k.pa, k.x)} onClick={() => onReject(l)} aria-label={`Remove ${l.name} from this home`} title="Not a match for them"><Icon name="x" px={16} /></button>
-              {l.phone && <a {...stylex.props(k.pa, k.text)} href={smsLink(l.phone, pitch(l, t))} aria-label={'Text ' + l.name} title="Text them this home"><Icon name="msg" px={16} /></a>}
-              {l.phone && <a {...stylex.props(k.pa, k.call)} href={'tel:' + telOf(l.phone)} aria-label={'Call ' + l.name} title="Call"><Icon name="phone" px={16} /></a>}</span></div></Fragment>; })}
+              <span {...stylex.props(k.acts)}><button {...stylex.props(k.pa, k.x)} onClick={() => onReject(l)} aria-label={`Remove ${l.name} from this home`} data-tip="Not a match for them"><Icon name="x" px={16} /></button>
+              {l.phone && <a {...stylex.props(k.pa, k.text)} href={smsLink(l.phone, pitch(l, t))} aria-label={'Text ' + l.name} data-tip="Text them this home"><Icon name="msg" px={16} /></a>}
+              {l.phone && <a {...stylex.props(k.pa, k.call)} href={'tel:' + telOf(l.phone)} aria-label={'Call ' + l.name} data-tip="Call"><Icon name="phone" px={16} /></a>}</span></div></Fragment>; })}
           {far.length > 0 && !showFar && <GroupBar name="Other areas" n={far.length} shut onToggle={() => setFarOpen(true)} />}</div>
           <details {...stylex.props(k.txd)}><summary {...stylex.props(k.sum)}><Icon name="msg" px={14} />What the text says</summary><p {...stylex.props(k.txp)}>{pitch(by[0].l, t)}</p></details></>
           : <span {...stylex.props(k.dim3)}>Nobody matches this home yet</span>}
@@ -164,9 +164,9 @@ function Viewer({ ps, i, onClose }: { ps: string[]; i: number; onClose: () => vo
 const NUMS = [1, 2, 3, 4, 5];
 function FilterDrop({ at, onClose }: { at: HTMLElement; onClose: () => void }) {
   const s = useF(), F = s.f, n = shown.filter(t => keep(t, F)).length, on = count(F) > 0;
-  const line = (icon: string, label: string, body: ReactNode) => <div {...stylex.props(k.dl)} role="group" aria-label={label}><span {...stylex.props(k.dt)} title={label}><Icon name={icon} px={16} /></span>{body}</div>;
+  const line = (icon: string, label: string, body: ReactNode) => <div {...stylex.props(k.dl)} role="group" aria-label={label}><span {...stylex.props(k.dt)} data-tip={label}><Icon name={icon} px={16} /></span>{body}</div>;
   const pick = (icon: string, label: string, value: string, opts: [string, string][], set: (v: string) => void) =>
-    <label key={label} {...stylex.props(k.pk)} title={label}><Icon name={icon} px={14} /><select aria-label={label} {...stylex.props(k.ps)} value={value} onChange={e => set(e.target.value)}>{opts.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></label>;
+    <label key={label} {...stylex.props(k.pk)} data-tip={label}><Icon name={icon} px={14} /><select aria-label={label} {...stylex.props(k.ps)} value={value} onChange={e => set(e.target.value)}>{opts.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></label>;
   const num = (key: 'beds' | 'baths' | 'cars', icon: string, label: string) => pick(icon, label, F[key] ? (F[('x' + key) as 'xbeds'] ? 'x' : 'm') + F[key] : '0',
     [['0', 'Any'], ...NUMS.map(v => ['m' + v, v + '+'] as [string, string]), ...NUMS.map(v => ['x' + v, v + ' only'] as [string, string])], v => setF({ [key]: +v.slice(1) || 0, ['x' + key]: v[0] === 'x' } as Partial<F>));
   const prices = (none: string) => [['0', none], ...PRICES.map(v => [String(v), money(v)] as [string, string])] as [string, string][];

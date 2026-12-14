@@ -28,11 +28,11 @@ export function StepFiles({ f, x }: { f: Flow; x: Step }) {
   return <div {...stylex.props(s.sec, over && s.over)} onDragOver={e => { if (hasFiles(e)) { e.preventDefault(); setOver(true); } }} onDragLeave={e => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setOver(false); }}
     onDrop={e => { if (!hasFiles(e)) return; e.preventDefault(); setOver(false); add([...e.dataTransfer.files]); }}>
     <div {...stylex.props(s.head)}><span {...stylex.props(s.lab)}>Files</span>{n > 0 && <span {...stylex.props(s.count)}>{n}</span>}<span {...stylex.props(s.grow)} />
-      {n > 0 && <button {...stylex.props(s.add)} aria-label="Add files" title="Add files" onClick={() => pick.current?.click()}><Icon name="plus" px={14} /></button>}</div>
+      {n > 0 && <button {...stylex.props(s.add)} aria-label="Add files" data-tip="Add files" onClick={() => pick.current?.click()}><Icon name="plus" px={14} /></button>}</div>
     {busy.map((b, i) => <div key={'b' + i + b} {...stylex.props(s.row, s.busyRow)} aria-busy="true"><span {...stylex.props(s.tile, s.pulse)} /><span {...stylex.props(s.name)}>{b}</span><span {...stylex.props(s.meta)}>Adding</span></div>)}
     {shown.map(fl => { const k = kind(fl), img = k === 'img' && fl.url;
       return <div key={fl.path} {...stylex.props(s.row)}>
-        <button {...stylex.props(s.open)} onClick={() => openFile(fl)} title={fl.name}>
+        <button {...stylex.props(s.open)} onClick={() => openFile(fl)} data-tip={fl.name}>
           <span {...stylex.props(s.tile)}>{img ? <img src={fl.url} alt="" {...stylex.props(s.thumb)} /> : k === 'img' ? <Icon name="image" px={14} /> : <b {...stylex.props(s.ext)}>{k}</b>}</span>
           <span {...stylex.props(s.name)}>{fl.name}</span>
           <span {...stylex.props(s.meta)}>{[bytes(fl.size), day(fl.at)].filter(Boolean).join('  ·  ')}</span></button>

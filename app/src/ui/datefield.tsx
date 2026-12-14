@@ -1,10 +1,11 @@
 // A date box in Australian order with the app's own month calendar (Hayden, 14 Dec: the browser's date box showed
 // 12/14/2026 and its calendar did nothing; he wants a month calendar). Value in and out is YYYY-MM-DD.
 import * as stylex from '@stylexjs/stylex';
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
 import { color, size, space } from '../tokens.stylex';
 import { Icon } from './parts';
+import { mo, place } from './motion';
 
 const pad = (n: number) => String(n).padStart(2, '0');
 const key = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
@@ -25,10 +26,8 @@ const WK = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
 function MonthCal({ at, label, value, min, max, onPick, onClose }: { at: HTMLElement; label: string; value: string; min?: string; max?: string; onPick: (v: string) => void; onClose: () => void }) {
   const today = sydToday(), start = value || today;
   const [ym, setYm] = useState(() => ({ y: +start.slice(0, 4), m: +start.slice(5, 7) - 1 }));
-  const box = useRef<HTMLDivElement>(null), [pos, setPos] = useState({ left: -9999, top: 0 });
-  useLayoutEffect(() => { const r = at.getBoundingClientRect(), b = box.current!.getBoundingClientRect();
-    const top = r.bottom + 4 + b.height > innerHeight - 8 ? Math.max(8, r.top - 4 - b.height) : r.bottom + 4;
-    setPos({ left: Math.max(8, Math.min(r.right - b.width, innerWidth - b.width - 8)), top }); }, [at]);
+  const box = useRef<HTMLDivElement>(null), [pos, setPos] = useState<CSSProperties>({ left: -9999, top: 0 });
+  useLayoutEffect(() => { const b = box.current!.getBoundingClientRect(); setPos(place(at.getBoundingClientRect(), b.width, b.height, { right: true })); }, [at]);
   useEffect(() => { const k = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); onClose(); } };
     const down = (e: MouseEvent) => { if (!box.current?.contains(e.target as Node) && !at.contains(e.target as Node)) onClose(); };
     addEventListener('keydown', k, true); addEventListener('mousedown', down, true); return () => { removeEventListener('keydown', k, true); removeEventListener('mousedown', down, true); }; }, [at, onClose]);
@@ -36,7 +35,7 @@ function MonthCal({ at, label, value, min, max, onPick, onClose }: { at: HTMLEle
   const days = [...Array(42).keys()].map(i => new Date(ym.y, ym.m, 1 - lead + i));
   const ok = (k: string) => (!min || k >= min) && (!max || k <= max);
   const move = (n: number) => setYm(({ y, m }) => { const d = new Date(y, m + n, 1); return { y: d.getFullYear(), m: d.getMonth() }; });
-  return createPortal(<div ref={box} role="dialog" aria-label={label} {...stylex.props(z.pop)} style={{ left: pos.left, top: pos.top }}>
+  return createPortal(<div ref={box} role="dialog" aria-label={label} {...stylex.props(z.pop, mo.pop)} style={pos}>
     <div {...stylex.props(z.head)}><b {...stylex.props(z.month)}>{first.toLocaleDateString('en-AU', { month: 'long', year: 'numeric' })}</b>
       <button type="button" {...stylex.props(z.nav)} aria-label="Last month" onClick={() => move(-1)}><Icon name="back" px={16} /></button>
       <button type="button" {...stylex.props(z.nav)} aria-label="Next month" onClick={() => move(1)}><Icon name="chev" px={16} /></button></div>

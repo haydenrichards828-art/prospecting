@@ -28,7 +28,7 @@ const WRITES = /^(set_stage|save_lead|set_source|set_appraisal|lead_note|set_app
     for (const [k, v] of c0.steps) {
       if (k === 'result') await p.click(old ? `${deal} .a91:text-is("${v}")` : `aside button:text-is("${v}")`);
       else if (k === 'yes') { await p.waitForTimeout(400); await p.click(`button:text-is("${v}")`); }
-      else if (k === 'source') { await p.click(old ? `${deal} .sr91` : 'aside button[title="Came from"]'); await p.waitForTimeout(300); await p.click(old ? `#pop2 button:has-text("${v}"), .pk71 button:has-text("${v}")` : `[role=menu] button:text-is("${v}")`); }
+      else if (k === 'source') { await p.click(old ? `${deal} .sr91` : 'aside button[data-tip="Came from"]'); await p.waitForTimeout(300); await p.click(old ? `#pop2 button:has-text("${v}"), .pk71 button:has-text("${v}")` : `[role=menu] button:text-is("${v}")`); }
       else if (k === 'tile') await p.click(old ? `${deal} .t91:has-text("${v}")` : `aside button:has-text("${v}")`);
       else if (k === 'fill') await p.fill(old ? v[0] : v[1], v[2]);
       else if (k === 'agent') await p.click(old ? `#ap_ag button:text-is("${v}")` : `[role=dialog] [aria-label="Other agents"] button:text-is("${v}")`);

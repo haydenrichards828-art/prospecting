@@ -53,8 +53,8 @@ export function TasksScreen() {
         : <><div {...stylex.props(s.people)} role="radiogroup" aria-label="Whose tasks">
           <button role="radio" aria-checked={!who} {...stylex.props(s.pChip, !who && s.pOn)} onClick={() => setWho('')}>Everyone<span {...stylex.props(s.pN)}>{all.filter(todo).length}</span></button>
           {ppl.map(([n, c]) => <button key={n} role="radio" aria-checked={who === n} {...stylex.props(s.pChip, who === n && s.pOn)} onClick={() => setWho(who === n ? '' : n)}>{n}<span {...stylex.props(s.pN)}>{c}</span></button>)}
-        </div>{who && who !== 'Anyone' && <button {...stylex.props(s.findBtn)} aria-label={`Hand ${who}'s tasks to someone else`} title="Hand over" onClick={e => setHand(e.currentTarget)}><Icon name="users" px={16} /></button>}
-        <button {...stylex.props(s.findBtn)} aria-label="Find a task" title="Find a task" onClick={() => setFinding(true)}><Icon name="search" px={16} /></button></>)}
+        </div>{who && who !== 'Anyone' && <button {...stylex.props(s.findBtn)} aria-label={`Hand ${who}'s tasks to someone else`} data-tip="Hand over" onClick={e => setHand(e.currentTarget)}><Icon name="users" px={16} /></button>}
+        <button {...stylex.props(s.findBtn)} aria-label="Find a task" data-tip="Find a task" onClick={() => setFinding(true)}><Icon name="search" px={16} /></button></>)}
     </div>
     {B.error && <div {...stylex.props(s.err)}><Icon name="warn" px={16} />{B.error}</div>}
     <div {...stylex.props(s.body)}>
@@ -78,8 +78,8 @@ function AddTask({ tpl, names, who }: { tpl?: Tpl; names: string[]; who: string 
   return <div {...stylex.props(s.add)}>
     <div {...stylex.props(s.addTop)}><span {...stylex.props(s.addPlus)}><Icon name="plus" px={16} /></span><input {...stylex.props(s.addIn)} value={name} maxLength={120} placeholder="Add a task" aria-label="Add a task" onChange={e => setName(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') add(); if (e.key === 'Escape') setName(''); }} /></div>
     {name.trim() !== '' && <div {...stylex.props(s.addBar)}>
-      <WhenPick date={date || undefined} title="When" onPick={setDate}>{open => <button {...stylex.props(s.addTool, !!date && s.addToolOn)} aria-label="When" title="When" onClick={e => open(e.currentTarget)}><Icon name="cal" px={16} />{date && whenTxt(date)}</button>}</WhenPick>
-      <button {...stylex.props(s.addTool, !!to && s.addToolOn)} aria-label="Who it's for" title="Who it's for" onClick={e => setAt(e.currentTarget)}>{to ? <Avatar name={to} px={18} /> : <Icon name="user" px={16} />}{to}</button>
+      <WhenPick date={date || undefined} title="When" onPick={setDate}>{open => <button {...stylex.props(s.addTool, !!date && s.addToolOn)} aria-label="When" data-tip="When" onClick={e => open(e.currentTarget)}><Icon name="cal" px={16} />{date && whenTxt(date)}</button>}</WhenPick>
+      <button {...stylex.props(s.addTool, !!to && s.addToolOn)} aria-label="Who it's for" data-tip="Who it's for" onClick={e => setAt(e.currentTarget)}>{to ? <Avatar name={to} px={18} /> : <Icon name="user" px={16} />}{to}</button>
       <span {...stylex.props(u.grow)} /><button {...stylex.props(u.btn, u.btnAcc)} disabled={busy} onClick={add}>Add</button></div>}
     {at && <Pop at={at} onClose={() => setAt(null)} onPick={v => setTo(v === '*' ? '' : v)} items={[{ v: '*', label: 'Anyone', icon: <Avatar px={18} />, on: !to }, ...names.map(n => ({ v: n, label: n, icon: <Avatar name={n} px={18} />, on: n === to }))]} />}
   </div>;
@@ -148,7 +148,7 @@ function FlowBlock({ f, onOpen }: { f: Flow; onOpen: () => void }) {
       <span {...stylex.props(s.fbTop)}><b {...stylex.props(s.fbName)}>{f.address || f.name}</b>{f.address && <span {...stylex.props(s.fbType)}>{f.name}</span>}</span>
       <span {...stylex.props(s.fbNext)}>{f.status === 'done' ? 'All done' : next.length ? next.slice(0, 2).map(x => x.name).join(', ') + (next.length > 2 ? ` +${next.length - 2}` : '') : ''}</span>
     </div>
-    <span {...stylex.props(s.fbFaces)}>{owners.slice(0, 4).map(o => <span key={o} title={o} {...stylex.props(s.fbFace)}><Avatar name={o} px={20} /></span>)}</span>
+    <span {...stylex.props(s.fbFaces)}>{owners.slice(0, 4).map(o => <span key={o} data-tip={o} {...stylex.props(s.fbFace)}><Avatar name={o} px={20} /></span>)}</span>
     <span {...stylex.props(s.fbCount)}>{done}/{all}</span>
   </div>;
 }

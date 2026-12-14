@@ -6,6 +6,7 @@ import * as stylex from '@stylexjs/stylex';
 import { useState, type ReactNode } from 'react';
 import { color, size, space, motion } from '../tokens.stylex';
 import { Icon } from '../ui/parts';
+import { mo, place } from '../ui/motion';
 import { toast } from '../live';
 import { stepAct, B } from './store';
 import { StepFiles } from './Files';
@@ -35,9 +36,9 @@ export function StepPanel({ f, x, onClose, onOpenFlow, stuckNow, inline, focus, 
   const head = <div {...stylex.props(s.head)}>
     {!inline && <><button {...stylex.props(s.crumb)} onClick={onOpenFlow} disabled={!onOpenFlow}><Icon name={f.icon} px={14} /><span {...stylex.props(s.crumbT)}>{f.address || f.name}</span></button><span {...stylex.props(s.sep)}>›</span></>}
     <span {...stylex.props(s.crumbT, s.dim)}>{si >= 0 ? (rs[si].some(y => y.stage) ? `${stageName(rs[si], si)} · Stage ${si + 1}` : `Stage ${si + 1}`) : ''}</span>
-    <span {...stylex.props(u.grow)} />{onFull && <button {...stylex.props(u.x)} aria-label="Full screen" title="Full screen" onClick={onFull}><Icon name="grow" px={15} /></button>}
+    <span {...stylex.props(u.grow)} />{onFull && <button {...stylex.props(u.x)} aria-label="Full screen" data-tip="Full screen" onClick={onFull}><Icon name="grow" px={15} /></button>}
     {/* HAY-115: the close sits beside full screen in the side column too, not only in the pop over */}
-    <button {...stylex.props(u.x)} aria-label="Close" title="Close" onClick={onClose}><Icon name="x" px={16} /></button></div>;
+    <button {...stylex.props(u.x)} aria-label="Close" data-tip="Close" onClick={onClose}><Icon name="x" px={16} /></button></div>;
   const body = <div {...stylex.props(s.body)}>
     {focus && <FlowCard f={f} si={si} rs={rs} onOpenFlow={onOpenFlow} />}
     <div {...stylex.props(s.titleRow)}>{!ed.tpl && <CircleButton f={f} s={x} px={24} />}
@@ -125,8 +126,8 @@ const Sec = ({ title, add, children }: { title: string; add?: () => void; childr
 
 // who does it: pick from the team list, or type a name
 function WhoPop({ at, names, cur, who, setWho, onPick, onClose }: { at: HTMLElement; names: string[]; cur?: string; who: string; setWho: (v: string) => void; onPick: (v: string) => void; onClose: () => void }) {
-  const r = at.getBoundingClientRect();
-  return <><div {...stylex.props(u.popShade)} onClick={onClose} /><div role="menu" {...stylex.props(u.pop)} style={{ top: r.bottom + 4, left: Math.min(r.left, innerWidth - 268), width: 260 }}>
+  const pos = place(at.getBoundingClientRect(), 260, Math.min((names.length + 1) * 34 + 60, 320));
+  return <><div {...stylex.props(u.popShade)} onClick={onClose} /><div role="menu" {...stylex.props(u.pop, mo.pop)} style={{ ...pos, width: 260 }}>
     <div {...stylex.props(s.whoIn)}><input {...stylex.props(u.in)} autoFocus value={who} placeholder="Type a name" aria-label="Type a name" maxLength={40} onChange={e => setWho(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && who.trim()) { onPick(who.trim()); setWho(''); onClose(); } if (e.key === 'Escape') { e.stopPropagation(); onClose(); } }} /></div>
     {[{ v: '', label: 'Anyone' }, ...names.filter(n => !who || n.toLowerCase().includes(who.toLowerCase())).map(n => ({ v: n, label: n }))].map(x => <button key={x.v || '_'} role="menuitem" {...stylex.props(u.popItem)} onClick={() => { onPick(x.v); onClose(); }}>
       <Avatar name={x.v || undefined} /><span {...stylex.props(u.popLab)}>{x.label}</span>{(cur || '') === x.v && <Icon name="check" px={14} />}</button>)}</div></>;

@@ -89,9 +89,9 @@ function CallOne({ c, onLead }: { c: Calls; onLead: (id: number) => void }) {
     {(!narrow || pane === 'call') && <div {...stylex.props(s.left)}>
       {paneBar}
       <div>
-        <h1 {...stylex.props(s.name)} title="Tap to edit names and numbers" onClick={() => setEditC(true)}>{nm}{two && <span {...stylex.props(s.and)}> &amp; {firstName(r.owner2_name)}</span>}</h1>
+        <h1 {...stylex.props(s.name)} data-tip="Tap to edit names and numbers" onClick={() => setEditC(true)}>{nm}{two && <span {...stylex.props(s.and)}> &amp; {firstName(r.owner2_name)}</span>}</h1>
         {(ppl.length > 1 || two) && <div {...stylex.props(s.also)}>{[ppl.length > 1 ? 'Also on file: ' + ppl.slice(1).join(', ') : '', two ? 'Second owner: ' + r.owner2_name : ''].filter(Boolean).join(' · ')}</div>}
-        <button {...stylex.props(s.addr)} onClick={copy} title="Copy address for RP Data"><span {...stylex.props(s.addrT)}>{[r.street_address, r.suburb].filter(Boolean).join(', ')}</span><span {...stylex.props(s.copy)} aria-label="Copy address"><Icon name="copy" px={14} /></span></button>
+        <button {...stylex.props(s.addr)} onClick={copy} data-tip="Copy address for RP Data"><span {...stylex.props(s.addrT)}>{[r.street_address, r.suburb].filter(Boolean).join(', ')}</span><span {...stylex.props(s.copy)} aria-label="Copy address"><Icon name="copy" px={14} /></span></button>
       </div>
       {r.today_outcome && <div {...stylex.props(s.today)}><Icon name="check" /><span {...stylex.props(s.grow)}>Called today: {LABEL[r.today_outcome] || r.today_outcome}</span>
         {today && <button {...stylex.props(s.change)} onClick={() => undoToday(r.property_id, today.id)}>Change result</button>}</div>}
@@ -100,13 +100,13 @@ function CallOne({ c, onLead }: { c: Calls; onLead: (id: number) => void }) {
           : !r.phone ? <div {...stylex.props(s.call, s.callNone)}>No phone number yet</div>
           : <a ref={callRef} {...stylex.props(s.call)} href={'tel:' + telOf(r.phone)} onClick={dial}><Icon name="phone" px={16} />{probate ? 'Solicitor ' : ''}{fmtPh(r.phone)}</a>}
         {r.phone2 && !probate && <a {...stylex.props(s.call, s.call2)} href={'tel:' + telOf(r.phone2)} onClick={dial}><Icon name="phone" px={16} />{fmtPh(r.phone2)}</a>}
-        {!probate && <button {...stylex.props(s.id4)} title="Copy the address, open iD4me, then copy the number there" aria-label="Find the number on iD4me" onClick={() => { openId4me([r.street_address, r.suburb].filter(Boolean).join(', ')); setId4(true); }}><Icon name="search" px={16} /><span>iD4me</span></button>}
+        {!probate && <button {...stylex.props(s.id4)} data-tip="Copy the address, open iD4me, then copy the number there" aria-label="Find the number on iD4me" onClick={() => { openId4me([r.street_address, r.suburb].filter(Boolean).join(', ')); setId4(true); }}><Icon name="search" px={16} /><span>iD4me</span></button>}
       </div>
       {why.length > 0 && <Why why={why} />}
       <textarea ref={noteRef} {...stylex.props(s.note)} placeholder="Notes" aria-label="Notes" value={note} onChange={e => { setNote(e.target.value); if (e.target.value.trim()) notes[r.property_id] = e.target.value; else delete notes[r.property_id]; }} />
       <div {...stylex.props(s.spacer)} />
       <div ref={apprRef}><Results alone tall items={OUT.map(o => ({ label: o.label, kind: o.kind, icon: o.icon, on: () => act(o.o) }))} /></div>
-      <div {...stylex.props(s.tail)}><button {...stylex.props(s.skip)} onClick={skip}>Skip</button><button {...stylex.props(s.more)} aria-label="More" title="More" onClick={() => setSheet({ kind: 'more', id: r.property_id })}><Icon name="more" /></button></div>
+      <div {...stylex.props(s.tail)}><button {...stylex.props(s.skip)} onClick={skip}>Skip</button><button {...stylex.props(s.more)} aria-label="More" data-tip="More" onClick={() => setSheet({ kind: 'more', id: r.property_id })}><Icon name="more" /></button></div>
     </div>}
     {(!narrow || pane === 'home') && (narrow ? <div {...stylex.props(s.paneN)}>{paneBar}<Home r={r} rooms={rooms} /></div> : <Home r={r} rooms={rooms} />)}
     {sheet?.kind === 'callback' && <Sheet title={`When to call ${people(r.owner_name)[0] || 'them'} back?`} onClose={() => setSheet(null)}>
@@ -184,7 +184,7 @@ function Home({ r, rooms }: { r: Raw; rooms: [string, number, string][] }) {
       {sv && ph && photoOk && <span {...stylex.props(s.svSeg)} role="group" aria-label="Photo" onClick={e => e.stopPropagation()}>
         <button {...stylex.props(s.svB, mode === 'st' && s.svOn)} aria-pressed={mode === 'st'} onClick={() => setMode('st')}>Street</button>
         <button {...stylex.props(s.svB, mode === 'ae' && s.svOn)} aria-pressed={mode === 'ae'} onClick={() => setMode('ae')}>Aerial</button></span>}
-      <a {...stylex.props(s.maps)} href={mapsUrl(r)} target="_blank" rel="noopener" aria-label="Open in Google Maps" title="Google Maps"><Icon name="ext" px={16} /></a></div>
+      <a {...stylex.props(s.maps)} href={mapsUrl(r)} target="_blank" rel="noopener" aria-label="Open in Google Maps" data-tip="Google Maps"><Icon name="ext" px={16} /></a></div>
     {big && <div {...stylex.props(s.zoom)} onClick={() => setBig(false)} role="dialog" aria-label={`Photo of ${r.street_address || 'the house'}`} onKeyDown={e => { if (e.key === 'Escape') setBig(false); }}><img src={showSv ? sv!.url : aerialUrl(r, 1280, 880)} alt="" {...stylex.props(s.zoomImg)} /></div>}
     {/* the house in one joined strip (Hayden, 14 Dec): rooms, value and sale side by side in equal cells, split by thin lines */}
     <div {...stylex.props(s.cells)}>
@@ -267,14 +267,14 @@ function Rail({ c }: { c: Calls }) {
     if (k === 'll') { nav.focus = null; nav.lsub = LL; return c.type === 'landlord' ? setNav({}) : setType('landlord'); }
     setQ(''); nav.focus = null; nav.lsub = k.slice(2); return c.type === 'seller' ? setNav({}) : setType('seller'); };
   const Row = ({ k, label, n, icon, list }: { k: string; label: string; n: number | null; icon?: string; list?: boolean }) =>
-    <button {...stylex.props(s.railB, list && s.railList, act === k && s.railOn)} aria-current={act === k || undefined} title={label} onClick={() => go(k)}>{icon && <Icon name={icon} px={14} />}<span {...stylex.props(s.grow)}>{label}</span>{n != null && <span {...stylex.props(s.railN)}>{n}</span>}</button>;
+    <button {...stylex.props(s.railB, list && s.railList, act === k && s.railOn)} aria-current={act === k || undefined} data-tip={label} onClick={() => go(k)}>{icon && <Icon name={icon} px={14} />}<span {...stylex.props(s.grow)}>{label}</span>{n != null && <span {...stylex.props(s.railN)}>{n}</span>}</button>;
   const Sec = ({ k, label, n, children }: { k: string; label: string; n: number; children: React.ReactNode }) => <>
     <button {...stylex.props(s.railB, s.railSec)} aria-expanded={isOpen(k)} onClick={() => toggle(k)}><span {...stylex.props(s.chev, isOpen(k) && s.chevOpen)}><Icon name="chev" px={14} /></span><span {...stylex.props(s.grow)}>{label}</span><span {...stylex.props(s.railN)}>{n}</span></button>
     {isOpen(k) && children}</>;
   const campList = [...camps.entries()].filter(([k, n]) => has(n, 'g:' + k)), sum = (a: number[]) => a.reduce((t, x) => t + x, 0);
   const subTop = (() => { const ql = q.trim().toLowerCase(); if (ql) return subs.filter(([k]) => k.toLowerCase().includes(ql)); const top = subs.filter(([, x]) => x.n > 0).slice(0, 8), on = subs.find(([k]) => 'g:' + k === act); if (on && !top.includes(on)) top.push(on); return top; })();
   return <nav {...stylex.props(s.rail)} aria-label="Lists">
-    <div {...stylex.props(s.railTop)}><button {...stylex.props(s.blue, s.railNew)} onClick={() => setNewSheet(true)}><Icon name="plus" />New call sheet</button><button {...stylex.props(s.tileBtn)} aria-label="Add a person" title="Add a person" onClick={() => openAdd({ kind: 'callback' })}><Icon name="lead" /></button></div>
+    <div {...stylex.props(s.railTop)}><button {...stylex.props(s.blue, s.railNew)} onClick={() => setNewSheet(true)}><Icon name="plus" />New call sheet</button><button {...stylex.props(s.tileBtn)} aria-label="Add a person" data-tip="Add a person" onClick={() => openAdd({ kind: 'callback' })}><Icon name="lead" /></button></div>
     {c.callbacks.some(x => !x.done) && <Row k="cb" label="Call backs" n={cbN} icon="clock" list />}
     <Booked c={c} />
     {has(sum(campList.map(x => x[1])), 'radius') && campList.length > 0 && <Sec k="radius" label="Radius lists" n={sum(campList.map(x => x[1]))}>{campList.map(([k, n]) => <Row key={k} k={'g:' + k} label={campName(k)} n={n} icon="pin" />)}</Sec>}

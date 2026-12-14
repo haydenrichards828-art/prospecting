@@ -40,7 +40,7 @@ const WRITES = /^(outcome|undo_outcome|work_event|report_issue|set_value|save_co
     ['no answer, then Undo', [key('1'), async p => { await p.click('button:has-text("Undo")'); await p.waitForTimeout(500); }]],
     ['something is wrong: already sold', [key('m'), click('Something is wrong'), async (p, app) => { await p.click(app === 'old' ? '#sheet button:has-text("sold")' : 'text="Already sold"'); await p.waitForTimeout(500); }]],
     ['do not call', [key('m'), async (p, app) => { await p.click(app === 'old' ? '#sheet button:has-text("Do not call")' : '[role=dialog] button:has-text("Do not call")'); await p.waitForTimeout(400); await p.click(app === 'old' ? '#sheet button.dan' : '[role=dialog] button:has-text("Do not call") >> nth=-1'); await p.waitForTimeout(500); }]],
-    ['fix the name and number', [async (p, app) => { if (app === 'old') await p.evaluate(() => editContact2(queue()[0].property_id)); else await p.click('h1[title="Tap to edit names and numbers"]'); await p.waitForTimeout(500);
+    ['fix the name and number', [async (p, app) => { if (app === 'old') await p.evaluate(() => editContact2(queue()[0].property_id)); else await p.click('h1[data-tip="Tap to edit names and numbers"]'); await p.waitForTimeout(500);
       await p.fill(app === 'old' ? '#ec_name' : '[role=dialog] input[aria-label=Name]', 'Margaret Collins-Smith'); await p.fill(app === 'old' ? '#ec_phone' : '[role=dialog] input[aria-label=Phone]', '0491 570 999');
       await p.click(app === 'old' ? '#ec_go' : '[role=dialog] button:text-is("Save")'); await p.waitForTimeout(600); }]],
   ];

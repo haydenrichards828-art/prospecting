@@ -1,14 +1,24 @@
 // The parts every screen is built from. Each part owns its look; screens pass data, never styles (Linear's lesson:
 // styling from outside a part is how a design drifts). Colours, sizes and spacing come only from tokens.stylex.ts.
-import { mo } from './motion';
+import { mo, place } from './motion';
 import { LOGO } from '../theme';
 import * as stylex from '@stylexjs/stylex';
-import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode, type PointerEvent as RPointerEvent } from 'react';
 import { color, size, space, radius, motion } from '../tokens.stylex';
 import { ICONS } from './icons';
+// stylex reads these from this file (it can't follow plain constants imported from elsewhere); same values as ui/motion.ts
+const MOVE = '@media (prefers-reduced-motion: no-preference)', EASE = 'cubic-bezier(0.23, 1, 0.32, 1)';
 
+// 15 Dec (useanimations, on Prospect's own icons): a few icons are drawn in parts so one part can move and show what
+// the button is about to do: the bin's lid lifts, Copy turns into a tick. The movement itself is in base.css.
+const PARTS: Record<string, [string, string][]> = {
+  bin: [['M4 7h16M9 7V4h6v3', 'lid'], ['M10 11v6M14 11v6M6 7l1 13h10l1-13', 'can']],
+  copy: [['M9 9h10v10H9zM5 15V5h10', 'cp'], ['M5 12l5 5 9-10', 'ok']],
+};
 export function Icon({ name, px = 16 }: { name: string; px?: number }) {
-  return <svg width={px} height={px} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={ICONS[name] || ''} /></svg>;
+  const parts = PARTS[name];
+  return <svg width={px} height={px} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" data-ic={name}>
+    {parts ? parts.map(([d, k]) => <path key={k} d={d} className={'ic-' + k} pathLength={k === 'ok' ? 1 : undefined} />) : <path d={ICONS[name] || ''} />}</svg>;
 }
 
 // Back (HAY-108, Hayden 13 Dec): the arrow has no box and the title is part of the same button, so tapping the arrow
@@ -37,7 +47,7 @@ const bn = stylex.create({
   word: { color: { default: color.badText, ':hover': color.badText }, paddingInline: space.s1 },
 });
 export function Bin({ onClick, label, px = 16, small, children }: { onClick: (e: React.MouseEvent) => void; label: string; px?: number; small?: boolean; children?: ReactNode }) {
-  return <button type="button" {...stylex.props(bn.b, small && bn.small, children != null && bn.word)} onClick={onClick} aria-label={children != null ? undefined : label} title={label}><Icon name="bin" px={px} />{children}</button>;
+  return <button type="button" {...stylex.props(bn.b, small && bn.small, children != null && bn.word)} onClick={onClick} aria-label={children != null ? undefined : label} data-tip={label}><Icon name="bin" px={px} />{children}</button>;
 }
 
 const press = { transitionProperty: 'background-color, transform', transitionDuration: motion.quick, transitionTimingFunction: motion.ease, ':active': { transform: 'scale(0.97)' } } as const;
@@ -60,8 +70,10 @@ const f = stylex.create({
   appMini: { gridTemplateColumns: '56px minmax(0,1fr) auto' },
   navMini: { justifyContent: 'center', paddingInline: 0 },
   navLab: { flexGrow: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
-  chevBtn: { display: 'grid', placeItems: 'center', width: '22px', height: '22px', marginRight: '-4px', borderRadius: radius.control, color: color.text3, backgroundColor: { default: 'transparent', ':hover': color.raised } },
+  chevBtn: { display: 'grid', placeItems: 'center', width: '22px', height: '22px', marginRight: '-4px', borderRadius: radius.control, color: color.text3, backgroundColor: { default: 'transparent', ':hover': color.raised }, transition: { default: 'none', [MOVE]: `transform 180ms ${EASE}` } },
   chevShut: { transform: 'rotate(-90deg)' },
+  miniArrow: { display: 'grid', placeItems: 'center', transition: { default: 'none', [MOVE]: `transform 240ms ${EASE}` } },
+  miniArrowOn: { transform: 'rotate(180deg)' },
   miniBtn: { marginLeft: 'auto', display: 'grid', placeItems: 'center', width: '26px', height: '26px', borderWidth: 0, borderRadius: radius.control, color: color.text3, cursor: 'pointer', backgroundColor: { default: 'transparent', ':hover': color.hover } },
   brandMini: { flexDirection: 'column', height: 'auto', gap: space.s2, paddingInline: 0 },
   main: { display: 'flex', flexDirection: 'column', minWidth: 0, minHeight: 0, overflow: 'hidden', backgroundColor: color.bg, margin: { default: '4px 4px 4px 0', '@media (max-width: 700px)': 0 }, borderWidth: { default: '1px', '@media (max-width: 700px)': 0 }, borderStyle: 'solid', borderColor: color.line },   /* the board sits in a thin frame so where it ends is clear (Hayden, 14 Dec, back after trying without) */   // the board runs to the edges; one line keeps the sidebar apart (Hayden, 14 Dec: no border round the screen)
@@ -97,7 +109,7 @@ export function Frame({ side, title, children, panel, actions, onBack, onAdd, ad
       {actions}
       {narrow ? <button {...stylex.props(f.iconBtn)} aria-label="Search everything" onClick={() => { setFind(true); setTimeout(() => (document.querySelector('input[aria-label="Search everything"]') as HTMLInputElement | null)?.focus(), 30); }}><Icon name="search" px={16} /></button>
         : search || <div {...stylex.props(f.search)}><Icon name="search" px={14} />Search everything</div>}
-      <button {...stylex.props(f.addBtn, narrow && f.addN)} aria-label={addLabel} title={addLabel} onClick={onAdd}><Icon name="plus" /></button></>}
+      <button {...stylex.props(f.addBtn, narrow && f.addN)} aria-label={addLabel} data-tip={addLabel} onClick={onAdd}><Icon name="plus" /></button></>}
   </header>;
   if (narrow) return <div {...stylex.props(f.appN)}>
     <main {...stylex.props(f.main, f.mainN)}>{head}<div {...stylex.props(f.body)}>{children}</div></main>
@@ -124,21 +136,24 @@ export const Logo = ({ px = 22 }: { px?: number }) => <svg width={px} height={px
   <path d="M6.9 9.4 12 5.4l5.1 4v6.3H6.9z" fill={LOGO.white} /><path d="M10.5 15.7v-4a.4.4 0 0 1 .4-.4h2.2a.4.4 0 0 1 .4.4v4z" fill={LOGO.blue} /></svg>;
 // at the bottom of the sidebar (Hayden, 13 Dec): fold to icons only, or open again
 export const MiniToggle = () => { const { mini, setMini } = useContext(Mini);
-  return <button {...stylex.props(f.nav, mini && f.navMini)} onClick={() => setMini(!mini)} aria-label={mini ? 'Show the sidebar' : 'Icons only'} title={mini ? 'Show the sidebar' : 'Icons only'}>
-    <Icon name={mini ? 'right' : 'left'} />{!mini && <span {...stylex.props(f.navLab)}>Icons only</span>}</button>; };
+  return <button {...stylex.props(f.nav, mini && f.navMini)} onClick={() => setMini(!mini)} aria-label={mini ? 'Show the sidebar' : 'Icons only'} data-tip={mini ? 'Show the sidebar' : 'Icons only'}>
+    <span {...stylex.props(f.miniArrow, mini && f.miniArrowOn)}><Icon name="left" /></span>{!mini && <span {...stylex.props(f.navLab)}>Icons only</span>}</button>; };
 // shut / onToggle: a parent with sub pages (Pipeline) gets an arrow that folds them away
 // fly: with the sidebar on icons only, hovering this shows its sub pages beside it (Hayden, 14 Dec: Leads, Appraisals and
 // Listings must still be one move away)
 export const NavItem = ({ icon, label, on, sub, onClick, shut, onToggle, count, fly }: { icon?: string; label: string; on?: boolean; sub?: boolean; onClick?: () => void; shut?: boolean; onToggle?: () => void; count?: number; fly?: { label: string; on?: boolean; onClick: () => void }[] }) => {
   const { mini } = useContext(Mini); if (mini && sub) return null;
-  const btn = <NavBtn icon={icon} label={label} on={on} sub={sub} onClick={onClick} shut={shut} onToggle={onToggle} count={count} mini={mini} />;
+  const btn = <NavBtn icon={icon} label={label} on={on} sub={sub} onClick={onClick} shut={shut} onToggle={onToggle} count={count} mini={mini} tip={!(mini && fly)} />;
   if (!mini || !fly) return btn;
-  return <div {...withClass(stylex.props(f.flyWrap), "flyp")}>{btn}<div role="menu" aria-label={label} {...withClass(stylex.props(f.fly), "fly")}>
+  // the safe triangle (base.css .fly::before) runs from the pointer to the sub pages, so it follows the pointer over the parent
+  const aim = (e: RPointerEvent<HTMLDivElement>) => { const fl = e.currentTarget.lastElementChild as HTMLElement | null; if (!fl || fl.contains(e.target as Node)) return;
+    const r = fl.getBoundingClientRect(); fl.style.setProperty('--tx', Math.round(80 + e.clientX - r.left) + 'px'); fl.style.setProperty('--ty', Math.round(e.clientY - r.top) + 'px'); };
+  return <div {...withClass(stylex.props(f.flyWrap), "flyp")} onPointerMove={aim}>{btn}<div role="menu" aria-label={label} {...withClass(stylex.props(f.fly), "fly")}>
     <div {...stylex.props(f.flyHead)}>{label}</div>
     {fly.map(x => <button key={x.label} role="menuitem" {...stylex.props(f.nav, x.on && f.navOn)} onClick={e => { e.currentTarget.blur(); x.onClick(); }}><span {...stylex.props(f.navLab)}>{x.label}</span></button>)}</div></div>; };
 const withClass = (p: { className?: string }, c: string) => ({ ...p, className: ((p.className || '') + ' ' + c).trim() });   // stylex's className would replace a plain one
-const NavBtn = ({ icon, label, on, sub, onClick, shut, onToggle, count, mini }: { icon?: string; label: string; on?: boolean; sub?: boolean; onClick?: () => void; shut?: boolean; onToggle?: () => void; count?: number; mini: boolean }) => {
-  return <button {...stylex.props(f.nav, sub && f.navSub, on && f.navOn, mini && f.navMini)} onClick={onClick} aria-current={on ? 'page' : undefined} aria-label={mini ? label : undefined} title={mini ? label : undefined}>
+const NavBtn = ({ icon, label, on, sub, onClick, shut, onToggle, count, mini, tip = true }: { icon?: string; label: string; on?: boolean; sub?: boolean; onClick?: () => void; shut?: boolean; onToggle?: () => void; count?: number; mini: boolean; tip?: boolean }) => {
+  return <button {...stylex.props(f.nav, sub && f.navSub, on && f.navOn, mini && f.navMini)} onClick={onClick} aria-current={on ? 'page' : undefined} aria-label={mini ? label : undefined} data-tip={mini && tip ? label : undefined} data-tip-side="right" data-tip-slow="">
     {icon && <Icon name={icon} />}{!mini && <span {...stylex.props(f.navLab)}>{label}</span>}
     {!!count && <span {...stylex.props(f.navCount, mini && f.navCountMini)} aria-label={`${count} need you`}>{count}</span>}
     {!mini && onToggle && <span role="button" tabIndex={0} aria-label={shut ? `Show ${label} pages` : `Hide ${label} pages`} aria-expanded={!shut} {...stylex.props(f.chevBtn, shut && f.chevShut)}
@@ -261,7 +276,7 @@ export function Panel({ children }: { children: ReactNode }) {
   const pop = useContext(PanelPop);
   useEffect(() => { if (!pop) return; const k = (e: KeyboardEvent) => { if (e.key === 'Escape' && !(e.target as HTMLElement).closest?.('input,textarea,[role=dialog]')) pop(); }; addEventListener('keydown', k); return () => removeEventListener('keydown', k); }, [pop]);
   const sz = usePanelSize(), m = innerWidth - SIDE, part = Math.max(MIN, Math.min(sz.w, m - ROOM)), last = useRef(0);
-  function drag(e: React.PointerEvent<HTMLDivElement>) { if (e.button) return; e.preventDefault();
+  function drag(e: RPointerEvent<HTMLDivElement>) { if (e.button) return; e.preventDefault();
     const now = Date.now(); if (now - last.current < 400) { last.current = 0; setSize({ w: STD, full: false }); return; } last.current = now;
     const h = e.currentTarget; h.setPointerCapture(e.pointerId);
     const mv = (ev: PointerEvent) => { const x = innerWidth - ev.clientX; setSize(x > m - ROOM ? { ...psz, full: true } : { w: Math.max(MIN, Math.round(x)), full: false }); };
@@ -348,7 +363,7 @@ export const Tag = ({ kind, children }: { kind: TagDot; children: ReactNode }) =
 export function TagRow({ items, show = 2 }: { items: { kind: TagDot; label: string }[]; show?: number }) { if (!items.length) return null;
   const full = items.length <= show + 1 ? items : items.slice(0, show), rest = items.slice(full.length);
   return <span {...stylex.props(g.row)}>{full.map((x, i) => <Tag key={x.label + i} kind={x.kind}>{x.label}</Tag>)}
-    {rest.length > 0 && <span {...stylex.props(g.tag)} title={rest.map(x => x.label).join(', ')}><span {...stylex.props(g.dots)}>{rest.slice(0, 4).map((x, i) => <i key={i} {...stylex.props(g.dot, g[x.kind], g.stackDot)} style={{ zIndex: 10 - i }} />)}</span>+{rest.length} tags</span>}</span>; }
+    {rest.length > 0 && <span {...stylex.props(g.tag)} data-tip={rest.map(x => x.label).join(', ')}><span {...stylex.props(g.dots)}>{rest.slice(0, 4).map((x, i) => <i key={i} {...stylex.props(g.dot, g[x.kind], g.stackDot)} style={{ zIndex: 10 - i }} />)}</span>+{rest.length} tags</span>}</span>; }
 
 // ---- buttons in the top bar: solid grey, the main one blue; Filter shows how many are on ----
 const hb = stylex.create({
@@ -441,17 +456,16 @@ const mn = stylex.create({
 });
 export type MenuItem = { v: string; label: string; dot?: string; on?: boolean };
 export function Menu({ at, items, onPick, onClose }: { at: HTMLElement; items: MenuItem[]; onPick: (v: string) => void; onClose: () => void }) {
-  const r = at.getBoundingClientRect(), left = Math.min(r.left, innerWidth - 236), h = items.length * 36 + 8;
-  const top = r.bottom + 4 + h <= innerHeight - 8 ? r.bottom + 4 : Math.max(8, r.top - 4 - h);   // opens upwards when there is no room below
+  const pos = place(at.getBoundingClientRect(), 220, items.length * 36 + 8);   // opens upwards when there is no room below, growing out of the button
   return <><div {...stylex.props(mn.shade)} onClick={onClose} />
-    <div role="menu" {...stylex.props(mn.menu, mo.pop)} style={{ top, left }} onKeyDown={e => { if (e.key === 'Escape') onClose(); }}>
+    <div role="menu" {...stylex.props(mn.menu, mo.pop)} style={pos} onKeyDown={e => { if (e.key === 'Escape') onClose(); }}>
       {items.map(x => <button key={x.v} role="menuitem" autoFocus={x.on} {...stylex.props(mn.item, x.on && mn.on)} onClick={() => onPick(x.v)}>{x.dot && <i {...stylex.props(mn.dot(x.dot))} />}{x.label}</button>)}
     </div></>;
 }
 export const Toast = ({ text, act, onDone }: { text: string; act?: { label: string; run: () => void }; onDone?: () => void }) =>
   <div role="status" {...stylex.props(mn.toast, !!act && mn.toastAct, mo.toast)}>{text}{act && <button {...stylex.props(mn.undo)} onClick={() => { act.run(); onDone?.(); }}>{act.label}</button>}</div>;
 export const ToolButton = ({ icon, label, onClick, on, menu = true }: { icon: string; label: string; onClick: (el: HTMLElement) => void; on?: boolean; menu?: boolean }) =>
-  <button {...stylex.props(p.tool, on && p.toolOn)} aria-label={label} title={label} aria-haspopup={menu ? 'menu' : undefined} aria-expanded={menu ? undefined : !!on} onClick={e => onClick(e.currentTarget)}><Icon name={icon} /></button>;
+  <button {...stylex.props(p.tool, on && p.toolOn)} aria-label={label} data-tip={label} aria-haspopup={menu ? 'menu' : undefined} aria-expanded={menu ? undefined : !!on} onClick={e => onClick(e.currentTarget)}><Icon name={icon} /></button>;
 
 // ---- a question before a change that matters (Hayden: pop ups are a centred box; negative on the left, positive on the right) ----
 const ak = stylex.create({

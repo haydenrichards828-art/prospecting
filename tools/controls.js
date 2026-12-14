@@ -28,7 +28,7 @@ const SCREENS = {
 async function grab(p, scope) { return p.evaluate(sc => { const root = sc ? document.querySelector(sc) : document;
   if (!root) return [];
   return [...root.querySelectorAll('button, a[href], input, select, textarea, [role=button], [onclick]')].filter(e => e.offsetParent || e.getClientRects().length)
-    .map(e => (e.getAttribute('aria-label') || e.getAttribute('title') || e.getAttribute('placeholder') || e.innerText || e.value || e.tagName).trim()).filter(Boolean); }, scope); }
+    .map(e => (e.getAttribute('aria-label') || e.getAttribute('title') || e.getAttribute('data-tip') || e.getAttribute('placeholder') || e.innerText || e.value || e.tagName).trim()).filter(Boolean); }, scope); }
 (async () => { const b = await chromium.launch(); const out = {};
   for (const [name, s] of Object.entries(SCREENS)) {
     const o = await b.newPage({ viewport: { width: 1440, height: 900 } }); await o.route(/^https?:\/\/(?!localhost)/, r => r.abort());

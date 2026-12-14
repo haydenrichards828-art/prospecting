@@ -23,7 +23,7 @@ export function Team({ flows, onStep, onPerson }: { flows: Flow[]; onStep: (f: F
       <span {...stylex.props(s.num, !p.ready && s.zero)}>{p.ready}</span>
       <span {...stylex.props(s.num, p.overdue ? s.warnN : s.zero)}>{p.overdue}</span>
       <span {...stylex.props(s.num, p.stuck ? s.badN : s.zero)}>{p.stuck}</span>
-      <button {...stylex.props(u.x)} aria-label={`Hand ${p.who}'s steps to someone else`} title="Hand over" onClick={e => { e.stopPropagation(); setGive(p.who); }}><Icon name="users" px={16} /></button>
+      <button {...stylex.props(u.x)} aria-label={`Hand ${p.who}'s steps to someone else`} data-tip="Hand over" onClick={e => { e.stopPropagation(); setGive(p.who); }}><Icon name="users" px={16} /></button>
     </div>)}
     {!ppl.length && <div {...stylex.props(u.empty)}>No one has steps yet</div>}
     {give && <Give names={ppl.map(p => p.who)} from={give} onClose={() => setGive(null)} onPick={async to => { const n = await reassignAll(give, to); toast(`${n} step${n === 1 ? '' : 's'} given to ${to}`); setGive(null); }} />}

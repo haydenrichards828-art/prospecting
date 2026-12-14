@@ -159,10 +159,10 @@ export function Board({ store, pick, setPick, onGo }: { store: LeadStore; pick: 
           {finding(k) ? <label {...stylex.props(b.find)}>
             <input autoFocus type="text" inputMode="search" enterKeyHint="search" placeholder="Find" aria-label={find} value={q[k]} {...stylex.props(b.input)} onChange={e => setQ({ ...q, [k]: e.target.value })}
               onBlur={() => { if (!q[k]) shut(k); }} onKeyDown={e => { if (e.key === 'Escape') shut(k); }} autoComplete="off" />
-            <button {...stylex.props(b.shut)} aria-label="Close search" title="Close search" onMouseDown={e => e.preventDefault()} onClick={() => shut(k)}><Icon name="x" px={16} /></button></label>
+            <button {...stylex.props(b.shut)} aria-label="Close search" data-tip="Close search" onMouseDown={e => e.preventDefault()} onClick={() => shut(k)}><Icon name="x" px={16} /></button></label>
           : <><span {...stylex.props(b.grow)} />
-          <button {...stylex.props(b.tile)} aria-label={find} title={find} onClick={() => setQOpen({ ...qOpen, [k]: true })}><Icon name="search" /></button></>}
-          <button {...stylex.props(b.tile, how !== OPTS[k][0][0] && b.tileOn, finding(k) && b.narrowHide)} aria-label={'Sort: ' + hl} title={'Sort: ' + hl} aria-haspopup="menu" onClick={e => setMenu({ k, at: e.currentTarget })}><Icon name="sort" /></button>
+          <button {...stylex.props(b.tile)} aria-label={find} data-tip={find} onClick={() => setQOpen({ ...qOpen, [k]: true })}><Icon name="search" /></button></>}
+          <button {...stylex.props(b.tile, how !== OPTS[k][0][0] && b.tileOn, finding(k) && b.narrowHide)} aria-label={'Sort: ' + hl} data-tip={'Sort: ' + hl} aria-haspopup="menu" onClick={e => setMenu({ k, at: e.currentTarget })}><Icon name="sort" /></button>
           {/* no + per column: the + at the top adds anything (Hayden, 14 Dec) */}
         </div>
         <div ref={fitCards} data-fit {...stylex.props(b.list)}>
