@@ -66,9 +66,9 @@ export function DealPanel({ x, store, onClose, onLead }: { x: Raw; store: LeadSt
   async function del() { const where = PLAB[x.stage] === 'Listing' ? 'Listings' : PLAB[x.stage] === 'Appraisal' ? 'Appraisals' : (PLAB[x.stage] || 'the pipeline');
     if (!(await ask(`Delete ${name} from ${where}?${x.lead_id ? ' Their lead and notes go too.' : ''} You can undo it straight after.`, 'Delete'))) return;
     const keys = [`deal-${x.property_id}`, x.lead_id && `lead-${x.lead_id}`];
-    if (isDemo()) { onClose(); await animateOut(keys); return toast(`${name} deleted`); }
+    if (isDemo()) { onClose(); await new Promise(r => setTimeout(r, 260)); await animateOut(keys); return toast(`${name} deleted`); }
     let r: Raw; try { r = await send('delete_pipeline', { property_id: x.property_id, with_lead: true }); } catch (e) { return toast("Couldn't delete. " + (e as Error).message); }
-    onClose(); await animateOut(keys); loadPipe(); store.refresh();
+    onClose(); await new Promise(r => setTimeout(r, 260)); await animateOut(keys); loadPipe(); store.refresh();
     toast(`${name} deleted`, { label: 'Undo', run: async () => { try { await send('restore_trash', { id: r.trash_id }); loadPipe(); store.refresh(); animateIn(keys); toast('Brought back'); } catch (e) { toast("Couldn't bring it back. " + (e as Error).message); } } }); }
   async function setAppt(v: string | null) { setWheel(null); if (!v) return; const prev = x.appt_at; patchPipe(x.property_id, { appt_at: v });
     try { if (!isDemo()) await send('set_appt', { property_id: x.property_id, appt_at: v }); toast('Appraisal time saved'); } catch (e) { patchPipe(x.property_id, { appt_at: prev }); toast("Couldn't save that. " + (e as Error).message); } }

@@ -195,10 +195,11 @@ export function LeadPanel({ l, store, onClose: close, ctx, onOpen }: { l: Lead; 
       let r: Raw; try { r = dl ? await send('delete_pipeline', { property_id: dl.property_id, with_lead: true }) : await send('delete_lead', { id: l.id }); }
       catch (e) { toast("Couldn't delete. " + (e as Error).message); return; }
       const keys = [`lead-${l.id}`, dl && `deal-${dl.property_id}`];
-      onClose(); await animateOut(keys); loadPipe(); store?.refresh();
+      close(); await new Promise(r => setTimeout(r, 260)); await animateOut(keys); loadPipe(); store?.refresh();
       toast(`${l.name} deleted`, { label: 'Undo', run: async () => { try { await send('restore_trash', { id: r.trash_id }); loadPipe(); store?.refresh(); animateIn(keys); toast('Brought back'); } catch (e) { toast("Couldn't bring it back. " + (e as Error).message); } } });
       return; }
-    if (await store?.remove(l.id, l.name)) onClose(); }
+    // the panel shuts first (without the follow up question) so the row is in view while it leaves
+    close(); await new Promise(r => setTimeout(r, 260)); await store?.remove(l.id, l.name); }
   const stage = STAGES.find(x => x[0] === (l.stage || 'Lead')) || STAGES[0];
   function pickStage(v: string) { setMenu(null); if (v === (l.stage || 'Lead')) return;
     // no home linked: the current app opens the add a home form first (js/90-one-stage.js); that form isn't rebuilt yet
