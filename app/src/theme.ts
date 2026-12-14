@@ -6,7 +6,7 @@ import { converter, formatHex, clampChroma } from 'culori';
 const lch = converter('lch'), okl = converter('oklch');
 export type ThemeInput = { base: string; accent: string; contrast: number };
 export const PRESETS: Record<string, ThemeInput> = {
-  cool: { base: '#171b21', accent: '#352bca', contrast: 50 },
+  cool: { base: '#1b1b1b', accent: '#352bca', contrast: 50 },   // plain black, no blue tint, like Linear (Hayden, 14 Dec); was #171b21
   warm: { base: '#1a1918', accent: '#352bca', contrast: 50 },
 };
 // meaning colours (Hayden's set, 11 Dec): results, and the alerts the app uses for late and done
