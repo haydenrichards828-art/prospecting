@@ -36,7 +36,8 @@ export function StepPanel({ f, x, onClose, onOpenFlow, stuckNow, inline, focus, 
     {!inline && <><button {...stylex.props(s.crumb)} onClick={onOpenFlow} disabled={!onOpenFlow}><Icon name={f.icon} px={14} /><span {...stylex.props(s.crumbT)}>{f.address || f.name}</span></button><span {...stylex.props(s.sep)}>›</span></>}
     <span {...stylex.props(s.crumbT, s.dim)}>{si >= 0 ? (rs[si].some(y => y.stage) ? `${stageName(rs[si], si)} · Stage ${si + 1}` : `Stage ${si + 1}`) : ''}</span>
     <span {...stylex.props(u.grow)} />{onFull && <button {...stylex.props(u.x)} aria-label="Full screen" title="Full screen" onClick={onFull}><Icon name="grow" px={15} /></button>}
-    {!inline && <button {...stylex.props(u.x)} aria-label="Close" onClick={onClose}><Icon name="x" px={16} /></button>}</div>;
+    {/* HAY-115: the close sits beside full screen in the side column too, not only in the pop over */}
+    <button {...stylex.props(u.x)} aria-label="Close" title="Close" onClick={onClose}><Icon name="x" px={16} /></button></div>;
   const body = <div {...stylex.props(s.body)}>
     {focus && <FlowCard f={f} si={si} rs={rs} onOpenFlow={onOpenFlow} />}
     <div {...stylex.props(s.titleRow)}>{!ed.tpl && <CircleButton f={f} s={x} px={24} />}
