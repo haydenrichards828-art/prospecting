@@ -763,10 +763,6 @@
   appearance: none;
 }
 
-.xud4ty0:not(#\#):not(#\#):not(#\#) {
-  aspect-ratio: 16 / 7;
-}
-
 .x10gokpc:not(#\#):not(#\#):not(#\#) {
   aspect-ratio: 16 / 8;
 }
@@ -933,6 +929,10 @@
 
 .x8q7jhu:not(#\#):not(#\#):not(#\#) {
   box-shadow: 0 12px 32px var(--p-shade);
+}
+
+.x1k75i8a:not(#\#):not(#\#):not(#\#) {
+  box-shadow: 0 2px 0 var(--p-bg) inset;
 }
 
 .x1nmv43s:not(#\#):not(#\#):not(#\#) {
@@ -1269,8 +1269,16 @@
   flex-basis: 0;
 }
 
+.x16db5w7:not(#\#):not(#\#):not(#\#) {
+  flex-basis: 36%;
+}
+
 .xorjnos:not(#\#):not(#\#):not(#\#) {
   flex-basis: 40%;
+}
+
+.x1tkz30p:not(#\#):not(#\#):not(#\#) {
+  flex-basis: 96px;
 }
 
 .xdt5ytf:not(#\#):not(#\#):not(#\#) {
@@ -1579,10 +1587,6 @@
 
 .xhsicrm:not(#\#):not(#\#):not(#\#) {
   grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-}
-
-.x203vdd:not(#\#):not(#\#):not(#\#) {
-  grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
 }
 
 .xlfes61:not(#\#):not(#\#):not(#\#) {
