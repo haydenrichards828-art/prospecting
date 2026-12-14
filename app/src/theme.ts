@@ -36,8 +36,10 @@ export function makeTheme({ base, accent, contrast }: ThemeInput, meaning: Recor
   const txt = (l: number) => formatHex({ mode: 'lch', l: clamp(L + (l - L) * (0.85 + k * 0.15), 0, 100), c: Math.min(C, 4), h: H });
   const acc = (dl: number) => formatHex({ mode: 'lch', l: clamp(a.l + dl, 0, 100), c: a.c ?? 0, h: a.h ?? 0 });
   const t: Record<string, string> = {
-    bg: at(0), side: at(-4),   // sidebar one step darker than the page (Hayden's C Mixed, 12 Dec)
-     surface: at(3), hover: at(5), raised: at(8), raised2: at(13), raised3: at(18), line: at(8, 0.8), lineStrong: at(15, 0.8),
+    // Strong layers, the darkest shade (Hayden's pick C1, 14 Dec): a near black page so rows and the boxes on them stand
+    // out clearly; with the default base that is page #0a0c10, rows #20252c, boxes #333943, the sidebar #12151a
+    bg: at(-6.3), side: at(-2.9),
+     surface: at(4.85), hover: at(7.4), raised: at(14.15), raised2: at(19), raised3: at(24), line: at(9, 0.8), lineStrong: at(16, 0.8),
     text1: txt(95), text2: txt(72), text3: txt(56), text4: txt(42), onColour: '#ffffff', shade: 'rgba(0,0,0,0.5)',
     accent: acc(0), accentHover: acc(6),
      accentText: light(accent), accentSoft: '#162544', selected: '#162544', selectedText: '#93c0ff',   // selected tabs and rows: a true soft blue, as in the old version (Hayden, 11 Dec: blue, not violet)
