@@ -186,7 +186,17 @@ export function LeadPanel({ l, store, onClose: close, ctx, onOpen }: { l: Lead; 
   async function noToHome(m: Match) { const prev = (store?.raw(l.id)?.buy || {}) as Raw, buy = { ...prev, no: [...new Set([...(prev.no || []), +m.t.id])] };
     if (await store?.change(l.id, 'save_lead', { id: l.id, lead: { buy } }, { raw: { buy } }))
       toast("Removed. It won't show for them again", { label: 'Undo', run: () => { store?.change(l.id, 'save_lead', { id: l.id, lead: { buy: prev } }, { raw: { buy: prev } }); } }); }
-  async function del() { setEditing(false); if (await store?.remove(l.id, l.name)) onClose(); }
+  // 14 Dec: someone in Appraisals or Listings isn't in the Leads list, so remove() quietly did nothing. Their deal goes with them
+  // (the same delete as Pipeline's), and anyone else not in the list is deleted straight on the server. Undo works for both.
+  async function del() { setEditing(false);
+    const dl = deal || pipe.find(x => x.lead_id === l.id);
+    if (!isDemo() && (dl || !store?.raw(l.id))) {
+      let r: Raw; try { r = dl ? await send('delete_pipeline', { property_id: dl.property_id, with_lead: true }) : await send('delete_lead', { id: l.id }); }
+      catch (e) { toast("Couldn't delete. " + (e as Error).message); return; }
+      onClose(); loadPipe(); store?.refresh();
+      toast(`${l.name} deleted`, { label: 'Undo', run: async () => { try { await send('restore_trash', { id: r.trash_id }); loadPipe(); store?.refresh(); toast('Brought back'); } catch (e) { toast("Couldn't bring it back. " + (e as Error).message); } } });
+      return; }
+    if (await store?.remove(l.id, l.name)) onClose(); }
   const stage = STAGES.find(x => x[0] === (l.stage || 'Lead')) || STAGES[0];
   function pickStage(v: string) { setMenu(null); if (v === (l.stage || 'Lead')) return;
     // no home linked: the current app opens the add a home form first (js/90-one-stage.js); that form isn't rebuilt yet
