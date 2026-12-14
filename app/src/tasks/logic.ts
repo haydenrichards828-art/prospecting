@@ -37,6 +37,8 @@ export const dateOf = (d: string) => new Date(d.length > 10 ? d : d + 'T12:00:00
 export const dueAt = (s: Step) => s.date ? new Date(s.date.length > 10 ? s.date : s.date + 'T23:59:00').getTime() : s.due_days && s.ready_at ? +new Date(s.ready_at) + s.due_days * 864e5 : null;
 export const stageName = (r: Step[], i: number) => r.find(x => x.stage)?.stage || `Stage ${i + 1}`;
 export const overdue = (s: Step, all: Step[]) => { const d = dueAt(s); return !!d && isReady(look(s, all)) && d < Date.now(); };
+// whole days from today to a date: 0 today, 1 tomorrow, below 0 already gone
+export const dayGap = (t: Date) => { const a = new Date(t), b = new Date(); a.setHours(0, 0, 0, 0); b.setHours(0, 0, 0, 0); return Math.round((+a - +b) / 864e5); };
 const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 export function dueText(s: Step) { const d = dueAt(s); if (!d) return ''; const day = new Date(d), today = new Date(); today.setHours(0, 0, 0, 0);
   const n = Math.round((new Date(day).setHours(0, 0, 0, 0) - +today) / 864e5);

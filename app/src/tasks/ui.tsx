@@ -7,7 +7,7 @@ import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } f
 import { color, size, space } from '../tokens.stylex';
 import { Icon } from '../ui/parts';
 import { addFile, stepAct, setSteps, B } from './store';
-import { dueText, dueAt, fill, look, overdue, type Flow, type Look, type Step , dateOf, people } from './logic';
+import { dueText, dueAt, fill, look, overdue, type Flow, type Look, type Step , dateOf, dayGap, people } from './logic';
 import { toast } from '../live';
 
 export const LOOK: Record<Look, string> = { done: 'Done', skipped: 'Skipped', stuck: 'Urgent', doing: 'Doing', ready: 'Not started', needsfile: 'Needs a file', waiting: 'Waiting' };
@@ -99,12 +99,14 @@ export function StepWho({ f, s, onPick, short }: { f: Flow; s: Step; onPick?: (w
   return <><span {...stylex.props(u.whoCol, short && u.whoShort)}><NameChip name={s.who} onClick={setAt} short={short} /></span>{at && <Pop at={at} onClose={() => setAt(null)} onPick={v => { const w = v === '*' ? '' : v; if (onPick) onPick(w); else stepAct(f, s.id, { who: w }); }}
     items={[{ v: '*', label: 'Anyone', icon: <Avatar px={18} />, on: !s.who }, ...names.map(n => ({ v: n, label: n, icon: <Avatar name={n} px={18} />, on: n === s.who }))]} />}</>; }
 export function StepWhen({ f, s, onPick, short }: { f: Flow; s: Step; onPick?: (d: string) => void; short?: boolean }) {
-  const d = dueAt(s), k = look(s, f.steps);
-  const txt = s.date ? whenTxt(s.date) : d ? new Date(d).toLocaleDateString('en-AU', { weekday: 'short', day: 'numeric', month: 'short' }).replace(',', '') : '';
+  const d = dueAt(s), k = look(s, f.steps), late = overdue(s, f.steps);
+  // Today and Tomorrow in words (HAY-114, Hayden 14 Dec: no hesitating); the weekday is the part a phone drops
+  const t = s.date ? dateOf(s.date) : d ? new Date(d) : null, near = t ? dayGap(t) : 99, hm = s.date && s.date.length > 10 && t ? ' ' + t.toLocaleTimeString('en-AU', { hour: 'numeric', minute: '2-digit' }).replace(' ', '').replace(':00', '').toLowerCase() : '';
+  const wk = t && near > 1 ? t.toLocaleDateString('en-AU', { weekday: 'short' }) + ' ' : '', rest = !t ? '' : near === 0 ? 'Today' + hm : near === 1 ? 'Tomorrow' + hm : t.toLocaleDateString('en-AU', { day: 'numeric', month: 'short' }) + hm, txt = wk + rest;
   const shown = s.date || (d ? new Date(d - 6e4).toLocaleDateString('en-CA') : undefined);
   return <WhenPick date={shown} title="Pick the date" onPick={v => onPick ? onPick(v) : setSteps(f, f.steps.map(y => y.id === s.id ? { ...y, date: v } : y))}>
     {open => <button {...cx(stylex.props(u.when, !txt && u.whenNone, k === 'done' && u.whenDone, short && u.whenShort, short && !txt && u.whenShortNone), txt ? '' : 'hv')} aria-label={txt ? 'Date ' + txt : 'Add a date'} title={txt ? 'Change the date' : 'Add a date'} onClick={e => { e.stopPropagation(); open(e.currentTarget); }}>
-      <Icon name="cal" px={14} />{txt ? <span {...stylex.props(u.whenVal, k === 'done' && u.whenDone)}>{short ? <><span {...stylex.props(u.wkShort)}>{txt.slice(0, 4)}</span>{txt.slice(4)}</> : txt}</span> : <span {...stylex.props(short && u.wkShort)}>Add a date</span>}</button>}</WhenPick>; }
+      {short && txt ? <span {...stylex.props(u.wkShort)}><Icon name="cal" px={14} /></span> : <Icon name="cal" px={14} />}{txt ? <span {...stylex.props(u.whenVal, k === 'done' && u.whenDone, late && u.whenLateVal)}>{short ? <><span {...stylex.props(u.wkShort)}>{wk}</span>{rest}</> : txt}</span> : <span {...stylex.props(short && u.wkShort)}>Add a date</span>}</button>}</WhenPick>; }
 export const stepCal = (f: Flow, s: Step) => { const d = dueAt(s); if (!d) return null; const k = look(s, f.steps);
   return <CalTile d={s.date ? dateOf(s.date) : d} tone={k === 'done' ? 'done' : overdue(s, f.steps) ? 'late' : s.date ? 'booked' : undefined} />; };
 // the joined tab bar, blue when picked (Hayden's pick, 13 Dec)
@@ -159,11 +161,11 @@ export function Pills<T extends string>({ items, on, set }: { items: { v: T; lab
   return <div role="tablist" {...stylex.props(u.pills)}>{items.map(x => <button key={x.v} role="tab" aria-selected={x.v === on} {...stylex.props(u.pill, x.v === on && u.pillOn)} onClick={() => set(x.v)}>
     {x.label}{x.n != null && x.n > 0 && <span {...stylex.props(u.pillN)}>{x.n}</span>}</button>)}</div>;
 }
-export const Group = ({ k, label, n, open, onToggle, add }: { k?: Look; label: string; n: number; open?: boolean; onToggle?: () => void; add?: () => void }) =>
+export const Group = ({ k, label, n, open, onToggle, add, bad }: { k?: Look; label: string; n: number; open?: boolean; onToggle?: () => void; add?: () => void; bad?: boolean }) =>
   <div {...stylex.props(u.group)}>
     <button {...stylex.props(u.groupBtn)} onClick={onToggle} aria-expanded={open}>
       {onToggle && <span {...stylex.props(u.caret, !open && u.caretShut)}><Icon name="down" px={14} /></span>}
-      {k && <StatusIcon k={k} />}<b {...stylex.props(u.groupName)}>{label}</b><span {...stylex.props(u.groupN)}>{n}</span></button>
+      {k && <StatusIcon k={k} />}<b {...stylex.props(u.groupName, bad && u.groupBad)}>{label}</b><span {...stylex.props(u.groupN)}>{n}</span></button>
     {add && <button {...stylex.props(u.groupAdd)} aria-label={`Add to ${label}`} onClick={add}><Icon name="plus" px={14} /></button>}
   </div>;
 export const Avatar = ({ name, px = 18 }: { name?: string; px?: number }) => { if (!name) return <span {...stylex.props(u.avEmpty)} style={{ width: px, height: px }} title="Anyone"><Icon name="user" px={px - 6} /></span>;
@@ -240,6 +242,7 @@ export const u = stylex.create({
   whoCol: { display: 'flex', width: '120px', flexShrink: 0 },
   when: { display: 'inline-flex', alignItems: 'center', gap: space.s3, height: '28px', width: '136px', paddingInline: space.s3, flexShrink: 0, borderWidth: 0, borderRadius: '4px', backgroundColor: { default: color.raised, ':hover': color.raised2 }, color: color.text3, fontSize: size.sm, fontFamily: 'inherit', whiteSpace: 'nowrap', cursor: 'pointer', fontVariantNumeric: 'tabular-nums' },
   whenVal: { color: color.text1, fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis' },
+  whenLateVal: { color: color.late },
   whenNone: { color: color.text3 }, whenDone: { color: color.text3 }, whenLate: { color: color.late, display: 'inline-flex' },
   cal: { width: '34px', flexShrink: 0, display: 'inline-flex', flexDirection: 'column', textAlign: 'center', backgroundColor: color.raised, borderWidth: 0, padding: 0, fontFamily: 'inherit', color: color.text1, overflow: 'hidden' },
   calBtn: { cursor: 'pointer', backgroundColor: { default: color.raised, ':hover': color.raised2 } },
@@ -266,10 +269,11 @@ export const u = stylex.create({
   pillOn: { backgroundColor: { default: color.raised2, ':hover': color.raised3 }, borderColor: color.line, color: color.text1 },
   pillN: { color: color.text3, fontWeight: 500 },
   // group headers
-  group: { display: 'flex', alignItems: 'center', height: '36px', paddingInline: space.s4, backgroundColor: color.surface, position: 'sticky', top: 0, zIndex: 1 },
+  // flat on the page like Settings (HAY-114, Hayden 14 Dec: more relaxed and tidy): no band, a thin line under
+  group: { display: 'flex', alignItems: 'center', height: '36px', paddingInline: space.s3, backgroundColor: color.bg, boxShadow: `inset 0 -1px 0 ${color.line}`, position: 'sticky', top: 0, zIndex: 1 },
   groupBtn: { display: 'flex', alignItems: 'center', gap: space.s3, flexGrow: 1, height: '100%', padding: 0, borderWidth: 0, backgroundColor: 'transparent', color: color.text1, fontFamily: 'inherit', cursor: 'pointer', textAlign: 'left' },
   caret: { display: 'grid', placeItems: 'center', color: color.text3, width: '12px' }, caretShut: { transform: 'rotate(-90deg)' },
-  groupName: { fontSize: size.sm, fontWeight: 600 }, groupN: { fontSize: size.sm, color: color.text3 },
+  groupName: { fontSize: size.sm, fontWeight: 600 }, groupBad: { color: color.late }, groupN: { fontSize: size.sm, color: color.text3 },
   groupAdd: { width: '28px', height: '28px', display: 'grid', placeItems: 'center', borderWidth: 0, borderRadius: '6px', backgroundColor: { default: 'transparent', ':hover': color.hover }, color: color.text3, cursor: 'pointer' },
   // rows
   row: { display: 'flex', alignItems: 'center', gap: space.s3, height: '44px', paddingInline: space.s4, borderBottomWidth: '1px', borderBottomStyle: 'solid', borderBottomColor: color.line, backgroundColor: { default: 'transparent', ':hover': color.hover }, cursor: 'pointer', color: color.text1, outline: 'none', minWidth: 0 },

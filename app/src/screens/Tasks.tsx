@@ -8,7 +8,7 @@ import { color, size, space } from '../tokens.stylex';
 import { Icon, Back, Skeleton, Empty } from '../ui/parts';
 import { useBoards, PENDING, saveTpl, startFlow, reassignAll } from '../tasks/store';
 import { toast } from '../live';
-import { look, isReady, overdue, holding, finished, dueAt, type Flow, type Step, type Tpl } from '../tasks/logic';
+import { look, isReady, overdue, holding, finished, dueAt, dayGap, type Flow, type Step, type Tpl } from '../tasks/logic';
 import { Tabs, Group, CircleButton, NameChip, StepWho, StepWhen, cx, CircleArt, stepCal, Avatar, Pop, WhenPick, whenTxt, u } from '../tasks/ui';
 import { FlowView, health, StageDots } from '../tasks/FlowView';
 import { StepPanel } from '../tasks/StepPanel';
@@ -59,7 +59,7 @@ export function TasksScreen() {
     {B.error && <div {...stylex.props(s.err)}><Icon name="warn" px={16} />{B.error}</div>}
     <div {...stylex.props(s.body)}>
       <AddTask tpl={B.tpls.find(t => t.key === 'task')} names={[...new Set([...ppl.map(p => p[0]).filter(n => n !== 'Anyone'), 'Agent', 'Associate'])]} who={who} />
-      {!live.length ? <Empty line="Nothing to do yet" action="Start a workflow" onClick={() => setStart({})} /> : <MyTasks items={shown} onOpen={x => { if (x.f.steps.length > 1) setOpen({ id: x.f.id, step: x.s.id }); if (x.f.steps.length < 2 || !matchMedia('(min-width: 900px)').matches) setStep({ f: x.f.id, s: x.s.id }); }} searching={!!ql}
+      {!live.length ? <Empty line="Nothing to do yet" action="Start a workflow" onClick={() => setStart({})} /> : <MyTasks items={shown} one={!!who} onOpen={x => { if (x.f.steps.length > 1) setOpen({ id: x.f.id, step: x.s.id }); if (x.f.steps.length < 2 || !matchMedia('(min-width: 900px)').matches) setStep({ f: x.f.id, s: x.s.id }); }} searching={!!ql}
         flows={flowsShown} onOpenFlow={f => setOpen({ id: f.id })} />}
     </div>
     {hand && <Pop at={hand} onClose={() => setHand(null)} onPick={async to => { const n = await reassignAll(who, to); toast(`${n} task${n === 1 ? '' : 's'} handed to ${to}`); setWho(to); }}
@@ -76,7 +76,7 @@ function AddTask({ tpl, names, who }: { tpl?: Tpl; names: string[]; who: string 
   const add = async () => { const n = name.trim(); if (!n || !tpl || busy) return; setBusy(true);
     await startFlow(tpl, { name: n, steps: [{ id: 'a', name: n, who: to, waits: [], ...(date ? { date } : {}) }] }); setBusy(false); setName(''); setDate(''); };
   return <div {...stylex.props(s.add)}>
-    <div {...stylex.props(s.addTop)}><span {...stylex.props(s.addRing)} /><input {...stylex.props(s.addIn)} value={name} maxLength={120} placeholder="Add a task" aria-label="Add a task" onChange={e => setName(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') add(); if (e.key === 'Escape') setName(''); }} /></div>
+    <div {...stylex.props(s.addTop)}><span {...stylex.props(s.addPlus)}><Icon name="plus" px={16} /></span><input {...stylex.props(s.addIn)} value={name} maxLength={120} placeholder="Add a task" aria-label="Add a task" onChange={e => setName(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') add(); if (e.key === 'Escape') setName(''); }} /></div>
     {name.trim() !== '' && <div {...stylex.props(s.addBar)}>
       <WhenPick date={date || undefined} title="When" onPick={setDate}>{open => <button {...stylex.props(s.addTool, !!date && s.addToolOn)} aria-label="When" title="When" onClick={e => open(e.currentTarget)}><Icon name="cal" px={16} />{date && whenTxt(date)}</button>}</WhenPick>
       <button {...stylex.props(s.addTool, !!to && s.addToolOn)} aria-label="Who it's for" title="Who it's for" onClick={e => setAt(e.currentTarget)}>{to ? <Avatar name={to} px={18} /> : <Icon name="user" px={16} />}{to}</button>
@@ -88,28 +88,44 @@ function AddTask({ tpl, names, who }: { tpl?: Tpl; names: string[]; who: string 
 // My tasks: one list, the ones needing you first, soonest due next; Waiting and Done folded underneath.
 // A single task that isn't part of a workflow sits in the same list by its date.
 type X = { f: Flow; s: Step; lk: ReturnType<typeof look> };
-export function TaskRow({ f, s: x, onOpen }: { f: Flow; s: Step; onOpen: () => void }) {
-  const k = look(x, f.steps), late = overdue(x, f.steps), bad = k === 'stuck' || late, loose = f.steps.length === 1 && !f.address;
-  return <div role="button" tabIndex={0} {...cx(stylex.props(s.task, bad && s.taskBad), "hvp")} onClick={onOpen} onKeyDown={e => { if (e.key === 'Enter') onOpen(); }}>
+export function TaskRow({ f, s: x, onOpen, noWho, leaving, fresh }: { f: Flow; s: Step; onOpen: () => void; noWho?: boolean; leaving?: boolean; fresh?: boolean }) {
+  const k = look(x, f.steps), late = overdue(x, f.steps), bad = k === 'stuck' || late, loose = f.steps.length === 1 && !f.address, checks = x.checks || [];
+  // the second line only when it says something: where it is, why it's urgent, the checklist (no "Single task")
+  const sub = [loose ? '' : f.address || f.name, k === 'stuck' ? x.reason || 'Urgent' : '', checks.length ? `${checks.filter(c => c.done).length}/${checks.length}` : ''].filter(Boolean).join(' · ');
+  return <div role="button" tabIndex={0} {...cx(stylex.props(s.task, bad && s.taskBad, leaving && s.leaving, fresh && s.fresh), "hvp")} onClick={onOpen} onKeyDown={e => { if (e.key === 'Enter') onOpen(); }}>
     <CircleButton f={f} s={x} px={20} />
     <span {...stylex.props(s.taskWords)}><span {...stylex.props(s.taskName, finished(x) && s.taskDone, (k === 'waiting' || k === 'skipped') && s.taskFaint)}>{x.name}</span>
-      <span {...stylex.props(s.taskSub)}>{loose ? 'Single task' : f.address || f.name}{k === 'stuck' ? ` · ${x.reason || 'Urgent'}` : null}
-        {(x.checks || []).length > 0 && ` · ${(x.checks || []).filter(c => c.done).length}/${(x.checks || []).length}`}</span></span>
-    <StepWho short f={f} s={x} /><StepWhen short f={f} s={x} />
+      {sub && <span {...stylex.props(s.taskSub)}>{sub}</span>}</span>
+    {!noWho && <StepWho short f={f} s={x} />}<StepWhen short f={f} s={x} />
   </div>;
 }
-function MyTasks({ items, onOpen, searching, flows, onOpenFlow }: { items: X[]; onOpen: (x: X) => void; searching?: boolean; flows: Flow[]; onOpenFlow: (f: Flow) => void }) {
+function MyTasks({ items, onOpen, searching, flows, onOpenFlow, one }: { items: X[]; onOpen: (x: X) => void; searching?: boolean; flows: Flow[]; onOpenFlow: (f: Flow) => void; one?: boolean }) {
   const [shut, setShut] = useKept<string>('dp_tshut2', 'waiting,done'), closed = new Set(searching ? [] : shut.split(','));
   const toggle = (k: string) => { const n = new Set(closed); if (n.has(k)) n.delete(k); else n.add(k); setShut([...n].join(',')); };
   const soon = (a: X, b: X) => (dueAt(a.s) ?? 9e15) - (dueAt(b.s) ?? 9e15), run = items.filter(x => x.f.status === 'running');
-  const bad = run.filter(x => x.lk === 'stuck' || overdue(x.s, x.f.steps)).sort(soon), now = run.filter(x => isReady(x.lk) && !overdue(x.s, x.f.steps)).sort(soon);
+  // by when (HAY-114, Hayden 14 Dec: "they should never need to hesitate"): what's late, what's for today, then the rest
+  const bad = run.filter(x => x.lk === 'stuck' || overdue(x.s, x.f.steps)).sort(soon), ready = run.filter(x => isReady(x.lk) && !overdue(x.s, x.f.steps)).sort(soon);
+  const isToday = (x: X) => { const d = dueAt(x.s); return d != null && dayGap(new Date(d)) <= 0; }, today = ready.filter(isToday), later = ready.filter(x => !isToday(x));
   const waiting = run.filter(x => x.lk === 'waiting'), done = items.filter(x => x.s.state === 'done' && x.s.done_at && Date.now() - +new Date(x.s.done_at) < 30 * 864e5).sort((a, b) => +new Date(b.s.done_at!) - +new Date(a.s.done_at!));
   const order = (f: Flow) => ({ bad: 0, warn: 1, ok: 2, done: 3 })[health(f).tone], fs = [...flows].sort((a, b) => order(a) - order(b));
-  const groups: { k: string; label: string; lk: X['lk']; xs: X[] | Flow[] }[] = [{ k: 'bad', label: 'Needs attention', lk: 'stuck' as const, xs: bad }, { k: 'now', label: 'To do', lk: 'ready' as const, xs: now }, { k: 'flows', label: 'Workflows', lk: 'doing' as const, xs: fs }, { k: 'waiting', label: 'Waiting', lk: 'waiting' as const, xs: waiting }, { k: 'done', label: 'Done', lk: 'done' as const, xs: done }].filter(g => g.xs.length);
+  // a task ticked off stays where it was for a moment, so the tick is seen, then folds away (HAY-114: changes animate well)
+  const key = (x: X) => x.f.id + '/' + x.s.id, openList: [string, X[]][] = [['bad', bad], ['today', today], ['later', later]], openKeys = new Set(openList.flatMap(([, xs]) => xs.map(key)));
+  const was = useRef<Map<string, { g: string; i: number }> | null>(null), going = useRef(new Map<string, { g: string; i: number; until: number }>()), [, wake] = useState(0);
+  const byKey = new Map(items.map(x => [key(x), x])), t0 = Date.now();
+  if (was.current) for (const [k, v] of was.current) { const x = byKey.get(k); if (!openKeys.has(k) && x && finished(x.s) && !going.current.has(k)) going.current.set(k, { ...v, until: t0 + 1100 }); }
+  for (const [k, v] of going.current) if (v.until <= t0 || openKeys.has(k) || !byKey.has(k)) going.current.delete(k);
+  const fresh = new Set<string>(); if (was.current && was.current.size) { const n = [...openKeys].filter(k => !was.current!.has(k)); if (n.length <= 2) n.forEach(k => fresh.add(k)); }
+  const shown = new Map<string, (X & { out?: boolean })[]>(openList.map(([g, xs]) => [g, [...xs]]));
+  for (const [k, v] of going.current) { const xs = shown.get(v.g)!; xs.splice(Math.min(v.i, xs.length), 0, { ...byKey.get(k)!, out: true }); }
+  useEffect(() => { was.current = new Map(openList.flatMap(([g, xs]) => xs.map((x, i) => [key(x), { g, i }] as const)));
+    if (!going.current.size) return; const next = Math.min(...[...going.current.values()].map(v => v.until)), id = setTimeout(() => wake(n => n + 1), Math.max(0, next - Date.now()) + 20); return () => clearTimeout(id); });
+  const groups: { k: string; label: string; n: number; xs: (X & { out?: boolean })[] | Flow[]; bad?: boolean }[] = [{ k: 'bad', label: 'Late', n: bad.length, xs: shown.get('bad')!, bad: true }, { k: 'today', label: 'Today', n: today.length, xs: shown.get('today')! },
+    { k: 'later', label: 'Coming up', n: later.length, xs: shown.get('later')! }, { k: 'flows', label: 'Workflows', n: fs.length, xs: fs }, { k: 'waiting', label: 'Waiting', n: waiting.length, xs: waiting }, { k: 'done', label: 'Done', n: done.length, xs: done }].filter(g => g.xs.length);
   if (!groups.length) return <div {...stylex.props(u.empty)}>{searching ? 'No tasks match' : 'Nothing here'}</div>;
   return <div {...stylex.props(s.list)}>{groups.map(g => <div key={g.k} {...stylex.props(s.fold)}>
-    <Group k={g.lk} label={g.label} n={g.xs.length} open={!closed.has(g.k)} onToggle={() => toggle(g.k)} />
-    {!closed.has(g.k) && (g.k === 'flows' ? (g.xs as Flow[]).map(f => <FlowBlock key={f.id} f={f} onOpen={() => onOpenFlow(f)} />) : (g.xs as X[]).map(x => <TaskRow key={x.f.id + x.s.id} f={x.f} s={x.s} onOpen={() => onOpen(x)} />))}</div>)}</div>;
+    <Group label={g.label} n={g.n} bad={g.bad} open={!closed.has(g.k)} onToggle={() => toggle(g.k)} />
+    {!closed.has(g.k) && (g.k === 'flows' ? (g.xs as Flow[]).map(f => <FlowBlock key={f.id} f={f} onOpen={() => onOpenFlow(f)} />)
+      : (g.xs as (X & { out?: boolean })[]).map(x => <TaskRow key={x.f.id + x.s.id} f={x.f} s={x.s} noWho={one} leaving={x.out} fresh={fresh.has(key(x))} onOpen={() => onOpen(x)} />))}</div>)}</div>;
 }
 
 // Workflows: a filled block per home with a coloured edge for its health, who's on it, what's next, and its stages
@@ -137,6 +153,8 @@ function FlowBlock({ f, onOpen }: { f: Flow; onOpen: () => void }) {
   </div>;
 }
 
+const foldAway = stylex.keyframes({ '0%': { opacity: 1, minHeight: '56px', maxHeight: '96px' }, '62%': { opacity: 1, minHeight: '56px', maxHeight: '96px' }, '100%': { opacity: 0, minHeight: '0px', maxHeight: '0px' } });
+const slideIn = stylex.keyframes({ from: { opacity: 0, transform: 'translateY(-6px)' }, to: { opacity: 1, transform: 'none' } });
 const s = stylex.create({
   wrap: { display: 'flex', flexDirection: 'column', flexGrow: 1, minHeight: 0, minWidth: 0, height: '100%', backgroundColor: color.bg },
   bar: { display: 'flex', alignItems: 'center', gap: space.s3, paddingInline: space.s3, paddingBlock: space.s2, flexShrink: 0, minWidth: 0 },
@@ -157,7 +175,8 @@ const s = stylex.create({
   err: { display: 'flex', alignItems: 'center', gap: space.s3, height: '40px', paddingInline: space.s4, backgroundColor: color.bad, color: color.onColour, fontSize: size.sm, fontWeight: 600, flexShrink: 0 },
   list: { display: 'flex', flexDirection: 'column', gap: '2px', paddingInline: space.s3, paddingBottom: space.s5 },
   add: { marginInline: space.s3, marginBottom: space.s2, backgroundColor: color.surface },
-  addTop: { display: 'flex', alignItems: 'center', gap: space.s3, height: '52px', paddingInline: space.s4 },
+  addTop: { display: 'flex', alignItems: 'center', gap: space.s3, height: '44px', paddingInline: space.s3 },
+  addPlus: { width: '28px', display: 'grid', placeItems: 'center', flexShrink: 0, color: color.text2 },
   addRing: { width: '20px', height: '20px', borderRadius: '50%', flexShrink: 0, boxShadow: `inset 0 0 0 1.5px ${color.text3}` },
   addIn: { flexGrow: 1, minWidth: 0, height: '100%', borderWidth: 0, outline: 'none', backgroundColor: 'transparent', color: color.text1, fontSize: size.md, fontFamily: 'inherit', '::placeholder': { color: color.text3 } },
   addBar: { display: 'flex', alignItems: 'center', gap: space.s2, paddingInline: space.s3, paddingBlock: space.s2, borderTopWidth: '1px', borderTopStyle: 'solid', borderTopColor: color.line, position: 'relative' },
@@ -169,6 +188,9 @@ const s = stylex.create({
   fold: { display: 'flex', flexDirection: 'column', gap: '2px', marginTop: space.s3 },
   task: { display: 'flex', alignItems: 'center', gap: space.s3, minHeight: '56px', paddingInline: space.s3, backgroundColor: { default: 'transparent', ':hover': color.hover }, boxShadow: `inset 0 -1px 0 ${color.line}`, cursor: 'pointer', outline: 'none', minWidth: 0 },
   taskBad: {},
+  // ticked off: holds for a beat so the tick is seen, then folds shut
+  leaving: { overflow: 'hidden', pointerEvents: 'none', animationName: { default: foldAway, '@media (prefers-reduced-motion: reduce)': 'none' }, animationDuration: '1.05s', animationTimingFunction: 'cubic-bezier(.4,0,.2,1)', animationFillMode: 'forwards' },
+  fresh: { animationName: { default: slideIn, '@media (prefers-reduced-motion: reduce)': 'none' }, animationDuration: '.24s', animationTimingFunction: 'cubic-bezier(.2,.8,.3,1)' },
   taskWords: { display: 'flex', flexDirection: 'column', gap: '2px', minWidth: 0, flexGrow: 1 },
   taskName: { fontSize: size.md, fontWeight: 600, color: color.text1, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }, taskDone: { color: color.text2, fontWeight: 500 }, taskFaint: { color: color.text3, fontWeight: 500 },
   taskSub: { fontSize: size.xs, color: color.text3, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' },
