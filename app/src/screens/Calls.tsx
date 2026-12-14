@@ -381,7 +381,7 @@ const s = stylex.create({
   tail: { display: 'grid', gridTemplateColumns: '1fr 56px', gap: '2px' },
   skip: { height: '44px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: space.s3, borderWidth: 0, borderRadius: 0, backgroundColor: { default: color.raised, ':hover': color.raised2 }, color: color.text1, fontSize: size.md, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' },
   more: { height: '44px', display: 'grid', placeItems: 'center', borderWidth: 0, borderRadius: radius.control, backgroundColor: { default: color.raised, ':hover': color.raised2 }, color: color.text1, cursor: 'pointer' },
-  right: { overflow: 'hidden', minHeight: 0, flexGrow: 1, display: 'flex', flexDirection: 'column', backgroundColor: color.bg, borderLeftWidth: '1px', borderLeftStyle: 'solid', borderLeftColor: color.line },
+  right: { overflow: 'hidden', minHeight: 0, paddingBottom: space.s4,   /* a clear end under the last list (Hayden, 14 Dec) */ flexGrow: 1, display: 'flex', flexDirection: 'column', backgroundColor: color.bg, borderLeftWidth: '1px', borderLeftStyle: 'solid', borderLeftColor: color.line },
   zoom: { position: 'fixed', inset: 0, zIndex: 70, backgroundColor: color.shade, display: 'grid', placeItems: 'center', cursor: 'zoom-out' },
   zoomImg: { maxWidth: 'calc(100vw - 64px)', maxHeight: 'calc(100vh - 64px)' },
   photo: { cursor: 'zoom-in', position: 'relative', flexBasis: '36%', flexGrow: 0, minHeight: '140px', backgroundColor: color.bg, borderBottomWidth: '1px', borderBottomStyle: 'solid', borderBottomColor: color.line, flexShrink: 0, overflow: 'hidden' },
@@ -406,7 +406,7 @@ const s = stylex.create({
   cellS: { fontSize: size.xs, color: color.text2, fontStyle: 'normal', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' },
   hot: { color: color.winText }, add: { color: color.accentText },
   valIn: { height: '28px', borderWidth: 0, outline: 'none', backgroundColor: 'transparent', color: color.text1, fontSize: size.md, fontWeight: 600, fontFamily: 'inherit', width: '100%' },
-  sec: { marginTop: '2px', backgroundColor: color.surface, display: 'flex', flexDirection: 'column', gap: 0, flexGrow: 1, flexShrink: 1, flexBasis: 'auto', minHeight: '72px', overflow: 'hidden', boxShadow: `0 2px 0 ${color.bg} inset` },   // edge to edge like the strip above, so nothing floats (Hayden, 14 Dec)
+  sec: { marginTop: '2px', backgroundColor: color.surface, display: 'flex', flexDirection: 'column', gap: 0, flexGrow: 1, flexShrink: 1, flexBasis: 'auto', minHeight: '72px', overflow: 'hidden', borderBottomWidth: '1px', borderBottomStyle: 'solid', borderBottomColor: color.lineStrong, boxShadow: `0 2px 0 ${color.bg} inset` },   // edge to edge like the strip above, so nothing floats (Hayden, 14 Dec)
   secHead: { fontSize: size.sm, fontWeight: 600, color: color.text1, height: '34px', flexShrink: 0, paddingInline: space.s5, backgroundColor: color.surface, display: 'flex', alignItems: 'center', gap: space.s3 },
   secTile: { width: '20px', height: '20px', display: 'grid', placeItems: 'center', color: color.onColour },
   accent: { backgroundColor: color.accent }, win: { backgroundColor: color.win }, later: { backgroundColor: color.later }, lead: { backgroundColor: color.lead },
