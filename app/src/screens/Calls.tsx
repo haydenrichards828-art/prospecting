@@ -191,7 +191,7 @@ function Home({ r, rooms }: { r: Raw; rooms: [string, number, string][] }) {
       {/* rooms share one cell once the strip is full (Hayden, 14 Dec) */}
       {xs.length >= 2 ? rooms.length > 0 && <div {...stylex.props(s.cell, s.cellRooms)} aria-label={rooms.map(([, n, l]) => `${n} ${l === 'bath' ? 'baths' : l === 'car' ? 'cars' : 'beds'}`).join(', ')}>{rooms.map(([i, n]) => <b key={i} {...stylex.props(s.cellV, s.cellLi)}><Icon name={i} px={18} />{n}</b>)}</div>
         : rooms.map(([i, n, l]) => <div key={i} {...stylex.props(s.cell)} aria-label={`${n} ${l === 'bath' ? 'baths' : l === 'car' ? 'cars' : 'beds'}`}><b {...stylex.props(s.cellV, s.cellLi)}><Icon name={i} px={18} />{n}</b></div>)}
-      <ValueCell r={r} />
+      {/* Value cell removed (Hayden, 14 Dec) */}
       {xs.map(([l, v, sub, hot]) => <div key={l} {...stylex.props(s.cell)}><span {...stylex.props(s.cellL)}>{l}</span><b {...stylex.props(s.cellV)}>{v}</b>{sub && <em {...stylex.props(s.cellS, hot && s.hot)}>{sub}</em>}</div>)}
     </div>
     <Sec icon="phone" tone="accent" title="History" n={tl.length}>
