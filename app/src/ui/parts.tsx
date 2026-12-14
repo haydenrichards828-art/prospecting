@@ -189,6 +189,7 @@ const p = stylex.create({
   role: { color: color.warnText },
   sub: { color: color.text2, fontSize: size.md },
   faint: { color: color.text3, fontSize: size.sm },
+  tagAdd: { color: color.text3, gap: '4px' },
   stBtn: { borderWidth: 0, cursor: 'pointer', color: color.text1, fontFamily: 'inherit', ':hover': { backgroundColor: color.raised2 } },
   toolOn: { backgroundColor: { default: color.accent, ':hover': color.accentHover }, color: color.onColour },
   tool: { width: '32px', height: '32px', display: 'grid', placeItems: 'center', borderWidth: 0, backgroundColor: 'transparent', color: color.text2, cursor: 'pointer', ':hover': { color: color.text1, backgroundColor: color.hover } },
@@ -224,13 +225,15 @@ export function PanelTop({ name, role, status, statusColor, address, spoke, phon
     <div {...stylex.props(p.nameRow)}><h2 {...stylex.props(p.name)}>{name}</h2>{tools}<button {...stylex.props(p.close)} aria-label="Close" onClick={onClose}><Icon name="x" /></button></div>
     <div {...stylex.props(p.tags)}>
       <button {...stylex.props(p.bare)} onClick={e => acts.onRole?.(e.currentTarget)} aria-haspopup="menu" aria-label={`Role: ${role}. Change`}><Tag kind={role === 'Seller' ? 'seller' : role === 'Buyer' ? 'buyer' : role === 'Buying and selling' ? 'both' : 'plain'}>{role}</Tag></button>
-      <button {...stylex.props(p.tag, p.stBtn)} onClick={e => acts.onStatus?.(e.currentTarget)} aria-haspopup="menu" aria-label={`Stage: ${status}. Change`}><i {...stylex.props(p.dot(statusColor))} />{status}</button></div>
+      <button {...stylex.props(p.tag, p.stBtn)} onClick={e => acts.onStatus?.(e.currentTarget)} aria-haspopup="menu" aria-label={`Stage: ${status}. Change`}><i {...stylex.props(p.dot(statusColor))} />{status}</button>
+      {/* every tag on one line: role, stage, their own tags, then + to add one (Hayden, 14 Dec) */}
+      {(tags || []).map(t => <button key={t} {...stylex.props(p.bare)} aria-label={`Tag ${t}. Change tags`} onClick={e => acts.onTag?.(e.currentTarget)}><Tag kind="own">{t}</Tag></button>)}
+      <button {...stylex.props(p.tag, p.stBtn, p.tagAdd)} onClick={e => acts.onTag?.(e.currentTarget)} aria-haspopup="dialog" aria-label="Add a tag"><Icon name="plus" px={12} />Tag</button></div>
     <span {...stylex.props(p.sub)}>{address}</span><span {...stylex.props(p.faint)}>{spoke}</span>
     <div {...stylex.props(p.chips)}>
       <button {...stylex.props(p.chip)} onClick={e => acts.onFollowUp?.(e.currentTarget)} aria-haspopup="dialog">Follow up <span {...stylex.props(p.chipVal)}>{followUp || 'Set a date'}</span></button>
       {acts.extra}
-      {(tags || []).map(t => <button key={t} {...stylex.props(p.bare)} aria-label={`Tag ${t}. Change tags`} onClick={e => acts.onTag?.(e.currentTarget)}><Tag kind="own">{t}</Tag></button>)}
-      <button {...stylex.props(p.chip)} onClick={e => acts.onTag?.(e.currentTarget)} aria-haspopup="dialog"><Icon name="plus" px={14} />Tag</button></div>
+</div>
     <div {...stylex.props(p.callRow)}><a {...stylex.props(p.call)} href={tel ? `tel:${tel}` : undefined}><Icon name="phone" px={16} />{phone || 'No number'}</a><a {...stylex.props(p.msg)} href={tel ? `sms:${tel}` : undefined} aria-label="Text them"><Icon name="msg" /></a></div>
   </div>;
 }
