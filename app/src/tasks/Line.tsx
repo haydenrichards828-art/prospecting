@@ -147,7 +147,7 @@ const l = stylex.create({
   block: { display: 'flex', alignItems: 'center', gap: space.s3, minHeight: '48px', marginBottom: '2px', paddingBlock: space.s2, paddingLeft: space.s4, paddingRight: space.s3, backgroundColor: { default: color.surface, ':hover': color.hover }, transitionProperty: 'background-color', transitionDuration: '.12s', cursor: 'pointer', outline: 'none', minWidth: 0 },
   blockOn: { backgroundColor: { default: color.selected, ':hover': color.selected } },
   words: { display: 'flex', flexDirection: 'column', gap: '2px', minWidth: 0, flexGrow: 1 },
-  name: { fontSize: size.md, fontWeight: 600, color: color.text1, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', transitionProperty: 'color', transitionDuration: '.3s', transitionTimingFunction: 'ease-out' },
+  name: { fontSize: size.md, fontWeight: 600, color: color.text1, lineHeight: 1.3, overflowWrap: 'anywhere', transitionProperty: 'color', transitionDuration: '.3s', transitionTimingFunction: 'ease-out' },
   faint: { color: color.text3, fontWeight: 500 }, doneName: { color: color.text2, fontWeight: 500 },
   sub: { display: 'flex', alignItems: 'center', gap: space.s1, fontSize: size.xs, color: color.text3, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', minHeight: '16px' },
   clip: { display: 'inline-flex', alignItems: 'center', gap: '2px', marginLeft: space.s2 },

@@ -96,15 +96,15 @@ export const whenTxt = (d: string) => { const t = dateOf(d); return t.toLocaleDa
 export function StepWho({ f, s, onPick, short }: { f: Flow; s: Step; onPick?: (who: string) => void; short?: boolean }) {
   const [at, setAt] = useState<HTMLElement | null>(null);
   const names = [...new Set([...people(B.flows).map(p => p.who), 'Agent', 'Associate', ...(s.who ? [s.who] : [])])].sort();
-  return <><span {...stylex.props(u.whoCol, short && u.ncShortBox)}><NameChip name={s.who} onClick={setAt} short={short} /></span>{at && <Pop at={at} onClose={() => setAt(null)} onPick={v => { const w = v === '*' ? '' : v; if (onPick) onPick(w); else stepAct(f, s.id, { who: w }); }}
+  return <><span {...stylex.props(u.whoCol, short && u.whoShort)}><NameChip name={s.who} onClick={setAt} short={short} /></span>{at && <Pop at={at} onClose={() => setAt(null)} onPick={v => { const w = v === '*' ? '' : v; if (onPick) onPick(w); else stepAct(f, s.id, { who: w }); }}
     items={[{ v: '*', label: 'Anyone', icon: <Avatar px={18} />, on: !s.who }, ...names.map(n => ({ v: n, label: n, icon: <Avatar name={n} px={18} />, on: n === s.who }))]} />}</>; }
 export function StepWhen({ f, s, onPick, short }: { f: Flow; s: Step; onPick?: (d: string) => void; short?: boolean }) {
   const d = dueAt(s), k = look(s, f.steps);
   const txt = s.date ? whenTxt(s.date) : d ? new Date(d).toLocaleDateString('en-AU', { weekday: 'short', day: 'numeric', month: 'short' }).replace(',', '') : '';
   const shown = s.date || (d ? new Date(d - 6e4).toLocaleDateString('en-CA') : undefined);
   return <WhenPick date={shown} title="Pick the date" onPick={v => onPick ? onPick(v) : setSteps(f, f.steps.map(y => y.id === s.id ? { ...y, date: v } : y))}>
-    {open => <button {...cx(stylex.props(u.when, !txt && u.whenNone, k === 'done' && u.whenDone, short && u.ncShortBox), txt ? '' : 'hv')} aria-label={txt ? 'Date ' + txt : 'Add a date'} title={txt ? 'Change the date' : 'Add a date'} onClick={e => { e.stopPropagation(); open(e.currentTarget); }}>
-      <Icon name="cal" px={14} />{txt && <span {...stylex.props(u.whenVal, k === 'done' && u.whenDone)}>{txt}</span>}</button>}</WhenPick>; }
+    {open => <button {...cx(stylex.props(u.when, !txt && u.whenNone, k === 'done' && u.whenDone, short && u.whenShort), txt ? '' : 'hv')} aria-label={txt ? 'Date ' + txt : 'Add a date'} title={txt ? 'Change the date' : 'Add a date'} onClick={e => { e.stopPropagation(); open(e.currentTarget); }}>
+      <Icon name="cal" px={14} />{txt ? <span {...stylex.props(u.whenVal, k === 'done' && u.whenDone)}>{txt}</span> : <span>Add a date</span>}</button>}</WhenPick>; }
 export const stepCal = (f: Flow, s: Step) => { const d = dueAt(s); if (!d) return null; const k = look(s, f.steps);
   return <CalTile d={s.date ? dateOf(s.date) : d} tone={k === 'done' ? 'done' : overdue(s, f.steps) ? 'late' : s.date ? 'booked' : undefined} />; };
 // the joined tab bar, blue when picked (Hayden's pick, 13 Dec)
@@ -228,7 +228,8 @@ export const u = stylex.create({
   ncName: { overflow: 'hidden', textOverflow: 'ellipsis' },
   // on a phone, inside the step line, a person is just their initial and the date only as wide as it is, so the step name gets the room (HAY-114)
   ncShort: { display: { default: null, '@media (max-width: 640px)': 'none' } },
-  ncShortBox: { width: { default: null, '@media (max-width: 640px)': 'auto' } },
+  // a default of null would wipe the column width at every size; only a phone lets these shrink (Hayden, 14 Dec: keep the columns even)
+  whoShort: { width: { default: '120px', '@media (max-width: 640px)': 'auto' } }, whenShort: { width: { default: '136px', '@media (max-width: 640px)': 'auto' } },
   whoCol: { display: 'flex', width: '120px', flexShrink: 0 },
   when: { display: 'inline-flex', alignItems: 'center', gap: space.s3, height: '28px', width: '136px', paddingInline: space.s3, flexShrink: 0, borderWidth: 0, borderRadius: '4px', backgroundColor: { default: color.raised, ':hover': color.raised2 }, color: color.text3, fontSize: size.sm, fontFamily: 'inherit', whiteSpace: 'nowrap', cursor: 'pointer', fontVariantNumeric: 'tabular-nums' },
   whenVal: { color: color.text1, fontWeight: 500 },
