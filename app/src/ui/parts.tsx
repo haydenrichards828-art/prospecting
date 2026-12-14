@@ -177,7 +177,7 @@ export const Row = ({ name, place, next, when, late, on, onClick }: { name: stri
 const p = stylex.create({
   panel: { position: 'relative', width: '460px', backgroundColor: color.bg, borderLeftWidth: '1px', borderLeftStyle: 'solid', borderLeftColor: color.line, overflow: 'auto', display: 'flex', flexDirection: 'column', gap: '2px' },
   popShade: { position: 'fixed', inset: 0, zIndex: 38, backgroundColor: color.shade },
-  popBox: { position: 'fixed', zIndex: 39, top: '50%', left: '50%', transform: 'translate(-50%, -50%)', width: 'min(560px, 92vw)', maxHeight: '92vh' },
+  popBox: { position: 'fixed', zIndex: 39, top: 'var(--pop-t, 8vh)', left: 'var(--pop-l, 30vw)', right: 'var(--pop-r, 8vw)', bottom: 'var(--pop-b, 8vh)', width: 'auto', maxHeight: 'none', borderLeftWidth: 0 },
   panelN: { position: 'fixed', inset: 0, width: '100%', zIndex: 40, backgroundColor: color.bg },
   edge: { position: 'absolute', left: 0, top: 0, bottom: 0, width: '6px', cursor: 'col-resize', zIndex: 5, backgroundColor: { default: 'transparent', ':hover': color.accent } },
   top: { paddingBlock: space.s5, paddingInline: space.s5, display: 'flex', flexDirection: 'column', gap: space.s2, backgroundColor: color.bg },
@@ -259,7 +259,7 @@ export function Panel({ children }: { children: ReactNode }) {
     const up = () => { h.removeEventListener('pointermove', mv); h.removeEventListener('pointerup', up); h.removeEventListener('pointercancel', up); };
     h.addEventListener('pointermove', mv); h.addEventListener('pointerup', up); h.addEventListener('pointercancel', up); }
   if (matchMedia('(max-width: 700px)').matches) return <aside {...stylex.props(p.panel, p.panelN, mo.panel)}>{children}</aside>;
-  if (pop) return <><div {...stylex.props(p.popShade)} onClick={pop} /><aside {...stylex.props(p.panel, p.popBox, mo.panel)}>{children}</aside></>;
+  if (pop) return <aside {...stylex.props(p.panel, p.popBox, mo.panel)}>{children}</aside>;   // board: fills the room beside the tapped column (Hayden, 14 Dec, option C)
   return <aside {...stylex.props(p.panel, mo.panel)} style={{ width: sz.full ? m : part }}>
     <div {...stylex.props(p.edge)} role="separator" aria-orientation="vertical" aria-label="Resize lead panel" onPointerDown={drag} />{children}</aside>;
 }

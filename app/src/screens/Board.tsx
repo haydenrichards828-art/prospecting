@@ -5,7 +5,7 @@
 // move them along; the requests are the current app's, word for word.
 import { land } from '../ui/leave';
 import * as stylex from '@stylexjs/stylex';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { color, size, space, radius, motion } from '../tokens.stylex';
 import { Icon, Menu, TagRow, useAsk, type TagKind } from '../ui/parts';
 import { aerial, dayK3, dueIn, isDemo, money, send, toast, todayKey, type LeadStore, type Raw } from '../live';
@@ -117,7 +117,7 @@ export function Board({ store, pick, setPick, onGo }: { store: LeadStore; pick: 
   const pickSort = (k: K, v: string) => { const n = { ...sorts, [k]: v }; setSorts(n); SORTS = n; try { localStorage.setItem('dp_sort83', JSON.stringify(n)); } catch { /* private mode */ } setMenu(null); };
 
   // opening a card: a lead opens them; a deal opens the person on it (js/91 pipeSheet), or its own sheet in the current app
-  const open = (c: Card) => { if (c.k === 'ld') return setPick({ lead: c.id });
+  const open = (c: Card) => { setOpenK(c.k); if (c.k === 'ld') return setPick({ lead: c.id });
     if (c.lead) return setPick({ lead: c.lead.id, deal: c.id });
     setPick({ deal: c.id }); };   // a deal with nobody on it opens its own panel (DealPanel), no longer the current app
 
@@ -136,12 +136,20 @@ export function Board({ store, pick, setPick, onGo }: { store: LeadStore; pick: 
     return setStage(c.id, to === 'ap' ? 'appraisal' : 'listed', ask, () => store.refresh()); }
 
   const drag = useDrag(drop);
+  // (Hayden, 14 Dec, option C) a person opens beside the column you tapped: that column moves to the left and stays, the person fills the rest
+  const [openK, setOpenK] = useState<K | null>(null), wide = typeof matchMedia === 'undefined' || !matchMedia('(max-width: 700px)').matches;
+  const anyOpen = !!(pick.lead || pick.deal); useEffect(() => { if (!anyOpen) setOpenK(null); }, [anyOpen]);
+  const kOpen = wide && anyOpen ? (openK || (pick.deal ? (shown('ls').some(c => c.id === pick.deal) ? 'ls' : 'ap') : 'ld')) : null;
+  const room = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => { const el = room.current, rs = document.documentElement.style; if (!el) { ['--pop-l', '--pop-t', '--pop-r', '--pop-b'].forEach(v => rs.removeProperty(v)); return; }
+    const put = () => { const r = el.getBoundingClientRect(); rs.setProperty('--pop-l', r.left + 'px'); rs.setProperty('--pop-t', r.top + 'px'); rs.setProperty('--pop-r', innerWidth - r.right + 'px'); rs.setProperty('--pop-b', innerHeight - r.bottom + 'px'); };
+    put(); const ro = new ResizeObserver(put); ro.observe(el); addEventListener('resize', put); return () => { ro.disconnect(); removeEventListener('resize', put); ['--pop-l', '--pop-t', '--pop-r', '--pop-b'].forEach(v => rs.removeProperty(v)); }; }, [kOpen]);
   // (HAY-111) search lives in the column's top bar: the title stays, the box fills the space beside it (on a phone Sort and + step aside while searching)
   const finding = (k: K) => qOpen[k] || !!q[k], shut = (k: K) => { setQ(o => ({ ...o, [k]: '' })); setQOpen(o => ({ ...o, [k]: false })); };
   const COLS: [K, string, string, string][] = [['ld', 'Leads', 'Find a lead', 'lead'], ['ap', 'Appraisals', 'Find an appraisal', 'appraisal'], ['ls', 'Listings', 'Find a listing', 'listed']];
   const HEAD: Record<K, [string, 'hLead' | 'hWin' | 'hLater']> = { ld: ['user', 'hLead'], ap: ['house', 'hWin'], ls: ['star', 'hLater'] };
-  return <div {...stylex.props(b.board)}>
-    {COLS.map(([k, title, find, add]) => { const list = shown(k), how = sorts[k] || OPTS[k][0][0], hl = (OPTS[k].find(o => o[0] === how) || OPTS[k][0])[1];
+  return <div {...stylex.props(b.board, !!kOpen && b.boardOpen)}>
+    {COLS.filter(([k]) => !kOpen || k === kOpen).map(([k, title, find, add]) => { const list = shown(k), how = sorts[k] || OPTS[k][0][0], hl = (OPTS[k].find(o => o[0] === how) || OPTS[k][0])[1];
       return <section key={k} data-col={k} {...stylex.props(b.col, drag.over === k && b.over)}>
         <div {...stylex.props(b.head)}>
           <button {...stylex.props(b.title)} onClick={() => onGo(k === 'ld' ? 'leads' : k === 'ap' ? 'appraisal' : 'listed')}>
@@ -160,6 +168,7 @@ export function Board({ store, pick, setPick, onGo }: { store: LeadStore; pick: 
           {!list.length && <p {...stylex.props(b.none)}>{q[k] ? 'No one matches' : 'Nothing here yet'}</p>}
         </div>
       </section>; })}
+    {kOpen && <div ref={room} {...stylex.props(b.room)} />}
     {drag.ghost}
     {menu && <Menu at={menu.at} items={OPTS[menu.k].map(([v, label]) => ({ v, label, on: (sorts[menu.k] || OPTS[menu.k][0][0]) === v }))} onPick={v => pickSort(menu.k, v)} onClose={() => setMenu(null)} />}
     {askNode}
@@ -208,6 +217,8 @@ function useDrag(onDrop: (c: Card, to: K) => void) {
 const b = stylex.create({
   board: { display: 'grid', gridTemplateColumns: { default: 'repeat(3, minmax(232px, 1fr))', '@media (max-width: 599px)': 'repeat(3, calc(100% - 28px))' },   // 14 Dec: on a phone one whole column at a time, swipe for the next (its edge peeks in)
   gap: 0, height: '100%', minHeight: 0, overflowX: 'auto', overflowY: 'hidden', scrollSnapType: 'x mandatory', userSelect: 'none' },
+  boardOpen: { gridTemplateColumns: 'minmax(232px, calc(100% / 3)) minmax(0, 1fr)' },
+  room: { borderLeftWidth: '1px', borderLeftStyle: 'solid', borderLeftColor: color.line },
   col: { display: 'flex', flexDirection: 'column', minHeight: 0, minWidth: 0, borderLeftWidth: { default: 0, ':not(:first-child)': '1px' }, borderLeftStyle: 'solid', borderLeftColor: color.line,   // thin lines between columns, one board (Hayden, 14 Dec)
     scrollSnapAlign: 'start', transitionProperty: 'background-color', transitionDuration: motion.quick },
   over: { backgroundColor: color.accentSoft },
