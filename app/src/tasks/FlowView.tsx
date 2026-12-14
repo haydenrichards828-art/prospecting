@@ -41,6 +41,14 @@ export function FlowView({ f, onBack, openStep, tpl, onSaveTpl, onFull }: { f: F
   const asTpl = async () => { const t = await saveTpl({ name: F.name, icon: F.icon, steps: F.steps.map(({ state: _s, done_at: _d, ready_at: _r, files: _f, reason: _re, date: _dt, ...x }) => ({ ...x, checks: x.checks?.map(c => ({ id: c.id, name: c.name })) })) }); if (t) toast(`Saved as the ${t.name} template`); };
   const h = health(F), step = open ? F.steps.find(s => s.id === open) : null, rs = rows(F.steps), cur = rs.findIndex(r => !r.every(finished));
   const owners = [...new Set(F.steps.map(x => (x.who || '').trim()).filter(Boolean))];
+  // drag the edge between the line and the step to make either side bigger, like the lead panel (Hayden, 14 Dec); kept on this device
+  const colRef = useRef<HTMLDivElement>(null), [lineW, setLineWS] = useState(() => { try { return +(localStorage.getItem('dp_flow_w') || 0); } catch { return 0; } });
+  const setLineW = (w: number) => { setLineWS(w); try { localStorage.setItem('dp_flow_w', String(w || '')); } catch { /* private */ } };
+  function dragSplit(e: React.PointerEvent<HTMLDivElement>) { if (e.button) return; e.preventDefault(); const col = colRef.current; if (!col) return;
+    const left = col.getBoundingClientRect().left, max = (col.parentElement?.getBoundingClientRect().width || 1200) - 360, h = e.currentTarget; h.setPointerCapture(e.pointerId);
+    const mv = (ev: PointerEvent) => setLineW(Math.round(Math.max(320, Math.min(max, ev.clientX - left))));
+    const up = () => { h.removeEventListener('pointermove', mv); h.removeEventListener('pointerup', up); h.removeEventListener('pointercancel', up); };
+    h.addEventListener('pointermove', mv); h.addEventListener('pointerup', up); h.addEventListener('pointercancel', up); }
   const panel = step && <StepPanel key={step.id + (stuckNow ? 's' : '')} f={F} x={step} stuckNow={stuckNow} inline={big && view === 'steps'} onFull={!tpl && onFull ? () => onFull(step.id) : undefined} onClose={() => { setOpen(null); setStuckNow(false); }} />;
   return <EdCtx.Provider value={ed}><div {...stylex.props(s.wrap)}>
     <div {...stylex.props(s.top)}>
@@ -55,7 +63,8 @@ export function FlowView({ f, onBack, openStep, tpl, onSaveTpl, onFull }: { f: F
       {more && <Pop at={more} onClose={() => setMore(null)} onPick={v => v === 'tpl' ? asTpl() : remove()} items={[{ v: 'tpl', label: 'Save as a template', icon: <Icon name="copy" px={14} /> }, { v: 'rm', label: 'Remove this workflow', icon: <Icon name="bin" px={14} /> }]} />}
     </div>
     {view === 'steps' ? <div {...stylex.props(s.split)}>
-        <div {...stylex.props(s.lineCol, big && s.lineColBig)}><StepLine f={F} openId={open} onOpen={id => { setStuckNow(false); if (!big && onFull) onFull(id); else setOpen(id); }} /></div>
+        <div ref={colRef} {...stylex.props(s.lineCol, big && s.lineColBig)} style={big && lineW ? { width: lineW } : undefined}><StepLine f={F} openId={open} onOpen={id => { setStuckNow(false); if (!big && onFull) onFull(id); else setOpen(id); }} /></div>
+        {big && <div {...stylex.props(s.grab)} role="separator" aria-orientation="vertical" aria-label="Drag to resize" title="Drag to resize. Double click to reset" onPointerDown={dragSplit} onDoubleClick={() => setLineW(0)} />}
         {big && <div {...stylex.props(s.detail)}>{panel || <div {...stylex.props(u.empty)}>Pick a step</div>}</div>}</div>
       : <div {...stylex.props(s.main)}>
         {view === 'table' && <TableView f={F} onOpen={id => { setStuckNow(false); setOpen(id); }} onStuck={id => { setStuckNow(true); setOpen(id); }} openId={open} />}
@@ -140,6 +149,7 @@ const s = stylex.create({
   tabsRow: { display: 'flex', alignItems: 'center', gap: space.s3, paddingInline: space.s3, paddingBlock: space.s2, flexShrink: 0 },
   owners: { display: { default: 'flex', '@media (max-width: 900px)': 'none' }, gap: space.s1 },
   split: { display: 'flex', flexGrow: 1, minHeight: 0 },
+  grab: { width: '6px', marginLeft: '-3px', marginRight: '-3px', flexShrink: 0, cursor: 'col-resize', zIndex: 5, position: 'relative', touchAction: 'none', backgroundColor: { default: 'transparent', ':hover': color.accent } },
   lineCol: { flexGrow: 1, minWidth: 0, overflowY: 'auto', paddingTop: space.s2 },
   lineColBig: { flexGrow: 0, width: 'min(560px, 48%)', flexShrink: 0, borderRightWidth: '1px', borderRightStyle: 'solid', borderRightColor: color.line },
   detail: { flexGrow: 1, minWidth: 0, minHeight: 0, display: 'flex', flexDirection: 'column' },
