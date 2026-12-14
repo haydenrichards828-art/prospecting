@@ -211,7 +211,7 @@ const s = stylex.create({
   body: { flexGrow: 1, minHeight: 0 },
   two: { display: 'grid', gridTemplateColumns: { default: 'minmax(260px, 340px) 1fr', '@media (max-width: 700px)': 'minmax(0,1fr)' }, gap: space.s4, height: '100%', minHeight: 0 },
   col: { display: 'flex', flexDirection: 'column', gap: '2px', minHeight: 0, minWidth: 0 },
-  left: { overflowY: 'auto' }, detail: { overflowY: 'auto', gap: space.s3 }, form: { gap: '2px' }, side: { overflowY: 'auto', gap: space.s3, padding: space.s4, backgroundColor: color.side },
+  left: { overflowY: 'auto' }, detail: { overflowY: 'auto', gap: space.s3 }, form: { gap: '2px' }, side: { overflowY: 'auto', gap: space.s3, padding: space.s4, backgroundColor: color.bg },
   search: { display: 'flex', alignItems: 'center', gap: space.s3, height: '40px', paddingInline: space.s4, backgroundColor: color.surface, color: color.text3, flexShrink: 0 },
   sin: { flexGrow: 1, minWidth: 0, height: '100%', borderWidth: 0, outline: 'none', backgroundColor: 'transparent', color: color.text1, fontSize: size.md, fontFamily: 'inherit' },
   list: { display: 'flex', flexDirection: 'column', gap: '2px' },

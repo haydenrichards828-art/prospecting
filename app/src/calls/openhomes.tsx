@@ -213,7 +213,7 @@ const s = stylex.create({
   winB: { backgroundColor: color.win }, laterB: { backgroundColor: color.later }, nothingB: { backgroundColor: color.nothing }, noneB: { backgroundColor: color.raised2 }, badB: { backgroundColor: color.bad }, doneB: { backgroundColor: color.done }, accentB: { backgroundColor: color.accent },
   oh: { display: 'grid', gridTemplateColumns: 'minmax(0,1fr) minmax(0,1fr)', gap: '2px', height: '100%', minHeight: 0 },
   l: { display: 'flex', flexDirection: 'column', gap: space.s3, minHeight: 0, padding: space.s5 },
-  r: { display: 'flex', flexDirection: 'column', gap: space.s4, minHeight: 0, overflowY: 'auto', padding: space.s5, backgroundColor: color.side },
+  r: { display: 'flex', flexDirection: 'column', gap: space.s4, minHeight: 0, overflowY: 'auto', padding: space.s5, backgroundColor: color.bg },
   t: { display: 'flex', alignItems: 'center', justifyContent: 'space-between' },
   dim: { color: color.text2, fontSize: size.sm },
   name: { margin: 0, fontSize: size.xl, fontWeight: 700, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' },

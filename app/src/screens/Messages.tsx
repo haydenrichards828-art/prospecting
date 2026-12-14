@@ -179,7 +179,7 @@ export function MacSetup({ onClose }: { onClose: () => void }) {
 
 const m = stylex.create({
   qrRow: { display: 'flex', alignItems: 'center', gap: space.s4, padding: space.s4, backgroundColor: color.surface, fontSize: size.sm },
-  page: { display: 'grid', gridTemplateColumns: '340px minmax(0,1fr)', gap: '2px', height: '100%', minHeight: 0, backgroundColor: color.side },
+  page: { display: 'grid', gridTemplateColumns: '340px minmax(0,1fr)', gap: '2px', height: '100%', minHeight: 0, backgroundColor: color.line },
   page3: { gridTemplateColumns: '340px minmax(0,1fr) 280px' },
   pageN: { gridTemplateColumns: 'minmax(0,1fr)' },
   backN: { display: 'flex', alignItems: 'center', height: '44px', paddingInline: space.s5, flexShrink: 0, backgroundColor: color.surface, fontSize: size.md, fontWeight: 600 },   // HAY-108: arrow and Chats are one button, no box
