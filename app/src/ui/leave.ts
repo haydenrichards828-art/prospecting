@@ -1,30 +1,39 @@
 // 14 Dec: the delete and undo animation for people and deals, on every list and the board.
-// Rows carry data-row="lead-<id> deal-<property_id>"; a delete plays on every row that shows that person:
-// a short red flash, the row slides away left and fades, then it closes up so the rows below glide into its place.
-// Undo plays it backwards with a green flash. Reduced motion: a plain fade, no sliding or closing up.
+// Rows carry data-row="lead-<id> deal-<property_id>"; a delete plays on every row that shows that person, in three beats
+// (about one second, so it reads as a real moment): the row turns red and dips slightly, then slides away left and fades,
+// then the gap closes so the rows below glide up into its place. Undo plays it backwards in green.
+// Reduced motion: a plain fade, no sliding or closing up.
 const reduce = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
-const EASE = 'cubic-bezier(0.23, 1, 0.32, 1)';
-const RED = 'rgba(239, 68, 68, 0.22)', GREEN = 'rgba(34, 197, 94, 0.20)';
+const OUT = 'cubic-bezier(0.23, 1, 0.32, 1)', INOUT = 'cubic-bezier(0.65, 0, 0.35, 1)', IN = 'cubic-bezier(0.55, 0, 1, 0.45)';
+const RED = 'rgba(239, 68, 68, 0.28)', CLEAR_RED = 'rgba(239, 68, 68, 0)', GREEN = 'rgba(34, 197, 94, 0.24)', CLEAR_GREEN = 'rgba(34, 197, 94, 0)';
+export const OUT_MS = 950;
 
 function rows(keys: (string | false | null | undefined)[]) {
   const seen = new Set<HTMLElement>();
   for (const k of keys) if (k) document.querySelectorAll<HTMLElement>(`[data-row~="${k}"]`).forEach(el => seen.add(el));
   return [...seen];
 }
+const tint = (c: string) => `inset 0 0 0 999px ${c}`;
+const box = (h: string, cs: CSSStyleDeclaration | null) => cs
+  ? { height: h, minHeight: h, maxHeight: h, marginTop: cs.marginTop, marginBottom: cs.marginBottom, paddingTop: cs.paddingTop, paddingBottom: cs.paddingBottom }
+  : { height: h, minHeight: h, maxHeight: h, marginTop: '0px', marginBottom: '0px', paddingTop: '0px', paddingBottom: '0px' };
 
 export async function animateOut(keys: (string | false | null | undefined)[]) {
   const els = rows(keys); if (!els.length) return;
   await Promise.all(els.map(el => {
     el.style.pointerEvents = 'none';
-    if (reduce()) return el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, fill: 'forwards' }).finished.catch(() => {});
-    const h = el.offsetHeight, cs = getComputedStyle(el);
-    el.style.overflow = 'hidden';
+    if (reduce()) return el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: 'forwards' }).finished.catch(() => {});
+    const h = el.offsetHeight + 'px', cs = getComputedStyle(el);
+    el.style.overflow = 'hidden'; el.style.transformOrigin = 'left center';
     return el.animate([
-      { offset: 0, opacity: 1, transform: 'translateX(0)', height: h + 'px', minHeight: h + 'px', maxHeight: h + 'px', marginTop: cs.marginTop, marginBottom: cs.marginBottom, paddingTop: cs.paddingTop, paddingBottom: cs.paddingBottom, boxShadow: `inset 0 0 0 999px ${RED}` },
-      { offset: 0.3, opacity: 1, transform: 'translateX(0)', height: h + 'px', minHeight: h + 'px', maxHeight: h + 'px', marginTop: cs.marginTop, marginBottom: cs.marginBottom, paddingTop: cs.paddingTop, paddingBottom: cs.paddingBottom, boxShadow: `inset 0 0 0 999px ${RED}` },
-      { offset: 0.65, opacity: 0, transform: 'translateX(-28px)', height: h + 'px', minHeight: h + 'px', maxHeight: h + 'px', marginTop: cs.marginTop, marginBottom: cs.marginBottom, paddingTop: cs.paddingTop, paddingBottom: cs.paddingBottom, boxShadow: `inset 0 0 0 999px ${RED}` },
-      { offset: 1, opacity: 0, transform: 'translateX(-28px)', height: '0px', minHeight: '0px', maxHeight: '0px', marginTop: '0px', marginBottom: '0px', paddingTop: '0px', paddingBottom: '0px', boxShadow: `inset 0 0 0 999px ${RED}` },
-    ], { duration: 460, easing: EASE, fill: 'forwards' }).finished.catch(() => {});
+      // beat 1: turns red and dips a touch (0 to 220ms)
+      { offset: 0, opacity: 1, transform: 'translateX(0) scale(1)', boxShadow: tint(CLEAR_RED), ...box(h, cs), easing: OUT },
+      { offset: 0.23, opacity: 1, transform: 'translateX(0) scale(0.985)', boxShadow: tint(RED), ...box(h, cs), easing: IN },
+      // beat 2: slides away left and fades (220 to 560ms)
+      { offset: 0.59, opacity: 0, transform: 'translateX(-72px) scale(0.985)', boxShadow: tint(RED), ...box(h, cs), easing: INOUT },
+      // beat 3: the gap closes and the rows below glide up (560 to 950ms)
+      { offset: 1, opacity: 0, transform: 'translateX(-72px) scale(0.985)', boxShadow: tint(RED), ...box('0px', null) },
+    ], { duration: OUT_MS, fill: 'forwards' }).finished.catch(() => {});
   }));
 }
 
@@ -35,15 +44,16 @@ export function animateIn(keys: (string | false | null | undefined)[]) {
     const els = rows(keys);
     if (!els.length) { if (Date.now() - t0 < 4000) setTimeout(tick, 60); return; }
     els.forEach(el => {
-      if (reduce()) { el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 160 }); return; }
-      const h = el.offsetHeight, cs = getComputedStyle(el), prev = el.style.overflow;
+      if (reduce()) { el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200 }); return; }
+      const h = el.offsetHeight + 'px', cs = getComputedStyle(el), prev = el.style.overflow;
       el.style.overflow = 'hidden';
       const a = el.animate([
-        { offset: 0, opacity: 0, transform: 'translateX(-28px)', height: '0px', minHeight: '0px', maxHeight: '0px', paddingTop: '0px', paddingBottom: '0px', boxShadow: `inset 0 0 0 999px ${GREEN}` },
-        { offset: 0.4, opacity: 0, transform: 'translateX(-28px)', height: h + 'px', minHeight: h + 'px', maxHeight: h + 'px', paddingTop: cs.paddingTop, paddingBottom: cs.paddingBottom, boxShadow: `inset 0 0 0 999px ${GREEN}` },
-        { offset: 0.75, opacity: 1, transform: 'translateX(0)', height: h + 'px', minHeight: h + 'px', maxHeight: h + 'px', paddingTop: cs.paddingTop, paddingBottom: cs.paddingBottom, boxShadow: `inset 0 0 0 999px ${GREEN}` },
-        { offset: 1, opacity: 1, transform: 'translateX(0)', height: h + 'px', minHeight: h + 'px', maxHeight: h + 'px', paddingTop: cs.paddingTop, paddingBottom: cs.paddingBottom, boxShadow: 'inset 0 0 0 999px rgba(34, 197, 94, 0)' },
-      ], { duration: 620, easing: EASE });
+        // the gap opens (0 to 300ms), the row slides back in (300 to 620ms), the green glow fades (620 to 1000ms)
+        { offset: 0, opacity: 0, transform: 'translateX(-72px)', boxShadow: tint(GREEN), ...box('0px', null), easing: INOUT },
+        { offset: 0.3, opacity: 0, transform: 'translateX(-72px)', boxShadow: tint(GREEN), ...box(h, cs), easing: OUT },
+        { offset: 0.62, opacity: 1, transform: 'translateX(0)', boxShadow: tint(GREEN), ...box(h, cs), easing: 'ease-out' },
+        { offset: 1, opacity: 1, transform: 'translateX(0)', boxShadow: tint(CLEAR_GREEN), ...box(h, cs) },
+      ], { duration: 1000 });
       a.finished.then(() => { el.style.overflow = prev; }, () => { el.style.overflow = prev; });
     });
   };
