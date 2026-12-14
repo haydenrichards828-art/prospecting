@@ -2,6 +2,7 @@
 // "Show N earlier notes"; a pencil and a bin on each note; Delete has no question, Undo on the message brings it back;
 // an edited note takes today's date and moves to the top; phone numbers in a note can be tapped to call.
 // One box at the bottom to add a note: it grows as you type, Save appears once there are words, Ctrl or Cmd and Enter saves.
+import { mo } from './motion';
 import * as stylex from '@stylexjs/stylex';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { color, size, space } from '../tokens.stylex';
@@ -76,12 +77,14 @@ export function NotesPanel({ notes, urls = {}, onAdd, onEdit, onDelete, onFiles,
   const [draft, setDraft] = useState(''), [edit, setEdit] = useState<{ key: string; body: string } | null>(null), [all, setAll] = useState(false), [busy, setBusy] = useState(false);
   const key = (n: Note, i: number) => String(n.id ?? 'x' + i);
   const shown = all ? notes : notes.slice(0, 3);
+  // 14 Dec: a note you've just added slides in at the top; notes already there when the panel opened don't move
+  const seen = useRef<Set<string> | null>(null); if (!seen.current) seen.current = new Set(notes.map(n => n.body));
   async function add() { const b = draft.trim(); if (!b || busy) return; setBusy(true); setDraft(''); const ok = await onAdd(b); if (!ok) setDraft(b); setBusy(false); }
   async function save(n: Note) { if (!edit) return; const b = edit.body.trim(); if (b === (n.body || '').trim()) { setEdit(null); return; } setEdit(null); const ok = await onEdit(n, b); if (!ok) setEdit({ key: String(n.id), body: b }); }
   const saveKey = (go: () => void, stop?: () => void) => (e: React.KeyboardEvent) => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); go(); } if (e.key === 'Escape' && stop) { e.preventDefault(); stop(); } };
   return <div {...stylex.props(s.list)}>
     {shown.map((n, i) => { const k = key(n, i), on = edit?.key === k;
-      return <div key={k} {...stylex.props(s.item)}>
+      return <div key={k} {...stylex.props(s.item, !seen.current!.has(n.body) && mo.row)}>
         <span {...stylex.props(s.meta)}><i {...stylex.props(s.dot)} /><span {...stylex.props(s.when)}>{n.at}</span>
           {n.id != null && !on && <><button {...stylex.props(s.tool)} aria-label="Add a photo or file to this note" title="Add a photo or file" onClick={() => pick(fs => files(fs, n))}><Icon name="clip" px={14} /></button><button {...stylex.props(s.tool)} aria-label="Edit note" title="Edit note" onClick={() => setEdit({ key: k, body: n.body })}><Icon name="pencil" px={14} /></button>
             <Bin small onClick={() => onDelete(n)} label="Delete note" px={14} /></>}</span>

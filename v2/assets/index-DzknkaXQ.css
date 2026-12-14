@@ -46,6 +46,30 @@
   }
 }
 
+@keyframes x1brxk16-B {
+  from {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes x1hizut1-B {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(.97);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 @keyframes x1mt16uj-B {
   0% {
     opacity: .3;
@@ -84,6 +108,30 @@
   to {
     opacity: 1;
     transform: none;
+  }
+}
+
+@keyframes x57696j-B {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes x1f3pfz1-B {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(-50%);
   }
 }
 
@@ -683,6 +731,18 @@
   animation-duration: .12s;
 }
 
+.x773k2o:not(#\#):not(#\#):not(#\#) {
+  animation-duration: .14s;
+}
+
+.xllfotl:not(#\#):not(#\#):not(#\#) {
+  animation-duration: .18s;
+}
+
+.xw6taxk:not(#\#):not(#\#):not(#\#) {
+  animation-duration: .22s;
+}
+
 .x1g18oiy:not(#\#):not(#\#):not(#\#) {
   animation-duration: .26s;
 }
@@ -715,6 +775,18 @@
   animation-iteration-count: infinite;
 }
 
+.x1jl7r6f:not(#\#):not(#\#):not(#\#) {
+  animation-name: x1brxk16-B;
+}
+
+.x1dbjb84:not(#\#):not(#\#):not(#\#) {
+  animation-name: x1f3pfz1-B;
+}
+
+.x16z1ygq:not(#\#):not(#\#):not(#\#) {
+  animation-name: x1hizut1-B;
+}
+
 .x1wodu7m:not(#\#):not(#\#):not(#\#) {
   animation-name: x1mjbu9e-B;
 }
@@ -735,6 +807,10 @@
   animation-name: x1tj399r-B;
 }
 
+.xowlrko:not(#\#):not(#\#):not(#\#) {
+  animation-name: x57696j-B;
+}
+
 .xohmfeu:not(#\#):not(#\#):not(#\#) {
   animation-name: xb11x9y-B;
 }
@@ -749,6 +825,10 @@
 
 .x1f8yl4u:not(#\#):not(#\#):not(#\#) {
   animation-timing-function: cubic-bezier(.2, .8, .3, 1);
+}
+
+.xrmiu4m:not(#\#):not(#\#):not(#\#) {
+  animation-timing-function: cubic-bezier(.23, 1, .32, 1);
 }
 
 .x1w258dv:not(#\#):not(#\#):not(#\#) {
@@ -1911,6 +1991,10 @@
   transform-origin: 8px 8px;
 }
 
+.x1al4vs7:not(#\#):not(#\#):not(#\#) {
+  transform-origin: 0 0;
+}
+
 .xtj8gnn:not(#\#):not(#\#):not(#\#) {
   transform-origin: top;
 }
@@ -2269,6 +2353,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .xdn7m2a.xdn7m2a:not(#\#):not(#\#):not(#\#) {
+    animation-duration: 1ms;
+  }
+
   .x1aquc0h.x1aquc0h:not(#\#):not(#\#):not(#\#) {
     animation-name: none;
   }

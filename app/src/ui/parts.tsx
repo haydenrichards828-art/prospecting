@@ -1,5 +1,6 @@
 // The parts every screen is built from. Each part owns its look; screens pass data, never styles (Linear's lesson:
 // styling from outside a part is how a design drifts). Colours, sizes and spacing come only from tokens.stylex.ts.
+import { mo } from './motion';
 import { LOGO } from '../theme';
 import * as stylex from '@stylexjs/stylex';
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
@@ -257,9 +258,9 @@ export function Panel({ children }: { children: ReactNode }) {
     const mv = (ev: PointerEvent) => { const x = innerWidth - ev.clientX; setSize(x > m - ROOM ? { ...psz, full: true } : { w: Math.max(MIN, Math.round(x)), full: false }); };
     const up = () => { h.removeEventListener('pointermove', mv); h.removeEventListener('pointerup', up); h.removeEventListener('pointercancel', up); };
     h.addEventListener('pointermove', mv); h.addEventListener('pointerup', up); h.addEventListener('pointercancel', up); }
-  if (matchMedia('(max-width: 700px)').matches) return <aside {...stylex.props(p.panel, p.panelN)}>{children}</aside>;
-  if (pop) return <><div {...stylex.props(p.popShade)} onClick={pop} /><aside {...stylex.props(p.panel, p.popBox)}>{children}</aside></>;
-  return <aside {...stylex.props(p.panel)} style={{ width: sz.full ? m : part }}>
+  if (matchMedia('(max-width: 700px)').matches) return <aside {...stylex.props(p.panel, p.panelN, mo.panel)}>{children}</aside>;
+  if (pop) return <><div {...stylex.props(p.popShade)} onClick={pop} /><aside {...stylex.props(p.panel, p.popBox, mo.panel)}>{children}</aside></>;
+  return <aside {...stylex.props(p.panel, mo.panel)} style={{ width: sz.full ? m : part }}>
     <div {...stylex.props(p.edge)} role="separator" aria-orientation="vertical" aria-label="Resize lead panel" onPointerDown={drag} />{children}</aside>;
 }
 
@@ -430,12 +431,12 @@ export function Menu({ at, items, onPick, onClose }: { at: HTMLElement; items: M
   const r = at.getBoundingClientRect(), left = Math.min(r.left, innerWidth - 236), h = items.length * 36 + 8;
   const top = r.bottom + 4 + h <= innerHeight - 8 ? r.bottom + 4 : Math.max(8, r.top - 4 - h);   // opens upwards when there is no room below
   return <><div {...stylex.props(mn.shade)} onClick={onClose} />
-    <div role="menu" {...stylex.props(mn.menu)} style={{ top, left }} onKeyDown={e => { if (e.key === 'Escape') onClose(); }}>
+    <div role="menu" {...stylex.props(mn.menu, mo.pop)} style={{ top, left }} onKeyDown={e => { if (e.key === 'Escape') onClose(); }}>
       {items.map(x => <button key={x.v} role="menuitem" autoFocus={x.on} {...stylex.props(mn.item, x.on && mn.on)} onClick={() => onPick(x.v)}>{x.dot && <i {...stylex.props(mn.dot(x.dot))} />}{x.label}</button>)}
     </div></>;
 }
 export const Toast = ({ text, act, onDone }: { text: string; act?: { label: string; run: () => void }; onDone?: () => void }) =>
-  <div role="status" {...stylex.props(mn.toast, !!act && mn.toastAct)}>{text}{act && <button {...stylex.props(mn.undo)} onClick={() => { act.run(); onDone?.(); }}>{act.label}</button>}</div>;
+  <div role="status" {...stylex.props(mn.toast, !!act && mn.toastAct, mo.toast)}>{text}{act && <button {...stylex.props(mn.undo)} onClick={() => { act.run(); onDone?.(); }}>{act.label}</button>}</div>;
 export const ToolButton = ({ icon, label, onClick, on, menu = true }: { icon: string; label: string; onClick: (el: HTMLElement) => void; on?: boolean; menu?: boolean }) =>
   <button {...stylex.props(p.tool, on && p.toolOn)} aria-label={label} title={label} aria-haspopup={menu ? 'menu' : undefined} aria-expanded={menu ? undefined : !!on} onClick={e => onClick(e.currentTarget)}><Icon name={icon} /></button>;
 

@@ -3,6 +3,7 @@
 // and Listings, each holding everyone in it and scrolling on its own. Each column has its search, its sort (kept per column
 // on this device, shared with the current app) and its add. A card opens the person. Drag a card to another column to
 // move them along; the requests are the current app's, word for word.
+import { land } from '../ui/leave';
 import * as stylex from '@stylexjs/stylex';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { color, size, space, radius, motion } from '../tokens.stylex';
@@ -123,6 +124,7 @@ export function Board({ store, pick, setPick, onGo }: { store: LeadStore; pick: 
   // a drop (js/07 drop3, js/09 leadMove6, js/18 the add form when the address can't be read)
   async function drop(c: Card, to: K) {
     if (c.k === to) return;
+    land([c.k === 'ld' ? `lead-${c.id}` : `deal-${c.id}`, c.k === 'ld' && c.r?.property_id && `deal-${c.r.property_id}`, c.k !== 'ld' && c.r?.id && `lead-${c.r.id}`], to);
     if (c.k === 'ld') { const l = c.r || {}, stage = to === 'ap' ? 'appraisal' : 'listed';
       if (to !== 'ap' && to !== 'ls') return;
       if (l.property_id) return setStage(l.property_id, stage, ask, () => store.refresh());

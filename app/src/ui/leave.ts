@@ -59,3 +59,22 @@ export function animateIn(keys: (string | false | null | undefined)[]) {
   };
   setTimeout(tick, 30);
 }
+
+// a card or row arriving somewhere new (moved to another stage): a soft blue glow that fades, with a tiny settle.
+// It waits (up to 3s) for the row to show up, and if a column is named, for it to show up in that column.
+export function land(keys: (string | false | null | undefined)[], col?: string) {
+  const t0 = Date.now();
+  const tick = () => {
+    const els = rows(keys).filter(el => !col || el.closest('[data-col]')?.getAttribute('data-col') === col);
+    if (!els.length) { if (Date.now() - t0 < 3000) setTimeout(tick, 80); return; }
+    els.forEach(el => {
+      if (reduce()) return;
+      el.animate([
+        { transform: 'scale(0.97)', boxShadow: 'inset 0 0 0 999px rgba(59, 130, 246, 0.26)', easing: OUT },
+        { offset: 0.22, transform: 'scale(1)', boxShadow: 'inset 0 0 0 999px rgba(59, 130, 246, 0.22)', easing: 'ease-out' },
+        { transform: 'scale(1)', boxShadow: 'inset 0 0 0 999px rgba(59, 130, 246, 0)' },
+      ], { duration: 900 });
+    });
+  };
+  setTimeout(tick, 40);
+}

@@ -2,7 +2,7 @@
 // as blocks 2px apart, a coloured left edge for when each lead is due, coloured tag blocks, short even width numbers.
 // Each group bar folds and unfolds its group (Overdue and Today start open); a long list scrolls (Hayden, 12 Dec:
 // the fit to screen arrows under each group were janky, back to the original).
-import { animateIn, animateOut } from '../ui/leave';
+import { animateIn, animateOut, land } from '../ui/leave';
 import { LeadTasks } from '../tasks/LeadTasks';
 import { useEffect, useState } from 'react';
 import { useLF, lfCount, lfMatch, clearLF, setLF, LF } from '../leadfilter';
@@ -207,7 +207,7 @@ export function LeadPanel({ l, store, onClose: close, ctx, onOpen }: { l: Lead; 
       leadToDeal(l.id, r, DEAL90[v], () => { store?.refresh(); loadPipe(); }).then(ok => { if (ok && v === 'Appraisal Booked') send('lead_note', { id: l.id, body: '', status: v }).catch(() => {}); }); return; }
     const r = store?.raw(l.id);
     store?.change(l.id, 'lead_note', { id: l.id, body: '', status: v, next_action: r?.next_action ?? null }, { raw: { status: v }, demo: { stage: v } });
-    toast(`Moved to ${STAGES.find(x => x[0] === v)?.[1]}`); }
+    toast(`Moved to ${STAGES.find(x => x[0] === v)?.[1]}`); land([`lead-${l.id}`]); }
   function pass(v: string) { setMenu(null);
     if (v === 'hand') { const r = store?.raw(l.id); if (r) handOver(r); else toast('Hand over works with real leads'); }
     else { const r = store?.raw(l.id) || {}, who = { name: l.name, phone: r.phone || l.phone, email: r.email, lead_id: l.id, property_id: r.property_id || null, lead: r };

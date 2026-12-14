@@ -1,5 +1,6 @@
 // Small pickers that open under a button in the lead panel: when to follow up, and adding a tag.
 // Follow up as the current app has it (js/87-lead-head.js): quick days, any date, an optional time; "No time" keeps just the day.
+import { mo } from './motion';
 import * as stylex from '@stylexjs/stylex';
 import { Icon } from './parts';
 import { useEffect, useRef, useState } from 'react';
@@ -37,7 +38,7 @@ const s = stylex.create({
 export function Pop({ at, onClose, children, label, w }: { at: HTMLElement; onClose: () => void; children: React.ReactNode; label: string; w?: number }) {
   const r = at.getBoundingClientRect(), wd = w ? Math.min(w, innerWidth - 16) : 300, left = w ? Math.max(8, Math.min(r.right - wd, innerWidth - wd - 8)) : Math.max(8, Math.min(r.left, innerWidth - 316)), top = r.bottom + 300 > innerHeight ? Math.max(8, r.top - 304) : r.bottom + 4;
   return <><div {...stylex.props(s.shade)} onClick={onClose} />
-    <div role="dialog" aria-label={label} {...stylex.props(s.pop)} style={{ top, left, width: wd }} onKeyDown={e => { if (e.key === 'Escape') { e.stopPropagation(); onClose(); } }}>{children}</div></>;
+    <div role="dialog" aria-label={label} {...stylex.props(s.pop, mo.pop)} style={{ top, left, width: wd }} onKeyDown={e => { if (e.key === 'Escape') { e.stopPropagation(); onClose(); } }}>{children}</div></>;
 }
 
 const TZ = 'Australia/Sydney';
