@@ -2,7 +2,7 @@
 // it carries over and where each came from). The call screen keeps Hayden's layout: left is the person (name, address,
 // number, why they are on the list, notes, results), right is the home (photo, facts, history, sales, their street).
 import * as stylex from '@stylexjs/stylex';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { color, size, space, radius, motion } from '../tokens.stylex';
 import { Icon, Results, Sheet, SheetRow, Empty, Skeleton, useAsk, useNarrow } from '../ui/parts';
 import { TimeWheel } from '../ui/wheel';
@@ -203,10 +203,12 @@ function Home({ r, rooms }: { r: Raw; rooms: [string, number, string][] }) {
     </Sec>
     {ev.length > 0 && <Sec icon="trend" tone="win" title="Sales" n={ev.length}>{ev.slice(0, 2).map((h, i) => <div key={i} {...stylex.props(s.line)}><span {...stylex.props(s.lineMain)}>{h.lab}{h.agency && <span {...stylex.props(s.dim)}> · {h.agency}</span>}</span><span {...stylex.props(s.dim)}>{h.when}</span>
       <span {...stylex.props(s.gain, h.gain.startsWith('+') && s.up, h.gain.startsWith('−') && s.down)}>{h.gain.replace(/\s+in\s.*$/, '')}</span><span {...stylex.props(s.price, h.warn && s.warnT)}>{h.val}</span></div>)}</Sec>}
-    {wantStreet && <Sec icon="house" tone="later" title="Their street">{street === null ? <span {...stylex.props(s.dash)}>…</span> : !merged.length ? <span {...stylex.props(s.dash)}>No sales lately</span>
-      : [...merged.slice(0, 3).map(g => { const ps = g.map(x => x.price).filter(Boolean), lo = Math.min(...ps), hi = Math.max(...ps);
-        return <div key={g.a} {...stylex.props(s.line)}><span {...stylex.props(s.lineMain)}>{g.a}</span><span {...stylex.props(s.dim)}>{g.length > 1 ? `${g.length} sales · ` : ''}{new Date(String(g[0].d).slice(0, 10) + 'T12:00:00Z').toLocaleDateString('en-AU', { month: 'short', year: 'numeric', timeZone: 'UTC' })}</span><span /><span {...stylex.props(s.price)}>{!ps.length ? 'Undisclosed' : lo === hi ? price2(lo) : price2(lo) + ' to ' + price2(hi)}</span></div>; }), merged.length > 3 && <span key="more" {...stylex.props(s.dash)}>+{merged.length - 3} more</span>]}</Sec>}
-    {units && units.length > 0 && <Sec icon="house" tone="lead" title="Other units">{units.slice(0, 6).map((u, i) => <div key={i} {...stylex.props(s.line)}><span {...stylex.props(s.lineMain)}>Unit {u.unit}</span><span {...stylex.props(s.dim)}>{new Date(String(u.d).slice(0, 10) + 'T12:00:00Z').toLocaleDateString('en-AU', { month: 'short', year: 'numeric', timeZone: 'UTC' })}</span><span /><span {...stylex.props(s.price)}>{price2(u.price)}</span></div>)}</Sec>}
+    {/* one Their street list: other units in the building first, then the street (Hayden, 14 Dec: four sections could not fit) */}
+    {(wantStreet || (units && units.length > 0)) && <Sec icon="house" tone="later" title="Their street">{[
+      ...(units || []).slice(0, 6).map((u, i) => <div key={i} {...stylex.props(s.line)}><span {...stylex.props(s.lineMain)}>Unit {u.unit}</span><span {...stylex.props(s.dim)}>{new Date(String(u.d).slice(0, 10) + 'T12:00:00Z').toLocaleDateString('en-AU', { month: 'short', year: 'numeric', timeZone: 'UTC' })}</span><span /><span {...stylex.props(s.price)}>{price2(u.price)}</span></div>),
+      ...(!wantStreet ? [] : street === null ? [<span key="w" {...stylex.props(s.dash)}>…</span>] : !merged.length ? (units && units.length ? [] : [<span key="n" {...stylex.props(s.dash)}>No sales lately</span>])
+        : merged.slice(0, 6).map(g => { const ps = g.map(x => x.price).filter(Boolean), lo = Math.min(...ps), hi = Math.max(...ps);
+          return <div key={g.a} {...stylex.props(s.line)}><span {...stylex.props(s.lineMain)}>{g.a}</span><span {...stylex.props(s.dim)}>{g.length > 1 ? `${g.length} sales · ` : ''}{new Date(String(g[0].d).slice(0, 10) + 'T12:00:00Z').toLocaleDateString('en-AU', { month: 'short', year: 'numeric', timeZone: 'UTC' })}</span><span /><span {...stylex.props(s.price)}>{!ps.length ? 'Undisclosed' : lo === hi ? price2(lo) : price2(lo) + ' to ' + price2(hi)}</span></div>; }))]}</Sec>}
   </div>;
 }
 // the home's value: your guess at its price today (js/23 valueSet23, set_value)
@@ -220,8 +222,13 @@ function ValueCell({ r }: { r: Raw }) {
   return <button aria-label={'Value: ' + (r.value_est ? price2(r.value_est) : 'add')} {...stylex.props(s.cell, s.cellBtn)} onClick={() => { setV(r.value_est ? String(r.value_est >= 1e6 ? r.value_est / 1e6 + 'm' : r.value_est / 1e3 + 'k') : ''); setEdit(true); }}>
     <span {...stylex.props(s.cellL)}>Value</span><b {...stylex.props(s.cellV, !r.value_est && s.add)}>{r.value_est ? price2(r.value_est) : 'Add'}</b>{r.value_est && r.value_at && <em {...stylex.props(s.cellS)}>Set {dayMon(r.value_at)}</em>}</button>;
 }
-const Sec = ({ icon, tone, title, n, children }: { icon: string; tone: 'accent' | 'win' | 'later' | 'lead'; title: string; n?: number; children: React.ReactNode }) =>
-  <section {...stylex.props(s.sec)}><span {...stylex.props(s.secHead)}><i {...stylex.props(s.secTile, s[tone])}><Icon name={icon} px={14} /></i>{title}</span>{children}</section>;
+// a section shows whole rows only: a row that would be cut off at the bottom is hidden (Hayden, 14 Dec: "this cant fit")
+function fitRows(el: HTMLElement) { const lim = el.getBoundingClientRect().bottom + 0.5; let gone = false;
+  for (const c of Array.from(el.children).slice(1) as HTMLElement[]) { c.style.visibility = ''; if (gone || c.getBoundingClientRect().bottom > lim) { gone = true; c.style.visibility = 'hidden'; } } }
+function Sec({ icon, tone, title, children }: { icon: string; tone: 'accent' | 'win' | 'later' | 'lead'; title: string; n?: number; children: React.ReactNode }) {
+  const ref = useRef<HTMLElement>(null);
+  useLayoutEffect(() => { const el = ref.current; if (!el) return; fitRows(el); const ro = new ResizeObserver(() => fitRows(el)); ro.observe(el); return () => ro.disconnect(); });
+  return <section ref={ref} {...stylex.props(s.sec)}><span {...stylex.props(s.secHead)}><i {...stylex.props(s.secTile, s[tone])}><Icon name={icon} px={14} /></i>{title}</span>{children}</section>; }
 
 // ---- the list: pick who to call (js/02 drawList2, js/22 the rail as one list with dropdowns) ----
 const R22 = 'dp_r22';
@@ -399,7 +406,7 @@ const s = stylex.create({
   cellS: { fontSize: size.xs, color: color.text2, fontStyle: 'normal', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' },
   hot: { color: color.winText }, add: { color: color.accentText },
   valIn: { height: '28px', borderWidth: 0, outline: 'none', backgroundColor: 'transparent', color: color.text1, fontSize: size.md, fontWeight: 600, fontFamily: 'inherit', width: '100%' },
-  sec: { marginTop: '2px', backgroundColor: color.surface, display: 'flex', flexDirection: 'column', gap: '2px', flexGrow: 1, flexBasis: 0, minHeight: '80px', overflow: 'hidden', boxShadow: `0 2px 0 ${color.bg} inset` },   // edge to edge like the strip above, so nothing floats (Hayden, 14 Dec)
+  sec: { marginTop: '2px', backgroundColor: color.surface, display: 'flex', flexDirection: 'column', gap: '2px', flexGrow: 1, flexShrink: 1, flexBasis: 'auto', minHeight: '82px', overflow: 'hidden', boxShadow: `0 2px 0 ${color.bg} inset` },   // edge to edge like the strip above, so nothing floats (Hayden, 14 Dec)
   secHead: { fontSize: size.sm, fontWeight: 600, color: color.text1, height: '40px', paddingInline: space.s5, backgroundColor: color.surface, display: 'flex', alignItems: 'center', gap: space.s3 },
   secTile: { width: '20px', height: '20px', display: 'grid', placeItems: 'center', color: color.onColour },
   accent: { backgroundColor: color.accent }, win: { backgroundColor: color.win }, later: { backgroundColor: color.later }, lead: { backgroundColor: color.lead },
