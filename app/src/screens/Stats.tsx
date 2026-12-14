@@ -92,8 +92,8 @@ export function StatsScreen() {
   const bst = best as { r: number; d: string; h: number } | null;
   return <div {...stylex.props(s.page, busy && s.busy)}>
     <div {...stylex.props(s.top)}><h2 {...stylex.props(s.h)}>Call results</h2><span {...stylex.props(s.grow)} />
-      <div {...stylex.props(s.nav)}><button {...stylex.props(s.arrow)} onClick={() => setOff(off - 1)} aria-label={'Previous ' + per}><Icon name="back" px={18} /></button><b {...stylex.props(s.lab)}>{label(per, a, b)}</b>
-        <button {...stylex.props(s.arrow)} onClick={() => off < 0 && setOff(off + 1)} disabled={off >= 0} aria-label={'Next ' + per}><Icon name="chev" px={18} /></button></div>
+      <div {...stylex.props(s.nav)}><button {...stylex.props(s.arrow)} onClick={() => setOff(off - 1)} aria-label={'Previous ' + per}><Icon name="back" px={16} /></button><b {...stylex.props(s.lab)}>{label(per, a, b)}</b>
+        <button {...stylex.props(s.arrow)} onClick={() => off < 0 && setOff(off + 1)} disabled={off >= 0} aria-label={'Next ' + per}><Icon name="chev" px={16} /></button></div>
       <div role="tablist" {...stylex.props(s.seg)}>{PERS.map(p => <button key={p} role="tab" aria-selected={p === per} {...stylex.props(s.sg, p === per && s.sgOn)} onClick={() => pick(p)}>{p[0].toUpperCase() + p.slice(1)}</button>)}</div></div>
     <div {...stylex.props(s.res)}>{K.map(([key, l, v]) => <div key={key} {...stylex.props(s.rc)} style={{ boxShadow: `inset 3px 0 0 var(${v})` }}><span {...stylex.props(s.dim)}>{l}</span><b {...stylex.props(s.big)}><Roll k={l} v={mix[key] || 0} /><small {...stylex.props(s.pc)}>{pc(mix[key] || 0, N)}%</small></b></div>)}
       <div {...stylex.props(s.tot)}><span {...stylex.props(s.dim)}>Calls</span><b {...stylex.props(s.big)}><Roll k="Calls" v={N} /><small {...stylex.props(s.pc)}>of {goal.toLocaleString('en-AU')}</small></b></div></div>
@@ -122,7 +122,7 @@ const s = stylex.create({
   busy: { opacity: 0.6 },
   no: { color: color.text2 },
   top: { display: 'flex', alignItems: 'center', gap: space.s4, flexShrink: 0, flexWrap: { default: 'nowrap', '@media (max-width: 599px)': 'wrap' }, rowGap: space.s2 },
-  h: { margin: 0, fontSize: size.md, fontWeight: 700 },
+  h: { margin: 0, fontSize: size.md, fontWeight: 600 },
   grow: { flexGrow: 1, minWidth: 0 },
   nav: { display: 'flex', alignItems: 'center', gap: '2px' },
   arrow: { width: '36px', height: '36px', display: 'grid', placeItems: 'center', borderWidth: 0, backgroundColor: 'transparent', color: { default: color.text1, ':hover': color.accentText, ':disabled': color.text4 }, opacity: { default: 1, ':active': 0.7 }, cursor: { default: 'pointer', ':disabled': 'default' } },   // HAY-108: arrows with no box
@@ -134,7 +134,7 @@ const s = stylex.create({
   rc: { flex: '1 1 0', display: 'flex', flexDirection: 'column', gap: space.s1, paddingBlock: space.s3, paddingInline: space.s4, backgroundColor: color.surface },
   tot: { flex: '1.2 1 0', display: 'flex', flexDirection: 'column', gap: space.s1, paddingBlock: space.s3, paddingInline: space.s4, backgroundColor: color.surface },
   dim: { color: color.text2, fontSize: size.sm },
-  big: { fontSize: size.xl, fontWeight: 700, fontVariantNumeric: 'tabular-nums', display: 'flex', alignItems: 'baseline', gap: space.s2 },
+  big: { fontSize: size.xl, fontWeight: 600, fontVariantNumeric: 'tabular-nums', display: 'flex', alignItems: 'baseline', gap: space.s2 },
   pc: { fontSize: size.sm, fontWeight: 600, color: color.text2 },
   dots: { flex: '1 1 0', minHeight: '80px', overflow: 'hidden' }, cv: { display: 'block' },
   bottom: { display: 'grid', gridTemplateColumns: { default: '2fr 1fr', '@media (max-width: 700px)': 'minmax(0,1fr)' }, gap: space.s5, flexShrink: 0 },
@@ -149,7 +149,7 @@ const s = stylex.create({
   dot: { width: '10px', height: '10px', display: 'inline-block' },
   heat: { display: 'grid', gridTemplateColumns: '40px repeat(10, 1fr)', gap: '2px', gridAutoRows: '25px' },
   hd: { display: 'flex', alignItems: 'center' }, hx: { textAlign: 'center', alignSelf: 'center' },
-  cell: { display: 'grid', placeItems: 'center', backgroundColor: color.surface, color: color.onColour, fontSize: size.xs, fontWeight: 700, fontStyle: 'normal' },
+  cell: { display: 'grid', placeItems: 'center', backgroundColor: color.surface, color: color.onColour, fontSize: size.xs, fontWeight: 600, fontStyle: 'normal' },
   scale: { display: 'flex', alignItems: 'center', gap: space.s3, paddingLeft: '42px' },
   grad: { flexGrow: 1, height: '4px', backgroundImage: `linear-gradient(90deg, color-mix(in srgb, ${color.accent} 18%, transparent), ${color.accent})` },
   need: { display: 'flex', flexDirection: 'column', gap: space.s2 },

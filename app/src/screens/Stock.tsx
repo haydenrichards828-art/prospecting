@@ -115,7 +115,7 @@ function Page({ t, by, dom, onBack, onLead, onReject }: { t: Raw; by: Buyer[]; d
   const mid = t.price_min != null && t.price_max != null ? (t.price_min + t.price_max) / 2 : t.price_min ?? t.price_max, fsn = firstSeen(t);
   const spec = ([['house', 'Property type', ltype(t.ptype)], ['land', 'Land area', t.land ? Math.round(t.land).toLocaleString('en-AU') + ' m²' : ''], ['chart', 'Price per m² of land', mid && t.land ? '$' + Math.round(mid / t.land).toLocaleString('en-AU') : ''],
     ['clock', 'On the market', dom.replace(' on market', '')], ['cal', 'First listed', fsn ? new Date(fsn).toLocaleDateString('en-AU', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Australia/Sydney' }) : ''], ['users', 'Leads who match', String(by.length)]] as [string, string, string][]).filter(x => x[2]);
-  const fact = (ic: string, v: unknown, l: string) => v == null || v === '' ? null : <span key={l} title={l} {...stylex.props(k.fact)}><Icon name={ic} px={18} /><b>{String(v)}</b></span>;
+  const fact = (ic: string, v: unknown, l: string) => v == null || v === '' ? null : <span key={l} title={l} {...stylex.props(k.fact)}><Icon name={ic} px={16} /><b>{String(v)}</b></span>;
   const img = (u: string, i: number, big?: boolean) => <button key={i} {...stylex.props(k.gi, big && k.giBig)} onClick={() => setView(i)} aria-label={`Photo ${i + 1} of ${ps.length}`}><img src={u} alt="" loading={i ? 'lazy' : undefined} {...stylex.props(k.img)} /></button>;
   return <div {...stylex.props(k.page)}>
     <div {...stylex.props(k.tb)}><h2 {...stylex.props(k.h1, k.min)}><Back onClick={onBack} label={'Back to stock: ' + t.address} sub={t.suburb}>{t.address}</Back></h2></div>
@@ -154,8 +154,8 @@ function Viewer({ ps, i, onClose }: { ps: string[]; i: number; onClose: () => vo
   useEffect(() => { const f = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.stopPropagation(); onClose(); } else if (e.key === 'ArrowLeft') go(-1); else if (e.key === 'ArrowRight') go(1); }; addEventListener('keydown', f, true); return () => removeEventListener('keydown', f, true); });
   let x0: number | null = null;
   return <div role="dialog" aria-label="Photos" {...stylex.props(k.vw)} onClick={e => { if (e.target === e.currentTarget) onClose(); }} onTouchStart={e => { x0 = e.touches[0].clientX; }} onTouchEnd={e => { if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 40) go(dx < 0 ? 1 : -1); x0 = null; }}>
-    <div {...stylex.props(k.vt)}><span>{n + 1} / {ps.length}</span><button {...stylex.props(k.vb)} onClick={onClose} aria-label="Close"><Icon name="x" px={20} /></button></div>
-    <button {...stylex.props(k.vb, k.vp, k.vl)} onClick={() => go(-1)} aria-label="Previous photo"><Icon name="back" px={22} /></button><img src={ps[n]} alt="" {...stylex.props(k.vimg)} /><button {...stylex.props(k.vb, k.vp, k.vr)} onClick={() => go(1)} aria-label="Next photo"><Icon name="chev" px={22} /></button>
+    <div {...stylex.props(k.vt)}><span>{n + 1} / {ps.length}</span><button {...stylex.props(k.vb)} onClick={onClose} aria-label="Close"><Icon name="x" px={16} /></button></div>
+    <button {...stylex.props(k.vb, k.vp, k.vl)} onClick={() => go(-1)} aria-label="Previous photo"><Icon name="back" px={16} /></button><img src={ps[n]} alt="" {...stylex.props(k.vimg)} /><button {...stylex.props(k.vb, k.vp, k.vr)} onClick={() => go(1)} aria-label="Next photo"><Icon name="chev" px={16} /></button>
     <div {...stylex.props(k.vs)}>{ps.map((u, j) => <button key={j} {...stylex.props(k.vsb, j === n && k.vsOn)} onClick={() => setN(j)}><img src={u} alt="" loading="lazy" {...stylex.props(k.img)} /></button>)}</div></div>;
 }
 
@@ -214,12 +214,12 @@ const k = stylex.create({
   thumb: { width: '48px', height: '48px', objectFit: 'cover', flexShrink: 0 },
   tx: { display: 'flex', flexDirection: 'column', gap: space.s1, minWidth: 0, flexGrow: 1 },
   addr: { display: 'flex', alignItems: 'center', gap: space.s3, minWidth: 0, fontSize: size.md },
-  uo: { flexShrink: 0, paddingInline: space.s2, height: '20px', display: 'inline-flex', alignItems: 'center', backgroundColor: color.later, color: color.laterText, fontSize: size.xs, fontWeight: 700 },
+  uo: { flexShrink: 0, paddingInline: space.s2, height: '20px', display: 'inline-flex', alignItems: 'center', backgroundColor: color.later, color: color.laterText, fontSize: size.xs, fontWeight: 600 },
   meta: { color: color.text3 },
   deskOnly: { display: { default: 'inline-flex', '@media (max-width: 599px)': 'none' }, flexShrink: 0 },
   deskOnlyIn: { display: { default: 'inline', '@media (max-width: 599px)': 'none' } },
   phoneTags: { display: { default: 'none', '@media (max-width: 599px)': 'flex' }, gap: space.s1, marginTop: '4px', flexWrap: 'wrap' },
-  mt: { flexShrink: 0, height: '28px', paddingInline: space.s3, display: 'inline-flex', alignItems: 'center', fontSize: size.sm, fontWeight: 700 },
+  mt: { flexShrink: 0, height: '28px', paddingInline: space.s3, display: 'inline-flex', alignItems: 'center', fontSize: size.sm, fontWeight: 600 },
   // 13 Dec: no olive fill. Green text on the same chip as 'nearby', so the count reads without a block of colour.
   mtOn: { backgroundColor: color.raised2, color: color.winText }, mtOff: { backgroundColor: color.raised2, color: color.text2 },
   dim: { color: color.text2, fontSize: size.sm }, dim3: { color: color.text3, fontSize: size.sm },
@@ -227,10 +227,10 @@ const k = stylex.create({
   fb: { display: 'flex', gap: '2px' },
   hbtn: { height: '32px', paddingInline: space.s3, display: 'inline-flex', alignItems: 'center', gap: space.s2, borderWidth: 0, backgroundColor: { default: color.surface, ':hover': color.hover }, color: color.text1, fontSize: size.sm, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' },
   hbtnOn: { backgroundColor: { default: color.selected, ':hover': color.selected }, color: color.selectedText },
-  n: { minWidth: '18px', height: '18px', display: 'grid', placeItems: 'center', backgroundColor: color.accent, color: color.onColour, fontSize: size.xs, fontWeight: 700 },
+  n: { minWidth: '18px', height: '18px', display: 'grid', placeItems: 'center', backgroundColor: color.accent, color: color.onColour, fontSize: size.xs, fontWeight: 600 },
   page: { display: 'flex', flexDirection: 'column', height: '100%', minHeight: 0 },
   tb: { display: 'flex', alignItems: 'center', gap: space.s4, height: '56px', paddingInline: space.s5, flexShrink: 0, backgroundColor: color.surface },
-  h1: { margin: 0, fontSize: size.xl, fontWeight: 700 },
+  h1: { margin: 0, fontSize: size.xl, fontWeight: 600 },
   bd: { flexGrow: 1, minHeight: 0, overflowY: { default: null, '@media (max-width: 700px)': 'auto' }, display: 'grid', gridTemplateColumns: { default: 'minmax(0,1.5fr) minmax(330px,1fr)', '@media (max-width: 700px)': 'minmax(0,1fr)' }, gap: '2px' },
   left: { display: 'flex', flexDirection: 'column', gap: space.s5, padding: space.s5, overflowY: 'auto', minWidth: 0 },
   right: { display: 'flex', flexDirection: 'column', gap: space.s3, padding: space.s5, backgroundColor: color.surface, minWidth: 0, minHeight: 0 },
@@ -241,14 +241,14 @@ const k = stylex.create({
   img: { position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' },
   all: { position: 'absolute', right: space.s3, bottom: space.s3, height: '32px', paddingInline: space.s3, display: 'flex', alignItems: 'center', gap: space.s2, borderWidth: 0, backgroundColor: color.shade, color: color.text1, fontSize: size.sm, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' },
   pr: { display: 'grid', gridTemplateColumns: '1fr auto', alignItems: 'center', gap: space.s2 },
-  price: { fontSize: size.xl, fontWeight: 700 },
+  price: { fontSize: size.xl, fontWeight: 600 },
   facts: { display: 'flex', gap: space.s5 },
   fact: { display: 'flex', alignItems: 'center', gap: space.s2, color: color.text2 },
   ty: { gridColumn: '1 / -1', color: color.text3, fontSize: size.sm },
   strip: { gridColumn: '1 / -1', display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: space.s3, marginTop: space.s2, padding: space.s3, backgroundColor: color.surface, boxShadow: `inset 3px 0 0 ${color.winText}`, fontSize: size.sm, color: color.text2 },
   stripUo: { boxShadow: `inset 3px 0 0 ${color.laterText}`, color: color.laterText },
   sec: { display: 'flex', flexDirection: 'column', gap: space.s3 },
-  h3: { margin: 0, fontSize: size.md, fontWeight: 700 }, h4: { margin: 0, fontSize: size.md, fontWeight: 700 },
+  h3: { margin: 0, fontSize: size.md, fontWeight: 600 }, h4: { margin: 0, fontSize: size.md, fontWeight: 600 },
   ds: { margin: 0, fontSize: size.md, lineHeight: 1.6, color: color.text2, whiteSpace: 'pre-line', maxWidth: '75ch' },
   clamp: { display: '-webkit-box', WebkitLineClamp: 7, WebkitBoxOrient: 'vertical', overflow: 'hidden' },
   more: { alignSelf: 'flex-start', padding: 0, borderWidth: 0, backgroundColor: 'transparent', color: color.accentText, fontSize: size.sm, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' },
@@ -257,14 +257,14 @@ const k = stylex.create({
   spT: { width: '32px', height: '32px', display: 'grid', placeItems: 'center', backgroundColor: color.raised, color: color.accentText, flexShrink: 0 },
   ags: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: space.s3 },
   ag: { display: 'flex', alignItems: 'center', gap: space.s3 },
-  agP: { position: 'relative', width: '56px', height: '56px', display: 'grid', placeItems: 'center', overflow: 'hidden', backgroundColor: color.surface, color: color.accentText, fontWeight: 700, flexShrink: 0 },
+  agP: { position: 'relative', width: '56px', height: '56px', display: 'grid', placeItems: 'center', overflow: 'hidden', backgroundColor: color.surface, color: color.accentText, fontWeight: 600, flexShrink: 0 },
   agImg: { position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center 15%' },
   mh: { display: 'flex', alignItems: 'baseline', gap: space.s3 },
   ml: { flexGrow: 1, minHeight: 0, overflowY: 'auto', display: 'flex', flexDirection: 'column' },
   // 13 Dec: flat rows with a hairline, an initials tile, and small icon tiles (not full height blocks). Not a match left, call right.
   p: { display: 'flex', alignItems: 'center', gap: space.s3, minHeight: '60px', paddingBlock: space.s2, borderBottomWidth: '1px', borderBottomStyle: 'solid', borderBottomColor: color.line },
   pn: { flexGrow: 1, minWidth: 0, display: 'flex', alignItems: 'center', gap: space.s3, padding: 0, borderWidth: 0, backgroundColor: 'transparent', color: color.text1, textAlign: 'left', cursor: 'pointer', fontFamily: 'inherit', fontSize: size.md },
-  pi: { width: '36px', height: '36px', display: 'grid', placeItems: 'center', backgroundColor: color.accentSoft, color: color.selectedText, fontSize: size.sm, fontWeight: 700, flexShrink: 0 },
+  pi: { width: '36px', height: '36px', display: 'grid', placeItems: 'center', backgroundColor: color.accentSoft, color: color.selectedText, fontSize: size.sm, fontWeight: 600, flexShrink: 0 },
   pt: { minWidth: 0, display: 'flex', flexDirection: 'column', gap: '1px' },
   acts: { display: 'flex', gap: space.s2, flexShrink: 0 },
   chk: { fontSize: size.xs, fontWeight: 600, color: color.laterText },

@@ -61,7 +61,7 @@ export function TagPicker({ at, have, all, onSet, onClose }: { at: HTMLElement; 
         else if (e.key === 'Enter') { e.preventDefault(); const r = rows[hi]; if (r) flip(r.t); } }} />
     {sel.length > 0 && !q && <button {...stylex.props(s.tr)} onClick={() => put([])}><Icon name="x" px={14} /><span>Remove all tags</span></button>}
     <div {...stylex.props(s.tl)} role="listbox" aria-multiselectable="true">{rows.map((r, n) => <button key={r.t + (r.add ? '+' : '')} role="option" aria-selected={!r.add && has(r.t)} onMouseEnter={() => setHi(n)} onClick={() => flip(r.t)} {...stylex.props(s.tr, n === hi && s.trOn)}>
-      {r.add ? <><Icon name="plus" px={14} /><span>Add tag <b>{r.t}</b></span></> : <><span {...stylex.props(s.ck, has(r.t) && s.ckOn)}>{has(r.t) && <Icon name="check" px={12} />}</span><i {...stylex.props(s.tdot)} /><span {...stylex.props(s.tn)}>{r.t}</span></>}
+      {r.add ? <><Icon name="plus" px={14} /><span>Add tag <b>{r.t}</b></span></> : <><span {...stylex.props(s.ck, has(r.t) && s.ckOn)}>{has(r.t) && <Icon name="check" px={14} />}</span><i {...stylex.props(s.tdot)} /><span {...stylex.props(s.tn)}>{r.t}</span></>}
     </button>)}{!rows.length && <span {...stylex.props(s.none)}>No tags yet. Type one to add it.</span>}</div>
   </Pop>;
 }
@@ -77,6 +77,6 @@ export function FilterPop({ at, groups, onClose, onClear }: { at: HTMLElement; g
     <div {...stylex.props(s.tl)}>{groups.map(g => { const list = g.all.filter(t => !q || t.toLowerCase().includes(q)); if (!list.length) return null;
       return <div key={g.title} role="group" aria-label={g.title}><div {...stylex.props(s.title, s.ft)}>{g.title}</div>{list.map(t => { const on = g.have.includes(t);
         return <button key={t} role="checkbox" aria-checked={on} {...stylex.props(s.tr)} onClick={() => g.onSet(on ? g.have.filter(x => x !== t) : [...g.have, t])}>
-          <span {...stylex.props(s.ck, on && s.ckOn)}>{on && <Icon name="check" px={12} />}</span><span {...stylex.props(s.tn)}>{t}</span></button>; })}</div>; })}</div>
+          <span {...stylex.props(s.ck, on && s.ckOn)}>{on && <Icon name="check" px={14} />}</span><span {...stylex.props(s.tn)}>{t}</span></button>; })}</div>; })}</div>
   </Pop>;
 }

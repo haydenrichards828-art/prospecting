@@ -58,10 +58,10 @@ export function StepPanel({ f, x, onClose, onOpenFlow, stuckNow, inline, focus, 
       <div {...stylex.props(s.chkList)}>
         {checks.map(c => <div key={c.id} {...stylex.props(s.chk)}>
           <button {...stylex.props(s.tick, c.done && s.tickOn)} aria-label={c.done ? `Untick ${c.name}` : `Tick ${c.name}`} disabled={ed.tpl} onClick={() => { const nc = checks.map(y => y.id === c.id ? { ...y, done: !y.done || undefined } : y); setChecks(nc);
-            if (!ed.tpl && lk !== 'doing' && nc.some(y => y.done) && (lk === 'ready' || lk === 'needsfile')) stepAct(f, x.id, { state: 'doing' }); }}>{c.done && <Icon name="check" px={12} />}</button>
+            if (!ed.tpl && lk !== 'doing' && nc.some(y => y.done) && (lk === 'ready' || lk === 'needsfile')) stepAct(f, x.id, { state: 'doing' }); }}>{c.done && <Icon name="check" px={14} />}</button>
           <span {...stylex.props(s.chkName, c.done && s.chkDone)}>{c.name}</span>
-          <button {...stylex.props(s.relX, s.chkX)} aria-label={`Remove ${c.name}`} onClick={() => setChecks(checks.filter(y => y.id !== c.id))}><Icon name="x" px={12} /></button></div>)}
-        <label {...stylex.props(s.chk, s.addRow)}><span {...stylex.props(s.addPlus)}><Icon name="plus" px={12} /></span>
+          <button {...stylex.props(s.relX, s.chkX)} aria-label={`Remove ${c.name}`} onClick={() => setChecks(checks.filter(y => y.id !== c.id))}><Icon name="x" px={14} /></button></div>)}
+        <label {...stylex.props(s.chk, s.addRow)}><span {...stylex.props(s.addPlus)}><Icon name="plus" px={14} /></span>
           <input {...stylex.props(s.addIn)} value={chk} maxLength={120} placeholder="Add an item" aria-label="Add a checklist item" onChange={e => setChk(e.target.value)}
             onKeyDown={e => { if (e.key === 'Enter' && chk.trim()) { setChecks([...checks, { id: 'c' + Date.now().toString(36), name: chk.trim() }]); setChk(''); } }} /></label>
       </div>
@@ -112,13 +112,13 @@ function StepDetails({ x, tpl, edit, due, setDue, onDelete }: { x: Step; tpl: bo
           <label {...stylex.props(s.stepV)}><input {...stylex.props(s.stepIn)} inputMode="numeric" value={due} placeholder="None" aria-label="Days to do it once ready" style={{ width: due ? `${Math.max(1, due.length)}ch` : '4.2ch' }}
             onChange={e => setDue(e.target.value.replace(/\D/g, '').slice(0, 3))} onBlur={() => put(Number(due) || 0)} onKeyDown={e => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur(); if (e.key === 'ArrowUp') { e.preventDefault(); put(n + 1); } if (e.key === 'ArrowDown') { e.preventDefault(); put(n - 1); } }} />
             {!!due && <span {...stylex.props(s.stepU)}>{n === 1 ? 'day' : 'days'}</span>}</label>
-          <button {...stylex.props(s.stepB)} aria-label="One day more" disabled={n >= 365} onClick={() => put(n + 1)}><Icon name="plus" px={13} /></button></span></div>
+          <button {...stylex.props(s.stepB)} aria-label="One day more" disabled={n >= 365} onClick={() => put(n + 1)}><Icon name="plus" px={14} /></button></span></div>
       <button {...stylex.props(s.dRow, s.dBtn, s.dDel)} onClick={onDelete}><span {...stylex.props(s.dTile, s.tDel)}><Icon name="bin" px={14} /></span><span {...stylex.props(s.dName)}>Delete step</span></button>
     </>}</div>;
 }
 const Need = ({ on, icon, name, tone, onClick }: { on: boolean; icon: string; name: string; tone: stylex.StyleXStyles; onClick: () => void }) =>
   <button {...stylex.props(s.dRow, s.dBtn)} aria-pressed={on} onClick={onClick}><span {...stylex.props(s.dTile, tone)}><Icon name={icon} px={14} /></span>
-    <span {...stylex.props(s.dName)}>{name}</span><span {...stylex.props(s.box, on && s.boxOn)}>{on && <Icon name="check" px={13} />}</span></button>;
+    <span {...stylex.props(s.dName)}>{name}</span><span {...stylex.props(s.box, on && s.boxOn)}>{on && <Icon name="check" px={14} />}</span></button>;
 
 const Sec = ({ title, add, children }: { title: string; add?: () => void; children: ReactNode }) =>
   <div {...stylex.props(s.sec)}><div {...stylex.props(s.secHead)}><span {...stylex.props(u.lab)}>{title}</span>{add && <button {...stylex.props(u.groupAdd)} aria-label={`Add to ${title}`} onClick={add}><Icon name="plus" px={14} /></button>}</div>{children}</div>;
@@ -162,13 +162,13 @@ const s = stylex.create({
   crumbT: { whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', fontSize: size.sm }, sep: { color: color.text4 },
   body: { flexGrow: 1, minHeight: 0, overflowY: 'auto', display: 'grid', alignContent: 'start', gridTemplateColumns: 'minmax(0, 1fr)', gap: space.s4, paddingInline: space.s5, paddingBottom: space.s5, paddingTop: space.s2 },
   titleRow: { display: 'flex', alignItems: 'flex-start', gap: space.s2 },
-  title: { flexGrow: 1, minWidth: 0, borderWidth: 0, outline: 'none', backgroundColor: 'transparent', color: color.text1, fontSize: size.xl, fontWeight: 700, fontFamily: 'inherit', padding: 0, lineHeight: 1.25, resize: 'none', overflow: 'hidden', marginTop: '-1px' },
+  title: { flexGrow: 1, minWidth: 0, borderWidth: 0, outline: 'none', backgroundColor: 'transparent', color: color.text1, fontSize: size.xl, fontWeight: 600, fontFamily: 'inherit', padding: 0, lineHeight: 1.25, resize: 'none', overflow: 'hidden', marginTop: '-1px' },
   chips: { display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: space.s3, position: 'relative' },
   dateWrap: { position: 'relative', display: 'inline-flex', cursor: 'pointer' },
   dateOver: { position: 'absolute', inset: 0, width: '100%', height: '100%', opacity: 0, cursor: 'pointer', borderWidth: 0, padding: 0 },
   hiddenDate: { position: 'absolute', opacity: 0, width: '1px', height: '1px', pointerEvents: 'none' },
   acts: { display: 'flex', gap: '2px' },
-  act: { flexGrow: 1, flexBasis: 0, height: '40px', borderWidth: 0, fontSize: size.sm, fontWeight: 700, fontFamily: 'inherit', cursor: 'pointer', color: color.onColour },
+  act: { flexGrow: 1, flexBasis: 0, height: '40px', borderWidth: 0, fontSize: size.sm, fontWeight: 600, fontFamily: 'inherit', cursor: 'pointer', color: color.onColour },
   actGo: { backgroundColor: { default: color.accent, ':hover': color.accentHover, ':disabled': color.raised2 } }, actDone: { backgroundColor: color.done, flexGrow: 2 },
   actGrey: { backgroundColor: { default: color.raised2, ':hover': color.raised3 }, color: color.text1 }, actBad: { color: color.text2 },
   stuckBox: { display: 'flex', alignItems: 'center', gap: space.s3, padding: space.s3, backgroundColor: color.surface, paddingLeft: space.s3, color: color.text2, fontSize: size.sm, fontWeight: 600 },

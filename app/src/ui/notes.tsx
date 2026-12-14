@@ -63,7 +63,7 @@ function withPhones(t: string): ReactNode[] {
 }
 
 function Files({ files, urls, onRemove }: { files: NoteFile[]; urls: Record<string, string>; onRemove: (f: NoteFile) => void }) {
-  return <div {...stylex.props(s.thumbs)}>{files.map(f => { const url = f.url || urls[f.path], x = <button {...stylex.props(s.x)} aria-label={`Remove ${f.name}`} title="Remove" onClick={e => { e.preventDefault(); onRemove(f); }}><Icon name="x" px={12} /></button>;
+  return <div {...stylex.props(s.thumbs)}>{files.map(f => { const url = f.url || urls[f.path], x = <button {...stylex.props(s.x)} aria-label={`Remove ${f.name}`} title="Remove" onClick={e => { e.preventDefault(); onRemove(f); }}><Icon name="x" px={14} /></button>;
     return /^image\//.test(f.type)
       ? <a key={f.path} {...stylex.props(s.thumb)} href={url || undefined} target="_blank" rel="noopener noreferrer" aria-label={f.name}>{url && <img {...stylex.props(s.img)} src={url} alt={f.name} loading="lazy" />}{x}</a>
       : <a key={f.path} {...stylex.props(s.chip)} href={url || undefined} target="_blank" rel="noopener noreferrer"><Icon name="clip" px={14} /><span {...stylex.props(s.chipName)}>{f.name}</span>{x}</a>; })}</div>;
@@ -101,7 +101,7 @@ export function NotesPanel({ notes, urls = {}, onAdd, onEdit, onDelete, onFiles,
           tile, all inside one filled block with the blue edge. Ctrl or Cmd Enter saves, Escape clears. */}
       <div {...stylex.props(s.composeRow)}><Grow value={draft} onChange={setDraft} label={notes.length ? 'Add a note' : 'What did they say?'} onKey={saveKey(add, () => setDraft(''))} plain />
         <button {...stylex.props(s.clip)} aria-label="Add a photo or file" title="Photo or file" onClick={() => pick(fs => files(fs))}><Icon name="clip" px={16} /></button>
-        {draft.trim() && <button {...stylex.props(s.send)} aria-label="Save note" title="Save note" onClick={add}><Icon name="check" px={18} /></button>}</div>
+        {draft.trim() && <button {...stylex.props(s.send)} aria-label="Save note" title="Save note" onClick={add}><Icon name="check" px={16} /></button>}</div>
     </div>
   </div>;
 }

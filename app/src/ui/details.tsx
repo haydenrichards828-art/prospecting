@@ -58,7 +58,7 @@ export function DetailsForm({ start, onSave, onCancel, onDelete }: { start: Det;
     const bad = phoneProblem(out.phone); if (bad) { setErr(bad); ph.current?.focus(); return; } onSave(out); }
   const keys = (e: React.KeyboardEvent) => { if (e.key === 'Escape') { e.preventDefault(); onCancel(); } if (e.key === 'Enter' && (e.target as HTMLElement).tagName === 'INPUT') { e.preventDefault(); save(); } };
   const extra = (v: string | null, setV: (x: string | null) => void, add: string, tel?: boolean) => v === null
-    ? <button type="button" {...stylex.props(s.add)} onClick={() => setV('')}><Icon name="plus" px={12} />{add}</button>
+    ? <button type="button" {...stylex.props(s.add)} onClick={() => setV('')}><Icon name="plus" px={14} />{add}</button>
     : <div {...stylex.props(s.row)}><input {...stylex.props(s.box)} value={v} onChange={e => setV(e.target.value)} aria-label={add} inputMode={tel ? 'tel' : undefined} autoComplete="off" autoFocus={v === ''} />
       <button type="button" {...stylex.props(s.rm)} aria-label="Remove" onClick={() => setV(null)}><Icon name="x" px={14} /></button></div>;
   return <div {...stylex.props(s.form)} onKeyDown={keys}>

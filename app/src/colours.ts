@@ -2,8 +2,8 @@ import { applyTheme, PRESETS, MEANING } from './theme';
 // Colours Hayden can change himself (11 Dec): the six result tints and the main blue. Defaults match the live app (WN);
 // changes are kept on this device and shared with the old version, and Copy gives the codes to make them everyone's.
 export const COLOURS = [
-  ['tna', 'No answer, No decision', '#4d016f'], ['tns', 'Not selling, Lost', '#7b1f06'], ['tcb', 'Call back', '#7c3f06'],
-  ['tld', 'Lead', '#1d287b'], ['tap', 'Appraisal, Listed, Sold', '#2d4a14'], ['tgr', 'Other agency, Withdrawn', '#3d2b1a'], ['accent', 'Main blue', '#352bca'],
+  ['tna', 'No answer, No decision', MEANING.nothing], ['tns', 'Not selling, Lost', '#7b1f06'], ['tcb', 'Call back', '#7c3f06'],
+  ['tld', 'Lead', MEANING.lead], ['tap', 'Appraisal, Listed, Sold', MEANING.win], ['tgr', 'Other agency, Withdrawn', '#3d2b1a'], ['accent', 'Main blue', '#344398'],
 ] as const;
 export const KEY = 'p_colours';
 export function saved(): Record<string, string> { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch { return {}; } }

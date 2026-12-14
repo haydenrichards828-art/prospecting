@@ -38,8 +38,8 @@ export function MessagesScreen({ leads, onLead }: { leads: Raw[]; onLead: (id: n
   if (!th) return <div {...stylex.props(m.empty)}>
     {err ? <><b {...stylex.props(m.emptyT)}>Messages couldn’t load</b><span {...stylex.props(m.dim)}>{err}</span><div {...stylex.props(m.row2)}><button {...stylex.props(m.grey)} onClick={() => setSetup('mac')}>Check the connection</button><button {...stylex.props(m.blue)} onClick={() => refresh(true)}>Try again</button></div></>
       : <><b {...stylex.props(m.emptyT)}>Get replies to your texts right here</b>
-        <div {...stylex.props(m.row2)}><button {...stylex.props(m.big)} onClick={() => setSetup('phone')}><Icon name="phone" px={24} /><b>I have an iPhone</b><span {...stylex.props(m.dim)}>Texts and iMessages</span></button>
-          <button {...stylex.props(m.big)} onClick={() => setSetup('phone')}><Icon name="phone" px={24} /><b>I have an Android</b><span {...stylex.props(m.dim)}>Texts and WhatsApp</span></button></div>
+        <div {...stylex.props(m.row2)}><button {...stylex.props(m.big)} onClick={() => setSetup('phone')}><Icon name="phone" px={16} /><b>I have an iPhone</b><span {...stylex.props(m.dim)}>Texts and iMessages</span></button>
+          <button {...stylex.props(m.big)} onClick={() => setSetup('phone')}><Icon name="phone" px={16} /><b>I have an Android</b><span {...stylex.props(m.dim)}>Texts and WhatsApp</span></button></div>
         <div {...stylex.props(m.row2)}><button {...stylex.props(m.grey)} onClick={() => setSetup('mac')}>Use a Mac instead</button><button {...stylex.props(m.grey)} onClick={() => setView('old')}>Scheduled texts</button></div></>}
     {setup === 'phone' && <PhoneSetup onClose={() => { setSetup(''); refresh(true); }} />}
     {setup === 'mac' && <MacSetup onClose={() => { setSetup(''); refresh(true); }} />}
@@ -111,8 +111,8 @@ export function MessagesScreen({ leads, onLead }: { leads: Raw[]; onLead: (id: n
     </section>}
     {!narrow && cur?.t.kind === 'lead' && cur.t.lead && <aside {...stylex.props(m.side)} aria-label="Lead details">
       <div {...stylex.props(m.card)}><span {...stylex.props(m.av, m.avBig, m[hue(cur.t.name)])} aria-hidden="true">{ini(cur.t.name)}</span><b {...stylex.props(m.cardName)}>{cur.t.lead.name || cur.t.name}</b><span {...stylex.props(m.dim)}>{cur.t.lead.stage}</span>
-        <div {...stylex.props(m.acts)}>{cur.t.lead.phone && <a {...stylex.props(m.actT)} href={'tel:' + digits(cur.t.lead.phone)}><Icon name="phone" px={18} /><span>Call</span></a>}
-          {cur.t.lead.id && <button {...stylex.props(m.actT)} onClick={() => onLead(+cur.t.lead!.id)}><Icon name="user" px={18} /><span>Lead</span></button>}</div></div>
+        <div {...stylex.props(m.acts)}>{cur.t.lead.phone && <a {...stylex.props(m.actT)} href={'tel:' + digits(cur.t.lead.phone)}><Icon name="phone" px={16} /><span>Call</span></a>}
+          {cur.t.lead.id && <button {...stylex.props(m.actT)} onClick={() => onLead(+cur.t.lead!.id)}><Icon name="user" px={16} /><span>Lead</span></button>}</div></div>
       <div {...stylex.props(m.facts)}>{([['Address', cur.t.lead.address], ['Next step', cur.t.lead.next], ['Phone', cur.t.lead.phone], ['OK to message', cur.t.lead.ok]] as [string, string][]).filter(x => x[1]).map(([k, v]) => <div key={k} {...stylex.props(m.fact)}><span {...stylex.props(m.dim)}>{k}</span><span>{v}</span></div>)}</div></aside>}
   </div>;
 }
@@ -148,8 +148,8 @@ export function PhoneSetup({ onClose }: { onClose: () => void }) {
     return () => { gone = true; clearInterval(iv); }; }, [kind]);
   const off = async () => { if (!(await ask('Stop messages coming in from your phone?', 'Turn off'))) return; try { await ib('phone_off'); } catch (e) { return toast((e as Error).message); } toast('Turned off'); onClose(); };
   if (!kind) return <Sheet title="Connect your phone" onClose={onClose}>
-    <div {...stylex.props(m.row2)}><button {...stylex.props(m.big)} onClick={() => setKind('iphone')}><Icon name="phone" px={24} /><b>iPhone</b><span {...stylex.props(m.dim)}>Texts and iMessages</span></button>
-      <button {...stylex.props(m.big)} onClick={() => setKind('android')}><Icon name="phone" px={24} /><b>Android</b><span {...stylex.props(m.dim)}>Texts and WhatsApp</span></button></div></Sheet>;
+    <div {...stylex.props(m.row2)}><button {...stylex.props(m.big)} onClick={() => setKind('iphone')}><Icon name="phone" px={16} /><b>iPhone</b><span {...stylex.props(m.dim)}>Texts and iMessages</span></button>
+      <button {...stylex.props(m.big)} onClick={() => setKind('android')}><Icon name="phone" px={16} /><b>Android</b><span {...stylex.props(m.dim)}>Texts and WhatsApp</span></button></div></Sheet>;
   const f = kind === 'android' ? 'android' : 'iphone';
   return <Sheet title={kind === 'iphone' ? 'Connect your iPhone' : 'Connect your Android'} onClose={onClose} onBack={() => setKind('')}>
     {desk() && url && <div {...stylex.props(m.qrRow)}><QR text={phonePage(kind, url)} /><b>Scan with your phone</b></div>}
@@ -179,7 +179,7 @@ export function MacSetup({ onClose }: { onClose: () => void }) {
 
 const m = stylex.create({
   qrRow: { display: 'flex', alignItems: 'center', gap: space.s4, padding: space.s4, backgroundColor: color.surface, fontSize: size.sm },
-  page: { display: 'grid', gridTemplateColumns: '340px minmax(0,1fr)', gap: '2px', height: '100%', minHeight: 0, backgroundColor: color.side },
+  page: { display: 'grid', gridTemplateColumns: '340px minmax(0,1fr)', gap: '2px', height: '100%', minHeight: 0, backgroundColor: color.line },
   page3: { gridTemplateColumns: '340px minmax(0,1fr) 280px' },
   pageN: { gridTemplateColumns: 'minmax(0,1fr)' },
   backN: { display: 'flex', alignItems: 'center', height: '44px', paddingInline: space.s5, flexShrink: 0, backgroundColor: color.surface, fontSize: size.md, fontWeight: 600 },   // HAY-108: arrow and Chats are one button, no box
@@ -199,11 +199,11 @@ const m = stylex.create({
   cb: { display: 'flex', flexDirection: 'column', gap: space.s1, minWidth: 0, flexGrow: 1 },
   ct: { display: 'flex', alignItems: 'center', gap: space.s3, minWidth: 0 },
   grow: { flexGrow: 1, minWidth: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' },
-  bold: { fontWeight: 700 }, block: { display: 'block' },
+  bold: { fontWeight: 600 }, block: { display: 'block' },
   time: { fontSize: size.xs, color: color.text3, flexShrink: 0 }, timeOn: { color: color.accentText, fontWeight: 600 },
   pv: { flexGrow: 1, minWidth: 0, fontSize: size.sm, color: color.text2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' },
-  badge: { minWidth: '20px', height: '20px', paddingInline: '6px', borderRadius: '10px', display: 'grid', placeItems: 'center', backgroundColor: color.accent, color: color.onColour, fontSize: size.xs, fontWeight: 700, flexShrink: 0, boxSizing: 'border-box' },
-  av: { width: '44px', height: '44px', borderRadius: '50%', display: 'grid', placeItems: 'center', flexShrink: 0, color: color.onColour, fontSize: size.sm, fontWeight: 700 },
+  badge: { minWidth: '20px', height: '20px', paddingInline: '6px', borderRadius: '10px', display: 'grid', placeItems: 'center', backgroundColor: color.accent, color: color.onColour, fontSize: size.xs, fontWeight: 600, flexShrink: 0, boxSizing: 'border-box' },
+  av: { width: '44px', height: '44px', borderRadius: '50%', display: 'grid', placeItems: 'center', flexShrink: 0, color: color.onColour, fontSize: size.sm, fontWeight: 600 },
   avBig: { width: '72px', height: '72px', fontSize: size.xl },
   buFirst: { marginTop: space.s3 }, buMe: { alignSelf: 'flex-end' },
   tailMe: { borderTopRightRadius: '4px' }, tailTh: { borderTopLeftRadius: '4px' },
@@ -218,7 +218,7 @@ const m = stylex.create({
   mid: { display: 'flex', flexDirection: 'column', minHeight: 0, minWidth: 0, backgroundColor: color.bg },
   hd: { display: 'flex', alignItems: 'center', gap: space.s3, minHeight: '64px', paddingInline: space.s5, backgroundColor: color.surface, flexShrink: 0 },
   hw: { display: 'flex', alignItems: 'center', gap: space.s4, padding: 0, borderWidth: 0, backgroundColor: 'transparent', color: color.text1, textAlign: 'left', cursor: 'pointer', fontFamily: 'inherit' },
-  h2: { margin: 0, fontSize: size.md, fontWeight: 700 },
+  h2: { margin: 0, fontSize: size.md, fontWeight: 600 },
   tile: { width: '40px', height: '40px', borderRadius: '50%', display: 'grid', placeItems: 'center', borderWidth: 0, backgroundColor: { default: color.raised2, ':hover': color.raised3 }, color: color.text1, cursor: 'pointer', flexShrink: 0 },
   send: { backgroundColor: { default: color.accent, ':hover': color.accentHover }, color: color.onColour },
   ms: { flexGrow: 1, minHeight: 0, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '3px', paddingBlock: space.s5, paddingInline: space.s6 },
@@ -251,7 +251,7 @@ const m = stylex.create({
   smBlue: { backgroundColor: { default: color.accent, ':hover': color.accentHover }, color: color.onColour },
   old: { display: 'flex', flexDirection: 'column', gap: '2px', maxWidth: '760px' },
   sch: { display: 'flex', flexDirection: 'column', gap: space.s2, padding: space.s5, backgroundColor: color.surface },
-  stTag: { paddingInline: space.s3, height: '22px', display: 'grid', placeItems: 'center', color: color.onColour, fontSize: size.xs, fontWeight: 700 },
+  stTag: { paddingInline: space.s3, height: '22px', display: 'grid', placeItems: 'center', color: color.onColour, fontSize: size.xs, fontWeight: 600 },
   video: { width: '100%', maxHeight: '360px', backgroundColor: color.surface },
   steps: { margin: 0, paddingBlock: space.s3, paddingLeft: space.s7, paddingRight: space.s4, backgroundColor: color.surface, fontSize: size.sm, lineHeight: 1.6 },
   status: { minHeight: '44px', display: 'flex', alignItems: 'center', paddingInline: space.s4, backgroundColor: color.surface, color: color.text2, fontSize: size.sm },

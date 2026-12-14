@@ -30,7 +30,7 @@ export function DropsScreen() { const d = useDrops(), [askEl, ask] = useAsk(), [
 
 // the bar while a walk around a home is set
 function FocusBar({ onChange }: { onChange: () => void }) { const f = V.focus!, rows = focusRows(), left = rows.filter(x => !isDropped(x)).length;
-  return <div {...stylex.props(s.fbar)}><span {...stylex.props(s.tile)}><Icon name={f.kind === 'open' ? 'clock' : f.kind === 'sold' ? 'house' : 'pin'} px={18} /></span>
+  return <div {...stylex.props(s.fbar)}><span {...stylex.props(s.tile)}><Icon name={f.kind === 'open' ? 'clock' : f.kind === 'sold' ? 'house' : 'pin'} px={16} /></span>
     <div {...stylex.props(s.grow, s.min)}><b {...stylex.props(s.ell, s.block)}>{f.label}</b><span {...stylex.props(s.dim, s.block, s.ell)}>{f.suburb} · {m2(f.r)} around · {left ? `${left.toLocaleString('en-AU')} of ${rows.length.toLocaleString('en-AU')} to drop` : 'All dropped'}</span></div>
     <div {...stylex.props(s.seg)}><button {...stylex.props(s.sb)} onClick={onChange}>Change</button><button {...stylex.props(s.sb, s.sbOn)} onClick={() => { clearWalk(); setV({ focus: null }); }}>Done</button></div></div>; }
 
@@ -46,8 +46,8 @@ function MapView({ ask, onAround }: { ask: (q: string, ok: string) => Promise<bo
   return <div {...stylex.props(s.split)}>
     <div {...stylex.props(s.map, full && s.full)}>
       <div ref={box} {...stylex.props(s.fill)}>{!GL.ok && <div {...stylex.props(s.empty)}><b>This browser can't draw the map</b></div>}</div>
-      <div {...stylex.props(s.ctl)}>{hl && <><button {...stylex.props(s.mb, s.ic2)} aria-label="Back" title="Back" disabled={!canStep().back} onClick={stepBack}><Icon name="left" px={18} /></button><button {...stylex.props(s.mb, s.ic2)} aria-label="Forward" title="Forward" disabled={!canStep().fwd} onClick={stepFwd}><Icon name="right" px={18} /></button></>}<button {...stylex.props(s.mb, hl && s.mbOn)} aria-pressed={hl} onClick={() => { HL.on = !hl; setHl(!hl); freeMap(); sync(); if (hl) clearHi(); else toast('Tap a street, or drag along it to mark houses dropped'); }}><Icon name="pin" px={16} />Highlight</button><button {...stylex.props(s.mb, filt && s.mbOn)} aria-expanded={filt} onClick={() => setFilt(!filt)}><Icon name="filter" px={16} />Filters{changed() && <i {...stylex.props(s.dot)} />}</button></div>
-      <button {...stylex.props(s.mb, s.fs)} aria-label={full ? 'Leave full screen' : 'Full screen map'} title="Full screen" onClick={() => setFull(!full)}><Icon name={full ? 'shrink' : 'grow'} px={18} /></button>
+      <div {...stylex.props(s.ctl)}>{hl && <><button {...stylex.props(s.mb, s.ic2)} aria-label="Back" title="Back" disabled={!canStep().back} onClick={stepBack}><Icon name="left" px={16} /></button><button {...stylex.props(s.mb, s.ic2)} aria-label="Forward" title="Forward" disabled={!canStep().fwd} onClick={stepFwd}><Icon name="right" px={16} /></button></>}<button {...stylex.props(s.mb, hl && s.mbOn)} aria-pressed={hl} onClick={() => { HL.on = !hl; setHl(!hl); freeMap(); sync(); if (hl) clearHi(); else toast('Tap a street, or drag along it to mark houses dropped'); }}><Icon name="pin" px={16} />Highlight</button><button {...stylex.props(s.mb, filt && s.mbOn)} aria-expanded={filt} onClick={() => setFilt(!filt)}><Icon name="filter" px={16} />Filters{changed() && <i {...stylex.props(s.dot)} />}</button></div>
+      <button {...stylex.props(s.mb, s.fs)} aria-label={full ? 'Leave full screen' : 'Full screen map'} title="Full screen" onClick={() => setFull(!full)}><Icon name={full ? 'shrink' : 'grow'} px={16} /></button>
       {filt && <Filters onClose={() => setFilt(false)} />}
     </div>
     <aside {...stylex.props(s.side)}>
@@ -160,7 +160,7 @@ function Checklist({ ask }: { ask: (q: string, ok: string) => Promise<boolean> }
               {xs.map(x => { const d = isDropped(x), n = [x.unit && x.unit + '/', x.house_number].filter(Boolean).join('') || '?', hk = dropHook(x), t = tier(x);
                 return <button key={x.id} aria-pressed={d} onClick={() => toggleDrop([x.id], d)} aria-label={`${n} ${st}, ${hk.t}, ${['', 'worth a card', 'good', 'one of the best'][t]}${d ? ', dropped, tap to undo' : ', tap when dropped'}`} {...stylex.props(s.hr, d && s.hrOn)}>
                   <span {...stylex.props(s.circ, d && s.circOn)}>{d && <Icon name="check" px={14} />}</span>
-                  <span {...stylex.props(s.grow, s.min)}><b {...stylex.props(s.block, s.ell, d && s.strike)}>{n} {st}</b><span {...stylex.props(s.hook)}><span {...stylex.props(s.hi, HT[hk.tone as keyof typeof HT])}><Icon name={hk.i} px={12} /></span><span {...stylex.props(s.ell)}>{hk.t}</span>{hk.s && <em {...stylex.props(s.dim)}>{hk.s}</em>}</span></span>
+                  <span {...stylex.props(s.grow, s.min)}><b {...stylex.props(s.block, s.ell, d && s.strike)}>{n} {st}</b><span {...stylex.props(s.hook)}><span {...stylex.props(s.hi, HT[hk.tone as keyof typeof HT])}><Icon name={hk.i} px={14} /></span><span {...stylex.props(s.ell)}>{hk.t}</span>{hk.s && <em {...stylex.props(s.dim)}>{hk.s}</em>}</span></span>
                   <span {...stylex.props(s.str)} aria-hidden="true">{[1, 2, 3].map(b => <i key={b} {...stylex.props(s.blk, b <= t && s.blkOn)} />)}</span></button>; })}
             </div>; })}</div>}
         </section>; })}
@@ -207,7 +207,7 @@ const s = stylex.create({
   br: { display: 'flex', gap: 0, flexShrink: 0, backgroundColor: { default: color.surface, ':hover': color.hover }, transitionProperty: 'background-color', transitionDuration: '150ms' },
   bm: { flexGrow: 1, minWidth: 0, display: 'flex', alignItems: 'center', gap: space.s3, height: '52px', paddingInline: space.s3, borderWidth: 0, backgroundColor: 'transparent', color: color.text1, fontFamily: 'inherit', fontSize: size.md, textAlign: 'left', cursor: 'pointer' },
   bmOn: { backgroundColor: { default: color.selected, ':hover': color.selected }, boxShadow: `inset 3px 0 0 ${color.accent}` },
-  rank: { width: '28px', height: '28px', display: 'grid', placeItems: 'center', backgroundColor: color.raised2, color: color.text1, fontSize: size.sm, fontWeight: 700, flexShrink: 0 },
+  rank: { width: '28px', height: '28px', display: 'grid', placeItems: 'center', backgroundColor: color.raised2, color: color.text1, fontSize: size.sm, fontWeight: 600, flexShrink: 0 },
   rankTop: { backgroundColor: color.accent, color: color.onColour }, rankStart: { backgroundColor: color.done, color: color.onColour },
   // 13 Dec: the tick was a full height green block on every row. Now a small ring in the row's own colour; the 52px tap area stays.
   tick: { width: '52px', height: '52px', display: 'grid', placeItems: 'center', borderWidth: 0, backgroundColor: 'transparent', color: color.done, cursor: 'pointer', flexShrink: 0 },
@@ -217,12 +217,12 @@ const s = stylex.create({
   stop: { display: 'flex', alignItems: 'center', gap: space.s3, height: '48px', paddingInline: space.s3, borderWidth: 0, backgroundColor: { default: color.raised, ':hover': color.raised2 }, color: color.text1, fontFamily: 'inherit', fontSize: size.md, textAlign: 'left', cursor: 'pointer', flexShrink: 0 },
   search: { display: 'flex', alignItems: 'center', gap: space.s3, height: '40px', paddingInline: space.s3, backgroundColor: color.raised, color: color.text3, boxShadow: `inset 3px 0 0 ${color.accent}`, flexShrink: 0 },
   si: { flexGrow: 1, minWidth: 0, height: '100%', borderWidth: 0, outline: 'none', backgroundColor: 'transparent', color: color.text1, fontFamily: 'inherit', fontSize: size.md },
-  gh: { padding: `${space.s4} ${space.s3} ${space.s2}`, color: color.text3, fontSize: size.xs, fontWeight: 700, flexShrink: 0 },
+  gh: { padding: `${space.s4} ${space.s3} ${space.s2}`, color: color.text3, fontSize: size.xs, fontWeight: 600, flexShrink: 0 },
   more: { height: '40px', borderWidth: 0, backgroundColor: 'transparent', color: color.accentText, fontFamily: 'inherit', fontSize: size.sm, fontWeight: 600, cursor: 'pointer', flexShrink: 0 },
   am: { position: 'relative', height: '300px', backgroundColor: color.raised, flexShrink: 0 },
   ac: { display: 'flex', alignItems: 'baseline', gap: space.s3 }, big: { fontSize: size.xl },
   range: { width: '100%', accentColor: color.accent },
-  go: { height: '44px', borderWidth: 0, backgroundColor: { default: color.accent, ':hover': color.accentHover, ':disabled': color.raised2 }, color: color.onColour, fontFamily: 'inherit', fontSize: size.md, fontWeight: 700, cursor: 'pointer' },
+  go: { height: '44px', borderWidth: 0, backgroundColor: { default: color.accent, ':hover': color.accentHover, ':disabled': color.raised2 }, color: color.onColour, fontFamily: 'inherit', fontSize: size.md, fontWeight: 600, cursor: 'pointer' },
   cl: { flexGrow: 1, minHeight: 0, display: 'flex', flexDirection: 'column', gap: '2px' },
   finder: { position: 'relative', flexShrink: 0 },
   drop: { position: 'absolute', top: '42px', left: 0, width: '320px', maxWidth: '100%', display: 'flex', flexDirection: 'column', gap: '2px', backgroundColor: color.bg, zIndex: 5, boxShadow: `0 8px 24px ${color.shade}` },

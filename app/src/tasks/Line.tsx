@@ -144,8 +144,8 @@ const l = stylex.create({
   stage: { display: 'flex', alignItems: 'center', gap: space.s2, minHeight: '40px', paddingTop: space.s3, paddingLeft: space.s3, paddingRight: space.s2, minWidth: 0, boxShadow: `inset 0 -1px 0 ${color.line}` },
   count: { color: color.text3, fontSize: size.xs, fontWeight: 600, fontVariantNumeric: 'tabular-nums' },
   countDone: { color: color.done },
-  stageName: { userSelect: 'none', borderWidth: 0, padding: 0, backgroundColor: 'transparent', color: color.text2, fontSize: size.sm, fontWeight: 700, fontFamily: 'inherit', cursor: 'text', whiteSpace: 'nowrap' },
-  stageIn: { height: '28px', width: '180px', paddingInline: space.s2, borderWidth: 0, outline: 'none', backgroundColor: color.surface, color: color.text1, fontSize: size.md, fontWeight: 700, fontFamily: 'inherit', boxShadow: `inset 0 -2px 0 ${color.accent}` },
+  stageName: { userSelect: 'none', borderWidth: 0, padding: 0, backgroundColor: 'transparent', color: color.text2, fontSize: size.sm, fontWeight: 600, fontFamily: 'inherit', cursor: 'text', whiteSpace: 'nowrap' },
+  stageIn: { height: '28px', width: '180px', paddingInline: space.s2, borderWidth: 0, outline: 'none', backgroundColor: color.surface, color: color.text1, fontSize: size.md, fontWeight: 600, fontFamily: 'inherit', boxShadow: `inset 0 -2px 0 ${color.accent}` },
   dim: { color: color.text3, fontSize: size.xs, whiteSpace: 'nowrap' },
   plus: { width: '26px', height: '26px', display: 'grid', placeItems: 'center', borderWidth: 0, backgroundColor: { default: 'transparent', ':hover': color.hover }, color: color.text3, cursor: 'pointer' },
   // rows sit flat on the page with a thin line under each, like Settings (HAY-114: the filled boxes looked unfinished at rest)

@@ -29,7 +29,7 @@ function Stages({ steps }: { steps: Step[] }) {
   return <div {...stylex.props(s.prev)}>{rows(steps).map((r, i) => <div key={i}>
     <div {...stylex.props(s.stage)}><b>Stage {i + 1}</b><span {...stylex.props(s.mute)}>{r.length > 1 ? `${r.length} at the same time` : ''}</span></div>
     {r.map(x => <div key={x.id} {...stylex.props(s.pRow)}><span {...stylex.props(u.rowName)}>{x.name}</span><span {...stylex.props(u.grow)} />
-      {x.needs_doc && <span {...stylex.props(s.fileChip)}><Icon name="clip" px={12} />File</span>}
+      {x.needs_doc && <span {...stylex.props(s.fileChip)}><Icon name="clip" px={14} />File</span>}
       {x.due_days ? <span {...stylex.props(s.mute)}>{x.due_days}d</span> : null}<Avatar name={x.who} /></div>)}
   </div>)}</div>;
 }
@@ -91,7 +91,7 @@ export function TemplateEditor({ t, onClose }: { t: Tpl | null; onClose: () => v
     <button {...stylex.props(u.btn)} onClick={onClose}>Cancel</button>
     <button {...stylex.props(u.btn, u.btnAcc)} disabled={busy} onClick={save}>{busy ? 'Saving' : 'Save'}</button></>}>
     <div {...stylex.props(s.head)}>
-      <button {...stylex.props(s.iconBtn)} aria-label="Icon" title="Icon" onClick={e => setMenu({ at: e.currentTarget })}><Icon name={icon} px={18} /></button>
+      <button {...stylex.props(s.iconBtn)} aria-label="Icon" title="Icon" onClick={e => setMenu({ at: e.currentTarget })}><Icon name={icon} px={16} /></button>
       <input {...stylex.props(s.title)} autoFocus={!t} value={name} onChange={e => setName(e.target.value)} placeholder="Template name" aria-label="Template name" maxLength={80} />
     </div>
     <div role="table" aria-label="Steps" {...stylex.props(s.scrollX)}>
@@ -126,7 +126,7 @@ const s = stylex.create({
   dpart: { display: 'flex', alignItems: 'center', flexGrow: 1 }, dfirst: { flexGrow: 0 },
   dline: { flexGrow: 1, height: '3px', backgroundColor: color.lineStrong, display: 'block' },
   ddot: { width: '10px', height: '10px', borderRadius: '50%', display: 'block', flexShrink: 0, backgroundColor: color.bg, boxShadow: `inset 0 0 0 2px ${color.text3}` },
-  startBtn: { display: 'inline-flex', alignItems: 'center', gap: space.s2, height: '36px', paddingInline: space.s4, borderWidth: 0, backgroundColor: { default: color.accent, ':hover': color.accentHover }, color: color.onColour, fontSize: size.sm, fontWeight: 700, fontFamily: 'inherit', cursor: 'pointer', flexShrink: 0 },
+  startBtn: { display: 'inline-flex', alignItems: 'center', gap: space.s2, height: '36px', paddingInline: space.s4, borderWidth: 0, backgroundColor: { default: color.accent, ':hover': color.accentHover }, color: color.onColour, fontSize: size.sm, fontWeight: 600, fontFamily: 'inherit', cursor: 'pointer', flexShrink: 0 },
   tIconGrey: { backgroundColor: color.raised2, color: color.text1 },
   lines: { height: 'auto', minHeight: '140px', paddingBlock: space.s3, resize: 'vertical', lineHeight: 1.5 },
   tr: { display: 'grid', gridTemplateColumns: { default: 'minmax(0, 1fr) 72px 72px 72px 64px', '@media (max-width: 700px)': 'minmax(0, 1fr) 64px' }, alignItems: 'center', columnGap: space.s4, minHeight: '44px', paddingInline: space.s4, fontSize: size.sm },
@@ -145,7 +145,7 @@ const s = stylex.create({
   fileChip: { display: 'inline-flex', alignItems: 'center', gap: space.s1, fontSize: size.xs, color: color.warnText, fontWeight: 600 },
   head: { display: 'flex', alignItems: 'center', gap: space.s3 },
   iconBtn: { width: '36px', height: '36px', flexShrink: 0, display: 'grid', placeItems: 'center', borderWidth: 0, borderRadius: '8px', backgroundColor: { default: color.accent, ':hover': color.accentHover }, color: color.onColour, cursor: 'pointer' },
-  title: { flexGrow: 1, minWidth: 0, height: '40px', borderWidth: 0, outline: 'none', backgroundColor: 'transparent', color: color.text1, fontSize: size.xl, fontWeight: 700, fontFamily: 'inherit' },
+  title: { flexGrow: 1, minWidth: 0, height: '40px', borderWidth: 0, outline: 'none', backgroundColor: 'transparent', color: color.text1, fontSize: size.xl, fontWeight: 600, fontFamily: 'inherit' },
   scrollX: { overflowX: 'auto' },
   er: { minWidth: '540px', display: 'grid', gridTemplateColumns: 'minmax(160px, 2fr) minmax(100px, 1fr) 64px 36px minmax(120px, 1.4fr) 28px', alignItems: 'center', columnGap: space.s2, paddingInline: space.s2 },
   erRow: { minHeight: '36px', borderBottomWidth: '1px', borderBottomStyle: 'solid', borderBottomColor: color.line },

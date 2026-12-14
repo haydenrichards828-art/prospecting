@@ -6,12 +6,12 @@ import { converter, formatHex, clampChroma } from 'culori';
 const lch = converter('lch'), okl = converter('oklch');
 export type ThemeInput = { base: string; accent: string; contrast: number };
 export const PRESETS: Record<string, ThemeInput> = {
-  cool: { base: '#1b1b1b', accent: '#352bca', contrast: 50 },   // plain black, no blue tint, like Linear (Hayden, 14 Dec); was #171b21
-  warm: { base: '#1a1918', accent: '#352bca', contrast: 50 },
+  cool: { base: '#1b1b1b', accent: '#344398', contrast: 50 },   // plain black, no blue tint, like Linear (Hayden, 14 Dec); was #171b21
+  warm: { base: '#1a1918', accent: '#344398', contrast: 50 },
 };
 // meaning colours (Hayden's set, 11 Dec): results, and the alerts the app uses for late and done
 export const MEANING = {
-  nothing: '#4d016f', bad: '#7b1f06', later: '#7c3f06', lead: '#1d287b', win: '#2d4a14', none: '#3d2b1a',
+  nothing: '#68227d', bad: '#7b1f06', later: '#7c3f06', lead: '#344398',   /* Lead is the main blue too (Hayden, 14 Dec: all the blues the same); was #1d287b */ win: '#285300', none: '#3d2b1a',
   late: '#dc2626', done: '#16a34a', warn: '#d97706',
 } as const;
 
@@ -38,11 +38,16 @@ export function makeTheme({ base, accent, contrast }: ThemeInput, meaning: Recor
   const t: Record<string, string> = {
     // Strong layers, the darkest shade (Hayden's pick C1, 14 Dec): a near black page so rows and the boxes on them stand
     // out clearly; with the default base that is page #0a0c10, rows #20252c, boxes #333943, the sidebar #12151a
-    bg: at(-6.3), side: at(-2.9),
-     surface: at(4.85), hover: at(7.4), raised: at(14.15), raised2: at(19), raised3: at(24), line: at(9, 0.8), lineStrong: at(16, 0.8),
-    text1: txt(95), text2: txt(72), text3: txt(56), text4: txt(42), onColour: '#ffffff', shade: 'rgba(0,0,0,0.5)',
+    // One board (Hayden's pick C, 14 Dec): the content is one surface and rows sit flat on it, so a screen reads as a
+    // whole board, not a pile of separate boxes. Only the sidebar (darker), things you can press (boxes, chips) and the
+    // row you point at or open stand out. Rows use surface, which now matches the page.
+    // thin lines (Hayden, 14 Dec): the page sits a touch below the rows, so the 2px gaps between rows read as thin lines.
+    // Lifted 4 steps the same day (Hayden: too dark, hard to read); the gaps between layers are unchanged.
+    bg: at(-0.25), side: at(-2.25),
+     surface: at(5.5), hover: at(8.5), raised: at(12.5), raised2: at(17), raised3: at(21.5), line: at(14, 0.8), lineStrong: at(20, 0.8),   // clearer lines (Hayden, 14 Dec): rows a step further from the page so the gaps between them show, and borders brighter
+    text1: txt(95), text2: txt(74), text3: txt(62), text4: txt(50),   // grey words lifted for reading on the page (Hayden, 14 Dec); faint words still pass 3:1 onColour: '#ffffff', shade: 'rgba(0,0,0,0.5)',
     accent: acc(0), accentHover: acc(6),
-     accentText: light(accent), accentSoft: '#162544', selected: '#162544', selectedText: '#93c0ff',   // selected tabs and rows: a true soft blue, as in the old version (Hayden, 11 Dec: blue, not violet)
+     accentText: light(accent), accentSoft: '#232844', selected: '#232844', selectedText: '#ffffff',   /* the open row: the main blue at about a third over the board, so it stays blue, not violet (Hayden, 14 Dec) */   // selected tabs and rows: a true soft blue, as in the old version (Hayden, 11 Dec: blue, not violet)
   };
   for (const [n, h] of Object.entries(meaning)) { t[n] = h; t[n + 'Text'] = light(h); }
   return t;

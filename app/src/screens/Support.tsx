@@ -98,7 +98,7 @@ function Report({ from }: { from: string }) {
       <textarea {...stylex.props(s.what)} placeholder="Add more detail…" aria-label="More detail" value={f.what} onChange={e => setF({ ...f, what: e.target.value })} onKeyDown={e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); send(); } }} />
       {f.shot ? <div {...stylex.props(s.att)}><img src={f.shot} alt="" {...stylex.props(s.attImg)} /><span {...stylex.props(s.grow)}><b {...stylex.props(s.block)}>{f.shotName || 'Screenshot'}</b><span {...stylex.props(s.dim)}>{kb(f.shotSize || f.shot.length * 0.75)}</span></span><Bin onClick={() => setF({ ...f, shot: null })} label="Remove the screenshot" /></div>
         : <button {...stylex.props(s.drop)} onClick={() => file.current?.click()}><Icon name="image" />Drop a screenshot, paste it, or browse</button>}
-      <div {...stylex.props(s.bar)}>{chip('kind')}{chip('screen')}{chip('urg')}<span {...stylex.props(s.grow)} /><button {...stylex.props(s.send, sent && s.sent)} disabled={busy} onClick={send} aria-label="Send to Hayden" title="Send (Ctrl Enter)"><Icon name={sent ? 'check' : 'up'} px={20} /></button></div>
+      <div {...stylex.props(s.bar)}>{chip('kind')}{chip('screen')}{chip('urg')}<span {...stylex.props(s.grow)} /><button {...stylex.props(s.send, sent && s.sent)} disabled={busy} onClick={send} aria-label="Send to Hayden" title="Send (Ctrl Enter)"><Icon name={sent ? 'check' : 'up'} px={16} /></button></div>
       <input ref={file} type="file" accept="image/*" hidden onChange={e => { take(e.target.files?.[0]); e.target.value = ''; }} />
       {menu && <Menu at={menu.at} items={(menu.key === 'kind' ? KIND.map(k => ({ v: k[0], label: k[1] })) : menu.key === 'urg' ? URG.map(([v, l]) => ({ v, label: l })) : WHERE.map(w => ({ v: w, label: w }))).map(i => ({ ...i, on: f[menu.key] === i.v }))}
         onPick={v => { setF({ ...f, [menu.key]: v }); setMenu(null); }} onClose={() => setMenu(null)} />}
@@ -211,7 +211,7 @@ const s = stylex.create({
   body: { flexGrow: 1, minHeight: 0 },
   two: { display: 'grid', gridTemplateColumns: { default: 'minmax(260px, 340px) 1fr', '@media (max-width: 700px)': 'minmax(0,1fr)' }, gap: space.s4, height: '100%', minHeight: 0 },
   col: { display: 'flex', flexDirection: 'column', gap: '2px', minHeight: 0, minWidth: 0 },
-  left: { overflowY: 'auto' }, detail: { overflowY: 'auto', gap: space.s3 }, form: { gap: '2px' }, side: { overflowY: 'auto', gap: space.s3, padding: space.s4, backgroundColor: color.side },
+  left: { overflowY: 'auto' }, detail: { overflowY: 'auto', gap: space.s3 }, form: { gap: '2px' }, side: { overflowY: 'auto', gap: space.s3, padding: space.s4, backgroundColor: color.bg },
   search: { display: 'flex', alignItems: 'center', gap: space.s3, height: '40px', paddingInline: space.s4, backgroundColor: color.surface, color: color.text3, flexShrink: 0 },
   sin: { flexGrow: 1, minWidth: 0, height: '100%', borderWidth: 0, outline: 'none', backgroundColor: 'transparent', color: color.text1, fontSize: size.md, fontFamily: 'inherit' },
   list: { display: 'flex', flexDirection: 'column', gap: '2px' },
@@ -229,11 +229,11 @@ const s = stylex.create({
   grow: { flexGrow: 1 }, min: { minWidth: 0 }, block: { display: 'block' }, ell: { whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' },
   dim: { color: color.text2, fontSize: size.sm }, note: { color: color.text3, fontSize: size.sm, padding: space.s3 },
   gh: { display: 'flex', alignItems: 'center', gap: space.s3 },
-  h1: { margin: 0, fontSize: size.xl, fontWeight: 700 }, h2: { margin: 0, fontSize: size.md, fontWeight: 700 }, h3: { margin: 0, marginTop: space.s4, fontSize: size.md, fontWeight: 700 }, h4: { margin: 0, fontSize: size.sm, color: color.text2, fontWeight: 600 },
+  h1: { margin: 0, fontSize: size.xl, fontWeight: 600 }, h2: { margin: 0, fontSize: size.md, fontWeight: 600 }, h3: { margin: 0, marginTop: space.s4, fontSize: size.md, fontWeight: 600 }, h4: { margin: 0, fontSize: size.sm, color: color.text2, fontWeight: 600 },
   video: { width: '100%', maxHeight: '58vh', backgroundColor: color.surface, display: 'block' },
   steps: { display: 'flex', flexDirection: 'column', gap: '2px' },
   step: { display: 'flex', alignItems: 'flex-start', gap: space.s3, padding: space.s3, backgroundColor: color.surface, fontSize: size.md, lineHeight: 1.5 },
-  num: { width: '24px', height: '24px', display: 'grid', placeItems: 'center', backgroundColor: color.raised, fontSize: size.sm, fontWeight: 700, flexShrink: 0 },
+  num: { width: '24px', height: '24px', display: 'grid', placeItems: 'center', backgroundColor: color.raised, fontSize: size.sm, fontWeight: 600, flexShrink: 0 },
   title: { height: '48px', paddingInline: space.s4, borderWidth: 0, outline: 'none', backgroundColor: color.surface, boxShadow: { default: 'none', ':focus': `inset 3px 0 0 ${color.accent}` }, color: color.text1, fontSize: size.md, fontWeight: 600, fontFamily: 'inherit' },
   what: { flexGrow: 1, minHeight: '120px', padding: space.s4, borderWidth: 0, outline: 'none', resize: 'none', backgroundColor: color.surface, boxShadow: { default: 'none', ':focus': `inset 3px 0 0 ${color.accent}` }, color: color.text1, fontSize: size.md, fontFamily: 'inherit', lineHeight: 1.5 },
   drop: { height: '44px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: space.s3, borderWidth: 0, backgroundColor: { default: color.surface, ':hover': color.hover }, color: color.text3, fontSize: size.sm, cursor: 'pointer', fontFamily: 'inherit' },
@@ -250,7 +250,7 @@ const s = stylex.create({
   newR: { display: 'block', fontSize: size.sm, color: color.accentText, fontWeight: 600 },
   thread: { display: 'flex', flexDirection: 'column', gap: space.s3 },
   tm: { display: 'flex', alignItems: 'center', gap: space.s3, fontSize: size.sm },
-  pill: { height: '22px', paddingInline: space.s2, display: 'inline-flex', alignItems: 'center', backgroundColor: color.raised2, color: color.onColour, fontSize: size.xs, fontWeight: 700 },
+  pill: { height: '22px', paddingInline: space.s2, display: 'inline-flex', alignItems: 'center', backgroundColor: color.raised2, color: color.onColour, fontSize: size.xs, fontWeight: 600 },
   bub: { alignSelf: 'flex-start', maxWidth: '85%', padding: space.s3, backgroundColor: color.raised },
   bubMe: { alignSelf: 'flex-end', backgroundColor: color.accent, color: color.onColour },
   p: { margin: 0, whiteSpace: 'pre-wrap', lineHeight: 1.5 }, small: { display: 'block', marginTop: space.s1, fontSize: size.xs, opacity: 0.75 },
@@ -261,10 +261,10 @@ const s = stylex.create({
   keys: { display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: space.s4 },
   kg: { display: 'flex', flexDirection: 'column', gap: '2px' },
   kr: { display: 'flex', alignItems: 'center', gap: space.s3, padding: space.s2, backgroundColor: color.surface, fontSize: size.sm },
-  kbd: { minWidth: '28px', height: '26px', paddingInline: space.s2, display: 'inline-grid', placeItems: 'center', backgroundColor: color.raised2, color: color.text1, fontSize: size.sm, fontWeight: 700, fontFamily: 'inherit' },
+  kbd: { minWidth: '28px', height: '26px', paddingInline: space.s2, display: 'inline-grid', placeItems: 'center', backgroundColor: color.raised2, color: color.text1, fontSize: size.sm, fontWeight: 600, fontFamily: 'inherit' },
   kbs: { display: 'inline-flex', gap: '2px', width: '150px', flexShrink: 0 },
   rw: { display: 'flex', alignItems: 'center', gap: space.s3, minHeight: '40px', paddingInline: space.s4, backgroundColor: color.surface, fontSize: size.md },
-  mk: { width: '28px', height: '28px', display: 'grid', placeItems: 'center', color: color.onColour, fontWeight: 700, fontSize: size.sm, flexShrink: 0 },
+  mk: { width: '28px', height: '28px', display: 'grid', placeItems: 'center', color: color.onColour, fontWeight: 600, fontSize: size.sm, flexShrink: 0 },
   cps: { display: 'flex', flexWrap: 'wrap', gap: '2px', paddingBlock: space.s2 }, cp: { fontStyle: 'normal', height: '24px', paddingInline: space.s2, display: 'inline-flex', alignItems: 'center', backgroundColor: color.raised2, fontSize: size.sm },
   pic: { display: 'grid', gridTemplateColumns: { default: 'minmax(0, 360px) 1fr', '@media (max-width: 700px)': 'minmax(0,1fr)' }, gap: space.s4, alignItems: 'start' },
   picWide: { gridTemplateColumns: '1fr' },
@@ -272,11 +272,11 @@ const s = stylex.create({
   imImg: { position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' },
   bx: { position: 'absolute', boxShadow: `0 0 0 2px ${color.accent}`, transitionProperty: 'opacity', transitionDuration: '120ms' },
   bxDim: { opacity: 0.25 }, bxOn: { opacity: 1, boxShadow: `0 0 0 3px ${color.accent}` },
-  bxN: { position: 'absolute', top: '-10px', left: '-10px', width: '20px', height: '20px', display: 'grid', placeItems: 'center', backgroundColor: color.accent, color: color.onColour, fontSize: size.xs, fontWeight: 700, fontStyle: 'normal' },
+  bxN: { position: 'absolute', top: '-10px', left: '-10px', width: '20px', height: '20px', display: 'grid', placeItems: 'center', backgroundColor: color.accent, color: color.onColour, fontSize: size.xs, fontWeight: 600, fontStyle: 'normal' },
   sl: { display: 'flex', flexDirection: 'column', gap: '2px' },
   news: { height: '100%', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: space.s6 },
   nw: { display: 'grid', gridTemplateColumns: { default: '160px minmax(0, 760px)', '@media (max-width: 700px)': 'minmax(0,1fr)' }, gap: space.s5 },
-  nd: { fontSize: size.sm, paddingTop: space.s1 }, ndOn: { color: color.accentText, fontWeight: 700 },
+  nd: { fontSize: size.sm, paddingTop: space.s1 }, ndOn: { color: color.accentText, fontWeight: 600 },
   nb: { display: 'flex', flexDirection: 'column', gap: space.s3 },
   stage: { display: 'grid', gap: '2px', backgroundColor: color.surface },
   stImg: { width: '100%', display: 'block' },

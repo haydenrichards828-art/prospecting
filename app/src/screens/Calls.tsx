@@ -90,23 +90,23 @@ function CallOne({ c, onLead }: { c: Calls; onLead: (id: number) => void }) {
       <div>
         <h1 {...stylex.props(s.name)} title="Tap to edit names and numbers" onClick={() => setEditC(true)}>{nm}{two && <span {...stylex.props(s.and)}> &amp; {firstName(r.owner2_name)}</span>}</h1>
         {(ppl.length > 1 || two) && <div {...stylex.props(s.also)}>{[ppl.length > 1 ? 'Also on file: ' + ppl.slice(1).join(', ') : '', two ? 'Second owner: ' + r.owner2_name : ''].filter(Boolean).join(' · ')}</div>}
-        <button {...stylex.props(s.addr)} onClick={copy} title="Copy address for RP Data"><Icon name="pin" /><span {...stylex.props(s.addrT)}>{[r.street_address, r.suburb].filter(Boolean).join(', ')}</span><span {...stylex.props(s.copy)} aria-label="Copy address"><Icon name="copy" px={14} /></span></button>
+        <button {...stylex.props(s.addr)} onClick={copy} title="Copy address for RP Data"><span {...stylex.props(s.addrT)}>{[r.street_address, r.suburb].filter(Boolean).join(', ')}</span><span {...stylex.props(s.copy)} aria-label="Copy address"><Icon name="copy" px={14} /></span></button>
       </div>
       {r.today_outcome && <div {...stylex.props(s.today)}><Icon name="check" /><span {...stylex.props(s.grow)}>Called today: {LABEL[r.today_outcome] || r.today_outcome}</span>
         {today && <button {...stylex.props(s.change)} onClick={() => undoToday(r.property_id, today.id)}>Change result</button>}</div>}
       <div {...stylex.props(s.callRow)}>
-        {probate && !(r.solicitor && r.phone) ? <button {...stylex.props(s.call, s.callSol)} onClick={() => setSheet({ kind: 'sol', id: r.property_id })}><Icon name="plus" px={22} />Add solicitor's number</button>
+        {probate && !(r.solicitor && r.phone) ? <button {...stylex.props(s.call, s.callSol)} onClick={() => setSheet({ kind: 'sol', id: r.property_id })}><Icon name="plus" px={16} />Add solicitor's number</button>
           : !r.phone ? <div {...stylex.props(s.call, s.callNone)}>No phone number yet</div>
-          : <a ref={callRef} {...stylex.props(s.call)} href={'tel:' + telOf(r.phone)} onClick={dial}><Icon name="phone" px={22} />{probate ? 'Solicitor ' : ''}{fmtPh(r.phone)}</a>}
-        {r.phone2 && !probate && <a {...stylex.props(s.call, s.call2)} href={'tel:' + telOf(r.phone2)} onClick={dial}><Icon name="phone" px={18} />{fmtPh(r.phone2)}</a>}
-        {!probate && <button {...stylex.props(s.id4)} title="Copy the address, open iD4me, then copy the number there" aria-label="Find the number on iD4me" onClick={() => { openId4me([r.street_address, r.suburb].filter(Boolean).join(', ')); setId4(true); }}><Icon name="search" px={18} /><span>iD4me</span></button>}
+          : <a ref={callRef} {...stylex.props(s.call)} href={'tel:' + telOf(r.phone)} onClick={dial}><Icon name="phone" px={16} />{probate ? 'Solicitor ' : ''}{fmtPh(r.phone)}</a>}
+        {r.phone2 && !probate && <a {...stylex.props(s.call, s.call2)} href={'tel:' + telOf(r.phone2)} onClick={dial}><Icon name="phone" px={16} />{fmtPh(r.phone2)}</a>}
+        {!probate && <button {...stylex.props(s.id4)} title="Copy the address, open iD4me, then copy the number there" aria-label="Find the number on iD4me" onClick={() => { openId4me([r.street_address, r.suburb].filter(Boolean).join(', ')); setId4(true); }}><Icon name="search" px={16} /><span>iD4me</span></button>}
       </div>
       {why.length > 0 && <div {...stylex.props(s.strip)}>{why.map(w => <div key={w.text} {...stylex.props(s.reason)} title={w.text}><span {...stylex.props(s.tile)}><Icon name={w.icon} px={14} /></span><span {...stylex.props(s.grow)}>{w.text}</span>
         {w.level !== 'Note' && <span {...stylex.props(s.blocks)} role="img" aria-label={w.level === 'Strong' ? 'Strong sign' : w.level === 'Medium' ? 'Some sign' : 'Weak sign'}>{[0, 1, 2].map(k => <i key={k} {...stylex.props(s.block, k < STRENGTH[w.level] && s.blockOn)} />)}</span>}</div>)}</div>}
       <textarea ref={noteRef} {...stylex.props(s.note)} placeholder="Notes" aria-label="Notes" value={note} onChange={e => { setNote(e.target.value); if (e.target.value.trim()) notes[r.property_id] = e.target.value; else delete notes[r.property_id]; }} />
       <div {...stylex.props(s.spacer)} />
       <div ref={apprRef}><Results alone tall items={OUT.map(o => ({ label: o.label, kind: o.kind, icon: o.icon, on: () => act(o.o) }))} /></div>
-      <div {...stylex.props(s.tail)}><button {...stylex.props(s.skip)} onClick={skip}><Icon name="skip" />Skip</button><button {...stylex.props(s.more)} aria-label="More" title="More" onClick={() => setSheet({ kind: 'more', id: r.property_id })}><Icon name="more" /></button></div>
+      <div {...stylex.props(s.tail)}><button {...stylex.props(s.skip)} onClick={skip}>Skip</button><button {...stylex.props(s.more)} aria-label="More" title="More" onClick={() => setSheet({ kind: 'more', id: r.property_id })}><Icon name="more" /></button></div>
     </div>}
     {(!narrow || pane === 'home') && (narrow ? <div {...stylex.props(s.paneN)}>{paneBar}<Home r={r} rooms={rooms} /></div> : <Home r={r} rooms={rooms} />)}
     {sheet?.kind === 'callback' && <Sheet title={`When to call ${people(r.owner_name)[0] || 'them'} back?`} onClose={() => setSheet(null)}>
@@ -186,24 +186,26 @@ function Home({ r, rooms }: { r: Raw; rooms: [string, number, string][] }) {
         <button {...stylex.props(s.svB, mode === 'ae' && s.svOn)} aria-pressed={mode === 'ae'} onClick={() => setMode('ae')}>Aerial</button></span>}
       <a {...stylex.props(s.maps)} href={mapsUrl(r)} target="_blank" rel="noopener" aria-label="Open in Google Maps" title="Google Maps"><Icon name="ext" px={16} /></a></div>
     {big && <div {...stylex.props(s.zoom)} onClick={() => setBig(false)} role="dialog" aria-label={`Photo of ${r.street_address || 'the house'}`} onKeyDown={e => { if (e.key === 'Escape') setBig(false); }}><img src={showSv ? sv!.url : aerialUrl(r, 1280, 880)} alt="" {...stylex.props(s.zoomImg)} /></div>}
-    {rooms.length > 0 && <div {...stylex.props(s.facts)}>{rooms.map(([i, n, l]) => <span key={i} {...stylex.props(s.fact)}><span {...stylex.props(s.factIc)}><Icon name={i} /></span>{n} {l}{n === 1 ? '' : 's'}</span>)}</div>}
+    {/* the house in one joined strip (Hayden, 14 Dec): rooms, value and sale side by side in equal cells, split by thin lines */}
     <div {...stylex.props(s.cells)}>
-      <ValueCell r={r} />
-      {bd && <div {...stylex.props(s.cell)}><span {...stylex.props(s.cellL)}>Bought</span><b {...stylex.props(s.cellV)}>{bp ? price2(bp) : 'Undisclosed'}</b><em {...stylex.props(s.cellS)}>{String(bd).slice(0, 4)}{yrsSince(bd) != null ? ` · ${yrsSince(bd)} yrs` : ''}</em></div>}
+      {/* rooms keep a box each (Hayden, 14 Dec) */}
+      {false ? rooms.length > 0 && <div {...stylex.props(s.cell, s.cellRooms)} aria-label={rooms.map(([, n, l]) => `${n} ${l === 'bath' ? 'baths' : l === 'car' ? 'cars' : 'beds'}`).join(', ')}>{rooms.map(([i, n]) => <b key={i} {...stylex.props(s.cellV, s.cellLi)}><Icon name={i} px={18} />{n}</b>)}</div>
+        : rooms.map(([i, n, l]) => <div key={i} {...stylex.props(s.cell)} aria-label={`${n} ${l === 'bath' ? 'baths' : l === 'car' ? 'cars' : 'beds'}`}><b {...stylex.props(s.cellV, s.cellLi)}><Icon name={i} px={18} />{n}</b></div>)}
+      {/* Value cell removed (Hayden, 14 Dec) */}
       {xs.map(([l, v, sub, hot]) => <div key={l} {...stylex.props(s.cell)}><span {...stylex.props(s.cellL)}>{l}</span><b {...stylex.props(s.cellV)}>{v}</b>{sub && <em {...stylex.props(s.cellS, hot && s.hot)}>{sub}</em>}</div>)}
     </div>
     <Sec icon="phone" tone="accent" title="History" n={tl.length}>
       {r.callback && r.notes && <div {...stylex.props(s.ev)}><i {...stylex.props(s.evBar, s.later)} /><span {...stylex.props(s.evHead)}><b {...stylex.props(s.laterT)}>Call back note</b><span {...stylex.props(s.dim)}>{dayMon(r.callback_at)}</span></span><span {...stylex.props(s.evText)}>{r.notes}</span></div>}
-      {tl.map((e, i) => <div key={i} {...stylex.props(s.ev)}><i {...stylex.props(s.evBar, e.mine ? s[(TONE[e.o || ''] || 'nothing') as 'nothing'] : s.office)} />
+      {tl.slice(0, 2).map((e, i) => <div key={i} {...stylex.props(s.ev)}><i {...stylex.props(s.evBar, e.mine ? s[(TONE[e.o || ''] || 'nothing') as 'nothing'] : s.office)} />
         <span {...stylex.props(s.evHead)}><b {...stylex.props(e.mine ? s[(TONE[e.o || ''] || 'nothing') + 'T' as 'nothingT'] : s.officeT)}>{e.mine ? (LABEL[e.o || ''] || e.o) + ((e.n || 1) > 1 ? ` ×${e.n}` : '') : e.who || 'Dignam'}</b>
           <span {...stylex.props(s.dim)}>{e.mine ? `You · ${(e.n || 1) > 1 ? 'latest ' : ''}${whenShort(e.at)}` : whenShort(e.at)}</span></span>{e.text && <span {...stylex.props(s.evText)}>{e.text}</span>}</div>)}
-      {!tl.length && !(r.callback && r.notes) && <span {...stylex.props(s.dash)}>First contact</span>}
+      {!tl.length && !(r.callback && r.notes) && <span {...stylex.props(s.dash)}>No calls yet</span>}
     </Sec>
-    {ev.length > 0 && <Sec icon="trend" tone="win" title="Sales" n={ev.length}>{ev.map((h, i) => <div key={i} {...stylex.props(s.line)}><span {...stylex.props(s.lineMain)}>{h.lab}{h.agency && <span {...stylex.props(s.dim)}> · {h.agency}</span>}</span><span {...stylex.props(s.dim)}>{h.when}</span>
+    {ev.length > 0 && <Sec icon="trend" tone="win" title="Sales" n={ev.length}>{ev.slice(0, 2).map((h, i) => <div key={i} {...stylex.props(s.line)}><span {...stylex.props(s.lineMain)}>{h.lab}{h.agency && <span {...stylex.props(s.dim)}> · {h.agency}</span>}</span><span {...stylex.props(s.dim)}>{h.when}</span>
       <span {...stylex.props(s.gain, h.gain.startsWith('+') && s.up, h.gain.startsWith('−') && s.down)}>{h.gain.replace(/\s+in\s.*$/, '')}</span><span {...stylex.props(s.price, h.warn && s.warnT)}>{h.val}</span></div>)}</Sec>}
-    {wantStreet && <Sec icon="house" tone="later" title="Their street">{street === null ? <span {...stylex.props(s.dash)}>…</span> : !merged.length ? <span {...stylex.props(s.dash)}>None lately</span>
-      : merged.slice(0, quiet ? 6 : 3).map(g => { const ps = g.map(x => x.price).filter(Boolean), lo = Math.min(...ps), hi = Math.max(...ps);
-        return <div key={g.a} {...stylex.props(s.line)}><span {...stylex.props(s.lineMain)}>{g.a}</span><span {...stylex.props(s.dim)}>{g.length > 1 ? `${g.length} sales · ` : ''}{new Date(String(g[0].d).slice(0, 10) + 'T12:00:00Z').toLocaleDateString('en-AU', { month: 'short', year: 'numeric', timeZone: 'UTC' })}</span><span /><span {...stylex.props(s.price)}>{!ps.length ? 'Undisclosed' : lo === hi ? price2(lo) : price2(lo) + ' to ' + price2(hi)}</span></div>; })}</Sec>}
+    {wantStreet && <Sec icon="house" tone="later" title="Their street">{street === null ? <span {...stylex.props(s.dash)}>…</span> : !merged.length ? <span {...stylex.props(s.dash)}>No sales lately</span>
+      : [...merged.slice(0, 3).map(g => { const ps = g.map(x => x.price).filter(Boolean), lo = Math.min(...ps), hi = Math.max(...ps);
+        return <div key={g.a} {...stylex.props(s.line)}><span {...stylex.props(s.lineMain)}>{g.a}</span><span {...stylex.props(s.dim)}>{g.length > 1 ? `${g.length} sales · ` : ''}{new Date(String(g[0].d).slice(0, 10) + 'T12:00:00Z').toLocaleDateString('en-AU', { month: 'short', year: 'numeric', timeZone: 'UTC' })}</span><span /><span {...stylex.props(s.price)}>{!ps.length ? 'Undisclosed' : lo === hi ? price2(lo) : price2(lo) + ' to ' + price2(hi)}</span></div>; }), merged.length > 3 && <span key="more" {...stylex.props(s.dash)}>+{merged.length - 3} more</span>]}</Sec>}
     {units && units.length > 0 && <Sec icon="house" tone="lead" title="Other units">{units.slice(0, 6).map((u, i) => <div key={i} {...stylex.props(s.line)}><span {...stylex.props(s.lineMain)}>Unit {u.unit}</span><span {...stylex.props(s.dim)}>{new Date(String(u.d).slice(0, 10) + 'T12:00:00Z').toLocaleDateString('en-AU', { month: 'short', year: 'numeric', timeZone: 'UTC' })}</span><span /><span {...stylex.props(s.price)}>{price2(u.price)}</span></div>)}</Sec>}
   </div>;
 }
@@ -219,7 +221,7 @@ function ValueCell({ r }: { r: Raw }) {
     <span {...stylex.props(s.cellL)}>Value</span><b {...stylex.props(s.cellV, !r.value_est && s.add)}>{r.value_est ? price2(r.value_est) : 'Add'}</b>{r.value_est && r.value_at && <em {...stylex.props(s.cellS)}>Set {dayMon(r.value_at)}</em>}</button>;
 }
 const Sec = ({ icon, tone, title, n, children }: { icon: string; tone: 'accent' | 'win' | 'later' | 'lead'; title: string; n?: number; children: React.ReactNode }) =>
-  <section {...stylex.props(s.sec)}><span {...stylex.props(s.secHead)}><i {...stylex.props(s.secTile, s[tone])}><Icon name={icon} px={14} /></i>{title}{n !== undefined && n > 3 && <span {...stylex.props(s.dim)}>{n}</span>}</span>{children}</section>;
+  <section {...stylex.props(s.sec)}><span {...stylex.props(s.secHead)}><i {...stylex.props(s.secTile, s[tone])}><Icon name={icon} px={14} /></i>{title}</span>{children}</section>;
 
 // ---- the list: pick who to call (js/02 drawList2, js/22 the rail as one list with dropdowns) ----
 const R22 = 'dp_r22';
@@ -312,7 +314,7 @@ function CallList({ c }: { c: Calls }) {
   return <div {...stylex.props(s.list)}>
     <Rail c={c} />
     {nav.elist != null ? <ElistPane c={c} id={nav.elist} s0={s} /> : <div {...stylex.props(s.lm)}>
-      {left > 0 && <button {...stylex.props(s.go)} onClick={start}><Icon name="phone" px={20} /><b {...stylex.props(s.grow, s.left0)}>Start calling</b><span>{left} left</span></button>}
+      {left > 0 && <button {...stylex.props(s.go)} onClick={start}><Icon name="phone" px={16} /><b {...stylex.props(s.grow, s.left0)}>Start calling</b><span>{left} left</span></button>}
       <div {...stylex.props(s.rows)} aria-label="Call list">
         {rows.map((r, ix) => { const ws = r.callback ? 'Call back ' + dayMon(r.callback_at) : (whyRows(r)[0]?.text || ''), [lt, ls] = last(r), u = aerialUrl(r, 240, 240);
           return <div key={r.property_id}>{r.today_outcome && (ix === 0 || !rows[ix - 1].today_outcome) && <div {...stylex.props(s.div)}>Called today</div>}
@@ -340,7 +342,7 @@ function NewSheet({ c, onClose }: { c: Calls; onClose: () => void }) {
 }
 
 const s = stylex.create({
-  page: { display: 'grid', gridTemplateColumns: { default: 'minmax(0,1fr) minmax(0,1fr)', '@media (max-width: 700px)': 'minmax(0,1fr)' }, gap: '2px', height: '100%', minHeight: 0, backgroundColor: color.side, animationName: stylex.keyframes({ from: { opacity: 0.4 }, to: { opacity: 1 } }), animationDuration: motion.base },
+  page: { display: 'grid', gridTemplateColumns: { default: 'minmax(0,1fr) minmax(0,1fr)', '@media (max-width: 700px)': 'minmax(0,1fr)' }, gap: '2px', height: '100%', minHeight: 0, backgroundColor: color.bg, animationName: stylex.keyframes({ from: { opacity: 0.4 }, to: { opacity: 1 } }), animationDuration: motion.base },
   paneBar: { display: 'flex', gap: '2px', flexShrink: 0 },
   paneBtn: { flex: '1 1 0', height: '36px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: space.s2, borderWidth: 0, backgroundColor: color.surface, color: color.text2, fontFamily: 'inherit', fontSize: size.sm, fontWeight: 600, cursor: 'pointer' },
   paneOn: { backgroundColor: color.accent, color: color.onColour },
@@ -355,27 +357,27 @@ const s = stylex.create({
   today: { display: 'flex', alignItems: 'center', gap: space.s3, minHeight: '44px', paddingInline: space.s4, backgroundColor: color.surface, boxShadow: `inset 3px 0 0 ${color.win}`, color: color.winText, fontWeight: 600 },
   change: { height: '32px', paddingInline: space.s4, borderWidth: 0, backgroundColor: { default: color.raised2, ':hover': color.raised3 }, color: color.text1, fontSize: size.sm, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' },
   callRow: { display: 'flex', gap: '2px' },
-  id4: { width: '72px', flexShrink: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '2px', borderWidth: 0, backgroundColor: { default: color.raised2, ':hover': color.raised3 }, color: color.text1, fontSize: size.xs, fontWeight: 600, fontFamily: 'inherit', cursor: 'pointer' },
-  call: { flexGrow: 1, height: '56px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: space.s4, borderWidth: 0, borderRadius: 0, backgroundColor: { default: color.accent, ':hover': color.accentHover }, color: color.onColour, fontSize: size.xl, fontWeight: 700, fontVariantNumeric: 'tabular-nums', cursor: 'pointer', textDecoration: 'none', fontFamily: 'inherit' },
+  id4: { width: '72px', flexShrink: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '2px', borderWidth: 0, backgroundColor: { default: color.raised, ':hover': color.raised2 }, color: color.text1, fontSize: size.xs, fontWeight: 600, fontFamily: 'inherit', cursor: 'pointer' },
+  call: { flexGrow: 1, height: '56px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: space.s4, borderWidth: 0, borderRadius: 0, backgroundColor: { default: color.accent, ':hover': color.accentHover }, color: color.onColour, fontSize: size.xl, fontWeight: 600, fontVariantNumeric: 'tabular-nums', cursor: 'pointer', textDecoration: 'none', fontFamily: 'inherit' },
   call2: { flexGrow: 0, flexBasis: '40%', fontSize: size.md },
   callSol: { backgroundColor: { default: color.later, ':hover': color.later }, fontSize: size.md },
   callNone: { backgroundColor: { default: color.surface, ':hover': color.surface }, color: color.text3, fontSize: size.md, cursor: 'default' },
   strip: { display: 'grid', gap: '2px' },
   reason: { display: 'flex', alignItems: 'center', gap: space.s4, height: '44px', paddingInline: space.s4, backgroundColor: color.surface, fontSize: size.md, fontWeight: 600 },
-  tile: { width: '24px', height: '24px', borderRadius: radius.control, display: 'grid', placeItems: 'center', backgroundColor: color.raised, color: color.warnText, flexShrink: 0 },
+  tile: { width: '24px', height: '24px', borderRadius: radius.control, display: 'grid', placeItems: 'center', backgroundColor: color.later, color: color.onColour, flexShrink: 0 },   /* solid tile like History and Their street */
   grow: { flexGrow: 1, minWidth: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' },
   blocks: { display: 'flex', gap: '2px' },
   block: { width: '10px', height: '6px', borderRadius: '1px', backgroundColor: color.raised2 },
-  blockOn: { backgroundColor: color.doneText },
-  note: { minHeight: '72px', maxHeight: '220px', fieldSizing: 'content', resize: 'none', width: '100%', borderWidth: 0, borderRadius: radius.box, backgroundColor: color.surface, boxShadow: `inset 3px 0 0 ${color.accent}`, color: color.text1, paddingBlock: space.s4, paddingRight: space.s4, paddingLeft: space.s4, fontSize: size.md, fontFamily: 'inherit', lineHeight: 1.45, outline: 'none', flexShrink: 0 },
-  spacer: { flexGrow: 1 },
+  blockOn: { backgroundColor: color.winText },   /* the Appraisal green family, not a separate bright green (Hayden, 14 Dec) */
+  note: { minHeight: '72px', flexGrow: 1, resize: 'none', width: '100%', borderWidth: 0, borderRadius: radius.box, backgroundColor: 'transparent', boxShadow: `inset 3px 0 0 ${color.accent}, inset 0 0 0 1px ${color.line}`, color: color.text1, paddingBlock: space.s4, paddingRight: space.s4, paddingLeft: space.s4, fontSize: size.md, fontFamily: 'inherit', lineHeight: 1.45, outline: 'none', flexShrink: 0 },
+  spacer: { flexGrow: 0 },   // the notes box takes the room now
   tail: { display: 'grid', gridTemplateColumns: '1fr 56px', gap: '2px' },
   skip: { height: '44px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: space.s3, borderWidth: 0, borderRadius: 0, backgroundColor: { default: color.raised, ':hover': color.raised2 }, color: color.text1, fontSize: size.md, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' },
   more: { height: '44px', display: 'grid', placeItems: 'center', borderWidth: 0, borderRadius: radius.control, backgroundColor: { default: color.raised, ':hover': color.raised2 }, color: color.text1, cursor: 'pointer' },
-  right: { overflowY: 'auto', minHeight: 0, flexGrow: 1, display: 'flex', flexDirection: 'column', backgroundColor: color.side },
+  right: { overflow: 'hidden', minHeight: 0, flexGrow: 1, display: 'flex', flexDirection: 'column', backgroundColor: color.bg, borderLeftWidth: '1px', borderLeftStyle: 'solid', borderLeftColor: color.line },
   zoom: { position: 'fixed', inset: 0, zIndex: 70, backgroundColor: color.shade, display: 'grid', placeItems: 'center', cursor: 'zoom-out' },
   zoomImg: { maxWidth: 'calc(100vw - 64px)', maxHeight: 'calc(100vh - 64px)' },
-  photo: { cursor: 'zoom-in', position: 'relative', aspectRatio: '16 / 7', backgroundColor: color.surface, flexShrink: 0, overflow: 'hidden' },
+  photo: { cursor: 'zoom-in', position: 'relative', flexBasis: '36%', flexGrow: 0, minHeight: '140px', backgroundColor: color.bg, borderBottomWidth: '1px', borderBottomStyle: 'solid', borderBottomColor: color.line, flexShrink: 0, overflow: 'hidden' },
   photoImg: { width: '100%', height: '100%', objectFit: 'cover', display: 'block' },
   photoLayer: { position: 'absolute', inset: 0, opacity: 1, transitionProperty: 'opacity', transitionDuration: '200ms' },
   photoHide: { opacity: 0, pointerEvents: 'none' },
@@ -385,46 +387,46 @@ const s = stylex.create({
   photoNone: { position: 'absolute', inset: 0, display: 'grid', placeItems: 'center', color: color.text3 },
   credit: { position: 'absolute', left: space.s3, bottom: space.s2, fontSize: size.xs, color: color.onColour, opacity: 0.7, textShadow: '0 1px 2px black' },
   maps: { position: 'absolute', right: 0, bottom: 0, width: '40px', height: '40px', display: 'grid', placeItems: 'center', backgroundColor: color.raised, color: color.text1 },
-  facts: { display: 'grid', gridAutoFlow: 'column', gridAutoColumns: 'minmax(0,1fr)', gap: '2px', marginTop: '2px' },
-  fact: { display: 'flex', alignItems: 'center', justifyContent: 'center', gap: space.s3, height: '44px', backgroundColor: color.bg, fontSize: size.md, fontWeight: 600, whiteSpace: 'nowrap', color: color.text1 },
+  facts: { display: 'flex', gap: space.s6, paddingInline: space.s5, marginTop: '2px' },   // one line of facts on the 16px edge, like everything else
+  fact: { display: 'flex', alignItems: 'center', justifyContent: 'flex-start', gap: space.s3, height: '44px', backgroundColor: color.bg, fontSize: size.md, fontWeight: 600, whiteSpace: 'nowrap', color: color.text1 },
   factIc: { color: color.text3, display: 'flex' },
-  cells: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))', gap: '2px', marginTop: '2px' },
-  cell: { display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: space.s1, minHeight: '64px', paddingInline: space.s4, backgroundColor: color.bg, textAlign: 'left', borderWidth: 0, color: color.text1, fontFamily: 'inherit' },
-  cellBtn: { cursor: 'pointer', backgroundColor: { default: color.bg, ':hover': color.hover } },
+  cells: { display: 'flex', flexWrap: 'wrap', gap: '2px', flexShrink: 0, marginTop: '2px', backgroundColor: color.bg },
+  cell: { display: 'flex', flexDirection: 'column', flexGrow: 1, flexBasis: '96px', minWidth: 0, justifyContent: 'center', gap: space.s1, minHeight: '64px', paddingInline: space.s5, backgroundColor: color.surface, textAlign: 'left', borderWidth: 0, color: color.text1, fontFamily: 'inherit' },
+  cellBtn: { cursor: 'pointer', backgroundColor: { default: color.surface, ':hover': color.hover } },
   cellEdit: { boxShadow: `inset 3px 0 0 ${color.accent}` },
-  cellL: { fontSize: size.xs, color: color.text3 },
-  cellV: { fontSize: size.md, fontWeight: 700, fontVariantNumeric: 'tabular-nums' },
+  cellL: { fontSize: size.xs, color: color.text3 }, cellRooms: { flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-start', gap: space.s5, flexBasis: '200px' }, cellLi: { display: 'flex', alignItems: 'center', gap: space.s3, color: color.text1 },
+  cellV: { fontSize: size.md, fontWeight: 600, fontVariantNumeric: 'tabular-nums' },
   cellS: { fontSize: size.xs, color: color.text2, fontStyle: 'normal', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' },
   hot: { color: color.winText }, add: { color: color.accentText },
-  valIn: { height: '28px', borderWidth: 0, outline: 'none', backgroundColor: 'transparent', color: color.text1, fontSize: size.md, fontWeight: 700, fontFamily: 'inherit', width: '100%' },
-  sec: { paddingInline: space.s5, paddingBlock: space.s4, marginTop: '2px', backgroundColor: color.bg, display: 'flex', flexDirection: 'column', gap: space.s1 },
-  secHead: { fontSize: size.sm, fontWeight: 700, color: color.text1, height: '28px', display: 'flex', alignItems: 'center', gap: space.s3 },
+  valIn: { height: '28px', borderWidth: 0, outline: 'none', backgroundColor: 'transparent', color: color.text1, fontSize: size.md, fontWeight: 600, fontFamily: 'inherit', width: '100%' },
+  sec: { marginTop: '2px', backgroundColor: color.surface, display: 'flex', flexDirection: 'column', gap: '2px', flexGrow: 1, flexBasis: 0, minHeight: '80px', overflow: 'hidden', boxShadow: `0 2px 0 ${color.bg} inset` },   // edge to edge like the strip above, so nothing floats (Hayden, 14 Dec)
+  secHead: { fontSize: size.sm, fontWeight: 600, color: color.text1, height: '40px', paddingInline: space.s5, backgroundColor: color.surface, display: 'flex', alignItems: 'center', gap: space.s3 },
   secTile: { width: '20px', height: '20px', display: 'grid', placeItems: 'center', color: color.onColour },
   accent: { backgroundColor: color.accent }, win: { backgroundColor: color.win }, later: { backgroundColor: color.later }, lead: { backgroundColor: color.lead },
   nothing: { backgroundColor: color.nothing }, bad: { backgroundColor: color.bad }, office: { backgroundColor: color.doneText },
   nothingT: { color: color.nothingText }, badT: { color: color.badText }, laterT: { color: color.laterText }, leadT: { color: color.leadText }, winT: { color: color.winText }, officeT: { color: color.doneText },
-  ev: { position: 'relative', display: 'flex', flexDirection: 'column', gap: space.s1, paddingBlock: space.s3, paddingLeft: space.s4, paddingRight: space.s3, backgroundColor: color.surface },
+  ev: { position: 'relative', display: 'flex', flexDirection: 'column', gap: space.s1, paddingBlock: space.s3, paddingLeft: space.s5, paddingRight: space.s5, backgroundColor: color.surface },
   evBar: { position: 'absolute', left: 0, top: 0, bottom: 0, width: '3px' },
   evHead: { display: 'flex', alignItems: 'baseline', gap: space.s3, fontSize: size.sm },
   evText: { fontSize: size.md, lineHeight: 1.45, color: color.text1 },
-  line: { display: 'grid', gridTemplateColumns: 'minmax(0,1fr) auto auto auto', columnGap: space.s4, alignItems: 'center', minHeight: '36px', paddingInline: space.s4, backgroundColor: color.surface, fontSize: size.md },
+  line: { display: 'grid', gridTemplateColumns: 'minmax(0,1fr) auto auto auto', columnGap: space.s4, alignItems: 'center', minHeight: '40px', paddingInline: space.s5, backgroundColor: color.surface, fontSize: size.md },
   lineMain: { fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' },
   dim: { color: color.text3, fontSize: size.sm, fontVariantNumeric: 'tabular-nums', fontWeight: 400 },
   gain: { fontSize: size.sm, fontVariantNumeric: 'tabular-nums', color: color.text2 }, up: { color: color.winText }, down: { color: color.badText },
-  price: { fontWeight: 700, fontVariantNumeric: 'tabular-nums', minWidth: '64px', textAlign: 'right' }, warnT: { color: color.warnText },
-  dash: { color: color.text3, minHeight: '36px', display: 'flex', alignItems: 'center', margin: 0, fontSize: size.sm },
+  price: { fontWeight: 600, fontVariantNumeric: 'tabular-nums', minWidth: '64px', textAlign: 'right' }, warnT: { color: color.warnText },
+  dash: { color: color.text3, minHeight: '40px', paddingInline: space.s5, display: 'flex', alignItems: 'center', margin: 0, fontSize: size.sm },
   prog: { display: 'flex', alignItems: 'baseline', gap: space.s5, fontSize: size.sm, color: color.text3, fontVariantNumeric: 'tabular-nums', marginRight: space.s4 },
-  progN: { fontSize: size.xl, fontWeight: 700, color: color.text1 }, progWin: { color: color.winText },
+  progN: { fontSize: size.xl, fontWeight: 600, color: color.text1 }, progWin: { color: color.winText },
   done: { display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: space.s4, padding: space.s5 },
-  doneLine: { fontSize: size.md, fontWeight: 700 }, doneRow: { display: 'flex', gap: '2px' },
+  doneLine: { fontSize: size.md, fontWeight: 600 }, doneRow: { display: 'flex', gap: '2px' },
   grey: { height: '40px', paddingInline: space.s5, borderWidth: 0, backgroundColor: { default: color.raised2, ':hover': color.raised3 }, color: color.text1, fontSize: size.sm, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit', flexGrow: 1 },
   blue: { height: '40px', paddingInline: space.s5, borderWidth: 0, backgroundColor: { default: color.accent, ':hover': color.accentHover }, color: color.onColour, fontSize: size.sm, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit', flexGrow: 1 },
-  red: { height: '40px', paddingInline: space.s5, borderWidth: 0, backgroundColor: color.bad, color: color.onColour, fontSize: size.sm, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit', flexGrow: 1 },
+  red: { height: '40px', paddingInline: space.s5, borderWidth: 0, backgroundColor: color.bad, color: color.onColour, fontSize: size.sm, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit', flexGrow: 1 },
   pair: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '2px' },
   dnc: { display: 'flex', flexDirection: 'column', gap: space.s2, padding: space.s5, backgroundColor: color.surface, fontSize: size.md },
   input: { height: '44px', paddingInline: space.s4, borderWidth: 0, backgroundColor: color.surface, boxShadow: `inset 3px 0 0 ${color.accent}`, color: color.text1, fontSize: size.md, fontFamily: 'inherit', colorScheme: 'dark' },
   list: { display: 'grid', gridTemplateColumns: '240px minmax(0,1fr)', gap: '2px', height: '100%', minHeight: 0 },
-  rail: { display: 'flex', flexDirection: 'column', gap: '2px', overflowY: 'auto', minHeight: 0, backgroundColor: color.side },
+  rail: { display: 'flex', flexDirection: 'column', gap: '2px', overflowY: 'auto', minHeight: 0, backgroundColor: color.bg },
   bk: { display: 'grid', gridTemplateColumns: 'minmax(0,1fr) auto auto', alignItems: 'center', gap: '2px', minHeight: '56px', paddingLeft: space.s5, backgroundColor: color.surface },
   // 13 Dec: same 48px as Start calling and no space below, so the two columns line up with no gap.
   railTop: { display: 'grid', gridTemplateColumns: '1fr 48px', gap: '2px', flexShrink: 0 },
@@ -444,7 +446,7 @@ const s = stylex.create({
   lm: { display: 'flex', flexDirection: 'column', minHeight: 0, minWidth: 0 },
   go: { display: 'flex', alignItems: 'center', gap: space.s4, height: '48px', paddingInline: space.s5, borderWidth: 0, backgroundColor: { default: color.accent, ':hover': color.accentHover }, color: color.onColour, fontSize: size.md, cursor: 'pointer', fontFamily: 'inherit', flexShrink: 0 },
   rows: { flexGrow: 1, minHeight: 0, overflowY: 'auto' },
-  div: { height: '32px', display: 'flex', alignItems: 'center', paddingInline: space.s5, marginTop: '2px', backgroundColor: color.raised, fontSize: size.sm, fontWeight: 700, color: color.text2 },
+  div: { height: '32px', display: 'flex', alignItems: 'center', paddingInline: space.s5, marginTop: '2px', backgroundColor: color.raised, fontSize: size.sm, fontWeight: 600, color: color.text2 },
   row: { display: 'grid', gridTemplateColumns: '48px minmax(160px,1fr) minmax(160px,1.2fr) minmax(120px,0.8fr) 16px', alignItems: 'center', columnGap: space.s4, width: '100%', minHeight: '64px', marginTop: '2px', paddingInline: space.s5, borderWidth: 0, backgroundColor: { default: color.surface, ':hover': color.hover }, color: color.text1, textAlign: 'left', cursor: 'pointer', fontFamily: 'inherit', fontSize: size.md },
   rowDone: { opacity: 0.55 },
   thumb: { width: '48px', height: '48px', backgroundColor: color.raised, overflow: 'hidden' },

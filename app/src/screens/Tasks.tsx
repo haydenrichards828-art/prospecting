@@ -49,7 +49,7 @@ export function TasksScreen() {
     {/* one row (Hayden, 14 Dec: simplify): whose tasks, and find. Tasks and workflows share one list. New is the + at the top. */}
     <div {...stylex.props(s.bar)}>
       {(finding ? <label {...stylex.props(s.search)}><Icon name="search" px={14} /><input {...stylex.props(s.searchIn)} autoFocus value={q} onChange={e => setQ(e.target.value)} onBlur={() => { if (!q) setFinding(false); }} placeholder="Find a task, home or person" aria-label="Find a task" />
-          <button {...stylex.props(u.x)} aria-label="Stop finding" onClick={() => { setQ(''); setFinding(false); }}><Icon name="x" px={12} /></button></label>
+          <button {...stylex.props(u.x)} aria-label="Stop finding" onClick={() => { setQ(''); setFinding(false); }}><Icon name="x" px={14} /></button></label>
         : <><div {...stylex.props(s.people)} role="radiogroup" aria-label="Whose tasks">
           <button role="radio" aria-checked={!who} {...stylex.props(s.pChip, !who && s.pOn)} onClick={() => setWho('')}>Everyone<span {...stylex.props(s.pN)}>{all.filter(todo).length}</span></button>
           {ppl.map(([n, c]) => <button key={n} role="radio" aria-checked={who === n} {...stylex.props(s.pChip, who === n && s.pOn)} onClick={() => setWho(who === n ? '' : n)}>{n}<span {...stylex.props(s.pN)}>{c}</span></button>)}
@@ -142,7 +142,7 @@ const s = stylex.create({
   bar: { display: 'flex', alignItems: 'center', gap: space.s3, paddingInline: space.s3, paddingBlock: space.s2, flexShrink: 0, minWidth: 0 },
   tabsBox: { display: 'flex', width: { default: '240px', '@media (max-width: 700px)': '96px' }, flexShrink: 0 },
   findBtn: { width: '36px', height: '36px', flexShrink: 0, display: 'grid', placeItems: 'center', borderWidth: 0, backgroundColor: { default: color.surface, ':hover': color.hover }, color: color.text2, cursor: 'pointer' },
-  newBtn: { display: 'inline-flex', alignItems: 'center', gap: space.s2, height: '36px', paddingInline: { default: space.s4, '@media (max-width: 700px)': space.s3 }, borderWidth: 0, backgroundColor: { default: color.raised2, ':hover': color.raised3 }, color: color.text1, fontSize: size.sm, fontWeight: 700, fontFamily: 'inherit', cursor: 'pointer', flexShrink: 0 },
+  newBtn: { display: 'inline-flex', alignItems: 'center', gap: space.s2, height: '36px', paddingInline: { default: space.s4, '@media (max-width: 700px)': space.s3 }, borderWidth: 0, backgroundColor: { default: color.raised2, ':hover': color.raised3 }, color: color.text1, fontSize: size.sm, fontWeight: 600, fontFamily: 'inherit', cursor: 'pointer', flexShrink: 0 },
   newWord: { display: { default: 'inline', '@media (max-width: 700px)': 'none' } },
   find: { display: 'flex', flexDirection: 'column', gap: space.s2, paddingInline: space.s3, paddingBottom: space.s2, flexShrink: 0 },
   search: { flexGrow: 1, minWidth: 0, display: 'flex', alignItems: 'center', gap: space.s3, height: '36px', paddingInline: space.s3, backgroundColor: color.surface, color: color.text3, boxShadow: 'none' },
@@ -150,11 +150,11 @@ const s = stylex.create({
   people: { display: 'flex', gap: space.s1, overflowX: 'auto', scrollbarWidth: 'none', flexGrow: 1, minWidth: 0 },
   pChip: { display: 'inline-flex', alignItems: 'center', gap: space.s2, height: '36px', paddingInline: space.s3, flexShrink: 0, borderWidth: 0, backgroundColor: { default: color.surface, ':hover': color.hover }, color: color.text2, fontSize: size.sm, fontWeight: 600, fontFamily: 'inherit', cursor: 'pointer', whiteSpace: 'nowrap' },
   pOn: { backgroundColor: { default: color.raised2, ':hover': color.raised3 }, color: color.text1 },
-  pN: { opacity: 0.7, fontWeight: 700 },
+  pN: { opacity: 0.7, fontWeight: 600 },
   pageTop: { display: 'flex', alignItems: 'center', height: '44px', paddingInline: space.s4, flexShrink: 0 },
   who: { display: 'inline-flex', alignItems: 'center', gap: space.s2, height: '28px', paddingInline: space.s3, borderWidth: 0, backgroundColor: { default: color.surface, ':hover': color.hover }, color: color.text2, fontSize: size.sm, fontWeight: 600, fontFamily: 'inherit', cursor: 'pointer', whiteSpace: 'nowrap' },
   body: { flexGrow: 1, minHeight: 0, overflowY: 'auto' },
-  err: { display: 'flex', alignItems: 'center', gap: space.s3, height: '40px', paddingInline: space.s4, backgroundColor: color.bad, color: color.onColour, fontSize: size.sm, fontWeight: 700, flexShrink: 0 },
+  err: { display: 'flex', alignItems: 'center', gap: space.s3, height: '40px', paddingInline: space.s4, backgroundColor: color.bad, color: color.onColour, fontSize: size.sm, fontWeight: 600, flexShrink: 0 },
   list: { display: 'flex', flexDirection: 'column', gap: '2px', paddingInline: space.s3, paddingBottom: space.s5 },
   add: { marginInline: space.s3, marginBottom: space.s2, backgroundColor: color.surface },
   addTop: { display: 'flex', alignItems: 'center', gap: space.s3, height: '52px', paddingInline: space.s4 },

@@ -56,7 +56,7 @@ export function ElistPane({ c, id, s0 }: { c: Calls; id: number; s0: Raw }) {
   if (!rows) return <div {...stylex.props(s0.lm)}><span {...stylex.props(s.note)}>Loading</span></div>;
   const q = queueOf(rows);
   return <div {...stylex.props(s0.lm)}>
-    <button {...stylex.props(s0.go)} disabled={!q.length} onClick={() => setNav({ ohd: q[0].id })}><Icon name="phone" px={20} /><b {...stylex.props(s0.grow, s0.left0)}>{q.length ? 'Start calling' : 'Everyone has been called'}</b><span>{q.length} left</span></button>
+    <button {...stylex.props(s0.go)} disabled={!q.length} onClick={() => setNav({ ohd: q[0].id })}><Icon name="phone" px={16} /><b {...stylex.props(s0.grow, s0.left0)}>{q.length ? 'Start calling' : 'Everyone has been called'}</b><span>{q.length} left</span></button>
     <div {...stylex.props(s0.rows)} aria-label="Open home call list">{rows.length ? rows.map(x => { const nm = eName(x), o = EOUT[x.outcome], last = x.dnc ? ['Do not call', 'bad'] : o;
       return <button key={x.id} {...stylex.props(s0.row, !!x.outcome && x.outcome !== 'no_answer' && s0.rowDone)} onClick={() => setNav({ ohd: x.id })} title={x.name || ''}>
         <span {...stylex.props(s0.thumb, s.ini)}>{ini(nm.name)}</span>
@@ -89,11 +89,11 @@ export function OhDial({ c }: { c: Calls }) {
     <section {...stylex.props(s.l)}>
       <div {...stylex.props(s.t)}><Back onClick={exit} label="Back to the list">{pos >= 0 ? `${pos + 1} of ${q.length}` : `${q.length} left`}</Back></div>
       <div><h1 {...stylex.props(s.name)} title={x.name || ''}>{nm.name}</h1><p {...stylex.props(s.sub)}>{[nm.extra, enq(x), x.attempts ? x.attempts + (x.attempts === 1 ? ' call so far' : ' calls so far') : '', o ? 'Last: ' + o[0] : ''].filter(Boolean).join(' · ')}</p></div>
-      {can ? <a data-dial {...stylex.props(s.num)} href={'tel:' + telOf(x.phone)}><Icon name="phone" px={26} /><span {...stylex.props(s.grow)}>{fmtPh(x.phone)}</span><span {...stylex.props(s.key)}>C</span></a>
-        : <div {...stylex.props(s.num, s.numOff)} aria-disabled="true"><Icon name="phone" px={26} /><span>{x.dnc ? 'Do not call' : 'No phone'}</span></div>}
+      {can ? <a data-dial {...stylex.props(s.num)} href={'tel:' + telOf(x.phone)}><Icon name="phone" px={16} /><span {...stylex.props(s.grow)}>{fmtPh(x.phone)}</span><span {...stylex.props(s.key)}>C</span></a>
+        : <div {...stylex.props(s.num, s.numOff)} aria-disabled="true"><Icon name="phone" px={16} /><span>{x.dnc ? 'Do not call' : 'No phone'}</span></div>}
       <textarea key={x.id} ref={noteRef} {...stylex.props(s.note2)} placeholder="Notes" aria-label="Notes" defaultValue={x.note || ''} onChange={e => { x.note = e.target.value; }} onBlur={e => { if (!isDemo()) send('econtact', { id: x.id, outcome: x.outcome || null, note: e.target.value }).catch(() => {}); }} />
-      <div {...stylex.props(s.bar)}>{RES.map(([k, t, tone, ic], i) => <button key={k} {...stylex.props(s.res, s[(tone + 'B') as 'winB'])} aria-pressed={x.outcome === k || undefined} onClick={() => act(k)}><Icon name={ic} px={22} /><span>{t}</span><span {...stylex.props(s.k)}>{i + 1}</span></button>)}</div>
-      <div {...stylex.props(s.ends)}><button {...stylex.props(s.end)} onClick={skip} aria-label="Skip" title="Skip"><Icon name="skip" px={20} />Skip<span {...stylex.props(s.k)}>S</span></button><button {...stylex.props(s.end)} onClick={() => setMore(true)} aria-label="More" title="More"><Icon name="more" px={20} />More<span {...stylex.props(s.k)}>M</span></button></div>
+      <div {...stylex.props(s.bar)}>{RES.map(([k, t, tone, ic], i) => <button key={k} {...stylex.props(s.res, s[(tone + 'B') as 'winB'])} aria-pressed={x.outcome === k || undefined} onClick={() => act(k)}><Icon name={ic} px={16} /><span>{t}</span><span {...stylex.props(s.k)}>{i + 1}</span></button>)}</div>
+      <div {...stylex.props(s.ends)}><button {...stylex.props(s.end)} onClick={skip} aria-label="Skip" title="Skip"><Icon name="skip" px={16} />Skip<span {...stylex.props(s.k)}>S</span></button><button {...stylex.props(s.end)} onClick={() => setMore(true)} aria-label="More" title="More"><Icon name="more" px={16} />More<span {...stylex.props(s.k)}>M</span></button></div>
     </section>
     <section {...stylex.props(s.r)}>
       <div {...stylex.props(s.card)}><span {...stylex.props(s.lab)}><i {...stylex.props(s.labT, s.doneB)}><Icon name="house" px={14} /></i>The open home</span><b {...stylex.props(s.ad)}>{addr}</b>
@@ -207,18 +207,18 @@ export function ImportSheet({ c, listId, onClose }: { c: Calls; listId?: number;
 
 const s = stylex.create({
   note: { color: color.text3, fontSize: size.sm, padding: space.s5 },
-  ini: { display: 'grid', placeItems: 'center', fontWeight: 700, fontSize: size.sm, color: color.text2, backgroundColor: color.raised },
-  tag: { marginLeft: space.s2, height: '18px', paddingInline: space.s2, display: 'inline-flex', alignItems: 'center', backgroundColor: color.lead, color: color.onColour, fontSize: size.xs, fontWeight: 700, verticalAlign: 'middle' },
+  ini: { display: 'grid', placeItems: 'center', fontWeight: 600, fontSize: size.sm, color: color.text2, backgroundColor: color.raised },
+  tag: { marginLeft: space.s2, height: '18px', paddingInline: space.s2, display: 'inline-flex', alignItems: 'center', backgroundColor: color.lead, color: color.onColour, fontSize: size.xs, fontWeight: 600, verticalAlign: 'middle' },
   winT: { color: color.winText }, laterT: { color: color.laterText }, nothingT: { color: color.nothingText }, noneT: { color: color.text2 }, badT: { color: color.badText },
   winB: { backgroundColor: color.win }, laterB: { backgroundColor: color.later }, nothingB: { backgroundColor: color.nothing }, noneB: { backgroundColor: color.raised2 }, badB: { backgroundColor: color.bad }, doneB: { backgroundColor: color.done }, accentB: { backgroundColor: color.accent },
   oh: { display: 'grid', gridTemplateColumns: 'minmax(0,1fr) minmax(0,1fr)', gap: '2px', height: '100%', minHeight: 0 },
   l: { display: 'flex', flexDirection: 'column', gap: space.s3, minHeight: 0, padding: space.s5 },
-  r: { display: 'flex', flexDirection: 'column', gap: space.s4, minHeight: 0, overflowY: 'auto', padding: space.s5, backgroundColor: color.side },
+  r: { display: 'flex', flexDirection: 'column', gap: space.s4, minHeight: 0, overflowY: 'auto', padding: space.s5, backgroundColor: color.bg },
   t: { display: 'flex', alignItems: 'center', justifyContent: 'space-between' },
   dim: { color: color.text2, fontSize: size.sm },
-  name: { margin: 0, fontSize: size.xl, fontWeight: 700, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' },
+  name: { margin: 0, fontSize: size.xl, fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' },
   sub: { margin: 0, marginTop: space.s1, fontSize: size.sm, color: color.text2 },
-  num: { height: '64px', display: 'flex', alignItems: 'center', gap: space.s4, paddingInline: space.s5, backgroundColor: { default: color.accent, ':hover': color.accentHover }, color: color.onColour, fontSize: size.xl, fontWeight: 700, textDecoration: 'none' },
+  num: { height: '64px', display: 'flex', alignItems: 'center', gap: space.s4, paddingInline: space.s5, backgroundColor: { default: color.accent, ':hover': color.accentHover }, color: color.onColour, fontSize: size.xl, fontWeight: 600, textDecoration: 'none' },
   numOff: { backgroundColor: { default: color.raised2, ':hover': color.raised3 }, color: color.text2 },
   key: { height: '24px', minWidth: '24px', display: 'grid', placeItems: 'center', backgroundColor: color.shade, fontSize: size.sm },
   grow: { flexGrow: 1, minWidth: 0 },

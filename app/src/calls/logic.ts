@@ -141,13 +141,11 @@ export function reasonHead(r: Raw, type = 'seller') {
   return yrs ? `Owned for ${yrs} years` : rs[0] || "On today's list"; }
 
 // facts from NSW government data (js/02 extraRows)
+// Block size and building work (pool etc) removed (Hayden, 14 Dec: we will never have those)
 export function extraFacts(r: Raw) {
   const e = r.extra || {}, out: [string, string, string, boolean][] = [], yr = (d: string) => d ? String(d).slice(0, 4) : '', mon = (d: string) => { const x = new Date(String(d).slice(0, 10) + 'T12:00:00Z'); return isNaN(+x) ? '' : x.toLocaleString('en-AU', { month: 'short', year: 'numeric', timeZone: 'UTC' }); };
-  if (e.lv) { const ch = e.lv_old && e.lv_old !== e.lv ? Math.round((e.lv / e.lv_old - 1) * 100) : null; out.push(['Land value', price2(e.lv), ch != null ? `${ch >= 0 ? '+' : ''}${ch}% since ${yr(e.lv_old_d)}` : '', (ch || 0) > 0]); }
-  if (e.area) out.push(['Block', `${Math.round(e.area).toLocaleString()} m²`, e.split ? `could be split, min ${e.min_lot} m²` : (e.zone ? 'zoned ' + String(e.zone).split(' ')[0] : ''), !!e.split]);
-  if (e.rent) out.push(['Rent guide', `$${e.rent}/wk`, `${e.rent_beds && /^\d$/.test(e.rent_beds) ? e.rent_beds + ' bed ' : ''}${/^\d+\//.test(r.street_address || '') ? 'units' : 'houses'} nearby`, false]);
-  if (e.cdc) { const w = String(e.cdc.what || '').split(';')[0].trim() || 'Building work'; out.push([w, mon(e.cdc.d), /approv|determin|issued/i.test(e.cdc.status || '') ? 'approved' : String(e.cdc.status || 'lodged').toLowerCase(), true]); }
-  if (e.lease) out.splice(1, 0, ['Rental', 'Rented out', `leased through ${e.lease}`, true]);
+  if (e.rent) out.push(['Rent guide', `$${e.rent}/wk`, '', false]);
+  if (e.lease) out.unshift(['Status', 'Rented', String(e.lease), true]);   // short status, agency underneath; Land value removed (Hayden, 14 Dec)
   if (e.heritage && out.length < 4) out.push(['Heritage', 'Yes', String(e.heritage).slice(0, 30), false]);
   return out.slice(0, 4); }
 

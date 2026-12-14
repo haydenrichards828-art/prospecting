@@ -111,7 +111,7 @@ export const stepCal = (f: Flow, s: Step) => { const d = dueAt(s); if (!d) retur
 // on a phone, tabs that have an icon show only the icon (Hayden's pick, 14 Dec)
 export function Tabs<T extends string>({ items, on, set }: { items: { v: T; label: string; n?: number; icon?: string }[]; on: T; set: (v: T) => void }) {
   return <div role="tablist" {...stylex.props(u.tabs)}>{items.map(x => <button key={x.v} role="tab" aria-selected={x.v === on} aria-label={x.label} title={x.label} {...stylex.props(u.tab, x.v === on && u.tabOn)} onClick={() => set(x.v)}>
-    {x.icon && <span {...stylex.props(u.tabIcon)}><Icon name={x.icon} px={18} /></span>}<span {...stylex.props(!!x.icon && u.tabWord)}>{x.label}</span>{x.n != null && x.n > 0 && <span {...stylex.props(u.tabN, x.v === on && u.tabNOn, !!x.icon && u.tabWord)}>{x.n}</span>}</button>)}</div>;
+    {x.icon && <span {...stylex.props(u.tabIcon)}><Icon name={x.icon} px={16} /></span>}<span {...stylex.props(!!x.icon && u.tabWord)}>{x.label}</span>{x.n != null && x.n > 0 && <span {...stylex.props(u.tabN, x.v === on && u.tabNOn, !!x.icon && u.tabWord)}>{x.n}</span>}</button>)}</div>;
 }
 
 // Linear's status circles: dashed for waiting, empty for ready, half for needs a file, filled for done, stuck and skipped
@@ -162,7 +162,7 @@ export function Pills<T extends string>({ items, on, set }: { items: { v: T; lab
 export const Group = ({ k, label, n, open, onToggle, add }: { k?: Look; label: string; n: number; open?: boolean; onToggle?: () => void; add?: () => void }) =>
   <div {...stylex.props(u.group)}>
     <button {...stylex.props(u.groupBtn)} onClick={onToggle} aria-expanded={open}>
-      {onToggle && <span {...stylex.props(u.caret, !open && u.caretShut)}><Icon name="down" px={12} /></span>}
+      {onToggle && <span {...stylex.props(u.caret, !open && u.caretShut)}><Icon name="down" px={14} /></span>}
       {k && <StatusIcon k={k} />}<b {...stylex.props(u.groupName)}>{label}</b><span {...stylex.props(u.groupN)}>{n}</span></button>
     {add && <button {...stylex.props(u.groupAdd)} aria-label={`Add to ${label}`} onClick={add}><Icon name="plus" px={14} /></button>}
   </div>;
@@ -170,7 +170,7 @@ export const Avatar = ({ name, px = 18 }: { name?: string; px?: number }) => { i
   let h = 0; for (const c of name) h = (h * 31 + c.charCodeAt(0)) % 5;
   return <span {...stylex.props(u.av, u[('av' + h) as 'av0'])} style={{ width: px, height: px, fontSize: px * 0.48 }} title={name}>{name.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]!.toUpperCase()).join('')}</span>; };
 export const Chip = ({ icon, children, tone }: { icon?: string; children: ReactNode; tone?: 'warn' | 'bad' }) =>
-  <span {...stylex.props(u.chip, tone === 'warn' && u.chipWarn, tone === 'bad' && u.chipBad)}>{icon && <Icon name={icon} px={12} />}{children}</span>;
+  <span {...stylex.props(u.chip, tone === 'warn' && u.chipWarn, tone === 'bad' && u.chipBad)}>{icon && <Icon name={icon} px={14} />}{children}</span>;
 
 // one step as a Linear issue row: status, name, then on the right where it is, who, and when it's due
 export function StepRow({ f, s, place, on, onOpen }: { f: Flow; s: Step; place?: boolean; on?: boolean; onOpen: () => void }) {
@@ -247,12 +247,12 @@ export const u = stylex.create({
   calLate: { backgroundColor: color.late, color: color.onColour }, calDone: { backgroundColor: color.raised2, color: color.text3 }, calNone: { backgroundColor: color.raised2, color: color.text3 },
   calD: { display: 'block', fontSize: size.md, lineHeight: '20px' }, calDNone: { color: color.text3 },
   tabs: { display: 'flex', gap: '2px', minWidth: 0, flexGrow: 1 },
-  tab: { flexGrow: 1, flexBasis: 0, minWidth: 0, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: space.s2, height: '36px', paddingInline: space.s3, borderWidth: 0, backgroundColor: { default: color.surface, ':hover': color.hover }, color: color.text2, fontSize: size.sm, fontWeight: 700, fontFamily: 'inherit', cursor: 'pointer', whiteSpace: 'nowrap' },
+  tab: { flexGrow: 1, flexBasis: 0, minWidth: 0, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: space.s2, height: '36px', paddingInline: space.s3, borderWidth: 0, backgroundColor: { default: color.surface, ':hover': color.hover }, color: color.text2, fontSize: size.sm, fontWeight: 600, fontFamily: 'inherit', cursor: 'pointer', whiteSpace: 'nowrap' },
   tabOn: { backgroundColor: { default: color.raised2, ':hover': color.raised3 }, color: color.text1 },
   tabIcon: { display: { default: 'none', '@media (max-width: 700px)': 'grid' }, placeItems: 'center' },
   tabWord: { display: { default: 'inline', '@media (max-width: 700px)': 'none' } },
   tabN: { color: color.text3, fontWeight: 600 }, tabNOn: { color: color.text2 },
-  cell: { width: '100%', height: '100%', minHeight: '36px', display: 'grid', placeItems: 'center', borderWidth: 0, color: color.onColour, fontSize: size.xs, fontWeight: 700, fontFamily: 'inherit', cursor: 'pointer', whiteSpace: 'nowrap', paddingInline: space.s2 },
+  cell: { width: '100%', height: '100%', minHeight: '36px', display: 'grid', placeItems: 'center', borderWidth: 0, color: color.onColour, fontSize: size.xs, fontWeight: 600, fontFamily: 'inherit', cursor: 'pointer', whiteSpace: 'nowrap', paddingInline: space.s2 },
   c_done: { backgroundColor: color.done }, c_ready: { backgroundColor: color.accent }, c_needsfile: { backgroundColor: color.warn }, c_stuck: { backgroundColor: color.late }, c_late: { backgroundColor: color.late },
   c_waiting: { backgroundColor: color.raised2, color: color.text2, cursor: 'default' }, c_skipped: { backgroundColor: color.raised2, color: color.text3 },
   popShade: { position: 'fixed', inset: 0, zIndex: 70 },
@@ -283,7 +283,7 @@ export const u = stylex.create({
   chip: { display: { default: 'inline-flex', '@media (max-width: 700px)': 'none' }, alignItems: 'center', gap: space.s2, height: '22px', paddingInline: space.s3, borderWidth: '1px', borderStyle: 'solid', borderColor: color.line, borderRadius: '11px', color: color.text2, fontSize: size.xs, fontWeight: 500, whiteSpace: 'nowrap', maxWidth: '220px', overflow: 'hidden', textOverflow: 'ellipsis', flexShrink: 0 },
   chipWarn: { color: color.warnText }, chipBad: { color: color.badText },
   due: { fontSize: size.xs, color: color.text3, width: '64px', textAlign: 'right', flexShrink: 0, whiteSpace: 'nowrap' }, dueLate: { color: color.badText, fontWeight: 600 },
-  av: { borderRadius: '50%', display: 'grid', placeItems: 'center', flexShrink: 0, color: color.onColour, fontWeight: 700, lineHeight: 1 },
+  av: { borderRadius: '50%', display: 'grid', placeItems: 'center', flexShrink: 0, color: color.onColour, fontWeight: 600, lineHeight: 1 },
   av0: { backgroundColor: color.raised2, color: color.text1 }, av1: { backgroundColor: color.raised2, color: color.text1 }, av2: { backgroundColor: color.raised2, color: color.text1 }, av3: { backgroundColor: color.raised2, color: color.text1 }, av4: { backgroundColor: color.raised2, color: color.text1 },
   avEmpty: { borderRadius: '50%', display: 'grid', placeItems: 'center', flexShrink: 0, borderWidth: '1px', borderStyle: 'dashed', borderColor: color.text4, color: color.text4, boxSizing: 'border-box' },
   // side panel and modal

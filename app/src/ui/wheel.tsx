@@ -26,9 +26,9 @@ const s = stylex.create({
   hourWide: { flex: '1.5' }, off: { opacity: 0.25 },
   pad: { display: 'block', height: '72px' },
   item: { height: '36px', lineHeight: '36px', textAlign: 'center', scrollSnapAlign: 'center', fontSize: '15px', color: color.text3, cursor: 'pointer', whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums', userSelect: 'none' },
-  on: { color: color.text1, fontWeight: 700 },
+  on: { color: color.text1, fontWeight: 600 },
   bar: { display: 'flex', gap: '2px', marginTop: space.s1 },
-  btn: { height: '44px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: space.s2, borderWidth: 0, fontSize: size.md, fontWeight: 700, fontFamily: 'inherit', cursor: 'pointer' },
+  btn: { height: '44px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: space.s2, borderWidth: 0, fontSize: size.md, fontWeight: 600, fontFamily: 'inherit', cursor: 'pointer' },
   skip: { paddingInline: space.s4, backgroundColor: { default: color.raised2, ':hover': color.raised3 }, color: color.text1 },
   go: { flexGrow: 1, backgroundColor: { default: color.accent, ':hover': color.accentHover }, color: color.onColour },
 });
@@ -91,7 +91,7 @@ export function TimeWheel({ at, title, iso, day, auto, fresh, past, allDay, labe
       </div>
       {!auto && <div {...stylex.props(s.bar)}>
         {onSkip && <button {...stylex.props(s.btn, s.skip)} aria-label="Book it, no time yet" title="Book it, add the time later" onClick={() => onSkip(d)}><Icon name="skip" px={16} />No time</button>}
-        <button {...stylex.props(s.btn, s.go)} onClick={save}><Icon name="check" px={18} />{label} {dayTxt(d)}, {hl(+h, +mi)}</button></div>}
+        <button {...stylex.props(s.btn, s.go)} onClick={save}><Icon name="check" px={16} />{label} {dayTxt(d)}, {hl(+h, +mi)}</button></div>}
     </div></>;
 }
 export const toISO = sydToISO;

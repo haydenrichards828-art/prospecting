@@ -97,7 +97,7 @@ export function AddPerson({ kind: k0, side: s0 = 'seller', fill, allTags = [], o
     <datalist id="ad_tl">{allTags.map(t => <option key={t} value={t} />)}</datalist>
     {tags.length > 0 && <div {...stylex.props(a.chips, a.wrap)}>{tags.map((t, i) => <button key={t} type="button" {...stylex.props(a.tagX)} aria-label={'Remove tag ' + t} onClick={() => setTags(tags.filter((_, j) => j !== i))}><Tag kind="buyer">{t} ×</Tag></button>)}</div>}</div>;
   return <Sheet title="Add a person" onClose={onClose}>
-    <div role="tablist" aria-label="What are they" {...stylex.props(a.kinds)}>{KINDS.map(([k, l, ic]) => <button key={k} role="tab" type="button" aria-selected={k === kind} {...stylex.props(a.kind, k === kind && a.kindOn)} onClick={() => setKind(k)}><Icon name={ic} px={18} /><span>{l}</span></button>)}</div>
+    <div role="tablist" aria-label="What are they" {...stylex.props(a.kinds)}>{KINDS.map(([k, l, ic]) => <button key={k} role="tab" type="button" aria-selected={k === kind} {...stylex.props(a.kind, k === kind && a.kindOn)} onClick={() => setKind(k)}><Icon name={ic} px={16} /><span>{l}</span></button>)}</div>
     {kind === 'lead' && <Chips items={[['seller', 'Selling'], ['buyer', 'Buying'], ['both', 'Both']] as ['seller' | 'buyer' | 'both', string][]} on={side} pick={setSide} label="Selling or buying" />}
     <div {...stylex.props(a.body)}>
       <Field f="name" err={err}><input ref={nameRef} {...stylex.props(a.input)} autoComplete="off" placeholder="Name" aria-label="Name" value={name} onChange={e => setName(e.target.value)} /></Field>
@@ -147,7 +147,7 @@ const a = stylex.create({
   hitOn: { backgroundColor: color.selected }, warn: { color: color.warnText },
   err: { fontSize: size.sm, color: color.onColour, backgroundColor: color.bad, paddingInline: space.s4, paddingBlock: space.s2 },
   whenBtn: { display: 'flex', alignItems: 'center', gap: space.s3, cursor: 'pointer', textAlign: 'left', color: color.text2 },
-  go: { height: '48px', marginTop: space.s2, borderWidth: 0, backgroundColor: { default: color.accent, ':hover': color.accentHover, ':disabled': color.raised2 }, color: color.onColour, fontSize: size.md, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' },
+  go: { height: '48px', marginTop: space.s2, borderWidth: 0, backgroundColor: { default: color.accent, ':hover': color.accentHover, ':disabled': color.raised2 }, color: color.onColour, fontSize: size.md, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' },
 });
 
 // every Add button opens the one form with the matching choice picked (js/18: addPerson2, quickAdd2, openAddPipe, leadMove6)
