@@ -302,14 +302,14 @@ export function LeadFilterButton({ leads }: { leads: Lead[] }) { useLF(); const 
 
 const LONG = 14;
 const bw = stylex.create({
-  gap: { height: space.s4, flexShrink: 0 }, matches: { marginTop: space.s3, display: 'flex', flexDirection: 'column', gap: space.s2 }, mLab: { fontSize: size.sm, fontWeight: 600, color: color.text2 }, alsoWrap: { paddingInline: space.s5 },
+  gap: { height: space.s4, flexShrink: 0 }, matches: { marginTop: space.s3, display: 'flex', flexDirection: 'column', gap: space.s2 }, mLab: { fontSize: size.sm, fontWeight: 600, color: color.text2 }, alsoWrap: { paddingInline: space.s5, paddingTop: space.s2 },
   strip2: { display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '2px' }, wrap0: { cursor: 'pointer' },
-  also: { alignSelf: 'flex-start', display: 'inline-flex', alignItems: 'center', gap: space.s2, height: '28px', paddingInline: 0, borderWidth: 0, backgroundColor: 'transparent', color: { default: color.accentText, ':hover': color.text1 }, fontFamily: 'inherit', fontSize: size.sm, fontWeight: 600, cursor: 'pointer' },
-  long: { width: '100%', display: 'flex', alignItems: 'flex-start', gap: space.s3, marginTop: '2px', paddingInline: space.s4, paddingBlock: space.s3, borderWidth: 0, backgroundColor: { default: color.surface, ':hover': color.hover }, color: color.text1, fontFamily: 'inherit', fontSize: size.sm, lineHeight: 1.45, textAlign: 'left', cursor: 'pointer' },
+  also: { width: '100%', height: '36px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: space.s2, borderWidth: 0, backgroundColor: { default: color.surface, ':hover': color.hover }, color: color.accentText, fontFamily: 'inherit', fontSize: size.sm, fontWeight: 600, cursor: 'pointer' },   // a full row like Start a task
+  long: { width: '100%', minHeight: '44px', display: 'flex', alignItems: 'center', gap: space.s3, marginTop: '2px', paddingInline: space.s4, paddingBlock: space.s3, borderWidth: 0, backgroundColor: { default: color.surface, ':hover': color.hover }, color: color.text1, fontFamily: 'inherit', fontSize: size.sm, lineHeight: 1.45, textAlign: 'left', cursor: 'pointer' },
   longI: { flexShrink: 0, display: 'flex', paddingTop: '2px' },
   longT: { minWidth: 0, display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' }, wrap: { marginTop: '2px', cursor: 'pointer' },
   strip: { display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: '2px' },
-  cell: { height: '48px', minWidth: 0, display: 'flex', alignItems: 'center', gap: space.s3, paddingInline: space.s4, borderWidth: 0, backgroundColor: { default: color.surface, ':hover': color.hover }, color: color.text1, fontFamily: 'inherit', fontSize: size.sm, fontWeight: 600, cursor: 'pointer', textAlign: 'left' },
+  cell: { height: '48px', justifyContent: 'center', minWidth: 0, display: 'flex', alignItems: 'center', gap: space.s3, paddingInline: space.s4, borderWidth: 0, backgroundColor: { default: color.surface, ':hover': color.hover }, color: color.text1, fontFamily: 'inherit', fontSize: size.sm, fontWeight: 600, cursor: 'pointer', textAlign: 'left' },
   cellAdd: { color: color.accentText },
   cellV: { minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', display: 'flex', alignItems: 'center' },
   adds: { display: 'flex', gap: '2px' }, addsGap: { marginTop: '2px' },

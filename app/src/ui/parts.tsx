@@ -184,7 +184,7 @@ const p = stylex.create({
   nameRow: { display: 'flex', alignItems: 'center', gap: space.s3 },
   name: { fontSize: size.xl, fontWeight: 600, letterSpacing: '-0.02em', margin: 0, flexGrow: 1 },
   tags: { display: 'flex', gap: space.s2, marginBlock: space.s2 },
-  tag: { display: 'inline-flex', alignItems: 'center', gap: space.s2, height: '22px', paddingInline: space.s3, borderRadius: radius.control, backgroundColor: color.surface, fontSize: size.xs, fontWeight: 600, color: color.text2 },
+  tag: { display: 'inline-flex', alignItems: 'center', gap: space.s2, height: '22px', paddingInline: space.s3, borderRadius: radius.control, backgroundColor: color.raised2, fontSize: size.xs, fontWeight: 600, color: color.text2 },
   dot: (c: string) => ({ width: '6px', height: '6px', borderRadius: '3px', backgroundColor: c }),
   role: { color: color.warnText },
   sub: { color: color.text2, fontSize: size.md },
@@ -335,7 +335,7 @@ export type TagKind = 'seller' | 'buyer' | 'both' | 'plain';
 // Tags (Hayden, 13 Dec, pick D1, then the Linear way): a grey pill with a coloured dot and the name, in a row under the
 // address. Two show in full; more than that fold into one pill with their dots overlapping and "+3 tags".
 const g = stylex.create({
-  tag: { display: 'inline-flex', alignItems: 'center', gap: '6px', height: '22px', paddingLeft: '8px', paddingRight: '9px', borderRadius: '11px', backgroundColor: color.raised2,
+  tag: { display: 'inline-flex', alignItems: 'center', gap: '6px', height: '22px', paddingLeft: '8px', paddingRight: '9px', borderRadius: 0, backgroundColor: color.raised2,
     color: color.text1, fontSize: size.xs, fontWeight: 600, whiteSpace: 'nowrap', flexShrink: 0 },
   dot: { width: '8px', height: '8px', borderRadius: '50%', flexShrink: 0 },
   stackDot: { boxShadow: `0 0 0 1.5px ${color.raised2}`, marginLeft: '-3px' },
@@ -409,10 +409,10 @@ export const Empty = ({ line, action, onClick }: { line: string; action: string;
 const lb = stylex.create({
   price: { fontSize: size.xl, fontWeight: 600, letterSpacing: '-0.02em', fontVariantNumeric: 'tabular-nums' },
   strip: { display: 'flex', gap: '2px' },
-  cellWide: { flexGrow: 2.2 },
-  cell: { flexGrow: 1, flexBasis: 0, minWidth: 0, height: '52px', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: space.s1, backgroundColor: color.surface, color: color.text3, fontSize: size.md },
-  val: { color: color.text1, fontWeight: 600, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' },
-  row: { display: 'flex', alignItems: 'center', gap: space.s3, minHeight: '36px', paddingInline: space.s4, marginTop: '2px', backgroundColor: color.surface, fontSize: size.md },
+  cellWide: { flexGrow: 2.2 }, ic: { flexShrink: 0, display: 'flex', color: color.text2 },
+  cell: { flexGrow: 1, flexBasis: 0, minWidth: 0, height: '48px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: space.s3, paddingInline: space.s3, backgroundColor: color.surface, color: color.text1, fontSize: size.sm },   // icon beside the value, like Selling's boxes (Hayden, 14 Dec: cohesive)
+  val: { minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', color: color.text1, fontWeight: 600, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' },
+  row: { display: 'flex', alignItems: 'center', gap: space.s3, minHeight: '44px', paddingInline: space.s4, marginTop: '2px', backgroundColor: color.surface, fontSize: size.sm },
   where: { boxShadow: `inset 3px 0 0 ${color.lead}`, color: color.text1 },
   must: { boxShadow: `inset 3px 0 0 ${color.win}`, color: color.text1 },
   wi: { color: color.leadText, display: 'flex' }, mi: { color: color.winText, display: 'flex' },
@@ -422,7 +422,7 @@ export function BuyStrip({ b, noPrice }: { b: Buy; noPrice?: boolean }) {
   // the budget sits in the strip with the rooms, not as a big heading; land size dropped (Hayden, 14 Dec)
   const cells = [b.price && !noPrice && ['tag', b.price.replace(/^\$?([\d.]+)([mk]) to \$([\d.]+)\2$/, '$$$1 to $3$2')], b.beds && ['bed', `${b.beds}+`], b.baths && ['bath', `${b.baths}+`], b.cars && ['car', `${b.cars}+`], b.type && ['house', b.type]].filter(Boolean) as [string, string][];
   return <>
-    {cells.length > 0 && <div {...stylex.props(lb.strip)}>{cells.map(([i, v]) => <div key={i} {...stylex.props(lb.cell, i === 'tag' && lb.cellWide)}><Icon name={i} /><span {...stylex.props(lb.val)}>{v}</span></div>)}</div>}
+    {cells.length > 0 && <div {...stylex.props(lb.strip)}>{cells.map(([i, v]) => <div key={i} {...stylex.props(lb.cell, i === 'tag' && lb.cellWide)}><span {...stylex.props(lb.ic)}><Icon name={i} px={16} /></span><span {...stylex.props(lb.val)}>{v}</span></div>)}</div>}
     {b.suburbs && b.suburbs.length > 0 && <div {...stylex.props(lb.row, lb.where)}><span {...stylex.props(lb.wi)}><Icon name="pin" /></span>{b.suburbs.join(', ')}</div>}
     {(b.musts || []).map(m => <div key={m} {...stylex.props(lb.row, lb.must)}><span {...stylex.props(lb.mi)}><Icon name="check" /></span>{m}</div>)}
   </>;
