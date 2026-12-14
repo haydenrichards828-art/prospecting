@@ -99,7 +99,7 @@ function CallOne({ c, onLead }: { c: Calls; onLead: (id: number) => void }) {
           : !r.phone ? <div {...stylex.props(s.call, s.callNone)}>No phone number yet</div>
           : <a ref={callRef} {...stylex.props(s.call)} href={'tel:' + telOf(r.phone)} onClick={dial}><Icon name="phone" px={16} />{probate ? 'Solicitor ' : ''}{fmtPh(r.phone)}</a>}
         {r.phone2 && !probate && <a {...stylex.props(s.call, s.call2)} href={'tel:' + telOf(r.phone2)} onClick={dial}><Icon name="phone" px={16} />{fmtPh(r.phone2)}</a>}
-        {!probate && <button {...stylex.props(s.id4)} title="Copy the address, open iD4me, then copy the number there" aria-label="Find the number on iD4me" onClick={() => { openId4me([r.street_address, r.suburb].filter(Boolean).join(', ')); setId4(true); }}><span>iD4me</span></button>}
+        {!probate && <button {...stylex.props(s.id4)} title="Copy the address, open iD4me, then copy the number there" aria-label="Find the number on iD4me" onClick={() => { openId4me([r.street_address, r.suburb].filter(Boolean).join(', ')); setId4(true); }}><Icon name="search" px={16} /><span>iD4me</span></button>}
       </div>
       {why.length > 0 && <div {...stylex.props(s.strip)}>{why.map(w => <div key={w.text} {...stylex.props(s.reason)} title={w.text}><span {...stylex.props(s.tile)}><Icon name={w.icon} px={14} /></span><span {...stylex.props(s.grow)}>{w.text}</span>
         {w.level !== 'Note' && <span {...stylex.props(s.blocks)} role="img" aria-label={w.level === 'Strong' ? 'Strong sign' : w.level === 'Medium' ? 'Some sign' : 'Weak sign'}>{[0, 1, 2].map(k => <i key={k} {...stylex.props(s.block, k < STRENGTH[w.level] && s.blockOn)} />)}</span>}</div>)}</div>}
@@ -219,7 +219,7 @@ function ValueCell({ r }: { r: Raw }) {
     <span {...stylex.props(s.cellL)}>Value</span><b {...stylex.props(s.cellV, !r.value_est && s.add)}>{r.value_est ? price2(r.value_est) : 'Add'}</b>{r.value_est && r.value_at && <em {...stylex.props(s.cellS)}>Set {dayMon(r.value_at)}</em>}</button>;
 }
 const Sec = ({ icon, tone, title, n, children }: { icon: string; tone: 'accent' | 'win' | 'later' | 'lead'; title: string; n?: number; children: React.ReactNode }) =>
-  <section {...stylex.props(s.sec)}><span {...stylex.props(s.secHead)}>{title}{n !== undefined && n > 3 && <span {...stylex.props(s.dim)}>{n}</span>}</span>{children}</section>;
+  <section {...stylex.props(s.sec)}><span {...stylex.props(s.secHead)}><i {...stylex.props(s.secTile, s[tone])}><Icon name={icon} px={14} /></i>{title}{n !== undefined && n > 3 && <span {...stylex.props(s.dim)}>{n}</span>}</span>{children}</section>;
 
 // ---- the list: pick who to call (js/02 drawList2, js/22 the rail as one list with dropdowns) ----
 const R22 = 'dp_r22';
