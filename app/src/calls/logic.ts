@@ -144,7 +144,7 @@ export function reasonHead(r: Raw, type = 'seller') {
 // Block size and building work (pool etc) removed (Hayden, 14 Dec: we will never have those)
 export function extraFacts(r: Raw) {
   const e = r.extra || {}, out: [string, string, string, boolean][] = [], yr = (d: string) => d ? String(d).slice(0, 4) : '', mon = (d: string) => { const x = new Date(String(d).slice(0, 10) + 'T12:00:00Z'); return isNaN(+x) ? '' : x.toLocaleString('en-AU', { month: 'short', year: 'numeric', timeZone: 'UTC' }); };
-  if (e.rent) out.push(['Rent guide', `$${e.rent}/wk`, e.rent_beds && /^\d$/.test(e.rent_beds) ? e.rent_beds + ' bed' : '', false]);
+  if (e.rent) out.push(['Rent guide', `$${e.rent}/wk`, '', false]);
   if (e.lease) out.unshift(['Status', 'Rented', String(e.lease), true]);   // short status, agency underneath; Land value removed (Hayden, 14 Dec)
   if (e.heritage && out.length < 4) out.push(['Heritage', 'Yes', String(e.heritage).slice(0, 30), false]);
   return out.slice(0, 4); }
