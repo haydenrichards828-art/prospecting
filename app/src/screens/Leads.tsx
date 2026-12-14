@@ -236,6 +236,9 @@ export function LeadPanel({ l, store, onClose: close, ctx, onOpen }: { l: Lead; 
         {fact === 'buy' ? <BuyEdit value={buyRaw} onCancel={() => setFact(null)} onSave={b => saveFact({ buy: b }, { wants: Object.keys(b).length ? 'Edited' : undefined })} />
           : l.buy ? <div {...stylex.props(bw.wrap0)} role="button" tabIndex={0} aria-label="Edit what they want to buy" onClick={() => setFact('buy')} onKeyDown={e => { if (e.key === 'Enter') setFact('buy'); }}><BuyStrip b={l.buy} /></div>
           : <button type="button" {...stylex.props(bw.long, bw.cellAdd)} onClick={() => setFact('buy')}><span {...stylex.props(bw.longI)}><Icon name="plus" px={16} /></span><span {...stylex.props(bw.longT)}>What they want</span></button>}
+        {/* matching homes sit inside Buying, right under what they want (Hayden, 14 Dec) */}
+        {!isDemo() && hasCriteria(r1.buy) && fact !== 'buy' && <div {...stylex.props(bw.matches)}><span {...stylex.props(bw.mLab)}>Matching Dignam homes</span><Matches list={matches} fresh={fresh} loaded={listings.length > 0}
+      sms={r1.phone ? m => smsLink(r1.phone, pitch(r1, m.t)) : undefined} onNo={noToHome} /></div>}
       </Section>}
   </>;
   return <Panel>
@@ -250,8 +253,6 @@ export function LeadPanel({ l, store, onClose: close, ctx, onOpen }: { l: Lead; 
     {!buyer && !buying && <div {...stylex.props(bw.alsoWrap)}><button type="button" {...stylex.props(bw.also)} onClick={() => setFact('buy')}><Icon name="plus" px={14} />Also buying</button></div>}
     <div {...stylex.props(bw.gap)} />
     {buySec}
-    {!isDemo() && hasCriteria(r1.buy) && fact !== 'buy' && <Section title="Matching Dignam homes"><Matches list={matches} fresh={fresh} loaded={listings.length > 0}
-      sms={r1.phone ? m => smsLink(r1.phone, pitch(r1, m.t)) : undefined} onNo={noToHome} /></Section>}
     <div {...stylex.props(bw.gap)} />
     <LeadTasks address={[l.address, l.suburb].filter(Boolean).join(', ')} property_id={store?.raw(l.id)?.property_id ?? null} />
     <Section title="Notes"><NotesPanel notes={l.notes || []} urls={urls} onAdd={addNote} onEdit={editNote} onDelete={deleteNote} onFiles={addFiles} onRemoveFile={removeFile} /></Section>
@@ -301,7 +302,7 @@ export function LeadFilterButton({ leads }: { leads: Lead[] }) { useLF(); const 
 
 const LONG = 14;
 const bw = stylex.create({
-  gap: { height: space.s4, flexShrink: 0 }, alsoWrap: { paddingInline: space.s5 },
+  gap: { height: space.s4, flexShrink: 0 }, matches: { marginTop: space.s3, display: 'flex', flexDirection: 'column', gap: space.s2 }, mLab: { fontSize: size.sm, fontWeight: 600, color: color.text2 }, alsoWrap: { paddingInline: space.s5 },
   strip2: { display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '2px' }, wrap0: { cursor: 'pointer' },
   also: { alignSelf: 'flex-start', display: 'inline-flex', alignItems: 'center', gap: space.s2, height: '28px', paddingInline: 0, borderWidth: 0, backgroundColor: 'transparent', color: { default: color.accentText, ':hover': color.text1 }, fontFamily: 'inherit', fontSize: size.sm, fontWeight: 600, cursor: 'pointer' },
   long: { width: '100%', display: 'flex', alignItems: 'flex-start', gap: space.s3, marginTop: '2px', paddingInline: space.s4, paddingBlock: space.s3, borderWidth: 0, backgroundColor: { default: color.surface, ':hover': color.hover }, color: color.text1, fontFamily: 'inherit', fontSize: size.sm, lineHeight: 1.45, textAlign: 'left', cursor: 'pointer' },
