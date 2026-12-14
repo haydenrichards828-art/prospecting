@@ -2,6 +2,7 @@
 // what matters at each stage as tiles, the result buttons (negative left, positive right), where the deal came from, and
 // the appraisal result form (js/39 apprEdit39, set_appraisal). Same requests as the current app.
 import * as stylex from '@stylexjs/stylex';
+import { DateField } from './datefield';
 import { useState } from 'react';
 import { color, size, space } from '../tokens.stylex';
 import { Section, Facts, Results, Menu, Sheet, useAsk, type Fact, type Meaning } from './parts';
@@ -106,9 +107,9 @@ function ApprForm({ x, p, onClose, onSaved }: { x: Raw; p?: Raw; onClose: () => 
       <input {...stylex.props(d.input, bad === 'expect_price' && d.bad)} inputMode="decimal" autoComplete="off" placeholder="They hope for" aria-label="They hope for" value={hope} onChange={e => setHope(e.target.value)} /></div>
     <span {...stylex.props(d.lab)}>Deciding by</span>
     <div {...stylex.props(d.chips)}>{dd.map(([l, n]) => <button key={l} type="button" {...stylex.props(d.chip, ddOn === n && d.chipOn)} onClick={() => { setDdOn(n); setDec(addDaysKey(n)); }}>{l}</button>)}
-      <input type="date" {...stylex.props(d.input, d.date)} aria-label="Deciding by" value={dec} onChange={e => { setDec(e.target.value); setDdOn(null); }} /></div>
+      <DateField sx={[d.input, d.date]} future label="Deciding by" value={dec} onChange={v => { setDec(v); setDdOn(null); }} /></div>
     <span {...stylex.props(d.lab)}>Appraised on</span>
-    <input type="date" {...stylex.props(d.input)} aria-label="Appraised on" max={todayK()} value={on} onChange={e => setOn(e.target.value)} />
+    <DateField sx={d.input} label="Appraised on" past value={on} onChange={v => setOn(v > todayK() ? todayK() : v)} />
     <div {...stylex.props(d.pair)}><button {...stylex.props(d.grey)} onClick={onClose}>Cancel</button><button {...stylex.props(d.go)} disabled={busy} onClick={save}>{busy ? 'Saving…' : 'Save'}</button></div>
   </Sheet>;
 }

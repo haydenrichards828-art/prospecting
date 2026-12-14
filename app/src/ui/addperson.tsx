@@ -2,6 +2,7 @@
 // Sold), then only the details that matter for that show. The same requests as the current app: add_person for To call,
 // save_lead (then lead_note and set_tags) for a lead, add_pipeline (then set_stage for Sold, set_appt for a time).
 import * as stylex from '@stylexjs/stylex';
+import { DateField } from './datefield';
 import { useEffect, useRef, useState } from 'react';
 import { color, size, space } from '../tokens.stylex';
 import { Icon, Sheet, Tag } from './parts';
@@ -110,7 +111,7 @@ export function AddPerson({ kind: k0, side: s0 = 'seller', fill, allTags = [], o
         <div id="ad_hits" role="listbox">{hits.leads.map((l, i) => <button key={'l' + l.id} type="button" {...stylex.props(a.hit, hi === i && a.hitOn)} onClick={() => { onClose(); onOpenLead(l.id); }}><Icon name="lead" /><span>Already a lead: {l.name || l.address}. Open them</span></button>)}
           {hits.props.map((p, i) => <button key={p.id} role="option" type="button" {...stylex.props(a.hit, hi === hits.leads.length + i && a.hitOn)} onClick={() => link(p)}><Icon name="house" /><span><b>{String(p.street_address || '').trim()}, {nice(p.suburb || '')}</b> {p.owner_name || 'Owner not known'}{p.is_lead ? ', already a lead' : ''}</span></button>)}</div></Field>
       {kind === 'callback' && <><div {...stylex.props(a.lab)}><span {...stylex.props(a.labT)}>Call them back in</span><Chips items={LATER.map(([l, m]) => [m, l] as [number, string])} on={whenM} pick={m => { setWhenM(m); setWhen(monthsAhead(m)); setDate(''); }} label="Call them back in" /></div>
-        <input type="date" {...stylex.props(a.input, !!date && a.linked)} aria-label="Or pick a date" value={date} min={todayKey()} onChange={e => { setDate(e.target.value); setWhen(e.target.value ? sydToISO(e.target.value + 'T10:00') : null); setWhenM(null); }} />{noteC}</>}
+        <DateField sx={a.input} onSx={a.linked} future label="Or pick a date" value={date} onChange={v => { setDate(v); setWhen(v ? sydToISO(v + 'T10:00') : null); setWhenM(null); }} />{noteC}</>}
       {kind === 'lead' && side === 'seller' && <>{fuC}<div {...stylex.props(a.two)}>{tfC}{srcC}</div>{tagsC}{noteC}</>}
       {kind === 'lead' && side !== 'seller' && <><div {...stylex.props(a.two)}><input {...stylex.props(a.input)} inputMode="decimal" placeholder="Budget up to" aria-label="Budget up to, like 900k" value={max} onChange={e => setMax(e.target.value)} />
           <div {...stylex.props(a.field)}><input {...stylex.props(a.input)} placeholder="Suburbs they want" aria-label="Suburbs they want" autoComplete="off" value={subQ} onChange={e => setSubQ(e.target.value)} />
