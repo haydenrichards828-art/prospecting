@@ -74,10 +74,16 @@ const fmtPh = (p: string) => { const d = String(p).replace(/\D/g, ''); return d.
 
 // cards stretch so a column shows only whole cards, no gap and no half card at the bottom (Hayden, 13 Dec)
 // cards keep their own height; only the few px left over are shared out so the last one ends at the bottom
-const fit = (el: HTMLElement) => { el.style.removeProperty('--card-h'); const cs = getComputedStyle(el), GAP = parseFloat(cs.rowGap) || 0, top = parseFloat(cs.paddingTop) || 0; const kids = [...el.children].filter(c => (c as HTMLElement).tagName === 'BUTTON' || (c as HTMLElement).getAttribute('role') === 'button') as HTMLElement[];
-  const nat = kids.length ? Math.max(...kids.slice(0, 8).map(c => c.offsetHeight)) : 0, h = el.clientHeight - top; if (!nat) return;
-  const n = Math.max(1, Math.floor((h + GAP) / (nat + GAP))); if (kids.length <= n) return;   // a short column is left as it is
-  el.style.setProperty('--card-h', ((h - (n - 1) * GAP) / n).toFixed(2) + 'px'); };
+// 14 Dec: one card height for the whole board. Each column used to fit on its own and a column whose cards already
+// fitted was skipped, so Leads stretched to the bottom while Appraisals kept smaller cards and a gap. Now every column
+// gets the same height, worked out from the tallest card anywhere and the space a column has.
+const lists = (el: HTMLElement) => { const root = el.closest('[data-col]')?.parentElement; return root ? [...root.querySelectorAll<HTMLElement>('[data-fit]')] : [el]; };
+const kidsOf = (el: HTMLElement) => [...el.children].filter(c => (c as HTMLElement).tagName === 'BUTTON' || (c as HTMLElement).getAttribute('role') === 'button') as HTMLElement[];
+const fit = (el: HTMLElement) => { const all = lists(el); all.forEach(x => x.style.removeProperty('--card-h'));
+  const cs = getComputedStyle(el), GAP = parseFloat(cs.rowGap) || 0, top = parseFloat(cs.paddingTop) || 0, h = el.clientHeight - top;
+  const nat = Math.max(0, ...all.flatMap(x => kidsOf(x).slice(0, 8).map(c => c.offsetHeight))); if (!nat || h <= 0) return;
+  const n = Math.max(1, Math.floor((h + GAP) / (nat + GAP))), ch = ((h - (n - 1) * GAP) / n).toFixed(2) + 'px';
+  all.forEach(x => x.style.setProperty('--card-h', ch)); };
 const fitObs = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(es => es.forEach(e => fit(e.target as HTMLElement))) : null;
 const fitMut = typeof MutationObserver !== 'undefined' ? new MutationObserver(ms => new Set(ms.map(m => m.target as HTMLElement)).forEach(fit)) : null;
 const fitCards = (el: HTMLDivElement | null) => { if (el) { fitObs?.observe(el); fitMut?.observe(el, { childList: true }); } };
@@ -146,7 +152,7 @@ export function Board({ store, pick, setPick, onGo }: { store: LeadStore; pick: 
           <button {...stylex.props(b.tile, how !== OPTS[k][0][0] && b.tileOn, finding(k) && b.narrowHide)} aria-label={'Sort: ' + hl} title={'Sort: ' + hl} aria-haspopup="menu" onClick={e => setMenu({ k, at: e.currentTarget })}><Icon name="sort" /></button>
           <button {...stylex.props(b.tile, b.add, finding(k) && b.narrowHide)} aria-label={'Add to ' + title} title={'Add to ' + title} onClick={() => openAdd(add === 'lead' ? { kind: 'lead', side: 'seller' } : { kind: add as 'appraisal' | 'listed' })}><Icon name="plus" /></button>
         </div>
-        <div ref={fitCards} {...stylex.props(b.list)}>
+        <div ref={fitCards} data-fit {...stylex.props(b.list)}>
           {list.map(c => <CardView key={c.k + c.id} c={c} on={c.k === 'ld' ? pick.lead === c.id && !pick.deal : pick.deal === c.id} lifted={drag.card === c} onOpen={() => { if (!drag.justDropped()) open(c); }} onDown={e => drag.down(e, c)} />)}
           {!list.length && <p {...stylex.props(b.none)}>{q[k] ? 'No one matches' : 'Nothing here yet'}</p>}
         </div>
