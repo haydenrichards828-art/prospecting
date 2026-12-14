@@ -219,25 +219,31 @@ export function LeadPanel({ l, store, onClose: close, ctx, onOpen }: { l: Lead; 
       if (v === 'send') openText(who); else openRefer(who); } }
   return <Panel>
     <PanelTop name={l.name} role={l.role} status={stage[1]} statusColor={stage[2]} address={[l.address, l.suburb].filter(Boolean).join(", ")} spoke={l.spoke} phone={l.phone} followUp={fuLabel} tags={l.tags} onClose={onClose}
-      acts={{ extra: (!deal || deal.stage === 'appraisal') && <TopChip icon="house" label="Appraisal" value={ap.t} onClick={apTap} />,   /* not on a listing or a sale (Hayden, 14 Dec) */ onStatus: at => setMenu({ at, kind: 'stage' }), onRole: at => setMenu({ at, kind: 'role' }), onFollowUp: at => setMenu({ at, kind: 'fu' }), onTag: at => setMenu({ at, kind: 'tag' }), onRemoveTag: removeTag }} tools={<><ToolButton icon={full ? 'shrink' : 'grow'} label={full ? 'Make smaller' : 'Full screen'} menu={false} onClick={toggleFull} /><ToolButton icon="pencil" label="Edit their details" menu={false} on={editing} onClick={() => setEditing(x => !x)} /><ToolButton icon="send" label="Hand over or refer" onClick={at => setMenu({ at, kind: 'pass' })} /></>} />
+      acts={{ extra: l.role !== 'Buyer' && (!deal || deal.stage === 'appraisal') && <TopChip icon="house" label="Appraisal" value={ap.t} onClick={apTap} />,   /* not on a listing or a sale (Hayden, 14 Dec) */ onStatus: at => setMenu({ at, kind: 'stage' }), onRole: at => setMenu({ at, kind: 'role' }), onFollowUp: at => setMenu({ at, kind: 'fu' }), onTag: at => setMenu({ at, kind: 'tag' }), onRemoveTag: removeTag }} tools={<><ToolButton icon={full ? 'shrink' : 'grow'} label={full ? 'Make smaller' : 'Full screen'} menu={false} onClick={toggleFull} /><ToolButton icon="pencil" label="Edit their details" menu={false} on={editing} onClick={() => setEditing(x => !x)} /><ToolButton icon="send" label="Hand over or refer" onClick={at => setMenu({ at, kind: 'pass' })} /></>} />
     {editing && <Section title="Their details"><DetailsForm start={draft || det} onSave={saveDet} onCancel={() => { setEditing(false); setDraft(null); }} onDelete={del} /></Section>}
     {dupes.length > 0 && <div {...stylex.props(dp.box)}>{dupes.map(d => <div key={d.id} {...stylex.props(dp.row)}><span {...stylex.props(dp.t)}><i {...stylex.props(dp.why)}>{d.why}</i> {d.name}</span><button {...stylex.props(dp.btn)} onClick={() => merge(d)}>Merge</button></div>)}</div>}
     {askNode}
     {dealOn && deal && <DealBlock x={deal} p={r1} onBook={at => setMenu({ at, kind: 'appt' })} onTheirPrice={() => setFact('pr')} onPerson={pt => pt ? store?.patch(l.id, pt) : store?.refresh()} />}
-    <Section title="What we know">
-      {/* one strip like the dial screen's facts: an icon and the answer, no words; + when not known yet (Hayden, 14 Dec, option B) */}
-      <div {...stylex.props(bw.strip)}>{([['tf', 'clock', 'Timeframe', l.timeframe], ['mo', 'flag', 'Motivation', l.motivation], ['pr', 'tag', 'Their price', l.theirPrice], ['buy', 'house', 'Wants to buy', l.wants && /\bto \$/.test(l.wants) ? l.wants.replace(/^.* to /, '') : l.wants]] as const).map(([k, ic, lab, v]) =>
-        <button key={k} type="button" title={v ? `${lab}: ${v}` : `Add ${lab.toLowerCase()}`} aria-label={v ? `${lab}: ${v}. Change` : `Add ${lab.toLowerCase()}`} aria-expanded={fact === k}
-          {...stylex.props(bw.cell, !v && bw.cellAdd, fact === k && bw.addOn)} onClick={() => setFact(fact === k ? null : k)}><Icon name={ic} px={16} /><span {...stylex.props(bw.cellV)}>{!v ? <Icon name="plus" px={14} /> : k === 'mo' && v.length > LONG ? <Icon name="check" px={14} /> : v}</span></button>)}</div>
-      {/* a long motivation gets its own line under the strip, all of it, so nothing is cut off (Hayden, 14 Dec) */}
-      {l.motivation && l.motivation.length > LONG && fact !== 'mo' && <button type="button" {...stylex.props(bw.long)} onClick={() => setFact('mo')} aria-label={`Motivation: ${l.motivation}. Change`}><span {...stylex.props(bw.longI)}><Icon name="flag" px={16} /></span><span {...stylex.props(bw.longT)}>{l.motivation}</span></button>}
-      {fact === 'tf' && <TimeframeEdit value={r1.timeframe} onPick={v => saveFact({ timeframe: v }, { timeframe: TFS[v] })} />}
-      {fact === 'mo' && <TextEdit value={r1.motivation ?? l.motivation} placeholder="Downsizing, moving for work, kids left home…" onCancel={() => setFact(null)} onSave={v => saveFact({ motivation: v || null }, { motivation: v || undefined })} />}
-      {fact === 'pr' && <PriceEdit value={r1.expect_price ? +r1.expect_price : null} onCancel={() => setFact(null)} onSave={v => saveFact({ expect_price: v }, { theirPrice: showMoney(v) || undefined })} />}
-      {fact === 'buy' && <BuyEdit value={buyRaw} onCancel={() => setFact(null)} onSave={b => saveFact({ buy: b }, { wants: Object.keys(b).length ? 'Edited' : undefined })} />}
-      {/* what they want to buy hangs straight under the facts, one block with the Wants to buy tile (Hayden, 13 Dec) */}
-      {l.buy && !fact && <div {...stylex.props(bw.wrap)} role="button" tabIndex={0} aria-label="Edit what they want to buy" onClick={() => setFact('buy')} onKeyDown={e => { if (e.key === 'Enter') setFact('buy'); }}><BuyStrip b={l.buy} noPrice={l.wants === l.buy.price} /></div>}
-    </Section>
+    {/* What we know is two sections (Hayden, 14 Dec, option A): Selling, and Buying only when they're buying */}
+    {(() => { const buyer = l.role === 'Buyer', buying = buyer || l.role === 'Buying and selling' || l.role === 'Investor' || !!l.buy || fact === 'buy';
+      const cell = (k: 'tf' | 'pr', ic: string, lab: string, v?: string) => <button key={k} type="button" title={v ? `${lab}: ${v}` : `Add ${lab.toLowerCase()}`} aria-label={v ? `${lab}: ${v}. Change` : `Add ${lab.toLowerCase()}`} aria-expanded={fact === k}
+        {...stylex.props(bw.cell, !v && bw.cellAdd, fact === k && bw.addOn)} onClick={() => setFact(fact === k ? null : k)}><Icon name={ic} px={16} /><span {...stylex.props(bw.cellV)}>{v || <Icon name="plus" px={14} />}</span></button>;
+      return <>
+      {!buyer && <Section title="Selling">
+        <div {...stylex.props(bw.strip2)}>{cell('tf', 'clock', 'Timeframe', l.timeframe)}{cell('pr', 'tag', 'Their price', l.theirPrice)}</div>
+        {fact !== 'mo' && <button type="button" {...stylex.props(bw.long, !l.motivation && bw.cellAdd)} onClick={() => setFact('mo')} aria-label={l.motivation ? `Motivation: ${l.motivation}. Change` : 'Add motivation'}>
+          <span {...stylex.props(bw.longI)}><Icon name="flag" px={16} /></span><span {...stylex.props(bw.longT)}>{l.motivation || 'Motivation'}</span></button>}
+        {fact === 'tf' && <TimeframeEdit value={r1.timeframe} onPick={v => saveFact({ timeframe: v }, { timeframe: TFS[v] })} />}
+        {fact === 'mo' && <TextEdit value={r1.motivation ?? l.motivation} placeholder="Motivation" onCancel={() => setFact(null)} onSave={v => saveFact({ motivation: v || null }, { motivation: v || undefined })} />}
+        {fact === 'pr' && <PriceEdit value={r1.expect_price ? +r1.expect_price : null} onCancel={() => setFact(null)} onSave={v => saveFact({ expect_price: v }, { theirPrice: showMoney(v) || undefined })} />}
+        {!buying && <button type="button" {...stylex.props(bw.also)} onClick={() => setFact('buy')}><Icon name="plus" px={14} />Also buying</button>}
+      </Section>}
+      {buying && <Section title="Buying">
+        {fact === 'buy' ? <BuyEdit value={buyRaw} onCancel={() => setFact(null)} onSave={b => saveFact({ buy: b }, { wants: Object.keys(b).length ? 'Edited' : undefined })} />
+          : l.buy ? <div {...stylex.props(bw.wrap0)} role="button" tabIndex={0} aria-label="Edit what they want to buy" onClick={() => setFact('buy')} onKeyDown={e => { if (e.key === 'Enter') setFact('buy'); }}><BuyStrip b={l.buy} /></div>
+          : <button type="button" {...stylex.props(bw.long, bw.cellAdd)} onClick={() => setFact('buy')}><span {...stylex.props(bw.longI)}><Icon name="plus" px={16} /></span><span {...stylex.props(bw.longT)}>What they want</span></button>}
+      </Section>}
+      </>; })()}
     {!isDemo() && hasCriteria(r1.buy) && fact !== 'buy' && <Section title="Matching Dignam homes"><Matches list={matches} fresh={fresh} loaded={listings.length > 0}
       sms={r1.phone ? m => smsLink(r1.phone, pitch(r1, m.t)) : undefined} onNo={noToHome} /></Section>}
     <LeadTasks address={[l.address, l.suburb].filter(Boolean).join(', ')} property_id={store?.raw(l.id)?.property_id ?? null} />
@@ -288,6 +294,8 @@ export function LeadFilterButton({ leads }: { leads: Lead[] }) { useLF(); const 
 
 const LONG = 14;
 const bw = stylex.create({
+  strip2: { display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '2px' }, wrap0: { cursor: 'pointer' },
+  also: { alignSelf: 'flex-start', display: 'inline-flex', alignItems: 'center', gap: space.s2, height: '28px', paddingInline: 0, borderWidth: 0, backgroundColor: 'transparent', color: { default: color.accentText, ':hover': color.text1 }, fontFamily: 'inherit', fontSize: size.sm, fontWeight: 600, cursor: 'pointer' },
   long: { width: '100%', display: 'flex', alignItems: 'flex-start', gap: space.s3, marginTop: '2px', paddingInline: space.s4, paddingBlock: space.s3, borderWidth: 0, backgroundColor: { default: color.surface, ':hover': color.hover }, color: color.text1, fontFamily: 'inherit', fontSize: size.sm, lineHeight: 1.45, textAlign: 'left', cursor: 'pointer' },
   longI: { flexShrink: 0, display: 'flex', paddingTop: '2px' },
   longT: { minWidth: 0, display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' }, wrap: { marginTop: '2px', cursor: 'pointer' },
