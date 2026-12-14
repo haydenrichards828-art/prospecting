@@ -367,7 +367,7 @@ const s = stylex.create({
   blocks: { display: 'flex', gap: '2px' },
   block: { width: '10px', height: '6px', borderRadius: '1px', backgroundColor: color.raised2 },
   blockOn: { backgroundColor: color.doneText },
-  note: { minHeight: '72px', flexGrow: 1, resize: 'none', width: '100%', borderWidth: 0, borderRadius: radius.box, backgroundColor: color.surface, boxShadow: `inset 3px 0 0 ${color.accent}`, color: color.text1, paddingBlock: space.s4, paddingRight: space.s4, paddingLeft: space.s4, fontSize: size.md, fontFamily: 'inherit', lineHeight: 1.45, outline: 'none', flexShrink: 0 },
+  note: { minHeight: '72px', flexGrow: 1, resize: 'none', width: '100%', borderWidth: 0, borderRadius: radius.box, backgroundColor: 'transparent', boxShadow: `inset 3px 0 0 ${color.accent}, inset 0 0 0 1px ${color.line}`, color: color.text1, paddingBlock: space.s4, paddingRight: space.s4, paddingLeft: space.s4, fontSize: size.md, fontFamily: 'inherit', lineHeight: 1.45, outline: 'none', flexShrink: 0 },
   spacer: { flexGrow: 0 },   // the notes box takes the room now
   tail: { display: 'grid', gridTemplateColumns: '1fr 56px', gap: '2px' },
   skip: { height: '44px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: space.s3, borderWidth: 0, borderRadius: 0, backgroundColor: { default: color.raised, ':hover': color.raised2 }, color: color.text1, fontSize: size.md, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' },
@@ -375,7 +375,7 @@ const s = stylex.create({
   right: { overflowY: 'auto', minHeight: 0, flexGrow: 1, display: 'flex', flexDirection: 'column', backgroundColor: color.bg, borderLeftWidth: '1px', borderLeftStyle: 'solid', borderLeftColor: color.line },
   zoom: { position: 'fixed', inset: 0, zIndex: 70, backgroundColor: color.shade, display: 'grid', placeItems: 'center', cursor: 'zoom-out' },
   zoomImg: { maxWidth: 'calc(100vw - 64px)', maxHeight: 'calc(100vh - 64px)' },
-  photo: { cursor: 'zoom-in', position: 'relative', aspectRatio: '16 / 7', backgroundColor: color.surface, flexShrink: 0, overflow: 'hidden' },
+  photo: { cursor: 'zoom-in', position: 'relative', aspectRatio: '16 / 7', backgroundColor: color.bg, borderBottomWidth: '1px', borderBottomStyle: 'solid', borderBottomColor: color.line, flexShrink: 0, overflow: 'hidden' },
   photoImg: { width: '100%', height: '100%', objectFit: 'cover', display: 'block' },
   photoLayer: { position: 'absolute', inset: 0, opacity: 1, transitionProperty: 'opacity', transitionDuration: '200ms' },
   photoHide: { opacity: 0, pointerEvents: 'none' },

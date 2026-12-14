@@ -991,6 +991,10 @@
   box-shadow: inset 2px 0 0 var(--p-selectedText);
 }
 
+.x1aiy35n:not(#\#):not(#\#):not(#\#) {
+  box-shadow: inset 3px 0 0 var(--p-accent),inset 0 0 0 1px var(--p-line);
+}
+
 .x12nkbi7:not(#\#):not(#\#):not(#\#) {
   box-shadow: inset 3px 0 0 var(--p-accent);
 }
