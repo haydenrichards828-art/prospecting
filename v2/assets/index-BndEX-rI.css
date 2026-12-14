@@ -1743,6 +1743,10 @@
   grid-template-columns: repeat(3, minmax(232px, 1fr));
 }
 
+.x1sipb5g:not(#\#):not(#\#):not(#\#) {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
 .xkgyxu0:not(#\#):not(#\#):not(#\#) {
   grid-template-columns: repeat(5, 1fr);
 }

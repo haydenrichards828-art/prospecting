@@ -225,13 +225,10 @@ export function LeadPanel({ l, store, onClose: close, ctx, onOpen }: { l: Lead; 
     {askNode}
     {dealOn && deal && <DealBlock x={deal} p={r1} onBook={at => setMenu({ at, kind: 'appt' })} onTheirPrice={() => setFact('pr')} onPerson={pt => pt ? store?.patch(l.id, pt) : store?.refresh()} />}
     <Section title="What we know">
-      {(() => { const priceInDeal = false;   // the appraisal shows their price beside ours
-        const all = [{ k: 'tf' as const, icon: 'clock', label: 'Timeframe', value: l.timeframe }, { k: 'mo' as const, icon: 'flag', label: 'Motivation', value: l.motivation },
-          ...(priceInDeal ? [] : [{ k: 'pr' as const, icon: 'trend', label: 'Their price', value: l.theirPrice }]), { k: 'buy' as const, icon: 'house', label: 'Wants to buy', value: l.wants }];
-        const has = all.filter(f => f.value), none = all.filter(f => !f.value);
-        // what we know is tiles; anything not known yet folds into one thin row of + buttons (Hayden, 14 Dec: too many Add boxes)
-        return <>{has.length > 0 && <Facts items={has.map(f => ({ icon: f.icon, label: f.label, value: f.value, on: fact === f.k, onClick: () => setFact(fact === f.k ? null : f.k) }))} />}
-          {none.length > 0 && <div {...stylex.props(bw.adds, has.length > 0 && bw.addsGap)}>{none.map(f => <button key={f.k} type="button" {...stylex.props(bw.add, fact === f.k && bw.addOn)} aria-pressed={fact === f.k} onClick={() => setFact(fact === f.k ? null : f.k)}><Icon name="plus" px={14} />{f.label}</button>)}</div>}</>; })()}
+      {/* one strip like the dial screen's facts: an icon and the answer, no words; + when not known yet (Hayden, 14 Dec, option B) */}
+      <div {...stylex.props(bw.strip)}>{([['tf', 'clock', 'Timeframe', l.timeframe], ['mo', 'flag', 'Motivation', l.motivation], ['pr', 'tag', 'Their price', l.theirPrice], ['buy', 'house', 'Wants to buy', l.wants && /\bto \$/.test(l.wants) ? l.wants.replace(/^.* to /, '') : l.wants]] as const).map(([k, ic, lab, v]) =>
+        <button key={k} type="button" title={v ? `${lab}: ${v}` : `Add ${lab.toLowerCase()}`} aria-label={v ? `${lab}: ${v}. Change` : `Add ${lab.toLowerCase()}`} aria-expanded={fact === k}
+          {...stylex.props(bw.cell, !v && bw.cellAdd, fact === k && bw.addOn)} onClick={() => setFact(fact === k ? null : k)}><Icon name={ic} px={16} /><span {...stylex.props(bw.cellV)}>{v || <Icon name="plus" px={14} />}</span></button>)}</div>
       {fact === 'tf' && <TimeframeEdit value={r1.timeframe} onPick={v => saveFact({ timeframe: v }, { timeframe: TFS[v] })} />}
       {fact === 'mo' && <TextEdit value={r1.motivation ?? l.motivation} placeholder="Downsizing, moving for work, kids left home…" onCancel={() => setFact(null)} onSave={v => saveFact({ motivation: v || null }, { motivation: v || undefined })} />}
       {fact === 'pr' && <PriceEdit value={r1.expect_price ? +r1.expect_price : null} onCancel={() => setFact(null)} onSave={v => saveFact({ expect_price: v }, { theirPrice: showMoney(v) || undefined })} />}
@@ -288,6 +285,10 @@ export function LeadFilterButton({ leads }: { leads: Lead[] }) { useLF(); const 
       { title: 'Tag', all: uniq(leads.flatMap(l => l.tags || [])), have: LF.tag, onSet: v => setLF('tag', v) }]} />}</>; }
 
 const bw = stylex.create({ wrap: { marginTop: '2px', cursor: 'pointer' },
+  strip: { display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: '2px' },
+  cell: { height: '48px', minWidth: 0, display: 'flex', alignItems: 'center', gap: space.s3, paddingInline: space.s4, borderWidth: 0, backgroundColor: { default: color.surface, ':hover': color.hover }, color: color.text1, fontFamily: 'inherit', fontSize: size.sm, fontWeight: 600, cursor: 'pointer', textAlign: 'left' },
+  cellAdd: { color: color.accentText },
+  cellV: { minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', display: 'flex', alignItems: 'center' },
   adds: { display: 'flex', gap: '2px' }, addsGap: { marginTop: '2px' },
   add: { flex: '1 1 0', minWidth: 0, height: '36px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: space.s2, paddingInline: space.s2, borderWidth: 0, backgroundColor: { default: color.surface, ':hover': color.hover }, color: color.accentText, fontFamily: 'inherit', fontSize: size.sm, fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap' },
   addOn: { backgroundColor: { default: color.selected, ':hover': color.selected }, color: color.text1 } });
