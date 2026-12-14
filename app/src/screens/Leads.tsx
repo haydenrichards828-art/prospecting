@@ -153,8 +153,9 @@ export function LeadPanel({ l, store, onClose: close, ctx, onOpen }: { l: Lead; 
   const ap = isDemo() ? { t: l.stage === 'Appraisal Booked' ? 'Booked' : 'Not yet', k: l.stage === 'Appraisal Booked' } : appr(r1, deal);
   function apTap(at: HTMLElement) {
     if (deal && deal.stage === 'appraisal' && !deal.appt_at && !deal.appraised_on) return setMenu({ at, kind: 'appt' });
-    if (deal) { setShowDeal(true); return; }   // the deal block shows at the top with its tiles and results
-    if (ap.k) return;
+    if (deal) { setShowDeal(true);   // the deal block shows at the top with its tiles and results
+      if (deal.stage === 'appraisal' && !deal.appraised_on) return setMenu({ at, kind: 'appt' });   // booked: change the time
+      requestAnimationFrame(() => dispatchEvent(new CustomEvent('v2apprform', { detail: deal.property_id }))); return; }   // done: How did it go, to edit (Hayden, 14 Dec)
     if (!pid && !isDemo()) return toast('Link a house to this lead first: add it under Appraisals with +');
     setMenu({ at, kind: 'appt' }); }
   async function book(local: string | null) {   // no time: booked now, the time added later (the current app's No time)

@@ -3,7 +3,7 @@
 // the appraisal result form (js/39 apprEdit39, set_appraisal). Same requests as the current app.
 import * as stylex from '@stylexjs/stylex';
 import { DateField } from './datefield';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { color, size, space } from '../tokens.stylex';
 import { Section, Facts, Results, Menu, Sheet, useAsk, type Fact, type Meaning } from './parts';
 import { readMoney, showMoney } from './factedit';
@@ -29,6 +29,8 @@ export function DealBlock({ x, p, onBook, onTheirPrice, onPerson }: { x: Raw; p?
   const [menu, setMenu] = useState<HTMLElement | null>(null), [form, setForm] = useState(false), [est, setEst] = useState(false), [askNode, ask] = useAsk();
   const pid = x.property_id, s = x.stage, t: Fact[] = [];
   const price = rangeOf(x), apForm = () => setForm(true);
+  // the Appraisal chip at the top opens the same form, so a done appraisal can still be changed (Hayden, 14 Dec)
+  useEffect(() => { const f = (e: Event) => { if ((e as CustomEvent).detail === pid) setForm(true); }; addEventListener('v2apprform', f); return () => removeEventListener('v2apprform', f); }, [pid]);
   if (s === 'appraisal' && !x.appraised_on) {
     const at = x.appt_at, late = apprNoResult(x) || p?.status === 'Appraisal';
     if (at || !late) t.push(at ? { icon: 'cal', label: late ? 'Booked' : 'Booked, ' + rel(at).toLowerCase(), value: apptTxt(at), tone: rel(at) === 'Today' && !late ? 'today' : undefined, onClick: onBook } : { icon: 'cal', label: 'Booked', value: 'Add time', tone: 'add', onClick: onBook });
