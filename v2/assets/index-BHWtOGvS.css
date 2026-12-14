@@ -259,6 +259,10 @@
   border-radius: 20px;
 }
 
+.x1cum3z5:not(#\#):not(#\#) {
+  border-radius: 2px;
+}
+
 .x18zih8k:not(#\#):not(#\#) {
   border-radius: 3px;
 }
@@ -923,6 +927,14 @@
 
 .xod0i0z:not(#\#):not(#\#):not(#\#) {
   box-shadow: inset 0 -2px 0 var(--p-accent);
+}
+
+.x1ljqy2e:not(#\#):not(#\#):not(#\#) {
+  box-shadow: inset 0 0 0 1.5px var(--p-done);
+}
+
+.x1ib0r85:not(#\#):not(#\#):not(#\#) {
+  box-shadow: inset 0 0 0 1.5px var(--p-line);
 }
 
 .x8dkb1o:not(#\#):not(#\#):not(#\#) {
@@ -1812,6 +1824,15 @@
   text-align: right;
 }
 
+.xnqaad5:not(#\#):not(#\#):not(#\#) {
+  -webkit-text-decoration-color: var(--p-text4);
+  text-decoration-color: var(--p-text4);
+}
+
+.x5lhwog:not(#\#):not(#\#):not(#\#) {
+  text-decoration-line: line-through;
+}
+
 .xlyipyv:not(#\#):not(#\#):not(#\#) {
   text-overflow: ellipsis;
 }
@@ -1846,6 +1867,10 @@
 
 .x1nhozj7:not(#\#):not(#\#):not(#\#) {
   transform: scale(1.02);
+}
+
+.x3oybdh:not(#\#):not(#\#):not(#\#) {
+  transform: scale(1);
 }
 
 .xxa6egd:not(#\#):not(#\#):not(#\#) {
@@ -1898,6 +1923,10 @@
 
 .x38wyqu:not(#\#):not(#\#):not(#\#) {
   transition-duration: .3s;
+}
+
+.x2vhj3c:not(#\#):not(#\#):not(#\#) {
+  transition-property: background-color, box-shadow, transform;
 }
 
 .xs2xxs2:not(#\#):not(#\#):not(#\#) {
@@ -2057,6 +2086,10 @@
   box-shadow: inset 3px 0 0 var(--p-accent);
 }
 
+.x25t5g8:focus-visible:not(#\#):not(#\#):not(#\#) {
+  opacity: 1;
+}
+
 .x1bqaal:focus-visible:not(#\#):not(#\#):not(#\#) {
   outline-offset: -2px;
 }
@@ -2153,6 +2186,10 @@
   filter: brightness(1.15);
 }
 
+.x1o7uuvo:hover:not(#\#):not(#\#):not(#\#) {
+  opacity: 1;
+}
+
 .xyc4ar7:focus:not(#\#):not(#\#):not(#\#) {
   background-color: #0000;
 }
@@ -2191,6 +2228,10 @@
 
 .x1d5wrs8:active:not(#\#):not(#\#):not(#\#) {
   opacity: .7;
+}
+
+.x17sz8k2:active:not(#\#):not(#\#):not(#\#) {
+  transform: scale(.88);
 }
 
 .xd3so5o:active:not(#\#):not(#\#):not(#\#) {
@@ -2315,6 +2356,10 @@
 
 .x1q0q8m5:not(#\#):not(#\#):not(#\#):not(#\#) {
   border-bottom-style: solid;
+}
+
+.x1qhh985:not(#\#):not(#\#):not(#\#):not(#\#) {
+  border-bottom-width: 0;
 }
 
 .xso031l:not(#\#):not(#\#):not(#\#):not(#\#) {
