@@ -3,7 +3,7 @@
 // and date on the right, and a side panel for one step. The status icon is the only control on a row.
 import { TimeWheel } from '../ui/wheel';
 import * as stylex from '@stylexjs/stylex';
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { color, size, space } from '../tokens.stylex';
 import { Icon } from '../ui/parts';
 import { addFile, stepAct, setSteps, B } from './store';
@@ -17,16 +17,21 @@ export const LOOK: Record<Look, string> = { done: 'Done', skipped: 'Skipped', st
 export function Circle({ f, s, px = 20 }: { f: Flow; s: Step; px?: number }) {
   return <CircleArt k={look(s, f.steps)} n={fill(s, f.steps)} late={overdue(s, f.steps)} px={px} />;
 }
+// HAY-114 (Hayden, 14 Dec: "the animations when a task is changed need to be very well done"): only a real change
+// animates, never the first draw. Done pops in, the tick draws itself and a soft ring spreads out once; Urgent and
+// Skipped pop in; the fill of a step under way rises. Nothing moves for people who ask for less motion.
 export function CircleArt({ k, n, late, px = 20 }: { k: Look; n: number; late?: boolean; px?: number }) {
   const c = k === 'done' ? 'var(--p-done)' : k === 'stuck' || (n === 0 && late) ? 'var(--p-late)' : k === 'waiting' || k === 'skipped' ? 'var(--p-text4)' : n === 0 ? 'var(--p-text2)' : 'var(--p-warn)';
-  const id = 'cf' + useId().replace(/:/g, '');
-  const T = { transition: 'fill .18s ease-out, stroke .18s ease-out, y .22s ease-out, height .22s ease-out, opacity .15s' };
-  return <svg width={px} height={px} viewBox="0 0 16 16" aria-hidden="true" style={{ flex: 'none', ...T }}>
-    {k === 'waiting' ? <circle cx="8" cy="8" r="7" fill="none" stroke={c} strokeWidth="1.6" strokeDasharray="2.4 2" />
-      : k === 'stuck' ? <g key="stuck" {...stylex.props(u.growIn)}><circle cx="8" cy="8" r="8" fill={c} /><path d="M8 4.2v4.4M8 11.3v.1" stroke="var(--p-bg)" strokeWidth="1.9" strokeLinecap="round" /></g>
-      : k === 'skipped' ? <g key="skipped" {...stylex.props(u.growIn)}><circle cx="8" cy="8" r="8" fill={c} /><path d="M5.5 5.5l5 5M10.5 5.5l-5 5" stroke="var(--p-bg)" strokeWidth="1.6" strokeLinecap="round" /></g>
-      : k === 'done' ? <g key="done" {...stylex.props(u.growIn)}><circle cx="8" cy="8" r="8" fill={c} /><path d="M4.8 8.2l2.2 2.2 4.2-4.6" fill="none" stroke="var(--p-bg)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></g>
-      : <><circle cx="8" cy="8" r="7" fill="none" stroke={c} strokeWidth="1.8" style={T} /><clipPath id={id}><circle cx="8" cy="8" r="5" /></clipPath><rect x="3" width="10" y={13 - 10 * n} height={10 * n} fill={c} clipPath={`url(#${id})`} style={T} /></>}
+  const id = 'cf' + useId().replace(/:/g, ''), seen = useRef(k), [moved, setMoved] = useState(0);
+  useLayoutEffect(() => { if (seen.current !== k) { seen.current = k; setMoved(m => m + 1); } }, [k]);
+  const T = { transition: 'fill .22s ease-out, stroke .22s ease-out, y .32s cubic-bezier(.3,.7,.2,1), height .32s cubic-bezier(.3,.7,.2,1), opacity .15s' }, pop = moved > 0 && u.growIn;
+  return <svg width={px} height={px} viewBox="0 0 16 16" aria-hidden="true" overflow="visible" style={{ flex: 'none', ...T }}>
+    {moved > 0 && k === 'done' && <circle key={'p' + moved} cx="8" cy="8" r="8" fill="none" stroke={c} strokeWidth="1.5" {...stylex.props(u.ping)} />}
+    {k === 'waiting' ? <circle key="waiting" cx="8" cy="8" r="7" fill="none" stroke={c} strokeWidth="1.6" strokeDasharray="2.4 2" {...stylex.props(moved > 0 && u.fadeIn)} />
+      : k === 'stuck' ? <g key="stuck" {...stylex.props(pop)}><circle cx="8" cy="8" r="8" fill={c} /><path d="M8 4.2v4.4M8 11.3v.1" stroke="var(--p-bg)" strokeWidth="1.9" strokeLinecap="round" /></g>
+      : k === 'skipped' ? <g key="skipped" {...stylex.props(pop)}><circle cx="8" cy="8" r="8" fill={c} /><path d="M5.5 5.5l5 5M10.5 5.5l-5 5" stroke="var(--p-bg)" strokeWidth="1.6" strokeLinecap="round" /></g>
+      : k === 'done' ? <g key="done" {...stylex.props(pop)}><circle cx="8" cy="8" r="8" fill={c} /><path d="M4.8 8.2l2.2 2.2 4.2-4.6" fill="none" stroke="var(--p-bg)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" pathLength={1} strokeDasharray="1" {...stylex.props(moved > 0 && u.tick)} /></g>
+      : <g key="open" {...stylex.props(moved > 0 && u.fadeIn)}><circle cx="8" cy="8" r="7" fill="none" stroke={c} strokeWidth="1.8" style={T} /><clipPath id={id}><circle cx="8" cy="8" r="5" /></clipPath><rect x="3" width="10" y={13 - 10 * n} height={10 * n} fill={c} clipPath={`url(#${id})`} style={T} /></g>}
   </svg>;
 }
 // a step that needs a file asks for it, and is done once it's on
@@ -72,9 +77,9 @@ function StatusMenu({ at, f, s, onClose }: { at: HTMLElement; f: Flow; s: Step; 
   </div></>;
 }
 // a person as a name chip with their initial (Hayden's pick, 13 Dec)
-export const NameChip = ({ name, onClick }: { name?: string; onClick?: (el: HTMLElement) => void }) => {
-  const inner = <><Avatar name={name} px={18} /><span {...stylex.props(u.ncName, !name && u.faint)}>{name || 'Anyone'}</span></>;
-  return onClick ? <button {...stylex.props(u.nc, u.ncBtn)} onClick={e => { e.stopPropagation(); onClick(e.currentTarget); }}>{inner}</button> : <span {...stylex.props(u.nc)}>{inner}</span>; };
+export const NameChip = ({ name, onClick, short }: { name?: string; onClick?: (el: HTMLElement) => void; short?: boolean }) => {
+  const inner = <><Avatar name={name} px={18} /><span {...stylex.props(u.ncName, !name && u.faint, short && u.ncShort)}>{name || 'Anyone'}</span></>;
+  return onClick ? <button {...stylex.props(u.nc, u.ncBtn)} aria-label={short ? name || 'Anyone' : undefined} onClick={e => { e.stopPropagation(); onClick(e.currentTarget); }}>{inner}</button> : <span {...stylex.props(u.nc)}>{inner}</span>; };
 // a date as a small calendar tile: coloured month strip, big day. Red when late, green once booked and done.
 export function CalTile({ d, tone, label, onClick }: { d: number | Date | null; tone?: 'late' | 'done' | 'booked'; label?: string; onClick?: (el: HTMLElement) => void }) {
   const t = d == null ? null : new Date(d), mon = t ? t.toLocaleString('en-AU', { month: 'short' }).toUpperCase() : (label || 'DATE'), day = t ? t.getDate() : '+';
@@ -88,17 +93,17 @@ export function WhenPick({ date, title, onPick, children }: { date?: string; tit
 export const whenTxt = (d: string) => { const t = dateOf(d); return t.toLocaleDateString('en-AU', { weekday: 'short', day: 'numeric', month: 'short' }).replace(',', '') + (d.length > 10 ? ' ' + t.toLocaleTimeString('en-AU', { hour: 'numeric', minute: '2-digit' }).replace(' ', '').replace(':00', '').toLowerCase() : ''); };
 // a step's person and date are buttons wherever they show (Hayden, 14 Dec): tap the name to give it to someone,
 // tap the date for the wheel. The date is a calendar icon and the day in words, like the follow up button.
-export function StepWho({ f, s, onPick }: { f: Flow; s: Step; onPick?: (who: string) => void }) {
+export function StepWho({ f, s, onPick, short }: { f: Flow; s: Step; onPick?: (who: string) => void; short?: boolean }) {
   const [at, setAt] = useState<HTMLElement | null>(null);
   const names = [...new Set([...people(B.flows).map(p => p.who), 'Agent', 'Associate', ...(s.who ? [s.who] : [])])].sort();
-  return <><span {...stylex.props(u.whoCol)}><NameChip name={s.who} onClick={setAt} /></span>{at && <Pop at={at} onClose={() => setAt(null)} onPick={v => { const w = v === '*' ? '' : v; if (onPick) onPick(w); else stepAct(f, s.id, { who: w }); }}
+  return <><span {...stylex.props(u.whoCol, short && u.ncShortBox)}><NameChip name={s.who} onClick={setAt} short={short} /></span>{at && <Pop at={at} onClose={() => setAt(null)} onPick={v => { const w = v === '*' ? '' : v; if (onPick) onPick(w); else stepAct(f, s.id, { who: w }); }}
     items={[{ v: '*', label: 'Anyone', icon: <Avatar px={18} />, on: !s.who }, ...names.map(n => ({ v: n, label: n, icon: <Avatar name={n} px={18} />, on: n === s.who }))]} />}</>; }
-export function StepWhen({ f, s, onPick }: { f: Flow; s: Step; onPick?: (d: string) => void }) {
+export function StepWhen({ f, s, onPick, short }: { f: Flow; s: Step; onPick?: (d: string) => void; short?: boolean }) {
   const d = dueAt(s), k = look(s, f.steps);
   const txt = s.date ? whenTxt(s.date) : d ? new Date(d).toLocaleDateString('en-AU', { weekday: 'short', day: 'numeric', month: 'short' }).replace(',', '') : '';
   const shown = s.date || (d ? new Date(d - 6e4).toLocaleDateString('en-CA') : undefined);
   return <WhenPick date={shown} title="Pick the date" onPick={v => onPick ? onPick(v) : setSteps(f, f.steps.map(y => y.id === s.id ? { ...y, date: v } : y))}>
-    {open => <button {...cx(stylex.props(u.when, !txt && u.whenNone, k === 'done' && u.whenDone), txt ? '' : 'hv')} aria-label={txt ? 'Date ' + txt : 'Add a date'} title={txt ? 'Change the date' : 'Add a date'} onClick={e => { e.stopPropagation(); open(e.currentTarget); }}>
+    {open => <button {...cx(stylex.props(u.when, !txt && u.whenNone, k === 'done' && u.whenDone, short && u.ncShortBox), txt ? '' : 'hv')} aria-label={txt ? 'Date ' + txt : 'Add a date'} title={txt ? 'Change the date' : 'Add a date'} onClick={e => { e.stopPropagation(); open(e.currentTarget); }}>
       <Icon name="cal" px={14} />{txt && <span {...stylex.props(u.whenVal, k === 'done' && u.whenDone)}>{txt}</span>}</button>}</WhenPick>; }
 export const stepCal = (f: Flow, s: Step) => { const d = dueAt(s); if (!d) return null; const k = look(s, f.steps);
   return <CalTile d={s.date ? dateOf(s.date) : d} tone={k === 'done' ? 'done' : overdue(s, f.steps) ? 'late' : s.date ? 'booked' : undefined} />; };
@@ -208,13 +213,22 @@ export function Pop({ at, items, onPick, onClose, keep }: { at: HTMLElement; ite
 }
 
 export const popIn = stylex.keyframes({ from: { opacity: 0, transform: 'translateY(-4px) scale(.98)' }, to: { opacity: 1, transform: 'none' } });
-const growIn = stylex.keyframes({ from: { opacity: .4, transform: 'scale(.55)' }, to: { opacity: 1, transform: 'none' } });
+const growIn = stylex.keyframes({ '0%': { opacity: .3, transform: 'scale(.45)' }, '60%': { opacity: 1, transform: 'scale(1.12)' }, '100%': { opacity: 1, transform: 'none' } });
+const pingOut = stylex.keyframes({ from: { opacity: .55, transform: 'scale(1)' }, to: { opacity: 0, transform: 'scale(1.9)' } });
+const tickDraw = stylex.keyframes({ from: { strokeDashoffset: 1 }, to: { strokeDashoffset: 0 } });
+const fadeIn = stylex.keyframes({ from: { opacity: 0, transform: 'scale(.8)' }, to: { opacity: 1, transform: 'none' } });
 export const cx = (p: { className?: string; style?: object }, c: string) => ({ ...p, className: ((p.className || '') + ' ' + c).trim() });
 export const u = stylex.create({
-  growIn: { transformOrigin: '8px 8px', animationName: { default: growIn, '@media (prefers-reduced-motion: reduce)': 'none' }, animationDuration: '.2s', animationTimingFunction: 'cubic-bezier(.2,.9,.3,1.2)' },
+  growIn: { transformOrigin: '8px 8px', animationName: { default: growIn, '@media (prefers-reduced-motion: reduce)': 'none' }, animationDuration: '.34s', animationTimingFunction: 'cubic-bezier(.2,.8,.3,1)' },
+  ping: { transformOrigin: '8px 8px', opacity: 0, pointerEvents: 'none', animationName: { default: pingOut, '@media (prefers-reduced-motion: reduce)': 'none' }, animationDuration: '.6s', animationTimingFunction: 'cubic-bezier(.2,.7,.3,1)', animationDelay: '.08s', animationFillMode: 'both' },
+  tick: { animationName: { default: tickDraw, '@media (prefers-reduced-motion: reduce)': 'none' }, animationDuration: '.26s', animationTimingFunction: 'cubic-bezier(.4,0,.2,1)', animationDelay: '.12s', animationFillMode: 'both' },
+  fadeIn: { transformOrigin: '8px 8px', animationName: { default: fadeIn, '@media (prefers-reduced-motion: reduce)': 'none' }, animationDuration: '.2s', animationTimingFunction: 'ease-out' },
   nc: { display: 'inline-flex', alignItems: 'center', gap: space.s2, height: '24px', paddingLeft: '3px', paddingRight: space.s3, backgroundColor: 'transparent', color: color.text2, fontSize: size.xs, fontWeight: 600, whiteSpace: 'nowrap', flexShrink: 0, maxWidth: '160px', borderWidth: 0, fontFamily: 'inherit' },
   ncBtn: { cursor: 'pointer', backgroundColor: { default: 'transparent', ':hover': color.hover } },
   ncName: { overflow: 'hidden', textOverflow: 'ellipsis' },
+  // on a phone, inside the step line, a person is just their initial and the date only as wide as it is, so the step name gets the room (HAY-114)
+  ncShort: { display: { default: null, '@media (max-width: 640px)': 'none' } },
+  ncShortBox: { width: { default: null, '@media (max-width: 640px)': 'auto' } },
   whoCol: { display: 'flex', width: '120px', flexShrink: 0 },
   when: { display: 'inline-flex', alignItems: 'center', gap: space.s3, height: '28px', width: '136px', paddingInline: space.s3, flexShrink: 0, borderWidth: 0, borderRadius: '4px', backgroundColor: { default: color.raised, ':hover': color.raised2 }, color: color.text3, fontSize: size.sm, fontFamily: 'inherit', whiteSpace: 'nowrap', cursor: 'pointer', fontVariantNumeric: 'tabular-nums' },
   whenVal: { color: color.text1, fontWeight: 500 },

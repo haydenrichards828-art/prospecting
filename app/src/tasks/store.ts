@@ -42,7 +42,8 @@ const demoFlows = (): Flow[] => {
     return demoSave({ id, name: t.name, icon: t.icon, address, steps: [], status: 'running', started_at: ago(days), activity: [{ at: ago(days), what: 'started' }], files: [] }, steps,
       done.map(d => ({ at: ago(days - 1), what: 'done', step: t.steps.find(s => s.id === d)!.name }))); };
   const day = (n: number) => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10);
-  const l = mk(11, DEMO_T[0], '1 Example St, Thirroul', 4, ['a', 'c'], { a: { files: [{ path: '11/a/agreement.pdf', name: 'Agency agreement.pdf', at: ago(3) }] }, b: { ready_at: ago(4) }, c: { date: day(-2) }, d: { state: 'doing', checks: [{ id: 'c1', name: 'Pick the board size', done: true }, { id: 'c2', name: 'Vendor approves the proof' }, { id: 'c3', name: 'Book the install' }] }, f: { state: 'doing' } });
+  const l = mk(11, DEMO_T[0], '1 Example St, Thirroul', 4, ['a', 'c'], { a: { files: [{ path: '11/a/agreement.pdf', name: 'Agency agreement.pdf', type: 'application/pdf', size: 312e3, at: ago(3) }] }, b: { ready_at: ago(4) }, c: { date: day(-2), files: [{ path: '11/c/quote.pdf', name: 'Photographer quote.pdf', type: 'application/pdf', size: 184e3, at: ago(4) }, { path: '11/c/styling.docx', name: 'Styling list for the vendor.docx', size: 41e3, at: ago(4) },
+    { path: '11/c/front.jpg', name: 'Front of house.jpg', type: 'image/jpeg', size: 2.4e6, at: ago(3) }, { path: '11/c/plan.pdf', name: 'Floor plan draft 2.pdf', type: 'application/pdf', size: 1.1e6, at: ago(3) }, { path: '11/c/invoice.xlsx', name: 'Photo invoice.xlsx', size: 22e3, at: ago(2) }] }, d: { state: 'doing', checks: [{ id: 'c1', name: 'Pick the board size', done: true }, { id: 'c2', name: 'Vendor approves the proof' }, { id: 'c3', name: 'Book the install' }] }, f: { state: 'doing' } });
   const o = mk(12, DEMO_T[4], '7 Sample Rd, Austinmer', 2, ['a'], { d: { state: 'stuck', reason: 'A frames are at the other office' }, b: { who: 'Priya' } });
   const s = mk(13, DEMO_T[3], '3 Demo Pl, Bulli', 1, []);
   const a = mk(14, DEMO_T[1], '22 Sample Rd, Woonona', 3, ['a'], { b: { ready_at: ago(3) }, c: { date: day(4) } });
@@ -97,7 +98,8 @@ export async function archiveFlow(f: Flow, undo = false) {
   try { await send('archive', { id: f.id, undo }, { fn: 'boards' }); if (undo) loadBoards(); } catch (e) { toast((e as Error).message); loadBoards(); } }
 
 // files: a one time link from the boards function, the file goes straight into the private store, then onto the step
-export async function addFile(f: Flow, step: string | null, file: File) {
+export async function addFile(f0: Flow, step: string | null, file: File) {
+  const f = B.flows.find(y => y.id === f0.id) || f0;   // the latest copy, so several files added in a row all stay
   if (file.size > 25e6) return toast('That file is over 25 MB');
   if (isDemo()) { const wf: WFile = { path: `${f.id}/${step || 'wf'}/${Date.now()}`, name: file.name, type: file.type, size: file.size, at: now(), url: URL.createObjectURL(file) };
     const steps = step ? f.steps.map(s => s.id === step ? { ...s, files: [...(s.files || []), wf] } : s) : f.steps;
@@ -108,7 +110,8 @@ export async function addFile(f: Flow, step: string | null, file: File) {
     if (!r.ok) throw new Error('The upload did not go through');
     await call('file_add', { id: f.id, step, path: u.path, name: file.name, type: file.type, size: file.size }); toast('File added'); }
   catch (e) { toast((e as Error).message); } }
-export async function removeFile(f: Flow, step: string | null, file: WFile) {
+export async function removeFile(f0: Flow, step: string | null, file: WFile) {
+  const f = B.flows.find(y => y.id === f0.id) || f0;
   const steps = step ? f.steps.map(s => s.id === step ? { ...s, files: (s.files || []).filter(x => x.path !== file.path) } : s) : f.steps;
   put(demoSave({ ...f, files: step ? f.files : (f.files || []).filter(x => x.path !== file.path) }, steps, [{ at: now(), what: 'file removed', detail: file.name }]));
   if (!isDemo()) await call('file_remove', { id: f.id, step, path: file.path, name: file.name }); }
