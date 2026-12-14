@@ -30,7 +30,7 @@ export const ICONS: Record<string, string> = {
  "lead": "M16 21v-2a4 4 0 0 0-8 0v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M19 8v6M22 11h-6",
  "appr": "M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1zM9 14l2 2 4-4",
  "skip": "M5 5l7 7-7 7M13 5l7 7-7 7",
- "more": "M5 12h.01M12 12h.01M19 12h.01",
+ "more": "M3.5 12a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0 -3 0M10.5 12a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0 -3 0M17.5 12a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0 -3 0",   /* bigger dots, easy to see (Hayden, 14 Dec) */
  "tag": "M3 12V4h8l10 10-8 8zM7.5 8h.01",
  "trend": "M3 17l6-6 4 4 8-8M15 7h6v6",
  "bed": "M3 18v-7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v7M3 14h18M7 9V7a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v2",

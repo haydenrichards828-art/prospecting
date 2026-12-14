@@ -11,7 +11,7 @@ export const PRESETS: Record<string, ThemeInput> = {
 };
 // meaning colours (Hayden's set, 11 Dec): results, and the alerts the app uses for late and done
 export const MEANING = {
-  nothing: '#4d016f', bad: '#7b1f06', later: '#7c3f06', lead: '#1d287b', win: '#2d4a14', none: '#3d2b1a',
+  nothing: '#4d016f', bad: '#7b1f06', later: '#7c3f06', lead: '#352bca',   /* Lead is the main blue too (Hayden, 14 Dec: all the blues the same); was #1d287b */ win: '#2d4a14', none: '#3d2b1a',
   late: '#dc2626', done: '#16a34a', warn: '#d97706',
 } as const;
 
@@ -47,7 +47,7 @@ export function makeTheme({ base, accent, contrast }: ThemeInput, meaning: Recor
      surface: at(5.5), hover: at(8.5), raised: at(12.5), raised2: at(17), raised3: at(21.5), line: at(14, 0.8), lineStrong: at(20, 0.8),   // clearer lines (Hayden, 14 Dec): rows a step further from the page so the gaps between them show, and borders brighter
     text1: txt(95), text2: txt(74), text3: txt(62), text4: txt(50),   // grey words lifted for reading on the page (Hayden, 14 Dec); faint words still pass 3:1 onColour: '#ffffff', shade: 'rgba(0,0,0,0.5)',
     accent: acc(0), accentHover: acc(6),
-     accentText: light(accent), accentSoft: '#253253', selected: '#253253', selectedText: '#93c0ff',   // selected tabs and rows: a true soft blue, as in the old version (Hayden, 11 Dec: blue, not violet)
+     accentText: light(accent), accentSoft: '#372d52', selected: '#372d52', selectedText: '#d0bdfe',   /* one blue (Hayden, 14 Dec): the open row and the picked page are a dark tint of the main blue */   // selected tabs and rows: a true soft blue, as in the old version (Hayden, 11 Dec: blue, not violet)
   };
   for (const [n, h] of Object.entries(meaning)) { t[n] = h; t[n + 'Text'] = light(h); }
   return t;
