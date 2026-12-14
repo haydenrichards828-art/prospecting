@@ -54,7 +54,7 @@ const f = stylex.create({
   flyHead: { paddingInline: space.s3, paddingBlock: space.s2, fontSize: size.xs, fontWeight: 600, color: color.text3 },
   navCount: { minWidth: '16px', height: '16px', paddingInline: '4px', borderRadius: '8px', boxSizing: 'border-box', display: 'grid', placeItems: 'center', backgroundColor: color.bad, color: color.onColour, fontSize: '10px', fontWeight: 600, lineHeight: 1, flexShrink: 0 },
   navCountMini: { position: 'absolute', top: '2px', left: 'calc(50% + 9px)', right: 'auto', minWidth: '14px', height: '14px', fontSize: '9px', paddingInline: '3px', borderRadius: '7px' },   // sub item words line up with their parent's words (icon 16 + gap 12 + padding 8)
-  navOn: { backgroundColor: { default: color.selected, ':hover': color.selected }, color: color.selectedText },
+  navOn: { backgroundColor: { default: color.accent, ':hover': color.accent }, color: '#fff' },   /* picked page: the same blue as the main buttons (Hayden, 14 Dec: purple, make it blue) */
   grow: { flexGrow: 1, minWidth: 0 },
   appMini: { gridTemplateColumns: '56px minmax(0,1fr) auto' },
   navMini: { justifyContent: 'center', paddingInline: 0 },
@@ -78,7 +78,7 @@ const f = stylex.create({
   cancel: { height: '40px', paddingInline: space.s3, borderWidth: 0, backgroundColor: 'transparent', color: color.accentText, fontFamily: 'inherit', fontSize: size.md, fontWeight: 600, cursor: 'pointer', flexShrink: 0 },
   tabs: { display: 'flex', gap: '2px', flexShrink: 0, backgroundColor: color.side, paddingBottom: 'env(safe-area-inset-bottom)' },
   tab: { flex: '1 1 0', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: space.s1, height: '58px', borderWidth: 0, backgroundColor: color.side, color: color.text3, fontFamily: 'inherit', fontSize: size.xs, fontWeight: 600, cursor: 'pointer' },
-  tabOn: { color: color.selectedText, backgroundColor: color.selected },
+  tabOn: { color: '#fff', backgroundColor: color.accent },
   more: { display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0,1fr))', gap: '2px' },
   mt: { display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: space.s2, height: '84px', borderWidth: 0, backgroundColor: { default: color.surface, ':hover': color.hover }, color: color.text1, fontFamily: 'inherit', fontSize: size.sm, fontWeight: 600, cursor: 'pointer', textAlign: 'center' },
 });

@@ -1075,6 +1075,10 @@
   break-inside: avoid;
 }
 
+.xfungia:not(#\#):not(#\#):not(#\#) {
+  color: #fff;
+}
+
 .x1heor9g:not(#\#):not(#\#):not(#\#) {
   color: inherit;
 }
