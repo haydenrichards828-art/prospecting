@@ -26,11 +26,11 @@ export function TemplateList({ tpls, onStart, onEdit }: { tpls: Tpl[]; onStart: 
 
 // the steps by stage, read only, as they'll start
 function Stages({ steps }: { steps: Step[] }) {
-  // a timeline down the side (Hayden, 14 Dec, option D with circles): First, Then, Last, steps that happen together
+  // a timeline down the side (Hayden, 14 Dec, option D with circles): Stage 1, 2, 3, steps that happen together
   // share one point; who does it, how long it has and whether it needs a file stay on each step
   const rs = rows(steps);
   return <div {...stylex.props(s.tl)}>{rs.map((r, i) => <div key={i} {...stylex.props(s.tlStage)}>
-    <i {...stylex.props(s.tlDot)} aria-hidden="true" /><span {...stylex.props(s.tlWhen)}>{i === 0 ? 'First' : i === rs.length - 1 ? 'Last' : 'Then'}</span>
+    <i {...stylex.props(s.tlDot)} aria-hidden="true" /><span {...stylex.props(s.tlWhen)}>Stage {i + 1}</span>
     {r.map(x => <div key={x.id} {...stylex.props(s.pRow)}><span {...stylex.props(u.rowName)}>{x.name}</span><span {...stylex.props(u.grow)} />
       {x.needs_doc && <span {...stylex.props(s.fileChip)} title="Needs a file" aria-label="Needs a file"><Icon name="clip" px={14} /></span>}
       {x.due_days ? <span {...stylex.props(s.pMeta)}>{x.due_days === 1 ? '1 day' : `${x.due_days} days`}</span> : null}
