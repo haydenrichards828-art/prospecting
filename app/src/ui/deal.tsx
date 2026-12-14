@@ -34,7 +34,7 @@ export function DealBlock({ x, p, onBook, onTheirPrice, onPerson }: { x: Raw; p?
   if (s === 'appraisal' && !x.appraised_on) {
     const at = x.appt_at, late = apprNoResult(x) || p?.status === 'Appraisal';
     if (at || !late) t.push(at ? { icon: 'cal', label: late ? 'Booked' : 'Booked, ' + rel(at).toLowerCase(), value: apptTxt(at), tone: rel(at) === 'Today' && !late ? 'today' : undefined, onClick: onBook } : { icon: 'cal', label: 'Booked', value: 'Add time', tone: 'add', onClick: onBook });
-    if (late) t.push({ icon: 'chart', label: 'Result', value: 'Add the result', tone: 'bad', onClick: apForm });
+    if (late) t.push({ icon: 'chart', label: 'Our price', value: price || 'Add', tone: price ? undefined : 'add', onClick: apForm });   // was Result / Add the result next to the result buttons, which read as two ways to do one thing (Hayden, 14 Dec)
     else t.push({ icon: 'trend', label: 'Our estimate', value: x.value_est ? money2(+x.value_est) : 'Add', tone: x.value_est ? undefined : 'add', onClick: () => setEst(true) });
   } else if (s === 'appraisal') {
     const hope = +(p?.expect_price || x.expect_price) || 0, top = +(x.appr_high || x.appr_low) || 0, over = hope && top && hope > top ? Math.round((hope - top) / top * 100) : 0;
@@ -69,7 +69,7 @@ export function DealBlock({ x, p, onBook, onTheirPrice, onPerson }: { x: Raw; p?
     if (v && (v < 50000 || v > 1e8)) return toast('That value looks wrong. Type it like 1.25m');
     patchPipe(pid, { value_est: v, value_at: v ? new Date().toISOString() : null });
     try { if (!isDemo()) await send('set_value', { property_id: pid, value: v || null }); toast(v ? `Value saved: ${money2(v)}` : 'Value cleared'); } catch (e) { patchPipe(pid, was); toast("Couldn't save the value. " + (e as Error).message); } }
-  return <Section title={PLAB[s] || 'Deal'} aside={<button {...stylex.props(d.src)} onClick={e => setMenu(e.currentTarget)} title="Came from">From {(SOURCES[x.source || 'calls'] || 'Other').toLowerCase()}</button>}>
+  return <Section title={PLAB[s] || 'Deal'} >
     <div><Facts items={t} joined={acts.length > 0} />
       {acts.length > 0 && <Results tall items={acts} />}</div>
     {est && <Sheet title="Our estimate" onClose={() => setEst(false)}><EstEdit value={x.value_est} onSave={saveEst} /></Sheet>}

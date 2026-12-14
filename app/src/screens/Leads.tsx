@@ -220,7 +220,7 @@ export function LeadPanel({ l, store, onClose: close, ctx, onOpen }: { l: Lead; 
     {dupes.length > 0 && <div {...stylex.props(dp.box)}>{dupes.map(d => <div key={d.id} {...stylex.props(dp.row)}><span {...stylex.props(dp.t)}><i {...stylex.props(dp.why)}>{d.why}</i> {d.name}</span><button {...stylex.props(dp.btn)} onClick={() => merge(d)}>Merge</button></div>)}</div>}
     {askNode}
     {dealOn && deal && <DealBlock x={deal} p={r1} onBook={at => setMenu({ at, kind: 'appt' })} onTheirPrice={() => setFact('pr')} onPerson={pt => pt ? store?.patch(l.id, pt) : store?.refresh()} />}
-    <Section title="What we know" aside={<Known n={known} of={4} />}>
+    <Section title="What we know">
       <Facts items={[{ icon: 'clock', label: 'Timeframe', value: l.timeframe, on: fact === 'tf', onClick: () => setFact(fact === 'tf' ? null : 'tf') },
         { icon: 'flag', label: 'Motivation', value: l.motivation, on: fact === 'mo', onClick: () => setFact(fact === 'mo' ? null : 'mo') },
         { icon: 'trend', label: 'Their price', value: l.theirPrice, on: fact === 'pr', onClick: () => setFact(fact === 'pr' ? null : 'pr') },
