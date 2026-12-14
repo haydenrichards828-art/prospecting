@@ -7,7 +7,7 @@ import { people } from './calls/logic';
 // the made up deals, shaped like the server's pipeline rows (the current demo's: two appraisals booked, one done, two listed, one sold)
 const hrs = (h: number) => new Date(Date.now() + h * 36e5).toISOString();
 const DEMO: Raw[] = DEALS.map(d => { const [no, ...st] = d.address.split(' ');
-  return { property_id: d.id, stage: d.stage, owner_name: d.name, street_address: d.address, house_number: no, street: st.join(' '), suburb: d.suburb, phone: d.phone, demo: true,
+  return { property_id: d.id, stage: d.stage, owner_name: d.name, street_address: d.address, house_number: no, street: st.join(' '), suburb: d.suburb, phone: d.phone, demo: true, lead_id: 500 + d.id,
     appt_at: d.id === 103 ? hrs(-60) : d.id === 104 ? hrs(30) : undefined, appraised_on: d.id === 101 ? new Date(Date.now() - 2 * 864e5).toISOString().slice(0, 10) : undefined,
     appr_low: d.id === 101 ? 1200000 : undefined, appr_high: d.id === 101 ? 1300000 : undefined, expect_price: d.id === 101 ? 1450000 : undefined, rivals: d.id === 101 ? d.rivals : undefined,
     listed_at: d.id === 102 ? hrs(-12 * 24) : d.id === 105 ? hrs(-30 * 24) : undefined, updated_at: hrs(-24) }; });
@@ -72,7 +72,7 @@ export function appr(l: Raw, p?: Raw): { t: string; k: boolean; p?: Raw } {
   if (p?.appraised_on) return { t: 'Done ' + new Date(p.appraised_on + 'T00:00').toLocaleDateString('en-AU', { day: 'numeric', month: 'short' }), k: true, p };
   if (p && ['listed', 'sold'].includes(p.stage)) return { t: 'Done', k: true, p };
   // already done (the lead says so, or the booked time has passed) but no details yet: say Done, not Set a time (Hayden, 14 Dec)
-  if (p?.stage === 'appraisal' && (l.status === 'Appraisal' || l.lead_type === 'Past Appraisal' || apprNoResult(p))) return { t: 'Done, add details', k: true, p };
+  if (p?.stage === 'appraisal' && (l.status === 'Appraisal' || l.lead_type === 'Past Appraisal' || apprNoResult(p))) return { t: 'Add details', k: true, p };
   if (p?.stage === 'appraisal') return { t: p.appt_at ? apptTxt(p.appt_at) : 'Set a time', k: true, p };
   if (l.status === 'Appraisal Booked') return { t: 'Booked', k: true };
   if (l.lead_type === 'Past Appraisal' || l.status === 'Appraisal') return { t: 'Done', k: true };

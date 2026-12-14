@@ -37,7 +37,7 @@ function nextOf(x: Raw): [string, string, '' | 'od' | 'td' | 'q'] { const b = bu
 export function PipelineList({ stage, store, pick, setPick }: { stage: 'appraisal' | 'listed' | 'sold'; store: LeadStore; pick: Pick; setPick: (p: Pick) => void }) {
   const [shut, setShut] = useState<Record<string, boolean>>({});
   const pipe = usePipe(), list = pipe.filter(x => ptab(x.stage) === stage);
-  const open = (x: Raw) => { const all = store.all(), who = (x.lead_id && all.find(l => l.id === x.lead_id)) || all.find(l => l.property_id === x.property_id);
+  const open = (x: Raw) => { const all = store.all(), who = (x.lead_id && all.find(l => l.id === x.lead_id)) || all.find(l => l.property_id === x.property_id) || (x.lead_id && store.more.find(l => l.id === x.lead_id));
     setPick(who ? { lead: who.id, deal: x.property_id } : { deal: x.property_id }); };
   // wide screen: the first person opens beside the list when you arrive
   useEffect(() => { if (!pick.deal && !pick.lead && innerWidth >= 1200 && list.length) open(stage === 'sold' ? list[0] : (GN.map((_, i) => list.filter(x => bucket(x) === i)).find(g => g.length) || list)[0]); }, [stage, list.length > 0]);   // eslint-disable-line react-hooks/exhaustive-deps

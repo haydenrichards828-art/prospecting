@@ -4,7 +4,7 @@
 import { animateIn, animateOut } from './ui/leave';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { newMatches } from './matches';
-import { LEADS, type Lead } from './data';
+import { LEADS, DEAL_LEADS, type Lead } from './data';
 
 export const API = 'https://hywtghpfhhvbygunokca.supabase.co/functions/v1/api';
 export const isDemo = () => new URLSearchParams(location.search).has('demo') || !localStorage.getItem('dp_token');
@@ -133,6 +133,6 @@ export function useLeads(): LeadStore {
     return true; }
   // a change the server already has (sent elsewhere): shown here without sending again
   const patch = (id: number, p: Raw) => setRows(r => r && { ...r, raw: r.raw.map(x => x.id === id ? { ...x, ...p } : x), more: (r.more || []).map(x => x.id === id ? { ...x, ...p } : x) });
-  const more = useMemo(() => (rows?.more || []).map(x => toLead(x, rows?.listings)), [rows]);
+  const more = useMemo(() => isDemo() ? DEAL_LEADS : (rows?.more || []).map(x => toLead(x, rows?.listings)), [rows]);
   return { ...st, raw, change, remove, refresh, listings: rows?.listings || [], more, all, patch };
 }

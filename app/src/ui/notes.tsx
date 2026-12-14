@@ -99,7 +99,7 @@ export function NotesPanel({ notes, urls = {}, onAdd, onEdit, onDelete, onFiles,
       onPaste={e => { const fs = [...e.clipboardData.files]; if (fs.length) { e.preventDefault(); files(fs); } }}>
       {/* one box (Hayden, 13 Dec: it looked like two mismatched pieces): the words, the clip and, once there is text, a blue Save
           tile, all inside one filled block with the blue edge. Ctrl or Cmd Enter saves, Escape clears. */}
-      <div {...stylex.props(s.composeRow)}><Grow value={draft} onChange={setDraft} label={notes.length ? 'Add a note' : 'What did they say?'} onKey={saveKey(add, () => setDraft(''))} plain />
+      <div {...stylex.props(s.composeRow)}><Grow value={draft} onChange={setDraft} label="Add a note" onKey={saveKey(add, () => setDraft(''))} plain />
         <button {...stylex.props(s.clip)} aria-label="Add a photo or file" title="Photo or file" onClick={() => pick(fs => files(fs))}><Icon name="clip" px={16} /></button>
         {draft.trim() && <button {...stylex.props(s.send)} aria-label="Save note" title="Save note" onClick={add}><Icon name="check" px={16} /></button>}</div>
     </div>

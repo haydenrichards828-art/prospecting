@@ -147,10 +147,10 @@ export function LeadPanel({ l, store, onClose: close, ctx, onOpen }: { l: Lead; 
     if (ok) toast('Saved', { label: 'Undo', run: () => { const back = (TYPES.find(t => t[0] === prev) || [prev, l.role])[1] as Lead['role'];
       store?.change(l.id, 'save_lead', { id: l.id, lead: { lead_type: prev || null } }, { raw: { lead_type: prev || null }, demo: { role: back } }); } }); }
   // the appraisal button (js/40-facts.js ff40 and apptLeadGo40): books the home's deal and moves the lead with it
-  const pipe = usePipe(), pid = r1.property_id as number | undefined, deal = pid ? pipe.find(x => x.property_id === pid) : undefined;
+  const pipe = usePipe(), pid = r1.property_id as number | undefined, deal = pid ? pipe.find(x => x.property_id === pid) : pipe.find(x => x.lead_id === l.id);
   const [showDeal, setShowDeal] = useState(false), [was3, setWas3] = useState(l.id); if (was3 !== l.id) { setWas3(l.id); setShowDeal(false); }
   const dealOn = !!deal && (ctx === deal.property_id || ON_DEAL.includes(r1.status) || showDeal);
-  const ap = isDemo() ? { t: l.stage === 'Appraisal Booked' ? 'Booked' : 'Not yet', k: l.stage === 'Appraisal Booked' } : appr(r1, deal);
+  const ap = appr(isDemo() ? { status: l.stage } : r1, deal);   // the demo goes through the same rules as real people
   function apTap(at: HTMLElement) {
     if (deal && deal.stage === 'appraisal' && !deal.appt_at && !deal.appraised_on && r1.status !== 'Appraisal' && r1.lead_type !== 'Past Appraisal' && !apprNoResult(deal)) return setMenu({ at, kind: 'appt' });
     if (deal) { setShowDeal(true);   // the deal block shows at the top with its tiles and results
@@ -219,7 +219,7 @@ export function LeadPanel({ l, store, onClose: close, ctx, onOpen }: { l: Lead; 
       if (v === 'send') openText(who); else openRefer(who); } }
   return <Panel>
     <PanelTop name={l.name} role={l.role} status={stage[1]} statusColor={stage[2]} address={[l.address, l.suburb].filter(Boolean).join(", ")} spoke={l.spoke} phone={l.phone} followUp={fuLabel} tags={l.tags} onClose={onClose}
-      acts={{ extra: <TopChip icon="house" label="Appraisal" value={ap.t} onClick={apTap} />, onStatus: at => setMenu({ at, kind: 'stage' }), onRole: at => setMenu({ at, kind: 'role' }), onFollowUp: at => setMenu({ at, kind: 'fu' }), onTag: at => setMenu({ at, kind: 'tag' }), onRemoveTag: removeTag }} tools={<><ToolButton icon={full ? 'shrink' : 'grow'} label={full ? 'Make smaller' : 'Full screen'} menu={false} onClick={toggleFull} /><ToolButton icon="pencil" label="Edit their details" menu={false} on={editing} onClick={() => setEditing(x => !x)} /><ToolButton icon="send" label="Hand over or refer" onClick={at => setMenu({ at, kind: 'pass' })} /></>} />
+      acts={{ extra: (!deal || deal.stage === 'appraisal') && <TopChip icon="house" label="Appraisal" value={ap.t} onClick={apTap} />,   /* not on a listing or a sale (Hayden, 14 Dec) */ onStatus: at => setMenu({ at, kind: 'stage' }), onRole: at => setMenu({ at, kind: 'role' }), onFollowUp: at => setMenu({ at, kind: 'fu' }), onTag: at => setMenu({ at, kind: 'tag' }), onRemoveTag: removeTag }} tools={<><ToolButton icon={full ? 'shrink' : 'grow'} label={full ? 'Make smaller' : 'Full screen'} menu={false} onClick={toggleFull} /><ToolButton icon="pencil" label="Edit their details" menu={false} on={editing} onClick={() => setEditing(x => !x)} /><ToolButton icon="send" label="Hand over or refer" onClick={at => setMenu({ at, kind: 'pass' })} /></>} />
     {editing && <Section title="Their details"><DetailsForm start={draft || det} onSave={saveDet} onCancel={() => { setEditing(false); setDraft(null); }} onDelete={del} /></Section>}
     {dupes.length > 0 && <div {...stylex.props(dp.box)}>{dupes.map(d => <div key={d.id} {...stylex.props(dp.row)}><span {...stylex.props(dp.t)}><i {...stylex.props(dp.why)}>{d.why}</i> {d.name}</span><button {...stylex.props(dp.btn)} onClick={() => merge(d)}>Merge</button></div>)}</div>}
     {askNode}

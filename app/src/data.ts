@@ -61,4 +61,6 @@ const extra: Lead[] = Array.from({ length: 34 }, (_, i) => {
     group: g, noteAt: `${(i % 27) + 1} Nov`, note: ['No answer, left a message.', 'Keen, waiting on the bank.', 'Asked for recent sales nearby.', 'Will decide after Christmas.'][i % 4], spoke: 'Spoke 2 weeks ago' };
 });
 // each made up lead's last note as a real note with an id, so the demo shows the same note buttons as real leads
+export const DEAL_LEADS: Lead[] = DEALS.map(d => ({ id: 500 + d.id, name: d.name, role: d.role, address: d.address, suburb: d.suburb, phone: d.phone, about: '', next: d.next, when: d.nextWhen, group: d.group,
+  spoke: d.spoke, status: d.status, stage: ({ 'Appraisal booked': 'Appraisal Booked', 'Appraisal done': 'Appraisal', Listed: 'Listed', Sold: 'Sold' } as Record<string, string>)[d.status] || 'Lead', timeframe: d.timeframe, motivation: d.motivation, theirPrice: d.theirPrice, notes: d.note ? [{ id: d.id * 100, at: d.noteAt || '', body: d.note }] : [] }));
 export const LEADS: Lead[] = [...BASE, ...extra].map(l => ({ ...l, notes: l.notes ?? (l.note ? [{ id: l.id * 100, at: l.noteAt || '', body: l.note }] : []) }));
