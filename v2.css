@@ -283,8 +283,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;p
 .ptyp2 .photo2 .pinm{width:10px;height:10px;margin:-4px 0 0 -4px;box-shadow:0 0 0 2px #fff}
 
 .cp2{background:none!important;border:0!important;padding:0!important;min-height:0!important;cursor:pointer;text-align:left;font-family:inherit;display:flex;align-items:center;gap:10px;color:var(--t2)!important;justify-content:flex-start;border-radius:8px!important}
-.cp2 .cpl{font-size:12px;font-weight:700;color:var(--accT);background:#162544;padding:4px 8px;border-radius:8px;flex:none}
-.cp2:hover .cpl{background:#3b82f633}
+.cp2 .cpl{font-size:12px;font-weight:700;color:inherit;background:none;padding:0;flex:none}
 .pidr2 .cp2{font-size:14px;margin-top:6px;gap:8px;flex-wrap:wrap}
 .ad2.cp2{min-height:32px!important}
 
@@ -1098,7 +1097,7 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea,
 @media (min-width:900px){#sheet.v2s{border-radius:8px!important}}
 .side2{border-radius:0!important}
 /* Copy address icon */
-.cp2 .cpl{display:inline-grid!important;place-items:center;width:28px;height:24px;padding:0!important;border-radius:4px!important;font-size:0!important;vertical-align:middle}
+.cp2 .cpl{display:inline-grid!important;place-items:center;width:20px;height:24px;padding:0!important;background:none!important;border-radius:0!important;font-size:0!important;vertical-align:middle}
 .cp2 .cpl svg{width:16px;height:16px}
 /* Call screen: the photo grows to the height of the sales history beside it */
 .prop2{align-items:stretch!important;grid-template-columns:minmax(0,1.5fr) minmax(220px,1fr)!important}
