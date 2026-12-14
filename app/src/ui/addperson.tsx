@@ -147,7 +147,7 @@ const a = stylex.create({
   hitOn: { backgroundColor: color.selected }, warn: { color: color.warnText },
   err: { fontSize: size.sm, color: color.onColour, backgroundColor: color.bad, paddingInline: space.s4, paddingBlock: space.s2 },
   whenBtn: { display: 'flex', alignItems: 'center', gap: space.s3, cursor: 'pointer', textAlign: 'left', color: color.text2 },
-  go: { height: '48px', marginTop: space.s2, borderWidth: 0, backgroundColor: { default: color.accent, ':hover': color.accentHover, ':disabled': color.raised2 }, color: color.onColour, fontSize: size.md, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' },
+  go: { height: '48px', marginTop: space.s2, borderWidth: 0, backgroundColor: { default: color.accent, ':hover': color.accentHover, ':disabled': color.raised2 }, color: color.onColour, fontSize: size.md, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' },
 });
 
 // every Add button opens the one form with the matching choice picked (js/18: addPerson2, quickAdd2, openAddPipe, leadMove6)

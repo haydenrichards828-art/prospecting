@@ -43,16 +43,16 @@ const press = { transitionProperty: 'background-color, transform', transitionDur
 
 // ---- frame ----
 const f = stylex.create({
-  app: { display: 'grid', gridTemplateColumns: '216px minmax(0,1fr) auto', height: '100%', backgroundColor: color.bg, color: color.text1, fontSize: size.md },
+  app: { display: 'grid', gridTemplateColumns: '216px minmax(0,1fr) auto', height: '100%', backgroundColor: color.side, color: color.text1, fontSize: size.md },
   side: { backgroundColor: color.side, display: 'flex', flexDirection: 'column', padding: space.s3, gap: space.s1, minHeight: 0 },
-  brand: { display: 'flex', alignItems: 'center', gap: '6px', height: '40px', paddingInline: space.s3, fontSize: size.md, fontWeight: 700, marginBottom: space.s3 },
+  brand: { display: 'flex', alignItems: 'center', gap: '6px', height: '40px', paddingInline: space.s3, fontSize: size.md, fontWeight: 600, marginBottom: space.s3 },
   logo: { width: '20px', height: '20px', borderRadius: radius.control, backgroundColor: color.accent, display: 'grid', placeItems: 'center', color: color.onColour },
   nav: { display: 'flex', alignItems: 'center', gap: space.s4, height: '32px', paddingInline: space.s3, borderRadius: radius.control, borderWidth: 0, backgroundColor: { default: 'transparent', ':hover': color.hover }, color: color.text2, fontSize: size.md, fontWeight: 500, cursor: 'pointer', textAlign: 'left', width: '100%', position: 'relative' },
   navSub: { paddingLeft: '36px' },
   flyWrap: { position: 'relative' },
   fly: { position: 'absolute', left: '100%', top: '-6px', zIndex: 60, minWidth: '170px', padding: space.s2, flexDirection: 'column', gap: '2px', backgroundColor: color.raised, borderWidth: '1px', borderStyle: 'solid', borderColor: color.lineStrong, borderRadius: '8px' },
   flyHead: { paddingInline: space.s3, paddingBlock: space.s2, fontSize: size.xs, fontWeight: 600, color: color.text3 },
-  navCount: { minWidth: '16px', height: '16px', paddingInline: '4px', borderRadius: '8px', boxSizing: 'border-box', display: 'grid', placeItems: 'center', backgroundColor: color.bad, color: color.onColour, fontSize: '10px', fontWeight: 700, lineHeight: 1, flexShrink: 0 },
+  navCount: { minWidth: '16px', height: '16px', paddingInline: '4px', borderRadius: '8px', boxSizing: 'border-box', display: 'grid', placeItems: 'center', backgroundColor: color.bad, color: color.onColour, fontSize: '10px', fontWeight: 600, lineHeight: 1, flexShrink: 0 },
   navCountMini: { position: 'absolute', top: '2px', left: 'calc(50% + 9px)', right: 'auto', minWidth: '14px', height: '14px', fontSize: '9px', paddingInline: '3px', borderRadius: '7px' },   // sub item words line up with their parent's words (icon 16 + gap 12 + padding 8)
   navOn: { backgroundColor: { default: color.selected, ':hover': color.selected }, color: color.selectedText },
   grow: { flexGrow: 1, minWidth: 0 },
@@ -63,7 +63,7 @@ const f = stylex.create({
   chevShut: { transform: 'rotate(-90deg)' },
   miniBtn: { marginLeft: 'auto', display: 'grid', placeItems: 'center', width: '26px', height: '26px', borderWidth: 0, borderRadius: radius.control, color: color.text3, cursor: 'pointer', backgroundColor: { default: 'transparent', ':hover': color.hover } },
   brandMini: { flexDirection: 'column', height: 'auto', gap: space.s2, paddingInline: 0 },
-  main: { display: 'flex', flexDirection: 'column', minWidth: 0, minHeight: 0, overflow: 'hidden' },
+  main: { display: 'flex', flexDirection: 'column', minWidth: 0, minHeight: 0, overflow: 'hidden', backgroundColor: color.bg, margin: { default: '8px 8px 8px 0', '@media (max-width: 700px)': 0 }, borderRadius: { default: '10px', '@media (max-width: 700px)': 0 }, borderWidth: { default: '1px', '@media (max-width: 700px)': 0 }, borderStyle: 'solid', borderColor: color.line },   // Linear's inset board
   head: { display: 'flex', alignItems: 'center', gap: space.s3, height: '48px', paddingInline: space.s5, backgroundColor: color.bg, color: color.text1, flexShrink: 0 },   // same as the page (Hayden, 12 Dec: the blue bar didn't look nice)
   title: { fontSize: size.xl, fontWeight: 600, margin: 0, flexGrow: 1, letterSpacing: '-0.02em' },
   search: { display: 'flex', alignItems: 'center', gap: space.s3, height: '32px', width: '220px', paddingInline: space.s4, borderRadius: radius.control, backgroundColor: color.surface, color: color.text3, fontSize: size.sm },
@@ -292,7 +292,7 @@ export type Meaning = 'nothing' | 'bad' | 'later' | 'lead' | 'win' | 'none';
 const r = stylex.create({
   bar: { display: 'flex', gap: '2px', marginTop: '2px', borderBottomLeftRadius: radius.box, borderBottomRightRadius: radius.box, overflow: 'hidden' },
   alone: { marginTop: 0, borderRadius: radius.box },
-  btn: { flex: '1 1 0', minWidth: 0, height: '40px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: space.s3, borderWidth: 0, color: color.onColour, fontSize: size.sm, fontWeight: 700, cursor: 'pointer', whiteSpace: 'nowrap', transitionProperty: 'filter, transform', transitionDuration: motion.quick, transitionTimingFunction: motion.ease, ':hover': { filter: 'brightness(1.15)' }, ':active': { transform: 'scale(0.97)' } },
+  btn: { flex: '1 1 0', minWidth: 0, height: '40px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: space.s3, borderWidth: 0, color: color.onColour, fontSize: size.sm, fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap', transitionProperty: 'filter, transform', transitionDuration: motion.quick, transitionTimingFunction: motion.ease, ':hover': { filter: 'brightness(1.15)' }, ':active': { transform: 'scale(0.97)' } },
   tall: { height: '64px', flexDirection: 'column', gap: space.s2, fontSize: size.md, whiteSpace: 'normal', textAlign: 'center', lineHeight: 1.15, paddingInline: space.s2 },
   nothing: { backgroundColor: color.nothing, '--ic': color.nothingText }, bad: { backgroundColor: color.bad, '--ic': color.badText }, later: { backgroundColor: color.later, '--ic': color.laterText },
   lead: { backgroundColor: color.lead, '--ic': color.leadText }, win: { backgroundColor: color.win, '--ic': color.winText }, none: { backgroundColor: color.none, '--ic': color.noneText },
@@ -341,7 +341,7 @@ export function TagRow({ items, show = 2 }: { items: { kind: TagDot; label: stri
 const hb = stylex.create({
   btn: { display: 'inline-flex', alignItems: 'center', gap: space.s3, height: '32px', paddingInline: space.s4, borderWidth: 0, borderRadius: radius.control, backgroundColor: { default: color.raised, ':hover': color.raised2 }, color: color.text1, fontSize: size.sm, fontWeight: 600, cursor: 'pointer', fontVariantNumeric: 'tabular-nums', ...press },
   main: { backgroundColor: { default: color.accent, ':hover': color.accentHover }, color: color.onColour },
-  n: { minWidth: '18px', height: '18px', display: 'grid', placeItems: 'center', backgroundColor: color.accent, color: color.onColour, fontSize: size.xs, fontWeight: 700 },
+  n: { minWidth: '18px', height: '18px', display: 'grid', placeItems: 'center', backgroundColor: color.accent, color: color.onColour, fontSize: size.xs, fontWeight: 600 },
 });
 export const HeadButton = ({ icon, label, main, count, onClick }: { icon: string; label: string; main?: boolean; count?: number; onClick?: (el: HTMLElement) => void }) =>
   <button {...stylex.props(hb.btn, main && hb.main)} onClick={onClick ? e => onClick(e.currentTarget) : undefined}><Icon name={icon} px={14} />{label}{count ? <span {...stylex.props(hb.n)}>{count}</span> : null}</button>;
@@ -384,7 +384,7 @@ export const LeadRow = ({ d, edge, on, wide, onClick, row }: { d: LeadRowData; e
 const le = stylex.create({
   skel: { height: '32px', marginTop: '2px', backgroundColor: color.surface },
   empty: { display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: space.s4, padding: space.s5 },
-  emptyLine: { fontSize: size.md, fontWeight: 700, color: color.text1 },
+  emptyLine: { fontSize: size.md, fontWeight: 600, color: color.text1 },
   emptyBtn: { height: '40px', paddingInline: space.s5, borderWidth: 0, borderRadius: radius.control, backgroundColor: { default: color.accent, ':hover': color.accentHover }, color: color.onColour, fontSize: size.sm, fontWeight: 600, cursor: 'pointer', ...press },
 });
 export const Skeleton = ({ rows }: { rows: number }) => <div aria-busy="true">{Array.from({ length: rows }, (_, i) => <div key={i} {...stylex.props(le.skel)} />)}</div>;
@@ -397,7 +397,7 @@ const lb = stylex.create({
   price: { fontSize: size.xl, fontWeight: 600, letterSpacing: '-0.02em', fontVariantNumeric: 'tabular-nums' },
   strip: { display: 'grid', gridAutoFlow: 'column', gridAutoColumns: 'minmax(0,1fr)', gap: '2px' },
   cell: { height: '52px', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: space.s1, backgroundColor: color.surface, color: color.text3, fontSize: size.md },
-  val: { color: color.text1, fontWeight: 700, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' },
+  val: { color: color.text1, fontWeight: 600, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' },
   row: { display: 'flex', alignItems: 'center', gap: space.s3, minHeight: '36px', paddingInline: space.s4, marginTop: '2px', backgroundColor: color.surface, fontSize: size.md },
   where: { boxShadow: `inset 3px 0 0 ${color.lead}`, color: color.text1 },
   must: { boxShadow: `inset 3px 0 0 ${color.win}`, color: color.text1 },
@@ -418,11 +418,11 @@ export function BuyStrip({ b, noPrice }: { b: Buy; noPrice?: boolean }) {
 const mn = stylex.create({
   menu: { position: 'fixed', zIndex: 50, minWidth: '220px', paddingBlock: space.s2, backgroundColor: color.raised, display: 'flex', flexDirection: 'column' },
   item: { display: 'flex', alignItems: 'center', gap: space.s4, height: '36px', paddingInline: space.s4, borderWidth: 0, backgroundColor: { default: 'transparent', ':hover': color.raised2 }, color: color.text1, fontSize: size.md, textAlign: 'left', cursor: 'pointer', fontFamily: 'inherit' },
-  on: { fontWeight: 700 },
+  on: { fontWeight: 600 },
   dot: (c: string) => ({ width: '8px', height: '8px', borderRadius: '4px', backgroundColor: c, flexShrink: 0 }),
   shade: { position: 'fixed', inset: 0, zIndex: 49 },
   toastAct: { paddingRight: 0, gap: space.s5 },
-  undo: { height: '40px', paddingInline: space.s5, borderWidth: 0, backgroundColor: { default: color.accent, ':hover': color.accentHover }, color: color.onColour, fontSize: size.sm, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' },
+  undo: { height: '40px', paddingInline: space.s5, borderWidth: 0, backgroundColor: { default: color.accent, ':hover': color.accentHover }, color: color.onColour, fontSize: size.sm, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' },
   toast: { position: 'fixed', left: '50%', bottom: '24px', transform: 'translateX(-50%)', zIndex: 60, paddingInline: space.s5, height: '40px', display: 'flex', alignItems: 'center', backgroundColor: color.raised2, color: color.text1, fontSize: size.sm, fontWeight: 600 },
 });
 export type MenuItem = { v: string; label: string; dot?: string; on?: boolean };
@@ -466,7 +466,7 @@ const sh = stylex.create({
   shade: { position: 'fixed', inset: 0, zIndex: 65, backgroundColor: color.shade, display: 'grid', placeItems: 'center' },
   box: { width: 'min(440px, calc(100vw - 32px))', maxHeight: 'calc(100vh - 32px)', overflowY: 'auto', backgroundColor: color.bg, display: 'flex', flexDirection: 'column', gap: space.s1 },
   head: { display: 'flex', alignItems: 'center', gap: space.s3, height: '48px', paddingLeft: space.s5, paddingRight: space.s1, backgroundColor: color.raised, flexShrink: 0 },
-  title: { flexGrow: 1, fontSize: size.md, fontWeight: 700, margin: 0, color: color.text1, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' },
+  title: { flexGrow: 1, fontSize: size.md, fontWeight: 600, margin: 0, color: color.text1, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' },
   x: { width: '44px', height: '44px', display: 'grid', placeItems: 'center', borderWidth: 0, borderRadius: radius.control, backgroundColor: { default: 'transparent', ':hover': color.raised2 }, color: color.text2, cursor: 'pointer', flexShrink: 0 },
   body: { display: 'flex', flexDirection: 'column', gap: space.s1 },
   row: { display: 'flex', alignItems: 'center', gap: space.s4, minHeight: '56px', paddingInline: space.s5, borderWidth: 0, backgroundColor: { default: color.surface, ':hover': color.hover }, color: color.text1, textAlign: 'left', cursor: 'pointer', fontFamily: 'inherit', width: '100%', ...press },

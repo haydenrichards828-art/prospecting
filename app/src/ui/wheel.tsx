@@ -26,9 +26,9 @@ const s = stylex.create({
   hourWide: { flex: '1.5' }, off: { opacity: 0.25 },
   pad: { display: 'block', height: '72px' },
   item: { height: '36px', lineHeight: '36px', textAlign: 'center', scrollSnapAlign: 'center', fontSize: '15px', color: color.text3, cursor: 'pointer', whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums', userSelect: 'none' },
-  on: { color: color.text1, fontWeight: 700 },
+  on: { color: color.text1, fontWeight: 600 },
   bar: { display: 'flex', gap: '2px', marginTop: space.s1 },
-  btn: { height: '44px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: space.s2, borderWidth: 0, fontSize: size.md, fontWeight: 700, fontFamily: 'inherit', cursor: 'pointer' },
+  btn: { height: '44px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: space.s2, borderWidth: 0, fontSize: size.md, fontWeight: 600, fontFamily: 'inherit', cursor: 'pointer' },
   skip: { paddingInline: space.s4, backgroundColor: { default: color.raised2, ':hover': color.raised3 }, color: color.text1 },
   go: { flexGrow: 1, backgroundColor: { default: color.accent, ':hover': color.accentHover }, color: color.onColour },
 });

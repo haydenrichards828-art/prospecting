@@ -207,8 +207,8 @@ export function ImportSheet({ c, listId, onClose }: { c: Calls; listId?: number;
 
 const s = stylex.create({
   note: { color: color.text3, fontSize: size.sm, padding: space.s5 },
-  ini: { display: 'grid', placeItems: 'center', fontWeight: 700, fontSize: size.sm, color: color.text2, backgroundColor: color.raised },
-  tag: { marginLeft: space.s2, height: '18px', paddingInline: space.s2, display: 'inline-flex', alignItems: 'center', backgroundColor: color.lead, color: color.onColour, fontSize: size.xs, fontWeight: 700, verticalAlign: 'middle' },
+  ini: { display: 'grid', placeItems: 'center', fontWeight: 600, fontSize: size.sm, color: color.text2, backgroundColor: color.raised },
+  tag: { marginLeft: space.s2, height: '18px', paddingInline: space.s2, display: 'inline-flex', alignItems: 'center', backgroundColor: color.lead, color: color.onColour, fontSize: size.xs, fontWeight: 600, verticalAlign: 'middle' },
   winT: { color: color.winText }, laterT: { color: color.laterText }, nothingT: { color: color.nothingText }, noneT: { color: color.text2 }, badT: { color: color.badText },
   winB: { backgroundColor: color.win }, laterB: { backgroundColor: color.later }, nothingB: { backgroundColor: color.nothing }, noneB: { backgroundColor: color.raised2 }, badB: { backgroundColor: color.bad }, doneB: { backgroundColor: color.done }, accentB: { backgroundColor: color.accent },
   oh: { display: 'grid', gridTemplateColumns: 'minmax(0,1fr) minmax(0,1fr)', gap: '2px', height: '100%', minHeight: 0 },
@@ -216,9 +216,9 @@ const s = stylex.create({
   r: { display: 'flex', flexDirection: 'column', gap: space.s4, minHeight: 0, overflowY: 'auto', padding: space.s5, backgroundColor: color.bg },
   t: { display: 'flex', alignItems: 'center', justifyContent: 'space-between' },
   dim: { color: color.text2, fontSize: size.sm },
-  name: { margin: 0, fontSize: size.xl, fontWeight: 700, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' },
+  name: { margin: 0, fontSize: size.xl, fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' },
   sub: { margin: 0, marginTop: space.s1, fontSize: size.sm, color: color.text2 },
-  num: { height: '64px', display: 'flex', alignItems: 'center', gap: space.s4, paddingInline: space.s5, backgroundColor: { default: color.accent, ':hover': color.accentHover }, color: color.onColour, fontSize: size.xl, fontWeight: 700, textDecoration: 'none' },
+  num: { height: '64px', display: 'flex', alignItems: 'center', gap: space.s4, paddingInline: space.s5, backgroundColor: { default: color.accent, ':hover': color.accentHover }, color: color.onColour, fontSize: size.xl, fontWeight: 600, textDecoration: 'none' },
   numOff: { backgroundColor: { default: color.raised2, ':hover': color.raised3 }, color: color.text2 },
   key: { height: '24px', minWidth: '24px', display: 'grid', placeItems: 'center', backgroundColor: color.shade, fontSize: size.sm },
   grow: { flexGrow: 1, minWidth: 0 },

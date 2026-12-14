@@ -63,7 +63,7 @@ const s = stylex.create({
   tileNeed: { color: color.warnText },
   pulse: { animationName: pulse, animationDuration: '1.2s', animationIterationCount: 'infinite', backgroundColor: color.raised2 },
   thumb: { width: '100%', height: '100%', objectFit: 'cover', display: 'block' },
-  ext: { fontSize: '9px', fontWeight: 700, letterSpacing: '0.02em', color: color.text2 },
+  ext: { fontSize: '9px', fontWeight: 600, letterSpacing: '0.02em', color: color.text2 },
   name: { flexGrow: 1, minWidth: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', fontSize: size.sm, fontWeight: 600 },
   moreName: { color: color.text2, fontWeight: 500 },
   addName: { color: color.text2, fontWeight: 500 },

@@ -130,5 +130,5 @@ const d = stylex.create({
   date: { flex: '1 1 140px', width: 'auto' },
   pair: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '2px', marginTop: space.s2 },
   grey: { height: '44px', borderWidth: 0, backgroundColor: { default: color.raised2, ':hover': color.raised3 }, color: color.text1, fontSize: size.sm, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' },
-  go: { height: '44px', borderWidth: 0, backgroundColor: { default: color.accent, ':hover': color.accentHover }, color: color.onColour, fontSize: size.sm, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' },
+  go: { height: '44px', borderWidth: 0, backgroundColor: { default: color.accent, ':hover': color.accentHover }, color: color.onColour, fontSize: size.sm, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' },
 });

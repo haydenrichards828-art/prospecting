@@ -48,5 +48,5 @@ export const space = stylex.defineConsts({ s1: '2px', s2: '4px', s3: '8px', s4: 
 // Sizes A Compact (Hayden, 12 Dec): rows 32, buttons and inputs 40, gaps between sections 12.
 export const box = stylex.defineConsts({ row: '32px', button: '40px', gap: '12px' });
 // Square corners (Hayden, 12 Dec). Motion: 0.3s for opening and closing.
-export const radius = stylex.defineConsts({ control: '0px', box: '0px' });
+export const radius = stylex.defineConsts({ control: '6px', box: '8px' });
 export const motion = stylex.defineConsts({ ease: 'cubic-bezier(0.23, 1, 0.32, 1)', quick: '120ms', base: '300ms' });

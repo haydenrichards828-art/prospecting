@@ -15,7 +15,7 @@ const s = stylex.create({
   txt: { flexGrow: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: '2px', paddingBlock: space.s2 },
   addr: { fontSize: size.md, fontWeight: 600, color: color.text1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
   line: { fontSize: size.xs, color: color.text3, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
-  nw: { display: 'inline-block', marginRight: space.s2, paddingInline: space.s2, backgroundColor: color.win, color: color.onColour, fontSize: size.xs, fontWeight: 700, verticalAlign: '1px' },
+  nw: { display: 'inline-block', marginRight: space.s2, paddingInline: space.s2, backgroundColor: color.win, color: color.onColour, fontSize: size.xs, fontWeight: 600, verticalAlign: '1px' },
   act: { width: '36px', height: '36px', flexShrink: 0, display: 'grid', placeItems: 'center', borderWidth: 0, backgroundColor: { default: color.raised, ':hover': color.raised2 }, color: color.text1, cursor: 'pointer', textDecoration: 'none' },
   more: { height: '32px', borderWidth: 0, backgroundColor: { default: color.surface, ':hover': color.hover }, color: color.accentText, fontSize: size.sm, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' },
   sub: { fontSize: size.xs, fontWeight: 600, color: color.text3, paddingTop: space.s2 },
