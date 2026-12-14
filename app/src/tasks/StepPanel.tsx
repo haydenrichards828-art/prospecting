@@ -4,8 +4,8 @@
 // In a template only the parts a template has are shown, and edits wait for Save.
 import * as stylex from '@stylexjs/stylex';
 import { useState, type ReactNode } from 'react';
-import { color, size, space } from '../tokens.stylex';
-import { Icon, Bin } from '../ui/parts';
+import { color, size, space, motion } from '../tokens.stylex';
+import { Icon } from '../ui/parts';
 import { toast } from '../live';
 import { stepAct, B } from './store';
 import { StepFiles } from './Files';
@@ -28,7 +28,8 @@ export function StepPanel({ f, x, onClose, onOpenFlow, stuckNow, inline, focus, 
   const rs = rows(f.steps), si = rs.findIndex(r => r.some(y => y.id === x.id));
   const checks = x.checks || [], setChecks = (c: Check[]) => edit({ checks: c.length ? c : undefined });
   const del = () => { if (f.steps.length < 2) return toast(ed.tpl ? 'A template needs at least one step' : 'A workflow needs at least one step');
-    ed.save(f, f.steps.filter(y => y.id !== x.id).map(y => ({ ...y, waits: (y.waits || []).includes(x.id) ? [...new Set([...(y.waits || []).filter(w => w !== x.id), ...(x.waits || [])])] : y.waits }))); onClose(); toast('Step deleted'); };
+    const was = f.steps; ed.save(f, f.steps.filter(y => y.id !== x.id).map(y => ({ ...y, waits: (y.waits || []).includes(x.id) ? [...new Set([...(y.waits || []).filter(w => w !== x.id), ...(x.waits || [])])] : y.waits }))); onClose();
+    toast('Step deleted', { label: 'Undo', run: () => { const now = ed.tpl ? f : B.flows.find(y => y.id === f.id) || f; ed.save(now, was); } }); };
   const next = lk === 'done' || lk === 'skipped' ? 'Reopen' : lk === 'doing' ? 'Done' : lk === 'stuck' ? 'Carry on' : 'Start';
   const acts = (f.activity || []).filter(a => a.step === x.name).reverse().slice(0, 8);
   const head = <div {...stylex.props(s.head)}>
@@ -69,18 +70,7 @@ export function StepPanel({ f, x, onClose, onOpenFlow, stuckNow, inline, focus, 
 
     <textarea {...stylex.props(s.note)} value={note} rows={1} maxLength={500} placeholder="Add a note" aria-label="Note" onChange={e => setNote(e.target.value)} onBlur={() => { if (note.trim() !== (x.note || '')) ed.tpl ? edit({ note: note.trim() || undefined }) : stepAct(f, x.id, { note: note.trim() }); }} />
     {!ed.tpl && acts.length > 0 && <Sec title="Activity"><ActLine acts={acts} step /></Sec>}
-    <details {...stylex.props(s.details)} open={ed.tpl || undefined}><summary {...stylex.props(s.sum)}>Details</summary><div {...stylex.props(s.detBody)}>
-    <div {...stylex.props(s.kv)}>
-      <span {...stylex.props(s.k)}>Needs</span>
-      <div {...stylex.props(s.vals)}>
-        <button {...stylex.props(s.tog, x.needs_doc && s.togOn)} aria-pressed={!!x.needs_doc} onClick={() => edit({ needs_doc: !x.needs_doc || undefined })}><Icon name={x.needs_doc ? 'check' : 'clip'} px={13} />A file</button>
-        <button {...stylex.props(s.tog, x.needs_date && s.togOn)} aria-pressed={!!x.needs_date} onClick={() => edit({ needs_date: !x.needs_date || undefined })}><Icon name={x.needs_date ? 'check' : 'cal'} px={13} />A date</button></div>
-    </div>
-
-    <div {...stylex.props(s.kv)}><span {...stylex.props(s.k)}>Due</span>      <span {...stylex.props(s.dueBox)}><input {...stylex.props(s.days)} inputMode="numeric" value={due} placeholder="–" aria-label="Days to do it once ready" onChange={e => setDue(e.target.value.replace(/\D/g, '').slice(0, 3))} onBlur={() => { const d = Number(due) || undefined; if (d !== x.due_days) edit({ due_days: d }); }} /><span {...stylex.props(s.dim)}>days once ready</span></span>
-    </div>
-    <Bin onClick={del} label="Delete step" px={14}>Delete step</Bin>
-    </div></details>
+    <StepDetails x={x} tpl={ed.tpl} edit={edit} due={due} setDue={setDue} onDelete={del} />
     {menu?.kind === 'who' && <WhoPop at={menu.at} names={names} cur={x.who} who={who} setWho={setWho} onPick={setWhoTo} onClose={() => setMenu(null)} />}
     {menu?.kind === 'waits' && <Pop keep at={menu.at} items={can.map(y => ({ v: y.id, label: y.name, on: (x.waits || []).includes(y.id) }))}
       onPick={v => { const on = (x.waits || []).includes(v); edit({ waits: on ? (x.waits || []).filter(i => i !== v) : [...(x.waits || []), v] }); }} onClose={() => setMenu(null)} />}
@@ -99,6 +89,35 @@ function FlowCard({ f, si, rs, onOpenFlow }: { f: Flow; si: number; rs: Step[][]
     {f.steps.length > 1 && <StageDots f={f} max={200} />}{onOpenFlow && <Icon name="chev" px={16} />}</button>;
 }
 
+// Details (HAY-117, Hayden 14 Dec: "make this more functional and higher quality"): flat rows like Files, each a dark
+// tile with its icon, a name and its control on the right. Needs a file and Needs a date fill blue with a tick when on;
+// Due is a joined minus, days, plus. Closed, the header still shows what is set. Open or shut is kept on this device.
+const DKEY = 'p.stepDetails';
+function StepDetails({ x, tpl, edit, due, setDue, onDelete }: { x: Step; tpl: boolean; edit: (p: Partial<Step>) => void; due: string; setDue: (v: string) => void; onDelete: () => void }) {
+  const [open, setOpen] = useState(() => tpl || localStorage.getItem(DKEY) === '1');
+  const flip = () => { const o = !open; setOpen(o); try { localStorage.setItem(DKEY, o ? '1' : '0'); } catch { /* private mode */ } };
+  const n = Number(due) || 0, put = (v: number) => { const d = Math.max(0, Math.min(365, v)) || undefined; setDue(d ? String(d) : ''); if (d !== x.due_days) edit({ due_days: d }); };
+  const set = [x.needs_doc && 'File', x.needs_date && 'Date', x.due_days && `${x.due_days} ${x.due_days === 1 ? 'day' : 'days'}`].filter(Boolean).join('  ·  ');
+  return <div {...stylex.props(s.sec)}>
+    <button {...stylex.props(s.dHead)} aria-expanded={open} onClick={flip}><span {...stylex.props(u.lab)}>Details</span>
+      {!open && set && <span {...stylex.props(s.dSum)}>{set}</span>}<span {...stylex.props(u.grow)} /><span {...stylex.props(s.chev, open && s.chevOpen)}><Icon name="down" px={14} /></span></button>
+    {open && <>
+      <Need on={!!x.needs_doc} icon="clip" name="Needs a file" tone={s.tFile} onClick={() => edit({ needs_doc: !x.needs_doc || undefined })} />
+      <Need on={!!x.needs_date} icon="cal" name="Needs a date" tone={s.tDate} onClick={() => edit({ needs_date: !x.needs_date || undefined })} />
+      <div {...stylex.props(s.dRow)}><span {...stylex.props(s.dTile, s.tDue)}><Icon name="clock" px={14} /></span><span {...stylex.props(s.dName)}>Due after ready</span>
+        <span role="group" aria-label="Days to do it once ready" {...stylex.props(s.step)}>
+          <button {...stylex.props(s.stepB)} aria-label="One day less" disabled={!n} onClick={() => put(n - 1)}><b {...stylex.props(s.minus)} /></button>
+          <label {...stylex.props(s.stepV)}><input {...stylex.props(s.stepIn)} inputMode="numeric" value={due} placeholder="None" aria-label="Days to do it once ready" style={{ width: due ? `${Math.max(1, due.length)}ch` : '4.2ch' }}
+            onChange={e => setDue(e.target.value.replace(/\D/g, '').slice(0, 3))} onBlur={() => put(Number(due) || 0)} onKeyDown={e => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur(); if (e.key === 'ArrowUp') { e.preventDefault(); put(n + 1); } if (e.key === 'ArrowDown') { e.preventDefault(); put(n - 1); } }} />
+            {!!due && <span {...stylex.props(s.stepU)}>{n === 1 ? 'day' : 'days'}</span>}</label>
+          <button {...stylex.props(s.stepB)} aria-label="One day more" disabled={n >= 365} onClick={() => put(n + 1)}><Icon name="plus" px={13} /></button></span></div>
+      <button {...stylex.props(s.dRow, s.dBtn, s.dDel)} onClick={onDelete}><span {...stylex.props(s.dTile, s.tDel)}><Icon name="bin" px={14} /></span><span {...stylex.props(s.dName)}>Delete step</span></button>
+    </>}</div>;
+}
+const Need = ({ on, icon, name, tone, onClick }: { on: boolean; icon: string; name: string; tone: stylex.StyleXStyles; onClick: () => void }) =>
+  <button {...stylex.props(s.dRow, s.dBtn)} aria-pressed={on} onClick={onClick}><span {...stylex.props(s.dTile, tone)}><Icon name={icon} px={14} /></span>
+    <span {...stylex.props(s.dName)}>{name}</span><span {...stylex.props(s.box, on && s.boxOn)}>{on && <Icon name="check" px={13} />}</span></button>;
+
 const Sec = ({ title, add, children }: { title: string; add?: () => void; children: ReactNode }) =>
   <div {...stylex.props(s.sec)}><div {...stylex.props(s.secHead)}><span {...stylex.props(u.lab)}>{title}</span>{add && <button {...stylex.props(u.groupAdd)} aria-label={`Add to ${title}`} onClick={add}><Icon name="plus" px={14} /></button>}</div>{children}</div>;
 
@@ -113,9 +132,26 @@ function WhoPop({ at, names, cur, who, setWho, onPick, onClose }: { at: HTMLElem
 
 const s = stylex.create({
   focus: { width: '100%', maxWidth: '720px', marginInline: 'auto' },
-  details: { borderTopWidth: '1px', borderTopStyle: 'solid', borderTopColor: color.line, paddingTop: space.s2 },
-  sum: { cursor: 'pointer', fontSize: size.sm, fontWeight: 600, color: color.text3, paddingBlock: space.s2 },
-  detBody: { display: 'flex', flexDirection: 'column', gap: space.s3, paddingTop: space.s2 },
+  dHead: { display: 'flex', alignItems: 'center', gap: space.s3, height: '28px', padding: 0, borderWidth: 0, backgroundColor: 'transparent', color: color.text3, fontFamily: 'inherit', textAlign: 'left', cursor: 'pointer',
+    outline: { default: 'none', ':focus-visible': `2px solid ${color.accent}` } },
+  dSum: { fontSize: size.xs, color: color.text3, whiteSpace: 'pre', overflow: 'hidden', textOverflow: 'ellipsis', minWidth: 0 },
+  chev: { display: 'grid', placeItems: 'center', width: '28px', height: '28px', color: { default: color.text3, ':hover': color.text1 }, transform: 'rotate(-90deg)', transitionProperty: 'transform', transitionDuration: motion.quick },
+  chevOpen: { transform: 'none' },
+  dRow: { display: 'flex', alignItems: 'center', gap: space.s3, minHeight: '40px', minWidth: 0, borderWidth: 0, borderBottomWidth: '1px', borderBottomStyle: 'solid', borderBottomColor: color.line, padding: 0, backgroundColor: 'transparent', color: color.text1, fontFamily: 'inherit', textAlign: 'left' },
+  dBtn: { cursor: 'pointer', backgroundColor: { default: 'transparent', ':hover': color.hover, ':active': color.raised2 }, outline: { default: 'none', ':focus-visible': `2px solid ${color.accent}` }, outlineOffset: '-2px' },
+  dDel: { color: { default: color.badText, ':hover': color.badText }, borderBottomWidth: 0 },
+  dTile: { width: '28px', height: '28px', flexShrink: 0, display: 'grid', placeItems: 'center', backgroundColor: color.raised },
+  tFile: { color: color.warnText }, tDate: { color: color.accentText }, tDue: { color: color.text2 }, tDel: { color: color.badText },
+  dName: { flexGrow: 1, minWidth: 0, fontSize: size.sm, fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' },
+  box: { width: '22px', height: '22px', marginRight: space.s2, flexShrink: 0, display: 'grid', placeItems: 'center', backgroundColor: color.raised2, color: color.onColour, transitionProperty: 'background-color', transitionDuration: motion.quick },
+  boxOn: { backgroundColor: color.accent },
+  step: { display: 'inline-flex', gap: '2px', flexShrink: 0, marginRight: space.s2 },
+  stepB: { width: '28px', height: '28px', display: 'grid', placeItems: 'center', padding: 0, borderWidth: 0, backgroundColor: { default: color.raised, ':hover': color.raised2, ':active': color.hover, ':disabled': color.raised }, color: { default: color.text1, ':disabled': color.text4 },
+    cursor: { default: 'pointer', ':disabled': 'default' }, outline: { default: 'none', ':focus-visible': `2px solid ${color.accent}` } },
+  minus: { width: '11px', height: '2px', backgroundColor: 'currentColor', display: 'block' },
+  stepV: { display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '4px', minWidth: '72px', height: '28px', paddingInline: space.s2, backgroundColor: color.raised, cursor: 'text', fontSize: size.sm },
+  stepIn: { padding: 0, borderWidth: 0, outline: 'none', backgroundColor: 'transparent', color: color.text1, fontSize: size.sm, fontWeight: 600, fontFamily: 'inherit', textAlign: 'center', fontVariantNumeric: 'tabular-nums' },
+  stepU: { color: color.text2, fontSize: size.sm },
   fc: { display: 'flex', alignItems: 'center', gap: space.s4, padding: space.s4, borderWidth: 0, backgroundColor: { default: color.surface, ':hover': color.hover }, color: color.text1, fontFamily: 'inherit', textAlign: 'left', cursor: 'pointer', minWidth: 0 },
   fcWords: { display: 'flex', flexDirection: 'column', gap: '2px', minWidth: 0, flexShrink: 1 }, fcName: { fontSize: size.md, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }, fcSub: { fontSize: size.xs, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' },
   inline: { display: 'flex', flexDirection: 'column', minHeight: 0, height: '100%', minWidth: 0 },
@@ -129,8 +165,6 @@ const s = stylex.create({
   dateWrap: { position: 'relative', display: 'inline-flex', cursor: 'pointer' },
   dateOver: { position: 'absolute', inset: 0, width: '100%', height: '100%', opacity: 0, cursor: 'pointer', borderWidth: 0, padding: 0 },
   hiddenDate: { position: 'absolute', opacity: 0, width: '1px', height: '1px', pointerEvents: 'none' },
-  dueBox: { display: 'inline-flex', alignItems: 'center', gap: space.s2, fontSize: size.xs },
-  days: { width: '36px', height: '24px', paddingInline: space.s1, borderWidth: 0, outline: 'none', backgroundColor: { default: color.raised, ':focus': color.raised2 }, color: color.text1, fontSize: size.sm, fontFamily: 'inherit', textAlign: 'center' },
   acts: { display: 'flex', gap: '2px' },
   act: { flexGrow: 1, flexBasis: 0, height: '40px', borderWidth: 0, fontSize: size.sm, fontWeight: 700, fontFamily: 'inherit', cursor: 'pointer', color: color.onColour },
   actGo: { backgroundColor: { default: color.accent, ':hover': color.accentHover, ':disabled': color.raised2 } }, actDone: { backgroundColor: color.done, flexGrow: 2 },
@@ -138,14 +172,9 @@ const s = stylex.create({
   stuckBox: { display: 'flex', alignItems: 'center', gap: space.s3, padding: space.s3, backgroundColor: color.surface, paddingLeft: space.s3, color: color.text2, fontSize: size.sm, fontWeight: 600 },
   row2: { display: 'flex', gap: space.s2 },
   banner: { display: 'flex', alignItems: 'center', gap: space.s3, padding: space.s3, backgroundColor: color.surface, color: color.text2, fontSize: size.sm },
-  kv: { display: 'grid', gridTemplateColumns: '80px minmax(0, 1fr)', alignItems: 'center', rowGap: space.s2, columnGap: space.s3 },
-  k: { fontSize: size.sm, color: color.text3 },
-  vals: { display: 'flex', flexWrap: 'wrap', gap: space.s2, alignItems: 'center', minWidth: 0 },
   rel: { display: 'inline-flex', alignItems: 'center', gap: space.s1, minHeight: '26px', paddingInline: space.s2, backgroundColor: color.raised, fontSize: size.sm, maxWidth: '100%' },
   relX: { width: '20px', height: '20px', display: 'grid', placeItems: 'center', borderWidth: 0, backgroundColor: { default: 'transparent', ':hover': color.raised2 }, color: color.text3, cursor: 'pointer', flexShrink: 0 },
   addLink: { height: '26px', paddingInline: space.s2, borderWidth: 0, backgroundColor: { default: 'transparent', ':hover': color.hover }, color: color.accentText, fontSize: size.sm, fontWeight: 600, fontFamily: 'inherit', cursor: 'pointer' },
-  tog: { display: 'inline-flex', alignItems: 'center', gap: space.s1, height: '28px', paddingInline: space.s3, borderWidth: '1px', borderStyle: 'solid', borderColor: color.line, backgroundColor: { default: 'transparent', ':hover': color.hover }, color: color.text3, fontSize: size.sm, fontWeight: 600, fontFamily: 'inherit', cursor: 'pointer' },
-  togOn: { backgroundColor: { default: color.raised2, ':hover': color.raised3 }, borderColor: color.text3, color: color.text1 },
   chkList: { display: 'flex', flexDirection: 'column', borderTopWidth: '1px', borderTopStyle: 'solid', borderTopColor: color.line },
   chk: { display: 'flex', alignItems: 'center', gap: space.s3, minHeight: '36px', paddingInline: space.s2, borderBottomWidth: '1px', borderBottomStyle: 'solid', borderBottomColor: color.line,
     backgroundColor: { default: 'transparent', ':hover': color.hover }, transitionProperty: 'background-color', transitionDuration: '120ms' },
