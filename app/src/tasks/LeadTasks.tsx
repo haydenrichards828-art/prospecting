@@ -3,7 +3,9 @@
 import * as stylex from '@stylexjs/stylex';
 import { color, size, space } from '../tokens.stylex';
 import { Icon, Section, SectionButton } from '../ui/parts';
-import { useBoards, PENDING } from './store';
+import { useBoards, PENDING, loadBoards } from './store';
+import { StartSheet } from './Templates';
+import { useEffect, useState } from 'react';
 import { holding, progress } from './logic';
 import { Ring, u } from './ui';
 import { health } from './FlowView';
@@ -14,9 +16,13 @@ export const goTasks = () => { dispatchEvent(new Event('v2gotasks')); setTimeout
 export function LeadTasks({ address, property_id }: { address: string; property_id?: number | null }) {
   const B = useBoards(), a = norm(address);
   const mine = B.flows.filter(f => f.status !== 'archived' && ((property_id && f.property_id === property_id) || (a && norm(f.address).startsWith(a.split(' ').slice(0, 3).join(' ')))));
-  const start = () => { PENDING.start = { address, property_id: property_id ?? null }; goTasks(); };
+  // Start a task opens the start sheet right here, with this home filled in; you stay on the person (Hayden, 14 Dec)
+  const [starting, setStarting] = useState(false);
+  useEffect(() => { if (starting && !B.tpls.length) loadBoards(); }, [starting, B.tpls.length]);
+  const start = () => setStarting(true);
+  const sheet = starting && <StartSheet tpls={B.tpls} at={{ address, property_id: property_id ?? null }} onClose={() => setStarting(false)} onStarted={() => setStarting(false)} />;
   // no tasks yet: one thin row instead of a heading and an empty box (Hayden, 14 Dec)
-  if (!mine.length) return <div {...stylex.props(s.startWrap)}><button type="button" {...stylex.props(s.startRow)} onClick={start}><Icon name="plus" px={14} />Start a task</button></div>;
+  if (!mine.length) return <div {...stylex.props(s.startWrap)}><button type="button" {...stylex.props(s.startRow)} onClick={start}><Icon name="plus" px={14} />Start a task</button>{sheet}</div>;
   return <Section title="Tasks" aside={<SectionButton label="Start" onClick={start} />}>
     {mine.map(f => { const h = health(f), next = f.status === 'done' ? '' : holding(f)[0]?.name || '', pct = Math.round(progress(f) / Math.max(1, f.steps.length) * 100);
       return <button key={f.id} {...stylex.props(s.row)} onClick={() => { PENDING.open = f.id; goTasks(); }}>
@@ -24,7 +30,7 @@ export function LeadTasks({ address, property_id }: { address: string; property_
         <span {...stylex.props(s.words)}><b {...stylex.props(u.rowName)}>{f.name}</b>{next && <span {...stylex.props(s.sub)}>{next}</span>}</span>
         
         <span {...stylex.props(s.prog)}><Ring pct={pct} />{progress(f)}/{f.steps.length}</span></button>; })}
-    {!mine.length && <span {...stylex.props(s.none)}>No workflows for this home</span>}
+    {sheet}
   </Section>;
 }
 const s = stylex.create({
