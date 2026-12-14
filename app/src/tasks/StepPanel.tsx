@@ -3,19 +3,20 @@
 // what it waits for and what follows, its checklist, files, note and activity. Everything changes in place.
 // In a template only the parts a template has are shown, and edits wait for Save.
 import * as stylex from '@stylexjs/stylex';
-import { useRef, useState, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { color, size, space } from '../tokens.stylex';
 import { Icon, Bin } from '../ui/parts';
 import { toast } from '../live';
-import { stepAct, addFile, removeFile, openFile, B } from './store';
-import { look, finished, overdue, people, when, rows, stageName, dateOf, type Flow, type Step, type Check } from './logic';
+import { stepAct, B } from './store';
+import { StepFiles } from './Files';
+import { look, finished, overdue, people, rows, stageName, dateOf, type Flow, type Step, type Check } from './logic';
 import { Side, Pop, Avatar, CircleButton, NameChip, CalTile, stepCal, tapStep, LOOK, WhenPick, StepWhen, u } from './ui';
 import { ActLine } from './Line';
 import { StageDots } from './FlowView';
 import { useEd } from './ed';
 
 export function StepPanel({ f, x, onClose, onOpenFlow, stuckNow, inline, focus, onFull }: { f: Flow; x: Step; onClose: () => void; onOpenFlow?: () => void; stuckNow?: boolean; inline?: boolean; focus?: boolean; onFull?: () => void }) {
-  const ed = useEd(), lk = look(x, f.steps), late = overdue(x, f.steps), pick = useRef<HTMLInputElement>(null);
+  const ed = useEd(), lk = look(x, f.steps), late = overdue(x, f.steps);
   const [menu, setMenu] = useState<{ at: HTMLElement; kind: 'who' | 'waits' } | null>(null), [stuck, setStuck] = useState(!!stuckNow), [reason, setReason] = useState('');
   const [name, setName] = useState(x.name), [note, setNote] = useState(x.note || ''), [who, setWho] = useState(''), [due, setDue] = useState(x.due_days ? String(x.due_days) : ''), [chk, setChk] = useState('');
   const edit = (p: Partial<Step>) => ed.save(f, f.steps.map(y => y.id === x.id ? { ...y, ...p } : y));
@@ -56,11 +57,7 @@ export function StepPanel({ f, x, onClose, onOpenFlow, stuckNow, inline, focus, 
         onKeyDown={e => { if (e.key === 'Enter' && chk.trim()) { setChecks([...checks, { id: 'c' + Date.now().toString(36), name: chk.trim() }]); setChk(''); } }} />
     </Sec>
 
-    {!ed.tpl && <Sec title="Files" add={() => pick.current?.click()}>
-      {(x.files || []).map(fl => <div key={fl.path} {...stylex.props(s.file)}><Icon name="clip" px={14} /><button {...stylex.props(s.fileName)} onClick={() => openFile(fl)}>{fl.name}</button><span {...stylex.props(s.dim)}>{when(fl.at)}</span>
-        <button {...stylex.props(s.relX)} aria-label={`Remove ${fl.name}`} onClick={() => removeFile(f, x.id, fl)}><Icon name="x" px={11} /></button></div>)}
-      {!(x.files || []).length && <span {...stylex.props(s.none)}>{x.needs_doc ? 'Attach the file to finish' : ''}</span>}
-      <input ref={pick} type="file" hidden accept=".pdf,.doc,.docx,.xls,.xlsx,.txt,image/*" onChange={e => { const fl = e.target.files?.[0]; e.target.value = ''; if (fl) addFile(f, x.id, fl); }} /></Sec>}
+    {!ed.tpl && <StepFiles f={f} x={x} />}
 
     <textarea {...stylex.props(s.note)} value={note} rows={1} maxLength={500} placeholder="Add a note" aria-label="Note" onChange={e => setNote(e.target.value)} onBlur={() => { if (note.trim() !== (x.note || '')) ed.tpl ? edit({ note: note.trim() || undefined }) : stepAct(f, x.id, { note: note.trim() }); }} />
     {!ed.tpl && acts.length > 0 && <Sec title="Activity"><ActLine acts={acts} step /></Sec>}
@@ -147,9 +144,6 @@ const s = stylex.create({
   tick: { width: '18px', height: '18px', flexShrink: 0, display: 'grid', placeItems: 'center', borderWidth: 0, borderRadius: '50%', padding: 0, backgroundColor: 'transparent', boxShadow: `inset 0 0 0 2px ${color.text4}`, color: color.onColour, cursor: 'pointer' },
   tickOn: { backgroundColor: color.done, boxShadow: 'none' },
   chkName: { flexGrow: 1, minWidth: 0, fontSize: size.sm },
-  file: { display: 'flex', alignItems: 'center', gap: space.s3, minHeight: '36px', borderBottomWidth: '1px', borderBottomStyle: 'solid', borderBottomColor: color.line, fontSize: size.sm },
-  fileName: { flexGrow: 1, minWidth: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', padding: 0, borderWidth: 0, backgroundColor: 'transparent', color: color.text1, fontWeight: 600, fontSize: size.sm, fontFamily: 'inherit', textAlign: 'left', cursor: 'pointer' },
-  none: { fontSize: size.sm, color: color.text3, paddingBlock: space.s2 },
   note: { borderWidth: 0, outline: 'none', backgroundColor: color.surface, color: color.text1, fontSize: size.sm, fontFamily: 'inherit', paddingBlock: space.s3, paddingLeft: space.s3, paddingRight: space.s3, resize: 'none', lineHeight: 1.5 },
   del: { alignSelf: 'flex-start', display: 'inline-flex', alignItems: 'center', gap: space.s2, height: '28px', paddingInline: space.s2, borderWidth: 0, backgroundColor: { default: 'transparent', ':hover': color.hover }, color: color.badText, fontSize: size.sm, fontFamily: 'inherit', cursor: 'pointer' },
   dim: { color: color.text3 },
