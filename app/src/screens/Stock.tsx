@@ -6,7 +6,7 @@ import * as stylex from '@stylexjs/stylex';
 import { Fragment, useEffect, useState, type ReactNode } from 'react';
 import { color, size, space } from '../tokens.stylex';
 import { Pop } from '../ui/pickers';
-import { Icon, Back, Sheet, Empty, GroupBar } from '../ui/parts';
+import { Icon, Back, Sheet, Empty, GroupBar, Tag } from '../ui/parts';
 import { isDemo, send, toast, type Raw, type LeadStore } from '../live';
 import { matchLead, hasCriteria, ltype, priceShown, listingLine, pitch, smsLink, type Match } from '../matches';
 import demoData from '../stock/demo.json';
@@ -85,9 +85,9 @@ function List({ ts, grp, leads, dom, onOpen, onClear }: { ts: Raw[]; grp: string
     const meta = (grouped ? [dom(t)] : [w.a, w.s, dom(t)]).filter(Boolean).join(' · ');
     return <button key={t.id} {...stylex.props(k.row, top ? k.edgeOn : k.edgeOff)} onClick={() => onOpen(t.id)}>
       {ph && <img src={ph} alt="" loading="lazy" {...stylex.props(k.thumb)} onError={e => e.currentTarget.remove()} />}
-      <span {...stylex.props(k.tx)}><span {...stylex.props(k.addr)}><b {...stylex.props(k.ell)}>{t.address}{t.suburb ? `, ${t.suburb}` : ''}</b>{underOffer(t) && <span {...stylex.props(k.uo)}>Under offer</span>}</span>
+      <span {...stylex.props(k.tx)}><span {...stylex.props(k.addr)}><b {...stylex.props(k.ell)}>{t.address}{t.suburb ? `, ${t.suburb}` : ''}</b>{underOffer(t) && <Tag kind="seller">Under offer</Tag>}</span>
         <span {...stylex.props(k.dim, k.ell)}>{listingLine(t)}{meta && <span {...stylex.props(k.meta)}> · {meta}</span>}</span></span>
-      <span {...stylex.props(k.mt, top ? k.mtOn : k.mtOff)}>{top ? `${top} buyer${top > 1 ? 's' : ''} to call` : by.length ? `${by.length} nearby` : 'No buyers'}</span><Icon name="chev" /></button>; };
+      {/* 14 Dec: the same pill as the tags on Leads; a green dot when there are buyers to call */}<Tag kind={top ? 'own' : 'plain'}>{top ? `${top} buyer${top > 1 ? 's' : ''} to call` : by.length ? `${by.length} nearby` : 'No buyers'}</Tag><Icon name="chev" /></button>; };
   if (grp !== 'agent') return <div {...stylex.props(k.list)}>{[...ts].sort(newest).map(t => row(t, false))}</div>;
   const m = new Map<string, { a: string; s: string; ts: Raw[] }>(); for (const t of ts) { const w = who(t), key = w.a + '\u0001' + w.s; if (!m.has(key)) m.set(key, { ...w, ts: [] }); m.get(key)!.ts.push(t); }
   const gs = [...m.values()].sort((x, y) => (+!x.a - +!y.a) || x.a.localeCompare(y.a) || (+!x.s - +!y.s) || x.s.localeCompare(y.s));
