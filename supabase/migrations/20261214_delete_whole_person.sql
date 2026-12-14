@@ -57,7 +57,7 @@ end $$;
 
 create or replace function public.delete_pipeline(p_property_id bigint, p_with_lead boolean default true) returns jsonb
 language plpgsql security definer set search_path to 'public' as $$
-declare pl pipeline; tid bigint; lds jsonb := '[]'::jsonb; x record; notes jsonb; enq jsonb;
+declare pl pipeline; tid bigint; lds jsonb := '[]'::jsonb; x leads; notes jsonb; enq jsonb;
 begin
   select * into pl from pipeline where property_id = p_property_id;
   if pl.property_id is null then return jsonb_build_object('error','That one is already gone'); end if;
@@ -68,7 +68,7 @@ begin
       update enquiry_contacts set lead_id = null where lead_id = x.id;
       delete from lead_notes where lead_id = x.id;
       delete from leads where id = x.id;
-      lds := lds || jsonb_build_array(jsonb_build_object('lead', to_jsonb(x), 'notes', notes, 'enquiries', enq, 'forgot', forget_person(x::leads)));
+      lds := lds || jsonb_build_array(jsonb_build_object('lead', to_jsonb(x), 'notes', notes, 'enquiries', enq, 'forgot', forget_person(x)));
     end loop;
   end if;
   insert into trash(kind, ref, data) values ('pipeline', p_property_id::text, jsonb_build_object('pipeline', to_jsonb(pl), 'leads', lds)) returning id into tid;

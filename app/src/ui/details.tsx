@@ -72,7 +72,7 @@ export function DetailsForm({ start, onSave, onCancel, onDelete }: { start: Det;
       <label {...stylex.props(s.field)}><span {...stylex.props(s.lab)}>Source</span><span {...stylex.props(s.well)}><select {...stylex.props(s.box, s.pick)} value={d.source} onChange={set('source')}><option value="">Not set</option>{SOURCES.map(v => <option key={v} value={v}>{v}</option>)}</select></span></label>
     </div>
     <div {...stylex.props(s.bar)}>
-      <button type="button" {...stylex.props(s.btn, sure ? s.redOn : s.red)} onClick={() => sure ? onDelete() : setSure(true)}>{sure ? 'Tap again to delete' : 'Delete lead'}</button>
+      <button type="button" {...stylex.props(s.btn, sure ? s.redOn : s.red)} onClick={() => sure ? onDelete() : setSure(true)}>{sure ? 'Tap again to delete' : 'Delete'}</button>
       <span {...stylex.props(s.sp)} />
       <button type="button" {...stylex.props(s.btn, s.grey)} onClick={onCancel}>Cancel</button>
       <button type="button" {...stylex.props(s.btn, s.blue)} onClick={save}>Save</button>

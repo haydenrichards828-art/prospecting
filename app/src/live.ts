@@ -1,6 +1,7 @@
 // Real data for the new version (12 Dec). Same server, same sign in as the current app (they share the page's storage),
 // and the same rules the current Leads list uses (js/14-latest.js, js/57-leads.js, js/87-lead-head.js), so every row
 // shows what it shows there. ?demo=1, or not signed in, uses the made up data.
+import { animateIn, animateOut } from './ui/leave';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { newMatches } from './matches';
 import { LEADS, type Lead } from './data';
@@ -121,12 +122,13 @@ export function useLeads(): LeadStore {
     try { await send(action, body); return true; } catch (e) { lay(before); toast("Didn't save. " + (e as Error).message); return false; } }
   // delete: into the bin on the server (the same bin as the current app), with Undo to bring them back
   async function remove(id: number, label: string) {
-    if (isDemo()) { const gone = st.data?.find(l => l.id === id); set(s => ({ ...s, data: (s.data || []).filter(l => l.id !== id) }));
-      toast(`${label} deleted`, { label: 'Undo', run: () => gone && set(s => ({ ...s, data: [...(s.data || []), gone] })) }); return true; }
+    if (isDemo()) { const gone = st.data?.find(l => l.id === id); await animateOut([`lead-${id}`]); set(s => ({ ...s, data: (s.data || []).filter(l => l.id !== id) }));
+      toast(`${label} deleted`, { label: 'Undo', run: () => { if (gone) { set(s => ({ ...s, data: [...(s.data || []), gone] })); animateIn([`lead-${id}`]); } } }); return true; }
     const before = now.current?.raw.find(x => x.id === id); if (!now.current || !before) return false;
     let r: Raw; try { r = await send('delete_lead', { id }); } catch (e) { toast("Couldn't delete. " + (e as Error).message); return false; }
+    await animateOut([`lead-${id}`]);
     setRows(x => x && { ...x, raw: x.raw.filter(y => y.id !== id) });
-    toast(`${label} deleted`, { label: 'Undo', run: async () => { try { await send('restore_trash', { id: r.trash_id }); setRows(x => x && { ...x, raw: [...x.raw, before] }); toast('Brought back'); }
+    toast(`${label} deleted`, { label: 'Undo', run: async () => { try { await send('restore_trash', { id: r.trash_id }); setRows(x => x && { ...x, raw: [...x.raw, before] }); animateIn([`lead-${id}`]); toast('Brought back'); }
       catch (e) { toast("Couldn't bring it back. " + (e as Error).message); } } });
     return true; }
   // a change the server already has (sent elsewhere): shown here without sending again

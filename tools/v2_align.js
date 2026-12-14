@@ -29,7 +29,7 @@ const { chromium } = require(process.env.PW || 'playwright');
   { await p.goto('http://localhost:8765/v2/index.html?tab=board&demo=1'); await p.waitForTimeout(900); await tx();
     await p.click('section[data-col=ap] button[aria-label="Find an appraisal"]'); await p.waitForTimeout(200);
     const m = await p.evaluate(() => { const main = document.querySelector('main'), ml = Math.round(main.getBoundingClientRect().left), L = el => el ? Math.round(el.getBoundingClientRect().left) : null;
-      const cols = [...main.querySelectorAll('section[data-col]')].map(c => ({ edge: L(c) + 16, name: __tx(c.querySelector('div > button')), photo: L(c.querySelector('[role=button] img')) ?? __tx(c.querySelector('[role=button] span span')), find: L(c.querySelector('label svg')) }));
+      const cols = [...main.querySelectorAll('section[data-col]')].map(c => ({ edge: L(c) + 16, name: __tx(c.querySelector('div > button')), photo: L(c.querySelector('[role=button] img')) ?? __tx(c.querySelector('[role=button] span span')), open: __tx(c.querySelector('label') && c.querySelector('div > button')) })); // HAY-111: the title stays 16px in while searching
       return { ml, title: __tx(main.querySelector('h1')), cols }; });
     same('board: page edge (16px in)', { edge: m.ml + 16, title: m.title, column: m.cols[0].name, card: m.cols[0].photo });
     m.cols.forEach((c, i) => same(`board: column ${i + 1} (16px in)`, c)); }
