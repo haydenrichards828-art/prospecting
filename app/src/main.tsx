@@ -2,8 +2,10 @@ import './base.css';
 import { createRoot } from 'react-dom/client';
 import App from './App';
 import { applyTheme, PRESETS } from './theme';
+import { hydrate, checkSwitch } from './sync';
 applyTheme(PRESETS.cool);
-createRoot(document.getElementById('root')!).render(<App />);
+// the device copy is read first (at most about a third of a second), so every screen opens with its data already there
+hydrate().finally(() => { createRoot(document.getElementById('root')!).render(<App />); checkSwitch(); });
 
 // Updates (14 Dec, Hayden: an update meant a long white screen). sw.js downloads a new build in the background; once it
 // is all there the app swaps to it the next time it's out of view (another tab, the phone locked), so nobody waits and

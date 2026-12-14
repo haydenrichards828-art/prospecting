@@ -3,6 +3,7 @@
 // device under the current app's key (dp_calls), so either version opens instantly with the other's copy.
 import { useEffect, useState } from 'react';
 import { isDemo, send, toast, todayKey } from '../live';
+import { keep, snap } from '../sync';
 import { LABEL, setListType } from './logic';
 import demo from './demo.json';
 type Raw = Record<string, any>;
@@ -29,7 +30,7 @@ function cacheSave() { if (!st.ov || isDemo()) return; try { const tok = localSt
   localStorage.setItem('dp_calls', JSON.stringify({ day: todayKey(), tok: tok.slice(-8), type: st.type, rows: st.rows, ov: st.ov, cb: st.callbacks })); } catch { try { localStorage.removeItem('dp_calls'); } catch { /* full */ } } }
 function cacheLoad() { try { const c = JSON.parse(localStorage.getItem('dp_calls') || 'null'), tok = localStorage.getItem('dp_token') || '';
   if (!c || c.day !== todayKey() || c.type !== st.type || !tok || c.tok !== tok.slice(-8)) return false;
-  st.rows = c.rows; st.ov = c.ov; st.callbacks = c.cb || []; st.holidays = new Set(c.ov.holidays || []); st.loaded = true; tell(); return true; } catch { return false; } }
+  st.rows = c.rows; st.ov = c.ov; st.callbacks = c.cb || []; st.holidays = new Set(c.ov.holidays || []); st.el = snap<Raw[]>('elists') || st.el; st.loaded = true; tell(); return true; } catch { return false; } }
 addEventListener('pagehide', cacheSave);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') cacheSave(); });
 
@@ -40,7 +41,7 @@ export async function refreshCalls(first = false) {
   try { const [l, ov, cb] = await Promise.all([send('list', { type }), send('today', {}), send('callbacks', {}).catch(() => null)]);
     if (st.type !== type) return;
     st.rows = l.rows || []; st.byType[type] = st.rows; st.ov = ov; if (cb) st.callbacks = cb.rows || []; st.holidays = new Set(ov.holidays || []); st.error = null; st.signedOut = false; st.loaded = true; loadedDay = todayKey(); cacheSave(); tell();
-    other(); send('elists', {}).then(x => { st.el = x.rows || []; tell(); }).catch(() => {}); }
+    other(); send('elists', {}).then(x => { st.el = x.rows || []; keep('elists', st.el); tell(); }).catch(() => {}); }
   catch (e) { const m = (e as Error).message; if (/sign|session|401/i.test(m)) st.signedOut = true; else if (!st.loaded) st.error = m; tell(); } }
 let otherAt = 0, loadedDay = '';   // a list left open overnight reloads when the phone is picked up the next day
 async function other() { if (Date.now() - otherAt < 5 * 60e3) return; otherAt = Date.now(); const want = st.type === 'landlord' ? 'seller' : 'landlord';

@@ -3,6 +3,7 @@
 // delivery time; group chats only count when something is for Marlowe; focus hides everything until it ends.
 // Settings are kept on the device under the current app's key (dp_msgset) and on the server (prefs), so both match.
 import { isDemo, send, type Raw } from '../live';
+import { keep, snap, wipe } from '../sync';
 import { people } from '../calls/logic';
 
 const KEY = 'dp_msgset';
@@ -68,7 +69,7 @@ export async function load(c: Ctx, force = false): Promise<Thread[] | null> {
   if (!force && box.th && Date.now() - box.at < 60e3) return box.th;
   if (isDemo()) { box.th = box.th || demo(); box.at = Date.now(); return box.th; }
   const d = await ib('load'); box.srv = d; box.at = Date.now();
-  if (!d.connected) { box.th = null; return null; }
+  if (!d.connected) { box.th = null; wipe('inbox'); return null; }
   if (d.prefs && Object.keys(d.prefs).length) try { localStorage.setItem(KEY, JSON.stringify(d.prefs)); } catch { /* full */ }
   box.done = { ...(d.done || {}) };
   if (d.quiet && (!d.synced_at || Date.now() - Date.parse(d.synced_at) > 10 * 60e3)) ib('sync').then(r => { if (r && !r.skipped) box.at = 0; }).catch(() => {});
@@ -78,7 +79,10 @@ export async function load(c: Ctx, force = false): Promise<Thread[] | null> {
     const name = ch.name || (lead && lead.name) || (ch.is_group ? mem.map(a => who(a, d, c).split(' ')[0]).join(', ') : who(mem[0], d, c));
     return { id: ch.guid, group: ch.is_group, name, members: ch.is_group ? (mem.length + 1) + ' people' : '', kind: ch.is_group ? '' : (lead ? 'lead' : isAuto(mem[0]) ? 'auto' : 'person'), lead, via: ch.service || 'iMessage',
       msgs: by[ch.guid].slice().reverse().map((m: Raw) => ({ who: m.from_me ? 'me' : (ch.is_group ? who(m.handle, d, c) : name), mine: !!m.from_me, text: m.body || '', at: Date.parse(m.at), replyMine: m.reply_to && mine.has(m.reply_to) ? 'your message' : '' })) } as Thread; });
+  if (box.th) keep('inbox', { th: box.th, done: box.done });
   return box.th; }
+// 14 Dec, the device copy: the last chats seen show straight away, the server is read behind them
+export function primeInbox() { if (box.th || isDemo()) return; const c = snap<{ th: Thread[]; done: Record<string, number> }>('inbox'); if (c && c.th) { box.th = c.th; box.done = { ...(c.done || {}), ...box.done }; box.at = 0; } }
 export function done(id: string) { box.done[id] = Date.now(); if (isDemo()) ls('dp_ibdone', JSON.stringify(box.done)); else ib('done', { chat: id }).catch(() => {}); }
 
 function demo(): Thread[] { const d = new Date(), at = (h: number, m: number, back = 0) => { const x = new Date(d); x.setDate(x.getDate() - back); x.setHours(h, m, 0, 0); return x.getTime(); };

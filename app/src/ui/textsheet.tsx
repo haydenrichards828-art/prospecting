@@ -1,6 +1,7 @@
 // Text them and Refer (js/05-messages-sidebar.js sendInfo and referSheet, js/18 WhatsApp): one place for every text.
 // Pick something to send or write your own, then Text, WhatsApp, Email or Copy; each send is noted on their record
 // (log_send). Refer them to a broker, conveyancer or agent you work with (referrals, save_partner, save_referral).
+import { cachedRead, readNow } from '../reads';
 import { sendSms } from './qr';
 import * as stylex from '@stylexjs/stylex';
 import { useEffect, useState } from 'react';
@@ -31,8 +32,9 @@ export function TextHost({ listings, onLater }: { listings: Raw[]; onLater?: (pi
 
 function TextSheet({ who, listings, onClose, onRefer, onLater }: { who: Who; listings: Raw[]; onClose: () => void; onRefer: () => void; onLater?: (pid: number) => void }) {
   const fn = firstName(who.name || ''), hi = `Hi ${fn !== 'them' ? fn : 'there'}, it's ${ME}.`;
+  if (!templates) templates = readNow<Raw>('templates')?.rows || null;
   const [tpl, setTpl] = useState<Raw[]>(templates || []), [on, setOn] = useState(-1), [body, setBody] = useState(''), [pickListing, setPickListing] = useState(false);
-  useEffect(() => { if (!templates && !isDemo()) send('templates', {}).then(t => { templates = t.rows || []; setTpl(templates!); }).catch(() => {}); }, []);
+  useEffect(() => { if (!isDemo()) cachedRead<Raw>('templates', () => send('templates', {})).then(t => { templates = t.rows || []; setTpl(templates!); }).catch(() => {}); }, []);   // the saved copy now, the latest behind it
   const opts: [string, string, string | null][] = [];
   if (who.lead) { const ms = matchesFor(who.lead, listings).slice(0, 3); if (ms.length) opts.push(['homes', 'Homes that suit them', `${hi} A few homes that look like a good fit:\n${ms.map(x => `${x.t.address}, ${x.t.suburb}${x.t.price_text ? ' (' + x.t.price_text + ')' : ''}${x.t.url ? ' ' + x.t.url : ''}`).join('\n')}\nHappy to arrange a look at any of them.`]); }
   if (who.property_id) opts.push(['street', 'Recent sales on their street', null]);

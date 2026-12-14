@@ -2,6 +2,8 @@
 // it is, grouped rows with a small dark tile and a coloured icon, the value and a chevron on the right. One column, as
 // now (Hayden, 13 Dec: "no one column"), so Settings scrolls like the Leads list. Integrations opens its own page
 // (screens/Integrations.tsx) and Import a file its sheet (import/ImportFile.tsx).
+import { cachedRead, readNow } from '../reads';
+import { wipe } from '../sync';
 import * as stylex from '@stylexjs/stylex';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { color, size, space } from '../tokens.stylex';
@@ -35,11 +37,11 @@ export const Sec = ({ title, children }: { title: string; children: ReactNode })
 type Open = '' | 'import' | 'targets' | 'return' | 'health' | 'removed' | 'tpl' | 'sheets' | 'pw' | 'phone' | 'mac' | 'when' | 'groups';
 export function SettingsScreen({ onGo }: { onGo: (to: 'booked' | 'scheduled') => void }) {
   const c = useCalls(), [open, setOpen] = useState<Open>(''), [ad, setAd] = useState(autodial()), [askNode, ask] = useAsk();
-  const [pg, setPg] = useState(''), [ov, setOv] = useState<Raw | null>(null), [tpl, setTpl] = useState<Raw[] | null>(null), [srv, setSrv] = useState<Raw | null>(box.srv), [int, setInt] = useState<Raw | null>(INT.x);
-  const loadTpl = () => (isDemo() ? Promise.resolve({ rows: DEMO_TPL }) : send('templates', {})).then(t => setTpl(t.rows || [])).catch(() => setTpl([]));
+  const [pg, setPg] = useState(''), [ov, setOv] = useState<Raw | null>(() => readNow<Raw>('overview') || null), [tpl, setTpl] = useState<Raw[] | null>(() => readNow<Raw>('templates')?.rows || null), [srv, setSrv] = useState<Raw | null>(box.srv), [int, setInt] = useState<Raw | null>(INT.x);
+  const loadTpl = () => (isDemo() ? Promise.resolve({ rows: DEMO_TPL }) : cachedRead<Raw>('templates', () => send('templates', {}))).then(t => setTpl(t.rows || [])).catch(() => setTpl(x => x || []));
   useEffect(() => { refreshCalls(); loadTpl();
     if (isDemo()) return;
-    send('overview', {}).then(setOv).catch(() => {});
+    cachedRead<Raw>('overview', () => send('overview', {})).then(setOv).catch(() => {});
     ib('load').then(d => { box.srv = d; setSrv(d); }).catch(() => {});
     intLoad(); }, []);
   useEffect(() => onInt(() => setInt(INT.x)), []);
@@ -48,7 +50,7 @@ export function SettingsScreen({ onGo }: { onGo: (to: 'booked' | 'scheduled') =>
   const flip = () => { const v = !ad; setAd(v); try { localStorage.setItem('dp_autodial', v ? '1' : '0'); } catch { /* private */ } toast(v ? 'Auto dial is on' : 'Auto dial is off'); };
   const regen = async () => { if (!(await ask("Rebuild today's list now? It takes about a minute.", 'Rebuild'))) return; toast('Building list');
     try { const r = isDemo() ? { rows: 0 } : await send('regenerate', {}); toast(r.rows >= 0 ? `List rebuilt (${r.rows} new)` : 'Build failed, see Insights'); refreshCalls(); } catch (e) { toast((e as Error).message); } };
-  const signOut = async () => { stopLive(); try { if (!isDemo()) await send('logout', {}); } catch { /* signed out anyway */ }
+  const signOut = async () => { stopLive(); await wipe(); try { if (!isDemo()) await send('logout', {}); } catch { /* signed out anyway */ }
     try { Object.keys(localStorage).filter(x => x === 'dp_token' || x === 'dp_calls' || x === 'dp_live' || x.startsWith('dp_c6_')).forEach(x => localStorage.removeItem(x)); } catch { /* private */ }
     location.href = '../index.html'; };
   const vote = async (yes: boolean) => { try { await (yes ? send('approve_version', { version: pend.version }) : send('reject_version', { version: pend.version })); } catch (e) { return toast((e as Error).message); }
@@ -158,9 +160,9 @@ const WRONG: Record<string, string> = { sold: 'Sold recently', on_market: 'For s
 const short = (a: string) => String(a || '').replace(/\s+/g, ' ').replace(/(\d)\/ /, '$1/').replace(/ Street\b/, ' St').replace(/ Road\b/, ' Rd').replace(/ Drive\b/, ' Dr').replace(/ Avenue\b/, ' Ave');
 type Need = { lvl: 'stop' | 'fix'; t: string; sub: string; n?: number | null; list?: string[] };
 function HealthSheet({ onClose }: { onClose: () => void }) {
-  const [h, setH] = useState<Raw | null>(null), [err, setErr] = useState(''), [openI, setOpenI] = useState(-1), [passOpen, setPassOpen] = useState(false);
-  useEffect(() => { (isDemo() ? Promise.resolve({ rows: { list_size: 1000, data_checked_on: new Date().toISOString().slice(0, 10), safeguards: [{ name: 'Do Not Call numbers taken off', ok: true }, { name: 'Recent sales taken off', ok: true }], data_checks: [{ name: 'Phone numbers that look wrong', level: 'info', n: 0 }], accuracy: [] } }) : send('list_health', {}))
-    .then(r => setH(r.rows || {})).catch(e => setErr((e as Error).message)); }, []);
+  const [h, setH] = useState<Raw | null>(() => readNow<Raw>('health')?.rows || null), [err, setErr] = useState(''), [openI, setOpenI] = useState(-1), [passOpen, setPassOpen] = useState(false);
+  useEffect(() => { (isDemo() ? Promise.resolve({ rows: { list_size: 1000, data_checked_on: new Date().toISOString().slice(0, 10), safeguards: [{ name: 'Do Not Call numbers taken off', ok: true }, { name: 'Recent sales taken off', ok: true }], data_checks: [{ name: 'Phone numbers that look wrong', level: 'info', n: 0 }], accuracy: [] } }) : cachedRead<Raw>('health', () => send('list_health', {})))
+    .then(r => setH(r.rows || {})).catch(e => { if (!readNow('health')) setErr((e as Error).message); }); }, []);
   if (err || !h) return <Sheet title="List health" onClose={onClose}><span {...stylex.props(k.dim)}>{err || 'Checking…'}</span></Sheet>;
   const c = (h.checks || [])[0], dc: Raw[] = h.data_checks || [], needs: Need[] = [];
   dc.filter(x => x.n > 0 && x.level !== 'info').forEach(x => { const [t, sub] = FIX[x.name] || [x.name, x.what || '']; needs.push({ lvl: x.level === 'stop' ? 'stop' : 'fix', t, sub, n: x.n, list: (x.sample || []).map((s: unknown) => typeof s === 'string' ? short(s) : null).filter(Boolean) }); });
@@ -238,7 +240,7 @@ function SheetsImport({ onClose }: { onClose: () => void }) {
 function PasswordSheet({ onClose }: { onClose: () => void }) {
   const [a, setA] = useState(''), [b, setB] = useState('');
   const go = async () => { try { await send('change_password', { old: a, new: b }); } catch (e) { return toast((e as Error).message); }
-    toast('Password changed. Sign in again.'); try { localStorage.removeItem('dp_token'); } catch { /* private */ } setTimeout(() => { location.href = '../index.html'; }, 800); };
+    toast('Password changed. Sign in again.'); wipe(); try { localStorage.removeItem('dp_token'); } catch { /* private */ } setTimeout(() => { location.href = '../index.html'; }, 800); };
   return <Sheet title="Change password" onClose={onClose}>
     <input {...stylex.props(k.in)} type="password" placeholder="Current password" aria-label="Current password" autoComplete="current-password" value={a} onChange={e => setA(e.target.value)} />
     <input {...stylex.props(k.in)} type="password" placeholder="New password, 10 or more characters" aria-label="New password" autoComplete="new-password" value={b} onChange={e => setB(e.target.value)} />

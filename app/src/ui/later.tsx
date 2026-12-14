@@ -1,6 +1,7 @@
 // Send a template now or later (index.html openMessage): after an Appraisal is logged, or from Text them on a call.
 // Pick a template, fill its dates, edit the words for this person only, then Now, Tomorrow, Next week or a set time.
 // Now inside texting hours with a number opens Messages straight away; otherwise it is scheduled (schedule_message).
+import { cachedRead, readNow } from '../reads';
 import { sendSms } from './qr';
 import * as stylex from '@stylexjs/stylex';
 import { DateField } from './datefield';
@@ -23,7 +24,8 @@ let templates: Raw[] | null = null;
 
 let req: { pid: number; ctx?: string; appt?: string | null } | null = null; const hosts = new Set<() => void>();
 export async function openLater(pid: number, ctx?: string, appt?: string | null) {
-  if (!templates) { try { templates = isDemo() ? [{ id: 1, name: 'Appraisal confirmation', body: 'Hi {first_name}, thanks for your time today. Your appraisal is booked for {appt_date}. Marlowe, Dignam', default_delay: 'now' }] : ((await send('templates', {})).rows || []); } catch { templates = []; } }
+  if (!templates && !isDemo()) { templates = readNow<Raw>('templates')?.rows || null; if (templates) cachedRead<Raw>('templates', () => send('templates', {})).then(t => { templates = t.rows || []; }).catch(() => {}); }
+  if (!templates) { try { templates = isDemo() ? [{ id: 1, name: 'Appraisal confirmation', body: 'Hi {first_name}, thanks for your time today. Your appraisal is booked for {appt_date}. Marlowe, Dignam', default_delay: 'now' }] : ((await cachedRead<Raw>('templates', () => send('templates', {}))).rows || []); } catch { templates = []; } }
   if (!templates!.length) { toast('Add a message template in Settings first'); return; }
   req = { pid, ctx, appt }; hosts.forEach(f => f()); }
 export function LaterHost() { const [, tick] = useState(0);

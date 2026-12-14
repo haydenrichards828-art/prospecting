@@ -2,10 +2,13 @@
 // the database) and the workflow comes back and is swapped in. The demo runs the same rules here, without a server.
 import { useEffect, useState } from 'react';
 import { isDemo, send, toast, type Raw } from '../live';
+import { keep, snap } from '../sync';
 import { finished, look, overdue, type Act, type Flow, type Step, type Tpl, type WFile } from './logic';
 
 export const B: { tpls: Tpl[]; flows: Flow[]; loaded: boolean; error: string } = { tpls: [], flows: [], loaded: false, error: '' };
-const subs = new Set<() => void>(), tell = () => subs.forEach(f => f());
+// 14 Dec, the device copy: workflows and templates are saved on every change and shown straight away next time
+const subs = new Set<() => void>(), tell = () => { if (!isDemo() && B.loaded && !B.error) keep('boards', { tpls: B.tpls, flows: B.flows }); subs.forEach(f => f()); };
+const fromDevice = () => { if (B.loaded || isDemo()) return; const c = snap<{ tpls: Tpl[]; flows: Flow[] }>('boards'); if (c) { B.tpls = c.tpls || []; B.flows = c.flows || []; B.loaded = true; } };
 // a workflow to open, or a start to show, when the Tasks screen next appears (from a lead or deal panel)
 export const PENDING: { open?: number; start?: { address?: string; property_id?: number | null } } = {};
 const now = () => new Date().toISOString(), ago = (d: number) => new Date(Date.now() - d * 864e5).toISOString();
@@ -51,14 +54,18 @@ const demoFlows = (): Flow[] => {
   const t1 = demoSave({ ...d, id: 16, address: null, started_at: ago(1) }, [{ id: 'a', name: 'Call Sue back about the strata report', who: 'Agent', waits: [], date: day(1) }]);
   return [l, o, s, a, { ...dd, name: 'Call the strata manager', icon: 'check' }, { ...t1, name: 'Call Sue back about the strata report', icon: 'check' }]; };
 
-export async function loadBoards() {
+let fresh = false, going: Promise<void> | null = null;
+export function loadBoards(): Promise<void> { return going || (going = loadBoards0().finally(() => { going = null; })); }   // one read at a time
+async function loadBoards0() {
+  fromDevice();
   if (isDemo()) { if (!B.loaded) { B.tpls = DEMO_T; B.flows = demoFlows(); B.loaded = true; } return tell(); }
-  try { const r = await send('boards', {}, { fn: 'boards' }); B.tpls = r.templates || []; B.flows = r.workflows || []; B.loaded = true; B.error = ''; }
-  catch (e) { B.error = (e as Error).message; B.loaded = true; }
+  try { const r = await send('boards', {}, { fn: 'boards' }); B.tpls = r.templates || []; B.flows = r.workflows || []; B.loaded = true; B.error = ''; fresh = true; }
+  catch (e) { if (!B.loaded) { B.error = (e as Error).message; B.loaded = true; } }   // a saved copy on screen stays put
   tell(); }
 let poll = 0;
 export function useBoards() { const [, t] = useState(0);
-  useEffect(() => { const f = () => t(n => n + 1); subs.add(f); if (!B.loaded) loadBoards();
+  fromDevice();
+  useEffect(() => { const f = () => t(n => n + 1); subs.add(f); if (!fresh) loadBoards();
     if (!poll) poll = window.setInterval(() => { if (document.visibilityState === 'visible' && !isDemo()) loadBoards(); }, 60e3);
     return () => { subs.delete(f); }; }, []);
   return B; }

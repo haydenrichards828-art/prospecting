@@ -2,7 +2,7 @@
 // their note, what is next), grouped by when they are due (Overdue, Today, Next 7 days, Later, No date; Sold is newest
 // first). A row opens the person with the deal at the top; a deal with nobody on it opens its own panel. On a wide screen
 // the first one opens beside the list on arrival, so the page is never empty.
-import { animateIn, animateOut } from '../ui/leave';
+import { animateIn, animateOut, departing } from '../ui/leave';
 import { LeadTasks } from '../tasks/LeadTasks';
 import * as stylex from '@stylexjs/stylex';
 import { useEffect, useState } from 'react';
@@ -67,8 +67,10 @@ export function DealPanel({ x, store, onClose, onLead }: { x: Raw; store: LeadSt
     if (!(await ask(`Delete ${name} from ${where}?${x.lead_id ? ' Their lead and notes go too.' : ''} You can undo it straight after.`, 'Delete'))) return;
     const keys = [`deal-${x.property_id}`, x.lead_id && `lead-${x.lead_id}`];
     if (isDemo()) { onClose(); await new Promise(r => setTimeout(r, 260)); await animateOut(keys); return toast(`${name} deleted`); }
-    let r: Raw; try { r = await send('delete_pipeline', { property_id: x.property_id, with_lead: true }); } catch (e) { return toast("Couldn't delete. " + (e as Error).message); }
-    onClose(); await new Promise(r => setTimeout(r, 260)); await animateOut(keys); loadPipe(); store.refresh();
+    const req = send('delete_pipeline', { property_id: x.property_id, with_lead: true });   // 14 Dec: gone at once, back with a message if the server says no
+    onClose(); await new Promise(r => setTimeout(r, 260));
+    let r: Raw; try { r = await departing(keys, req); } catch (e) { return toast("Couldn't delete. " + (e as Error).message); }
+    loadPipe(); store.refresh();
     toast(`${name} deleted`, { label: 'Undo', run: async () => { try { await send('restore_trash', { id: r.trash_id }); loadPipe(); store.refresh(); animateIn(keys); toast('Brought back'); } catch (e) { toast("Couldn't bring it back. " + (e as Error).message); } } }); }
   async function setAppt(v: string | null) { setWheel(null); if (!v) return; const prev = x.appt_at; patchPipe(x.property_id, { appt_at: v });
     try { if (!isDemo()) await send('set_appt', { property_id: x.property_id, appt_at: v }); toast('Appraisal time saved'); } catch (e) { patchPipe(x.property_id, { appt_at: prev }); toast("Couldn't save that. " + (e as Error).message); } }

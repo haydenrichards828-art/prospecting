@@ -1,6 +1,7 @@
 // Calls (13 Dec): the real call screen and list, rebuilt from the current app (see docs/rebuild/calls.md for every rule
 // it carries over and where each came from). The call screen keeps Hayden's layout: left is the person (name, address,
 // number, why they are on the list, notes, results), right is the home (photo, facts, history, sales, their street).
+import { cachedRead, readNow } from '../reads';
 import * as stylex from '@stylexjs/stylex';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { color, size, space, radius, motion } from '../tokens.stylex';
@@ -291,8 +292,10 @@ function Rail({ c }: { c: Calls }) {
 let bookedN: number | null = null, bookedAt = 0;
 function Booked({ c }: { c: Calls }) {
   const [rows, setRows] = useState<Raw[] | null>(null), [open, setOpen] = useState(false), [move, setMove] = useState<Raw | null>(null), [v, setV] = useState(''), [askNode, ask] = useAsk(), [, tick] = useState(0);
-  useEffect(() => { if (isDemo() || Date.now() - bookedAt < 120000) return; bookedAt = Date.now(); send('upcoming_callbacks', {}).then(x => { bookedN = (x.rows || []).length; tick(t => t + 1); }).catch(() => {}); }, []);
-  const load = async () => { setRows(null); try { const x = isDemo() ? { rows: c.callbacks.map(cb => ({ ...cb, call_id: cb.call_id })) } : await send('upcoming_callbacks', {}); setRows(x.rows || []); bookedN = (x.rows || []).length; } catch (e) { toast((e as Error).message); setOpen(false); } };
+  if (bookedN === null && !isDemo()) { const s0 = readNow<Raw>('booked'); if (s0) bookedN = (s0.rows || []).length; }   // 14 Dec: the saved count straight away
+  useEffect(() => { if (isDemo() || Date.now() - bookedAt < 120000) return; bookedAt = Date.now(); cachedRead<Raw>('booked', () => send('upcoming_callbacks', {})).then(x => { bookedN = (x.rows || []).length; tick(t => t + 1); }).catch(() => {}); }, []);
+  const load = async () => { const s0 = isDemo() ? null : readNow<Raw>('booked'); setRows(s0 ? s0.rows || [] : null);   // the saved list straight away, the latest behind it
+    try { const x = isDemo() ? { rows: c.callbacks.map(cb => ({ ...cb, call_id: cb.call_id })) } : await cachedRead<Raw>('booked', () => send('upcoming_callbacks', {})); setRows(x.rows || []); bookedN = (x.rows || []).length; } catch (e) { if (!s0) { toast((e as Error).message); setOpen(false); } } };
   const show = () => { if (bookedN === 0) return toast('No call backs booked'); setOpen(true); load(); };
   useEffect(() => { const f = () => { setOpen(true); load(); }; addEventListener('v2booked', f); return () => removeEventListener('v2booked', f); });   // Settings, Booked call backs
   const fmt = (d: string) => new Date(d).toLocaleString('en-AU', { timeZone: 'Australia/Sydney', weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });

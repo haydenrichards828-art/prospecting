@@ -1,7 +1,8 @@
 // Real data for the new version (12 Dec). Same server, same sign in as the current app (they share the page's storage),
 // and the same rules the current Leads list uses (js/14-latest.js, js/57-leads.js, js/87-lead-head.js), so every row
 // shows what it shows there. ?demo=1, or not signed in, uses the made up data.
-import { animateIn, animateOut } from './ui/leave';
+import { age, keep, snap, stamp } from './sync';
+import { animateIn, animateOut, departing } from './ui/leave';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { newMatches } from './matches';
 import { LEADS, DEAL_LEADS, type Lead } from './data';
@@ -79,15 +80,55 @@ const EDITS = new Set(['set_value', 'set_tags', 'delete_lead', 'delete_pipeline'
 const INTEG = new Set(['fu_time', 'building_sales']);   // the integrations function (its list and save go by name: send(x, b, { fn: 'integrations' }))
 const EXTRA = new Set(['street_update', 'referrals', 'save_partner', 'archive_partner', 'save_referral', 'log_send']);   // the extra function (the current app's api2)
 const NOTES = new Set(['edit_lead_note', 'add_note', 'upload_url', 'attach', 'unattach', 'files']);   // and these in the notes function
-export async function send(action: string, body: Raw, opt: boolean | { keepalive?: boolean; fn?: string } = false) {
+const newOp = () => 'v' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+// an error that means the change never got an answer (no signal, the server briefly down), as opposed to the server saying no
+export class NetError extends Error {}
+export const isNet = (e: unknown) => e instanceof NetError;
+export async function send(action: string, body: Raw, opt: boolean | { keepalive?: boolean; fn?: string; op?: string } = false) {
   // 13 Dec: reads carry no op key. The server's once() saves a copy of each answer, and a compressed (large) answer
   // can't be read back there, so the call list came back with no rows
-  const op = READS.has(action) ? undefined : 'v' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10), o = typeof opt === 'boolean' ? { keepalive: opt } : opt, keepalive = !!o.keepalive;
+  const o = typeof opt === 'boolean' ? { keepalive: opt } as { keepalive?: boolean; fn?: string; op?: string } : opt, op = READS.has(action) ? undefined : (o.op || newOp()), keepalive = !!o.keepalive;
   const fn = o.fn || (EDITS.has(action) ? 'edits' : NOTES.has(action) ? 'notes' : INTEG.has(action) ? 'integrations' : EXTRA.has(action) ? 'extra' : 'api');
   let r: Response;
   try { r = await fetch(API.replace(/\/api$/, '/' + fn), { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-session': localStorage.getItem('dp_token') || '' }, body: JSON.stringify({ action, ...body, op }), keepalive }); }
-  catch { throw new Error("Can't reach the server. Check your signal."); }
-  const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || 'Something went wrong'); if (fn !== 'integrations') sent?.(action, body); return j; }
+  catch { throw new NetError("Can't reach the server. Check your signal."); }
+  const j = await r.json().catch(() => ({})); if (!r.ok) { if ([502, 503, 504].includes(r.status)) throw new NetError('The server is busy. It will try again.'); throw new Error(j.error || 'Something went wrong'); }
+  if (fn !== 'integrations') sent?.(action, body); return j; }
+
+// ---- changes waiting for signal (14 Dec) ----
+// A change that can't reach the server stays on screen, is kept on this device (with the same op key, so sending it twice
+// never saves it twice), and goes again by itself: when the phone is back online, when the app is opened again, and every
+// 30 seconds while any are waiting. Oldest first, one at a time. If the server says no, it is dropped, the screen is
+// read again (so it shows what the server has) and a message says which change didn't save.
+export type Waiting = { action: string; body: Raw; op: string; fn?: string; at: number; who: string; lead?: number; pid?: number; patch?: Raw; label?: string };
+const OUTK = 'dp_outbox', me = () => (localStorage.getItem('dp_token') || '').slice(-16);
+export function outbox(): Waiting[] { try { return (JSON.parse(localStorage.getItem(OUTK) || '[]') as Waiting[]).filter(w => w.who === me()); } catch { return []; } }
+const saveOut = (q: Waiting[]) => { try { if (q.length) localStorage.setItem(OUTK, JSON.stringify(q)); else localStorage.removeItem(OUTK); } catch { /* full */ } outTell.forEach(f => f()); };
+const outTell = new Set<() => void>();
+export const onOutbox = (f: () => void) => { outTell.add(f); return () => { outTell.delete(f); }; };
+export function queue(w: Omit<Waiting, 'at' | 'who'>) { saveOut([...outbox(), { ...w, at: Date.now(), who: me() }]); armRetry(); }
+// a change still waiting shows over the server's copy (so a quiet re-read never makes it vanish)
+export function overlayLeads(rows: Raw[]) { const q = outbox().filter(w => w.lead != null && w.patch); if (!q.length) return rows;
+  return rows.map(x => q.filter(w => w.lead === x.id).reduce((a, w) => ({ ...a, ...w.patch }), x)); }
+export function overlayPipe(rows: Raw[]) { const q = outbox().filter(w => w.pid != null && w.patch); if (!q.length) return rows;
+  return rows.map(x => q.filter(w => w.pid === x.property_id).reduce((a, w) => ({ ...a, ...w.patch }), x)); }
+let draining = false, retryT = 0, onDrained: (() => void) | null = null;
+export const whenDrained = (f: () => void) => { onDrained = f; };
+export async function drain() {
+  if (draining || isDemo() || !navigator.onLine && outbox().length) return; draining = true;
+  let sentAny = false, refused: string[] = [];
+  try { for (;;) { const q = outbox(); if (!q.length) break; const w = q[0];
+      try { await send(w.action, w.body, { fn: w.fn, op: w.op }); sentAny = true; }
+      catch (e) { if (isNet(e)) break; refused.push((w.label || 'A change') + ': ' + (e as Error).message); }
+      saveOut(outbox().filter(x => x.op !== w.op)); } }
+  finally { draining = false; }
+  if (refused.length) toast(refused.length === 1 ? "Didn't save. " + refused[0] : `${refused.length} changes didn't save. ${refused[0]}`);
+  if (sentAny || refused.length) { if (!outbox().length) toast(refused.length ? 'Your screen now shows what was saved' : 'All saved'); onDrained?.(); }
+  armRetry(); }
+function armRetry() { clearTimeout(retryT); if (outbox().length) retryT = window.setTimeout(drain, 30e3); }
+addEventListener('online', () => { drain(); });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && outbox().length) drain(); });
+setTimeout(() => { if (outbox().length) drain(); }, 3000);   // waiting from last time
 // told after each change goes through (integrations sends events out from here)
 let sent: ((action: string, body: Raw) => void) | null = null;
 export const onSent = (f: (action: string, body: Raw) => void) => { sent = f; };
@@ -95,20 +136,26 @@ export type Act = { label: string; run: () => void };
 let toastFn: (m: string, a?: Act) => void = () => {};
 export const onToast = (f: (m: string, a?: Act) => void) => { toastFn = f; };
 export const toast = (m: string, a?: Act) => toastFn(m, a);
+type LeadRows = { raw: Raw[]; listings: Raw[]; more?: Raw[] };
+const leadData = (r: LeadRows) => r.raw.map(x => toLead(x, r.listings)).sort((a, b) => (a.sortKey || '').localeCompare(b.sortKey || ''));
 export function useLeads(): LeadStore {
-  const [rows, setRows] = useState<{ raw: Raw[]; listings: Raw[]; more?: Raw[] } | null>(null);
-  const [st, set] = useState<Load<Lead[]>>({ data: isDemo() ? LEADS : null, error: null, signedOut: false });
+  // 14 Dec, the device copy: the last leads seen are on screen straight away, the server is read quietly behind them
+  const [rows, setRows] = useState<LeadRows | null>(() => isDemo() ? null : snap<LeadRows>('leads') || null);
+  const [st, set] = useState<Load<Lead[]>>(() => { if (isDemo()) return { data: LEADS, error: null, signedOut: false }; const c = snap<LeadRows>('leads'); return { data: c ? leadData(c) : null, error: null, signedOut: false }; });
   const [tick, setTick] = useState(0);
   const refresh = () => setTick(t => t + 1);   // read the leads again quietly (a new note gets its id from the server this way)
   useEffect(() => { if (isDemo()) return; let gone = false;
     fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-session': localStorage.getItem('dp_token') || '' }, body: JSON.stringify({ action: 'leads' }) })
       .then(async r => { const j = await r.json().catch(() => ({})); if (gone) return;
         if (r.status === 401) return set({ data: null, error: null, signedOut: true });
-        if (!r.ok) return tick ? undefined : set({ data: null, error: j.error || 'Server error', signedOut: false });
-        setRows({ raw: j.leads || [], listings: j.listings || [], more: j.more || [] }); })
-      .catch(() => { if (!gone && !tick) set({ data: null, error: "Can't reach the server", signedOut: false }); });
+        if (!r.ok) return tick || now.current ? undefined : set({ data: null, error: j.error || 'Server error', signedOut: false });   // a saved copy on screen stays put
+        stamp('leads'); setRows({ raw: overlayLeads(j.leads || []), listings: j.listings || [], more: overlayLeads(j.more || []) }); })
+      .catch(() => { if (!gone && !tick && !now.current) set({ data: null, error: "Can't reach the server", signedOut: false }); });
     return () => { gone = true; }; }, [tick]);
-  useEffect(() => { if (rows) set({ data: rows.raw.map(x => toLead(x, rows.listings)).sort((a, b) => (a.sortKey || '').localeCompare(b.sortKey || '')), error: null, signedOut: false }); }, [rows]);
+  useEffect(() => { if (rows) { set({ data: leadData(rows), error: null, signedOut: false }); keep('leads', rows); } }, [rows]);
+  // back on the app after a while: read again quietly (the device copy is never left to go stale)
+  useEffect(() => { if (isDemo()) return; const f = () => { if (document.visibilityState === 'visible' && age('leads') > 60e3) refresh(); };
+    document.addEventListener('visibilitychange', f); return () => document.removeEventListener('visibilitychange', f); }, []);
   // the latest rows, so an Undo pressed seconds later works from what's on screen now, not from when it was offered
   const now = useRef(rows); now.current = rows;
   // people who aren't on the Leads list (an appraisal, a listing, a past client) come back as 'more'; the board opens them too
@@ -119,14 +166,16 @@ export function useLeads(): LeadStore {
     const before = raw(id); if (!now.current || !before) return false;
     const lay = (p: Raw) => setRows(r => r && { ...r, raw: r.raw.map(x => x.id === id ? { ...x, ...p } : x), more: (r.more || []).map(x => x.id === id ? { ...x, ...p } : x) });
     lay(patch.raw || {});
-    try { await send(action, body); return true; } catch (e) { lay(before); toast("Didn't save. " + (e as Error).message); return false; } }
+    const op = newOp();
+    try { await send(action, body, { op }); return true; }
+    catch (e) { if (isNet(e) && action !== 'add_note') { queue({ action, body, op, lead: id, patch: patch.raw || {}, label: before.name || 'A change' }); toast('No signal. Saved on this device, it will send when you are back online'); return true; }
+      lay(before); toast("Didn't save. " + (e as Error).message); return false; } }
   // delete: into the bin on the server (the same bin as the current app), with Undo to bring them back
   async function remove(id: number, label: string) {
     if (isDemo()) { const gone = st.data?.find(l => l.id === id); await animateOut([`lead-${id}`]); set(s => ({ ...s, data: (s.data || []).filter(l => l.id !== id) }));
       toast(`${label} deleted`, { label: 'Undo', run: () => { if (gone) { set(s => ({ ...s, data: [...(s.data || []), gone] })); animateIn([`lead-${id}`]); } } }); return true; }
     const before = now.current?.raw.find(x => x.id === id); if (!now.current || !before) return false;
-    let r: Raw; try { r = await send('delete_lead', { id }); } catch (e) { toast("Couldn't delete. " + (e as Error).message); return false; }
-    await animateOut([`lead-${id}`]);
+    let r: Raw; try { r = await departing([`lead-${id}`], send('delete_lead', { id })); } catch (e) { toast("Couldn't delete. " + (e as Error).message); return false; }   // gone at once, back if the server says no
     setRows(x => x && { ...x, raw: x.raw.filter(y => y.id !== id) });
     toast(`${label} deleted`, { label: 'Undo', run: async () => { try { await send('restore_trash', { id: r.trash_id }); setRows(x => x && { ...x, raw: [...x.raw, before] }); animateIn([`lead-${id}`]); toast('Brought back'); }
       catch (e) { toast("Couldn't bring it back. " + (e as Error).message); } } });

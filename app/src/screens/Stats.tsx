@@ -1,6 +1,8 @@
 // Stats (js/13-stats.js, js/64 the numbers roll and the blocks fill in): one screen. Call results across the top double
 // as the key to the blocks, one block per call coloured by how far it got, filled towards the period's goal. Phone time
 // and best time to call (every call ever) underneath, appraisals by suburb beside them. Data: the boot function, stats.
+import { cachedRead, readNow } from '../reads';
+import { age } from '../sync';
 import * as stylex from '@stylexjs/stylex';
 import { useEffect, useRef, useState } from 'react';
 import { color, size, space } from '../tokens.stylex';
@@ -35,12 +37,22 @@ function demo(per: Per, a: Date, b: Date, off: number): Raw { let seed = a.getTi
   const suburbs = ['Thirroul', 'Woonona', 'Bulli', 'Corrimal', 'Austinmer'].map((s, i) => ({ s, n: Math.round(calls * (.28 - i * .04)), ap: Math.round(mix.ap * (.3 - i * .04)) })).filter(x => x.ap > 0);
   return { calls, goal, mix, time: { talk: Math.round(active * .12), ring: Math.round(active * .04), between: Math.round(active * .84), active, timed: calls }, heat, heat_calls: calls, suburbs }; }
 const cache: Record<string, Raw> = {}; let all: Raw | null = null;
-async function load(per: Per, off: number) { const [a, b] = range(per, off), key = per + '|' + iso(a); if (cache[key]) return cache[key];
-  const d = isDemo() ? demo(per, a, b, off) : await send('stats', { from: iso(a), to: iso(b) }, { fn: 'boot' }); return cache[key] = d; }
-async function loadAll() { if (all) return all; const b = today(); let d: Raw;
-  if (isDemo()) d = demo('year', new Date(Date.UTC(b.getUTCFullYear() - 1, 0, 1)), new Date(b.getTime() - 864e5), -1);
-  else d = await send('stats', { from: '2020-01-01', to: iso(b) }, { fn: 'boot' });
-  return all = { heat: d.heat || [], heat_calls: d.heat_calls || 0 }; }
+// 14 Dec, the device copy: a period seen before shows straight away and is read again behind it (when over a minute old);
+// the screen hears 'v2stats' and redraws with the latest
+function peek(per: Per, off: number): Raw | null { const [a] = range(per, off), key = per + '|' + iso(a); return cache[key] || (isDemo() ? null : readNow<Raw>('stats:' + key) || null); }
+async function load(per: Per, off: number) { const [a, b] = range(per, off), key = per + '|' + iso(a);
+  if (isDemo()) return cache[key] = cache[key] || demo(per, a, b, off);
+  const fetch1 = () => cachedRead<Raw>('stats:' + key, () => send('stats', { from: iso(a), to: iso(b) }, { fn: 'boot' })).then(d => { const ch = cache[key] !== d; cache[key] = d; if (ch) dispatchEvent(new Event('v2stats')); return d; });
+  const have = cache[key] || readNow<Raw>('stats:' + key);
+  if (have) { cache[key] = have; if (age('stats:' + key) > 60e3) fetch1().catch(() => {}); return have; }
+  return fetch1(); }
+async function loadAll() { const b = today();
+  if (isDemo()) { if (!all) { const d = demo('year', new Date(Date.UTC(b.getUTCFullYear() - 1, 0, 1)), new Date(b.getTime() - 864e5), -1); all = { heat: d.heat || [], heat_calls: d.heat_calls || 0 }; } return all; }
+  const fetch1 = () => cachedRead<Raw>('stats:all', () => send('stats', { from: '2020-01-01', to: iso(b) }, { fn: 'boot' }).then(d => ({ heat: d.heat || [], heat_calls: d.heat_calls || 0 })))
+    .then(d => { all = d; dispatchEvent(new Event('v2stats')); return d; });
+  const have = all || readNow<Raw>('stats:all');
+  if (have) { all = have; if (age('stats:all') > 10 * 60e3) fetch1().catch(() => {}); return have; }
+  return fetch1(); }
 const hm = (s: number) => { const m = Math.round((+s || 0) / 60); return m >= 600 ? Math.round(m / 60) + 'h' : m >= 60 ? Math.floor(m / 60) + 'h ' + (m % 60 ? m % 60 + 'm' : '') : m + 'm'; };
 const pc = (a: number, b: number) => b ? Math.round(a / b * 100) : 0;
 const hl = (h: number) => (h % 12 || 12) + (h < 12 ? 'am' : 'pm');
@@ -76,9 +88,10 @@ function Blocks({ d }: { d: Raw }) {
 
 export function StatsScreen() {
   const [per, setPer] = useState<Per>(() => { try { const p = localStorage.getItem('dp_st9') as Per; return PERS.includes(p) ? p : 'week'; } catch { return 'week'; } });
-  const [off, setOff] = useState(0), [d, setD] = useState<Raw | null>(null), [A, setA] = useState<Raw | null>(all), [busy, setBusy] = useState(false);
-  useEffect(() => { setBusy(true); let gone = false; load(per, off).then(x => { if (!gone) { setD(x); setBusy(false); } }).catch(e => { setBusy(false); toast((e as Error).message || 'Could not load stats'); }); return () => { gone = true; }; }, [per, off]);
-  useEffect(() => { loadAll().then(setA).catch(() => {}); }, []);
+  const [off, setOff] = useState(0), [d, setD] = useState<Raw | null>(() => peek(per, 0)), [A, setA] = useState<Raw | null>(() => all || (isDemo() ? null : readNow<Raw>('stats:all') || null)), [busy, setBusy] = useState(false);
+  const [fresh, setFresh] = useState(0); useEffect(() => { const f = () => setFresh(n => n + 1); addEventListener('v2stats', f); return () => removeEventListener('v2stats', f); }, []);
+  useEffect(() => { const p0 = peek(per, off); if (p0) setD(p0); setBusy(!p0); let gone = false; load(per, off).then(x => { if (!gone) { setD(x); setBusy(false); } }).catch(e => { setBusy(false); if (!p0) toast((e as Error).message || 'Could not load stats'); }); return () => { gone = true; }; }, [per, off, fresh]);
+  useEffect(() => { loadAll().then(setA).catch(() => {}); }, [fresh]);
   const pick = (p: Per) => { setPer(p); setOff(0); try { localStorage.setItem('dp_st9', p); } catch { /* private */ } };
   const [a, b] = range(per, off);
   if (!d) return <div {...stylex.props(s.page)}><span {...stylex.props(s.no)}>Loading stats</span></div>;
@@ -158,3 +171,7 @@ const s = stylex.create({
   sub: { display: 'grid', gridTemplateColumns: '1fr 32px 1fr', alignItems: 'center', gap: space.s3, fontSize: size.sm },
   subT: { height: '8px' },
 });
+
+// 14 Dec: read the period you last looked at in the background after the app opens, so Stats opens with numbers
+export function preloadStats() { if (isDemo()) return; let p: Per = 'week'; try { const x = localStorage.getItem('dp_st9') as Per; if (PERS.includes(x)) p = x; } catch { /* private */ }
+  load(p, 0).catch(() => {}); loadAll().catch(() => {}); }

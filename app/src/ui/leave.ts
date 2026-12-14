@@ -5,7 +5,11 @@
 // Reduced motion: a plain fade, no sliding or closing up.
 const reduce = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 const OUT = 'cubic-bezier(0.23, 1, 0.32, 1)', INOUT = 'cubic-bezier(0.65, 0, 0.35, 1)', IN = 'cubic-bezier(0.55, 0, 1, 0.45)';
-const RED = 'rgba(239, 68, 68, 0.28)', CLEAR_RED = 'rgba(239, 68, 68, 0)', GREEN = 'rgba(34, 197, 94, 0.24)', CLEAR_GREEN = 'rgba(34, 197, 94, 0)';
+// the theme's own red, green and blue (theme.ts), faded. Read from the page at the moment the animation starts, so the
+// animation itself holds plain colours (Safari does not resolve var() inside element.animate()).
+const tv = (n: string) => getComputedStyle(document.documentElement).getPropertyValue('--p-' + n).trim();
+const fade = (n: string, a: number) => `color-mix(in srgb, ${tv(n)} ${a}%, transparent)`;
+const RED = () => fade('late', 28), CLEAR_RED = () => fade('late', 0), GREEN = () => fade('done', 24), CLEAR_GREEN = () => fade('done', 0), BLUE = (a: number) => fade('accent', a);
 export const OUT_MS = 950;
 
 function rows(keys: (string | false | null | undefined)[]) {
@@ -27,12 +31,12 @@ export async function animateOut(keys: (string | false | null | undefined)[]) {
     el.style.overflow = 'hidden'; el.style.transformOrigin = 'left center';
     return el.animate([
       // beat 1: turns red and dips a touch (0 to 220ms)
-      { offset: 0, opacity: 1, transform: 'translateX(0) scale(1)', boxShadow: tint(CLEAR_RED), ...box(h, cs), easing: OUT },
-      { offset: 0.23, opacity: 1, transform: 'translateX(0) scale(0.985)', boxShadow: tint(RED), ...box(h, cs), easing: IN },
+      { offset: 0, opacity: 1, transform: 'translateX(0) scale(1)', boxShadow: tint(CLEAR_RED()), ...box(h, cs), easing: OUT },
+      { offset: 0.23, opacity: 1, transform: 'translateX(0) scale(0.985)', boxShadow: tint(RED()), ...box(h, cs), easing: IN },
       // beat 2: slides away left and fades (220 to 560ms)
-      { offset: 0.59, opacity: 0, transform: 'translateX(-72px) scale(0.985)', boxShadow: tint(RED), ...box(h, cs), easing: INOUT },
+      { offset: 0.59, opacity: 0, transform: 'translateX(-72px) scale(0.985)', boxShadow: tint(RED()), ...box(h, cs), easing: INOUT },
       // beat 3: the gap closes and the rows below glide up (560 to 950ms)
-      { offset: 1, opacity: 0, transform: 'translateX(-72px) scale(0.985)', boxShadow: tint(RED), ...box('0px', null) },
+      { offset: 1, opacity: 0, transform: 'translateX(-72px) scale(0.985)', boxShadow: tint(RED()), ...box('0px', null) },
     ], { duration: OUT_MS, fill: 'forwards' }).finished.catch(() => {});
   }));
 }
@@ -49,10 +53,10 @@ export function animateIn(keys: (string | false | null | undefined)[]) {
       el.style.overflow = 'hidden';
       const a = el.animate([
         // the gap opens (0 to 300ms), the row slides back in (300 to 620ms), the green glow fades (620 to 1000ms)
-        { offset: 0, opacity: 0, transform: 'translateX(-72px)', boxShadow: tint(GREEN), ...box('0px', null), easing: INOUT },
-        { offset: 0.3, opacity: 0, transform: 'translateX(-72px)', boxShadow: tint(GREEN), ...box(h, cs), easing: OUT },
-        { offset: 0.62, opacity: 1, transform: 'translateX(0)', boxShadow: tint(GREEN), ...box(h, cs), easing: 'ease-out' },
-        { offset: 1, opacity: 1, transform: 'translateX(0)', boxShadow: tint(CLEAR_GREEN), ...box(h, cs) },
+        { offset: 0, opacity: 0, transform: 'translateX(-72px)', boxShadow: tint(GREEN()), ...box('0px', null), easing: INOUT },
+        { offset: 0.3, opacity: 0, transform: 'translateX(-72px)', boxShadow: tint(GREEN()), ...box(h, cs), easing: OUT },
+        { offset: 0.62, opacity: 1, transform: 'translateX(0)', boxShadow: tint(GREEN()), ...box(h, cs), easing: 'ease-out' },
+        { offset: 1, opacity: 1, transform: 'translateX(0)', boxShadow: tint(CLEAR_GREEN()), ...box(h, cs) },
       ], { duration: 1000 });
       a.finished.then(() => { el.style.overflow = prev; }, () => { el.style.overflow = prev; });
     });
@@ -70,11 +74,25 @@ export function land(keys: (string | false | null | undefined)[], col?: string) 
     els.forEach(el => {
       if (reduce()) return;
       el.animate([
-        { transform: 'scale(0.97)', boxShadow: 'inset 0 0 0 999px rgba(59, 130, 246, 0.26)', easing: OUT },
-        { offset: 0.22, transform: 'scale(1)', boxShadow: 'inset 0 0 0 999px rgba(59, 130, 246, 0.22)', easing: 'ease-out' },
-        { transform: 'scale(1)', boxShadow: 'inset 0 0 0 999px rgba(59, 130, 246, 0)' },
+        { transform: 'scale(0.97)', boxShadow: `inset 0 0 0 999px ${BLUE(30)}`, easing: OUT },
+        { offset: 0.22, transform: 'scale(1)', boxShadow: `inset 0 0 0 999px ${BLUE(26)}`, easing: 'ease-out' },
+        { transform: 'scale(1)', boxShadow: `inset 0 0 0 999px ${BLUE(0)}` },
       ], { duration: 900 });
     });
   };
   setTimeout(tick, 40);
+}
+
+// 14 Dec, deletes are instant: the row leaves straight away while the server is asked at the same time. If the server
+// says no, the row slides back in (and the caller says why); the answer is what comes back when it says yes.
+export async function departing<T>(keys: (string | false | null | undefined)[], req: Promise<T>): Promise<T> {
+  const settled = req.then(v => ({ ok: true as const, v }), (e: unknown) => ({ ok: false as const, e }));
+  await animateOut(keys);
+  const s = await settled;
+  if (!s.ok) { comeBack(keys); throw s.e; }
+  return s.v;
+}
+export function comeBack(keys: (string | false | null | undefined)[]) {
+  rows(keys).forEach(el => { el.getAnimations().forEach(a => a.cancel()); el.style.pointerEvents = ''; el.style.overflow = ''; });
+  animateIn(keys);
 }

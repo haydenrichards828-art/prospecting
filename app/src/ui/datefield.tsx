@@ -53,7 +53,7 @@ const z = stylex.create({
   box: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: space.s3, cursor: 'pointer', textAlign: 'left', fontFamily: 'inherit', color: color.text1 },
   txt: { minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
   none: { color: color.text3 },
-  pop: { position: 'fixed', zIndex: 1000, width: '288px', padding: space.s3, backgroundColor: color.raised, borderWidth: '1px', borderStyle: 'solid', borderColor: color.lineStrong, boxShadow: '0 12px 32px rgba(0,0,0,.5)', color: color.text1 },
+  pop: { position: 'fixed', zIndex: 1000, width: '288px', padding: space.s3, backgroundColor: color.raised, borderWidth: '1px', borderStyle: 'solid', borderColor: color.lineStrong, boxShadow: `0 12px 32px ${color.shade}`, color: color.text1 },
   head: { display: 'flex', alignItems: 'center', gap: '2px', marginBottom: space.s2 },
   month: { flexGrow: 1, fontSize: size.md, fontWeight: 600, paddingLeft: space.s2 },
   nav: { width: '32px', height: '32px', display: 'grid', placeItems: 'center', borderWidth: 0, backgroundColor: { default: 'transparent', ':hover': color.raised2 }, color: color.text1, cursor: 'pointer' },

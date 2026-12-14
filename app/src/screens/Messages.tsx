@@ -1,5 +1,6 @@
 // Messages (js/15-inbox.js, js/19-phone-link.js, index.html viewMessages): chats on the left, the chat or Needs you in
 // the middle, a lead's details on the right. Not connected: connect the phone (or a Mac). Scheduled texts one click away.
+import { cachedRead, readNow } from '../reads';
 import { QR, desk } from '../ui/qr';
 import * as stylex from '@stylexjs/stylex';
 import { useEffect, useRef, useState } from 'react';
@@ -8,7 +9,7 @@ import { Icon, Back, Sheet, Skeleton, useAsk, useNarrow } from '../ui/parts';
 import { isDemo, send, toast, type Raw } from '../live';
 import { smsLink } from '../matches';
 import { useCalls } from '../calls/store';
-import { box, load, done, ms, msSave, info, forMe, focus, focusEnd, clock, t15, ib, type Thread, type Ctx } from '../messages/store';
+import { box, load, done, primeInbox, ms, msSave, info, forMe, focus, focusEnd, clock, t15, ib, type Thread, type Ctx } from '../messages/store';
 
 const KIND: Record<string, string> = { all: 'All', unread: 'Unread', groups: 'Groups', leads: 'Leads' };
 const MODES: Record<string, string> = { needs: 'Only when it needs me', every: 'Every message', never: 'Never' };
@@ -24,11 +25,12 @@ const Av = ({ t, small }: { t: { name: string; group?: boolean }; small?: boolea
 
 export function MessagesScreen({ leads, onLead }: { leads: Raw[]; onLead: (id: number) => void }) {
   const calls = useCalls(), ctx: Ctx = { leads, rows: calls.rows || [] };
-  const [templates, setTpl] = useState<Raw[]>([]);
-  useEffect(() => { if (!isDemo()) send('templates', {}).then(t => setTpl(t.rows || [])).catch(() => {}); }, []);
+  const [templates, setTpl] = useState<Raw[]>(() => readNow<Raw>('templates')?.rows || []);
+  useEffect(() => { if (!isDemo()) cachedRead<Raw>('templates', () => send('templates', {})).then(t => setTpl(t.rows || [])).catch(() => {}); }, []);
+  primeInbox();
   const [th, setTh] = useState<Thread[] | null | undefined>(box.th === null ? undefined : box.th), [err, setErr] = useState(''), [, tick] = useState(0);
   const [view, setView] = useState<'needs' | 'chat' | 'old'>(() => { const o = box.openOld; box.openOld = false; return o ? 'old' : 'needs'; }), [sel, setSel] = useState<string | null>(null), [f, setF] = useState('all'), [q, setQ] = useState(''), [all, setAll] = useState(false), [draft, setDraft] = useState(''), [setup, setSetup] = useState<'' | 'phone' | 'mac'>('');
-  const refresh = (force = false) => load(ctx, force).then(x => { setTh(x); setErr(''); }).catch(e => { setErr((e as Error).message); setTh(null); });
+  const refresh = (force = false) => load(ctx, force).then(x => { setTh(x); setErr(''); }).catch(e => { if (box.th) return; setErr((e as Error).message); setTh(null); });   // a saved copy on screen stays put
   useEffect(() => { refresh(); const t = window.setInterval(() => { if (!document.querySelector('[role=dialog]') && document.activeElement?.tagName !== 'TEXTAREA') { box.at = 0; refresh(); } }, 60e3); return () => clearInterval(t); }, []);   // eslint-disable-line react-hooks/exhaustive-deps
   const msRef = useRef<HTMLDivElement>(null);
   useEffect(() => { if (msRef.current) msRef.current.scrollTop = msRef.current.scrollHeight; }, [sel, th, all]);

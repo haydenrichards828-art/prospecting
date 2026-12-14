@@ -1,6 +1,7 @@
 // The pipeline (each home's deal: appraisal, listed, sold), read once and shared, as the current app keeps it in S.pipe.
+import { age, keep, snap, stamp } from './sync';
 import { useEffect, useState } from 'react';
-import { isDemo, send, toast, type Raw } from './live';
+import { isDemo, isNet, overlayPipe, queue, send, toast, type Raw } from './live';
 import { DEALS } from './data';
 import { people } from './calls/logic';
 
@@ -12,19 +13,28 @@ const DEMO: Raw[] = DEALS.map(d => { const [no, ...st] = d.address.split(' ');
     appr_low: d.id === 101 ? 1200000 : undefined, appr_high: d.id === 101 ? 1300000 : undefined, expect_price: d.id === 101 ? 1450000 : undefined, rivals: d.id === 101 ? d.rivals : undefined,
     listed_at: d.id === 102 ? hrs(-12 * 24) : d.id === 105 ? hrs(-30 * 24) : undefined, updated_at: hrs(-24) }; });
 
-let cache: Raw[] | null = null; const subs = new Set<(r: Raw[]) => void>();
-const tell = () => subs.forEach(f => f(cache!.slice()));
-export async function loadPipe() { if (isDemo()) { cache = cache || DEMO.map(x => ({ ...x })); tell(); return; }
-  try { cache = (await send('pipeline', {})).rows || []; tell(); } catch { /* the lead panel works without it */ } }
-export const pipeNow = () => cache;
+// 14 Dec, the device copy: the last pipeline seen is there straight away (first use of the cache reads it), saved on
+// every change, and read from the server quietly behind it
+let cache: Raw[] | null = null, fresh = false; const subs = new Set<(r: Raw[]) => void>();
+const start = () => { if (!cache && !isDemo()) { const c = snap<Raw[]>('pipe'); if (c) cache = c; } return cache; };
+const tell = () => { if (!isDemo() && cache) keep('pipe', cache); subs.forEach(f => f(cache!.slice())); };
+// several screens asking at once share one read; asking while one is out (say, just after a change) reads once more
+// after it, so an answer that left before the change never has the last word
+let inflight: Promise<void> | null = null, again = false;
+export function loadPipe(): Promise<void> { if (isDemo()) { cache = cache || DEMO.map(x => ({ ...x })); tell(); return Promise.resolve(); }
+  start(); if (inflight) { again = true; return inflight; }
+  return inflight = send('pipeline', {}).then(r => { if (!again) { cache = overlayPipe(r.rows || []); fresh = true; stamp('pipe'); tell(); } })
+    .catch(() => { /* the device copy (or nothing) stays; the lead panel works without it */ })
+    .finally(() => { inflight = null; if (again) { again = false; loadPipe(); } }); }
+export const pipeNow = () => start();
 export function usePipe(): Raw[] {
-  const [rows, set] = useState<Raw[]>(cache || []);
-  useEffect(() => { subs.add(set); if (!cache) loadPipe(); else set(cache.slice()); return () => { subs.delete(set); }; }, []);
+  const [rows, set] = useState<Raw[]>(() => (start() || []).slice());
+  useEffect(() => { subs.add(set); if (!fresh || age('pipe') > 60e3) loadPipe(); else set(cache!.slice()); return () => { subs.delete(set); }; }, []);
   return rows;
 }
 // change one deal on screen straight away (Undo puts the copy back)
-export function patchPipe(pid: number, p: Raw | null) { if (!cache) return; cache = cache.map(x => x.property_id === pid ? (p ? { ...x, ...p } : x) : x); tell(); }
-export function putBack(pid: number, row: Raw) { if (!cache) return; cache = cache.map(x => x.property_id === pid ? row : x); tell(); }
+export function patchPipe(pid: number, p: Raw | null) { start(); if (!cache) return; cache = cache.map(x => x.property_id === pid ? (p ? { ...x, ...p } : x) : x); tell(); }
+export function putBack(pid: number, row: Raw) { start(); if (!cache) return; cache = cache.map(x => x.property_id === pid ? row : x); tell(); }
 
 // Undo on a move (js/36-undo.js later36): shown at once, sent 7 seconds later, so Undo just puts it back and the server never
 // sees it. Leaving the page sends what is waiting.
@@ -46,16 +56,19 @@ const ASK: Record<string, [string, string]> = { sold: ['Mark as Sold?', 'Yes, so
 const buzz = (s: string) => { try { if (['appraisal', 'listed', 'sold'].includes(s)) navigator.vibrate?.([15, 50, 15, 50, 40]); } catch { /* no buzz */ } };
 // a home moves stage (js/36-undo.js setStage): asks first for the final ones, then the same set_stage the current app sends
 export async function setStage(pid: number, stage: string, ask: (q: string, ok: string) => Promise<boolean>, after?: () => void) {
-  const x = cache?.find(r => r.property_id === pid), moving = !x || x.stage !== stage;
+  const x = start()?.find(r => r.property_id === pid), moving = !x || x.stage !== stage;
   if (moving && ASK[stage] && !(await ask(`${ASK[stage][0]}${x ? ' ' + (x.street_address || '') + (x.suburb ? ', ' + x.suburb : '') : ''}`, ASK[stage][1]))) return;
   const name = stage === 'listed_other' ? 'Lost (another agency)' : (PST[stage] || [stage])[0];
   if (!x) { if (isDemo()) { toast('Moved to ' + name); return; }
     try { await send('set_stage', { property_id: pid, stage }); toast('Moved to ' + name); loadPipe(); after?.(); } catch (e) { toast("Couldn't move it. " + (e as Error).message); } return; }
   const prev = { ...x }, now = new Date().toISOString();
-  patchPipe(pid, { stage, ...(moving ? { [(PST[stage] || [])[2]]: now } : {}), updated_at: now }); if (moving) buzz(stage);
-  later(moving ? 'Moved to ' + name : 'Note saved', async keep => { if (isDemo() || x.demo) return;
-      try { await send('set_stage', { property_id: pid, stage }, keep); after?.(); }
-      catch (e) { putBack(pid, prev); toast((e as Error).message || "That didn't save."); } },
+  const change = { stage, ...(moving ? { [(PST[stage] || [])[2]]: now } : {}), updated_at: now };
+  patchPipe(pid, change); if (moving) buzz(stage);
+  later(moving ? 'Moved to ' + name : 'Note saved', async keepalive => { if (isDemo() || x.demo) return;
+      const op = 'v' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+      try { await send('set_stage', { property_id: pid, stage }, { keepalive, op }); after?.(); }
+      catch (e) { if (isNet(e)) { queue({ action: 'set_stage', body: { property_id: pid, stage }, op, pid, patch: change, label: (x.street_address || 'A move') }); toast('No signal. Saved on this device, it will send when you are back online'); return; }   // 14 Dec: kept, sent when back online
+        putBack(pid, prev); toast((e as Error).message || "That didn't save."); } },
     () => putBack(pid, prev));
 }
 const TZ = 'Australia/Sydney';
@@ -108,4 +121,4 @@ export const ptab = (s: string) => s === 'listed_other' || s === 'no_decision' ?
 export const PNEXT: Record<string, [string, string][]> = { appraisal: [['lost', 'Lost'], ['listed_other', 'Another agency'], ['no_decision', 'No decision'], ['listed', 'Listed with us']], listed: [['withdrawn', 'Withdrawn'], ['sold', 'Sold']],
   withdrawn: [['listed_other', 'Another agency'], ['listed', 'Relisted']], sold: [], lost: [['appraisal', 'Reopen']], listed_other: [['appraisal', 'Reopen']], no_decision: [['appraisal', 'Reopen']] };
 export const SOURCES: Record<string, string> = { calls: 'Calls', card_drop: 'Card drop', crm: 'Database', referral: 'Referral', open_home: 'Open home', door_knock: 'Door knock', just_listed: 'Just listed', just_sold: 'Just sold', social: 'Social media', website: 'Website', other: 'Other' };
-export function pipeCache() { return cache || []; }
+export function pipeCache() { return start() || []; }

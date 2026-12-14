@@ -2,7 +2,7 @@
 // as blocks 2px apart, a coloured left edge for when each lead is due, coloured tag blocks, short even width numbers.
 // Each group bar folds and unfolds its group (Overdue and Today start open); a long list scrolls (Hayden, 12 Dec:
 // the fit to screen arrows under each group were janky, back to the original).
-import { animateIn, animateOut, land } from '../ui/leave';
+import { animateIn, departing, land } from '../ui/leave';
 import { LeadTasks } from '../tasks/LeadTasks';
 import { useEffect, useState } from 'react';
 import { useLF, lfCount, lfMatch, clearLF, setLF, LF } from '../leadfilter';
@@ -197,10 +197,11 @@ export function LeadPanel({ l, store, onClose: close, ctx, onOpen }: { l: Lead; 
   async function del() { setEditing(false);
     const dl = deal || pipe.find(x => x.lead_id === l.id);
     if (!isDemo() && (dl || !store?.raw(l.id))) {
-      let r: Raw; try { r = dl ? await send('delete_pipeline', { property_id: dl.property_id, with_lead: true }) : await send('delete_lead', { id: l.id }); }
-      catch (e) { toast("Couldn't delete. " + (e as Error).message); return; }
-      const keys = [`lead-${l.id}`, dl && `deal-${dl.property_id}`];
-      close(); await new Promise(r => setTimeout(r, 260)); await animateOut(keys); loadPipe(); store?.refresh();
+      // 14 Dec: gone at once while the server is asked; back with a message if it says no
+      const keys = [`lead-${l.id}`, dl && `deal-${dl.property_id}`], req = dl ? send('delete_pipeline', { property_id: dl.property_id, with_lead: true }) : send('delete_lead', { id: l.id });
+      close(); await new Promise(r => setTimeout(r, 260));
+      let r: Raw; try { r = await departing(keys, req); } catch (e) { toast("Couldn't delete. " + (e as Error).message); return; }
+      loadPipe(); store?.refresh();
       toast(`${l.name} deleted`, { label: 'Undo', run: async () => { try { await send('restore_trash', { id: r.trash_id }); loadPipe(); store?.refresh(); animateIn(keys); toast('Brought back'); } catch (e) { toast("Couldn't bring it back. " + (e as Error).message); } } });
       return; }
     // the panel shuts first (without the follow up question) so the row is in view while it leaves

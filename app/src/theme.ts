@@ -45,7 +45,7 @@ export function makeTheme({ base, accent, contrast }: ThemeInput, meaning: Recor
     // Lifted 4 steps the same day (Hayden: too dark, hard to read); the gaps between layers are unchanged.
     bg: at(-0.25), side: at(-2.25),
      surface: at(5.5), hover: at(8.5), raised: at(12.5), raised2: at(17), raised3: at(21.5), line: at(14, 0.8), lineStrong: at(20, 0.8),   // clearer lines (Hayden, 14 Dec): rows a step further from the page so the gaps between them show, and borders brighter
-    text1: txt(95), text2: txt(74), text3: txt(62), text4: txt(50),   // grey words lifted for reading on the page (Hayden, 14 Dec); faint words still pass 3:1 onColour: '#ffffff', shade: 'rgba(0,0,0,0.5)',
+    text1: txt(95), text2: txt(74), text3: txt(62), text4: txt(50), onColour: '#ffffff', shade: 'rgba(0,0,0,0.5)',   // grey words lifted for reading on the page (Hayden, 14 Dec); faint words still pass 3:1. (14 Dec evening: onColour and shade had slipped into this comment, so white words on coloured buttons and the dim behind pop ups were missing)
     accent: acc(0), accentHover: acc(6),
      accentText: light(accent), accentSoft: '#232844', selected: '#232844', selectedText: '#ffffff',   /* the open row: the main blue at about a third over the board, so it stays blue, not violet (Hayden, 14 Dec) */   // selected tabs and rows: a true soft blue, as in the old version (Hayden, 11 Dec: blue, not violet)
   };

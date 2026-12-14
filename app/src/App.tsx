@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Frame, Brand, NavItem, Grow, MiniToggle, BottomTabs, MoreSheet, PanelPop } from './ui/parts';
 import { LeadsList, LeadPanel, LeadFilterButton } from './screens/Leads';
-import { useLeads, onToast, type Act, type Raw } from './live';
+import { useLeads, onToast, whenDrained, type Act, type Raw } from './live';
 import { Empty, Skeleton, Toast } from './ui/parts';
 import { PipelineList, DealPanel } from './screens/Pipeline';
 import { Board, type Pick } from './screens/Board';
@@ -29,10 +29,12 @@ import { DropsBar } from './drops/bar';
 import { INT, startInt } from './integrations';
 import { WorkmailHost } from './screens/Integrations';
 import { SmsQRHost } from './ui/qr';
-import { useBoards, alerts as taskAlertCount } from './tasks/store';
+import { useBoards, loadBoards, alerts as taskAlertCount } from './tasks/store';
 const TasksScreen = lazy(() => import('./screens/Tasks').then(m => ({ default: m.TasksScreen })));
 const DropsScreen = lazy(() => import('./screens/Drops').then(m => ({ default: m.DropsScreen })));
 import { applyColours } from './colours';
+import { preloadAll } from './preload';
+import { Waiting } from './ui/waiting';
 
 type Tab = 'calls' | 'board' | 'leads' | 'appraisal' | 'listed' | 'sold' | 'messages' | 'settings' | 'stats' | 'stock' | 'support' | 'drops' | 'tasks';
 const TITLE: Record<Tab, string> = { calls: 'Calls', board: 'Pipeline', leads: 'Leads', appraisal: 'Appraisals', listed: 'Listings', sold: 'Sold', messages: 'Messages', settings: 'Settings', stats: 'Stats', stock: 'Stock', support: 'Support', drops: 'Card drops', tasks: 'Tasks' };
@@ -62,7 +64,10 @@ export default function App() {
   useEffect(() => { known.listings = leads.listings; }, [leads.listings]);
   useEffect(() => { INT.leads = () => [...(leads.data || []), ...leads.more].map(l => leads.raw(l.id) || l) as Raw[]; });
   useEffect(() => { startInt(); }, []);
-  useEffect(() => { startLive(t => { if (t === 'leads') leads.refresh(); else loadPipe(); }); });
+  useEffect(() => { startLive(t => { if (t === 'leads') leads.refresh(); else if (t === 'boards') loadBoards(); else loadPipe(); }); whenDrained(() => { lref.current.refresh(); loadPipe(); }); });
+  // 14 Dec: once the app is open, every other screen's data and code is read in the background (see preload.ts)
+  const lref = useRef(leads); lref.current = leads;
+  useEffect(() => { if (leads.data) preloadAll(() => ({ leads: [...(lref.current.data || []), ...lref.current.more] as unknown as Raw[], rows: cnavCalls.rows || [] })); }, [!!leads.data]);   // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { const f = (e: Event) => toLead((e as CustomEvent).detail); addEventListener('v2lead', f); return () => removeEventListener('v2lead', f); });
   const toLead = (id: number) => { leads.refresh(); setSq(''); setTab('leads'); setPick({ lead: id }); };
   const who = (id?: number | null) => id == null ? undefined : (leads.data || []).find(x => x.id === id) || leads.more.find(x => x.id === id);
@@ -108,6 +113,7 @@ export default function App() {
     <WorkmailHost /><SmsQRHost />
     <Reminders leads={allLeads} callbacks={cnavCalls.callbacks} pipe={pipe} hide={tab === 'leads'} onOpen={id => { setSq(''); setTab('leads'); setPick(id != null ? { lead: id } : {}); }} />
     {msg && <Toast text={msg.m} act={msg.a} onDone={() => setMsg(null)} />}
+    <Waiting />
     {searching ? <SearchResults q={sq} store={leads} onLead={toLead} onListing={id => { openStock(id); go('stock'); }} />
       : tab === 'calls' ? <CallsScreen onLead={toLead} />
       : tab === 'stock' ? leadsGate(<StockScreen store={leads} onLead={id => setPick({ lead: id })} />)
