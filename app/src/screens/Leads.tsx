@@ -237,7 +237,7 @@ export function LeadPanel({ l, store, onClose: close, ctx, onOpen }: { l: Lead; 
           : l.buy ? <div {...stylex.props(bw.wrap0)} role="button" tabIndex={0} aria-label="Edit what they want to buy" onClick={() => setFact('buy')} onKeyDown={e => { if (e.key === 'Enter') setFact('buy'); }}><BuyStrip b={l.buy} /></div>
           : <button type="button" {...stylex.props(bw.long, bw.cellAdd)} onClick={() => setFact('buy')}><span {...stylex.props(bw.longI)}><Icon name="plus" px={16} /></span><span {...stylex.props(bw.longT)}>What they want</span></button>}
         {/* matching homes sit inside Buying, right under what they want (Hayden, 14 Dec) */}
-        {!isDemo() && hasCriteria(r1.buy) && fact !== 'buy' && <div {...stylex.props(bw.matches)}><span {...stylex.props(bw.mLab)}>Matching Dignam homes</span><Matches list={matches} fresh={fresh} loaded={listings.length > 0}
+        {!isDemo() && hasCriteria(r1.buy) && fact !== 'buy' && <div {...stylex.props(bw.matches)}><span {...stylex.props(bw.mLab)}>Matches</span><Matches list={matches} fresh={fresh} loaded={listings.length > 0}
       sms={r1.phone ? m => smsLink(r1.phone, pitch(r1, m.t)) : undefined} onNo={noToHome} /></div>}
       </Section>}
   </>;
