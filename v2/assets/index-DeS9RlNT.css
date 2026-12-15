@@ -2317,6 +2317,14 @@
   background-color: var(--p-raised2);
 }
 
+.x8jm1bb:disabled:not(#\#):not(#\#):not(#\#) {
+  background-color: var(--p-surface);
+}
+
+.xqqegr7:disabled:not(#\#):not(#\#):not(#\#) {
+  color: var(--p-text3);
+}
+
 .xcngny1:disabled:not(#\#):not(#\#):not(#\#) {
   color: var(--p-text4);
 }

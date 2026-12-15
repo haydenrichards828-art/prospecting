@@ -5,18 +5,15 @@ import { useEffect, useRef, useState } from 'react';
 import { color, size, space } from '../tokens.stylex';
 import { Icon, Sheet } from '../ui/parts';
 import { isDemo, send, toast, type Raw, type LeadStore } from '../live';
-import { useCalls } from '../calls/store';
+import { useCalls, tell } from '../calls/store';
 import { LABEL, fmtPh } from '../calls/logic';
-import { openAdd } from '../ui/addperson';
+import { openAdd, phoneProblem } from '../ui/addperson';
 import { smsLink } from '../matches';
 import { AreaSheet } from '../calls/area';
 import { sWords, sHay, sHit, addrQ, addrScore, addrRank, searchApi, localRes, checkBook, demoBook, type Res } from '../search/core';
 
 const telOf = (p: string) => (String(p || '').split(/\s*[,/;]\s*/)[0] || '').replace(/[^\d+]/g, '');
 const cache = new Map<string, Res>();
-const whyLine = (r: Raw) => { const bits = [...(r.reasons || []).filter((x: string) => !x.startsWith('Probate notice'))];
-  if (r.street_sales_12m) bits.push(`${r.street_sales_12m} street sale${r.street_sales_12m > 1 ? 's' : ''} this year`);
-  if (r.no_answers && !r.today_outcome) bits.push(`${r.no_answers} missed call${r.no_answers > 1 ? 's' : ''}`); return bits.slice(0, 3).join(' · '); };
 
 // the box in the top bar
 export function SearchBox({ q, setQ }: { q: string; setQ: (v: string) => void }) {
@@ -70,19 +67,46 @@ export function SearchResults({ q, store, onLead, onListing }: { q: string; stor
   </div>;
 }
 
-// a home from the call list or the address book: call, text, or make them a lead
+// a home from the call list or the address book. Mostly for fixing their details (Hayden, 15 Dec, HAY-121): the names
+// and numbers are boxes to type in straight away, Save on the right. Call, Text, Make lead and Call sheet sit under as
+// one small strip. Saves the same way the call screen does (calls/contact.tsx: save_contact, Undo puts the old ones back).
 function PropSheet({ x, onClose, onLead }: { x: Raw; onClose: () => void; onLead: (id: number) => void }) {
-  const [area, setArea] = useState(false);
-  const r = x.r, p = x.p, d = r ? { pid: r.property_id, name: r.owner_name, phone: r.phone, addr: r.street_address, suburb: r.suburb, lead: false, why: whyLine(r), out: r.today_outcome } : { pid: p.id, name: p.owner_name, phone: p.phone, addr: p.street_address, suburb: p.suburb, lead: p.is_lead, why: '', out: null };
-  const make = async () => { if (isDemo()) return toast('Made a lead'); try { const res = await send('make_lead', { property_id: d.pid }); onLead(res.lead_id); } catch (e) { toast((e as Error).message); } };
+  const c = useCalls(), [area, setArea] = useState(false);
+  const r = x.r, p = x.p, o: Raw = r || p, pid: number = r ? r.property_id : p.id;
+  const was = { owner_name: o.owner_name || '', phone: o.owner_phone || o.phone || '', owner2_name: o.owner2_name || '', phone2: o.phone2 || '' };
+  const [v, setV] = useState({ n: was.owner_name, p: fmtPh(was.phone), n2: was.owner2_name, p2: fmtPh(was.phone2) }), [bad, setBad] = useState<{ k: string; m: string } | null>(null), [st, setSt] = useState<'' | 'busy' | 'done'>('');
+  const [, tick] = useState(0);
+  const d = { name: o.owner_name, phone: o.owner_phone || o.phone, addr: o.street_address, suburb: o.suburb, lead: !!(p && p.is_lead), out: r ? r.today_outcome : null };
+  const dig = (t: string) => t.replace(/\D/g, '');
+  const changed = v.n.trim() !== was.owner_name.trim() || v.n2.trim() !== was.owner2_name.trim() || dig(v.p) !== dig(was.phone) || dig(v.p2) !== dig(was.phone2);
+  const put = (q: typeof was) => { const nz = (t: string) => dig(t).replace(/^61(\d{9})$/, '0$1'), ph = nz(q.phone), ph2 = nz(q.phone2);
+    [...c.rows, ...c.callbacks, ...(r ? [r] : []), ...(p ? [p] : [])].filter(y => (y.property_id ?? y.id) === pid).forEach(y => { y.owner_name = q.owner_name || null; y.phone = ph || null; if ('owner_phone' in y) y.owner_phone = ph || null; y.owner2_name = q.owner2_name || null; y.phone2 = ph2 && ph2 !== ph ? ph2 : null; });
+    tell(); tick(t => t + 1); };
+  const save = async () => { const next = { owner_name: v.n.trim(), phone: v.p.trim(), owner2_name: v.n2.trim(), phone2: v.p2.trim() }, e = phoneProblem(next.phone), e2 = phoneProblem(next.phone2);
+    if (e) return setBad({ k: 'p', m: e }); if (e2) return setBad({ k: 'p2', m: e2 }); if (!next.owner_name && !next.phone) return setBad({ k: 'n', m: 'Add a name or a phone number.' });
+    setSt('busy'); try { if (!isDemo()) await send('save_contact', { property_id: pid, ...next }); }
+    catch (err) { setSt(''); return setBad({ k: /second/i.test((err as Error).message) ? 'p2' : 'p', m: (err as Error).message }); }
+    put(next); setSt('done'); window.setTimeout(onClose, 700);
+    if (!was.phone && next.phone) { toast('Saved'); return; }   // a number added to someone with none moves them onto today's list: no Undo (as on the call screen)
+    toast('Saved', { label: 'Undo', run: async () => { try { if (!isDemo()) await send('save_contact', { property_id: pid, ...was }); } catch (e3) { return toast((e3 as Error).message); } put(was); toast('Undone'); } }); };
+  const make = async () => { if (isDemo()) return toast('Made a lead'); try { const res = await send('make_lead', { property_id: pid }); onLead(res.lead_id); } catch (e) { toast((e as Error).message); } };
+  const f = (k: keyof typeof v, ph: string, tel?: boolean) => <input {...stylex.props(s.field, bad?.k === k && s.inBad)} placeholder={ph} aria-label={ph} inputMode={tel ? 'tel' : undefined} autoComplete="off" value={v[k]}
+    onChange={e => { setBad(null); if (st === 'done') setSt(''); setV(y => ({ ...y, [k]: e.target.value })); }} onBlur={() => tel && v[k] && !phoneProblem(v[k]) && setV(y => ({ ...y, [k]: fmtPh(y[k]) }))}
+    onKeyDown={e => { if (e.key === 'Enter' && changed) { e.preventDefault(); save(); } }} />;
+  const tel = telOf(d.phone || '');
   return <Sheet title={d.name || 'Owner unknown'} onClose={onClose}>
-    <div {...stylex.props(s.info)}><span {...stylex.props(s.dim)}>{[d.addr, d.suburb].filter(Boolean).join(', ')}</span>
-      {d.why && <span {...stylex.props(s.dim)}>{d.why}</span>}
-      {d.out && <span {...stylex.props(s.good)}>Called today: {LABEL[d.out]}</span>}</div>
-    {d.phone ? <a {...stylex.props(s.call)} href={'tel:' + telOf(d.phone)}><Icon name="phone" />{fmtPh(d.phone)}</a> : <span {...stylex.props(s.dim)}>No phone number yet</span>}
-    <div {...stylex.props(s.pair)}>{d.phone && <a {...stylex.props(s.btn)} href={smsLink(d.phone, '')}><Icon name="msg" />Text</a>}<button {...stylex.props(s.btn, s.blue)} onClick={make}><Icon name="lead" />{d.lead ? 'Open lead' : 'Make lead'}</button></div>
-    <button {...stylex.props(s.btn)} onClick={() => setArea(true)}><Icon name="pin" />Call sheet around here</button>
-    {area && <AreaSheet pid={d.pid} onClose={() => { setArea(false); onClose(); }} onBack={() => setArea(false)} />}
+    <div {...stylex.props(s.where)}><Icon name="pin" px={14} /><span {...stylex.props(s.ell)}>{[d.addr, d.suburb].filter(Boolean).join(', ')}</span>{d.out && <span {...stylex.props(s.good)}>{LABEL[d.out]}</span>}</div>
+    <div {...stylex.props(s.grid)}>{f('n', 'Name')}{f('p', 'Phone', true)}{f('n2', 'Second owner')}{f('p2', 'Their phone', true)}</div>
+    {bad && <div {...stylex.props(s.err)} role="alert"><Icon name="warn" />{bad.m}</div>}
+    <div {...stylex.props(s.acts)}>
+      {tel ? <a {...stylex.props(s.act)} href={'tel:' + tel}><Icon name="phone" />Call</a> : <button {...stylex.props(s.act)} disabled><Icon name="phone" />Call</button>}
+      {tel ? <a {...stylex.props(s.act)} href={smsLink(d.phone, '')}><Icon name="msg" />Text</a> : <button {...stylex.props(s.act)} disabled><Icon name="msg" />Text</button>}
+      <button {...stylex.props(s.act)} onClick={make}><span {...stylex.props(s.leadIc)}><Icon name="lead" /></span>{d.lead ? 'Open lead' : 'Make lead'}</button>
+      <button {...stylex.props(s.act)} onClick={() => setArea(true)} aria-label="Call sheet around here"><Icon name="pin" />Call sheet</button>
+    </div>
+    <div {...stylex.props(s.pair)}><button {...stylex.props(s.btn)} onClick={onClose}>Cancel</button>
+      <button {...stylex.props(s.btn, st === 'done' ? s.done : s.blue)} disabled={!changed && st !== 'done' || st === 'busy'} aria-busy={st === 'busy'} onClick={save}>{st === 'done' ? <><Icon name="check" />Saved</> : st === 'busy' ? 'Saving…' : 'Save'}</button></div>
+    {area && <AreaSheet pid={pid} onClose={() => { setArea(false); onClose(); }} onBack={() => setArea(false)} />}
   </Sheet>;
 }
 
@@ -98,10 +122,17 @@ const s = stylex.create({
   tag: { flexShrink: 0, height: '20px', paddingInline: space.s2, display: 'inline-flex', alignItems: 'center', backgroundColor: color.raised2, color: color.text2, fontSize: size.xs, fontWeight: 600 },
   dim: { color: color.text2, fontSize: size.sm }, good: { color: color.winText, fontSize: size.sm },
   ell: { whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', minWidth: 0 },
-  info: { display: 'flex', flexDirection: 'column', gap: space.s1, padding: space.s4, backgroundColor: color.surface },
   note: { padding: space.s5, color: color.text3, fontSize: size.sm },
-  call: { height: '48px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: space.s3, backgroundColor: { default: color.accent, ':hover': color.accentHover }, color: color.onColour, fontSize: size.md, fontWeight: 600, textDecoration: 'none' },
+  where: { display: 'flex', alignItems: 'center', gap: space.s3, minWidth: 0, height: '40px', paddingInline: space.s4, backgroundColor: color.surface, color: color.text2, fontSize: size.sm },
+  grid: { display: 'grid', gridTemplateColumns: 'minmax(0,1fr) minmax(0,1fr)', gap: '2px' },
+  field: { height: '44px', paddingInline: space.s4, borderWidth: 0, outline: 'none', backgroundColor: { default: color.surface, ':hover': color.raised, ':focus': color.raised }, boxShadow: { default: 'none', ':focus': `inset 3px 0 0 ${color.accent}` }, color: color.text1, fontSize: size.md, fontFamily: 'inherit', minWidth: 0 },
+  inBad: { boxShadow: `inset 3px 0 0 ${color.badText}` },
+  err: { display: 'flex', alignItems: 'center', gap: space.s3, minHeight: '40px', paddingInline: space.s4, backgroundColor: color.bad, color: color.onColour, fontSize: size.sm, fontWeight: 600 },
+  acts: { display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0,1fr))', gap: '2px' },
+  act: { height: '52px', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: space.s1, borderWidth: 0, backgroundColor: { default: color.surface, ':hover': color.hover, ':disabled': color.surface }, color: { default: color.text2, ':hover': color.text1, ':disabled': color.text4 }, fontSize: size.xs, fontWeight: 600, cursor: { default: 'pointer', ':disabled': 'default' }, fontFamily: 'inherit', textDecoration: 'none', whiteSpace: 'nowrap', transitionProperty: 'background-color, transform', transitionDuration: '120ms', ':active': { transform: 'scale(0.97)' } },
+  leadIc: { display: 'flex', color: color.leadText },
   pair: { display: 'flex', gap: '2px' },
   btn: { flex: '1 1 0', height: '44px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: space.s2, borderWidth: 0, backgroundColor: { default: color.raised2, ':hover': color.raised3 }, color: color.text1, fontSize: size.sm, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit', textDecoration: 'none' },
-  blue: { backgroundColor: { default: color.accent, ':hover': color.accentHover }, color: color.onColour },
+  blue: { backgroundColor: { default: color.accent, ':hover': color.accentHover, ':disabled': color.raised }, color: { default: color.onColour, ':disabled': color.text3 }, cursor: { default: 'pointer', ':disabled': 'default' } },
+  done: { backgroundColor: color.done, color: color.onColour },
 });
