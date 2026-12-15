@@ -6,6 +6,7 @@ import { animateIn, animateOut, departing } from './ui/leave';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { newMatches } from './matches';
 import { LEADS, DEAL_LEADS, type Lead } from './data';
+import { fmtPh } from './phone';
 
 export const API = 'https://hywtghpfhhvbygunokca.supabase.co/functions/v1/api';
 export const isDemo = () => new URLSearchParams(location.search).has('demo') || !localStorage.getItem('dp_token');
@@ -52,7 +53,7 @@ export function toLead(r: Raw, listings: Raw[] = []): Lead {
   const n = dueIn(r.follow_up), note = (r.notes || [])[0], next = String(r.next_action || '').trim();
   const role = ROLE[r.lead_type] || (hasCriteria(r.buy) ? 'Buyer' : 'Seller');
   return {
-    id: r.id, name: r.name || r.address || r.phone || 'Unnamed lead', role, address: r.name ? r.address || '' : '', suburb: r.suburb || '', phone: r.phone || '',
+    id: r.id, name: r.name || r.address || fmtPh(r.phone || '') || 'Unnamed lead', role, address: r.name ? r.address || '' : '', suburb: r.suburb || '', phone: r.phone || '',
     tags: Array.isArray(r.tags) ? r.tags : [], photo: aerial(r), temperature: r.temperature, status: r.status === 'Not Ready' ? 'Not ready' : undefined, stage: r.status || 'Lead', home: !!r.property_id, send: toSend(r, listings),
     about: (() => { const w = hasCriteria(r.buy) ? buyText(r.buy) : '', m = String(r.motivation || '').replace(/\s+/g, ' ').trim();
       return role === 'Buyer' ? w : role === 'Buying and selling' ? [w, m].filter(Boolean).join(' · ') : m || (ROLE[r.lead_type] ? '' : w); })(),

@@ -3,9 +3,9 @@
 import type { Raw } from './live';
 import { toast } from './live';
 import { INT, intLoad } from './integrations';
+import { fmtPh } from './phone';
 const LST: Record<string, string> = { Lead: 'Lead', 'Appraisal Booked': 'Appraisal booked', Appraisal: 'Appraisal done', Listed: 'Listed', Sold: 'Sold', Purchased: 'Purchased', 'Listed Elsewhere': 'Listed elsewhere', 'Not Ready': 'Not ready', 'Do Not Contact': 'Do not contact' };
 const money = (v: number) => '$' + (v >= 1e6 ? Math.round(v / 1e4) / 100 + 'm' : Math.round(v / 1e3) + 'k');
-const fmtPh = (p: string) => { const d = String(p).replace(/\D/g, ''); return d.length === 10 && d[0] === '0' ? `${d.slice(0, 4)} ${d.slice(4, 7)} ${d.slice(7)}` : p; };
 
 export async function handOver(l: Raw) {
   const b = l.buy || {}, title = l.name || l.address || (l.phone ? fmtPh(l.phone) : '') || 'Unnamed lead';

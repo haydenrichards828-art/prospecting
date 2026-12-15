@@ -6,7 +6,7 @@ import { color, size, space } from '../tokens.stylex';
 import { Icon, Sheet } from '../ui/parts';
 import { isDemo, send, toast, type Raw, type LeadStore } from '../live';
 import { useCalls, tell } from '../calls/store';
-import { LABEL, fmtPh } from '../calls/logic';
+import { LABEL, fmtPh, telTyped } from '../calls/logic';
 import { openAdd, phoneProblem } from '../ui/addperson';
 import { smsLink } from '../matches';
 import { AreaSheet } from '../calls/area';
@@ -51,7 +51,7 @@ export function SearchResults({ q, store, onLead, onListing }: { q: string; stor
   type Row = { k: string; title: string; sub: string; tag?: string; phone?: string; go: () => void };
   const callRow = (r: Raw): Row => ({ k: 'c' + r.property_id, title: r.owner_name || 'Owner unknown', sub: [r.street_address, r.suburb, r.today_outcome ? LABEL[r.today_outcome] : null].filter(Boolean).join(' · '), tag: r.callback ? 'Call back' : '', phone: r.phone, go: () => setSheet({ kind: 'call', r }) });
   const propRow = (p: Raw): Row => ({ k: 'p' + p.id, title: p.owner_name || p.street_address, sub: [p.owner_name ? p.street_address : null, p.suburb, p.phone ? fmtPh(p.phone) : null].filter(Boolean).join(' · '), tag: p.is_lead ? 'Lead' : '', phone: p.phone, go: () => setSheet({ kind: 'prop', p }) });
-  const leadRow = (l: Raw): Row => ({ k: 'l' + l.id, title: l.name || l.address || l.phone, sub: [l.name ? l.address : null, l.suburb, l.phone ? fmtPh(l.phone) : null].filter(Boolean).join(' · '), tag: l.status || 'Lead', phone: l.phone, go: () => onLead(l.id) });
+  const leadRow = (l: Raw): Row => ({ k: 'l' + l.id, title: l.name || l.address || fmtPh(l.phone || ''), sub: [l.name ? l.address : null, l.suburb, l.phone ? fmtPh(l.phone) : null].filter(Boolean).join(' · '), tag: l.status || 'Lead', phone: l.phone, go: () => onLead(l.id) });
   const out: Row[] = top.map(({ c: x, p }) => x ? callRow(x) : propRow(p!));
   r2.leads.forEach(l => { if (once(l.property_id, l.address, l.suburb)) out.push(leadRow(l)); });
   calls.forEach(r => { if (once(r.property_id, r.street_address, r.suburb)) out.push(callRow(r)); });
@@ -91,7 +91,7 @@ function PropSheet({ x, onClose, onLead }: { x: Raw; onClose: () => void; onLead
     toast('Saved', { label: 'Undo', run: async () => { try { if (!isDemo()) await send('save_contact', { property_id: pid, ...was }); } catch (e3) { return toast((e3 as Error).message); } put(was); toast('Undone'); } }); };
   const make = async () => { if (isDemo()) return toast('Made a lead'); try { const res = await send('make_lead', { property_id: pid }); onLead(res.lead_id); } catch (e) { toast((e as Error).message); } };
   const f = (k: keyof typeof v, ph: string, tel?: boolean) => <input {...stylex.props(s.field, bad?.k === k && s.inBad)} placeholder={ph} aria-label={ph} inputMode={tel ? 'tel' : undefined} autoComplete="off" value={v[k]}
-    onChange={e => { setBad(null); if (st === 'done') setSt(''); setV(y => ({ ...y, [k]: e.target.value })); }} onBlur={() => tel && v[k] && !phoneProblem(v[k]) && setV(y => ({ ...y, [k]: fmtPh(y[k]) }))}
+    onChange={e => { setBad(null); if (st === 'done') setSt(''); const nv = tel ? telTyped(e) : e.target.value; setV(y => ({ ...y, [k]: nv })); }} onBlur={() => tel && v[k] && !phoneProblem(v[k]) && setV(y => ({ ...y, [k]: fmtPh(y[k]) }))}
     onKeyDown={e => { if (e.key === 'Enter' && changed) { e.preventDefault(); save(); } }} />;
   const tel = telOf(d.phone || '');
   return <Sheet title={d.name || 'Owner unknown'} onClose={onClose}>

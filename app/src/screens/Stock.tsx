@@ -10,6 +10,7 @@ import { Icon, Back, Sheet, Empty, GroupBar, Tag } from '../ui/parts';
 import { isDemo, send, toast, type Raw, type LeadStore } from '../live';
 import { matchLead, hasCriteria, ltype, priceShown, listingLine, pitch, smsLink, type Match } from '../matches';
 import demoData from '../stock/demo.json';
+import { fmtPh } from '../phone';
 
 const money = (v: number) => '$' + (v >= 1e6 ? Math.round(v / 1e4) / 100 + 'm' : Math.round(v / 1e3) + 'k');
 const parseMoney = (v: string) => { const s = String(v || '').toLowerCase().replace(/[$,\s]/g, ''); if (!s) return null; const n = parseFloat(s); if (isNaN(n)) return null; return Math.round(/m$/.test(s) ? n * 1e6 : /k$/.test(s) ? n * 1e3 : n); };
@@ -136,7 +137,7 @@ function Page({ t, by, dom, onBack, onLead, onReject }: { t: Raw; by: Buyer[]; d
       <div {...stylex.props(k.right)}>
         <div {...stylex.props(k.mh)}><h3 {...stylex.props(k.h3)}>People who match</h3><span {...stylex.props(k.dim3)}>{by.length}</span></div>
         {by.length ? <><div {...stylex.props(k.ml)}>{[...near, ...(showFar ? far : [])].map(({ l, m }, i) => { const w = why(l), chk = m.unknown.length ? 'Check ' + m.unknown.join(', ') : '';
-            return <Fragment key={l.id}>{far.length > 0 && i === near.length && <GroupBar name="Other areas" n={far.length} shut={false} onToggle={() => setFarOpen(false)} />}<div {...stylex.props(k.p)}><button {...stylex.props(k.pn)} onClick={() => onLead(l.id)}><span {...stylex.props(k.pi)}>{ini(l.name || '?')}</span><span {...stylex.props(k.pt)}><b {...stylex.props(k.ell, k.block)}>{l.name || 'No name'}</b><span {...stylex.props(k.dim, k.ell, k.block)}>{w || l.phone || 'No phone'}</span>{chk && <span {...stylex.props(k.chk)}>{chk}</span>}</span></button>
+            return <Fragment key={l.id}>{far.length > 0 && i === near.length && <GroupBar name="Other areas" n={far.length} shut={false} onToggle={() => setFarOpen(false)} />}<div {...stylex.props(k.p)}><button {...stylex.props(k.pn)} onClick={() => onLead(l.id)}><span {...stylex.props(k.pi)}>{ini(l.name || '?')}</span><span {...stylex.props(k.pt)}><b {...stylex.props(k.ell, k.block)}>{l.name || 'No name'}</b><span {...stylex.props(k.dim, k.ell, k.block)}>{w || fmtPh(l.phone || '') || 'No phone'}</span>{chk && <span {...stylex.props(k.chk)}>{chk}</span>}</span></button>
               <span {...stylex.props(k.acts)}><button {...stylex.props(k.pa, k.x)} onClick={() => onReject(l)} aria-label={`Remove ${l.name} from this home`} data-tip="Not a match for them"><Icon name="x" px={16} /></button>
               {l.phone && <a {...stylex.props(k.pa, k.text)} href={smsLink(l.phone, pitch(l, t))} aria-label={'Text ' + l.name} data-tip="Text them this home"><Icon name="msg" px={16} /></a>}
               {l.phone && <a {...stylex.props(k.pa, k.call)} href={'tel:' + telOf(l.phone)} aria-label={'Call ' + l.name} data-tip="Call"><Icon name="phone" px={16} /></a>}</span></div></Fragment>; })}

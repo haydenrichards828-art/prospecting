@@ -29,6 +29,7 @@ import { send } from '../live';
 import type { Note } from '../data';
 import { type Lead } from '../data';
 import { Icon, useAsk, usePanelSize, toggleFull, Known, SectionButton, Menu, TopChip, ToolButton, BuyStrip, GroupBar, LeadHead, LeadRow, Panel, PanelTop, Section, Facts, Empty, type LeadRowData } from '../ui/parts';
+import { fmtPh } from '../phone';
 
 type G = Lead['group'];
 const GROUPS: [G, string | undefined, boolean][] = [['Overdue', 'var(--p-late)', true], ['Today', 'var(--p-accent)', false], ['Next 7 days', undefined, false], ['Later', undefined, false], ['No date', undefined, false]];
@@ -66,10 +67,11 @@ export function LeadPanel({ l, store, onClose: close, ctx, onOpen }: { l: Lead; 
   const det: Det = r0 ? { name: r0.name || '', phone: r0.phone || '', address: r0.address || '', suburb: r0.suburb || '', lead_type: r0.lead_type || '', source: r0.source === 'Letterbox Drop' ? 'Card Drop' : r0.source || '' }
     : { name: l.name, phone: l.phone, address: l.address, suburb: l.suburb, lead_type: (TYPES.find(t => t[1] === l.role) || [''])[0], source: '' };
   async function saveDet(d: Det) {
-    if (JSON.stringify(d) === JSON.stringify(det)) { setEditing(false); return; }
+    const flat = (x: Det) => JSON.stringify({ ...x, phone: String(x.phone || '').replace(/\s/g, '') });   // spaces the form added to the number are not a change (HAY-123)
+    if (flat(d) === flat(det)) { setEditing(false); return; }
     setEditing(false); setDraft(null);
     const lead = Object.fromEntries(Object.entries(d).map(([k, v]) => [k, v || null]));   // an empty box saves as blank, as the current app does
-    const ok = await store?.change(l.id, 'save_lead', { id: l.id, lead }, { raw: lead, demo: { name: d.name || d.address || d.phone || 'Unnamed lead', phone: d.phone, address: d.name ? d.address : '', suburb: d.suburb, role: (TYPES.find(t => t[0] === d.lead_type) || [0, l.role])[1] } });
+    const ok = await store?.change(l.id, 'save_lead', { id: l.id, lead }, { raw: lead, demo: { name: d.name || d.address || fmtPh(d.phone || '') || 'Unnamed lead', phone: d.phone, address: d.name ? d.address : '', suburb: d.suburb, role: (TYPES.find(t => t[0] === d.lead_type) || [0, l.role])[1] } });
     if (ok) toast('Saved'); else { setDraft(d); setEditing(true); } }   // refused: the form comes back with what was typed
   // notes: the same requests as the current app (lead_note to add, the notes function to edit, delete_lead_note to delete)
   const rawNotes = (): Raw[] => (store?.raw(l.id)?.notes || []) as Raw[];

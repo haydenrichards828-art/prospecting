@@ -4,6 +4,7 @@ import * as stylex from '@stylexjs/stylex';
 import { useEffect, useRef, useState } from 'react';
 import { color, size, space } from '../tokens.stylex';
 import { Icon } from './parts';
+import { fmtPh, telTyped } from '../phone';
 
 export const TYPES: [string, string][] = [['Potential Vendor', 'Seller'], ['Buyer', 'Buyer'], ['Buyer/Vendor', 'Buying and selling'], ['Investor', 'Investor'], ['Past Client', 'Past client'], ['Other', 'Other']];
 export const SOURCES = ['Cold Call', 'Just Listed', 'Just Sold', 'Open Home', 'Database', 'Referral', 'Door Knock', 'Card Drop', 'Social Media', 'Website'];
@@ -46,25 +47,26 @@ const s = stylex.create({
 
 export function DetailsForm({ start, onSave, onCancel, onDelete }: { start: Det; onSave: (d: Det) => void; onCancel: () => void; onDelete: () => void }) {
   const [n1, n2s] = splitName(start.name), [p1, p2s] = splitPh(start.phone);
-  const [d, setD] = useState({ ...start, name: n1, phone: p1 });
-  const [n2, setN2] = useState<string | null>(n2s || null), [p2, setP2] = useState<string | null>(p2s || null);
+  const [d, setD] = useState({ ...start, name: n1, phone: fmtPh(p1) || p1 });
+  const [n2, setN2] = useState<string | null>(n2s || null), [p2, setP2] = useState<string | null>(p2s ? fmtPh(p2s) || p2s : null);
   const [err, setErr] = useState(''), [sure, setSure] = useState(false);
   const first = useRef<HTMLInputElement>(null), ph = useRef<HTMLInputElement>(null);
   useEffect(() => { first.current?.focus(); }, []);
   useEffect(() => { if (!sure) return; const t = setTimeout(() => setSure(false), 3000); return () => clearTimeout(t); }, [sure]);
-  const set = (k: keyof Det) => (e: { target: { value: string } }) => { setD(x => ({ ...x, [k]: e.target.value })); if (k === 'phone') setErr(''); };
+  const set = (k: keyof Det) => (e: { target: HTMLInputElement | HTMLSelectElement }) => { const nv = k === 'phone' ? telTyped(e as { target: HTMLInputElement }) : e.target.value; setD(x => ({ ...x, [k]: nv })); if (k === 'phone') setErr(''); };
+  const tidy = (v: string) => fmtPh(v) || v;
   function save() { const out: Det = { ...d, name: [d.name.trim(), (n2 || '').trim()].filter(Boolean).join(' & '), phone: [d.phone.trim(), (p2 || '').trim()].filter(Boolean).join(', '),
       address: d.address.trim(), suburb: d.suburb.trim() };
     const bad = phoneProblem(out.phone); if (bad) { setErr(bad); ph.current?.focus(); return; } onSave(out); }
   const keys = (e: React.KeyboardEvent) => { if (e.key === 'Escape') { e.preventDefault(); onCancel(); } if (e.key === 'Enter' && (e.target as HTMLElement).tagName === 'INPUT') { e.preventDefault(); save(); } };
   const extra = (v: string | null, setV: (x: string | null) => void, add: string, tel?: boolean) => v === null
     ? <button type="button" {...stylex.props(s.add)} onClick={() => setV('')}><Icon name="plus" px={14} />{add}</button>
-    : <div {...stylex.props(s.row)}><input {...stylex.props(s.box)} value={v} onChange={e => setV(e.target.value)} aria-label={add} inputMode={tel ? 'tel' : undefined} autoComplete="off" autoFocus={v === ''} />
+    : <div {...stylex.props(s.row)}><input {...stylex.props(s.box)} value={v} onChange={e => setV(tel ? telTyped(e) : e.target.value)} onBlur={tel ? () => v && setV(tidy(v)) : undefined} aria-label={add} inputMode={tel ? 'tel' : undefined} autoComplete="off" autoFocus={v === ''} />
       <button type="button" {...stylex.props(s.rm)} aria-label="Remove" onClick={() => setV(null)}><Icon name="x" px={14} /></button></div>;
   return <div {...stylex.props(s.form)} onKeyDown={keys}>
     <div {...stylex.props(s.grid)}>
       <label {...stylex.props(s.field, s.pair)}><span {...stylex.props(s.lab)}>Name</span><span {...stylex.props(s.well)}><input ref={first} {...stylex.props(s.box)} value={d.name} onChange={set('name')} autoComplete="off" />{extra(n2, setN2, 'Add owner')}</span></label>
-      <label {...stylex.props(s.field, s.pair)}><span {...stylex.props(s.lab)}>Phone</span><span {...stylex.props(s.well)}><input ref={ph} {...stylex.props(s.box, !!err && s.bad)} value={d.phone} onChange={set('phone')} inputMode="tel" autoComplete="off" aria-invalid={!!err} />
+      <label {...stylex.props(s.field, s.pair)}><span {...stylex.props(s.lab)}>Phone</span><span {...stylex.props(s.well)}><input ref={ph} {...stylex.props(s.box, !!err && s.bad)} value={d.phone} onChange={set('phone')} onBlur={() => d.phone && setD(x => ({ ...x, phone: tidy(x.phone) }))} inputMode="tel" autoComplete="off" aria-invalid={!!err} />
         {err && <span role="alert" {...stylex.props(s.err)}>{err}</span>}{extra(p2, setP2, 'Add number', true)}</span></label>
       <label {...stylex.props(s.field)}><span {...stylex.props(s.lab)}>Address</span><span {...stylex.props(s.well)}><input {...stylex.props(s.box)} value={d.address} onChange={set('address')} autoComplete="off" /></span></label>
       <label {...stylex.props(s.field)}><span {...stylex.props(s.lab)}>Suburb</span><span {...stylex.props(s.well)}><input {...stylex.props(s.box)} value={d.suburb} onChange={set('suburb')} autoComplete="off" /></span></label>

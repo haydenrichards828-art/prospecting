@@ -6,6 +6,7 @@ import * as stylex from '@stylexjs/stylex';
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode, type PointerEvent as RPointerEvent } from 'react';
 import { color, size, space, radius, motion } from '../tokens.stylex';
 import { ICONS } from './icons';
+import { fmtPh } from '../phone';
 // stylex reads these from this file (it can't follow plain constants imported from elsewhere); same values as ui/motion.ts
 const MOVE = '@media (prefers-reduced-motion: no-preference)', EASE = 'cubic-bezier(0.23, 1, 0.32, 1)';
 
@@ -249,7 +250,7 @@ export function PanelTop({ name, role, status, statusColor, address, spoke, phon
       <button {...stylex.props(p.chip)} onClick={e => acts.onFollowUp?.(e.currentTarget)} aria-haspopup="dialog">Follow up <span {...stylex.props(p.chipVal)}>{followUp || 'Set a date'}</span></button>
       {acts.extra}
 </div>
-    <div {...stylex.props(p.callRow)}><a {...stylex.props(p.call)} href={tel ? `tel:${tel}` : undefined}><Icon name="phone" px={16} />{phone || 'No number'}</a><a {...stylex.props(p.msg)} href={tel ? `sms:${tel}` : undefined} aria-label="Text them"><Icon name="msg" /></a></div>
+    <div {...stylex.props(p.callRow)}><a {...stylex.props(p.call)} href={tel ? `tel:${tel}` : undefined}><Icon name="phone" px={16} />{fmtPh(phone) || phone || 'No number'}</a><a {...stylex.props(p.msg)} href={tel ? `sms:${tel}` : undefined} aria-label="Text them"><Icon name="msg" /></a></div>
   </div>;
 }
 // section headings like the dial screen's: a small solid colour tile with an icon, then a bold white title (Hayden, 14 Dec)

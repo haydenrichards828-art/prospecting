@@ -12,6 +12,7 @@ import { aerial, dayK3, dueIn, isDemo, money, send, toast, todayKey, type LeadSt
 import { loadPipe, setStage, usePipe } from '../pipe';
 import type { Lead } from '../data';
 import { openAdd, leadToDeal } from '../ui/addperson';
+import { fmtPh } from '../phone';
 
 type K = 'ld' | 'ap' | 'ls';
 export type Pick = { lead?: number; deal?: number };
@@ -71,7 +72,6 @@ function addrParts(l: Raw): Raw { let a = String(l.address || '').trim(), sub = 
   const n = a.match(/^(\d+[a-z]?(?:-\d+[a-z]?)?)\s+(.+)$/i); return n ? { house_number: n[1], street: n[2], suburb: sub } : { house_number: '', street: a, suburb: sub }; }
 const LSRC: Record<string, string> = { 'Card Drop': 'card_drop', 'Cold Call': 'calls', 'Just Listed': 'just_listed', 'Just Sold': 'just_sold', 'Open Home': 'open_home', Database: 'crm', Referral: 'referral', 'Door Knock': 'door_knock', 'Letterbox Drop': 'card_drop', 'Social Media': 'social', Website: 'website' };
 // the parts not rebuilt yet open in the current app (js/96-open-link.js), so nothing is lost on the way
-const fmtPh = (p: string) => { const d = String(p).replace(/\D/g, ''); return d.length === 10 && d[0] === '0' ? `${d.slice(0, 4)} ${d.slice(4, 7)} ${d.slice(7)}` : p; };
 
 // cards stretch so a column shows only whole cards, no gap and no half card at the bottom (Hayden, 13 Dec)
 // cards keep their own height; only the few px left over are shared out so the last one ends at the bottom

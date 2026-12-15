@@ -29,13 +29,7 @@ export function people(n: string): string[] {
   const seen = new Set<string>(); return String(n || '').split(/\s*(?:\/|;)\s*/).map(cleanPerson).filter(x => { const k = x.toLowerCase(); if (!x || seen.has(k)) return false; seen.add(k); return true; }); }
 export const firstName = (n: string) => ((people(n)[0] || '').split(' ')[0]) || 'them';
 
-// phone fields can hold two numbers; keep them apart
-export const phList = (p: string) => { const t = String(p || ''); const m = t.match(/(?:\+?61[\s-]?\(?0?\)?|\(?0)[2-578]\)?(?:[\s-]?\d){8}/g);
-  if (m && m.length) return m.map(x => { let d = x.replace(/\D/g, ''); if (d.startsWith('61')) d = '0' + d.slice(2).replace(/^0/, ''); return d; }).filter((d, i, a) => a.indexOf(d) === i);
-  const d = t.replace(/[^\d]/g, ''); return d ? [d] : []; };
-const fmtOne = (d: string) => /^0[2378]\d{8}$/.test(d) ? d.replace(/^(\d{2})(\d{4})(\d{4})$/, '$1 $2 $3') : d.replace(/^(\d{4})(\d{3})(\d{3})$/, '$1 $2 $3');
-export const fmtPh = (p: string) => phList(p).map(fmtOne).join(', ');
-export const telOf = (p: string) => { const t = String(p || ''); return t.trim().startsWith('+') && phList(t).length < 2 ? t.replace(/[^\d+]/g, '') : (phList(t)[0] || ''); };
+export { phList, fmtPh, telOf, typePh, telTyped } from '../phone';   // phone numbers live in one place (HAY-123)
 export const price2 = (v: number) => v ? (Math.abs(v) >= 999500 ? '$' + (Math.round(v / 1e4) / 100) + 'm' : '$' + Math.round(v / 1e3) + 'k') : '';
 export const yrsSince = (d?: string) => { if (!d) return null; const y = (Date.now() - new Date(d + 'T12:00:00Z').getTime()) / (365.25 * 864e5); return y >= 0 ? Math.floor(y) : null; };
 export const monYear = (d: string) => { const x = new Date(String(d).slice(0, 10) + 'T12:00:00Z'); return isNaN(+x) ? '' : MONF[x.getUTCMonth()] + ' ' + x.getUTCFullYear(); };

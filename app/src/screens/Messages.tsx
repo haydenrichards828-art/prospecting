@@ -10,6 +10,7 @@ import { isDemo, send, toast, type Raw } from '../live';
 import { smsLink } from '../matches';
 import { useCalls } from '../calls/store';
 import { box, load, done, primeInbox, ms, msSave, info, forMe, focus, focusEnd, clock, t15, ib, type Thread, type Ctx } from '../messages/store';
+import { fmtPh } from '../phone';
 
 const KIND: Record<string, string> = { all: 'All', unread: 'Unread', groups: 'Groups', leads: 'Leads' };
 const MODES: Record<string, string> = { needs: 'Only when it needs me', every: 'Every message', never: 'Never' };
@@ -115,7 +116,7 @@ export function MessagesScreen({ leads, onLead }: { leads: Raw[]; onLead: (id: n
       <div {...stylex.props(m.card)}><span {...stylex.props(m.av, m.avBig, m[hue(cur.t.name)])} aria-hidden="true">{ini(cur.t.name)}</span><b {...stylex.props(m.cardName)}>{cur.t.lead.name || cur.t.name}</b><span {...stylex.props(m.dim)}>{cur.t.lead.stage}</span>
         <div {...stylex.props(m.acts)}>{cur.t.lead.phone && <a {...stylex.props(m.actT)} href={'tel:' + digits(cur.t.lead.phone)}><Icon name="phone" px={16} /><span>Call</span></a>}
           {cur.t.lead.id && <button {...stylex.props(m.actT)} onClick={() => onLead(+cur.t.lead!.id)}><Icon name="user" px={16} /><span>Lead</span></button>}</div></div>
-      <div {...stylex.props(m.facts)}>{([['Address', cur.t.lead.address], ['Next step', cur.t.lead.next], ['Phone', cur.t.lead.phone], ['OK to message', cur.t.lead.ok]] as [string, string][]).filter(x => x[1]).map(([k, v]) => <div key={k} {...stylex.props(m.fact)}><span {...stylex.props(m.dim)}>{k}</span><span>{v}</span></div>)}</div></aside>}
+      <div {...stylex.props(m.facts)}>{([['Address', cur.t.lead.address], ['Next step', cur.t.lead.next], ['Phone', fmtPh(cur.t.lead.phone || '')], ['OK to message', cur.t.lead.ok]] as [string, string][]).filter(x => x[1]).map(([k, v]) => <div key={k} {...stylex.props(m.fact)}><span {...stylex.props(m.dim)}>{k}</span><span>{v}</span></div>)}</div></aside>}
   </div>;
 }
 

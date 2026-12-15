@@ -11,6 +11,7 @@ import { isDemo, send, toast, type Raw } from '../live';
 import { matchesFor, smsLink } from '../matches';
 import { callingAllowed, firstName, fmtPh, telOf } from '../calls/logic';
 import { phoneProblem } from './addperson';
+import { telTyped } from '../phone';
 
 export type Who = { name: string; phone?: string; email?: string; lead_id?: number | null; property_id?: number | null; lead?: Raw; call?: boolean };
 const ME = 'Marlowe from Dignam';
@@ -104,7 +105,7 @@ function PartnerSheet({ onBack, onClose, onSaved }: { onBack: () => void; onClos
   async function save() { const e = phoneProblem(f.phone); if (e) return toast(e);
     try { if (!isDemo()) await send('save_partner', { partner: { id: null, ...f } }); } catch (err) { return toast((err as Error).message); } toast('Saved'); onSaved(); }
   return <Sheet title="Someone you refer to" onClose={onClose} onBack={onBack}>
-    {(['name', 'business', 'phone', 'email'] as const).map(k => <input key={k} {...stylex.props(t.input)} placeholder={k === 'name' ? 'Name' : k === 'business' ? 'Business' : k === 'phone' ? 'Phone' : 'Email'} aria-label={k} value={f[k]} onChange={set(k)} inputMode={k === 'phone' ? 'tel' : k === 'email' ? 'email' : undefined} />)}
+    {(['name', 'business', 'phone', 'email'] as const).map(k => <input key={k} {...stylex.props(t.input)} placeholder={k === 'name' ? 'Name' : k === 'business' ? 'Business' : k === 'phone' ? 'Phone' : 'Email'} aria-label={k} value={f[k]} onChange={k === 'phone' ? e => setF({ ...f, phone: telTyped(e) }) : set(k)} onBlur={k === 'phone' ? () => setF(x => ({ ...x, phone: fmtPh(x.phone) || x.phone })) : undefined} inputMode={k === 'phone' ? 'tel' : k === 'email' ? 'email' : undefined} />)}
     <select {...stylex.props(t.input)} aria-label="What they do" value={f.kind} onChange={set('kind')}>{RKINDS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
     <button {...stylex.props(t.btn, t.main)} onClick={save}>Save</button></Sheet>;
 }

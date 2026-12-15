@@ -12,6 +12,7 @@ import { apptTxt } from '../pipe';
 import { readMoney } from './factedit';
 import { LATER, monthsAhead, longLab, people, fmtPh } from '../calls/logic';
 import { sydToISO } from '../pipe';
+import { telTyped } from '../phone';
 
 export type AddKind = 'callback' | 'lead' | 'appraisal' | 'listed' | 'sold';
 const KINDS: [AddKind, string, string][] = [['callback', 'To call', 'phone'], ['lead', 'Lead', 'lead'], ['appraisal', 'Appraisal', 'appr'], ['listed', 'Listing', 'star'], ['sold', 'Sold', 'tag']];
@@ -102,7 +103,7 @@ export function AddPerson({ kind: k0, side: s0 = 'seller', fill, allTags = [], o
     {kind === 'lead' && <Chips items={[['seller', 'Selling'], ['buyer', 'Buying'], ['both', 'Both']] as ['seller' | 'buyer' | 'both', string][]} on={side} pick={setSide} label="Selling or buying" />}
     <div {...stylex.props(a.body)}>
       <Field f="name" err={err}><input ref={nameRef} {...stylex.props(a.input)} autoComplete="off" placeholder="Name" aria-label="Name" value={name} onChange={e => setName(e.target.value)} /></Field>
-      <Field f="phone" err={err}><input {...stylex.props(a.input)} inputMode="tel" placeholder="Phone" aria-label="Phone" autoComplete="off" value={phone} onChange={e => setPhone(e.target.value)} onBlur={() => { const d = phone.replace(/\D/g, ''); if (/^0\d{9}$/.test(d)) setPhone(fmtPh(d)); checkDupe(); }} />
+      <Field f="phone" err={err}><input {...stylex.props(a.input)} inputMode="tel" placeholder="Phone" aria-label="Phone" autoComplete="off" value={phone} onChange={e => setPhone(telTyped(e))} onBlur={() => { const d = phone.replace(/\D/g, ''); if (/^0\d{9}$/.test(d)) setPhone(fmtPh(d)); checkDupe(); }} />
         {dupe && <button type="button" {...stylex.props(a.hit, a.warn)} onClick={() => { onClose(); onOpenLead(dupe.id); }}><Icon name="warn" /><span>{dupe.name || dupe.address || 'A lead'} already has this number. Open them</span></button>}</Field>
       <Field f="addr" err={err}><input {...stylex.props(a.input, !!pid && a.linked)} autoComplete="off" placeholder={kind === 'lead' && side === 'buyer' ? 'Address (optional)' : 'Address'} aria-label="Address" role="combobox" aria-expanded={!!(hits.props.length || hits.leads.length)} aria-controls="ad_hits" value={addr}
           data-tip={pid ? 'Linked to the home on file' : ''} onChange={e => find(e.target.value)}

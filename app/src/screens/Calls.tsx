@@ -20,6 +20,7 @@ import { sydToISO, sydInput } from '../pipe';
 import { useCalls, refreshCalls, record, undoToday, notes, nav, setNav, markShown, markDial, tm, autodial, setType, type Calls } from '../calls/store';
 import { OUT, LABEL, TONE, LATER, SOL_GROUP, LL, campName, queue, grp, grpOf, people, firstName, fmtPh, telOf, price2, yrsSince, dayMon, whyRows, STRENGTH, sales, timeline, whenShort,
   extraFacts, aerialUrl, mapsUrl, callingAllowed, callbackPicks, monthsAhead, longLab, callGroups } from '../calls/logic';
+import { telTyped } from '../phone';
 type Raw = Record<string, any>;
 
 const oldApp = (q: string) => { location.href = '../index.html' + (q ? '?' + q : '') + (isDemo() ? '#demo' : ''); };
@@ -144,7 +145,7 @@ function SolSheet({ id, onClose }: { id: number; onClose: () => void }) {
   const save = async () => { if (!firm.trim()) return f.current?.focus(); if (!ph.trim()) return g.current?.focus();
     try { if (!isDemo()) await send('set_solicitor', { property_id: id, firm: firm.trim(), phone: ph.trim() }); onClose(); toast('Solicitor saved'); refreshCalls(); } catch (e) { toast((e as Error).message); } };
   return <Sheet title="Solicitor" onClose={onClose}><input ref={f} autoFocus {...stylex.props(s.input)} placeholder="Firm" aria-label="Firm" autoComplete="off" value={firm} onChange={e => setFirm(e.target.value)} />
-    <input ref={g} {...stylex.props(s.input)} inputMode="tel" placeholder="Office phone" aria-label="Office phone" autoComplete="off" value={ph} onChange={e => setPh(e.target.value)} />
+    <input ref={g} {...stylex.props(s.input)} inputMode="tel" placeholder="Office phone" aria-label="Office phone" autoComplete="off" value={ph} onChange={e => setPh(telTyped(e))} onBlur={() => setPh(x => fmtPh(x) || x)} />
     <button {...stylex.props(s.blue)} onClick={save}>Save</button></Sheet>;
 }
 // Something is wrong (js/02 wrongSheet2 and wrong2): the person is skipped at once with the rule, the report goes behind
