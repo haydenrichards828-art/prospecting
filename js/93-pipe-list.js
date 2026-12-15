@@ -119,19 +119,19 @@ html body #main .cr2 .xg2.xg2.xg2{height:auto!important;max-height:none!importan
 html body #main .cr2 .xg2.xg2.xg2>.xr2{display:flex!important;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;min-height:56px;padding:8px 12px!important;background:#1a1f26!important;border:0!important;border-radius:0!important;text-align:left;width:auto!important}
 html body #main .cr2 .xg2.xg2.xg2>.xr2:hover{background:#20262e!important}
 html body #main .cr2 .xg2.xg2.xg2>.xr2>span{font-size:12px!important;color:#858e9c!important}html body #main .cr2 .xg2.xg2.xg2>.xr2>b{font-size:15px!important;font-weight:600!important}
-html body #main .cl2 a.num2{background:var(--acc)!important;border-radius:8px!important}
-html body #main .cl2 .bar2x.bar2x{gap:2px!important;border-radius:8px!important;overflow:hidden;flex:none}
+html body #main .cl2 a.num2{background:var(--acc)!important;border-radius:4px!important}
+html body #main .cl2 .bar2x.bar2x{gap:2px!important;border-radius:4px!important;overflow:hidden;flex:none}
 html body #main .cl2 .bar2x.bar2x>button{height:64px!important;display:flex!important;flex-direction:column!important;align-items:center;justify-content:center;gap:4px!important;font-size:14px!important;font-weight:700!important;border-radius:0!important}
 html body #main .cl2 .bar2x.bar2x>button svg{stroke:color-mix(in srgb,var(--t,var(--c)) 35%,#fff)!important}
 html body #main .cl2 .bar2x.bar2x>button .k{display:none!important}
 html body #main .cl2 .ends2{display:grid!important;grid-template-columns:1fr 56px!important;gap:2px!important}
 html body #main .cl2 .ends2>button{height:44px!important;width:auto!important;border:0!important;background:#232933!important;color:#eef1f5!important;display:flex!important;align-items:center;justify-content:center;gap:8px;font-size:14px;font-weight:600}
-html body #main .cl2 .ends2>button:first-child{border-radius:8px 0 0 8px!important}html body #main .cl2 .ends2>button:last-child{border-radius:0 8px 8px 0!important}
+html body #main .cl2 .ends2>button:first-child{border-radius:4px 0 0 4px!important}html body #main .cl2 .ends2>button:last-child{border-radius:0 4px 4px 0!important}
 html body #main .cl2 .ends2>button:hover{background:#2a313c!important}
 html body #main .cl2 .ends2 .sk93{margin-left:8px}
 html body #main .cl2 .nr52{display:flex!important;gap:2px!important}
-html body #main .cl2 .nr52 a.num2{border-radius:8px 0 0 8px!important}html body #main .cl2 .nr52 a.num2:last-child{border-radius:8px!important}
-html body #main .cl2 .nr52 .id52.id52{border:0!important;border-radius:0 8px 8px 0!important;background:#232933!important;color:#eef1f5!important;align-self:stretch;height:auto!important;min-height:0!important}
+html body #main .cl2 .nr52 a.num2{border-radius:4px 0 0 4px!important}html body #main .cl2 .nr52 a.num2:last-child{border-radius:4px!important}
+html body #main .cl2 .nr52 .id52.id52{border:0!important;border-radius:0 4px 4px 0!important;background:#232933!important;color:#eef1f5!important;align-self:stretch;height:auto!important;min-height:0!important}
 html body #main .cl2 .nr52 .id52.id52:hover{background:#2a313c!important}`;
   document.head.appendChild(cs);
   function facts93(){

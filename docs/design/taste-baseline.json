@@ -22,7 +22,7 @@
   "empty": 76,
   "ai": 0,
   "loose": 4,
-  "offgrid": 19,
+  "offgrid": 0,
   "icons": 2
  },
  {
@@ -1069,7 +1069,7 @@
   "dev": "desktop",
   "n": "search",
   "colour": 0,
-  "words": 2,
+  "words": 3,
   "outline": 0,
   "round": 0,
   "empty": 85,
@@ -1257,7 +1257,7 @@
   "empty": 45,
   "ai": 0,
   "loose": 4,
-  "offgrid": 7,
+  "offgrid": 0,
   "icons": 2
  },
  {
@@ -1319,7 +1319,7 @@
   "words": 0,
   "outline": 0,
   "round": 0,
-  "empty": 44,
+  "empty": 75,
   "ai": 0,
   "loose": 7,
   "offgrid": 0,
@@ -2304,7 +2304,7 @@
   "dev": "phone",
   "n": "search",
   "colour": 0,
-  "words": 2,
+  "words": 3,
   "outline": 0,
   "round": 0,
   "empty": 84,

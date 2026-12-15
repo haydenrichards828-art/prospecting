@@ -3704,7 +3704,7 @@ html .ic76 .sw2.tg76 i{position:absolute;top:3px;left:3px;width:22px;height:22px
 html .ic76 .sw2.tg76.on i{transform:translateX(18px)}
 
 /* HAY-82 accessibility: board card names are at least 24px tall to tap (30px on phones) without moving anything */
-html .bd3 .bc3 .cd3 .cn3,html .bd3 .bc3 .cd3.c59 .cn3{padding:3px 0!important;margin:-3px 0!important}
+html .bd3 .bc3 .cd3 .cn3,html .bd3 .bc3 .cd3.c59 .cn3{padding:2px 0!important;margin:-2px 0!important}
 @media (max-width:760px){html .bd3 .bc3 .cd3 .cn3,html .bd3 .bc3 .cd3.c59 .cn3{padding:6px 0!important;margin:-6px 0!important}}
 #lrows2:focus-visible{outline-offset:-2px!important}
 
@@ -4177,7 +4177,7 @@ html #sheet.hd87 .h87 .st70:hover{background:#2a313c!important}
 .srow .lname .r91,.srow .lname .s91{margin-left:6px}
 .nm3 b .r91,.nm3 b .s91{margin-left:6px}
 .cd3.r91c .cs59{display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:4px}
-.cd3.r91c .cs59 .r91{height:18px;font-size:11px;padding:0 7px}
+.cd3.r91c .cs59 .r91{height:18px;font-size:11px;padding:0 6px}
 .pt91{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 2px}
 #sheet .dl91{margin:0;padding-top:10px;padding-bottom:10px;border-top:1px solid #232831}
 #sheet .dl91 .dh91{display:flex;align-items:center;justify-content:space-between;height:24px;margin-bottom:6px}
