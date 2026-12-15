@@ -41,7 +41,7 @@ function tier(l: Raw, t: Raw) { const b = l.buy || {}, desc = String(t.descripti
   const subs = (b.suburbs || []).map((x: string) => x.toLowerCase()); return !subs.length || subs.includes(String(t.suburb || '').toLowerCase()) ? 1 : 2; }
 // homes to send: new in-area matches, leaving out any they said no to (the current app's newMatches)
 const toSend = (l: Raw, listings: Raw[]) => newMatches(l, listings).length; void tier;
-const TFS: Record<string, string> = { Now: 'Now', '0–1 month': '0–1 mth', '1–3 months': '1–3 mths', '3–6 months': '3–6 mths', '6–12 months': '6–12 mths', '12+ months': '12+ months' };
+const TFS: Record<string, string> = { Now: 'Now', '0–1 month': '0–1 mth', '1–3 months': '1–3 mths', '3–6 months': '3–6 mths', '6–12 months': '6–12 mths', '12+ months': '12+ months', Unknown: 'Unknown' };
 const ROLE: Record<string, Lead['role']> = { 'Potential Vendor': 'Seller', Buyer: 'Buyer', 'Buyer/Vendor': 'Buying and selling', Investor: 'Investor', 'Past Client': 'Past client', Other: 'Other' };
 const TORD: Record<string, number> = { Hot: 0, Warm: 1, Nurture: 2, Cold: 3 };
 // the house from above, as the current list shows it (NSW imagery)
