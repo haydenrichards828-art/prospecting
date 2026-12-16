@@ -1,7 +1,7 @@
 // The person page's History (Hayden, 17 Dec, board A): calls, Dignam's office notes and their notes in one list, newest
 // first, with All, Calls and Notes along the top. Calls look the same as on the dial screen.
 import * as stylex from '@stylexjs/stylex';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { color, size, space } from '../tokens.stylex';
 import { timeline, whenShort, sales, LABEL, TONE } from '../calls/logic';
 import type { Extra } from './notes';
@@ -12,8 +12,8 @@ export function useHistKind() {
   const [k, set] = useState<HistKind>(() => { try { return (localStorage.getItem('dp_hist') as HistKind) || 'all'; } catch { return 'all'; } });
   return [k, (v: HistKind) => { set(v); try { localStorage.setItem('dp_hist', v); } catch { /* private */ } }] as const;
 }
-export const HistFilter = ({ k, set }: { k: HistKind; set: (v: HistKind) => void }) =>
-  <span {...stylex.props(h.seg)} role="group" aria-label="Show">{([['all', 'All'], ['calls', 'Calls'], ['notes', 'Notes'], ['sales', 'Sales']] as [HistKind, string][]).map(([v, l]) =>
+export const HistFilter = ({ k, set, noNotes }: { k: HistKind; set: (v: HistKind) => void; noNotes?: boolean }) =>
+  <span {...stylex.props(h.seg)} role="group" aria-label="Show">{([['all', 'All'], ['calls', 'Calls'], ...(noNotes ? [] : [['notes', 'Notes']]), ['sales', 'Sales']] as [HistKind, string][]).map(([v, l]) =>
     <button key={v} type="button" {...stylex.props(h.b, k === v && h.on)} aria-pressed={k === v} onClick={() => set(v)}>{l}</button>)}</span>;
 
 const T: Record<string, [string, string]> = { nothing: [color.nothing, color.nothingText], bad: [color.bad, color.badText], later: [color.later, color.laterText], lead: [color.lead, color.leadText], win: [color.win, color.winText] };
@@ -36,13 +36,21 @@ export function saleExtras(r: Raw | null | undefined): Extra[] {
       {sub && <span {...stylex.props(h.sub, x.gain.startsWith('+') && h.up, x.gain.startsWith('−') && h.down)}>{sub}</span>}</div> }; });
 }
 
+// calls and sales newest first with a year line where the year changes (the dial screen's History, 17 Dec)
+export function histNodes(xs: Extra[]): ReactNode[] {
+  const t = (x: string | null) => x ? Date.parse(x) || 0 : 0, out: ReactNode[] = []; let py = new Date().getFullYear();
+  xs.slice().sort((a, b) => t(b.iso) - t(a.iso)).forEach(x => { const y = new Date(t(x.iso)).getFullYear();
+    if (x.iso && y !== py) { out.push(<div key={'y' + y + x.key} {...stylex.props(h.year)}>{y}</div>); py = y; } out.push(<div key={x.key}>{x.node}</div>); });
+  return out; }
+
 const h = stylex.create({
+  year: { fontSize: size.xs, fontWeight: 600, color: color.text3, paddingTop: space.s2, paddingInline: space.s5, flexShrink: 0 },
   val: { marginLeft: 'auto', fontSize: size.md, color: color.text1 },
   sub: { fontSize: size.sm, color: color.text2 }, up: { color: color.winText }, down: { color: color.badText },
   seg: { display: 'inline-flex', gap: '2px' },
-  b: { height: '24px', paddingInline: space.s3, borderWidth: 0, backgroundColor: { default: color.surface, ':hover': color.hover }, color: color.text2, fontSize: size.xs, fontWeight: 600, fontFamily: 'inherit', cursor: 'pointer' },
+  b: { height: '24px', paddingInline: space.s3, borderWidth: 0, backgroundColor: { default: color.raised, ':hover': color.raised2 }, color: color.text2, fontSize: size.xs, fontWeight: 600, fontFamily: 'inherit', cursor: 'pointer' },
   on: { backgroundColor: { default: color.accent, ':hover': color.accent }, color: color.onColour },
-  ev: { display: 'flex', flexDirection: 'column', gap: space.s1, paddingBlock: space.s3, paddingInline: space.s4, backgroundColor: color.surface },
+  ev: { display: 'flex', flexDirection: 'column', gap: space.s1, paddingBlock: space.s3, paddingInline: space.s4, paddingRight: space.s5, backgroundColor: color.surface },
   edge: (c: string) => ({ boxShadow: `inset 3px 0 0 ${c}` }),
   head: { display: 'flex', alignItems: 'baseline', gap: space.s3, fontSize: size.sm },
   col: (c: string) => ({ color: c }),

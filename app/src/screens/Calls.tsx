@@ -13,6 +13,7 @@ import { ElistPane, OhDial, ImportSheet, demoElists } from '../calls/openhomes';
 import { AreaSheet } from '../calls/area';
 import { openId4me } from '../calls/id4me';
 import { svGet, svDate } from '../calls/streetview';
+import { HistFilter, callExtras, saleExtras, histNodes, useHistKind } from '../ui/history';
 import { openText } from '../ui/textsheet';
 import { openLater } from '../ui/later';
 import { isDemo, send, toast } from '../live';
@@ -163,7 +164,7 @@ const streetCache: Record<number, Raw[]> = {}, unitCache: Record<number, Raw[]> 
 // 17 Dec: the person page shows the same house side (Hayden: "the information about a lead is separated")
 export const roomsOf = (r: Raw) => ([['bed', r.bedrooms, 'bed'], ['bath', r.baths, 'bath'], ['car', r.cars, 'car']] as [string, number, string][]).filter(x => x[1] > 0);
 export function Home({ r, rooms, page }: { r: Raw; rooms: [string, number, string][]; page?: boolean }) {
-  const noHistory = page;
+  const noHistory = page, [hk, setHk] = useHistKind();
   const ph = aerialUrl(r, 640, 440), ev = sales(r), tl = timeline(r), xs = extraFacts(r), id = r.property_id;
   const [street, setStreet] = useState<Raw[] | null>(streetCache[id] || null), [units, setUnits] = useState<Raw[] | null>(unitCache[id] || null), [photoOk, setPhotoOk] = useState(true), [big, setBig] = useState(false);
   // the street photo shows first when Google has one; Street | Aerial switches in place (HAY-58)
@@ -198,15 +199,12 @@ export function Home({ r, rooms, page }: { r: Raw; rooms: [string, number, strin
       {/* Value cell removed (Hayden, 14 Dec) */}
       {xs.map(([l, v, sub, hot]) => <div key={l} {...stylex.props(s.cell)}><span {...stylex.props(s.cellL)}>{l}</span><b {...stylex.props(s.cellV)}>{v}</b>{sub && <em {...stylex.props(s.cellS, hot && s.hot)}>{sub}</em>}</div>)}
     </div>
-    {!noHistory && <Sec icon="phone" tone="accent" title="History" n={tl.length}>
-      {r.callback && r.notes && <div {...stylex.props(s.ev)}><i {...stylex.props(s.evBar, s.later)} /><span {...stylex.props(s.evHead)}><b {...stylex.props(s.laterT)}>Call back note</b><span {...stylex.props(s.dim)}>{dayMon(r.callback_at)}</span></span><span {...stylex.props(s.evText)}>{r.notes}</span></div>}
-      {tl.slice(0, 5).map((e, i) => <div key={i} {...stylex.props(s.ev)}><i {...stylex.props(s.evBar, e.mine ? s[(TONE[e.o || ''] || 'nothing') as 'nothing'] : s.office)} />
-        <span {...stylex.props(s.evHead)}><b {...stylex.props(e.mine ? s[(TONE[e.o || ''] || 'nothing') + 'T' as 'nothingT'] : s.officeT)}>{e.mine ? (LABEL[e.o || ''] || e.o) + ((e.n || 1) > 1 ? ` ×${e.n}` : '') : e.who || 'Dignam'}</b>
-          <span {...stylex.props(s.dim)}>{e.mine ? `You · ${(e.n || 1) > 1 ? 'latest ' : ''}${whenShort(e.at)}` : whenShort(e.at)}</span></span>{e.text && <span {...stylex.props(s.evText)}>{e.text}</span>}</div>)}
-      {!tl.length && !(r.callback && r.notes) && <span {...stylex.props(s.dash)}>No calls yet</span>}
+    {/* one History: calls, the office's notes and the home's sales together by date (Hayden, 17 Dec: the same as the person page) */}
+    {!noHistory && <Sec icon="phone" tone="accent" title="History" aside={<HistFilter k={hk === 'notes' ? 'all' : hk} set={setHk} noNotes />}>
+      {r.callback && r.notes && hk !== 'sales' && <div {...stylex.props(s.ev)}><i {...stylex.props(s.evBar, s.later)} /><span {...stylex.props(s.evHead)}><b {...stylex.props(s.laterT)}>Call back note</b><span {...stylex.props(s.dim)}>{dayMon(r.callback_at)}</span></span><span {...stylex.props(s.evText)}>{r.notes}</span></div>}
+      {histNodes([...(hk === 'sales' ? [] : callExtras(r)), ...(hk === 'calls' ? [] : saleExtras(r))])}
+      {!tl.length && !ev.length && !(r.callback && r.notes) && <span {...stylex.props(s.dash)}>No calls yet</span>}
     </Sec>}
-    {!noHistory && ev.length > 0 && <Sec icon="trend" tone="win" title="Sales" n={ev.length}>{ev.slice(0, 5).map((h, i) => <div key={i} {...stylex.props(s.line)}><span {...stylex.props(s.lineMain)}>{h.lab}{h.agency && <span {...stylex.props(s.dim)}> · {h.agency}</span>}</span><span {...stylex.props(s.dim)}>{h.when}</span>
-      <span {...stylex.props(s.gain, h.gain.startsWith('+') && s.up, h.gain.startsWith('−') && s.down)}>{h.gain.replace(/\s+in\s.*$/, '')}</span><span {...stylex.props(s.price, h.warn && s.warnT)}>{h.val}</span></div>)}</Sec>}
     {/* one Their street list: other units in the building first, then the street (Hayden, 14 Dec: four sections could not fit) */}
     {!page && (wantStreet || (units && units.length > 0)) && <Sec icon="house" tone="later" title="Their street">{[
       ...(units || []).slice(0, 6).map((u, i) => <div key={i} {...stylex.props(s.line)}><span {...stylex.props(s.lineMain)}>Unit {u.unit}</span><span {...stylex.props(s.dim)}>{new Date(String(u.d).slice(0, 10) + 'T12:00:00Z').toLocaleDateString('en-AU', { month: 'short', year: 'numeric', timeZone: 'UTC' })}</span><span /><span {...stylex.props(s.price)}>{price2(u.price)}</span></div>),
@@ -242,10 +240,10 @@ function ValueCell({ r }: { r: Raw }) {
 // a section shows whole rows only: a row that would be cut off at the bottom is hidden (Hayden, 14 Dec: "this cant fit")
 function fitRows(el: HTMLElement) { const lim = el.getBoundingClientRect().bottom + 0.5; let gone = false;
   for (const [i, c] of (Array.from(el.children).slice(1) as HTMLElement[]).entries()) { c.style.visibility = ''; if (gone || (i > 0 && c.getBoundingClientRect().bottom > lim)) { gone = true; c.style.visibility = 'hidden'; } } }
-function Sec({ icon, tone, title, children }: { icon: string; tone: 'accent' | 'win' | 'later' | 'lead'; title: string; n?: number; children: React.ReactNode }) {
+function Sec({ icon, tone, title, children, aside }: { icon: string; tone: 'accent' | 'win' | 'later' | 'lead'; title: string; n?: number; children: React.ReactNode; aside?: React.ReactNode }) {
   const ref = useRef<HTMLElement>(null);
   useLayoutEffect(() => { const el = ref.current; if (!el) return; fitRows(el); const ro = new ResizeObserver(() => fitRows(el)); ro.observe(el); return () => ro.disconnect(); });
-  return <section ref={ref} {...stylex.props(s.sec)}><span {...stylex.props(s.secHead)}><i {...stylex.props(s.secTile, s[tone])}><Icon name={icon} px={14} /></i>{title}</span>{children}</section>; }
+  return <section ref={ref} {...stylex.props(s.sec)}><span {...stylex.props(s.secHead)}><i {...stylex.props(s.secTile, s[tone])}><Icon name={icon} px={14} /></i>{title}{aside && <span {...stylex.props(s.secAside)}>{aside}</span>}</span>{children}</section>; }
 
 // ---- the list: pick who to call (js/02 drawList2, js/22 the rail as one list with dropdowns) ----
 const R22 = 'dp_r22';
@@ -429,6 +427,7 @@ const s = stylex.create({
   hot: { color: color.winText }, add: { color: color.accentText },
   valIn: { height: '28px', borderWidth: 0, outline: 'none', backgroundColor: 'transparent', color: color.text1, fontSize: size.md, fontWeight: 600, fontFamily: 'inherit', width: '100%' },
   sec: { marginTop: '2px', backgroundColor: color.surface, display: 'flex', flexDirection: 'column', gap: 0, flexGrow: 1, flexShrink: 1, flexBasis: 'auto', minHeight: '72px', overflow: 'hidden', boxShadow: `0 2px 0 ${color.bg} inset` },   // edge to edge like the strip above, so nothing floats (Hayden, 14 Dec)
+  secAside: { marginLeft: 'auto', display: 'flex' },
   secHead: { fontSize: size.sm, fontWeight: 600, color: color.text1, height: '34px', flexShrink: 0, paddingInline: space.s5, backgroundColor: color.surface, display: 'flex', alignItems: 'center', gap: space.s3 },
   secTile: { width: '20px', height: '20px', display: 'grid', placeItems: 'center', color: color.onColour },
   accent: { backgroundColor: color.accent }, win: { backgroundColor: color.win }, later: { backgroundColor: color.later }, lead: { backgroundColor: color.lead },

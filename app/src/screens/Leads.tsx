@@ -243,6 +243,9 @@ export function LeadPanel({ l, store, onClose: close, ctx, onOpen, page }: { l: 
       {buying && <Section title="Buying">
         {fact === 'buy' ? <BuyEdit value={buyRaw} onCancel={() => setFact(null)} onSave={b => saveFact({ buy: b }, { wants: Object.keys(b).length ? 'Edited' : undefined })} />
           : l.buy ? <div {...stylex.props(bw.wrap0)} role="button" tabIndex={0} aria-label="Edit what they want to buy" onClick={() => setFact('buy')} onKeyDown={e => { if (e.key === 'Enter') setFact('buy'); }}><BuyStrip b={l.buy} /></div>
+          : page ? <>{/* always open on the person page, the same shape as Selling (Hayden, 17 Dec) */}
+            <div {...stylex.props(bw.strip2)}>{([['tag', 'Budget'], ['bed', 'Rooms']] as const).map(([ic, lab]) => <button key={ic} type="button" aria-label={`Add ${lab.toLowerCase()}`} data-tip={`Add ${lab.toLowerCase()}`} {...stylex.props(bw.cell, bw.cellAdd)} onClick={() => setFact('buy')}><Icon name={ic} px={16} /><span {...stylex.props(bw.cellV)}><Icon name="plus" px={14} /></span></button>)}</div>
+            <button type="button" {...stylex.props(bw.long, bw.cellAdd)} onClick={() => setFact('buy')} aria-label="Add suburbs"><span {...stylex.props(bw.longI)}><Icon name="pin" px={16} /></span><span {...stylex.props(bw.longT)}>Suburbs</span></button></>
           : <button type="button" {...stylex.props(bw.long, bw.cellAdd)} onClick={() => setFact('buy')}><span {...stylex.props(bw.longI)}><Icon name="plus" px={16} /></span><span {...stylex.props(bw.longT)}>What they want</span></button>}
         {/* matching homes sit inside Buying, right under what they want (Hayden, 14 Dec) */}
         {!isDemo() && hasCriteria(r1.buy) && fact !== 'buy' && <div {...stylex.props(bw.matches)}><span {...stylex.props(bw.mLab)}>Matches</span><Matches list={matches} fresh={fresh} loaded={listings.length > 0}
