@@ -27,9 +27,9 @@ export function useHome(pid?: number | null, where?: Raw) {
 // History goes on the right under the house (Hayden, 17 Dec); the person's side puts it here
 export const HistSlot = createContext<HTMLElement | null>(null);
 export function PersonPage({ pid, where, children, list, at = -1, onGo }: { pid?: number | null; where?: Raw; children: ReactNode; list?: StepItem[]; at?: number; onGo?: (k: number) => void }) {
-  const row = useHome(pid, where), [slot, setSlot] = useState<HTMLElement | null>(null), rail = useRail() && !!list && list.length > 1 && !!onGo;
-  return <HistSlot.Provider value={slot}><div {...stylex.props(s.page, rail && s.pageRail)}>
-    {rail && <Rail items={list!} at={at} onGo={onGo!} />}
+  const row = useHome(pid, where), [slot, setSlot] = useState<HTMLElement | null>(null), can = !!list && list.length > 1 && !!onGo, rail = useRail() && can;
+  return <HistSlot.Provider value={slot}><div {...stylex.props(s.page, rail ? s.pageRail : can && s.pageTab)}>
+    {rail ? <Rail items={list!} at={at} onGo={onGo!} /> : can && <button {...stylex.props(s.tab)} aria-label="Show the list" data-tip="Show the list (L)" data-tip-side="right" onClick={flipRail}><span {...stylex.props(s.tabI)}><Icon name="list" px={16} /></span></button>}
     <div {...stylex.props(s.left)}>{children}</div>
     <div {...stylex.props(s.right)}>
       <div {...stylex.props(s.house)}>{row ? <Home r={row} rooms={roomsOf(row)} page /> : row === null ? <div {...stylex.props(s.none)}><Icon name="house" px={32} /><span>No house linked</span></div> : <div {...stylex.props(s.wait)} />}</div>
@@ -48,13 +48,11 @@ function useRail() { const [, tick] = useState(0); useEffect(() => { const f = (
 
 // "3 of 12" with up and down in the top bar; J and K do the same (Linear's keys)
 export function Stepper({ i, n, onGo, items }: { i: number; n: number; onGo: (to: number) => void; items?: StepItem[] }) {
-  const on = useRail();
   useEffect(() => { const k = (e: KeyboardEvent) => { const t = e.target as HTMLElement; if (e.metaKey || e.ctrlKey || e.altKey || t.closest?.('input,textarea,select,[contenteditable=true],[role=dialog]')) return;
       if (e.key === 'j' && i < n - 1) { e.preventDefault(); onGo(i + 1); } else if (e.key === 'k' && i > 0) { e.preventDefault(); onGo(i - 1); } else if (e.key === 'l' && items) { e.preventDefault(); flipRail(); } };
     addEventListener('keydown', k); return () => removeEventListener('keydown', k); }, [i, n, onGo, items]);
   if (i < 0 || n < 2) return null;
   return <div {...stylex.props(s.step)}>
-    {items && <button {...stylex.props(s.arrow, on && s.railOn)} aria-pressed={on} aria-label={on ? 'Hide the list' : 'Show the list'} data-tip={on ? 'Hide the list (L)' : 'Show the list (L)'} onClick={flipRail}><Icon name="list" px={16} /></button>}
     <span {...stylex.props(s.of)}>{i + 1} of {n}</span>
     <button {...stylex.props(s.arrow)} disabled={i <= 0} aria-label="Previous person" data-tip="Previous (K)" onClick={() => onGo(i - 1)}><Icon name="upc" px={16} /></button>
     <button {...stylex.props(s.arrow)} disabled={i >= n - 1} aria-label="Next person" data-tip="Next (J)" onClick={() => onGo(i + 1)}><Icon name="down" px={16} /></button></div>;
@@ -62,7 +60,9 @@ export function Stepper({ i, n, onGo, items }: { i: number; n: number; onGo: (to
 function Rail({ items, at, onGo }: { items: StepItem[]; at: number; onGo: (k: number) => void }) {
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => { box.current?.querySelector('[aria-current]')?.scrollIntoView({ block: 'nearest' }); }, [at]);
-  return <nav ref={box} aria-label="People" {...stylex.props(s.rail)}>{items.map((x, k) => <div key={k}>
+  return <nav ref={box} aria-label="People" {...stylex.props(s.rail)}>
+    <button {...stylex.props(s.fold)} aria-label="Hide the list" data-tip="Hide the list (L)" data-tip-side="right" onClick={flipRail}><Icon name="left" px={14} />Hide</button>
+    {items.map((x, k) => <div key={k}>
     {x.group && (k === 0 || items[k - 1].group !== x.group) && <div {...stylex.props(s.rg)}>{x.group}</div>}
     <button aria-current={k === at ? 'true' : undefined} data-tip={x.sub || undefined} data-tip-side="right" {...stylex.props(s.rr, k === at && s.ron)} onClick={() => onGo(k)}>{x.name}</button></div>)}</nav>;
 }
@@ -77,6 +77,10 @@ const s = stylex.create({
   wait: { flexGrow: 1, backgroundColor: color.surface, borderLeftWidth: '1px', borderLeftStyle: 'solid', borderLeftColor: color.line },
   step: { display: 'flex', alignItems: 'center', gap: '2px', marginRight: space.s3 },
   pageRail: { gridTemplateColumns: '200px minmax(0,1fr) clamp(340px, 30%, 440px)' },
+  pageTab: { gridTemplateColumns: '36px minmax(0,1fr) clamp(340px, 34%, 440px)' },
+  tabI: { width: '32px', height: '32px', display: 'grid', placeItems: 'center', backgroundColor: color.raised2, color: color.text1 },
+  tab: { width: '36px', display: 'flex', justifyContent: 'center', alignItems: 'flex-start', padding: 0, paddingTop: '2px', borderWidth: 0, borderRightWidth: '1px', borderRightStyle: 'solid', borderRightColor: color.line, backgroundColor: { default: color.bg, ':hover': color.hover }, color: color.text2, cursor: 'pointer' },
+  fold: { flexShrink: 0, height: '32px', display: 'flex', alignItems: 'center', gap: space.s2, paddingInline: space.s4, borderWidth: 0, backgroundColor: { default: 'transparent', ':hover': color.hover }, color: color.text2, fontSize: size.xs, fontWeight: 600, fontFamily: 'inherit', cursor: 'pointer' },
   railOn: { backgroundColor: { default: color.selected, ':hover': color.selected }, color: color.selectedText },
   rail: { minHeight: 0, overflow: 'auto', display: 'flex', flexDirection: 'column', gap: '2px', paddingBlock: '2px', borderRightWidth: '1px', borderRightStyle: 'solid', borderRightColor: color.line },
   rg: { fontSize: size.xs, fontWeight: 600, color: color.text3, paddingInline: space.s4, paddingTop: space.s3, paddingBottom: space.s1 },

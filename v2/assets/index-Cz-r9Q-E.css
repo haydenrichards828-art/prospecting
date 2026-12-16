@@ -1669,6 +1669,10 @@
   grid-template-columns: 340px minmax(0, 1fr);
 }
 
+.xyrdj9i:not(#\#):not(#\#):not(#\#) {
+  grid-template-columns: 36px minmax(0, 1fr) clamp(340px, 34%, 440px);
+}
+
 .xdnlidy:not(#\#):not(#\#):not(#\#) {
   grid-template-columns: 40px repeat(10, 1fr);
 }
