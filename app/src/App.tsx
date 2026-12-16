@@ -4,7 +4,7 @@ import { LeadsList, LeadPanel, LeadFilterButton, leadOrder } from './screens/Lea
 import { PersonPage, Stepper, loadHome } from './screens/PersonPage';
 import { useLeads, onToast, whenDrained, isDemo, type Act, type Raw } from './live';
 import { Empty, Skeleton, Toast } from './ui/parts';
-import { PipelineList, DealPanel, pipeOrder } from './screens/Pipeline';
+import { PipelineList, DealPanel, pipeOrder, pipeGroup } from './screens/Pipeline';
 import { Board, type Pick } from './screens/Board';
 import { AddHost, openAdd } from './ui/addperson';
 import { TextHost } from './ui/textsheet';
@@ -79,8 +79,8 @@ export default function App() {
   const order: Pick[] = !paged ? [] : tab === 'leads' ? leadOrder(leads.data || []).map(l => ({ lead: l.id }))
     : pipeOrder(pipe, tab).map(x => { const all = leads.all(), w = (x.lead_id && all.find(l => l.id === x.lead_id)) || all.find(l => l.property_id === x.property_id) || (x.lead_id && leads.more.find(l => l.id === x.lead_id)); return w ? { lead: w.id, deal: x.property_id } : { deal: x.property_id }; });
   // names for the jump list, with the group they're in (Overdue, Today...)
-  const stepItems = !paged ? undefined : tab === 'leads' ? leadOrder(leads.data || []).map(l => ({ name: l.name, sub: [l.address, l.suburb].filter(Boolean).join(', '), group: l.group }))
-    : pipeOrder(pipe, tab).map(x => ({ name: pName(x) || 'Owner unknown', sub: [x.street_address, x.suburb].filter(Boolean).join(', ') }));
+  const stepItems = !paged ? undefined : tab === 'leads' ? leadOrder(leads.data || []).map(l => ({ name: l.name, sub: [l.address, l.suburb].filter(Boolean).join(', '), group: l.group, late: l.group === 'Overdue' }))
+    : pipeOrder(pipe, tab).map(x => { const g = pipeGroup(x); return { name: pName(x) || 'Owner unknown', sub: [x.street_address, x.suburb].filter(Boolean).join(', '), group: g, late: g === 'Overdue' }; });
   const at = order.findIndex(o => tab === 'leads' ? o.lead === pick.lead : o.deal === pick.deal);
   const pagePid: number | null = dealRow?.property_id ?? (lead ? (leads.raw(lead.id)?.property_id ?? (pick.deal || null)) : null);
   useEffect(() => { if (!paged || at < 0) return; for (const o of [order[at + 1], order[at - 1]]) { const pid = o?.deal ?? (o?.lead ? leads.raw(o.lead)?.property_id : null); if (pid && !isDemo()) loadHome(pid); } }, [paged, at]);   // eslint-disable-line react-hooks/exhaustive-deps
@@ -134,7 +134,7 @@ export default function App() {
       : tab === 'support' ? <SupportScreen from={TITLE[prevTab.current] || 'Calls'} onGo={t => go(t as Tab)} />
       : tab === 'settings' ? <SettingsScreen onGo={to => { if (to === 'booked') { go('calls'); setNav({ view: 'list' }); setTimeout(() => dispatchEvent(new Event('v2booked')), 300); } else { box.openOld = true; go('messages'); } }} />
       : tab === 'messages' ? <MessagesScreen leads={[...(leads.data || []), ...leads.more]} onLead={toLead} />
-      : paged ? <div data-person="" style={{ height: '100%' }}><PersonPage pid={pagePid ?? (isDemo() && lead ? 900 + lead.id : null)} where={dealRow || (lead ? { street_address: lead.address, suburb: lead.suburb } : undefined)}>
+      : paged ? <div data-person="" style={{ height: '100%' }}><PersonPage list={stepItems} at={at} onGo={k => setPick(order[k])} pid={pagePid ?? (isDemo() && lead ? 900 + lead.id : null)} where={dealRow || (lead ? { street_address: lead.address, suburb: lead.suburb } : undefined)}>
           {lead ? <LeadPanel page l={lead} store={leads} ctx={pick.deal} onClose={close} onOpen={id => setPick({ lead: id })} /> : dealRow ? <DealPanel page x={dealRow} store={leads} onClose={close} onLead={toLead} /> : null}</PersonPage></div>
       : tab === 'board' ? leadsGate(<Board store={leads} pick={pick} setPick={setPick} onGo={go} />)
       : tab === 'leads' ? leadsGate(<LeadsList leads={leads.data || []} open={pick.lead ?? null} setOpen={id => setPick(id == null ? {} : { lead: id })} />)

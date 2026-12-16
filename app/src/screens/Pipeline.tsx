@@ -35,6 +35,7 @@ function nextOf(x: Raw): [string, string, '' | 'od' | 'td' | 'q'] { const b = bu
   return [PST[x.stage] ? PST[x.stage][1] : x.stage, day(x[PST[x.stage]?.[2]] || x.updated_at), '']; }
 
 // the list in the order it shows, for the person page's 3 of 12 and J and K (17 Dec)
+export const pipeGroup = (x: Raw) => x.stage === 'sold' ? undefined : GN[bucket(x)][0];
 export function pipeOrder(all: Raw[], stage: string): Raw[] { const list = all.filter(x => ptab(x.stage) === stage);
   if (stage === 'sold') return list.slice().sort((a, b) => String(b.sold_at || '').localeCompare(String(a.sold_at || '')));
   return GN.flatMap((_, i) => list.filter(x => bucket(x) === i).sort((a, b) => +(dueOf(a) || 0) - +(dueOf(b) || 0))); }
