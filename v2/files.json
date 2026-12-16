@@ -4,32 +4,43 @@
     "src": "_index-DeS9RlNT.css"
   },
   "index.html": {
-    "file": "assets/index-B6zpYHGU.js",
+    "file": "assets/index-BafsJAF0.js",
     "name": "index",
     "src": "index.html",
     "isEntry": true,
     "dynamicImports": [
       "src/screens/Tasks.tsx",
-      "src/screens/Drops.tsx"
+      "src/screens/Drops.tsx",
+      "src/drops/map.ts"
     ],
     "css": [
       "assets/index-DeS9RlNT.css"
     ]
   },
-  "src/screens/Drops.tsx": {
-    "file": "assets/Drops-iBI8BCwA.js",
-    "name": "Drops",
-    "src": "src/screens/Drops.tsx",
+  "src/drops/map.ts": {
+    "file": "assets/map-D1vqMpYS.js",
+    "name": "map",
+    "src": "src/drops/map.ts",
     "isDynamicEntry": true,
     "imports": [
       "index.html"
     ],
     "css": [
-      "assets/Drops-w0GmEUh1.css"
+      "assets/map-w0GmEUh1.css"
+    ]
+  },
+  "src/screens/Drops.tsx": {
+    "file": "assets/Drops-u6sGRFQq.js",
+    "name": "Drops",
+    "src": "src/screens/Drops.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "index.html",
+      "src/drops/map.ts"
     ]
   },
   "src/screens/Tasks.tsx": {
-    "file": "assets/Tasks-CFf2hVVj.js",
+    "file": "assets/Tasks-B52FvFQk.js",
     "name": "Tasks",
     "src": "src/screens/Tasks.tsx",
     "isDynamicEntry": true,

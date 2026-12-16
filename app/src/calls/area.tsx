@@ -36,7 +36,7 @@ function AreaPick({ pid, onClose, onBack }: { pid: number; onClose: () => void; 
   useEffect(() => { (isDemo() ? Promise.resolve(demoPreview()) : send('area_preview', { id: pid })).then(x => { if (x.error) setErr(x.error); else setD(x); }).catch(e => setErr((e as Error).message)); }, [pid]);
   useEffect(() => { if (!d || !box.current || map.current) return;
     try { const m = L.map(box.current, { zoomControl: false, attributionControl: true, preferCanvas: true }).setView([d.lat, d.lng], 15); m.attributionControl.setPrefix(false);
-      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(m);
+      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, crossOrigin: true, attribution: '© OpenStreetMap' }).addTo(m);
       const dots = d.pts.map((p: number[]) => L.circleMarker([p[0], p[1]], { radius: 4, weight: 0, fillOpacity: .9 }).addTo(m));
       const circle = L.circle([d.lat, d.lng], { radius: r, color: css('--p-accentText'), weight: 2, fillColor: css('--p-accent'), fillOpacity: .1 }).addTo(m);
       L.marker([d.lat, d.lng], { icon: L.divIcon({ className: '', html: '<div style="width:14px;height:14px;background:' + css('--p-accent') + ';border:2px solid ' + css('--p-onColour') + '"></div>', iconSize: [18, 18], iconAnchor: [9, 9] }) }).addTo(m);

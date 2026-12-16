@@ -2,11 +2,12 @@
 // The page itself is always fetched fresh first, so a new version shows straight away when there is signal.
 const C = "prospect-v6", P = "photos-v1";
 self.addEventListener("install", e => { self.skipWaiting(); e.waitUntil(caches.open(C).then(c => c.addAll(["./", "index.html"]).catch(() => {}))); });
-self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== C && k !== P).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
+self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== C && k !== P && k !== M).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener("fetch", e => {
   const req = e.request, url = new URL(req.url);
   if (req.method !== "GET") return;
   if (url.hostname === "maps.six.nsw.gov.au" && (url.pathname.includes("/export") || url.pathname.includes("/NSW_Imagery/MapServer/tile/"))) { e.respondWith(photo(req)); return; }   // aerial photos and photo tiles: kept on the device
+  if (url.hostname === "tile.openstreetmap.org" || url.hostname === "tiles.openfreemap.org") { e.respondWith(mapFile(req, url)); return; }   // street maps: kept (16 Dec)
   if (url.origin !== location.origin) return;                                  // data and everything else go straight to the network
   if (/\.(js|css|png|webmanifest|woff2)$/.test(url.pathname)) {                      // versioned files: use the saved copy, refresh it quietly
     e.respondWith(caches.open(C).then(async c => { const hit = await c.match(req); const net = fetch(req).then(r => { if (r.ok) c.put(req, r.clone()); return r; }).catch(() => hit);
@@ -36,7 +37,19 @@ async function photo(req) {
     return r;
   } catch (e) { return fetch(req); }
 }
-async function trim(c) { const ks = await c.keys(); if (ks.length > 3000) await Promise.all(ks.slice(0, ks.length - 2600).map(k => c.delete(k))); }   // about 3000 tiles, roughly 60MB at most
+// 16 Dec (Hayden: "I want the map to be instant"): every map square seen once is kept on the device and drawn from there
+// next time, with no wait and with no signal. The map's style file is kept too but checked for a newer one in the background.
+// Only squares actually looked at are kept: the free map services ask apps not to download whole areas in advance.
+const M = "maps-v1"; let mapTrimAt = 0;
+async function mapFile(req, url) {
+  const c = await caches.open(M), hit = await c.match(req.url);
+  const get = () => fetch(req.url, { mode: "cors", credentials: "omit" }).then(r => { if (r.ok) { c.put(req.url, r.clone()); if (Date.now() > mapTrimAt) { mapTrimAt = Date.now() + 60000; trimMaps(c); } } return r; });
+  if (url.pathname.startsWith("/styles/")) { if (hit) { get().catch(() => {}); return hit; } return get(); }   // the style: saved copy now, newer one for next time
+  if (hit) return hit;
+  try { return await get(); } catch (e) { return fetch(req); }
+}
+async function trimMaps(c) { const ks = await c.keys(); if (ks.length > 8000) await Promise.all(ks.slice(0, ks.length - 7000).map(k => c.delete(k))); }   // about 8000 squares, roughly 150MB at most
+async function trim(c) { const ks = await c.keys(); if (ks.length > 4500) await Promise.all(ks.slice(0, ks.length - 4000).map(k => c.delete(k))); }   // about 4500 photos, roughly 90MB at most (16 Dec: room for the morning preload)
 
 // The new version (14 Dec, Hayden: an update made the screen go white for a long time). The saved page opens straight
 // away. Meanwhile the newest page is fetched; if it is a new build, every one of its files is downloaded first, and only
