@@ -709,6 +709,10 @@
 }
 
 @media (width <= 640px) {
+  .xzums9v.xzums9v:not(#\#):not(#\#) {
+    padding-inline: 0;
+  }
+
   .xoltpgy.xoltpgy:not(#\#):not(#\#) {
     padding-inline: 4px;
   }
@@ -752,6 +756,10 @@
 
 .x1amp90o:not(#\#):not(#\#):not(#\#) {
   -webkit-text-security: disc;
+}
+
+.xpdipgo:not(#\#):not(#\#):not(#\#) {
+  -webkit-touch-callout: none;
 }
 
 .xjku7e5:not(#\#):not(#\#):not(#\#) {
@@ -2060,6 +2068,10 @@
 
 .xrys4gj:not(#\#):not(#\#):not(#\#) {
   text-underline-offset: 2px;
+}
+
+.xggy1nq:not(#\#):not(#\#):not(#\#) {
+  touch-action: manipulation;
 }
 
 .x5ve5x3:not(#\#):not(#\#):not(#\#) {
@@ -3898,8 +3910,16 @@
 }
 
 @media (width <= 640px) {
+  .xn4cdue.xn4cdue:not(#\#):not(#\#):not(#\#):not(#\#) {
+    width: 0;
+  }
+
   .xjjy2jw.xjjy2jw:not(#\#):not(#\#):not(#\#):not(#\#) {
     width: 26px;
+  }
+
+  .x1bhq9p0.x1bhq9p0:not(#\#):not(#\#):not(#\#):not(#\#) {
+    width: 36px;
   }
 
   .xcysgzh.xcysgzh:not(#\#):not(#\#):not(#\#):not(#\#) {

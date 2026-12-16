@@ -44,7 +44,7 @@ export function StepPanel({ f, x, onClose, onOpenFlow, stuckNow, inline, focus, 
     <button {...stylex.props(u.x)} aria-label="Close" data-tip="Close" onClick={onClose}><Icon name="x" px={16} /></button></div>;
   const body = <div {...stylex.props(s.body)}>
     {focus && <FlowCard f={f} si={si} rs={rs} onOpenFlow={onOpenFlow} />}
-    <div {...stylex.props(s.titleRow)}>{!ed.tpl && <CircleButton f={f} s={x} px={24} />}
+    <div {...stylex.props(s.titleRow)}>{!ed.tpl && <CircleButton menu f={f} s={x} px={24} />}
       <textarea {...stylex.props(s.title)} rows={1} ref={el => { if (el) { el.style.height = "auto"; el.style.height = el.scrollHeight + "px"; } }} value={name} maxLength={120} aria-label="Step name" onChange={e => setName(e.target.value)} onBlur={() => { const n = name.trim(); if (n && n !== x.name) edit({ name: n }); else setName(x.name); }} onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); (e.target as HTMLTextAreaElement).blur(); } }} onInput={e => { const el = e.currentTarget; el.style.height = 'auto'; el.style.height = el.scrollHeight + 'px'; }} /></div>
     <div {...stylex.props(s.chips)}>
       <NameChip name={x.who} onClick={el => setMenu({ at: el, kind: 'who' })} />

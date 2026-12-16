@@ -120,7 +120,7 @@ function MyTasks({ items, onOpen, searching, flows, onOpenFlow, one }: { items: 
   for (const [k, v] of going.current) { const xs = shown.get(v.g)!; xs.splice(Math.min(v.i, xs.length), 0, { ...byKey.get(k)!, out: true }); }
   useEffect(() => { was.current = new Map(openList.flatMap(([g, xs]) => xs.map((x, i) => [key(x), { g, i }] as const)));
     if (!going.current.size) return; const next = Math.min(...[...going.current.values()].map(v => v.until)), id = setTimeout(() => wake(n => n + 1), Math.max(0, next - Date.now()) + 20); return () => clearTimeout(id); });
-  const groups: { k: string; label: string; n: number; xs: (X & { out?: boolean })[] | Flow[]; bad?: boolean }[] = [{ k: 'bad', label: 'Late', n: bad.length, xs: shown.get('bad')!, bad: true }, { k: 'today', label: 'Today', n: today.length, xs: shown.get('today')! },
+  const groups: { k: string; label: string; n: number; xs: (X & { out?: boolean })[] | Flow[]; bad?: boolean }[] = [{ k: 'bad', label: bad.every(x => x.lk !== 'stuck') ? 'Late' : 'Urgent', n: bad.length, xs: shown.get('bad')!, bad: true }, { k: 'today', label: 'Today', n: today.length, xs: shown.get('today')! },
     { k: 'later', label: 'To do', n: later.length, xs: shown.get('later')! }, { k: 'flows', label: 'Workflows', n: fs.length, xs: fs }, { k: 'waiting', label: 'Waiting', n: waiting.length, xs: waiting }, { k: 'done', label: 'Done', n: done.length, xs: done }].filter(g => g.xs.length);
   if (!groups.length) return <div {...stylex.props(u.empty)}>{searching ? 'No tasks match' : 'Nothing here'}</div>;
   return <div {...stylex.props(s.list)}>{groups.map(g => <div key={g.k} {...stylex.props(s.fold)}>
@@ -146,8 +146,9 @@ function FlowBlock({ f, onOpen }: { f: Flow; onOpen: () => void }) {
   return <div role="button" tabIndex={0} {...stylex.props(s.task)} onClick={onOpen} onKeyDown={e => { if (e.key === 'Enter') onOpen(); }}>
     <span {...stylex.props(s.fbRing)}><CircleArt k={n >= 1 ? 'done' : 'doing'} n={n >= 1 ? 1 : n} px={20} /></span>
     <div {...stylex.props(s.fbWords)}>
-      <span {...stylex.props(s.fbTop)}><b {...stylex.props(s.fbName)}>{f.address || f.name}</b>{f.address && <span {...stylex.props(s.fbType)}>{f.name}</span>}</span>
-      <span {...stylex.props(s.fbNext)}>{f.status === 'done' ? 'All done' : next.length ? next.slice(0, 2).map(x => x.name).join(', ') + (next.length > 2 ? ` +${next.length - 2}` : '') : ''}</span>
+      {/* the home in full on top; what kind of workflow and what's next share the line under (HAY-114: a phone cut the home to "7 Sample R...") */}
+      <b {...stylex.props(s.fbName)}>{f.address || f.name}</b>
+      <span {...stylex.props(s.fbNext)}>{[f.address ? f.name : '', f.status === 'done' ? 'All done' : next.length ? next.slice(0, 2).map(x => x.name).join(', ') + (next.length > 2 ? ` +${next.length - 2}` : '') : ''].filter(Boolean).join(' · ')}</span>
     </div>
     <span {...stylex.props(s.fbFaces)}>{owners.slice(0, 4).map(o => <span key={o} data-tip={o} {...stylex.props(s.fbFace)}><Avatar name={o} px={20} /></span>)}</span>
     {f.status !== 'done' && <TaskWhen short f={f} />}
@@ -194,16 +195,16 @@ const s = stylex.create({
   leaving: { overflow: 'hidden', pointerEvents: 'none', animationName: { default: foldAway, '@media (prefers-reduced-motion: reduce)': 'none' }, animationDuration: '1.05s', animationTimingFunction: 'cubic-bezier(.4,0,.2,1)', animationFillMode: 'forwards' },
   fresh: { animationName: { default: slideIn, '@media (prefers-reduced-motion: reduce)': 'none' }, animationDuration: '.24s', animationTimingFunction: 'cubic-bezier(.2,.8,.3,1)' },
   taskWords: { display: 'flex', flexDirection: 'column', gap: '2px', minWidth: 0, flexGrow: 1 },
-  taskName: { fontSize: size.md, fontWeight: 600, color: color.text1, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }, taskDone: { color: color.text2, fontWeight: 500 }, taskFaint: { color: color.text3, fontWeight: 500 },
-  taskSub: { fontSize: size.xs, color: color.text3, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' },
+  taskName: { fontSize: size.md, fontWeight: 600, color: color.text1, overflowWrap: 'anywhere' }, taskDone: { color: color.text2, fontWeight: 500 }, taskFaint: { color: color.text3, fontWeight: 500 },
+  taskSub: { fontSize: size.xs, color: color.text3, overflowWrap: 'anywhere' },
   badT: { color: color.text3 },
   fb: { display: 'flex', flexDirection: 'column', gap: space.s2, paddingBlock: space.s3, paddingLeft: space.s4, paddingRight: space.s4, backgroundColor: { default: color.surface, ':hover': color.hover }, cursor: 'pointer', outline: 'none' },
   fb_ok: {}, fb_warn: {}, fb_bad: {}, fb_done: {},
   fbTop: { display: 'flex', alignItems: 'center', gap: space.s3, minWidth: 0 },
-  fbName: { fontSize: size.md, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }, fbType: { fontSize: size.xs, color: color.text3, whiteSpace: 'nowrap' },
+  fbName: { fontSize: size.md, fontWeight: 600, overflowWrap: 'anywhere' }, fbType: { fontSize: size.xs, color: color.text3, whiteSpace: 'nowrap' },
   fbRing: { width: '28px', display: 'grid', placeItems: 'center', flexShrink: 0 }, fbWords: { display: 'flex', flexDirection: 'column', gap: '2px', flexGrow: 1, minWidth: 0 },
   fbFaces: { display: { default: 'flex', '@media (max-width: 700px)': 'none' }, paddingLeft: '6px', justifyContent: 'flex-end', flexShrink: 0 }, fbFace: { marginLeft: '-6px', borderRadius: '50%', boxShadow: `0 0 0 2px ${color.surface}`, display: 'inline-flex' },
-  fbCount: { width: '44px', textAlign: 'right', flexShrink: 0, fontSize: size.sm, color: color.text3, fontVariantNumeric: 'tabular-nums' },
+  fbCount: { width: { default: '44px', '@media (max-width: 640px)': '36px' }, textAlign: 'right', flexShrink: 0, fontSize: size.sm, color: color.text3, fontVariantNumeric: 'tabular-nums' },
   fbH: { fontSize: size.xs, whiteSpace: 'nowrap', color: color.text2, width: '64px', textAlign: 'right', flexShrink: 0 }, h_ok: { color: color.text3 }, h_warn: { color: color.text3 }, h_bad: { color: color.text3 }, h_done: { color: color.text3 },
   fbNext: { fontSize: size.xs, color: color.text3, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', minHeight: '16px' },
 });

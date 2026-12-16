@@ -59,10 +59,28 @@ export function tapStep(f: Flow, s: Step) { const k = look(s, f.steps);
 const STATES: { v: string; label: string; k: Look; n: number }[] = [
   { v: 'open', label: 'Not started', k: 'ready', n: 0 }, { v: 'doing', label: 'Doing', k: 'doing', n: 0.5 }, { v: 'done', label: 'Done', k: 'done', n: 1 },
   { v: 'stuck', label: 'Urgent', k: 'stuck', n: 0 }, { v: 'skipped', label: 'Skipped', k: 'skipped', n: 0 }];
-export function CircleButton({ f, s, px = 20 }: { f: Flow; s: Step; px?: number }) {
-  const k = look(s, f.steps), [at, setAt] = useState<HTMLElement | null>(null);
-  return <><button {...stylex.props(u.stBtn)} style={{ width: px + 8, height: px + 8 }} aria-label={`${s.name}: ${LOOK[k]}. Change status`} aria-haspopup="menu" data-tip="Change status"
-    onClick={e => { e.stopPropagation(); setAt(e.currentTarget); }}><Circle f={f} s={s} px={px} /></button>
+// HAY-114 (Hayden, 16 Dec: "make it a 10"): one tap on the circle ticks a step done, as in Microsoft To Do, and a
+// small Undo comes up; tapping a done step opens it again. Every status (Doing, Urgent, Skipped) is a hold on a phone
+// or a right click away, and the circle at the top of an open step still opens them all on a tap (menu).
+const tickOf = (k: Look) => k === 'done' || k === 'skipped' ? 'open' : k === 'waiting' ? '' : 'done';
+export function tick(f: Flow, s: Step) { const k = look(s, f.steps), to = tickOf(k);
+  if (!to) return toast('Waiting on the stage before');
+  if (to === 'done' && s.needs_doc && !(s.files || []).length) return pickThen(f, s);
+  const was = s.state === 'done' || s.state === 'skipped' || s.state === 'doing' || s.state === 'stuck' ? s.state : 'open', why = s.reason;
+  stepAct(f, s.id, { state: to });
+  toast(to === 'done' ? 'Done' : 'Opened again', { label: 'Undo', run: () => { const nf = B.flows.find(y => y.id === f.id); if (nf) stepAct(nf, s.id, { state: was, ...(was === 'stuck' ? { reason: why } : {}) }); } }); }
+export function CircleButton({ f, s, px = 20, menu }: { f: Flow; s: Step; px?: number; menu?: boolean }) {
+  const k = look(s, f.steps), [at, setAt] = useState<HTMLElement | null>(null), hold = useRef<{ t: number; fired: boolean } | null>(null), to = tickOf(k);
+  const stop = () => { if (hold.current) clearTimeout(hold.current.t); };
+  return <><button {...stylex.props(u.stBtn)} style={{ width: px + 8, height: px + 8 }} aria-label={menu ? `${s.name}: ${LOOK[k]}. Change status` : to === 'done' ? `Mark done: ${s.name}` : to === 'open' ? `Open again: ${s.name}` : `${s.name}: waiting`} aria-haspopup={menu ? 'menu' : undefined}
+    data-tip={menu ? 'Change status' : to === 'done' ? 'Mark done' : to === 'open' ? 'Open again' : 'Waiting'}
+    // a hold opens the menu when the finger lifts, and the click that follows is swallowed, so the row behind never opens
+    onPointerDown={e => { if (menu || e.pointerType === 'mouse') return; hold.current = { fired: false, t: window.setTimeout(() => { hold.current!.fired = true; navigator.vibrate?.(8); }, 450) }; }}
+    onPointerUp={e => { stop(); if (!hold.current?.fired) return; const el = e.currentTarget; hold.current = null; e.preventDefault();
+      const eat = (c: Event) => { c.stopPropagation(); c.preventDefault(); }; addEventListener('click', eat, { capture: true, once: true }); setTimeout(() => { removeEventListener('click', eat, { capture: true }); setAt(el); }, 60); }}
+    onPointerLeave={stop} onPointerCancel={() => { stop(); hold.current = null; }}
+    onContextMenu={e => { e.preventDefault(); e.stopPropagation(); if (hold.current) { hold.current.fired = true; return; } setAt(e.currentTarget); }}
+    onClick={e => { e.stopPropagation(); hold.current = null; if (menu) setAt(e.currentTarget); else tick(f, s); }}><Circle f={f} s={s} px={px} /></button>
     {at && <StatusMenu at={at} f={f} s={s} onClose={() => setAt(null)} />}</>;
 }
 function StatusMenu({ at, f, s, onClose }: { at: HTMLElement; f: Flow; s: Step; onClose: () => void }) {
@@ -183,9 +201,11 @@ export const Group = ({ k, label, n, open, onToggle, add, bad }: { k?: Look; lab
       {k && <StatusIcon k={k} />}<b {...stylex.props(u.groupName, bad && u.groupBad)}>{label}</b><span {...stylex.props(u.groupN)}>{n}</span></button>
     {add && <button {...stylex.props(u.groupAdd)} aria-label={`Add to ${label}`} onClick={add}><Icon name="plus" px={14} /></button>}
   </div>;
+// one word names get two letters (Ag, As), so Agent and Associate never look the same
+const ini = (n: string) => { const w = n.split(/\s+/).filter(Boolean); return w.length > 1 ? w.slice(0, 2).map(x => x[0]!.toUpperCase()).join('') : (w[0] || '?').slice(0, 2).replace(/^./, c => c.toUpperCase()); };
 export const Avatar = ({ name, px = 18 }: { name?: string; px?: number }) => { if (!name) return <span {...stylex.props(u.avEmpty)} style={{ width: px, height: px }} data-tip="Anyone"><Icon name="user" px={px - 6} /></span>;
   let h = 0; for (const c of name) h = (h * 31 + c.charCodeAt(0)) % 5;
-  return <span {...stylex.props(u.av, u[('av' + h) as 'av0'])} style={{ width: px, height: px, fontSize: px * 0.48 }} data-tip={name}>{name.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]!.toUpperCase()).join('')}</span>; };
+  return <span {...stylex.props(u.av, u[('av' + h) as 'av0'])} style={{ width: px, height: px, fontSize: px * 0.48 }} data-tip={name}>{ini(name)}</span>; };
 export const Chip = ({ icon, children, tone }: { icon?: string; children: ReactNode; tone?: 'warn' | 'bad' }) =>
   <span {...stylex.props(u.chip, tone === 'warn' && u.chipWarn, tone === 'bad' && u.chipBad)}>{icon && <Icon name={icon} px={14} />}{children}</span>;
 
@@ -262,7 +282,7 @@ export const u = stylex.create({
   when: { display: 'inline-flex', alignItems: 'center', gap: space.s3, height: '28px', width: '136px', paddingInline: space.s3, flexShrink: 0, borderWidth: 0, borderRadius: 0, backgroundColor: { default: color.raised, ':hover': color.raised2 }, color: color.text3, fontSize: size.sm, fontFamily: 'inherit', whiteSpace: 'nowrap', cursor: 'pointer', fontVariantNumeric: 'tabular-nums' },
   whenVal: { color: color.text1, fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis' },
   whenLateVal: { color: color.late },
-  whenGap: { backgroundColor: { default: 'transparent', ':hover': 'transparent' }, cursor: 'default' },
+  whenGap: { backgroundColor: { default: 'transparent', ':hover': 'transparent' }, cursor: 'default', width: { default: '124px', '@media (max-width: 640px)': '0px' }, paddingInline: { default: space.s3, '@media (max-width: 640px)': '0px' } },
   whenNone: { color: color.text3 }, whenDone: { color: color.text3 }, whenLate: { color: color.late, display: 'inline-flex' },
   cal: { width: '34px', flexShrink: 0, display: 'inline-flex', flexDirection: 'column', textAlign: 'center', backgroundColor: color.raised, borderWidth: 0, padding: 0, fontFamily: 'inherit', color: color.text1, overflow: 'hidden' },
   calBtn: { cursor: 'pointer', backgroundColor: { default: color.raised, ':hover': color.raised2 } },
@@ -301,7 +321,7 @@ export const u = stylex.create({
   reason: { fontSize: size.sm, color: color.badText, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', minWidth: 0, flexShrink: 2 },
   faint: { color: color.text3 }, struck: { textDecoration: 'line-through' },
   grow: { flexGrow: 1, minWidth: space.s3 },
-  stBtn: { width: '24px', height: '24px', flexShrink: 0, display: 'grid', placeItems: 'center', borderWidth: 0, borderRadius: 0, padding: 0, backgroundColor: { default: 'transparent', ':hover': color.raised2 }, cursor: 'pointer' },
+  stBtn: { width: '24px', height: '24px', flexShrink: 0, userSelect: 'none', WebkitTouchCallout: 'none', touchAction: 'manipulation', display: 'grid', placeItems: 'center', borderWidth: 0, borderRadius: 0, padding: 0, backgroundColor: { default: 'transparent', ':hover': color.raised2 }, cursor: 'pointer' },
   stStill: { cursor: 'inherit', backgroundColor: 'transparent' },
   chip: { display: { default: 'inline-flex', '@media (max-width: 700px)': 'none' }, alignItems: 'center', gap: space.s2, height: '22px', paddingInline: space.s3, borderWidth: '1px', borderStyle: 'solid', borderColor: color.line, borderRadius: '11px', color: color.text2, fontSize: size.xs, fontWeight: 500, whiteSpace: 'nowrap', maxWidth: '220px', overflow: 'hidden', textOverflow: 'ellipsis', flexShrink: 0 },
   chipWarn: { color: color.warnText }, chipBad: { color: color.badText },
