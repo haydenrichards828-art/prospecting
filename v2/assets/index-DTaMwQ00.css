@@ -716,6 +716,12 @@
   }
 }
 
+@container (width <= 420px) {
+  .xm80uhd.xm80uhd:not(#\#):not(#\#) {
+    flex: calc(50% - 1px);
+  }
+}
+
 .x1ua5tub:not(#\#):not(#\#):not(#\#) {
   -webkit-box-orient: vertical;
 }
@@ -1344,6 +1350,10 @@
 
 .xqzf6l8:not(#\#):not(#\#):not(#\#) {
   column-width: 340px;
+}
+
+.x12h1iku:not(#\#):not(#\#):not(#\#) {
+  container-type: inline-size;
 }
 
 .xicojor:not(#\#):not(#\#):not(#\#) {
