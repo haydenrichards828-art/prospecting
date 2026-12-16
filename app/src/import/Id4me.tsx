@@ -12,8 +12,8 @@ import { isDemo, send, toast, type Raw } from '../live';
 import { refreshCalls, useCalls } from '../calls/store';
 
 type Res = { id: string; rank: string; address: string; owner: string; phone: string; verdict: string; new_name: string; new_phone: string; date: string; extra: string };
-const PER = 6, ASK = ['Same', 'New number', 'Different person', 'Unsure'], ON = new Set(['Same', 'New number']);
-const HUE: Record<string, string> = { Same: color.win, 'New number': color.lead, 'Different person': color.later, Unsure: color.bad };
+const PER = 6, ASK = ['Same', 'New number', 'Different person', 'Unsure', 'Same, but someone newer'], ON = new Set(['Same', 'New number']);
+const HUE: Record<string, string> = { Same: color.win, 'New number': color.lead, 'Different person': color.later, Unsure: color.bad, 'Same, but someone newer': color.later };
 
 function parse(t: string): Res[] {
   const rows: string[][] = []; let row: string[] = [], cell = '', q = false;
