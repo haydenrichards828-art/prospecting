@@ -64,7 +64,7 @@ export default function App() {
   useEffect(() => { known.listings = leads.listings; }, [leads.listings]);
   useEffect(() => { INT.leads = () => [...(leads.data || []), ...leads.more].map(l => leads.raw(l.id) || l) as Raw[]; });
   useEffect(() => { startInt(); }, []);
-  useEffect(() => { startLive(t => { if (t === 'leads') leads.refresh(); else if (t === 'boards') loadBoards(); else loadPipe(); }); whenDrained(() => { lref.current.refresh(); loadPipe(); }); });
+  useEffect(() => { startLive(t => { if (t === 'leads') leads.refresh(); else if (t === 'boards') loadBoards(); else loadPipe(); }); whenDrained(() => { lref.current.refresh(); loadPipe(); loadBoards(); }); });
   // 14 Dec: once the app is open, every other screen's data and code is read in the background (see preload.ts)
   const lref = useRef(leads); lref.current = leads;
   useEffect(() => { if (leads.data) preloadAll(() => ({ leads: [...(lref.current.data || []), ...lref.current.more] as unknown as Raw[], rows: cnavCalls.rows || [] })); }, [!!leads.data]);   // eslint-disable-line react-hooks/exhaustive-deps

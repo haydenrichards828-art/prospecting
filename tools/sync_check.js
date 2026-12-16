@@ -61,6 +61,12 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   S.down = false; S.sent = []; await p.evaluate(() => dispatchEvent(new Event('online'))); await p.waitForTimeout(1500);
   const q6 = await p.evaluate(() => JSON.parse(localStorage.getItem('dp_outbox') || '[]')), went = S.sent.filter(x => x.op === op), tx6 = await text();
   say(q6.length === 0 && went.length === 1 && !/waiting for signal/.test(tx6), `signal back: sent by itself once with the same key, the pill is gone (${went.length} sent)`);
+  // 6b. a typed note with no signal (16 Dec)
+  S.down = true; const nb = p.locator('aside textarea, aside [placeholder="Add a note"]').first(); await nb.click(); await nb.fill('Offline note check'); await p.keyboard.press('Control+Enter'); await p.waitForTimeout(300); await p.mouse.click(5, 5); await p.waitForTimeout(800);
+  const q6b = await p.evaluate(() => JSON.parse(localStorage.getItem('dp_outbox') || '[]')), tx6b = await text(), nop = (q6b.find(w => /note/.test(w.action)) || {}).op;
+  say(!!nop && /Offline note check/.test(tx6b), `a note typed with no signal shows and waits on the device (${q6b.map(w => w.action).join(',')} waiting, shown ${/Offline note check/.test(tx6b)})`);
+  S.down = false; S.sent = []; await p.evaluate(() => dispatchEvent(new Event('online'))); await p.waitForTimeout(1500);
+  say(S.sent.filter(x => x.op === nop).length === 1, 'and sends once when signal is back');
   // 7. delete is instant
   await p.keyboard.press('Escape'); await open(); await p.waitForTimeout(500);
   const row = async () => p.evaluate(n => { const b = [...document.querySelectorAll('main [data-row^="lead-"]')].find(e => e.innerText.includes(n)); return b ? b.getBoundingClientRect().height : 0; }, name);

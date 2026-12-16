@@ -16,15 +16,16 @@ memory, and every change shows before the server has answered. Prospect now work
    background, one at a time, so the first visit to a tab is instant too. Skipped on Save Data or a 2G connection.
 5. **Changes show first.** Lead edits, notes, stages, tasks, call results and deletes change on screen straight away and save
    behind the scenes. A delete slides out at once while the server is asked; if the server says no, it slides back in.
-6. **Changes waiting for signal.** If a lead edit or a stage move can't reach the server (no signal, or the server briefly
+6. **Changes waiting for signal.** If a lead edit, a stage move, a typed note or a task step (ticked, given to someone, steps
+   edited) can't reach the server (no signal, or the server briefly
    down: 502/503/504), it stays on screen, is kept on the device (`localStorage dp_outbox`) and is sent again by itself: when
    the phone is back online, when the app is opened, and every 30 seconds. It keeps the same op key, so it can never save
    twice. A pill at the top right says "1 change waiting for signal" (tap it to try now). If the server refuses it, it is
    dropped, the screen is read again and a message says which change didn't save. Call results are not queued: with no
-   signal they are put back and you're asked to tap again, as before, because the call list depends on them.
+   signal they are put back and you're asked to tap again, as before, because the call list depends on them. A note with a
+   photo or file still needs signal, because the file has to upload.
 7. **Live updates.** The database pings open copies of the app when leads, notes or the pipeline change (`live_ping`
-   triggers, `app/src/realtime.ts`), and each part reads itself again. Tasks join this once the `live_tasks` migration is
-   applied (`supabase/migrations/20261214_live_tasks.sql`); until then they update every minute.
+   triggers, `app/src/realtime.ts`), and each part reads itself again. Tasks too (`live_tasks`, applied 14 Dec).
 
 ## Safety
 

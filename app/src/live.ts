@@ -81,7 +81,7 @@ const EDITS = new Set(['set_value', 'set_tags', 'delete_lead', 'delete_pipeline'
 const INTEG = new Set(['fu_time', 'building_sales']);   // the integrations function (its list and save go by name: send(x, b, { fn: 'integrations' }))
 const EXTRA = new Set(['street_update', 'referrals', 'save_partner', 'archive_partner', 'save_referral', 'log_send']);   // the extra function (the current app's api2)
 const NOTES = new Set(['edit_lead_note', 'add_note', 'upload_url', 'attach', 'unattach', 'files']);   // and these in the notes function
-const newOp = () => 'v' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+export const newOp = () => 'v' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
 // an error that means the change never got an answer (no signal, the server briefly down), as opposed to the server saying no
 export class NetError extends Error {}
 export const isNet = (e: unknown) => e instanceof NetError;
@@ -101,7 +101,7 @@ export async function send(action: string, body: Raw, opt: boolean | { keepalive
 // never saves it twice), and goes again by itself: when the phone is back online, when the app is opened again, and every
 // 30 seconds while any are waiting. Oldest first, one at a time. If the server says no, it is dropped, the screen is
 // read again (so it shows what the server has) and a message says which change didn't save.
-export type Waiting = { action: string; body: Raw; op: string; fn?: string; at: number; who: string; lead?: number; pid?: number; patch?: Raw; label?: string };
+export type Waiting = { action: string; body: Raw; op: string; fn?: string; at: number; who: string; lead?: number; pid?: number; patch?: Raw; label?: string; flow?: number; snap?: Raw };
 const OUTK = 'dp_outbox', me = () => (localStorage.getItem('dp_token') || '').slice(-16);
 export function outbox(): Waiting[] { try { return (JSON.parse(localStorage.getItem(OUTK) || '[]') as Waiting[]).filter(w => w.who === me()); } catch { return []; } }
 const saveOut = (q: Waiting[]) => { try { if (q.length) localStorage.setItem(OUTK, JSON.stringify(q)); else localStorage.removeItem(OUTK); } catch { /* full */ } outTell.forEach(f => f()); };
@@ -111,6 +111,9 @@ export function queue(w: Omit<Waiting, 'at' | 'who'>) { saveOut([...outbox(), { 
 // a change still waiting shows over the server's copy (so a quiet re-read never makes it vanish)
 export function overlayLeads(rows: Raw[]) { const q = outbox().filter(w => w.lead != null && w.patch); if (!q.length) return rows;
   return rows.map(x => q.filter(w => w.lead === x.id).reduce((a, w) => ({ ...a, ...w.patch }), x)); }
+// a task step changed with no signal: its workflow stays as it was drawn on this device until the change is sent
+export function overlayFlows<T extends { id: number }>(rows: T[]): T[] { const q = outbox().filter(w => w.flow != null && w.snap); if (!q.length) return rows;
+  return rows.map(x => { const w = q.filter(y => y.flow === x.id).pop(); return w ? (w.snap as T) : x; }); }
 export function overlayPipe(rows: Raw[]) { const q = outbox().filter(w => w.pid != null && w.patch); if (!q.length) return rows;
   return rows.map(x => q.filter(w => w.pid === x.property_id).reduce((a, w) => ({ ...a, ...w.patch }), x)); }
 let draining = false, retryT = 0, onDrained: (() => void) | null = null;
@@ -169,7 +172,8 @@ export function useLeads(): LeadStore {
     lay(patch.raw || {});
     const op = newOp();
     try { await send(action, body, { op }); return true; }
-    catch (e) { if (isNet(e) && action !== 'add_note') { queue({ action, body, op, lead: id, patch: patch.raw || {}, label: before.name || 'A change' }); toast('No signal. Saved on this device, it will send when you are back online'); return true; }
+    catch (e) { if (isNet(e) && (action !== 'add_note' || !(body.files || []).length)) {   // 16 Dec: a typed note waits too (one with files still needs signal to upload)
+       queue({ action, body, op, lead: id, patch: patch.raw || {}, label: before.name || 'A change' }); toast('No signal. Saved on this device, it will send when you are back online'); return true; }
       lay(before); toast("Didn't save. " + (e as Error).message); return false; } }
   // delete: into the bin on the server (the same bin as the current app), with Undo to bring them back
   async function remove(id: number, label: string) {

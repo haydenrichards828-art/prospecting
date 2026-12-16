@@ -1,7 +1,7 @@
 // Tasks store: one load of templates and workflows. Every change goes to the boards function (the step rules live in
 // the database) and the workflow comes back and is swapped in. The demo runs the same rules here, without a server.
 import { useEffect, useState } from 'react';
-import { isDemo, send, toast, type Raw } from '../live';
+import { isDemo, isNet, newOp, overlayFlows, queue, send, toast, type Raw } from '../live';
 import { keep, snap } from '../sync';
 import { finished, look, overdue, type Act, type Flow, type Step, type Tpl, type WFile } from './logic';
 
@@ -59,7 +59,7 @@ export function loadBoards(): Promise<void> { return going || (going = loadBoard
 async function loadBoards0() {
   fromDevice();
   if (isDemo()) { if (!B.loaded) { B.tpls = DEMO_T; B.flows = demoFlows(); B.loaded = true; } return tell(); }
-  try { const r = await send('boards', {}, { fn: 'boards' }); B.tpls = r.templates || []; B.flows = r.workflows || []; B.loaded = true; B.error = ''; fresh = true; }
+  try { const r = await send('boards', {}, { fn: 'boards' }); B.tpls = r.templates || []; B.flows = overlayFlows(r.workflows || []); B.loaded = true; B.error = ''; fresh = true; }
   catch (e) { if (!B.loaded) { B.error = (e as Error).message; B.loaded = true; } }   // a saved copy on screen stays put
   tell(); }
 let poll = 0;
@@ -74,8 +74,13 @@ export const alerts = () => B.flows.filter(f => f.status === 'running').reduce((
 
 const put = (w: Flow) => { const i = B.flows.findIndex(x => x.id === w.id); B.flows = i >= 0 ? B.flows.map(x => x.id === w.id ? w : x) : [w, ...B.flows]; tell(); };
 async function call(action: string, body: Raw): Promise<Flow | null> {
-  try { const r = await send(action, body, { fn: 'boards' }); if (r.workflow) put(r.workflow as Flow); return r.workflow || null; }
-  catch (e) { toast((e as Error).message); loadBoards(); return null; } }
+  const op = newOp();
+  try { const r = await send(action, body, { fn: 'boards', op }); if (r.workflow) put(r.workflow as Flow); return r.workflow || null; }
+  catch (e) {
+    // 16 Dec: a step ticked or edited with no signal stays as it is on screen and sends itself once signal is back (same key, never twice)
+    const f = B.flows.find(x => x.id === body.id);
+    if (isNet(e) && f && (action === 'step' || action === 'set_steps')) { queue({ action, body, op, fn: 'boards', flow: f.id, snap: f as unknown as Raw, label: f.name || 'A task' }); toast('No signal. Saved on this device, it will send when you are back online'); return f; }
+    toast((e as Error).message); loadBoards(); return null; } }
 
 export async function startFlow(t: Tpl, opt: { name?: string; address?: string; property_id?: number | null; steps?: Step[] }): Promise<Flow | null> {
   const steps = (opt.steps || t.steps).map(({ state: _s, done_at: _d, ready_at: _r, files: _f, reason: _re, ...s }) => s);
