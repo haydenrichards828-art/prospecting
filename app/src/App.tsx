@@ -13,7 +13,7 @@ import { refreshCalls, useCalls } from './calls/store';
 import { Reminders } from './ui/reminders';
 import { known } from './calls/openhomes';
 import { startLive, stopLive } from './realtime';
-import { loadPipe, usePipe } from './pipe';
+import { loadPipe, usePipe, pName } from './pipe';
 import { Buttons } from './screens/Buttons';
 import { CallsScreen, CallProgress } from './screens/Calls';
 import { useNav, setNav, startTodayPoll } from './calls/store';
@@ -78,6 +78,9 @@ export default function App() {
   const narrow = useNarrow(), paged = !narrow && !searching && (lead || dealRow) && ['leads', 'appraisal', 'listed', 'sold'].includes(tab);
   const order: Pick[] = !paged ? [] : tab === 'leads' ? leadOrder(leads.data || []).map(l => ({ lead: l.id }))
     : pipeOrder(pipe, tab).map(x => { const all = leads.all(), w = (x.lead_id && all.find(l => l.id === x.lead_id)) || all.find(l => l.property_id === x.property_id) || (x.lead_id && leads.more.find(l => l.id === x.lead_id)); return w ? { lead: w.id, deal: x.property_id } : { deal: x.property_id }; });
+  // names for the jump list, with the group they're in (Overdue, Today...)
+  const stepItems = !paged ? undefined : tab === 'leads' ? leadOrder(leads.data || []).map(l => ({ name: l.name, sub: [l.address, l.suburb].filter(Boolean).join(', '), group: l.group }))
+    : pipeOrder(pipe, tab).map(x => ({ name: pName(x) || 'Owner unknown', sub: [x.street_address, x.suburb].filter(Boolean).join(', ') }));
   const at = order.findIndex(o => tab === 'leads' ? o.lead === pick.lead : o.deal === pick.deal);
   const pagePid: number | null = dealRow?.property_id ?? (lead ? (leads.raw(lead.id)?.property_id ?? (pick.deal || null)) : null);
   useEffect(() => { if (!paged || at < 0) return; for (const o of [order[at + 1], order[at - 1]]) { const pid = o?.deal ?? (o?.lead ? leads.raw(o.lead)?.property_id : null); if (pid && !isDemo()) loadHome(pid); } }, [paged, at]);   // eslint-disable-line react-hooks/exhaustive-deps
@@ -96,7 +99,7 @@ export default function App() {
     .map(x => ({ icon: x.icon, label: x.label, on: tab === x.t, onClick: () => go(x.t as Tab) }))
     .concat([{ icon: 'eye', label: 'Colours', on: false, onClick: () => setEdit(true) }, { icon: 'back', label: 'Old version', on: false, onClick: () => { location.href = '../index.html?old=1' + (new URLSearchParams(location.search).get('demo') ? '#demo' : ''); } }]);
   return <Frame title={searching ? 'Search' : TITLE[tab]} bottom={bottom} searching={searching} search={<SearchBox q={sq} setQ={setSq} />} addLabel={tab === 'tasks' ? 'New workflow' : tab === 'stock' ? 'Add a listing' : undefined} onAdd={() => tab === 'stock' ? dispatchEvent(new Event('v2addlisting')) : tab === 'tasks' ? dispatchEvent(new Event('v2startflow')) : openAdd(tab === 'calls' ? { kind: 'callback' } : tab === 'appraisal' ? { kind: 'appraisal' } : tab === 'listed' ? { kind: 'listed' } : tab === 'sold' ? { kind: 'sold' } : { kind: 'lead', side: 'seller' })} onBack={paged ? close : !searching && tab === 'calls' && cnav.view === 'call' ? () => setNav({ view: 'list' }) : undefined}
-    actions={searching ? null : paged ? <Stepper i={at} n={order.length} onGo={k => setPick(order[k])} /> : tab === 'stock' ? <StockFilterButton /> : tab === 'drops' ? <DropsBar /> : tab === 'leads' ? <LeadFilterButton leads={leads.data || []} /> : tab === 'calls' ? <CallProgress /> : null}
+    actions={searching ? null : paged ? <Stepper i={at} n={order.length} items={stepItems} onGo={k => setPick(order[k])} /> : tab === 'stock' ? <StockFilterButton /> : tab === 'drops' ? <DropsBar /> : tab === 'leads' ? <LeadFilterButton leads={leads.data || []} /> : tab === 'calls' ? <CallProgress /> : null}
     side={<><Brand />
       <NavItem icon="phone" label="Calls" on={tab === 'calls'} onClick={() => go('calls')} />
       <NavItem icon="board" label="Pipeline" on={tab === 'board' || (pShut && ['leads', 'appraisal', 'listed', 'sold'].includes(tab))} onClick={() => go('board')} shut={pShut} onToggle={() => { setPShut(!pShut); try { localStorage.setItem('dp_pshut', pShut ? '' : '1'); } catch { /* */ } }}

@@ -16,6 +16,7 @@ import { DetailsForm, TYPES, type Det } from '../ui/details';
 import { NotesPanel } from '../ui/notes';
 import { HistFilter, callExtras, saleExtras, useHistKind } from '../ui/history';
 import { useHome, HistSlot } from './PersonPage';
+import stockDemo from '../stock/demo.json';
 import { createPortal } from 'react-dom';
 import { Matches } from '../ui/matches';
 import { matchesFor, newMatches, hasCriteria, pitch, smsLink, type Match } from '../matches';
@@ -252,6 +253,21 @@ export function LeadPanel({ l, store, onClose: close, ctx, onOpen, page }: { l: 
       sms={r1.phone ? m => smsLink(r1.phone, pitch(r1, m.t)) : undefined} onNo={noToHome} /></div>}
       </Section>}
   </>;
+  // the person page: Buying the same shape as Selling, always open (two cells and a row), and the matches across the page under both (Hayden, 17 Dec)
+  const b0 = l.buy, short = (p?: string) => p ? p.replace(/^\$?([\d.]+)([mk]) to \$([\d.]+)\2$/, '$$$1 to $3$2') : '';
+  const rooms = b0 ? [b0.beds && `${b0.beds} bed`, b0.baths && `${b0.baths} bath`, b0.cars && `${b0.cars} car`].filter(Boolean).join(' ') : '';
+  const where = b0 ? [b0.type, (b0.suburbs || []).join(', '), ...(b0.musts || [])].filter(Boolean).join(' · ') : '';
+  const bcell = (ic: string, lab: string, v?: string) => <button key={ic} type="button" data-tip={v ? `${lab}: ${v}` : `Add ${lab.toLowerCase()}`} aria-label={v ? `${lab}: ${v}. Change` : `Add ${lab.toLowerCase()}`}
+    {...stylex.props(bw.cell, !v && bw.cellAdd)} onClick={() => setFact('buy')}><Icon name={ic} px={16} /><span {...stylex.props(bw.cellV)}>{v || <Icon name="plus" px={14} />}</span></button>;
+  const buyPage = <Section title="Buying">
+    {fact === 'buy' ? <BuyEdit value={buyRaw} onCancel={() => setFact(null)} onSave={b => saveFact({ buy: b }, { wants: Object.keys(b).length ? 'Edited' : undefined })} /> : <>
+      <div {...stylex.props(bw.strip2)}>{bcell('tag', 'Budget', short(b0?.price))}{bcell('bed', 'Rooms', rooms)}</div>
+      <button type="button" {...stylex.props(bw.long, !where && bw.cellAdd)} onClick={() => setFact('buy')} aria-label={where ? `Wants: ${where}. Change` : 'Add what they want'}>
+        <span {...stylex.props(bw.longI)}><Icon name="pin" px={16} /></span><span {...stylex.props(bw.longT)}>{where || 'Type and suburbs'}</span></button></>}
+  </Section>;
+  const dm = isDemo() && l.buy ? matchesFor({ buy: { min: 1100000, max: 1600000, beds: 3 } }, stockDemo.listings as Raw[]) : null;   // the demo shows what matches look like
+  const matchPage = (dm ? dm.length > 0 : hasCriteria(r1.buy)) && fact !== 'buy' && <Section title="Matching Dignam homes">
+    <Matches grid list={dm || matches} fresh={fresh} loaded={!!dm || listings.length > 0} sms={r1.phone ? m => smsLink(r1.phone, pitch(r1, m.t)) : undefined} onNo={noToHome} /></Section>;
   // the person page's History: their calls and the office's notes from the home, with their notes (17 Dec)
   const home = useHome(page ? (pid ?? (isDemo() ? 900 + l.id : null)) : null, { street_address: l.address, suburb: l.suburb }), [hk, setHk] = useHistKind(), histSlot = useContext(HistSlot);
   const body = <>
@@ -261,7 +277,7 @@ export function LeadPanel({ l, store, onClose: close, ctx, onOpen, page }: { l: 
     {dupes.length > 0 && <div {...stylex.props(dp.box)}>{dupes.map(d => <div key={d.id} {...stylex.props(dp.row)}><span {...stylex.props(dp.t)}><i {...stylex.props(dp.why)}>{d.why}</i> {d.name}</span><button {...stylex.props(dp.btn)} onClick={() => merge(d)}>Merge</button></div>)}</div>}
     {askNode}
     {/* three blocks (Hayden, 14 Dec): their sale (Selling, then the appraisal or listing), their purchase (Buying, then matching homes), the work (Tasks, Notes) */}
-    {page ? <div {...stylex.props(bw.pair, buyer && bw.one)}>{sellSec}{buySec}</div> : sellSec}
+    {page ? <><div {...stylex.props(bw.pair, buyer && bw.one)}>{sellSec}{buyPage}</div>{matchPage}</> : sellSec}
     {dealOn && deal && <DealBlock x={deal} p={r1} onBook={at => setMenu({ at, kind: 'appt' })} onTheirPrice={() => setFact('pr')} onPerson={pt => pt ? store?.patch(l.id, pt) : store?.refresh()} />}
     <div {...stylex.props(bw.gap)} />
     {!page && buySec}

@@ -3,7 +3,7 @@
 // on the right (the dial screen's house side: photo, rooms, calls, sales, their street). The top bar steps through the
 // list with the arrows or J and K, so the list is never more than a key away.
 import * as stylex from '@stylexjs/stylex';
-import { createContext, useEffect, useState, type ReactNode } from 'react';
+import { createContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { color, size, space } from '../tokens.stylex';
 import { Icon } from '../ui/parts';
 import { isDemo, send, type Raw } from '../live';
@@ -37,15 +37,42 @@ export function PersonPage({ pid, where, children }: { pid?: number | null; wher
   </div></HistSlot.Provider>;
 }
 
-// "3 of 12" with up and down in the top bar; J and K do the same (Linear's keys)
-export function Stepper({ i, n, onGo }: { i: number; n: number; onGo: (to: number) => void }) {
+// "3 of 12" with up and down in the top bar; J and K do the same (Linear's keys). Tap "3 of 12" (or press /) for the whole
+// list: type a name, street or suburb, the arrows move, Enter opens (Hayden, 17 Dec: 126 leads need a faster way through).
+export type StepItem = { name: string; sub?: string; group?: string };
+export function Stepper({ i, n, onGo, items }: { i: number; n: number; onGo: (to: number) => void; items?: StepItem[] }) {
+  const [open, setOpen] = useState(false);
   useEffect(() => { const k = (e: KeyboardEvent) => { const t = e.target as HTMLElement; if (e.metaKey || e.ctrlKey || e.altKey || t.closest?.('input,textarea,select,[contenteditable=true],[role=dialog]')) return;
-      if (e.key === 'j' && i < n - 1) { e.preventDefault(); onGo(i + 1); } else if (e.key === 'k' && i > 0) { e.preventDefault(); onGo(i - 1); } };
-    addEventListener('keydown', k); return () => removeEventListener('keydown', k); }, [i, n, onGo]);
+      if (e.key === 'j' && i < n - 1) { e.preventDefault(); onGo(i + 1); } else if (e.key === 'k' && i > 0) { e.preventDefault(); onGo(i - 1); } else if (e.key === '/' && items) { e.preventDefault(); setOpen(true); } };
+    addEventListener('keydown', k); return () => removeEventListener('keydown', k); }, [i, n, onGo, items]);
   if (i < 0 || n < 2) return null;
-  return <div {...stylex.props(s.step)}><span {...stylex.props(s.of)}>{i + 1} of {n}</span>
+  return <div {...stylex.props(s.step)}>
+    <button {...stylex.props(s.of, s.ofBtn)} aria-haspopup="dialog" aria-expanded={open} data-tip="Jump to someone (/)" onClick={() => setOpen(o => !o)}>{i + 1} of {n}<Icon name="down" px={14} /></button>
     <button {...stylex.props(s.arrow)} disabled={i <= 0} aria-label="Previous person" data-tip="Previous (K)" onClick={() => onGo(i - 1)}><Icon name="upc" px={16} /></button>
-    <button {...stylex.props(s.arrow)} disabled={i >= n - 1} aria-label="Next person" data-tip="Next (J)" onClick={() => onGo(i + 1)}><Icon name="down" px={16} /></button></div>;
+    <button {...stylex.props(s.arrow)} disabled={i >= n - 1} aria-label="Next person" data-tip="Next (J)" onClick={() => onGo(i + 1)}><Icon name="down" px={16} /></button>
+    {open && items && <Jump items={items} at={i} onGo={k => { setOpen(false); onGo(k); }} onClose={() => setOpen(false)} />}</div>;
+}
+function Jump({ items, at, onGo, onClose }: { items: StepItem[]; at: number; onGo: (k: number) => void; onClose: () => void }) {
+  const [q, setQ] = useState(''), [hi, setHi] = useState(at), box = useRef<HTMLDivElement>(null);
+  const words = q.toLowerCase().split(/\s+/).filter(Boolean);
+  const shown = items.map((x, k) => ({ ...x, k })).filter(x => !words.length || words.every(w => (x.name + ' ' + (x.sub || '')).toLowerCase().includes(w)));
+  const pos = Math.max(0, shown.findIndex(x => x.k === hi));
+  useEffect(() => { setHi(words.length ? (shown[0]?.k ?? -1) : at); }, [q]);   // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { box.current?.querySelector('[data-hi]')?.scrollIntoView({ block: 'nearest' }); }, [hi]);
+  useEffect(() => { const f = (e: MouseEvent) => { if (!(e.target as HTMLElement).closest('[data-jump]')) onClose(); }; setTimeout(() => addEventListener('mousedown', f)); return () => removeEventListener('mousedown', f); }, [onClose]);
+  const key = (e: React.KeyboardEvent) => {
+    if (e.key === 'Escape') { e.preventDefault(); onClose(); }
+    else if (e.key === 'ArrowDown') { e.preventDefault(); const nx = shown[Math.min(shown.length - 1, pos + 1)]; if (nx) setHi(nx.k); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); const nx = shown[Math.max(0, pos - 1)]; if (nx) setHi(nx.k); }
+    else if (e.key === 'Enter') { e.preventDefault(); if (hi >= 0 && shown.some(x => x.k === hi)) onGo(hi); } };
+  return <div data-jump="" role="dialog" aria-label="Jump to someone" {...stylex.props(s.jump)}>
+    <input autoFocus {...stylex.props(s.jin)} value={q} placeholder="Name, street or suburb" aria-label="Find someone" onChange={e => setQ(e.target.value)} onKeyDown={key} />
+    <div ref={box} {...stylex.props(s.jlist)}>{shown.map((x, idx) => <div key={x.k}>
+      {x.group && (idx === 0 || shown[idx - 1].group !== x.group) && <div {...stylex.props(s.jg)}>{x.group}</div>}
+      <button data-hi={x.k === hi ? '' : undefined} {...stylex.props(s.jrow, x.k === hi && s.jhi, x.k === at && s.jat)} onMouseEnter={() => setHi(x.k)} onClick={() => onGo(x.k)}>
+        <b {...stylex.props(s.jn)}>{x.name}</b><span {...stylex.props(s.js)}>{x.sub}</span></button></div>)}
+      {!shown.length && <div {...stylex.props(s.jg)}>Nobody matches</div>}</div>
+  </div>;
 }
 
 const s = stylex.create({
@@ -56,7 +83,16 @@ const s = stylex.create({
   hist: { flexGrow: 1, minHeight: 0, overflow: 'auto' },   // the history list scrolls inside, like chat
   none: { flexGrow: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: space.s3, color: color.text3, fontSize: size.sm, borderLeftWidth: '1px', borderLeftStyle: 'solid', borderLeftColor: color.line },
   wait: { flexGrow: 1, backgroundColor: color.surface, borderLeftWidth: '1px', borderLeftStyle: 'solid', borderLeftColor: color.line },
-  step: { display: 'flex', alignItems: 'center', gap: '2px', marginRight: space.s3 },
-  of: { fontSize: size.sm, color: color.text2, fontVariantNumeric: 'tabular-nums', paddingInline: space.s3, whiteSpace: 'nowrap' },
+  step: { position: 'relative', display: 'flex', alignItems: 'center', gap: '2px', marginRight: space.s3 },
+  ofBtn: { height: '32px', display: 'flex', alignItems: 'center', gap: space.s2, borderWidth: 0, backgroundColor: { default: color.raised, ':hover': color.raised2 }, fontFamily: 'inherit', fontWeight: 600, cursor: 'pointer' },
+  jump: { position: 'absolute', top: '38px', right: 0, zIndex: 60, width: '360px', backgroundColor: color.raised, display: 'flex', flexDirection: 'column', boxShadow: '0 8px 24px rgba(0,0,0,.5)' },
+  jin: { height: '44px', paddingInline: space.s4, borderWidth: 0, outline: 'none', backgroundColor: color.surface, boxShadow: `inset 3px 0 0 ${color.accent}`, color: color.text1, fontSize: size.md, fontFamily: 'inherit' },
+  jlist: { maxHeight: '60vh', overflow: 'auto', paddingBlock: space.s1 },
+  jg: { fontSize: size.xs, fontWeight: 600, color: color.text3, paddingInline: space.s4, paddingTop: space.s3, paddingBottom: space.s1 },
+  jrow: { width: '100%', display: 'flex', alignItems: 'baseline', gap: space.s3, minHeight: '36px', paddingInline: space.s4, borderWidth: 0, backgroundColor: 'transparent', color: color.text1, textAlign: 'left', fontFamily: 'inherit', cursor: 'pointer' },
+  jhi: { backgroundColor: color.raised2 }, jat: { boxShadow: `inset 3px 0 0 ${color.accent}` },
+  jn: { fontSize: size.md, fontWeight: 600, whiteSpace: 'nowrap', flexShrink: 0, maxWidth: '55%', overflow: 'hidden', textOverflow: 'ellipsis' },
+  js: { fontSize: size.sm, color: color.text3, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', minWidth: 0 },
+  of: { fontSize: size.sm, color: color.text1, fontVariantNumeric: 'tabular-nums', paddingInline: space.s3, whiteSpace: 'nowrap' },
   arrow: { width: '32px', height: '32px', display: 'grid', placeItems: 'center', borderWidth: 0, backgroundColor: { default: color.raised, ':hover': color.raised2, ':disabled': color.raised }, color: { default: color.text1, ':disabled': color.text3 }, cursor: { default: 'pointer', ':disabled': 'default' } },
 });
