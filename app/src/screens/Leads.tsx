@@ -4,7 +4,7 @@
 // the fit to screen arrows under each group were janky, back to the original).
 import { animateIn, departing, land } from '../ui/leave';
 import { LeadTasks } from '../tasks/LeadTasks';
-import { useEffect, useState } from 'react';
+import { useContext, useEffect, useState } from 'react';
 import { useLF, lfCount, lfMatch, clearLF, setLF, LF } from '../leadfilter';
 import { FilterPop } from '../ui/pickers';
 import { HeadButton } from '../ui/parts';
@@ -15,7 +15,8 @@ import { handOver } from '../handover';
 import { DetailsForm, TYPES, type Det } from '../ui/details';
 import { NotesPanel } from '../ui/notes';
 import { HistFilter, callExtras, saleExtras, useHistKind } from '../ui/history';
-import { useHome } from './PersonPage';
+import { useHome, HistSlot } from './PersonPage';
+import { createPortal } from 'react-dom';
 import { Matches } from '../ui/matches';
 import { matchesFor, newMatches, hasCriteria, pitch, smsLink, type Match } from '../matches';
 import { TimeframeEdit, TextEdit, PriceEdit, BuyEdit, showMoney, type BuyRaw } from '../ui/factedit';
@@ -223,7 +224,8 @@ export function LeadPanel({ l, store, onClose: close, ctx, onOpen, page }: { l: 
     else { const r = store?.raw(l.id) || {}, who = { name: l.name, phone: r.phone || l.phone, email: r.email, lead_id: l.id, property_id: r.property_id || null, lead: r };
       if (v === 'send') openText(who); else openRefer(who); } }
   // What we know is two sections (Hayden, 14 Dec, option A): Selling, and Buying only when they're buying
-  const buyer = l.role === 'Buyer', buying = buyer || l.role === 'Buying and selling' || l.role === 'Investor' || !!l.buy || fact === 'buy';
+  // the person page shows Selling and Buying side by side, always (Hayden, 17 Dec)
+  const buyer = l.role === 'Buyer', buying = !!page || buyer || l.role === 'Buying and selling' || l.role === 'Investor' || !!l.buy || fact === 'buy';
       const cell = (k: 'tf' | 'pr', ic: string, lab: string, v?: string) => <button key={k} type="button" data-tip={v ? `${lab}: ${v}` : `Add ${lab.toLowerCase()}`} aria-label={v ? `${lab}: ${v}. Change` : `Add ${lab.toLowerCase()}`} aria-expanded={fact === k}
         {...stylex.props(bw.cell, !v && bw.cellAdd, fact === k && bw.addOn)} onClick={() => setFact(fact === k ? null : k)}><Icon name={ic} px={16} /><span {...stylex.props(bw.cellV)}>{v || <Icon name="plus" px={14} />}</span></button>;
   const sellSec = <>
@@ -248,7 +250,7 @@ export function LeadPanel({ l, store, onClose: close, ctx, onOpen, page }: { l: 
       </Section>}
   </>;
   // the person page's History: their calls and the office's notes from the home, with their notes (17 Dec)
-  const home = useHome(page ? (pid ?? (isDemo() ? 900 + l.id : null)) : null, { street_address: l.address, suburb: l.suburb }), [hk, setHk] = useHistKind();
+  const home = useHome(page ? (pid ?? (isDemo() ? 900 + l.id : null)) : null, { street_address: l.address, suburb: l.suburb }), [hk, setHk] = useHistKind(), histSlot = useContext(HistSlot);
   const body = <>
     <PanelTop noClose={page} name={l.name} role={l.role} status={stage[1]} statusColor={stage[2]} address={[l.address, l.suburb].filter(Boolean).join(", ")} spoke={l.spoke} phone={l.phone} followUp={fuLabel} tags={l.tags} onClose={onClose}
       acts={{ extra: l.role !== 'Buyer' && (!deal || deal.stage === 'appraisal') && <TopChip icon="house" label="Appraisal" value={ap.t} onClick={apTap} />,   /* not on a listing or a sale (Hayden, 14 Dec) */ onStatus: at => setMenu({ at, kind: 'stage' }), onRole: at => setMenu({ at, kind: 'role' }), onFollowUp: at => setMenu({ at, kind: 'fu' }), onTag: at => setMenu({ at, kind: 'tag' }), onRemoveTag: removeTag }} tools={<>{!page && <ToolButton icon={full ? 'shrink' : 'grow'} label={full ? 'Make smaller' : 'Full screen'} menu={false} onClick={toggleFull} />}<ToolButton icon="pencil" label="Edit their details" menu={false} on={editing} onClick={() => setEditing(x => !x)} /><ToolButton icon="send" label="Hand over or refer" onClick={at => setMenu({ at, kind: 'pass' })} /></>} />
@@ -256,14 +258,14 @@ export function LeadPanel({ l, store, onClose: close, ctx, onOpen, page }: { l: 
     {dupes.length > 0 && <div {...stylex.props(dp.box)}>{dupes.map(d => <div key={d.id} {...stylex.props(dp.row)}><span {...stylex.props(dp.t)}><i {...stylex.props(dp.why)}>{d.why}</i> {d.name}</span><button {...stylex.props(dp.btn)} onClick={() => merge(d)}>Merge</button></div>)}</div>}
     {askNode}
     {/* three blocks (Hayden, 14 Dec): their sale (Selling, then the appraisal or listing), their purchase (Buying, then matching homes), the work (Tasks, Notes) */}
-    {sellSec}
+    {page ? <div {...stylex.props(bw.pair, buyer && bw.one)}>{sellSec}{buySec}</div> : sellSec}
     {dealOn && deal && <DealBlock x={deal} p={r1} onBook={at => setMenu({ at, kind: 'appt' })} onTheirPrice={() => setFact('pr')} onPerson={pt => pt ? store?.patch(l.id, pt) : store?.refresh()} />}
     <div {...stylex.props(bw.gap)} />
-    {buySec}
-    <div {...stylex.props(bw.gap)} />
+    {!page && buySec}
+    {!page && <div {...stylex.props(bw.gap)} />}
     <LeadTasks address={[l.address, l.suburb].filter(Boolean).join(', ')} property_id={store?.raw(l.id)?.property_id ?? null} />
-    {page ? <Section title="History" aside={<HistFilter k={hk} set={setHk} />}>
-        <NotesPanel top notes={hk === 'all' || hk === 'notes' ? l.notes || [] : []} extra={[...(hk === 'all' || hk === 'calls' ? callExtras(home) : []), ...(hk === 'all' || hk === 'sales' ? saleExtras(home) : [])]} urls={urls} onAdd={addNote} onEdit={editNote} onDelete={deleteNote} onFiles={addFiles} onRemoveFile={removeFile} /></Section>
+    {page ? histSlot && createPortal(<Section title="History" aside={<HistFilter k={hk} set={setHk} />}>
+        <NotesPanel top notes={hk === 'all' || hk === 'notes' ? l.notes || [] : []} extra={[...(hk === 'all' || hk === 'calls' ? callExtras(home) : []), ...(hk === 'all' || hk === 'sales' ? saleExtras(home) : [])]} urls={urls} onAdd={addNote} onEdit={editNote} onDelete={deleteNote} onFiles={addFiles} onRemoveFile={removeFile} /></Section>, histSlot)
       : <Section title="Notes"><NotesPanel notes={l.notes || []} urls={urls} onAdd={addNote} onEdit={editNote} onDelete={deleteNote} onFiles={addFiles} onRemoveFile={removeFile} /></Section>}
     {menu?.kind === 'fu' && <TimeWheel at={menu.at} title="Follow up" auto iso={fuDay && fuTime ? sydToISO(`${fuDay}T${fuTime.slice(0, 5)}`) : undefined} day={fuDay && !fuTime ? fuDay : undefined}
       onClose={() => setMenu(null)} onGo={v => setFollowUp(v.slice(0, 10), v.slice(11, 16))} />}
@@ -314,7 +316,7 @@ export function LeadFilterButton({ leads }: { leads: Lead[] }) { useLF(); const 
 
 const LONG = 14;
 const bw = stylex.create({
-  gap: { height: space.s4, flexShrink: 0 }, matches: { marginTop: space.s3, display: 'flex', flexDirection: 'column', gap: space.s2 }, mLab: { fontSize: size.sm, fontWeight: 600, color: color.text2 }, alsoWrap: { paddingInline: space.s5, paddingTop: space.s2 },
+  gap: { height: space.s4, flexShrink: 0 }, pair: { display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', alignItems: 'start' }, one: { gridTemplateColumns: 'minmax(0, 1fr)' }, matches: { marginTop: space.s3, display: 'flex', flexDirection: 'column', gap: space.s2 }, mLab: { fontSize: size.sm, fontWeight: 600, color: color.text2 }, alsoWrap: { paddingInline: space.s5, paddingTop: space.s2 },
   strip2: { display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '2px' }, wrap0: { cursor: 'pointer' },
   also: { width: '100%', height: '36px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: space.s2, borderWidth: 0, backgroundColor: { default: color.surface, ':hover': color.hover }, color: color.accentText, fontFamily: 'inherit', fontSize: size.sm, fontWeight: 600, cursor: 'pointer' },   // a full row like Start a task
   long: { width: '100%', minHeight: '44px', display: 'flex', alignItems: 'center', gap: space.s3, marginTop: '2px', paddingInline: space.s4, paddingBlock: space.s3, borderWidth: 0, backgroundColor: { default: color.surface, ':hover': color.hover }, color: color.text1, fontFamily: 'inherit', fontSize: size.sm, lineHeight: 1.45, textAlign: 'left', cursor: 'pointer' },

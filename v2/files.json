@@ -1,10 +1,10 @@
 {
-  "_index-CfiDXyJj.css": {
-    "file": "assets/index-CfiDXyJj.css",
-    "src": "_index-CfiDXyJj.css"
+  "_index-CPr2hD82.css": {
+    "file": "assets/index-CPr2hD82.css",
+    "src": "_index-CPr2hD82.css"
   },
   "index.html": {
-    "file": "assets/index-BaqF3CtB.js",
+    "file": "assets/index-DnyQLpF9.js",
     "name": "index",
     "src": "index.html",
     "isEntry": true,
@@ -14,11 +14,11 @@
       "src/drops/map.ts"
     ],
     "css": [
-      "assets/index-CfiDXyJj.css"
+      "assets/index-CPr2hD82.css"
     ]
   },
   "src/drops/map.ts": {
-    "file": "assets/map-Dx7IV7sp.js",
+    "file": "assets/map-BWT84aZH.js",
     "name": "map",
     "src": "src/drops/map.ts",
     "isDynamicEntry": true,
@@ -30,7 +30,7 @@
     ]
   },
   "src/screens/Drops.tsx": {
-    "file": "assets/Drops-D-B3B8-y.js",
+    "file": "assets/Drops-D2pnwf2k.js",
     "name": "Drops",
     "src": "src/screens/Drops.tsx",
     "isDynamicEntry": true,
@@ -40,7 +40,7 @@
     ]
   },
   "src/screens/Tasks.tsx": {
-    "file": "assets/Tasks-CGfGyp6f.js",
+    "file": "assets/Tasks-CEsJdnP0.js",
     "name": "Tasks",
     "src": "src/screens/Tasks.tsx",
     "isDynamicEntry": true,

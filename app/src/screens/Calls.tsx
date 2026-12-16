@@ -162,7 +162,8 @@ function WrongSheet({ id, onBack, onClose }: { id: number; onBack: () => void; o
 const streetCache: Record<number, Raw[]> = {}, unitCache: Record<number, Raw[]> = {};
 // 17 Dec: the person page shows the same house side (Hayden: "the information about a lead is separated")
 export const roomsOf = (r: Raw) => ([['bed', r.bedrooms, 'bed'], ['bath', r.baths, 'bath'], ['car', r.cars, 'car']] as [string, number, string][]).filter(x => x[1] > 0);
-export function Home({ r, rooms, noHistory }: { r: Raw; rooms: [string, number, string][]; noHistory?: boolean }) {
+export function Home({ r, rooms, page }: { r: Raw; rooms: [string, number, string][]; page?: boolean }) {
+  const noHistory = page;
   const ph = aerialUrl(r, 640, 440), ev = sales(r), tl = timeline(r), xs = extraFacts(r), id = r.property_id;
   const [street, setStreet] = useState<Raw[] | null>(streetCache[id] || null), [units, setUnits] = useState<Raw[] | null>(unitCache[id] || null), [photoOk, setPhotoOk] = useState(true), [big, setBig] = useState(false);
   // the street photo shows first when Google has one; Street | Aerial switches in place (HAY-58)
@@ -178,8 +179,8 @@ export function Home({ r, rooms, noHistory }: { r: Raw; rooms: [string, number, 
   // same address sold more than once reads as one line, lowest to highest (js/28 merge)
   const merged = (() => { const m = new Map<string, Raw[] & { a?: string }>(); (street || []).forEach(x => { const a = String(x.addr || '').replace(/,.*$/, ''), k = a.toLowerCase().replace(/\s+/g, ' ').trim(); if (!m.has(k)) { const g: Raw[] & { a?: string } = []; g.a = a; m.set(k, g); } m.get(k)!.push(x); }); return [...m.values()]; })();
   const s0 = (r.sales || [])[0], bd = s0 ? s0.d : r.last_sale_date, bp = s0 ? (s0.bulk ? 0 : s0.price) : r.last_sale_price;
-  return <div {...stylex.props(s.right)}>
-    <div {...stylex.props(s.photo)} role="button" tabIndex={0} aria-label={`Photo of ${r.street_address || 'the house'}`} onClick={e => { if (!(e.target as HTMLElement).closest('a') && ph) setBig(true); }} onKeyDown={e => { if (e.key === 'Enter' && ph) setBig(true); }}>
+  return <div {...stylex.props(s.right, page && s.rightPage)}>
+    <div {...stylex.props(s.photo, page && s.photoPage)} role="button" tabIndex={0} aria-label={`Photo of ${r.street_address || 'the house'}`} onClick={e => { if (!(e.target as HTMLElement).closest('a') && ph) setBig(true); }} onKeyDown={e => { if (e.key === 'Enter' && ph) setBig(true); }}>
       {/* 14 Dec: both photos stay loaded and stacked; Street | Aerial fades between them. One shared img made Aerial look broken while the slow aerial downloaded. */}
       {ph && photoOk ? <img src={ph} alt={`Aerial photo of ${r.street_address || 'the house'}`} {...stylex.props(s.photoImg, s.photoLayer, showSv && s.photoHide)} onError={() => setPhotoOk(false)} /> : !sv && <span {...stylex.props(s.photoNone)}><Icon name="house" px={32} /></span>}
       {sv && <img src={sv.url} alt={`Street photo of ${r.street_address || 'the house'}`} {...stylex.props(s.photoImg, s.photoLayer, !showSv && s.photoHide)} />}
@@ -207,7 +208,7 @@ export function Home({ r, rooms, noHistory }: { r: Raw; rooms: [string, number, 
     {!noHistory && ev.length > 0 && <Sec icon="trend" tone="win" title="Sales" n={ev.length}>{ev.slice(0, 5).map((h, i) => <div key={i} {...stylex.props(s.line)}><span {...stylex.props(s.lineMain)}>{h.lab}{h.agency && <span {...stylex.props(s.dim)}> · {h.agency}</span>}</span><span {...stylex.props(s.dim)}>{h.when}</span>
       <span {...stylex.props(s.gain, h.gain.startsWith('+') && s.up, h.gain.startsWith('−') && s.down)}>{h.gain.replace(/\s+in\s.*$/, '')}</span><span {...stylex.props(s.price, h.warn && s.warnT)}>{h.val}</span></div>)}</Sec>}
     {/* one Their street list: other units in the building first, then the street (Hayden, 14 Dec: four sections could not fit) */}
-    {(wantStreet || (units && units.length > 0)) && <Sec icon="house" tone="later" title="Their street">{[
+    {!page && (wantStreet || (units && units.length > 0)) && <Sec icon="house" tone="later" title="Their street">{[
       ...(units || []).slice(0, 6).map((u, i) => <div key={i} {...stylex.props(s.line)}><span {...stylex.props(s.lineMain)}>Unit {u.unit}</span><span {...stylex.props(s.dim)}>{new Date(String(u.d).slice(0, 10) + 'T12:00:00Z').toLocaleDateString('en-AU', { month: 'short', year: 'numeric', timeZone: 'UTC' })}</span><span /><span {...stylex.props(s.price)}>{price2(u.price)}</span></div>),
       ...(!wantStreet ? [] : street === null ? [<span key="w" {...stylex.props(s.dash)}>…</span>] : !merged.length ? (units && units.length ? [] : [<span key="n" {...stylex.props(s.dash)}>No sales lately</span>])
         : merged.slice(0, 6).map(g => { const ps = g.map(x => x.price).filter(Boolean), lo = Math.min(...ps), hi = Math.max(...ps);
@@ -401,6 +402,7 @@ const s = stylex.create({
   tail: { display: 'grid', gridTemplateColumns: '1fr 56px', gap: '2px' },
   skip: { height: '44px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: space.s3, borderWidth: 0, borderRadius: 0, backgroundColor: { default: color.raised, ':hover': color.raised2 }, color: color.text1, fontSize: size.md, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' },
   more: { height: '44px', display: 'grid', placeItems: 'center', borderWidth: 0, borderRadius: radius.control, backgroundColor: { default: color.raised, ':hover': color.raised2 }, color: color.text1, cursor: 'pointer' },
+  rightPage: { borderLeftWidth: 0 }, photoPage: { flexBasis: 'auto', flexGrow: 1 },
   right: { overflow: 'hidden', minHeight: 0, flexGrow: 1, display: 'flex', flexDirection: 'column', backgroundColor: color.bg, borderLeftWidth: '1px', borderLeftStyle: 'solid', borderLeftColor: color.line },
   zoom: { position: 'fixed', inset: 0, zIndex: 70, backgroundColor: color.shade, display: 'grid', placeItems: 'center', cursor: 'zoom-out' },
   zoomImg: { maxWidth: 'calc(100vw - 64px)', maxHeight: 'calc(100vh - 64px)' },

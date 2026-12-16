@@ -3,7 +3,7 @@
 // on the right (the dial screen's house side: photo, rooms, calls, sales, their street). The top bar steps through the
 // list with the arrows or J and K, so the list is never more than a key away.
 import * as stylex from '@stylexjs/stylex';
-import { useEffect, useState, type ReactNode } from 'react';
+import { createContext, useEffect, useState, type ReactNode } from 'react';
 import { color, size, space } from '../tokens.stylex';
 import { Icon } from '../ui/parts';
 import { isDemo, send, type Raw } from '../live';
@@ -24,12 +24,17 @@ export function useHome(pid?: number | null, where?: Raw) {
   useEffect(() => { let gone = false; if (!pid) { setRow(null); return; } if (isDemo()) { setRow(demoRow(pid, where)); return; }
     setRow(cache.get(pid)); loadHome(pid).then(r => { if (!gone) setRow(r); }); return () => { gone = true; }; }, [pid]);   // eslint-disable-line react-hooks/exhaustive-deps
   return row; }
+// History goes on the right under the house (Hayden, 17 Dec); the person's side puts it here
+export const HistSlot = createContext<HTMLElement | null>(null);
 export function PersonPage({ pid, where, children }: { pid?: number | null; where?: Raw; children: ReactNode }) {
-  const row = useHome(pid, where);
-  return <div {...stylex.props(s.page)}>
+  const row = useHome(pid, where), [slot, setSlot] = useState<HTMLElement | null>(null);
+  return <HistSlot.Provider value={slot}><div {...stylex.props(s.page)}>
     <div {...stylex.props(s.left)}>{children}</div>
-    <div {...stylex.props(s.right)}>{row ? <Home r={row} rooms={roomsOf(row)} noHistory /> : row === null ? <div {...stylex.props(s.none)}><Icon name="house" px={32} /><span>No house linked</span></div> : <div {...stylex.props(s.wait)} />}</div>
-  </div>;
+    <div {...stylex.props(s.right)}>
+      <div {...stylex.props(s.house)}>{row ? <Home r={row} rooms={roomsOf(row)} page /> : row === null ? <div {...stylex.props(s.none)}><Icon name="house" px={32} /><span>No house linked</span></div> : <div {...stylex.props(s.wait)} />}</div>
+      <div ref={setSlot} {...stylex.props(s.hist)} />
+    </div>
+  </div></HistSlot.Provider>;
 }
 
 // "3 of 12" with up and down in the top bar; J and K do the same (Linear's keys)
@@ -46,7 +51,9 @@ export function Stepper({ i, n, onGo }: { i: number; n: number; onGo: (to: numbe
 const s = stylex.create({
   page: { display: 'grid', gridTemplateColumns: 'minmax(0,1fr) clamp(340px, 34%, 440px)', height: '100%', minHeight: 0 },
   left: { minWidth: 0, minHeight: 0, overflow: 'auto', display: 'flex', flexDirection: 'column', gap: '2px' },
-  right: { minWidth: 0, minHeight: 0, display: 'flex', flexDirection: 'column' },
+  right: { minWidth: 0, minHeight: 0, display: 'flex', flexDirection: 'column', borderLeftWidth: '1px', borderLeftStyle: 'solid', borderLeftColor: color.line },
+  house: { flexShrink: 0, height: '40%', minHeight: '220px', display: 'flex', flexDirection: 'column' },
+  hist: { flexGrow: 1, minHeight: 0, overflow: 'auto' },   // the history list scrolls inside, like chat
   none: { flexGrow: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: space.s3, color: color.text3, fontSize: size.sm, borderLeftWidth: '1px', borderLeftStyle: 'solid', borderLeftColor: color.line },
   wait: { flexGrow: 1, backgroundColor: color.surface, borderLeftWidth: '1px', borderLeftStyle: 'solid', borderLeftColor: color.line },
   step: { display: 'flex', alignItems: 'center', gap: '2px', marginRight: space.s3 },
