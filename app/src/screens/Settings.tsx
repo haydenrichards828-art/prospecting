@@ -18,6 +18,7 @@ import { PhoneSetup, MacSetup } from './Messages';
 import { IntegrationsPage } from './Integrations';
 import { ImportFile } from '../import/ImportFile';
 import { Id4meSheet } from '../import/Id4me';
+import { CallHistorySheet, useCallHistory } from '../import/CallHistory';
 import { INT, intLoad, onInt, intOnCount } from '../integrations';
 
 type Hue = 'later' | 'bad' | 'win' | 'accent' | 'lead' | 'done' | 'grey' | 'warn';
@@ -35,9 +36,9 @@ function Row({ hue, icon, label, value, on, onClick }: { hue: Hue; icon: string;
 }
 export const Sec = ({ title, children }: { title: string; children: ReactNode }) => <section {...stylex.props(k.sec)}><h3 {...stylex.props(k.sh)}>{title}</h3>{children}</section>;
 
-type Open = '' | 'import' | 'targets' | 'return' | 'health' | 'removed' | 'tpl' | 'sheets' | 'pw' | 'phone' | 'mac' | 'when' | 'groups' | 'id4me';
+type Open = '' | 'import' | 'targets' | 'return' | 'health' | 'removed' | 'tpl' | 'sheets' | 'pw' | 'phone' | 'mac' | 'when' | 'groups' | 'id4me' | 'calls';
 export function SettingsScreen({ onGo }: { onGo: (to: 'booked' | 'scheduled') => void }) {
-  const c = useCalls(), [open, setOpen] = useState<Open>(''), [ad, setAd] = useState(autodial()), [askNode, ask] = useAsk();
+  const ch = useCallHistory(), c = useCalls(), [open, setOpen] = useState<Open>(''), [ad, setAd] = useState(autodial()), [askNode, ask] = useAsk();
   const [pg, setPg] = useState(''), [ov, setOv] = useState<Raw | null>(() => readNow<Raw>('overview') || null), [tpl, setTpl] = useState<Raw[] | null>(() => readNow<Raw>('templates')?.rows || null), [srv, setSrv] = useState<Raw | null>(box.srv), [int, setInt] = useState<Raw | null>(INT.x);
   const loadTpl = () => (isDemo() ? Promise.resolve({ rows: DEMO_TPL }) : cachedRead<Raw>('templates', () => send('templates', {}))).then(t => setTpl(t.rows || [])).catch(() => setTpl(x => x || []));
   useEffect(() => { refreshCalls(); loadTpl();
@@ -80,6 +81,7 @@ export function SettingsScreen({ onGo }: { onGo: (to: 'booked' | 'scheduled') =>
           <Row hue="grey" icon="house" label="Rebuild today's list" onClick={regen} /></Sec>
         <Sec title="Messages">
           <Row hue="accent" icon="phone" label="Connect your phone" value={phTxt} onClick={() => setOpen('phone')} />
+          <Row hue="lead" icon="phone" label="Call history" value={ch ? (ch.connected ? 'From her Mac' : 'Not set up') : ''} onClick={() => setOpen('calls')} />
           <Row hue="accent" icon="msg" label="Connect your Mac" value={srv ? (srv.connected ? 'Connected' : 'Not set up') : 'Check'} onClick={() => setOpen('mac')} />
           <Row hue="accent" icon="clock" label="When messages are delivered" value={whenTxt()} onClick={() => setOpen('when')} />
           <Row hue="done" icon="users" label="Group chats" value="Only when it needs me" onClick={() => setOpen('groups')} /></Sec>
@@ -110,6 +112,7 @@ export function SettingsScreen({ onGo }: { onGo: (to: 'booked' | 'scheduled') =>
     {open === 'sheets' && <SheetsImport onClose={close} />}
     {open === 'import' && <ImportFile onClose={close} />}
     {open === 'id4me' && <Id4meSheet onClose={close} />}
+    {open === 'calls' && <CallHistorySheet onClose={close} />}
     {open === 'pw' && <PasswordSheet onClose={close} />}
     {sheets}
     {open === 'when' && <WhenSheet onClose={close} />}
