@@ -5,7 +5,7 @@
 import { animateIn, animateOut, departing } from '../ui/leave';
 import { LeadTasks } from '../tasks/LeadTasks';
 import * as stylex from '@stylexjs/stylex';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { color, size, space } from '../tokens.stylex';
 import { GroupBar, Panel, PanelTop, Empty, useAsk, ToolButton, Menu, toggleFull, usePanelSize } from '../ui/parts';
 import { DealBlock, PLAB } from '../ui/deal';
@@ -34,13 +34,16 @@ function nextOf(x: Raw): [string, string, '' | 'od' | 'td' | 'q'] { const b = bu
   if (x.stage === 'listed') return ['Call the vendor', late(dueOf(x)), c];
   return [PST[x.stage] ? PST[x.stage][1] : x.stage, day(x[PST[x.stage]?.[2]] || x.updated_at), '']; }
 
+// the list in the order it shows, for the person page's 3 of 12 and J and K (17 Dec)
+export function pipeOrder(all: Raw[], stage: string): Raw[] { const list = all.filter(x => ptab(x.stage) === stage);
+  if (stage === 'sold') return list.slice().sort((a, b) => String(b.sold_at || '').localeCompare(String(a.sold_at || '')));
+  return GN.flatMap((_, i) => list.filter(x => bucket(x) === i).sort((a, b) => +(dueOf(a) || 0) - +(dueOf(b) || 0))); }
 export function PipelineList({ stage, store, pick, setPick }: { stage: 'appraisal' | 'listed' | 'sold'; store: LeadStore; pick: Pick; setPick: (p: Pick) => void }) {
   const [shut, setShut] = useState<Record<string, boolean>>({});
   const pipe = usePipe(), list = pipe.filter(x => ptab(x.stage) === stage);
   const open = (x: Raw) => { const all = store.all(), who = (x.lead_id && all.find(l => l.id === x.lead_id)) || all.find(l => l.property_id === x.property_id) || (x.lead_id && store.more.find(l => l.id === x.lead_id));
     setPick(who ? { lead: who.id, deal: x.property_id } : { deal: x.property_id }); };
-  // wide screen: the first person opens beside the list when you arrive
-  useEffect(() => { if (!pick.deal && !pick.lead && innerWidth >= 1200 && list.length) open(stage === 'sold' ? list[0] : (GN.map((_, i) => list.filter(x => bucket(x) === i)).find(g => g.length) || list)[0]); }, [stage, list.length > 0]);   // eslint-disable-line react-hooks/exhaustive-deps
+  // 17 Dec: nobody opens by themselves any more; on a computer a person fills the screen (PersonPage), so the list shows first
   if (!list.length) return stage === 'appraisal' ? <Empty line="No appraisals yet" action="Start calling" onClick={() => window.dispatchEvent(new CustomEvent('v2tab', { detail: 'calls' }))} />
     : <Empty line={stage === 'sold' ? 'Nothing sold yet' : 'No listings yet'} action="Add" onClick={() => openAdd({ kind: stage })} />;
   const hasNote = list.some(x => x.notes), cols = hasNote ? undefined : p.noNote;
@@ -59,7 +62,7 @@ export function PipelineList({ stage, store, pick, setPick }: { stage: 'appraisa
 }
 
 // a deal with nobody on it (the current app's deal sheet): the deal, its value, make a lead, or delete it
-export function DealPanel({ x, store, onClose, onLead }: { x: Raw; store: LeadStore; onClose: () => void; onLead: (id: number) => void }) {
+export function DealPanel({ x, store, onClose, onLead, page }: { x: Raw; store: LeadStore; onClose: () => void; onLead: (id: number) => void; page?: boolean }) {
   const [wheel, setWheel] = useState<HTMLElement | null>(null), [askNode, ask] = useAsk(), [more, setMore] = useState<HTMLElement | null>(null), full = usePanelSize().full;
   const name = pName(x) || 'Owner unknown', ph = x.lead_phone || x.phone;
   async function makeLead() { if (isDemo()) return toast('Made a lead'); try { const r = await send('make_lead', { property_id: x.property_id }); patchPipe(x.property_id, { lead_id: r.lead_id }); store.refresh(); onLead(r.lead_id); } catch (e) { toast((e as Error).message); } }
@@ -74,9 +77,9 @@ export function DealPanel({ x, store, onClose, onLead }: { x: Raw; store: LeadSt
     toast(`${name} deleted`, { label: 'Undo', run: async () => { try { await send('restore_trash', { id: r.trash_id }); loadPipe(); store.refresh(); animateIn(keys); toast('Brought back'); } catch (e) { toast("Couldn't bring it back. " + (e as Error).message); } } }); }
   async function setAppt(v: string | null) { setWheel(null); if (!v) return; const prev = x.appt_at; patchPipe(x.property_id, { appt_at: v });
     try { if (!isDemo()) await send('set_appt', { property_id: x.property_id, appt_at: v }); toast('Appraisal time saved'); } catch (e) { patchPipe(x.property_id, { appt_at: prev }); toast("Couldn't save that. " + (e as Error).message); } }
-  return <Panel>
-    <PanelTop name={name} role="Seller" status={PLAB[x.stage] || x.stage} statusColor="var(--p-text3)" address={[x.street_address, x.suburb].filter(Boolean).join(', ')} spoke={x.value_est ? 'Worth ' + money2(+x.value_est) : ''} phone={ph ? fmtPh(ph) : ''} onClose={onClose}
-      tools={<><ToolButton icon={full ? 'shrink' : 'grow'} label={full ? 'Make smaller' : 'Full screen'} menu={false} onClick={toggleFull} /><ToolButton icon="more" label="More" onClick={setMore} /></>} />
+  const body = <>
+    <PanelTop noClose={page} name={name} role="Seller" status={PLAB[x.stage] || x.stage} statusColor="var(--p-text3)" address={[x.street_address, x.suburb].filter(Boolean).join(', ')} spoke={x.value_est ? 'Worth ' + money2(+x.value_est) : ''} phone={ph ? fmtPh(ph) : ''} onClose={onClose}
+      tools={<>{!page && <ToolButton icon={full ? 'shrink' : 'grow'} label={full ? 'Make smaller' : 'Full screen'} menu={false} onClick={toggleFull} />}<ToolButton icon="more" label="More" onClick={setMore} /></>} />
     <DealBlock x={x} onBook={setWheel} />
     <LeadTasks address={[x.street_address, x.suburb].filter(Boolean).join(', ')} property_id={x.property_id ?? null} />
     {/* the Person buttons moved into the ⋯ menu at the top, like a lead's panel (Hayden, 14 Dec) */}
@@ -84,8 +87,9 @@ export function DealPanel({ x, store, onClose, onLead }: { x: Raw; store: LeadSt
       onPick={v => { setMore(null); if (v === 'text') openText({ name: pName(x) || '', phone: x.lead_phone || x.phone || '', property_id: x.property_id, lead_id: x.lead_id || null }); else if (v === 'lead') makeLead(); else del(); }} />}
     {wheel && <TimeWheel at={wheel} title="Appraisal time" iso={x.appt_at} label="Save" onClose={() => setWheel(null)} onGo={v => setAppt(v)} onSkip={() => setWheel(null)} />}
     {askNode}
-  </Panel>;
+  </>;
   void telOf; void sydInput; void apptTxt;
+  return page ? body : <Panel>{body}</Panel>;
 }
 
 const p = stylex.create({

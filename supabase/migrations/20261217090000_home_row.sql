@@ -1,0 +1,2 @@
+-- 17 Dec: one home in the same shape as a call list row (rooms, sales, calls, office notes, extra facts), for the person page
+-- (applied with apply_migration "home_row_for_person_page"; see the live definition with pg_get_functiondef('public.home_row(bigint)'::regprocedure))

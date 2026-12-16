@@ -1,7 +1,7 @@
 // Edits (30 Nov): the newer write actions, kept out of the big api function so they can change on their own.
 // set_value: what a home is worth now. set_tags: tags on a lead. delete_lead / delete_pipeline: into the bin first.
 // restore_trash: brings a deleted lead or pipeline entry back. houses: every home on the card drop map (sent only when it changed).
-// house: one home's address for the map popup. blds: house shapes and street numbers for a few map squares. Every action needs a signed in session (x-session).
+// house: one home's address for the map popup. home: one home in full for the person page. blds: house shapes and street numbers for a few map squares. Every action needs a signed in session (x-session).
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
@@ -75,6 +75,12 @@ Deno.serve(async (req) => {
         const { data, error } = await db.rpc("house_info", { p_id: id });
         if (error) throw new Error(error.message);
         return json(data ?? { error: "Not found" });
+      }
+      case "home": {   // 17 Dec: one home for the person page (photo, rooms, sales, calls, office notes), the same shape as a call list row
+        if (!Number.isFinite(id) || id <= 0) return json({ error: "No home given" }, 400);
+        const { data, error } = await db.rpc("home_row", { p_id: id });
+        if (error) throw new Error(error.message);
+        return json({ row: data ?? null });
       }
       case "blds": {
         const cells = (Array.isArray(b.cells) ? b.cells : []).map(String).filter((c: string) => /^-?\d+_-?\d+$/.test(c)).slice(0, 12);

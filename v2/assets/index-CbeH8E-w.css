@@ -1696,6 +1696,10 @@
   grid-template-columns: minmax(0, 1fr) auto auto;
 }
 
+.x16tnkiu:not(#\#):not(#\#):not(#\#) {
+  grid-template-columns: minmax(0, 1fr) clamp(340px, 34%, 440px);
+}
+
 .xcjjqqt:not(#\#):not(#\#):not(#\#) {
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
 }

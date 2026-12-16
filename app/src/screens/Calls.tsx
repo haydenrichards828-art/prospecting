@@ -160,7 +160,9 @@ function WrongSheet({ id, onBack, onClose }: { id: number; onBack: () => void; o
 
 // the home side: photo, facts, history, sales, their street, other units (js/02, 23, 28, 52)
 const streetCache: Record<number, Raw[]> = {}, unitCache: Record<number, Raw[]> = {};
-function Home({ r, rooms }: { r: Raw; rooms: [string, number, string][] }) {
+// 17 Dec: the person page shows the same house side (Hayden: "the information about a lead is separated")
+export const roomsOf = (r: Raw) => ([['bed', r.bedrooms, 'bed'], ['bath', r.baths, 'bath'], ['car', r.cars, 'car']] as [string, number, string][]).filter(x => x[1] > 0);
+export function Home({ r, rooms }: { r: Raw; rooms: [string, number, string][] }) {
   const ph = aerialUrl(r, 640, 440), ev = sales(r), tl = timeline(r), xs = extraFacts(r), id = r.property_id;
   const [street, setStreet] = useState<Raw[] | null>(streetCache[id] || null), [units, setUnits] = useState<Raw[] | null>(unitCache[id] || null), [photoOk, setPhotoOk] = useState(true), [big, setBig] = useState(false);
   // the street photo shows first when Google has one; Street | Aerial switches in place (HAY-58)
