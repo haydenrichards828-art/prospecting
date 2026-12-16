@@ -284,6 +284,10 @@
   border-color: var(--p-onColour);
 }
 
+.xu7o67s:not(#\#):not(#\#) {
+  border-color: var(--p-text3);
+}
+
 .x1dzh6ut:not(#\#):not(#\#) {
   border-color: var(--p-text4);
 }
@@ -556,7 +560,11 @@
   padding-block: 2px;
 }
 
-.x1ltn1kv:not(#\#):not(#\#) {
+.xf4egzd:not(#\#):not(#\#) {
+  padding-block: 3px;
+}
+
+.x12ulsxz:not(#\#):not(#\#), .x1ltn1kv:not(#\#):not(#\#) {
   padding-block: 4px;
 }
 
@@ -2341,6 +2349,10 @@
 
 .xtgyt42:disabled:not(#\#):not(#\#):not(#\#) {
   cursor: default;
+}
+
+.x1lfpgzf:disabled:not(#\#):not(#\#):not(#\#) {
+  opacity: .4;
 }
 
 .xijokvz:disabled:not(#\#):not(#\#):not(#\#) {

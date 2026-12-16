@@ -1,0 +1,8 @@
+{
+  "manifest_version": 3,
+  "name": "Prospect number check",
+  "version": "1.0",
+  "description": "Checks Prospect's call list against iD4me in your own browser and saves a results file for Prospect to import.",
+  "permissions": ["storage"],
+  "content_scripts": [{ "matches": ["https://id4me.me/*"], "js": ["check.js"], "run_at": "document_idle" }]
+}

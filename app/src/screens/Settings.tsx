@@ -17,6 +17,7 @@ import { stopLive } from '../realtime';
 import { PhoneSetup, MacSetup } from './Messages';
 import { IntegrationsPage } from './Integrations';
 import { ImportFile } from '../import/ImportFile';
+import { Id4meSheet } from '../import/Id4me';
 import { INT, intLoad, onInt, intOnCount } from '../integrations';
 
 type Hue = 'later' | 'bad' | 'win' | 'accent' | 'lead' | 'done' | 'grey' | 'warn';
@@ -34,7 +35,7 @@ function Row({ hue, icon, label, value, on, onClick }: { hue: Hue; icon: string;
 }
 export const Sec = ({ title, children }: { title: string; children: ReactNode }) => <section {...stylex.props(k.sec)}><h3 {...stylex.props(k.sh)}>{title}</h3>{children}</section>;
 
-type Open = '' | 'import' | 'targets' | 'return' | 'health' | 'removed' | 'tpl' | 'sheets' | 'pw' | 'phone' | 'mac' | 'when' | 'groups';
+type Open = '' | 'import' | 'targets' | 'return' | 'health' | 'removed' | 'tpl' | 'sheets' | 'pw' | 'phone' | 'mac' | 'when' | 'groups' | 'id4me';
 export function SettingsScreen({ onGo }: { onGo: (to: 'booked' | 'scheduled') => void }) {
   const c = useCalls(), [open, setOpen] = useState<Open>(''), [ad, setAd] = useState(autodial()), [askNode, ask] = useAsk();
   const [pg, setPg] = useState(''), [ov, setOv] = useState<Raw | null>(() => readNow<Raw>('overview') || null), [tpl, setTpl] = useState<Raw[] | null>(() => readNow<Raw>('templates')?.rows || null), [srv, setSrv] = useState<Raw | null>(box.srv), [int, setInt] = useState<Raw | null>(INT.x);
@@ -94,7 +95,8 @@ export function SettingsScreen({ onGo }: { onGo: (to: 'booked' | 'scheduled') =>
           <Row hue="grey" icon="back" label="Old version" onClick={() => { location.href = '../index.html?old=1' + (isDemo() ? '#demo' : ''); }} /></Sec>
         <Sec title="Data">
           <Row hue="warn" icon="plus" label="Import a file" onClick={() => setOpen('import')} />
-          <Row hue="win" icon="plus" label="Import leads from Google Sheets" onClick={() => setOpen('sheets')} /></Sec>
+          <Row hue="win" icon="plus" label="Import leads from Google Sheets" onClick={() => setOpen('sheets')} />
+          <Row hue="lead" icon="phone" label="iD4me check" onClick={() => setOpen('id4me')} /></Sec>
         <Sec title="Account">
           <Row hue="grey" icon="gear" label="Change password" onClick={() => setOpen('pw')} />
           <Row hue="grey" icon="users" label="Sign out" onClick={signOut} /></Sec>
@@ -107,6 +109,7 @@ export function SettingsScreen({ onGo }: { onGo: (to: 'booked' | 'scheduled') =>
     {open === 'tpl' && <TemplatesSheet rows={tpl || []} reload={loadTpl} onClose={close} />}
     {open === 'sheets' && <SheetsImport onClose={close} />}
     {open === 'import' && <ImportFile onClose={close} />}
+    {open === 'id4me' && <Id4meSheet onClose={close} />}
     {open === 'pw' && <PasswordSheet onClose={close} />}
     {sheets}
     {open === 'when' && <WhenSheet onClose={close} />}
