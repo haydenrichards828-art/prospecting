@@ -7,15 +7,15 @@ import { color, size, space } from '../tokens.stylex';
 import { Icon, Back, useAsk } from '../ui/parts';
 import { toast } from '../live';
 import { setSteps, archiveFlow, addFile, removeFile, openFile, saveTpl } from './store';
-import { look, rows, overdue, dueText, dueAt, newId, ago, when, isReady, finished, stageName, type Flow, type Step, type Look, type WFile } from './logic';
-import { Pop, StatusButton, StatusIcon, StatusCell, Avatar, Chip, NameChip, u } from './ui';
+import { look, rows, overdue, lateFlow, dueText, dueAt, newId, ago, when, isReady, finished, stageName, type Flow, type Step, type Look, type WFile } from './logic';
+import { Pop, StatusButton, StatusIcon, StatusCell, Avatar, Chip, NameChip, TaskWhen, u } from './ui';
 import { StepLine, ActLine } from './Line';
 import { EdCtx, type Ed } from './ed';
 import { StepPanel } from './StepPanel';
 
 type View = 'steps' | 'table' | 'chart' | 'files' | 'activity';
 export const health = (f: Flow): { label: string; tone: 'done' | 'bad' | 'warn' | 'ok' } => f.status === 'done' ? { label: 'Done', tone: 'done' }
-  : f.steps.some(s => s.state === 'stuck') ? { label: 'Urgent', tone: 'bad' } : f.steps.some(s => overdue(s, f.steps)) ? { label: 'Overdue', tone: 'warn' } : { label: 'On track', tone: 'ok' };
+  : f.steps.some(s => s.state === 'stuck') ? { label: 'Urgent', tone: 'bad' } : f.steps.some(s => overdue(s, f.steps)) || lateFlow(f) ? { label: 'Late', tone: 'warn' } : { label: 'On track', tone: 'ok' };
 const wide = () => typeof matchMedia !== 'undefined' && matchMedia('(min-width: 900px)').matches;
 function useWide() { const [w, setW] = useState(wide); useEffect(() => { const m = matchMedia('(min-width: 900px)'), f = () => setW(m.matches); m.addEventListener('change', f); return () => m.removeEventListener('change', f); }, []); return w; }
 // the step to show first: stuck, then overdue, then under way, then ready, then the first
@@ -55,6 +55,7 @@ export function FlowView({ f, onBack, openStep, tpl, onSaveTpl, onFull }: { f: F
       <Back onClick={onBack} label={tpl ? 'Back to templates' : 'Back to all workflows'} px={14}>{tpl ? 'Templates' : 'Workflows'}</Back>
       {tpl ? <input {...stylex.props(s.tplName)} value={title} maxLength={80} aria-label="Template name" onChange={e => { setTitle(e.target.value); setDraft(d => ({ ...(d || f), name: e.target.value })); }} />
         : <span {...stylex.props(s.crumbHere)}><b>{F.address || F.name}</b>{F.address && <span {...stylex.props(s.dimT)}>{F.name}</span>}</span>}
+      {!tpl && F.status !== 'done' && <TaskWhen f={F} />}
       <span {...stylex.props(u.grow)} />
       {!tpl && <><StageDots f={F} max={260} /><span {...stylex.props(s.dimT, s.hideI)}>{F.status === 'done' ? 'Finished ' + ago(F.done_at) : `${cur < 0 ? rs.length : cur + 1}/${rs.length}`}</span>
         </>}

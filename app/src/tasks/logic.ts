@@ -31,12 +31,17 @@ export function rows(steps: Step[]): Step[][] {
   const out: Step[][] = []; for (const s of steps) { const n = level(s); (out[n - 1] ||= []).push(s); } return out.filter(Boolean); }
 export const rowOf = (steps: Step[]) => { const m = new Map<string, number>(); rows(steps).forEach((r, i) => r.forEach(s => m.set(s.id, i + 1))); return m; };
 export const progress = (f: Flow) => f.steps.filter(finished).length;
-// due: so many days after the step became ready
-// or, for a step with a date (a booking, or a single task's due date), the end of that day
+// one date per task, never per step (HAY-114, Hayden 16 Dec: no "call everybody by" dates, only when the open home is,
+// so nobody feels rushed). The date sits on the step marked Needs a date, else on a single task's one step, else on the last step.
 export const dateOf = (d: string) => new Date(d.length > 10 ? d : d + 'T12:00:00');
-export const dueAt = (s: Step) => s.date ? new Date(s.date.length > 10 ? s.date : s.date + 'T23:59:00').getTime() : s.due_days && s.ready_at ? +new Date(s.ready_at) + s.due_days * 864e5 : null;
+export const dueAt = (s: Step) => s.date ? new Date(s.date.length > 10 ? s.date : s.date + 'T23:59:00').getTime() : null;
+export const dateStep = (steps: Step[]): Step | undefined => steps.find(x => x.needs_date) || steps.find(x => x.date) || steps[steps.length - 1];
+export const taskDate = (f: Flow): string | undefined => { const x = dateStep(f.steps); return x?.date || f.steps.find(y => y.date)?.date; };
+// late is only ever the whole task: its date has gone and the dated step isn't done
+export const lateFlow = (f: Flow) => { const x = dateStep(f.steps), d = x && dueAt(x); return f.status === 'running' && !!x && !!d && !finished(x) && d < Date.now(); };
 export const stageName = (r: Step[], i: number) => r.find(x => x.stage)?.stage || `Stage ${i + 1}`;
-export const overdue = (s: Step, all: Step[]) => { const d = dueAt(s); return !!d && isReady(look(s, all)) && d < Date.now(); };
+// a step is late only when it is the whole task (a single task); a workflow is late as one (lateFlow)
+export const overdue = (s: Step, all: Step[]) => { const d = dueAt(s); return all.length === 1 && !!d && isReady(look(s, all)) && d < Date.now(); };
 // whole days from today to a date: 0 today, 1 tomorrow, below 0 already gone
 export const dayGap = (t: Date) => { const a = new Date(t), b = new Date(); a.setHours(0, 0, 0, 0); b.setHours(0, 0, 0, 0); return Math.round((+a - +b) / 864e5); };
 const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];

@@ -8,7 +8,7 @@ import { color, size, space } from '../tokens.stylex';
 import { Icon, Bin, useAsk } from '../ui/parts';
 import { toast } from '../live';
 import { startFlow, saveTpl, archiveTpl, B } from './store';
-import { rows, newId, people, ICONS, type Flow, type Step, type Tpl } from './logic';
+import { rows, newId, people, ICONS, dateStep, type Flow, type Step, type Tpl } from './logic';
 import { Modal, Pop, Avatar, Group, WhenPick, whenTxt, u } from './ui';
 
 export function TemplateList({ tpls, onStart, onEdit }: { tpls: Tpl[]; onStart: (t: Tpl) => void; onEdit: (t: Tpl | null) => void }) {
@@ -33,7 +33,7 @@ function Stages({ steps }: { steps: Step[] }) {
     <i {...stylex.props(s.tlDot)} aria-hidden="true" /><span {...stylex.props(s.tlWhen)}>Stage {i + 1}</span>
     {r.map(x => <div key={x.id} {...stylex.props(s.pRow)}><span {...stylex.props(u.rowName)}>{x.name}</span><span {...stylex.props(u.grow)} />
       {x.needs_doc && <span {...stylex.props(s.fileChip)} data-tip="Needs a file" aria-label="Needs a file"><Icon name="clip" px={14} /></span>}
-      {x.due_days ? <span {...stylex.props(s.pMeta)}>{x.due_days === 1 ? '1 day' : `${x.due_days} days`}</span> : null}
+      {x.needs_date && <span {...stylex.props(s.fileChip)} data-tip="Task date" aria-label="Task date"><Icon name="cal" px={14} /></span>}
       {x.who && <span {...stylex.props(s.pMeta, s.pWho)}>{x.who}</span>}</div>)}</div>)}</div>;
 }
 
@@ -42,10 +42,12 @@ export function StartSheet({ tpls, first, at, onClose, onStarted, onEditTpl }: {
   const [t, setT] = useState<Tpl | null>(first || null), [addr, setAddr] = useState(at?.address || ''), [name, setName] = useState(''), [who, setWho] = useState(''), [doc, setDoc] = useState(false), [busy, setBusy] = useState(false);
   const [blank, setBlank] = useState(false), [lines, setLines] = useState(''), [date, setDate] = useState('');
   const single = t?.key === 'task', taskT = tpls.find(x => x.key === 'task');
+  // the whole task's one date (HAY-114): it goes on the step marked Task date, else the last step
+  const withDate = (st: Step[]) => { const d = date && dateStep(st); return d ? st.map(x => x.id === d.id ? { ...x, date } : x) : st; };
   const go = async () => { if (!t || busy) return; if (single && !name.trim()) return toast('Say what needs doing');
     const ls = lines.split('\n').map(x => x.trim()).filter(Boolean); if (blank && (!name.trim() || !ls.length)) return toast('Give it a name and at least one step');
     setBusy(true); const f = await startFlow(t, { name: single || blank ? name.trim() : '', address: addr.trim(), property_id: at?.property_id ?? null,
-      steps: blank ? ls.map((n, i) => ({ id: 's' + i, name: n, who: '', waits: i ? ['s' + (i - 1)] : [] })) : single ? [{ id: 'a', name: name.trim(), who: who.trim(), waits: [], ...(doc ? { needs_doc: true } : {}), ...(date ? { date } : {}) }] : undefined });
+      steps: blank ? withDate(ls.map((n, i) => ({ id: 's' + i, name: n, who: '', waits: i ? ['s' + (i - 1)] : [] }))) : single ? [{ id: 'a', name: name.trim(), who: who.trim(), waits: [], ...(doc ? { needs_doc: true } : {}), ...(date ? { date } : {}) }] : date ? withDate(t.steps) : undefined });
     setBusy(false); if (f) toast(`${f.name} started`); onStarted(f); };
   if (!t) return <Modal title="New" onClose={onClose}>
     {taskT && <button {...stylex.props(s.pick)} onClick={() => { setBlank(true); setT(taskT); }}><span {...stylex.props(s.tIcon, s.tIconGrey)}><Icon name="plus" px={14} /></span><b {...stylex.props(u.rowName)}>Blank workflow</b><span {...stylex.props(u.grow)} /><span {...stylex.props(s.mute)}>Type the steps</span></button>}
@@ -62,8 +64,8 @@ export function StartSheet({ tpls, first, at, onClose, onStarted, onEditTpl }: {
     {single && !blank && <>
       <input {...stylex.props(u.in)} autoFocus value={name} onChange={e => setName(e.target.value)} placeholder="What needs doing" aria-label="Task" maxLength={120} />
       <div {...stylex.props(s.two)}><input {...stylex.props(u.in)} value={who} onChange={e => setWho(e.target.value)} placeholder="Owner" aria-label="Owner" maxLength={40} list="tpl-people" />
-        <button {...stylex.props(u.btn, doc && s.fileOn)} aria-pressed={doc} onClick={() => setDoc(!doc)}><Icon name="clip" px={14} />Needs a file</button></div>
-      <WhenPick date={date || undefined} title="When" onPick={setDate}>{open => <button {...stylex.props(u.btn, !!date && s.fileOn)} aria-label="When" onClick={e => open(e.currentTarget)}><Icon name="cal" px={14} />{date ? whenTxt(date) : 'When'}</button>}</WhenPick></>}
+        <button {...stylex.props(u.btn, doc && s.fileOn)} aria-pressed={doc} onClick={() => setDoc(!doc)}><Icon name="clip" px={14} />Needs a file</button></div></>}
+    <WhenPick date={date || undefined} title="When" onPick={setDate}>{open => <button {...stylex.props(u.btn, !!date && s.fileOn)} aria-label="When" onClick={e => open(e.currentTarget)}><Icon name="cal" px={14} />{date ? whenTxt(date) : 'When'}</button>}</WhenPick>
     <input {...stylex.props(u.in)} autoFocus={!single} value={addr} onChange={e => setAddr(e.target.value)} placeholder="Address" aria-label="Address" maxLength={160} onKeyDown={e => { if (e.key === 'Enter') go(); }} />
     {!single && !blank && <Stages steps={t.steps} />}
     <PeopleList />

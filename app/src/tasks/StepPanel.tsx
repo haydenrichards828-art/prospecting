@@ -10,7 +10,7 @@ import { mo, place } from '../ui/motion';
 import { toast } from '../live';
 import { stepAct, B } from './store';
 import { StepFiles } from './Files';
-import { look, finished, overdue, people, rows, stageName, dateOf, type Flow, type Step, type Check } from './logic';
+import { look, finished, overdue, people, rows, stageName, dateOf, dateStep, type Flow, type Step, type Check } from './logic';
 import { Side, Pop, Avatar, CircleButton, NameChip, CalTile, stepCal, tapStep, LOOK, WhenPick, StepWhen, u } from './ui';
 import { ActLine } from './Line';
 import { StageDots } from './FlowView';
@@ -19,8 +19,11 @@ import { useEd } from './ed';
 export function StepPanel({ f, x, onClose, onOpenFlow, stuckNow, inline, focus, onFull }: { f: Flow; x: Step; onClose: () => void; onOpenFlow?: () => void; stuckNow?: boolean; inline?: boolean; focus?: boolean; onFull?: () => void }) {
   const ed = useEd(), lk = look(x, f.steps), late = overdue(x, f.steps);
   const [menu, setMenu] = useState<{ at: HTMLElement; kind: 'who' | 'waits' } | null>(null), [stuck, setStuck] = useState(!!stuckNow), [reason, setReason] = useState('');
-  const [name, setName] = useState(x.name), [note, setNote] = useState(x.note || ''), [who, setWho] = useState(''), [due, setDue] = useState(x.due_days ? String(x.due_days) : ''), [chk, setChk] = useState('');
+  const [name, setName] = useState(x.name), [note, setNote] = useState(x.note || ''), [who, setWho] = useState(''), [chk, setChk] = useState('');
   const edit = (p: Partial<Step>) => ed.save(f, f.steps.map(y => y.id === x.id ? { ...y, ...p } : y));
+  // one step holds the whole task's date (HAY-114): marking this one moves the date here from the step that had it
+  const dateHere = () => { const was = dateStep(f.steps), on = !x.needs_date, from = was && was.id !== x.id ? was : undefined;
+    ed.save(f, f.steps.map(y => y.id === x.id ? { ...y, needs_date: on || undefined, date: on ? y.date || from?.date : y.date } : on ? { ...y, needs_date: undefined, date: from && y.id === from.id ? undefined : y.date } : y)); };
   const setWhoTo = (v: string) => ed.tpl ? edit({ who: v }) : stepAct(f, x.id, { who: v });
   const waits = (x.waits || []).map(w => f.steps.find(y => y.id === w)).filter(Boolean) as Step[], unlocks = f.steps.filter(y => (y.waits || []).includes(x.id));
   const after = new Set<string>(); const walk = (id: string) => { for (const y of f.steps) if ((y.waits || []).includes(id) && !after.has(y.id)) { after.add(y.id); walk(y.id); } }; walk(x.id);
@@ -73,7 +76,7 @@ export function StepPanel({ f, x, onClose, onOpenFlow, stuckNow, inline, focus, 
     <div {...stylex.props(s.sec)}><div {...stylex.props(s.secHead)}><span {...stylex.props(u.lab)}>Note</span></div>
     <textarea {...stylex.props(s.note)} value={note} rows={1} maxLength={500} placeholder="Add a note" aria-label="Note" onChange={e => setNote(e.target.value)} onBlur={() => { if (note.trim() !== (x.note || '')) ed.tpl ? edit({ note: note.trim() || undefined }) : stepAct(f, x.id, { note: note.trim() }); }} /></div>
     {!ed.tpl && acts.length > 0 && <Sec title="Activity"><ActLine acts={acts} step /></Sec>}
-    <StepDetails x={x} tpl={ed.tpl} edit={edit} due={due} setDue={setDue} onDelete={del} />
+    <StepDetails x={x} tpl={ed.tpl} edit={edit} dateHere={dateHere} onDelete={del} />
     {menu?.kind === 'who' && <WhoPop at={menu.at} names={names} cur={x.who} who={who} setWho={setWho} onPick={setWhoTo} onClose={() => setMenu(null)} />}
     {menu?.kind === 'waits' && <Pop keep at={menu.at} items={can.map(y => ({ v: y.id, label: y.name, on: (x.waits || []).includes(y.id) }))}
       onPick={v => { const on = (x.waits || []).includes(v); edit({ waits: on ? (x.waits || []).filter(i => i !== v) : [...(x.waits || []), v] }); }} onClose={() => setMenu(null)} />}
@@ -93,27 +96,19 @@ function FlowCard({ f, si, rs, onOpenFlow }: { f: Flow; si: number; rs: Step[][]
 }
 
 // Details (HAY-117, Hayden 14 Dec: "make this more functional and higher quality"): flat rows like Files, each a dark
-// tile with its icon, a name and its control on the right. Needs a file and Needs a date fill blue with a tick when on;
-// Due is a joined minus, days, plus. Closed, the header still shows what is set. Open or shut is kept on this device.
+// tile with its icon, a name and its control on the right. Needs a file and Task date fill blue with a tick when on
+// (no Due after ready: HAY-114, a task has one date, steps have none). Closed, the header still shows what is set. Open or shut is kept on this device.
 const DKEY = 'p.stepDetails';
-function StepDetails({ x, tpl, edit, due, setDue, onDelete }: { x: Step; tpl: boolean; edit: (p: Partial<Step>) => void; due: string; setDue: (v: string) => void; onDelete: () => void }) {
+function StepDetails({ x, tpl, edit, dateHere, onDelete }: { x: Step; tpl: boolean; edit: (p: Partial<Step>) => void; dateHere: () => void; onDelete: () => void }) {
   const [open, setOpen] = useState(() => tpl || localStorage.getItem(DKEY) === '1');
   const flip = () => { const o = !open; setOpen(o); try { localStorage.setItem(DKEY, o ? '1' : '0'); } catch { /* private mode */ } };
-  const n = Number(due) || 0, put = (v: number) => { const d = Math.max(0, Math.min(365, v)) || undefined; setDue(d ? String(d) : ''); if (d !== x.due_days) edit({ due_days: d }); };
-  const set = [x.needs_doc && 'File', x.needs_date && 'Date', x.due_days && `${x.due_days} ${x.due_days === 1 ? 'day' : 'days'}`].filter(Boolean).join('  ·  ');
+  const set = [x.needs_doc && 'File', x.needs_date && 'Task date'].filter(Boolean).join('  ·  ');
   return <div {...stylex.props(s.sec)}>
     <button {...stylex.props(s.dHead)} aria-expanded={open} onClick={flip}><span {...stylex.props(u.lab)}>Details</span>
       {!open && set && <span {...stylex.props(s.dSum)}>{set}</span>}<span {...stylex.props(u.grow)} /><span {...stylex.props(s.chev, open && s.chevOpen)}><Icon name="down" px={14} /></span></button>
     {open && <>
       <Need on={!!x.needs_doc} icon="clip" name="Needs a file" tone={s.tFile} onClick={() => edit({ needs_doc: !x.needs_doc || undefined })} />
-      <Need on={!!x.needs_date} icon="cal" name="Needs a date" tone={s.tDate} onClick={() => edit({ needs_date: !x.needs_date || undefined })} />
-      <div {...stylex.props(s.dRow)}><span {...stylex.props(s.dTile, s.tDue)}><Icon name="clock" px={14} /></span><span {...stylex.props(s.dName)}>Due after ready</span>
-        <span role="group" aria-label="Days to do it once ready" {...stylex.props(s.step)}>
-          <button {...stylex.props(s.stepB)} aria-label="One day less" disabled={!n} onClick={() => put(n - 1)}><b {...stylex.props(s.minus)} /></button>
-          <label {...stylex.props(s.stepV)}><input {...stylex.props(s.stepIn)} inputMode="numeric" value={due} placeholder="None" aria-label="Days to do it once ready" style={{ width: due ? `${Math.max(1, due.length)}ch` : '4.2ch' }}
-            onChange={e => setDue(e.target.value.replace(/\D/g, '').slice(0, 3))} onBlur={() => put(Number(due) || 0)} onKeyDown={e => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur(); if (e.key === 'ArrowUp') { e.preventDefault(); put(n + 1); } if (e.key === 'ArrowDown') { e.preventDefault(); put(n - 1); } }} />
-            {!!due && <span {...stylex.props(s.stepU)}>{n === 1 ? 'day' : 'days'}</span>}</label>
-          <button {...stylex.props(s.stepB)} aria-label="One day more" disabled={n >= 365} onClick={() => put(n + 1)}><Icon name="plus" px={14} /></button></span></div>
+      <Need on={!!x.needs_date} icon="cal" name="Task date" tone={s.tDate} onClick={dateHere} />
       <button {...stylex.props(s.dRow, s.dBtn, s.dDel)} onClick={onDelete}><span {...stylex.props(s.dTile, s.tDel)}><Icon name="bin" px={14} /></span><span {...stylex.props(s.dName)}>Delete step</span></button>
     </>}</div>;
 }

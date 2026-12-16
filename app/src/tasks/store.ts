@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { isDemo, isNet, newOp, overlayFlows, queue, send, toast, type Raw } from '../live';
 import { keep, snap } from '../sync';
-import { finished, look, overdue, type Act, type Flow, type Step, type Tpl, type WFile } from './logic';
+import { finished, look, overdue, lateFlow, type Act, type Flow, type Step, type Tpl, type WFile } from './logic';
 
 export const B: { tpls: Tpl[]; flows: Flow[]; loaded: boolean; error: string } = { tpls: [], flows: [], loaded: false, error: '' };
 // 14 Dec, the device copy: workflows and templates are saved on every change and shown straight away next time
@@ -47,7 +47,7 @@ const demoFlows = (): Flow[] => {
   const day = (n: number) => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10);
   const l = mk(11, DEMO_T[0], '1 Example St, Thirroul', 4, ['a', 'c'], { a: { files: [{ path: '11/a/agreement.pdf', name: 'Agency agreement.pdf', type: 'application/pdf', size: 312e3, at: ago(3) }] }, b: { ready_at: ago(4) }, c: { date: day(-2), files: [{ path: '11/c/quote.pdf', name: 'Photographer quote.pdf', type: 'application/pdf', size: 184e3, at: ago(4) }, { path: '11/c/styling.docx', name: 'Styling list for the vendor.docx', size: 41e3, at: ago(4) },
     { path: '11/c/front.jpg', name: 'Front of house.jpg', type: 'image/jpeg', size: 2.4e6, at: ago(3) }, { path: '11/c/plan.pdf', name: 'Floor plan draft 2.pdf', type: 'application/pdf', size: 1.1e6, at: ago(3) }, { path: '11/c/invoice.xlsx', name: 'Photo invoice.xlsx', size: 22e3, at: ago(2) }] }, d: { state: 'doing', checks: [{ id: 'c1', name: 'Pick the board size', done: true }, { id: 'c2', name: 'Vendor approves the proof' }, { id: 'c3', name: 'Book the install' }] }, f: { state: 'doing' } });
-  const o = mk(12, DEMO_T[4], '7 Sample Rd, Austinmer', 2, ['a'], { d: { state: 'stuck', reason: 'A frames are at the other office' }, b: { who: 'Priya' } });
+  const o = mk(12, DEMO_T[4], '7 Sample Rd, Austinmer', 2, ['a'], { d: { state: 'stuck', reason: 'A frames are at the other office' }, b: { who: 'Priya' }, e: { date: day(3) } });
   const s = mk(13, DEMO_T[3], '3 Demo Pl, Bulli', 1, []);
   const a = mk(14, DEMO_T[1], '22 Sample Rd, Woonona', 3, ['a'], { b: { ready_at: ago(3) }, c: { date: day(4) } });
   const d = mk(15, DEMO_T[5], '2/5 Demo Ave, Woonona', 5, []); const dd = demoSave(d, [{ id: 'a', name: 'Call the strata manager', who: 'Hayden', waits: [], state: 'done', done_at: ago(3) }]);
@@ -69,8 +69,8 @@ export function useBoards() { const [, t] = useState(0);
     if (!poll) poll = window.setInterval(() => { if (document.visibilityState === 'visible' && !isDemo()) loadBoards(); }, 60e3);
     return () => { subs.delete(f); }; }, []);
   return B; }
-// overdue and stuck steps, for the red count beside Tasks in the sidebar
-export const alerts = () => B.flows.filter(f => f.status === 'running').reduce((n, f) => n + f.steps.filter(s => s.state === 'stuck' || overdue(s, f.steps)).length, 0);
+// overdue and stuck steps and late workflows, for the red count beside Tasks in the sidebar
+export const alerts = () => B.flows.filter(f => f.status === 'running').reduce((n, f) => n + f.steps.filter(s => s.state === 'stuck' || overdue(s, f.steps)).length + (lateFlow(f) ? 1 : 0), 0);
 
 const put = (w: Flow) => { const i = B.flows.findIndex(x => x.id === w.id); B.flows = i >= 0 ? B.flows.map(x => x.id === w.id ? w : x) : [w, ...B.flows]; tell(); };
 async function call(action: string, body: Raw): Promise<Flow | null> {

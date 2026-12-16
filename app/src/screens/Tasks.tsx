@@ -8,8 +8,8 @@ import { color, size, space } from '../tokens.stylex';
 import { Icon, Back, Skeleton, Empty } from '../ui/parts';
 import { useBoards, PENDING, saveTpl, startFlow, reassignAll } from '../tasks/store';
 import { toast } from '../live';
-import { look, isReady, overdue, holding, finished, dueAt, dayGap, type Flow, type Step, type Tpl } from '../tasks/logic';
-import { Tabs, Group, CircleButton, NameChip, StepWho, StepWhen, cx, CircleArt, stepCal, Avatar, Pop, WhenPick, whenTxt, u } from '../tasks/ui';
+import { look, isReady, overdue, holding, finished, dueAt, dayGap, dateStep, type Flow, type Step, type Tpl } from '../tasks/logic';
+import { Tabs, Group, CircleButton, NameChip, StepWho, StepWhen, TaskWhen, cx, CircleArt, stepCal, Avatar, Pop, WhenPick, whenTxt, u } from '../tasks/ui';
 import { FlowView, health, StageDots } from '../tasks/FlowView';
 import { StepPanel } from '../tasks/StepPanel';
 import { StartSheet } from '../tasks/Templates';
@@ -102,8 +102,9 @@ export function TaskRow({ f, s: x, onOpen, noWho, leaving, fresh }: { f: Flow; s
 function MyTasks({ items, onOpen, searching, flows, onOpenFlow, one }: { items: X[]; onOpen: (x: X) => void; searching?: boolean; flows: Flow[]; onOpenFlow: (f: Flow) => void; one?: boolean }) {
   const [shut, setShut] = useKept<string>('dp_tshut2', 'waiting,done'), closed = new Set(searching ? [] : shut.split(','));
   const toggle = (k: string) => { const n = new Set(closed); if (n.has(k)) n.delete(k); else n.add(k); setShut([...n].join(',')); };
-  const soon = (a: X, b: X) => (dueAt(a.s) ?? 9e15) - (dueAt(b.s) ?? 9e15), run = items.filter(x => x.f.status === 'running');
-  // by when (HAY-114, Hayden 14 Dec: "they should never need to hesitate"): what's late, what's for today, then the rest
+  const due = (x: X) => { const d = x.f.steps.length > 1 ? dateStep(x.f.steps) : undefined; return dueAt(x.s) ?? (d && !finished(d) ? dueAt(d) : null) ?? 9e15; }, soon = (a: X, b: X) => due(a) - due(b), run = items.filter(x => x.f.status === 'running');
+  // by when (HAY-114, Hayden 14 Dec: "they should never need to hesitate"): what's late, what's for today, then the rest.
+  // Only a whole task has a date (16 Dec), so a workflow's steps sit in To do, the ones whose task comes soonest first.
   const bad = run.filter(x => x.lk === 'stuck' || overdue(x.s, x.f.steps)).sort(soon), ready = run.filter(x => isReady(x.lk) && !overdue(x.s, x.f.steps)).sort(soon);
   const isToday = (x: X) => { const d = dueAt(x.s); return d != null && dayGap(new Date(d)) <= 0; }, today = ready.filter(isToday), later = ready.filter(x => !isToday(x));
   const waiting = run.filter(x => x.lk === 'waiting'), done = items.filter(x => x.s.state === 'done' && x.s.done_at && Date.now() - +new Date(x.s.done_at) < 30 * 864e5).sort((a, b) => +new Date(b.s.done_at!) - +new Date(a.s.done_at!));
@@ -120,7 +121,7 @@ function MyTasks({ items, onOpen, searching, flows, onOpenFlow, one }: { items: 
   useEffect(() => { was.current = new Map(openList.flatMap(([g, xs]) => xs.map((x, i) => [key(x), { g, i }] as const)));
     if (!going.current.size) return; const next = Math.min(...[...going.current.values()].map(v => v.until)), id = setTimeout(() => wake(n => n + 1), Math.max(0, next - Date.now()) + 20); return () => clearTimeout(id); });
   const groups: { k: string; label: string; n: number; xs: (X & { out?: boolean })[] | Flow[]; bad?: boolean }[] = [{ k: 'bad', label: 'Late', n: bad.length, xs: shown.get('bad')!, bad: true }, { k: 'today', label: 'Today', n: today.length, xs: shown.get('today')! },
-    { k: 'later', label: 'Coming up', n: later.length, xs: shown.get('later')! }, { k: 'flows', label: 'Workflows', n: fs.length, xs: fs }, { k: 'waiting', label: 'Waiting', n: waiting.length, xs: waiting }, { k: 'done', label: 'Done', n: done.length, xs: done }].filter(g => g.xs.length);
+    { k: 'later', label: 'To do', n: later.length, xs: shown.get('later')! }, { k: 'flows', label: 'Workflows', n: fs.length, xs: fs }, { k: 'waiting', label: 'Waiting', n: waiting.length, xs: waiting }, { k: 'done', label: 'Done', n: done.length, xs: done }].filter(g => g.xs.length);
   if (!groups.length) return <div {...stylex.props(u.empty)}>{searching ? 'No tasks match' : 'Nothing here'}</div>;
   return <div {...stylex.props(s.list)}>{groups.map(g => <div key={g.k} {...stylex.props(s.fold)}>
     <Group label={g.label} n={g.n} bad={g.bad} open={!closed.has(g.k)} onToggle={() => toggle(g.k)} />
@@ -149,6 +150,7 @@ function FlowBlock({ f, onOpen }: { f: Flow; onOpen: () => void }) {
       <span {...stylex.props(s.fbNext)}>{f.status === 'done' ? 'All done' : next.length ? next.slice(0, 2).map(x => x.name).join(', ') + (next.length > 2 ? ` +${next.length - 2}` : '') : ''}</span>
     </div>
     <span {...stylex.props(s.fbFaces)}>{owners.slice(0, 4).map(o => <span key={o} data-tip={o} {...stylex.props(s.fbFace)}><Avatar name={o} px={20} /></span>)}</span>
+    {f.status !== 'done' && <TaskWhen short f={f} />}
     <span {...stylex.props(s.fbCount)}>{done}/{all}</span>
   </div>;
 }

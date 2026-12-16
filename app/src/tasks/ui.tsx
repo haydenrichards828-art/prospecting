@@ -8,7 +8,7 @@ import { color, size, space } from '../tokens.stylex';
 import { Icon } from '../ui/parts';
 import { mo, place } from '../ui/motion';
 import { addFile, stepAct, setSteps, B } from './store';
-import { dueText, dueAt, fill, look, overdue, type Flow, type Look, type Step , dateOf, dayGap, people } from './logic';
+import { dueText, dueAt, fill, look, overdue, lateFlow, dateStep, type Flow, type Look, type Step , dateOf, dayGap, people } from './logic';
 import { toast } from '../live';
 // stylex reads these from this file (it can't follow plain constants imported from elsewhere); same values as ui/motion.ts
 const MOVE = '@media (prefers-reduced-motion: no-preference)', EASE = 'cubic-bezier(0.23, 1, 0.32, 1)';
@@ -104,14 +104,21 @@ export function StepWho({ f, s, onPick, short }: { f: Flow; s: Step; onPick?: (w
   const names = [...new Set([...people(B.flows).map(p => p.who), 'Agent', 'Associate', ...(s.who ? [s.who] : [])])].sort();
   return <><span {...stylex.props(u.whoCol, short && u.whoShort)}><NameChip name={s.who} onClick={setAt} short={short} /></span>{at && <Pop at={at} onClose={() => setAt(null)} onPick={v => { const w = v === '*' ? '' : v; if (onPick) onPick(w); else stepAct(f, s.id, { who: w }); }}
     items={[{ v: '*', label: 'Anyone', icon: <Avatar px={18} />, on: !s.who }, ...names.map(n => ({ v: n, label: n, icon: <Avatar name={n} px={18} />, on: n === s.who }))]} />}</>; }
+// one date per task (HAY-114, 16 Dec): in a workflow only the step that holds the task's date shows one; the rest keep the
+// column empty so rows still line up
 export function StepWhen({ f, s, onPick, short }: { f: Flow; s: Step; onPick?: (d: string) => void; short?: boolean }) {
-  const d = dueAt(s), k = look(s, f.steps), late = overdue(s, f.steps);
+  if (f.steps.length > 1 && !s.needs_date && !s.date) return short ? <span {...stylex.props(u.when, u.whenShort, u.whenGap)} aria-hidden="true" /> : null;
+  return <StepWhenBtn f={f} s={s} onPick={onPick} short={short} />; }
+// the whole task's date, for the top of a workflow
+export const TaskWhen = ({ f, short }: { f: Flow; short?: boolean }) => { const x = dateStep(f.steps); return x ? <StepWhenBtn f={f} s={x} short={short} /> : null; };
+function StepWhenBtn({ f, s, onPick, short }: { f: Flow; s: Step; onPick?: (d: string) => void; short?: boolean }) {
+  const d = dueAt(s), k = look(s, f.steps), late = overdue(s, f.steps) || (f.steps.length > 1 && lateFlow(f) && dateStep(f.steps) === s);
   // Today and Tomorrow in words (HAY-114, Hayden 14 Dec: no hesitating); the weekday is the part a phone drops
   const t = s.date ? dateOf(s.date) : d ? new Date(d) : null, near = t ? dayGap(t) : 99, hm = s.date && s.date.length > 10 && t ? ' ' + t.toLocaleTimeString('en-AU', { hour: 'numeric', minute: '2-digit' }).replace(' ', '').replace(':00', '').toLowerCase() : '';
   const wk = t && near > 1 ? t.toLocaleDateString('en-AU', { weekday: 'short' }) + ' ' : '', rest = !t ? '' : near === 0 ? 'Today' + hm : near === 1 ? 'Tomorrow' + hm : t.toLocaleDateString('en-AU', { day: 'numeric', month: 'short' }) + hm, txt = wk + rest;
   const shown = s.date || (d ? new Date(d - 6e4).toLocaleDateString('en-CA') : undefined);
   return <WhenPick date={shown} title="Pick the date" onPick={v => onPick ? onPick(v) : setSteps(f, f.steps.map(y => y.id === s.id ? { ...y, date: v } : y))}>
-    {open => <button {...cx(stylex.props(u.when, !txt && u.whenNone, k === 'done' && u.whenDone, short && u.whenShort, short && !txt && u.whenShortNone), txt ? '' : 'hv')} aria-label={txt ? 'Date ' + txt : 'Add a date'} data-tip={txt ? 'Change the date' : 'Add a date'} onClick={e => { e.stopPropagation(); open(e.currentTarget); }}>
+    {open => <button {...cx(stylex.props(u.when, !txt && u.whenNone, k === 'done' && u.whenDone, short && u.whenShort, short && !txt && u.whenShortNone), txt ? '' : 'hv')} aria-label={txt ? 'Date ' + txt : 'Add a date'} data-tip={txt ? 'Change the date' : f.steps.length > 1 ? 'Add a date for the whole task' : 'Add a date'} onClick={e => { e.stopPropagation(); open(e.currentTarget); }}>
       {short && txt ? <span {...stylex.props(u.wkShort)}><Icon name="cal" px={14} /></span> : <Icon name="cal" px={14} />}{txt ? <span {...stylex.props(u.whenVal, k === 'done' && u.whenDone, late && u.whenLateVal)}>{short ? <><span {...stylex.props(u.wkShort)}>{wk}</span>{rest}</> : txt}</span> : <span {...stylex.props(short && u.wkShort)}>Add a date</span>}</button>}</WhenPick>; }
 export const stepCal = (f: Flow, s: Step) => { const d = dueAt(s); if (!d) return null; const k = look(s, f.steps);
   return <CalTile d={s.date ? dateOf(s.date) : d} tone={k === 'done' ? 'done' : overdue(s, f.steps) ? 'late' : s.date ? 'booked' : undefined} />; };
@@ -183,7 +190,7 @@ export const Chip = ({ icon, children, tone }: { icon?: string; children: ReactN
 // one step as a Linear issue row: status, name, then on the right where it is, who, and when it's due
 export function StepRow({ f, s, place, on, onOpen }: { f: Flow; s: Step; place?: boolean; on?: boolean; onOpen: () => void }) {
   const lk = look(s, f.steps), late = overdue(s, f.steps), waits = (s.waits || []).filter(w => { const x = f.steps.find(y => y.id === w); return x && x.state !== 'done' && x.state !== 'skipped'; }).length;
-  const due = lk === 'done' ? '' : late ? 'Overdue' : dueText(s).replace(/^due /, '');
+  const due = lk === 'done' || f.steps.length > 1 ? '' : late ? 'Overdue' : dueText(s).replace(/^due /, '');
   return <div role="button" tabIndex={0} {...stylex.props(u.row, on && u.rowOn)} onClick={onOpen} onKeyDown={e => { if (e.key === 'Enter') onOpen(); }}>
     <StatusButton f={f} s={s} />
     <span {...stylex.props(u.rowName, (lk === 'waiting' || lk === 'skipped') && u.faint, lk === 'skipped' && u.struck)}>{s.name}</span>
@@ -247,6 +254,7 @@ export const u = stylex.create({
   when: { display: 'inline-flex', alignItems: 'center', gap: space.s3, height: '28px', width: '136px', paddingInline: space.s3, flexShrink: 0, borderWidth: 0, borderRadius: 0, backgroundColor: { default: color.raised, ':hover': color.raised2 }, color: color.text3, fontSize: size.sm, fontFamily: 'inherit', whiteSpace: 'nowrap', cursor: 'pointer', fontVariantNumeric: 'tabular-nums' },
   whenVal: { color: color.text1, fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis' },
   whenLateVal: { color: color.late },
+  whenGap: { backgroundColor: { default: 'transparent', ':hover': 'transparent' }, cursor: 'default' },
   whenNone: { color: color.text3 }, whenDone: { color: color.text3 }, whenLate: { color: color.late, display: 'inline-flex' },
   cal: { width: '34px', flexShrink: 0, display: 'inline-flex', flexDirection: 'column', textAlign: 'center', backgroundColor: color.raised, borderWidth: 0, padding: 0, fontFamily: 'inherit', color: color.text1, overflow: 'hidden' },
   calBtn: { cursor: 'pointer', backgroundColor: { default: color.raised, ':hover': color.raised2 } },
