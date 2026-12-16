@@ -14,6 +14,8 @@ import { type LeadStore, type Raw, toast, isDemo } from '../live';
 import { handOver } from '../handover';
 import { DetailsForm, TYPES, type Det } from '../ui/details';
 import { NotesPanel } from '../ui/notes';
+import { HistFilter, callExtras, saleExtras, useHistKind } from '../ui/history';
+import { useHome } from './PersonPage';
 import { Matches } from '../ui/matches';
 import { matchesFor, newMatches, hasCriteria, pitch, smsLink, type Match } from '../matches';
 import { TimeframeEdit, TextEdit, PriceEdit, BuyEdit, showMoney, type BuyRaw } from '../ui/factedit';
@@ -245,6 +247,8 @@ export function LeadPanel({ l, store, onClose: close, ctx, onOpen, page }: { l: 
       sms={r1.phone ? m => smsLink(r1.phone, pitch(r1, m.t)) : undefined} onNo={noToHome} /></div>}
       </Section>}
   </>;
+  // the person page's History: their calls and the office's notes from the home, with their notes (17 Dec)
+  const home = useHome(page ? (pid ?? (isDemo() ? 900 + l.id : null)) : null, { street_address: l.address, suburb: l.suburb }), [hk, setHk] = useHistKind();
   const body = <>
     <PanelTop noClose={page} name={l.name} role={l.role} status={stage[1]} statusColor={stage[2]} address={[l.address, l.suburb].filter(Boolean).join(", ")} spoke={l.spoke} phone={l.phone} followUp={fuLabel} tags={l.tags} onClose={onClose}
       acts={{ extra: l.role !== 'Buyer' && (!deal || deal.stage === 'appraisal') && <TopChip icon="house" label="Appraisal" value={ap.t} onClick={apTap} />,   /* not on a listing or a sale (Hayden, 14 Dec) */ onStatus: at => setMenu({ at, kind: 'stage' }), onRole: at => setMenu({ at, kind: 'role' }), onFollowUp: at => setMenu({ at, kind: 'fu' }), onTag: at => setMenu({ at, kind: 'tag' }), onRemoveTag: removeTag }} tools={<>{!page && <ToolButton icon={full ? 'shrink' : 'grow'} label={full ? 'Make smaller' : 'Full screen'} menu={false} onClick={toggleFull} />}<ToolButton icon="pencil" label="Edit their details" menu={false} on={editing} onClick={() => setEditing(x => !x)} /><ToolButton icon="send" label="Hand over or refer" onClick={at => setMenu({ at, kind: 'pass' })} /></>} />
@@ -258,7 +262,9 @@ export function LeadPanel({ l, store, onClose: close, ctx, onOpen, page }: { l: 
     {buySec}
     <div {...stylex.props(bw.gap)} />
     <LeadTasks address={[l.address, l.suburb].filter(Boolean).join(', ')} property_id={store?.raw(l.id)?.property_id ?? null} />
-    <Section title="Notes"><NotesPanel notes={l.notes || []} urls={urls} onAdd={addNote} onEdit={editNote} onDelete={deleteNote} onFiles={addFiles} onRemoveFile={removeFile} /></Section>
+    {page ? <Section title="History" aside={<HistFilter k={hk} set={setHk} />}>
+        <NotesPanel top notes={hk === 'all' || hk === 'notes' ? l.notes || [] : []} extra={[...(hk === 'all' || hk === 'calls' ? callExtras(home) : []), ...(hk === 'all' || hk === 'sales' ? saleExtras(home) : [])]} urls={urls} onAdd={addNote} onEdit={editNote} onDelete={deleteNote} onFiles={addFiles} onRemoveFile={removeFile} /></Section>
+      : <Section title="Notes"><NotesPanel notes={l.notes || []} urls={urls} onAdd={addNote} onEdit={editNote} onDelete={deleteNote} onFiles={addFiles} onRemoveFile={removeFile} /></Section>}
     {menu?.kind === 'fu' && <TimeWheel at={menu.at} title="Follow up" auto iso={fuDay && fuTime ? sydToISO(`${fuDay}T${fuTime.slice(0, 5)}`) : undefined} day={fuDay && !fuTime ? fuDay : undefined}
       onClose={() => setMenu(null)} onGo={v => setFollowUp(v.slice(0, 10), v.slice(11, 16))} />}
     {menu?.kind === 'appt' && <TimeWheel at={menu.at} title={`Appraisal with ${l.name.split(/\s*(?:&| and )\s*/)[0].split(' ')[0]}`} iso={deal?.appt_at} onClose={() => setMenu(null)} onGo={book} onSkip={() => book(null)} />}

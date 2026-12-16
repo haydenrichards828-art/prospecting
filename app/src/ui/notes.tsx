@@ -16,6 +16,8 @@ const s = stylex.create({
   meta: { display: 'flex', alignItems: 'center', gap: space.s3, height: '24px' },
   dot: { width: '6px', height: '6px', borderRadius: '3px', backgroundColor: color.accentText, flexShrink: 0 },
   when: { fontSize: size.xs, fontWeight: 600, color: color.text3, flexGrow: 1 },
+  year: { fontSize: size.xs, fontWeight: 600, color: color.text3, paddingTop: space.s3, paddingBottom: space.s1, paddingInline: space.s4 },
+  lab: { fontSize: size.sm, color: color.accentText }, edge: { boxShadow: `inset 3px 0 0 ${color.accent}` }, whenH: { marginLeft: 0 },
   thumbs: { display: 'flex', flexWrap: 'wrap', gap: space.s1 },
   thumb: { position: 'relative', width: '64px', height: '64px', backgroundColor: color.raised, display: 'block' },
   img: { width: '64px', height: '64px', objectFit: 'cover', display: 'block' },
@@ -70,31 +72,25 @@ function Files({ files, urls, onRemove }: { files: NoteFile[]; urls: Record<stri
 }
 function pick(go: (fs: FileList) => void) { const i = document.createElement('input'); i.type = 'file'; i.accept = 'image/*,application/pdf'; i.multiple = true; i.onchange = () => i.files && go(i.files); i.click(); }
 
-export function NotesPanel({ notes, urls = {}, onAdd, onEdit, onDelete, onFiles, onRemoveFile }: { notes: Note[]; urls?: Record<string, string>; onAdd: (body: string) => Promise<boolean>; onEdit: (n: Note, body: string) => Promise<boolean>; onDelete: (n: Note) => void;
-  onFiles: (files: FileList | File[], typed: string, note?: Note) => Promise<boolean>; onRemoveFile: (n: Note, f: NoteFile) => void }) {
+// extra: other things that happened (calls, office notes) slotted in by date; top: the note box first (the person page's History, 17 Dec)
+export type Extra = { iso: string | null; key: string; node: ReactNode };
+export function NotesPanel({ notes, urls = {}, onAdd, onEdit, onDelete, onFiles, onRemoveFile, extra, top }: { notes: Note[]; urls?: Record<string, string>; onAdd: (body: string) => Promise<boolean>; onEdit: (n: Note, body: string) => Promise<boolean>; onDelete: (n: Note) => void;
+  onFiles: (files: FileList | File[], typed: string, note?: Note) => Promise<boolean>; onRemoveFile: (n: Note, f: NoteFile) => void; extra?: Extra[]; top?: boolean }) {
   const [over, setOver] = useState(false);
   async function files(fs: FileList | File[], n?: Note) { const typed = n ? '' : draft.trim(); if (!n) setDraft(''); const ok = await onFiles(fs, typed, n); if (!ok && !n) setDraft(typed); }
   const [draft, setDraft] = useState(''), [edit, setEdit] = useState<{ key: string; body: string } | null>(null), [all, setAll] = useState(false), [busy, setBusy] = useState(false);
   const key = (n: Note, i: number) => String(n.id ?? 'x' + i);
-  const shown = all ? notes : notes.slice(0, 3);
+  const t = (x: string | null | undefined) => x ? Date.parse(x) || 0 : 0;
+  // a note with only a short date ("29 Nov", the demo) is put in this year, or last year if that's still to come
+  const nt = (n: Note) => { if (n.iso) return t(n.iso); const y = new Date().getFullYear(), d = Date.parse(`${n.at} ${y}`); return isNaN(d) ? Date.now() : d > Date.now() + 864e5 ? Date.parse(`${n.at} ${y - 1}`) : d; };
+  const merged: (Note | Extra)[] = extra ? [...notes, ...extra].sort((a, b) => ('node' in b ? t(b.iso) : nt(b)) - ('node' in a ? t(a.iso) : nt(a))) : notes;
+  const lim = extra ? 8 : 3, shown = all ? merged : merged.slice(0, lim);
   // 14 Dec: a note you've just added slides in at the top; notes already there when the panel opened don't move
   const seen = useRef<Set<string> | null>(null); if (!seen.current) seen.current = new Set(notes.map(n => n.body));
   async function add() { const b = draft.trim(); if (!b || busy) return; setBusy(true); setDraft(''); const ok = await onAdd(b); if (!ok) setDraft(b); setBusy(false); }
   async function save(n: Note) { if (!edit) return; const b = edit.body.trim(); if (b === (n.body || '').trim()) { setEdit(null); return; } setEdit(null); const ok = await onEdit(n, b); if (!ok) setEdit({ key: String(n.id), body: b }); }
   const saveKey = (go: () => void, stop?: () => void) => (e: React.KeyboardEvent) => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); go(); } if (e.key === 'Escape' && stop) { e.preventDefault(); stop(); } };
-  return <div {...stylex.props(s.list)}>
-    {shown.map((n, i) => { const k = key(n, i), on = edit?.key === k;
-      return <div key={k} {...stylex.props(s.item, !seen.current!.has(n.body) && mo.row)}>
-        <span {...stylex.props(s.meta)}><i {...stylex.props(s.dot)} /><span {...stylex.props(s.when)}>{n.at}</span>
-          {n.id != null && !on && <><button {...stylex.props(s.tool)} aria-label="Add a photo or file to this note" data-tip="Add a photo or file" onClick={() => pick(fs => files(fs, n))}><Icon name="clip" px={14} /></button><button {...stylex.props(s.tool)} aria-label="Edit note" data-tip="Edit note" onClick={() => setEdit({ key: k, body: n.body })}><Icon name="pencil" px={14} /></button>
-            <Bin small onClick={() => onDelete(n)} label="Delete note" px={14} /></>}</span>
-        {on ? <><Grow value={edit!.body} onChange={v => setEdit({ key: k, body: v })} label="Edit note" autoFocus onKey={saveKey(() => save(n), () => setEdit(null))} />
-          <div {...stylex.props(s.bar)}><button {...stylex.props(s.btn, s.grey)} onClick={() => setEdit(null)}>Cancel</button><button {...stylex.props(s.btn, s.blue)} onClick={() => save(n)}>Save</button></div></>
-          : n.body.trim() && <span {...stylex.props(s.body)}>{withPhones(n.body)}</span>}
-        {!!n.files?.length && <Files files={n.files} urls={urls} onRemove={f => onRemoveFile(n, f)} />}
-      </div>; })}
-    {!all && notes.length > 3 && <button {...stylex.props(s.more)} onClick={() => setAll(true)}>Show {notes.length - 3} earlier note{notes.length - 3 > 1 ? 's' : ''}</button>}
-    <div {...stylex.props(s.compose, over && s.drop)} onDragOver={e => { if ([...e.dataTransfer.types].includes('Files')) { e.preventDefault(); setOver(true); } }}
+  const compose = <div {...stylex.props(s.compose, over && s.drop)} onDragOver={e => { if ([...e.dataTransfer.types].includes('Files')) { e.preventDefault(); setOver(true); } }}
       onDragLeave={e => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setOver(false); }} onDrop={e => { setOver(false); if (e.dataTransfer.files.length) { e.preventDefault(); files(e.dataTransfer.files); } }}
       onPaste={e => { const fs = [...e.clipboardData.files]; if (fs.length) { e.preventDefault(); files(fs); } }}>
       {/* one box (Hayden, 13 Dec: it looked like two mismatched pieces): the words, the clip and, once there is text, a blue Save
@@ -102,6 +98,25 @@ export function NotesPanel({ notes, urls = {}, onAdd, onEdit, onDelete, onFiles,
       <div {...stylex.props(s.composeRow)}><Grow value={draft} onChange={setDraft} label="Add a note" onKey={saveKey(add, () => setDraft(''))} plain />
         <button {...stylex.props(s.clip)} aria-label="Add a photo or file" data-tip="Photo or file" onClick={() => pick(fs => files(fs))}><Icon name="clip" px={16} /></button>
         {draft.trim() && <button {...stylex.props(s.send)} aria-label="Save note" data-tip="Save note" onClick={add}><Icon name="check" px={16} /></button>}</div>
-    </div>
+    </div>;
+  const renderNote = (n: Note, k: string, on: boolean) => <div key={k} {...stylex.props(s.item, !!extra && s.edge, !seen.current!.has(n.body) && mo.row)}>
+        <span {...stylex.props(s.meta)}>{extra ? <><b {...stylex.props(s.lab)}>Note</b><span {...stylex.props(s.when, s.whenH)}>{n.at}</span></> : <><i {...stylex.props(s.dot)} /><span {...stylex.props(s.when)}>{n.at}</span></>}
+          {n.id != null && !on && <><button {...stylex.props(s.tool)} aria-label="Add a photo or file to this note" data-tip="Add a photo or file" onClick={() => pick(fs => files(fs, n))}><Icon name="clip" px={14} /></button><button {...stylex.props(s.tool)} aria-label="Edit note" data-tip="Edit note" onClick={() => setEdit({ key: k, body: n.body })}><Icon name="pencil" px={14} /></button>
+            <Bin small onClick={() => onDelete(n)} label="Delete note" px={14} /></>}</span>
+        {on ? <><Grow value={edit!.body} onChange={v => setEdit({ key: k, body: v })} label="Edit note" autoFocus onKey={saveKey(() => save(n), () => setEdit(null))} />
+          <div {...stylex.props(s.bar)}><button {...stylex.props(s.btn, s.grey)} onClick={() => setEdit(null)}>Cancel</button><button {...stylex.props(s.btn, s.blue)} onClick={() => save(n)}>Save</button></div></>
+          : n.body.trim() && <span {...stylex.props(s.body)}>{withPhones(n.body)}</span>}
+        {!!n.files?.length && <Files files={n.files} urls={urls} onRemove={f => onRemoveFile(n, f)} />}
+      </div>;
+  return <div {...stylex.props(s.list)}>
+    {top && compose}
+    {shown.map((x, i) => { const yr = extra ? new Date('node' in x ? t(x.iso) : nt(x)).getFullYear() : 0, prev = i && extra ? shown[i - 1] : null,
+        py = prev ? new Date('node' in prev ? t(prev.iso) : nt(prev)).getFullYear() : new Date().getFullYear();
+      // a year line where the year changes, so the calls around each sale read together (Hayden, 17 Dec)
+      const line = extra && yr !== py && <div key={'y' + yr + i} {...stylex.props(s.year)}>{yr}</div>;
+      if ('node' in x) return [line, <div key={x.key}>{x.node}</div>]; const n = x, k = key(n, i), on = edit?.key === k;
+      return [line, renderNote(n, k, on)]; })}
+    {!all && merged.length > lim && <button {...stylex.props(s.more)} onClick={() => setAll(true)}>Show {merged.length - lim} earlier{extra ? '' : ' note' + (merged.length - lim > 1 ? 's' : '')}</button>}
+    {!top && compose}
   </div>;
 }

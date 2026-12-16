@@ -162,7 +162,7 @@ function WrongSheet({ id, onBack, onClose }: { id: number; onBack: () => void; o
 const streetCache: Record<number, Raw[]> = {}, unitCache: Record<number, Raw[]> = {};
 // 17 Dec: the person page shows the same house side (Hayden: "the information about a lead is separated")
 export const roomsOf = (r: Raw) => ([['bed', r.bedrooms, 'bed'], ['bath', r.baths, 'bath'], ['car', r.cars, 'car']] as [string, number, string][]).filter(x => x[1] > 0);
-export function Home({ r, rooms }: { r: Raw; rooms: [string, number, string][] }) {
+export function Home({ r, rooms, noHistory }: { r: Raw; rooms: [string, number, string][]; noHistory?: boolean }) {
   const ph = aerialUrl(r, 640, 440), ev = sales(r), tl = timeline(r), xs = extraFacts(r), id = r.property_id;
   const [street, setStreet] = useState<Raw[] | null>(streetCache[id] || null), [units, setUnits] = useState<Raw[] | null>(unitCache[id] || null), [photoOk, setPhotoOk] = useState(true), [big, setBig] = useState(false);
   // the street photo shows first when Google has one; Street | Aerial switches in place (HAY-58)
@@ -197,14 +197,14 @@ export function Home({ r, rooms }: { r: Raw; rooms: [string, number, string][] }
       {/* Value cell removed (Hayden, 14 Dec) */}
       {xs.map(([l, v, sub, hot]) => <div key={l} {...stylex.props(s.cell)}><span {...stylex.props(s.cellL)}>{l}</span><b {...stylex.props(s.cellV)}>{v}</b>{sub && <em {...stylex.props(s.cellS, hot && s.hot)}>{sub}</em>}</div>)}
     </div>
-    <Sec icon="phone" tone="accent" title="History" n={tl.length}>
+    {!noHistory && <Sec icon="phone" tone="accent" title="History" n={tl.length}>
       {r.callback && r.notes && <div {...stylex.props(s.ev)}><i {...stylex.props(s.evBar, s.later)} /><span {...stylex.props(s.evHead)}><b {...stylex.props(s.laterT)}>Call back note</b><span {...stylex.props(s.dim)}>{dayMon(r.callback_at)}</span></span><span {...stylex.props(s.evText)}>{r.notes}</span></div>}
       {tl.slice(0, 5).map((e, i) => <div key={i} {...stylex.props(s.ev)}><i {...stylex.props(s.evBar, e.mine ? s[(TONE[e.o || ''] || 'nothing') as 'nothing'] : s.office)} />
         <span {...stylex.props(s.evHead)}><b {...stylex.props(e.mine ? s[(TONE[e.o || ''] || 'nothing') + 'T' as 'nothingT'] : s.officeT)}>{e.mine ? (LABEL[e.o || ''] || e.o) + ((e.n || 1) > 1 ? ` ×${e.n}` : '') : e.who || 'Dignam'}</b>
           <span {...stylex.props(s.dim)}>{e.mine ? `You · ${(e.n || 1) > 1 ? 'latest ' : ''}${whenShort(e.at)}` : whenShort(e.at)}</span></span>{e.text && <span {...stylex.props(s.evText)}>{e.text}</span>}</div>)}
       {!tl.length && !(r.callback && r.notes) && <span {...stylex.props(s.dash)}>No calls yet</span>}
-    </Sec>
-    {ev.length > 0 && <Sec icon="trend" tone="win" title="Sales" n={ev.length}>{ev.slice(0, 5).map((h, i) => <div key={i} {...stylex.props(s.line)}><span {...stylex.props(s.lineMain)}>{h.lab}{h.agency && <span {...stylex.props(s.dim)}> · {h.agency}</span>}</span><span {...stylex.props(s.dim)}>{h.when}</span>
+    </Sec>}
+    {!noHistory && ev.length > 0 && <Sec icon="trend" tone="win" title="Sales" n={ev.length}>{ev.slice(0, 5).map((h, i) => <div key={i} {...stylex.props(s.line)}><span {...stylex.props(s.lineMain)}>{h.lab}{h.agency && <span {...stylex.props(s.dim)}> · {h.agency}</span>}</span><span {...stylex.props(s.dim)}>{h.when}</span>
       <span {...stylex.props(s.gain, h.gain.startsWith('+') && s.up, h.gain.startsWith('−') && s.down)}>{h.gain.replace(/\s+in\s.*$/, '')}</span><span {...stylex.props(s.price, h.warn && s.warnT)}>{h.val}</span></div>)}</Sec>}
     {/* one Their street list: other units in the building first, then the street (Hayden, 14 Dec: four sections could not fit) */}
     {(wantStreet || (units && units.length > 0)) && <Sec icon="house" tone="later" title="Their street">{[

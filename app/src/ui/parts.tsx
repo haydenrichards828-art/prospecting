@@ -257,7 +257,7 @@ export function PanelTop({ name, role, status, statusColor, address, spoke, phon
 }
 // section headings like the dial screen's: a small solid colour tile with an icon, then a bold white title (Hayden, 14 Dec)
 const SEC_ICON: Record<string, [string, 'lead' | 'win' | 'later' | 'accent' | 'nothing']> = { Appraisal: ['house', 'win'], Listing: ['star', 'later'], Sale: ['tag', 'win'], 'What we know': ['user', 'lead'], Selling: ['tag', 'later'], Buying: ['house', 'win'],
-  Tasks: ['check', 'accent'], Notes: ['msg', 'nothing'], 'Matching Dignam homes': ['house', 'later'], 'Their details': ['pencil', 'accent'] };
+  Tasks: ['check', 'accent'], Notes: ['msg', 'nothing'], History: ['phone', 'accent'], 'Matching Dignam homes': ['house', 'later'], 'Their details': ['pencil', 'accent'] };
 export const Section = ({ title, aside, children }: { title: string; aside?: ReactNode; children: ReactNode }) => { const ic = SEC_ICON[title];
   return <section {...stylex.props(p.section)}><div {...stylex.props(p.secHead)}><span {...stylex.props(p.secTitle, !!ic && p.secTitleOn)}>{ic && <i {...stylex.props(p.secTile, p['st_' + ic[1] as 'st_lead'])}><Icon name={ic[0]} px={14} /></i>}{title}</span>{aside && <span {...stylex.props(p.secAside)}>{aside}</span>}</div>{children}</section>; };
 // how many of the four facts are known: a row of small blocks filling in, then the count (Hayden's taste: progress as blocks)

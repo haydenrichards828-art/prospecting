@@ -10,6 +10,11 @@
   inherits: false
 }
 
+@property --x-color {
+  syntax: "*";
+  inherits: false
+}
+
 @keyframes x1tbvpe3-B {
   0% {
     opacity: .4;
@@ -1336,6 +1341,10 @@
 
 .xuzzcma:not(#\#):not(#\#):not(#\#) {
   color: var(--p-winText);
+}
+
+.x14rh7hd:not(#\#):not(#\#):not(#\#) {
+  color: var(--x-color);
 }
 
 .xntwwlm:not(#\#):not(#\#):not(#\#) {
@@ -3047,6 +3056,10 @@
 
 .xiz41ja:not(#\#):not(#\#):not(#\#):not(#\#) {
   margin-left: -6px;
+}
+
+.xj3b58b:not(#\#):not(#\#):not(#\#):not(#\#) {
+  margin-left: 0;
 }
 
 .xlkl3t5:not(#\#):not(#\#):not(#\#):not(#\#) {

@@ -18,13 +18,17 @@ export function loadHome(pid: number): Promise<Raw | null> {
   if (!wait.has(pid)) wait.set(pid, send('home', { id: pid }, { fn: 'edits' }).then(x => { cache.set(pid, x.row || null); return x.row || null; }).catch(() => null).finally(() => wait.delete(pid)));
   return wait.get(pid)!; }
 
-export function PersonPage({ pid, where, children }: { pid?: number | null; where?: Raw; children: ReactNode }) {
+// one home in the call list's shape; undefined while it loads, null when there's none
+export function useHome(pid?: number | null, where?: Raw) {
   const [row, setRow] = useState<Raw | null | undefined>(() => !pid ? null : isDemo() ? demoRow(pid, where) : cache.get(pid));
   useEffect(() => { let gone = false; if (!pid) { setRow(null); return; } if (isDemo()) { setRow(demoRow(pid, where)); return; }
     setRow(cache.get(pid)); loadHome(pid).then(r => { if (!gone) setRow(r); }); return () => { gone = true; }; }, [pid]);   // eslint-disable-line react-hooks/exhaustive-deps
+  return row; }
+export function PersonPage({ pid, where, children }: { pid?: number | null; where?: Raw; children: ReactNode }) {
+  const row = useHome(pid, where);
   return <div {...stylex.props(s.page)}>
     <div {...stylex.props(s.left)}>{children}</div>
-    <div {...stylex.props(s.right)}>{row ? <Home r={row} rooms={roomsOf(row)} /> : row === null ? <div {...stylex.props(s.none)}><Icon name="house" px={32} /><span>No house linked</span></div> : <div {...stylex.props(s.wait)} />}</div>
+    <div {...stylex.props(s.right)}>{row ? <Home r={row} rooms={roomsOf(row)} noHistory /> : row === null ? <div {...stylex.props(s.none)}><Icon name="house" px={32} /><span>No house linked</span></div> : <div {...stylex.props(s.wait)} />}</div>
   </div>;
 }
 
