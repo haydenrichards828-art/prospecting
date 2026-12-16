@@ -58,3 +58,7 @@ svg[data-ic="copy"].ic-done .ic-ok { opacity: 1; }
   :is(button, a, [role="button"], [role="menuitem"]):is(:hover, :focus-visible) svg[data-ic="send"] path { transform: translate(1.5px, -1.5px); }
   :is(button, a, [role="button"], [role="menuitem"]):is(:hover, :focus-visible) svg[data-ic="plus"] path { transform: rotate(90deg); }
 }
+
+/* 16 Dec: Base UI menus and pop ups. A menu above its button grows upwards; the highlighted item (pointer or arrow keys) is lit */
+[data-side="top"] { --pop-dy: 4px; }
+[role="menuitem"][data-highlighted] { background-color: var(--p-raised2) !important; outline: none; }   /* StyleX rules carry :not(#\#) x3, so this needs !important */

@@ -6,7 +6,7 @@ import * as stylex from '@stylexjs/stylex';
 import { useState, type ReactNode } from 'react';
 import { color, size, space, motion } from '../tokens.stylex';
 import { Icon } from '../ui/parts';
-import { mo, place } from '../ui/motion';
+import { Anchored } from '../ui/float';
 import { toast } from '../live';
 import { stepAct, B } from './store';
 import { StepFiles } from './Files';
@@ -121,11 +121,10 @@ const Sec = ({ title, add, children }: { title: string; add?: () => void; childr
 
 // who does it: pick from the team list, or type a name
 function WhoPop({ at, names, cur, who, setWho, onPick, onClose }: { at: HTMLElement; names: string[]; cur?: string; who: string; setWho: (v: string) => void; onPick: (v: string) => void; onClose: () => void }) {
-  const pos = place(at.getBoundingClientRect(), 260, Math.min((names.length + 1) * 34 + 60, 320));
-  return <><div {...stylex.props(u.popShade)} onClick={onClose} /><div role="menu" {...stylex.props(u.pop, mo.pop)} style={{ ...pos, width: 260 }}>
-    <div {...stylex.props(s.whoIn)}><input {...stylex.props(u.in)} autoFocus value={who} placeholder="Type a name" aria-label="Type a name" maxLength={40} onChange={e => setWho(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && who.trim()) { onPick(who.trim()); setWho(''); onClose(); } if (e.key === 'Escape') { e.stopPropagation(); onClose(); } }} /></div>
+  return <Anchored at={at} onClose={onClose} label="Who does it" width={260} xs={u.pop}>
+    <div {...stylex.props(s.whoIn)}><input {...stylex.props(u.in)} autoFocus value={who} placeholder="Type a name" aria-label="Type a name" maxLength={40} onChange={e => setWho(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && who.trim()) { onPick(who.trim()); setWho(''); onClose(); } }} /></div>
     {[{ v: '', label: 'Anyone' }, ...names.filter(n => !who || n.toLowerCase().includes(who.toLowerCase())).map(n => ({ v: n, label: n }))].map(x => <button key={x.v || '_'} role="menuitem" {...stylex.props(u.popItem)} onClick={() => { onPick(x.v); onClose(); }}>
-      <Avatar name={x.v || undefined} /><span {...stylex.props(u.popLab)}>{x.label}</span>{(cur || '') === x.v && <Icon name="check" px={14} />}</button>)}</div></>;
+      <Avatar name={x.v || undefined} /><span {...stylex.props(u.popLab)}>{x.label}</span>{(cur || '') === x.v && <Icon name="check" px={14} />}</button>)}</Anchored>;
 }
 
 const s = stylex.create({

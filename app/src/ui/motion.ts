@@ -16,7 +16,7 @@ export const EASE = 'cubic-bezier(0.23, 1, 0.32, 1)';
 export const MOVE = '@media (prefers-reduced-motion: no-preference)';
 
 export const mo = stylex.create({
-  pop: { animationName: { default: fade, [MOVE]: popIn }, animationDuration: { default: '120ms', [MOVE]: '150ms' }, animationTimingFunction: EASE, transformOrigin: 'top left' },
+  pop: { animationName: { default: fade, [MOVE]: popIn }, animationDuration: { default: '120ms', [MOVE]: '150ms' }, animationTimingFunction: EASE, transformOrigin: 'var(--transform-origin, top left)' },   // Base UI sets --transform-origin to the side touching the button
   toast: { animationName: { default: fade, [MOVE]: toastIn }, animationDuration: '180ms', animationTimingFunction: EASE },
   panel: { animationName: { default: fade, [MOVE]: panelIn }, animationDuration: '220ms', animationTimingFunction: EASE },
   row: { animationName: { default: fade, [MOVE]: rowIn }, animationDuration: '220ms', animationTimingFunction: EASE },

@@ -1,14 +1,13 @@
 // Small pickers that open under a button in the lead panel: when to follow up, and adding a tag.
 // Follow up as the current app has it (js/87-lead-head.js): quick days, any date, an optional time; "No time" keeps just the day.
-import { mo, place } from './motion';
 import * as stylex from '@stylexjs/stylex';
 import { Icon } from './parts';
 import { useEffect, useRef, useState } from 'react';
 import { color, size, space } from '../tokens.stylex';
+import { Anchored } from './float';
 
 const s = stylex.create({
-  shade: { position: 'fixed', inset: 0, zIndex: 49 },
-  pop: { position: 'fixed', zIndex: 50, width: '300px', padding: space.s3, backgroundColor: color.raised, display: 'flex', flexDirection: 'column', gap: space.s2 },
+  pop: { width: '300px', padding: space.s3, backgroundColor: color.raised, display: 'flex', flexDirection: 'column', gap: space.s2 },
   title: { fontSize: size.xs, fontWeight: 600, color: color.text2, paddingInline: space.s1 },
   quick: { display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: space.s1 },
   q: { height: '36px', borderWidth: 0, backgroundColor: { default: color.surface, ':hover': color.hover }, color: color.text1, fontSize: size.sm, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' },
@@ -36,11 +35,8 @@ const s = stylex.create({
 });
 
 // w: a wider drop (Stock filters); it lines up with the button's right edge and never runs off a phone screen
-export function Pop({ at, onClose, children, label, w }: { at: HTMLElement; onClose: () => void; children: React.ReactNode; label: string; w?: number }) {
-  const wd = w ? Math.min(w, innerWidth - 16) : 300, pos = place(at.getBoundingClientRect(), wd, 300, { right: !!w });
-  return <><div {...stylex.props(s.shade)} onClick={onClose} />
-    <div role="dialog" aria-label={label} {...stylex.props(s.pop, mo.pop)} style={{ ...pos, width: wd }} onKeyDown={e => { if (e.key === 'Escape') { e.stopPropagation(); onClose(); } }}>{children}</div></>;
-}
+export const Pop = ({ at, onClose, children, label, w }: { at: HTMLElement; onClose: () => void; children: React.ReactNode; label: string; w?: number }) =>
+  <Anchored at={at} onClose={onClose} label={label} width={w || 300} align={w ? 'end' : 'start'} xs={s.pop}>{children}</Anchored>;
 
 const TZ = 'Australia/Sydney';
 export const dayKey = (n: number) => { const d = new Date(Date.now() + n * 864e5); return d.toLocaleDateString('en-CA', { timeZone: TZ }); };

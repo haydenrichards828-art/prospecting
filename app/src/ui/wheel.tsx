@@ -4,10 +4,10 @@
 // Follow ups use it with no buttons: it saves when you click away or press Enter (Escape closes without saving).
 // Appraisals add No time and one blue button that says what it will book.
 import * as stylex from '@stylexjs/stylex';
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { color, size, space } from '../tokens.stylex';
 import { Icon } from './parts';
-import { mo, place } from './motion';
+import { Anchored } from './float';
 import { sydInput, sydToISO } from '../pipe';
 
 const ROW = 36, DAYS = 120, MINS = [0, 15, 30, 45];
@@ -17,8 +17,8 @@ const dayTxt = (k: string) => { const [y, m, d] = k.split('-').map(Number); retu
 const hl = (h: number, mi: number) => (h % 12 || 12) + (mi ? ':' + pad(mi) : '') + (h < 12 ? 'am' : 'pm');
 
 const s = stylex.create({
-  shade: { position: 'fixed', inset: 0, zIndex: 49 },
-  box: { position: 'fixed', zIndex: 50, display: 'flex', flexDirection: 'column', gap: space.s1, padding: space.s3, backgroundColor: color.raised },
+  box: { padding: space.s3, backgroundColor: color.raised },
+  inner: { display: 'flex', flexDirection: 'column', gap: space.s1 },
   wheels: { position: 'relative', display: 'flex', gap: '2px', height: '180px', backgroundColor: color.side, overflow: 'hidden' },
   band: { position: 'absolute', left: 0, right: 0, top: '72px', height: '36px', backgroundColor: color.selected, pointerEvents: 'none' },
   col: { position: 'relative', flex: '1', overflowY: 'auto', scrollSnapType: 'y mandatory', scrollbarWidth: 'none', outline: 'none',
@@ -64,7 +64,7 @@ export function TimeWheel({ at, title, iso, day, auto, fresh, past, allDay, labe
     vr.current = n; setV(n); }
   const save = () => { const x = local(); if (auto && !fresh && x === first.current) return onClose(); onGo(x); };
 
-  useLayoutEffect(() => { cols.forEach((_, c) => els.current[c]?.scrollTo({ top: idx(c) * ROW })); }, []);   // eslint-disable-line react-hooks/exhaustive-deps
+  useLayoutEffect(() => { const go = () => cols.forEach((_, c) => els.current[c]?.scrollTo({ top: idx(c) * ROW })); go(); const r = requestAnimationFrame(go); return () => cancelAnimationFrame(r); }, []);   // again a frame later: Base UI lays the pop up out after it mounts   // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { const k = (e: KeyboardEvent) => { const n = ({ ArrowUp: -1, ArrowDown: 1 } as Record<string, number>)[e.key];
       if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); onClose(); }
       else if (e.key === 'Enter') { e.preventDefault(); e.stopImmediatePropagation(); save(); }
@@ -78,12 +78,11 @@ export function TimeWheel({ at, title, iso, day, auto, fresh, past, allDay, labe
     el.addEventListener('wheel', w, { passive: false }); return () => el.removeEventListener('wheel', w); }); return () => offs.forEach(f => f()); }, []);   // eslint-disable-line react-hooks/exhaustive-deps
 
   // under the button, centred on it; above it when there's no room below
-  const [pos, setPos] = useState<CSSProperties>({ left: -9999, top: 0 }), W = 336;
-  useLayoutEffect(() => { setPos(place(at.getBoundingClientRect(), W, boxRef.current?.offsetHeight || 260, { centre: true, gap: 6 })); }, [at]);
+  const W = 336;
 
   const [d, h, mi] = v as [string, number, number];
-  return <><div {...stylex.props(s.shade)} onPointerDown={() => auto ? save() : onClose()} />
-    <div ref={boxRef} role="dialog" aria-label={title} {...stylex.props(s.box, mo.pop)} style={{ ...pos, width: W }}>
+  return <Anchored at={at} onClose={onClose} onOutside={() => auto ? save() : onClose()} label={title} width={W} align="center" gap={6} xs={s.box}>
+    <div ref={boxRef} {...stylex.props(s.inner)}>
       <div {...stylex.props(s.wheels)}><i {...stylex.props(s.band)} />
         {cols.map((c, ci) => <div key={c.name} ref={el => { els.current[ci] = el; }} role="listbox" aria-label={c.name} tabIndex={0} {...stylex.props(s.col, ci === 0 && s.day, ci === 1 && allDay && s.hourWide, ci > 1 && +h < 0 && s.off)}
           onScroll={e => pick(ci, Math.round(e.currentTarget.scrollTop / ROW))}>
@@ -92,6 +91,6 @@ export function TimeWheel({ at, title, iso, day, auto, fresh, past, allDay, labe
       {!auto && <div {...stylex.props(s.bar)}>
         {onSkip && <button {...stylex.props(s.btn, s.skip)} aria-label="Book it, no time yet" data-tip="Book it, add the time later" onClick={() => onSkip(d)}><Icon name="skip" px={16} />No time</button>}
         <button {...stylex.props(s.btn, s.go)} onClick={save}><Icon name="check" px={16} />{label} {dayTxt(d)}, {hl(+h, +mi)}</button></div>}
-    </div></>;
+    </div></Anchored>;
 }
 export const toISO = sydToISO;

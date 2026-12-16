@@ -6,7 +6,10 @@ import * as stylex from '@stylexjs/stylex';
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { color, size, space } from '../tokens.stylex';
 import { Icon } from '../ui/parts';
-import { mo, place } from '../ui/motion';
+import { mo } from '../ui/motion';
+import { Anchored } from '../ui/float';
+import { Menu as BMenu } from '@base-ui/react/menu';
+import { Dialog } from '@base-ui/react/dialog';
 import { addFile, stepAct, setSteps, B } from './store';
 import { dueText, dueAt, fill, look, overdue, lateFlow, dateStep, type Flow, type Look, type Step , dateOf, dayGap, people } from './logic';
 import { toast } from '../live';
@@ -64,14 +67,13 @@ export function CircleButton({ f, s, px = 20 }: { f: Flow; s: Step; px?: number 
 }
 function StatusMenu({ at, f, s, onClose }: { at: HTMLElement; f: Flow; s: Step; onClose: () => void }) {
   const k = look(s, f.steps), cur = k === 'needsfile' || k === 'ready' || k === 'waiting' ? 'open' : k, [why, setWhy] = useState<string | null>(null);
-  const w = 260, pos = place(at.getBoundingClientRect(), w, 300);
   const pick = (v: string) => { if (v === cur && v !== 'stuck') return onClose();
     if (v === 'stuck') return setWhy(s.reason || '');
     if (v === 'done' && s.needs_doc && !(s.files || []).length) { onClose(); return pickThen(f, s); }
     stepAct(f, s.id, { state: v }); onClose(); };
-  useEffect(() => { const key = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.stopPropagation(); onClose(); } else if (why === null && /^[1-5]$/.test(e.key)) { e.preventDefault(); pick(STATES[+e.key - 1].v); } };
+  useEffect(() => { const key = (e: KeyboardEvent) => { if (why === null && /^[1-5]$/.test(e.key)) { e.preventDefault(); pick(STATES[+e.key - 1].v); } };
     addEventListener('keydown', key, true); return () => removeEventListener('keydown', key, true); });
-  return <><div {...stylex.props(u.popShade)} onClick={e => { e.stopPropagation(); onClose(); }} /><div role="menu" aria-label="Change status" {...stylex.props(u.pop, mo.pop, u.stMenu)} style={{ ...pos, width: w }} onClick={e => e.stopPropagation()} onKeyDown={e => e.stopPropagation()}>
+  return <Anchored at={at} onClose={onClose} label="Change status" role="menu" width={260} xs={[u.pop, u.stMenu]} stop>
     {why === null ? <>
       <div {...stylex.props(u.stHead)}>{k === 'waiting' ? 'Waiting for the stage before' : 'Change status'}</div>
       {STATES.map((x, i) => <button key={x.v} role="menuitemradio" aria-checked={cur === x.v} {...stylex.props(u.popItem, cur === x.v && u.stOn)} onClick={() => pick(x.v)}>
@@ -80,7 +82,7 @@ function StatusMenu({ at, f, s, onClose }: { at: HTMLElement; f: Flow; s: Step; 
       <input {...stylex.props(u.in)} autoFocus value={why} maxLength={200} placeholder="Why is it urgent" aria-label="Why is it urgent" onChange={e => setWhy(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') { stepAct(f, s.id, { state: 'stuck', reason: why.trim() }); onClose(); } }} />
       <div {...stylex.props(u.stuckRow)}><button {...stylex.props(u.btn)} onClick={() => setWhy(null)}>Back</button><span {...stylex.props(u.grow)} />
         <button {...stylex.props(u.btn, u.btnBadFill)} onClick={() => { stepAct(f, s.id, { state: 'stuck', reason: why.trim() }); onClose(); }}>Urgent</button></div></div>}
-  </div></>;
+  </Anchored>;
 }
 // a person as a name chip with their initial (Hayden's pick, 13 Dec)
 export const NameChip = ({ name, onClick, short }: { name?: string; onClick?: (el: HTMLElement) => void; short?: boolean }) => {
@@ -205,26 +207,32 @@ export function StepRow({ f, s, place, on, onOpen }: { f: Flow; s: Step; place?:
 }
 
 // a side panel over the right of the page, like Linear's issue peek
+// 16 Dec: Side and Modal sit on Base UI's Dialog (focus kept inside and given back after, Escape closes the top one only)
+const keepFocus = (box: { current: HTMLElement | null }) => () => box.current?.contains(document.activeElement) ? false : box.current;
 export function Side({ children, onClose, label }: { children: ReactNode; onClose: () => void; label: string }) {
-  useEffect(() => { const k = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.stopPropagation(); onClose(); } }; addEventListener('keydown', k, true); return () => removeEventListener('keydown', k, true); }, [onClose]);
-  return <><div {...stylex.props(u.sideShade)} onClick={onClose} /><aside role="dialog" aria-label={label} {...stylex.props(u.side)}>{children}</aside></>;
+  const box = useRef<HTMLDivElement>(null);
+  return <Dialog.Root open modal onOpenChange={o => { if (!o) onClose(); }}><Dialog.Portal><Dialog.Backdrop {...stylex.props(u.sideShade)} />
+    <Dialog.Popup ref={box} aria-label={label} initialFocus={keepFocus(box)} render={<aside />} {...stylex.props(u.side, u.noRing)}>{children}</Dialog.Popup></Dialog.Portal></Dialog.Root>;
 }
 // a centred box for starting a workflow and building templates
 export function Modal({ title, onClose, children, foot, wide }: { title: string; onClose: () => void; children: ReactNode; foot?: ReactNode; wide?: boolean }) {
-  useEffect(() => { const k = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.stopPropagation(); onClose(); } }; addEventListener('keydown', k, true); return () => removeEventListener('keydown', k, true); }, [onClose]);
-  return <div {...stylex.props(u.shade)} onClick={onClose}><div role="dialog" aria-modal="true" aria-label={title} {...stylex.props(u.modal, wide && u.modalWide)} onClick={e => e.stopPropagation()}>
+  const box = useRef<HTMLDivElement>(null);
+  return <Dialog.Root open modal onOpenChange={o => { if (!o) onClose(); }}><Dialog.Portal><Dialog.Backdrop {...stylex.props(u.shadeBg)} /><Dialog.Viewport {...stylex.props(u.shade, u.shadeClear)}>
+    <Dialog.Popup ref={box} aria-label={title} initialFocus={keepFocus(box)} {...stylex.props(u.modal, wide && u.modalWide, u.noRing)}>
     <div {...stylex.props(u.mHead)}><h2 {...stylex.props(u.mTitle)}>{title}</h2><button {...stylex.props(u.x)} aria-label="Close" onClick={onClose}><Icon name="x" px={16} /></button></div>
-    <div {...stylex.props(u.mBody)}>{children}</div>{foot && <div {...stylex.props(u.mFoot)}>{foot}</div>}</div></div>;
+    <div {...stylex.props(u.mBody)}>{children}</div>{foot && <div {...stylex.props(u.mFoot)}>{foot}</div>}</Dialog.Popup></Dialog.Viewport></Dialog.Portal></Dialog.Root>;
 }
 
 // a small menu under the control that opened it (above the side panel), with ticks for things that are on
 export function Pop({ at, items, onPick, onClose, keep }: { at: HTMLElement; items: { v: string; label: string; icon?: ReactNode; on?: boolean }[]; onPick: (v: string) => void; onClose: () => void; keep?: boolean }) {
-  const w = 260, pos = place(at.getBoundingClientRect(), w, Math.min(items.length * 34 + 8, 320));
-  useEffect(() => { const k = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.stopPropagation(); onClose(); } }; addEventListener('keydown', k, true); return () => removeEventListener('keydown', k, true); }, [onClose]);
-  return <><div {...stylex.props(u.popShade)} onClick={onClose} /><div role="menu" {...stylex.props(u.pop, mo.pop)} style={{ ...pos, width: w }}>
-    {items.map(x => <button key={x.v} role={keep ? 'menuitemcheckbox' : 'menuitem'} aria-checked={keep ? !!x.on : undefined} {...stylex.props(u.popItem)} onClick={() => { onPick(x.v); if (!keep) onClose(); }}>
-      {x.icon}<span {...stylex.props(u.popLab)}>{x.label}</span>{x.on && <Icon name="check" px={14} />}</button>)}
-    {!items.length && <span {...stylex.props(u.popNone)}>Nothing to pick</span>}</div></>;
+  return <BMenu.Root open onOpenChange={o => { if (!o) onClose(); }}>
+    <BMenu.Portal><BMenu.Positioner anchor={at} side="bottom" align="start" sideOffset={4} collisionPadding={8} {...stylex.props(u.popAt)}>
+      <BMenu.Popup {...stylex.props(u.pop, mo.pop, u.popPlaced)} style={{ width: Math.min(260, innerWidth - 16) }}>
+        {items.map(x => keep
+          ? <BMenu.CheckboxItem key={x.v} checked={!!x.on} closeOnClick={false} {...stylex.props(u.popItem)} onClick={() => onPick(x.v)}>{x.icon}<span {...stylex.props(u.popLab)}>{x.label}</span>{x.on && <Icon name="check" px={14} />}</BMenu.CheckboxItem>
+          : <BMenu.Item key={x.v} closeOnClick={false} {...stylex.props(u.popItem)} onClick={() => { onPick(x.v); onClose(); }}>{x.icon}<span {...stylex.props(u.popLab)}>{x.label}</span>{x.on && <Icon name="check" px={14} />}</BMenu.Item>)}
+        {!items.length && <span {...stylex.props(u.popNone)}>Nothing to pick</span>}
+      </BMenu.Popup></BMenu.Positioner></BMenu.Portal></BMenu.Root>;
 }
 
 const growIn = stylex.keyframes({ '0%': { opacity: .3, transform: 'scale(.45)' }, '60%': { opacity: 1, transform: 'scale(1.12)' }, '100%': { opacity: 1, transform: 'none' } });
@@ -270,7 +278,6 @@ export const u = stylex.create({
   cell: { width: '100%', height: '100%', minHeight: '36px', display: 'grid', placeItems: 'center', borderWidth: 0, color: color.onColour, fontSize: size.xs, fontWeight: 600, fontFamily: 'inherit', cursor: 'pointer', whiteSpace: 'nowrap', paddingInline: space.s2 },
   c_done: { backgroundColor: color.done }, c_ready: { backgroundColor: color.accent }, c_needsfile: { backgroundColor: color.warn }, c_stuck: { backgroundColor: color.late }, c_late: { backgroundColor: color.late },
   c_waiting: { backgroundColor: color.raised2, color: color.text2, cursor: 'default' }, c_skipped: { backgroundColor: color.raised2, color: color.text3 },
-  popShade: { position: 'fixed', inset: 0, zIndex: 70 },
   pop: { position: 'fixed', zIndex: 71, maxHeight: '320px', overflowY: 'auto', paddingBlock: space.s2, backgroundColor: color.raised, borderWidth: '1px', borderStyle: 'solid', borderColor: color.lineStrong, borderRadius: 0, display: 'flex', flexDirection: 'column' },
   popItem: { display: 'flex', alignItems: 'center', gap: space.s3, minHeight: '34px', paddingInline: space.s4, borderWidth: 0, backgroundColor: { default: 'transparent', ':hover': color.raised2 }, color: color.text1, fontSize: size.sm, fontFamily: 'inherit', textAlign: 'left', cursor: 'pointer' },
   popLab: { flexGrow: 1, minWidth: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' },
@@ -306,6 +313,11 @@ export const u = stylex.create({
   sideShade: { position: 'fixed', inset: 0, zIndex: 50 },
   side: { position: 'fixed', top: '8px', right: '8px', bottom: '8px', zIndex: 51, width: 'min(520px, calc(100vw - 16px))', display: 'flex', flexDirection: 'column', backgroundColor: color.bg, borderWidth: '1px', borderStyle: 'solid', borderColor: color.lineStrong, borderRadius: 0, overflow: 'hidden' },   // square, like the rest of the app (Hayden, 14 Dec)
   shade: { position: 'fixed', inset: 0, zIndex: 60, backgroundColor: color.shade, display: 'grid', placeItems: 'start center', paddingTop: '6vh' },
+  shadeBg: { position: 'fixed', inset: 0, zIndex: 60, backgroundColor: color.shade },
+  shadeClear: { backgroundColor: 'transparent' },
+  noRing: { outline: 'none' },
+  popAt: { zIndex: 80 },   // LAYER in ui/float.tsx (StyleX can't read an imported constant)
+  popPlaced: { position: 'relative' },
   modal: { width: 'min(560px, calc(100vw - 24px))', maxHeight: '88vh', display: 'flex', flexDirection: 'column', backgroundColor: color.bg, borderWidth: '1px', borderStyle: 'solid', borderColor: color.lineStrong, borderRadius: 0, overflow: 'hidden' },
   modalWide: { width: 'min(860px, calc(100vw - 24px))' },
   mHead: { display: 'flex', alignItems: 'center', gap: space.s3, height: '48px', paddingInline: space.s5, flexShrink: 0 },

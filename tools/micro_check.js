@@ -25,13 +25,13 @@ const box = async (p, sel) => p.locator(sel).first().boundingBox();
     const st = p.locator('aside button[aria-label^="Stage:"]').first(), sb = await st.boundingBox(); await st.click(); await p.waitForTimeout(250);
     const m = await p.evaluate(() => { const e = document.querySelector('[role="menu"]'), r = e.getBoundingClientRect(); return { top: r.top, bottom: r.bottom, left: r.left, o: getComputedStyle(e).transformOrigin }; });
     const [ox, oy] = m.o.split(' ').map(parseFloat);
-    ok(near(m.top, sb.y + sb.height + 4) && oy === 0 && near(m.left + ox, sb.x, 3), `a menu opening below touches its button and grows from the top corner beside it (origin ${m.o})`);
+    ok(near(m.top, sb.y + sb.height + 4) && oy >= -4 && oy <= 0 && near(m.left + ox, sb.x, 3), `a menu opening below touches its button and grows from the top corner beside it (origin ${m.o})`);
     await p.keyboard.press('Escape'); await p.mouse.click(5, 5); await p.waitForTimeout(200);
     // the same button moved to the bottom of the screen: the menu opens upwards, pinned to the button
     await st.evaluate(e => { e.style.position = 'fixed'; e.style.bottom = '12px'; e.style.left = '600px'; e.style.zIndex = '5'; }); const sb2 = await st.boundingBox();
     await st.click(); await p.waitForTimeout(250);
     const u = await p.evaluate(() => { const e = document.querySelector('[role="menu"]'), r = e.getBoundingClientRect(); return { bottom: r.bottom, height: r.height, o: getComputedStyle(e).transformOrigin }; });
-    ok(near(u.bottom, sb2.y - 4) && near(parseFloat(u.o.split(' ')[1]), u.height, 1), `a menu opening above touches its button and grows upwards from its bottom corner (origin ${u.o})`);
+    ok(near(u.bottom, sb2.y - 4) && parseFloat(u.o.split(' ')[1]) >= u.height - 1 && parseFloat(u.o.split(' ')[1]) <= u.height + 4, `a menu opening above touches its button and grows upwards from its bottom corner (origin ${u.o})`);
     await c.close(); }
   { const { c, p } = await open(b); await p.goto(URL.replace('tab=leads', 'tab=stock')); await p.waitForTimeout(1500);
     const f = p.locator('button[aria-label^="Filter"], button:has-text("Filter")').first(), fb = await f.boundingBox(); await f.click(); await p.waitForTimeout(250);

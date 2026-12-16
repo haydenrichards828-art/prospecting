@@ -1,12 +1,14 @@
 // The parts every screen is built from. Each part owns its look; screens pass data, never styles (Linear's lesson:
 // styling from outside a part is how a design drifts). Colours, sizes and spacing come only from tokens.stylex.ts.
-import { mo, place } from './motion';
+import { mo } from './motion';
 import { LOGO } from '../theme';
 import * as stylex from '@stylexjs/stylex';
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode, type PointerEvent as RPointerEvent } from 'react';
 import { color, size, space, radius, motion } from '../tokens.stylex';
 import { ICONS } from './icons';
 import { fmtPh } from '../phone';
+import { Menu as BMenu } from '@base-ui/react/menu';
+import { Dialog } from '@base-ui/react/dialog';
 // stylex reads these from this file (it can't follow plain constants imported from elsewhere); same values as ui/motion.ts
 const MOVE = '@media (prefers-reduced-motion: no-preference)', EASE = 'cubic-bezier(0.23, 1, 0.32, 1)';
 
@@ -446,22 +448,24 @@ export function BuyStrip({ b, noPrice }: { b: Buy; noPrice?: boolean }) {
 
 // ---- a small menu under a button (stage picker, hand over) and a short message at the bottom ----
 const mn = stylex.create({
-  menu: { position: 'fixed', zIndex: 50, minWidth: '220px', paddingBlock: space.s2, backgroundColor: color.raised, display: 'flex', flexDirection: 'column' },
+  at: { zIndex: 80 },   // LAYER in ui/float.tsx (StyleX can't read an imported constant)
+  menu: { minWidth: '220px', paddingBlock: space.s2, backgroundColor: color.raised, display: 'flex', flexDirection: 'column', outline: 'none' },
   item: { display: 'flex', alignItems: 'center', gap: space.s4, height: '36px', paddingInline: space.s4, borderWidth: 0, backgroundColor: { default: 'transparent', ':hover': color.raised2 }, color: color.text1, fontSize: size.md, textAlign: 'left', cursor: 'pointer', fontFamily: 'inherit' },
   on: { fontWeight: 600 },
   dot: (c: string) => ({ width: '8px', height: '8px', borderRadius: '4px', backgroundColor: c, flexShrink: 0 }),
-  shade: { position: 'fixed', inset: 0, zIndex: 49 },
   toastAct: { paddingRight: 0, gap: space.s5 },
   undo: { height: '40px', paddingInline: space.s5, borderWidth: 0, backgroundColor: { default: color.accent, ':hover': color.accentHover }, color: color.onColour, fontSize: size.sm, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' },
   toast: { position: 'fixed', left: '50%', bottom: '24px', transform: 'translateX(-50%)', zIndex: 60, paddingInline: space.s5, height: '40px', display: 'flex', alignItems: 'center', backgroundColor: color.raised2, color: color.text1, fontSize: size.sm, fontWeight: 600 },
 });
 export type MenuItem = { v: string; label: string; dot?: string; on?: boolean };
+// 16 Dec: built on Base UI's Menu (arrow keys, typing a letter to jump, Escape, focus back to the button, flipping above
+// when there's no room below, never cut off at the screen edge), in Prospect's own look
 export function Menu({ at, items, onPick, onClose }: { at: HTMLElement; items: MenuItem[]; onPick: (v: string) => void; onClose: () => void }) {
-  const pos = place(at.getBoundingClientRect(), 220, items.length * 36 + 8);   // opens upwards when there is no room below, growing out of the button
-  return <><div {...stylex.props(mn.shade)} onClick={onClose} />
-    <div role="menu" {...stylex.props(mn.menu, mo.pop)} style={pos} onKeyDown={e => { if (e.key === 'Escape') onClose(); }}>
-      {items.map(x => <button key={x.v} role="menuitem" autoFocus={x.on} {...stylex.props(mn.item, x.on && mn.on)} onClick={() => onPick(x.v)}>{x.dot && <i {...stylex.props(mn.dot(x.dot))} />}{x.label}</button>)}
-    </div></>;
+  return <BMenu.Root open onOpenChange={o => { if (!o) onClose(); }}>
+    <BMenu.Portal><BMenu.Positioner anchor={at} side="bottom" align="start" sideOffset={4} collisionPadding={8} {...stylex.props(mn.at)}>
+      <BMenu.Popup {...stylex.props(mn.menu, mo.pop)}>
+        {items.map(x => <BMenu.Item key={x.v} closeOnClick={false} {...stylex.props(mn.item, x.on && mn.on)} onClick={() => onPick(x.v)}>{x.dot && <i {...stylex.props(mn.dot(x.dot))} />}{x.label}</BMenu.Item>)}
+      </BMenu.Popup></BMenu.Positioner></BMenu.Portal></BMenu.Root>;
 }
 export const Toast = ({ text, act, onDone }: { text: string; act?: { label: string; run: () => void }; onDone?: () => void }) =>
   <div role="status" {...stylex.props(mn.toast, !!act && mn.toastAct, mo.toast)}>{text}{act && <button {...stylex.props(mn.undo)} onClick={() => { act.run(); onDone?.(); }}>{act.label}</button>}</div>;
@@ -492,8 +496,9 @@ export function useAsk(): [ReactNode, (q: string, ok: string) => Promise<boolean
 
 // ---- a sheet: a centred box with a title, for choices that need more than a menu (call back times, More) ----
 const sh = stylex.create({
-  shade: { position: 'fixed', inset: 0, zIndex: 65, backgroundColor: color.shade, display: 'grid', placeItems: 'center' },
-  box: { width: 'min(440px, calc(100vw - 32px))', maxHeight: 'calc(100vh - 32px)', overflowY: 'auto', backgroundColor: color.bg, display: 'flex', flexDirection: 'column', gap: space.s1 },
+  shade: { position: 'fixed', inset: 0, zIndex: 65, backgroundColor: color.shade },
+  view: { position: 'fixed', inset: 0, zIndex: 65, display: 'grid', placeItems: 'center' },
+  box: { outline: 'none', width: 'min(440px, calc(100vw - 32px))', maxHeight: 'calc(100vh - 32px)', overflowY: 'auto', backgroundColor: color.bg, display: 'flex', flexDirection: 'column', gap: space.s1 },
   head: { display: 'flex', alignItems: 'center', gap: space.s3, height: '48px', paddingLeft: space.s5, paddingRight: space.s1, backgroundColor: color.raised, flexShrink: 0 },
   title: { flexGrow: 1, fontSize: size.md, fontWeight: 600, margin: 0, color: color.text1, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' },
   x: { width: '44px', height: '44px', display: 'grid', placeItems: 'center', borderWidth: 0, borderRadius: radius.control, backgroundColor: { default: 'transparent', ':hover': color.raised2 }, color: color.text2, cursor: 'pointer', flexShrink: 0 },
@@ -506,13 +511,16 @@ const sh = stylex.create({
   chev: { color: color.text3, display: 'flex' },
   nothing: { backgroundColor: color.nothing }, bad: { backgroundColor: color.bad }, later: { backgroundColor: color.later }, lead: { backgroundColor: color.lead }, win: { backgroundColor: color.win }, none: { backgroundColor: color.none }, plain: { backgroundColor: color.raised2 }, accent: { backgroundColor: color.accent },
 });
+// 16 Dec: built on Base UI's Dialog (focus stays inside, Tab can't wander behind it, Escape goes back a step when there
+// is one, focus returns to whatever opened it, a menu or picker inside closes first on Escape), in Prospect's own look
 export function Sheet({ title, onClose, onBack, children }: { title: string; onClose: () => void; onBack?: () => void; children: ReactNode }) {
-  useEffect(() => { const k = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.stopPropagation(); (onBack || onClose)(); } }; addEventListener('keydown', k, true); return () => removeEventListener('keydown', k, true); }, [onBack, onClose]);
-  return <div {...stylex.props(sh.shade)} onClick={onClose}>
-    <div role="dialog" aria-modal="true" aria-label={title} {...stylex.props(sh.box)} onClick={e => e.stopPropagation()}>
-      <div {...stylex.props(sh.head)}><h2 {...stylex.props(sh.title)}>{onBack ? <Back onClick={onBack} label={'Back: ' + title} px={16}>{title}</Back> : title}</h2><button {...stylex.props(sh.x)} aria-label="Close" onClick={onClose}><Icon name="x" /></button></div>
-      <div {...stylex.props(sh.body)}>{children}</div>
-    </div></div>;
+  const box = useRef<HTMLDivElement>(null);
+  return <Dialog.Root open modal onOpenChange={(o, d) => { if (!o) (d.reason === 'escape-key' && onBack ? onBack : onClose)(); }}>
+    <Dialog.Portal><Dialog.Backdrop {...stylex.props(sh.shade)} /><Dialog.Viewport {...stylex.props(sh.view)}>
+      <Dialog.Popup ref={box} aria-label={title} {...stylex.props(sh.box)} initialFocus={() => box.current?.contains(document.activeElement) ? false : box.current}>
+        <div {...stylex.props(sh.head)}><h2 {...stylex.props(sh.title)}>{onBack ? <Back onClick={onBack} label={'Back: ' + title} px={16}>{title}</Back> : title}</h2><button {...stylex.props(sh.x)} aria-label="Close" onClick={onClose}><Icon name="x" /></button></div>
+        <div {...stylex.props(sh.body)}>{children}</div>
+      </Dialog.Popup></Dialog.Viewport></Dialog.Portal></Dialog.Root>;
 }
 export type Tone = Meaning | 'plain' | 'accent';
 export const SheetRow = ({ icon, tone = 'plain', title, sub, chev, onClick }: { icon: string; tone?: Tone; title: string; sub?: string; chev?: boolean; onClick: () => void }) =>

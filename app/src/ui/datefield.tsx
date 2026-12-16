@@ -1,11 +1,10 @@
 // A date box in Australian order with the app's own month calendar (Hayden, 14 Dec: the browser's date box showed
 // 12/14/2026 and its calendar did nothing; he wants a month calendar). Value in and out is YYYY-MM-DD.
 import * as stylex from '@stylexjs/stylex';
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
-import { createPortal } from 'react-dom';
+import { useState } from 'react';
 import { color, size, space } from '../tokens.stylex';
 import { Icon } from './parts';
-import { mo, place } from './motion';
+import { Anchored } from './float';
 
 const pad = (n: number) => String(n).padStart(2, '0');
 const key = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
@@ -26,16 +25,11 @@ const WK = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
 function MonthCal({ at, label, value, min, max, onPick, onClose }: { at: HTMLElement; label: string; value: string; min?: string; max?: string; onPick: (v: string) => void; onClose: () => void }) {
   const today = sydToday(), start = value || today;
   const [ym, setYm] = useState(() => ({ y: +start.slice(0, 4), m: +start.slice(5, 7) - 1 }));
-  const box = useRef<HTMLDivElement>(null), [pos, setPos] = useState<CSSProperties>({ left: -9999, top: 0 });
-  useLayoutEffect(() => { const b = box.current!.getBoundingClientRect(); setPos(place(at.getBoundingClientRect(), b.width, b.height, { right: true })); }, [at]);
-  useEffect(() => { const k = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); onClose(); } };
-    const down = (e: MouseEvent) => { if (!box.current?.contains(e.target as Node) && !at.contains(e.target as Node)) onClose(); };
-    addEventListener('keydown', k, true); addEventListener('mousedown', down, true); return () => { removeEventListener('keydown', k, true); removeEventListener('mousedown', down, true); }; }, [at, onClose]);
   const first = new Date(ym.y, ym.m, 1), lead = (first.getDay() + 6) % 7;   // weeks start on Monday
   const days = [...Array(42).keys()].map(i => new Date(ym.y, ym.m, 1 - lead + i));
   const ok = (k: string) => (!min || k >= min) && (!max || k <= max);
   const move = (n: number) => setYm(({ y, m }) => { const d = new Date(y, m + n, 1); return { y: d.getFullYear(), m: d.getMonth() }; });
-  return createPortal(<div ref={box} role="dialog" aria-label={label} {...stylex.props(z.pop, mo.pop)} style={pos}>
+  return <Anchored at={at} onClose={onClose} label={label} width={288} align="end" xs={z.pop}>
     <div {...stylex.props(z.head)}><b {...stylex.props(z.month)}>{first.toLocaleDateString('en-AU', { month: 'long', year: 'numeric' })}</b>
       <button type="button" {...stylex.props(z.nav)} aria-label="Last month" onClick={() => move(-1)}><Icon name="back" px={16} /></button>
       <button type="button" {...stylex.props(z.nav)} aria-label="Next month" onClick={() => move(1)}><Icon name="chev" px={16} /></button></div>
@@ -45,14 +39,14 @@ function MonthCal({ at, label, value, min, max, onPick, onClose }: { at: HTMLEle
           {...stylex.props(z.day, out && z.out, k === today && z.today, k === value && z.on, !can && z.off)} onClick={() => onPick(k)}>{d.getDate()}</button>; })}</div>
     <div {...stylex.props(z.foot)}><button type="button" {...stylex.props(z.link)} onClick={() => onPick('')}>Clear</button>
       {ok(today) && <button type="button" {...stylex.props(z.link)} onClick={() => onPick(today)}>Today</button>}</div>
-  </div>, document.body);
+  </Anchored>;
 }
 
 const z = stylex.create({
   box: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: space.s3, cursor: 'pointer', textAlign: 'left', fontFamily: 'inherit', color: color.text1 },
   txt: { minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
   none: { color: color.text3 },
-  pop: { position: 'fixed', zIndex: 1000, width: '288px', padding: space.s3, backgroundColor: color.raised, borderWidth: '1px', borderStyle: 'solid', borderColor: color.lineStrong, boxShadow: `0 12px 32px ${color.shade}`, color: color.text1 },
+  pop: { width: '288px', padding: space.s3, backgroundColor: color.raised, borderWidth: '1px', borderStyle: 'solid', borderColor: color.lineStrong, boxShadow: `0 12px 32px ${color.shade}`, color: color.text1 },
   head: { display: 'flex', alignItems: 'center', gap: '2px', marginBottom: space.s2 },
   month: { flexGrow: 1, fontSize: size.md, fontWeight: 600, paddingLeft: space.s2 },
   nav: { width: '32px', height: '32px', display: 'grid', placeItems: 'center', borderWidth: 0, backgroundColor: { default: 'transparent', ':hover': color.raised2 }, color: color.text1, cursor: 'pointer' },
