@@ -30,7 +30,7 @@ export const known: { listings: Raw[] } = { listings: [] };
 // ---- data: one list's people, kept while the app is open; demo is the current app's made up list ----
 const D: { rows: Record<number, Raw[]>; demoEl?: Raw[] } = { rows: {} };
 function demoBase() { if (!D.demoEl) { D.demoEl = [{ id: 1, listing_id: 11, title: '14 Hill View Cl', address: '14 Hill View Cl', suburb: 'Tarrawanna', open_at: new Date(Date.now() + 2 * 864e5).toISOString().slice(0, 11) + '00:00:00Z', archived: false }];
-  D.rows[1] = ['Priya Shah', 'Tom Walsh', 'Kate Nguyen', 'Ben Carter', 'Lucy Moore', 'Sam Patel'].map((n, i) => ({ id: i + 1, list_id: 1, name: n, phone: '04' + (12345670 + i * 1111), email: null, enquired_on: `2026-11-${10 + i}`, crm_note: i === 0 ? 'Bought: 3/8 Lawrence Hargrave Dr, Austinmer · settled 2 Dec 2026\n12 Nov 2026: Loved the deck, wants a second look (MF)\nWith: Dev Shah (spouse) · 0412 555 018 · dev@example.com\nWants: Buy House in Thirroul $1,200,000 to $1,400,000\nLives: 3/8 Lawrence Hargrave Dr, Austinmer, 2515\nAgent: Max Fairnie\nClasses: Buyer, Owner' : i % 2 ? 'Asked about strata levies' : 'Wants the contract', outcome: null, attempts: 0, note: null, lead_id: null, dnc: false })); } }
+  D.rows[1] = ['Priya Shah', 'Tom Walsh', 'Kate Nguyen', 'Ben Carter', 'Lucy Moore', 'Sam Patel'].map((n, i) => ({ id: i + 1, list_id: 1, name: n, phone: '04' + (12345670 + i * 1111), email: null, enquired_on: `2026-11-${10 + i}`, crm_note: i === 0 ? 'Bought: 3/8 Lawrence Hargrave Dr, Austinmer · settled 2 Dec 2026\n3 Dec 2026: No Answer (Marlowe Richards)\n12 Nov 2026: Loved the deck, wants a second look (MF)\nWith: Dev Shah (spouse) · 0412 555 018 · dev@example.com\nWants: Buy House in Thirroul $1,200,000 to $1,400,000 Bed: 3+ | Bath: 2+ | Park: 1+; Buy Unit in Thirroul $844,200 to $1,031,800\nLives: 3/8 Lawrence Hargrave Dr, Austinmer, 2515\nAgent: Max Fairnie\nClasses: Buyer, Owner' : i % 2 ? 'Asked about strata levies' : 'Wants the contract', outcome: null, attempts: 0, note: null, lead_id: null, dnc: false })); } }
 const counts = (l: Raw) => { const r = D.rows[l.id]; if (!r) return l; return { ...l, total: r.length, done: r.filter(c => c.outcome && c.outcome !== 'no_answer').length, coming: r.filter(c => c.outcome === 'coming').length, maybe: r.filter(c => c.outcome === 'maybe').length }; };
 export function demoElists(c: Calls) { if (!isDemo()) return; demoBase(); if (!c.el.length || c.el.length !== D.demoEl!.length || c.el.some(x => !D.demoEl!.some(y => y.id === x.id))) { c.el = D.demoEl!.map(counts); } }
 export async function loadElist(id: number, force = false) { if (D.rows[id] && !force) return D.rows[id]; if (isDemo()) { demoBase(); return D.rows[id] || []; }
@@ -103,17 +103,50 @@ export function OhDial({ c }: { c: Calls }) {
         <SheetRow icon="cal" tone="win" title={l.open_at ? 'Change the time' : 'Set the time'} chev onClick={() => setSetT(true)} /></div>
       <div {...stylex.props(s.card)}><span {...stylex.props(s.lab)}><i {...stylex.props(s.labT, s.accentB)}><Icon name="msg" px={14} /></i>Invite text</span><p {...stylex.props(s.tx)}>{txt}</p>
         <div {...stylex.props(s.pair)}>{can && <a {...stylex.props(s.btn, s.blue)} href={smsLink(x.phone, txt)}><Icon name="send" />Text it</a>}<button {...stylex.props(s.btn)} onClick={() => navigator.clipboard?.writeText(txt).then(() => toast('Invite copied'), () => toast("Couldn't copy"))}>Copy</button></div></div>
-      {x.crm_note && <div {...stylex.props(s.card)}><span {...stylex.props(s.lab)}><i {...stylex.props(s.labT, s.laterB)}><Icon name="search" px={14} /></i>Notes</span><CrmNote t={x.crm_note} /></div>}
+      {x.crm_note && <CrmNote t={x.crm_note} />}
     </section>
     {more && <EMore c={c} listId={id} id={x.id} onClose={() => setMore(false)} />}
     {setT && <ElSettings c={c} l={l} onClose={() => setSetT(false)} />}
   </div>;
 }
 
-// the CRM card, one line each (HAY-134): "Bought: 7/24 Cochrane Road" shows Bought on the left, the rest beside it
-function CrmNote({ t }: { t: string }) {
-  return <div {...stylex.props(s.nl)}>{String(t).split('\n').filter(l => l.trim()).map((l, i) => { const m = l.match(/^([^:]{1,24}):\s+(.*)$/);
-    return <div key={i} {...stylex.props(s.nr)}>{m ? <><span {...stylex.props(s.nk)}>{m[1]}</span><span {...stylex.props(s.nv)}>{m[2]}</span></> : <span {...stylex.props(s.nv)}>{l}</span>}</div>; })}</div>;
+// the CRM card, one line each (HAY-134): "Bought: 7/24 Cochrane Road" shows Bought on the left, the rest beside it.
+// Dated notes show the date on the left and who wrote it on the right; Wants is its own list, one row a requirement
+// with the price, beds, baths and parking in columns (HAY-135: the notes were hard to read)
+const MON = 'Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec';
+const short$ = (v: string) => { const n = Number(v.replace(/[$,]/g, '')); return !n || n < 1e4 ? v : '$' + (n >= 1e6 ? Math.round(n / 1e4) / 100 + 'm' : Math.round(n / 1e3) + 'k'); };
+export type Want = { what: string; where: string; price: string; bed: string; bath: string; car: string };
+export function readCrmNote(t: string) {
+  const lines: { k: string; t: string; by: string }[] = [], wants: Want[] = [];
+  for (const raw of String(t || '').split('\n')) { const b = raw.trim(); if (!b) continue;
+    const d = b.match(new RegExp(`^(\\d{1,2}) (${MON}) (\\d{4}):\\s*(.*)$`));
+    if (d) { const by = (d[4].match(/\s*\(([A-Z]{1,3}|[A-Z][a-z'-]+(?: [A-Z][a-z'-]+)+)\)\s*$/) || [])[1] || '';
+      lines.push({ k: `${d[1]} ${d[2]} ${d[3].slice(2)}`, t: (by ? d[4].slice(0, d[4].lastIndexOf('(')) : d[4]).trim(), by }); continue; }
+    const w = b.match(/^Wants:\s*(.*)$/);
+    if (w) { for (const r of w[1].split(/\s*;\s*/).filter(Boolean)) {
+        const pr = [...r.matchAll(/\$[\d,.]+[mk]?/g)].map(m => short$(m[0])), n = (k: string) => (r.match(new RegExp(k + ':\\s*(\\d+\\+?)', 'i')) || [])[1] || '';
+        const head = r.split(/\s*\$|\s+Bed:|\s+Bath:|\s+Park:|\s+Car:|\s*\|/)[0].trim(), m = head.match(/^(.*?)\s+in\s+(.+)$/);
+        wants.push({ what: (m ? m[1] : head).replace(/^Buy\s+/, ''), where: m ? m[2] : '', price: pr.join(' to '), bed: n('Bed'), bath: n('Bath'), car: n('Park') || n('Car') }); }
+      continue; }
+    const m = b.match(/^([^:]{1,24}):\s+(.*)$/) || b.match(/^(Bought|Also)\s+(.*)$/);
+    lines.push(m ? { k: m[1], t: m[2], by: '' } : { k: '', t: b, by: '' });
+  }
+  return { lines, wants };
+}
+const NoteRows = ({ n }: { n: ReturnType<typeof readCrmNote> }) => <div {...stylex.props(s.nl)}>{n.lines.map((o, i) => <div key={i} {...stylex.props(s.nr)}><span {...stylex.props(s.nk)}>{o.k}</span><span {...stylex.props(s.nv)}>{o.t}</span>{o.by && <span {...stylex.props(s.nb)} data-tip={o.by}>{/\s/.test(o.by) ? ini(o.by) : o.by}</span>}</div>)}</div>;
+const WantRows = ({ n }: { n: ReturnType<typeof readCrmNote> }) => <div {...stylex.props(s.nl)}>{n.wants.map((w, i) => <div key={i} {...stylex.props(s.nr, s.nrW)}>
+  <span {...stylex.props(s.nv, s.nvW)}><b>{w.what}</b>{w.where && <span {...stylex.props(s.nw)}> {w.where}</span>}</span>
+  <span {...stylex.props(s.nx)}><b {...stylex.props(s.np)}>{w.price}</b>
+    <span {...stylex.props(s.nfs)}>{([['bed', w.bed], ['bath', w.bath], ['car', w.car]] as [string, string][]).map(([ic, v]) => <span key={ic} {...stylex.props(s.nf, !v && s.nfE)}>{v && <><Icon name={ic} px={14} />{v}</>}</span>)}</span></span>
+</div>)}</div>;
+// in the dial: Notes then Wants, each with its heading; in More (bare): the rows only
+function CrmNote({ t, bare }: { t: string; bare?: boolean }) {
+  const n = readCrmNote(t);
+  if (bare) return <><NoteRows n={n} />{n.wants.length > 0 && <WantRows n={n} />}</>;
+  return <>
+    {n.lines.length > 0 && <div {...stylex.props(s.card)}><span {...stylex.props(s.lab)}><i {...stylex.props(s.labT, s.laterB)}><Icon name="tag" px={14} /></i>Notes</span><NoteRows n={n} /></div>}
+    {n.wants.length > 0 && <div {...stylex.props(s.card)}><span {...stylex.props(s.lab)}><i {...stylex.props(s.labT, s.leadB)}><Icon name="search" px={14} /></i>Wants</span><WantRows n={n} /></div>}
+  </>;
 }
 
 // More for one person (js/04 eMore)
@@ -123,7 +156,7 @@ function EMore({ c, listId, id, onClose }: { c: Calls; listId: number; id: numbe
   const lead = async () => { onClose(); try { const r = isDemo() ? { lead_id: 4 } : await send('econtact_lead', { id }); x.lead_id = r.lead_id; tell(); dispatchEvent(new CustomEvent('v2lead', { detail: r.lead_id })); } catch (e) { toast((e as Error).message); } };
   const set = (o: string | null) => { onClose(); eSet(c, listId, id, o); };
   return <Sheet title={eName(x).name} onClose={onClose}>
-    {x.crm_note && <div {...stylex.props(s.hint)}><CrmNote t={x.crm_note} /></div>}
+    {x.crm_note && <div {...stylex.props(s.hint)}><CrmNote t={x.crm_note} bare /></div>}
     {x.phone && !x.dnc && <a {...stylex.props(s.rowA)} href={smsLink(x.phone, invite(l, x))}><SheetRow icon="msg" tone="accent" title="Text an invite" chev onClick={() => {}} /></a>}
     <SheetRow icon="users" tone="lead" title={x.lead_id ? 'Open buyer lead' : 'Make a buyer lead'} chev onClick={lead} />
     {['not_coming', 'not_looking', 'bought', 'wrong_number'].map(k => <SheetRow key={k} icon={x.outcome === k ? 'check' : 'x'} tone="plain" title={EOUT[k][0]} onClick={() => set(k)} />)}
@@ -239,7 +272,7 @@ const s = stylex.create({
   dim: { color: color.text2, fontSize: size.sm },
   name: { margin: 0, fontSize: size.xl, fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' },
   sub: { margin: 0, marginTop: space.s1, fontSize: size.sm, color: color.text2 },
-  num: { height: '64px', display: 'flex', alignItems: 'center', gap: space.s4, paddingInline: space.s5, backgroundColor: { default: color.accent, ':hover': color.accentHover }, color: color.onColour, fontSize: size.xl, fontWeight: 600, textDecoration: 'none' },
+  num: { height: '64px', flexShrink: 0, display: 'flex', alignItems: 'center', gap: space.s4, paddingInline: space.s5, backgroundColor: { default: color.accent, ':hover': color.accentHover }, color: color.onColour, fontSize: size.xl, fontWeight: 600, textDecoration: 'none' },
   numOff: { backgroundColor: { default: color.raised2, ':hover': color.raised3 }, color: color.text2 },
   key: { height: '24px', minWidth: '24px', display: 'grid', placeItems: 'center', backgroundColor: color.shade, fontSize: size.sm },
   grow: { flexGrow: 1, minWidth: 0 },
@@ -259,9 +292,19 @@ const s = stylex.create({
   tx: { margin: 0, fontSize: size.md, lineHeight: 1.5, color: color.text2 },
   pair: { display: 'flex', gap: '2px' },
   nl: { display: 'flex', flexDirection: 'column' },
-  nr: { display: 'flex', gap: space.s4, paddingBlock: '6px', borderBottomWidth: '1px', borderBottomStyle: 'solid', borderBottomColor: color.line, fontSize: size.md, lineHeight: 1.4 },
-  nk: { flex: '0 0 96px', color: color.text2, fontSize: size.sm, paddingTop: '1px' },
+  nr: { display: 'flex', alignItems: 'baseline', gap: space.s4, paddingBlock: '6px', borderBottomWidth: '1px', borderBottomStyle: 'solid', borderBottomColor: color.line, fontSize: size.md, lineHeight: 1.4 },
+  nrW: { flexWrap: 'wrap', columnGap: space.s3 },
+  nk: { flex: '0 0 76px', color: color.text2, fontSize: size.sm, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' },
   nv: { flex: '1 1 0', minWidth: 0, color: color.text1, overflowWrap: 'anywhere' },
+  nvW: { flexBasis: { default: '140px', '@media (max-width: 760px)': '96px' } },
+  nb: { flexShrink: 0, fontSize: size.xs, fontWeight: 600, color: color.text3 },
+  nw: { color: color.text2 },
+  nx: { flexShrink: 0, marginLeft: 'auto', display: 'flex', alignItems: 'baseline', gap: space.s3, flexWrap: 'wrap', justifyContent: 'flex-end' },
+  np: { minWidth: { default: '128px', '@media (max-width: 760px)': 0 }, textAlign: 'right', fontSize: size.sm, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' },
+  nfs: { display: 'grid', gridTemplateColumns: { default: 'repeat(3, 36px)', '@media (max-width: 760px)': 'none' }, gridAutoFlow: 'column', gap: { default: 0, '@media (max-width: 760px)': space.s2 }, alignSelf: 'center' },
+  nfE: { display: { default: null, '@media (max-width: 760px)': 'none' } },
+  nf: { display: 'inline-flex', alignItems: 'center', gap: '3px', fontSize: size.sm, color: color.text2, whiteSpace: 'nowrap' },
+  leadB: { backgroundColor: color.lead },
   btn: { flex: '1 1 0', height: '44px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: space.s2, borderWidth: 0, backgroundColor: { default: color.raised2, ':hover': color.raised3 }, color: color.text1, fontSize: size.sm, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit', textDecoration: 'none' },
   blue: { backgroundColor: { default: color.accent, ':hover': color.accentHover }, color: color.onColour },
   hint: { padding: space.s3, backgroundColor: color.surface, fontSize: size.sm, color: color.text2 },
