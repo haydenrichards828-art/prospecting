@@ -991,6 +991,10 @@
   background-color: var(--p-accentText);
 }
 
+.x1dgcobt:not(#\#):not(#\#):not(#\#) {
+  background-color: var(--p-away);
+}
+
 .x1ed3ekl:not(#\#):not(#\#):not(#\#) {
   background-color: var(--p-bad);
 }
@@ -1301,6 +1305,10 @@
 
 .x10dzyxf:not(#\#):not(#\#):not(#\#) {
   color: var(--p-accentText);
+}
+
+.x50v3hh:not(#\#):not(#\#):not(#\#) {
+  color: var(--p-awayText);
 }
 
 .xvyjqk3:not(#\#):not(#\#):not(#\#) {

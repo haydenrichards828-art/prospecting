@@ -12,6 +12,7 @@ export const PRESETS: Record<string, ThemeInput> = {
 // meaning colours (Hayden's set, 11 Dec): results, and the alerts the app uses for late and done
 export const MEANING = {
   nothing: '#68227d', bad: '#7b1f06', later: '#7c3f06', lead: '#344398',   /* Lead is the main blue too (Hayden, 14 Dec: all the blues the same); was #1d287b */ win: '#285300', none: '#3d2b1a',
+  away: '#0b5c66',   // Can't make it on the open home dial (HAY-137, Hayden: make it a colour): deep teal, as strong as the others, a hue no other result uses
   late: '#dc2626', done: '#16a34a', warn: '#d97706',
 } as const;
 

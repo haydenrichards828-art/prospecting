@@ -13,8 +13,8 @@ import { fmtPh, firstName } from './logic';
 import { useCalls, tell, nav, setNav, refreshCalls, type Calls } from './store';
 import { pdfPages, buyerReport, isCrmReport, listTitle, listingFor } from '../import/readers';
 
-export const EOUT: Record<string, [string, string]> = { coming: ['Coming', 'win'], maybe: ['Maybe', 'later'], no_answer: ['No answer', 'nothing'], not_coming: ["Can't make it", 'none'], not_looking: ['Not looking now', 'none'], bought: ['Bought elsewhere', 'none'], wrong_number: ['Wrong number', 'none'], do_not_call: ['Do not call', 'bad'] };
-const RES: [string, string, string, string][] = ([['coming', 'Coming', 'win', 'check'], ['maybe', 'Maybe', 'later', 'clock'], ['no_answer', 'No answer', 'nothing', 'na'], ['not_coming', "Can't make it", 'none', 'cal'], ['not_looking', 'Not looking', 'bad', 'x']] as [string, string, string, string][]).reverse();
+export const EOUT: Record<string, [string, string]> = { coming: ['Coming', 'win'], maybe: ['Maybe', 'later'], no_answer: ['No answer', 'nothing'], not_coming: ["Can't make it", 'away'], not_looking: ['Not looking now', 'none'], bought: ['Bought elsewhere', 'none'], wrong_number: ['Wrong number', 'none'], do_not_call: ['Do not call', 'bad'] };
+const RES: [string, string, string, string][] = ([['coming', 'Coming', 'win', 'check'], ['maybe', 'Maybe', 'later', 'clock'], ['no_answer', 'No answer', 'nothing', 'na'], ['not_coming', "Can't make it", 'away', 'cal'], ['not_looking', 'Not looking', 'bad', 'x']] as [string, string, string, string][]).reverse();
 export const ohWhen = (iso?: string | null) => iso ? new Date(iso).toLocaleString('en-AU', { timeZone: 'Australia/Sydney', weekday: 'long', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }).replace(/:00/, '').replace(' am', 'am').replace(' pm', 'pm') : '';
 export const shortAddr = (a: string) => String(a || '').replace(/\s+(Street|Road|Avenue|Drive|Place|Crescent|Parade|Close|Court|Lane|Circuit|Terrace|Way)\b/i, m => ' ' + ({ street: 'St', road: 'Rd', avenue: 'Ave', drive: 'Dr', place: 'Pl', crescent: 'Cres', parade: 'Pde', close: 'Cl', court: 'Ct', lane: 'La', circuit: 'Cct', terrace: 'Tce', way: 'Way' } as Record<string, string>)[m.trim().toLowerCase()]);
 // CRM exports glue status junk onto names; show just the person (js/04 eName)
@@ -264,8 +264,8 @@ const s = stylex.create({
   note: { color: color.text3, fontSize: size.sm, padding: space.s5 },
   ini: { display: 'grid', placeItems: 'center', fontWeight: 600, fontSize: size.sm, color: color.text2, backgroundColor: color.raised },
   tag: { marginLeft: space.s2, height: '18px', paddingInline: space.s2, display: 'inline-flex', alignItems: 'center', backgroundColor: color.lead, color: color.onColour, fontSize: size.xs, fontWeight: 600, verticalAlign: 'middle' },
-  winT: { color: color.winText }, laterT: { color: color.laterText }, nothingT: { color: color.nothingText }, noneT: { color: color.text2 }, badT: { color: color.badText },
-  winB: { backgroundColor: color.win }, laterB: { backgroundColor: color.later }, nothingB: { backgroundColor: color.nothing }, noneB: { backgroundColor: color.raised2 }, badB: { backgroundColor: color.bad }, doneB: { backgroundColor: color.done }, accentB: { backgroundColor: color.accent },
+  winT: { color: color.winText }, laterT: { color: color.laterText }, nothingT: { color: color.nothingText }, noneT: { color: color.text2 }, awayT: { color: color.awayText }, badT: { color: color.badText },
+  winB: { backgroundColor: color.win }, laterB: { backgroundColor: color.later }, nothingB: { backgroundColor: color.nothing }, noneB: { backgroundColor: color.raised2 }, awayB: { backgroundColor: color.away }, badB: { backgroundColor: color.bad }, doneB: { backgroundColor: color.done }, accentB: { backgroundColor: color.accent },
   // phones: one column, the call side first and the open home and notes under it, the page scrolls (HAY-134)
   oh: { display: 'grid', gridTemplateColumns: { default: 'minmax(0,1fr) minmax(0,1fr)', '@media (max-width: 760px)': 'minmax(0,1fr)' }, gap: '2px', height: { default: '100%', '@media (max-width: 760px)': 'auto' }, minHeight: 0, overflowY: { default: 'visible', '@media (max-width: 760px)': 'auto' } },
   l: { display: 'flex', flexDirection: 'column', gap: space.s3, minHeight: 0, padding: { default: space.s5, '@media (max-width: 760px)': space.s4 } },

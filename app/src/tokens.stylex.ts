@@ -35,6 +35,8 @@ export const color = stylex.defineConsts({
   winText: 'var(--p-winText)',
   none: 'var(--p-none)',
   noneText: 'var(--p-noneText)',
+  away: 'var(--p-away)',
+  awayText: 'var(--p-awayText)',
   late: 'var(--p-late)',
   lateText: 'var(--p-lateText)',
   done: 'var(--p-done)',
