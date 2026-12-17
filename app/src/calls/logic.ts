@@ -111,6 +111,10 @@ const MON3: Record<string, number> = { jan: 0, feb: 1, mar: 2, apr: 3, may: 4, j
 // 30.1.16), and month dates where a note starts (9/17 no thanks, 05/25 - SC), shown as the month only. "Liked 1/12 Lake Pde"
 // and "4/31 Smith St" are units, not dates: a month date needs to start a note, and nothing lands in the future.
 const MONI: Record<string, number> = MON3;
+// Dignam staff initials, from every "Added by" name in their notes (17 Dec full check). Only these are read as who wrote a
+// note; NI, NA, DK, DNC, LM and the like are what happened (not interested, no answer, door knock, do not call, left message)
+// and stay in the note. LM is left out on purpose: in comments it is nearly always "left message".
+const STAFF = new Set('WR LS MD JR LJ JM MF EH IL MR DC NG AS EM BT JS AH SC RG NC AC SH TR JCB RS BM CU BS TM DVW DV MH TV DW AW MW VA NW JW AB SB AM TH GM IC'.split(' '));
 export function readComments(text: unknown, now = Date.now()): { at: string | null; month: boolean; who: string | null; text: string }[] {
   const s = String(text || ''), rx = /(?<![\d\/.])(\d{1,2})([\/.])(\d{1,2})(?:\2(\d{2}|\d{4}))?(?![\d\/A-Za-z]|\.\d)/g, cuts: { i: number; len: number; at: number; month: boolean }[] = []; let m: RegExpExecArray | null;
   const yr = (y: number) => y < 100 ? (y > (new Date(now).getFullYear() % 100) + 1 ? 1900 + y : 2000 + y) : y;
@@ -120,14 +124,17 @@ export function readComments(text: unknown, now = Date.now()): { at: string | nu
       // only where a note starts (the very start, after a full stop, or with a dash after it: "05/25 - SC"); "liked 1/12 Lake Pde" is a unit
       const before = s.slice(0, m.index), after = s.slice(m.index + m[0].length);
       if (!(/^\s*$/.test(before) || /[.!?]\s*$/.test(before) || /^\s*[-–]/.test(after))) continue;
+      // still a unit or street number: 10/18-22 Harbour St, 5/21 Parmenter Avenue, 4/10 16 (full check of all 5,294 notes)
+      if (/^-\d/.test(after) || /^\s+\d/.test(after) || /^\s+([A-Z][a-z']+\s+){1,3}(St|Street|Rd|Road|Ave|Avenue|Pde|Parade|Cres|Crescent|Cr|Cl|Close|Dr|Drive|Pl|Place|Lane|Ln|Way|Tce|Terrace|Ct|Court|Hwy|Highway|Cct|Circuit|Gr|Grove|Glen|Blvd|Esp|Parkway)\b/.test(after)) continue;
       d = 1; mo = +m[1]; y = yr(+m[3]); month = true; }
     if (mo < 1 || mo > 12 || d < 1 || d > 31 || y < 1995) continue;
     const at = Date.UTC(y, mo - 1, d, 12); if (at > now + 864e5 || new Date(at).getUTCDate() !== d) continue;   // a unit number (4/31) lands in the future
     cuts.push({ i: m.index, len: m[0].length, at, month }); }
   const out: { at: string | null; month: boolean; who: string | null; text: string }[] = [], lead = cuts.length ? s.slice(0, cuts[0].i) : s;
-  const push = (at: number | null, month: boolean, body: string) => { const ini = (body.match(/^\s*[-–:]?\s*([A-Z]{2,3})\b(?:\s*[-–]\s*|\s+(?=[a-z]))/) || []);   // RG - ..., RG na; not BHP $1.5m
-    const t = body.slice(ini[0] ? ini[0].length : 0).replace(/^[.\s\-–:,]+/, '').replace(/[\s\-–]+$/, '').trim();
-    out.push({ at: at == null ? null : new Date(at).toISOString(), month, who: ini[1] || null, text: t }); };
+  const push = (at: number | null, month: boolean, body: string) => { const ini0 = body.match(/^\s*[-–:]?\s*([A-Z]{2,3})\b(?:\s*[-–]\s*|\s+(?=[a-z]))/), ini = (ini0 && STAFF.has(ini0[1]) ? ini0 : []) as string[];   // RG - ..., RG na; not BHP $1.5m
+    let t = body.slice(ini[0] ? ini[0].length : 0).replace(/^[.\s\-–:,]+/, '').replace(/[\s\-–]+$/, '').trim();
+    if (!t && ini[1]) { t = ini[1]; ini.length = 0; }   // "DNC -" on its own is the note (do not call), not someone's initials
+    out.push({ at: at == null ? null : new Date(at).toISOString(), month, who: (ini[1] as string | undefined) || null, text: t }); };
   if (lead.trim()) { const w = lead.trim().match(/^(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+(\d{4})\b\s*([\s\S]*)$/i);
     if (w && +w[2] >= 1995 && Date.UTC(+w[2], MONI[w[1].toLowerCase().slice(0, 3)], 1) <= now) push(Date.UTC(+w[2], MONI[w[1].toLowerCase().slice(0, 3)], 1, 12), true, w[3]); else push(null, false, lead.trim()); }
   cuts.forEach((c, k) => push(c.at, c.month, s.slice(c.i + c.len, k + 1 < cuts.length ? cuts[k + 1].i : undefined)));
@@ -136,28 +143,33 @@ export function readComments(text: unknown, now = Date.now()): { at: string | nu
 // Dignam's dated log ("14 Jan 2020: WR - text (Added by: Wendy Ristuccia)"), one entry per date (17 Dec review: entries with no
 // "Added by" were being dropped, 37 real ones). "22 Nov 2019: Imported Note - ..." is the day Dignam moved systems, not a contact:
 // it takes the first date written inside instead (24- Oct-2016), or none; the import's leftovers ("#", "Inserted via Add
-// Contact Wizard", address changes) are taken out.
+// Contact Wizard") are taken out; address changes are kept.
 export function readLast(text: unknown): { at: string | null; month: boolean; who: string | null; text: string }[] {
   const s = String(text || ''), rx = /(\d{1,2}) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]* (\d{4}):\s*/gi, hits: { i: number; len: number; at: number }[] = []; let m: RegExpExecArray | null;
   while ((m = rx.exec(s))) hits.push({ i: m.index, len: m[0].length, at: Date.UTC(+m[3], MON3[m[2].toLowerCase()], +m[1], 12) });
-  const out: { at: string | null; month: boolean; who: string | null; text: string }[] = [];
+  const out: { at: string | null; month: boolean; who: string | null; text: string }[] = [], tail: string[] = [];
+  const lead = (hits.length ? s.slice(0, hits[0].i) : s).trim(); if (lead) tail.push(lead);   // text with no date in front of it ("Primary Owner: Matt Dignam")
   hits.forEach((h, k) => { let t = s.slice(h.i + h.len, k + 1 < hits.length ? hits[k + 1].i : undefined), at: number | null = h.at;
-    const by = t.match(/\(Added by:\s*([^)]*)\)?[\s\S]*$/i), who0 = by && by[1].trim() ? by[1].trim() : null; if (by) t = t.slice(0, by.index);
+    // anything after "(Added by: X)" is kept as its own note (buyer requirements, other people on the card: the full check found these were lost)
+    const by = t.match(/\(Added by:\s*([^)]*)\)?([\s\S]*)$/i), who0 = by && by[1].trim() ? by[1].trim() : null; if (by) { if (by[2].trim()) tail.push(by[2].trim()); t = t.slice(0, by.index); }
     if (/^\s*Imported Note\b/i.test(t)) { t = t.replace(/^\s*Imported Note\s*-?\s*/i, '');
       const d = t.match(/(\d{1,2})\s*-\s*(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\s*-\s*(\d{4})/i);
       at = d ? Date.UTC(+d[3], MON3[d[2].toLowerCase()], +d[1], 12) : null;
       t = t.replace(/\\+'|^'|'$/g, ' ').replace(/(\d{1,2})\s*-\s*(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\s*-\s*(\d{4})/gi, ' ')
-        .replace(/Inserted via Add Contact( Wizard)?/gi, ' ').replace(/Address changed from .*? by [A-Z][a-z]+ [A-Z][a-z]+/g, ' ').replace(/Task Completed:\s*(NA)?/gi, ' ').replace(/\s*-\s*-\s*|\s--\s?/g, ' · '); }
-    const ini = t.match(/^\s*([A-Z]{2,3})\s*[-–:]\s*/), who = who0 || (ini ? ini[1] : null); if (ini && !who0) t = t.slice(ini[0].length);
+        .replace(/Inserted via Add Contact( Wizard)?/gi, ' ').replace(/Task Completed:\s*(NA)?/gi, ' ').replace(/\s*-\s*-\s*|\s--\s?/g, ' · '); }
+    const ini0 = t.match(/^\s*([A-Z]{2,3})\s*[-–:]\s*/), ini = ini0 && STAFF.has(ini0[1]) ? ini0 : null, who = who0 || (ini ? ini[1] : null); if (ini && !who0) t = t.slice(ini[0].length);
     t = t.replace(/^[\s·\-–:#']+|[\s·\-–:#']+$/g, '').replace(/(\s·\s)+/g, ' · ').trim();
     if (/This note is system generated|^Conflicting contact details|^Sent to an alternate email/i.test(t)) return;   // the system's own notes, not a contact
     if (t && !/^#?$/.test(t)) out.push({ at: at == null ? null : new Date(at).toISOString(), month: false, who, text: t }); });
+  tail.forEach(t => out.push({ at: null, month: false, who: null, text: t }));
   return out; }
 function officeEntries(r: Raw) { const out: Raw[] = [];
   (r.crm_notes || []).forEach((n: Raw) => {
     readLast(n.last).forEach(e => out.push({ ...e, office: true }));
     readComments(n.comments).forEach(e => out.push({ ...e, office: true })); });
-  return out.filter(e => e.text && !/^(n\/?a|-|\.|nil|none)$/i.test(e.text.trim())); }
+  const seen = new Set<string>();   // the same note on the same day twice (15 in Dignam's own data) shows once
+  return out.filter(e => { const k = (e.at || '') + '|' + String(e.text).toLowerCase().replace(/\W+/g, ''); if (seen.has(k)) return false; seen.add(k);
+    return e.text && !/^(n\/?a|-|\.|nil|none)$/i.test(e.text.trim()); }); }
 // one history: your calls and everything Dignam has logged, newest first
 export type Event = { at: string | null; mine: boolean; o?: string; n?: number; text: string; who?: string | null; month?: boolean };
 export function timeline(r: Raw): Event[] {
