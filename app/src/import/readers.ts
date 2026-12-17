@@ -149,36 +149,90 @@ export function buyerReport(pages){
     const st=body.filter(i=>col(i.x,xs)==='details'&&i.s==='Status:').map(i=>i.y), mine=st.map(()=>({xs,name:[],details:[],contact:[],rc:[],rp:[],req:[],notes:[],rec:[]}));
     for(const i of body){ let k=-1; st.forEach((y,j)=>{ if(y>=i.y-2) k=j; }); const r=k>=0?mine[k]:cur; if(r) r[col(i.x,xs)].push(i.s); }
     recs.push(...mine); if(mine.length) cur=mine[mine.length-1]; }
-  const out=[]; let wants=0;
+  const out=[], houses=[]; let wants=0;
   for(const r of recs){
+    const salute=(ws(r.name.join(' ')).match(/\(([^)]+)\)/)||[])[1]||'';
     const name=ws(r.name.join(' ')).replace(/\s*\(.*$/,'').trim();
     const c=r.contact.join(' '), ph=[]; for(const m of c.matchAll(/\[([MHW])\]:\s*((?:\+?61|0)[\d ]{7,13}\d)/g)){ const d=m[2].replace(/\D/g,'').replace(/^61/,'0'); if(d.length>=8&&!ph.some(x=>x.d===d)) ph.push({d,k:{M:'mobile',H:'home',W:'work'}[m[1]]}); }
     ph.sort((a,b)=>(a.k!=='mobile')-(b.k!=='mobile'));
-    const em=((c.match(/\[E\]:\s*([^\s\[]+@[^\s\[]+)/)||[])[1]||'').replace(/[;,.]+$/,'');
+    const ems=[...new Set([...c.matchAll(/\[E\]:\s*([^\s\[]+@[^\s\[]+)/g)].map(m=>m[1].replace(/[;,.]+$/,'')))], em=ems[0]||'';
     if(!name&&!ph.length&&!em) continue;
     const det=r.details.join(' ')+' '+r.name.join(' '), dnc=/Do Not Call/i.test(det);
     if(ws(r.req.join(' '))||/Buyer/i.test(det)) wants++;
-    const also=ph.slice(1).map(p=>p.d+' '+p.k).join(', '), n=notes78(r.notes.join(' '), r.req.join(' '), r.rp.join(' '));
-    out.push({name:name||'Name unknown',phone:ph[0]?.d||'',email:em,enquired_on:'',note:[n.slice(0,980-also.length),also&&'Also '+also].filter(Boolean).join('\n'),dnc,phones:ph.map(p=>p.d)}); }
-  return {rows:out,wants};
+    const lives=ws((c.match(/\[Address\]:\s*(.*?)(?=\[|$)/)||[])[1]||'').replace(/,?\s*Australia\b/i,''), postal=ws((c.match(/\[Postal\]:\s*(.*?)(?=\[|$)/)||[])[1]||'').replace(/,?\s*Australia\b/i,'');
+    const status=ws((r.details.join(' ').match(/Status:\s*(.*?)(?=Contact\s+Classes:|$)/)||[])[1]||''), classes=ws((r.details.join(' ').match(/Contact\s+Classes:\s*(.*)$/)||[])[1]||'').replace(/\s*;\s*/g,', ').replace(/[,;]\s*$/,'');
+    const ppl=related78(r.rc.join(' ')), props=props78(r.rp.join(' '));
+    const n=notes78(r.notes.join(' '), r.req.join(' '), props);
+    const also=ph.slice(1).map(p=>p.d+' '+p.k).join(', ');
+    const lines=[...n.first,
+      ...ppl.map(p=>'With: '+[p.name+(p.rel?' ('+p.rel+')':''),...p.ph,...p.em].join(' · ')),
+      ...n.rest,
+      ...(also?['Also: '+also]:[]), ...(ems.length>1?['Email: '+ems.slice(1).join(' · ')]:[]),
+      ...(salute&&salute!==name?['Goes by: '+salute]:[]),
+      ...(lives?['Lives: '+lives]:[]), ...(postal&&postal!==lives?['Postal: '+postal]:[]),
+      ...props.filter(p=>!p.bought).map(p=>p.role+': '+[p.addr,p.what].filter(Boolean).join(' · ')),
+      ...(()=>{ const a=[...new Set(props.flatMap(p=>p.agents))]; return a.length?['Agent: '+a.join(', ')]:[]; })(),
+      ...(classes?['Classes: '+classes]:[]), ...(status&&!/^Active(,\s*Person)?$/i.test(status)?['Status: '+status]:[])];
+    // fit the 1000 letters the list keeps: whole lines, the most useful first
+    let note=''; for(const l of lines){ const t=note?note+'\n'+l:l; if(t.length<=1000) note=t; else if(!note) note=l.slice(0,1000); }
+    out.push({name:name||'Name unknown',phone:ph[0]?.d||'',email:em,enquired_on:'',note,dnc,phones:ph.map(p=>p.d)});
+    // a house they bought (settled) now belongs to them: the property gets the new owner (HAY-134)
+    const mod=day78((ws(r.rec.join(' ')).match(/Last\s+Modified:\s*(\d{1,2}\s+\w{3,9}\s+\d{4})/)||[])[1]||'');
+    for(const b of props.filter(p=>p.bought&&p.addr)){ const a=splitAddress(b.addr); if(!a.street||!a.house_number||!a.suburb) continue;
+      const o2=ppl.find(p=>p.name&&p.name.toLowerCase()!==name.toLowerCase()), p2=ph[1]?.d||o2?.ph[0]?.replace(/\D/g,'')||'';
+      houses.push({unit:a.unit||'',house_number:a.house_number,street:a.street,suburb:a.suburb,postcode:a.postcode||'',owner_name:name,phone:dnc?'':ph[0]?.d||'',phone_kind:dnc?'':ph[0]?.k||'',
+        owner2_name:o2?.name||'',phone2:dnc?'':p2,owner_email:em,crm_flag:true,last_sale_date:b.date||'',contact_as_of:[b.date,mod].filter(Boolean).sort().pop()||''}); } }
+  return {rows:out,wants,houses};
 }
-function notes78(n,req,rp){ const ws=s=>String(s||'').replace(/\s+/g,' ').trim(), parts=[];
-  const bought=[...ws(rp).matchAll(/Purchased:\s*#?\S*\s*-?\s*([^()]+?)\s*\(/g)].map(m=>m[1].trim());
-  if(bought.length) parts.push('Bought '+bought.join(', '));
+const MON78={jan:1,feb:2,mar:3,apr:4,may:5,jun:6,jul:7,aug:8,sep:9,oct:10,nov:11,dec:12}, MN78=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function day78(s){ let m=String(s||'').match(/(\d{1,2})\s+([A-Za-z]{3})[a-z]*\s+(\d{4})/); if(m&&MON78[m[2].toLowerCase()]) return `${m[3]}-${String(MON78[m[2].toLowerCase()]).padStart(2,'0')}-${m[1].padStart(2,'0')}`;
+  if((m=String(s||'').match(/\b(\d{4})-(\d{2})-(\d{2})\b/))) return m[0]; if((m=String(s||'').match(/\b(\d{1,2})[-\/](\d{1,2})[-\/](\d{4})\b/))) return `${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`; return ''; }
+const say78=d=>{ const m=String(d||'').match(/^(\d{4})-(\d{2})-(\d{2})$/); return m?`${+m[3]} ${MN78[+m[2]-1]} ${m[1]}`:d; };
+// Related Contacts: "?: Kate Thomas [E]: a@b.com ?: Kate Thomas [E]: c@d.com.au" is one person with two emails
+function related78(t){ const ws=s=>String(s||'').replace(/\s+/g,' ').trim(), out=[];
+  for(const m of ws(t).matchAll(/(?:^|\s)(\?|[A-Z][A-Za-z]*(?: [A-Z][A-Za-z]*)?):\s+(.*?)(?=\s(?:\?|[A-Z][A-Za-z]*(?: [A-Z][A-Za-z]*)?):\s|$)/g)){
+    const v=m[2], nm=ws(v.split('[')[0]), rel=m[1]==='?'?'':m[1].toLowerCase();
+    const ph=[...v.matchAll(/\[[MHW]\]:\s*((?:\+?61|0)[\d ]{7,13}\d)/g)].map(x=>ws(x[1])), em=[...v.matchAll(/\[E\]:\s*([^\s\[]+@[^\s\[]+)/g)].map(x=>x[1].replace(/[;,.]+$/,''));
+    if(!nm&&!ph.length&&!em.length) continue; const was=out.find(p=>p.name.toLowerCase()===nm.toLowerCase());
+    if(was){ ph.forEach(x=>was.ph.includes(x)||was.ph.push(x)); em.forEach(x=>was.em.includes(x)||was.em.push(x)); if(!was.rel) was.rel=rel; } else out.push({name:nm||'Name unknown',rel,ph,em}); }
+  return out; }
+// Related Properties: "Buyer: #1P6574 - 7/24 Cochrane Road, Thirroul (Settled | 07-12-2026). Selling Agent: X; Owner: #8204 - ... (Prospect | 2026-11-05 | $1,035,000)."
+function props78(t){ const ws=s=>String(s||'').replace(/\s+/g,' ').trim(), out=[];
+  for(const part of ws(t).split(/(?=\b[A-Z][A-Za-z]*(?: [A-Z][A-Za-z]*){0,2}:\s*#)/)){ const m=part.match(/^([A-Z][A-Za-z ]*?):\s*#\S*\s*-?\s*([^()]*)(?:\(([^)]*)\))?\.?\s*(.*)$/); if(!m) continue;
+    const role=m[1].trim(), bits=(m[3]||'').split('|').map(x=>x.trim()).filter(Boolean), date=bits.map(day78).find(Boolean)||'';
+    const what=bits.map(b=>day78(b)?say78(day78(b)):/^\$/.test(b)?'· '+b:b.toLowerCase()).join(' ');
+    const agents=[...m[4].matchAll(/[A-Za-z ]*Agent:\s*([^;]+);?/g)].map(x=>ws(x[1])).filter(Boolean);
+    const bought=/Purchas/i.test(role)||/Buyer/i.test(role)&&/settled|sold|unconditional|exchanged/i.test(m[3]||'');
+    out.push({role,addr:ws(m[2]).replace(/,?\s*Australia\b/i,''),what,date:bought?date:'',agents,bought}); }
+  return out; }
+function notes78(n,req,props){ const ws=s=>String(s||'').replace(/\s+/g,' ').trim(), first=[], rest=[];
+  for(const b of props.filter(p=>p.bought)) first.push('Bought: '+[b.addr,b.what].filter(Boolean).join(' · '));
   const wants=ws(req).split(/(?=For Sale:|For Lease:)/).map(x=>x.trim()).filter(Boolean).map(x=>{
-    const t=(x.match(/\(([^)]+)\)/)||[])[1]||'', sub=(x.match(/Suburbs:\s*(.+?)(?=Price:|Bed|Bath|Car|$)/)||[])[1]||'', pr=(x.match(/Price:\s*(.+)$/)||[])[1]||'';
-    const lease=/For Lease/.test(x); return ws([lease?'Rent':'Buy',t,sub&&'in '+sub.trim(),pr&&pr.replace(/\s*-\s*/,' to ')].filter(Boolean).join(' ')); });
-  n=ws(n); const com=(n.match(/Comments:\s*(.*?)(?=Last 3 notes:|$)/)||[])[1]; if(com&&ws(com)) parts.push('Comment: '+ws(com));
+    const t=(x.match(/\(([^)]+)\)/)||[])[1]||'', sub=(x.match(/Suburbs:\s*(.+?)(?=Price:|Bed|Bath|Car|$)/)||[])[1]||'', pr=(x.match(/Price:\s*(.+?)(?=Bed|Bath|Car|$)/)||[])[1]||'', more=ws(x.replace(/^For (Sale|Lease):\s*/,'').replace(/^[^(]*\([^)]*\)/,'').replace(/Suburbs:\s*.+?(?=Price:|Bed|Bath|Car|$)/,'').replace(/Price:\s*.+?(?=Bed|Bath|Car|$)/,''));
+    const lease=/For Lease/.test(x); return ws([lease?'Rent':'Buy',t,sub&&'in '+sub.trim(),pr&&pr.trim().replace(/\s*-\s*/,' to '),more].filter(Boolean).join(' ')); });
+  n=ws(n); const com=(n.match(/Comments:\s*(.*?)(?=Last 3 notes:|$)/)||[])[1]; if(com&&ws(com)) first.push('Comment: '+ws(com));
   const last=(n.match(/Last 3 notes:\s*(.*)$/)||[])[1]||'';
   for(const m of last.split(/(?=\b\d{1,2} [A-Z][a-z]{2} \d{4}:)/)){ const t=ws(m); if(!t||/system generated|Conflicting contact details/i.test(t)) continue;
-    parts.push(t.replace(/\s*\(Added by:\s*([^)]+)\)/,' ($1)').replace(/\s+-\s*\(/,' (').replace(/:\s*/,': ')); }
-  const w=[...new Set(wants)]; if(w.length) parts.push('Wants: '+w.join('; '));
-  return parts.join('\n'); }
+    first.push(t.replace(/\s*\(Added by:\s*([^)]+)\)/,' ($1)').replace(/\s+-\s*\(/,' (').replace(/:\s*/,': ')); }
+  // anything else in the Notes box (no Comments: or Last 3 notes: heading) is kept as it is
+  const other=ws(n.replace(/Comments:\s*.*?(?=Last 3 notes:|$)/,'').replace(/Last 3 notes:\s*.*$/,'')); if(other) first.push('Note: '+other);
+  const w=[...new Set(wants)]; if(w.length) rest.unshift('Wants: '+w.join('; '));
+  return {first,rest}; }
 // "Buyers List - 9 Gum Tree Lane, Thirroul.pdf" is the list for 9 Gum Tree Lane, Thirroul
-export const listTitle=fn=>String(fn||'').replace(/\.[^.]+$/,'').replace(/^.*?\b(buyers?(\s+list)?|enquir(y|ies)(\s+list)?|contact\s+report)\s*[-–:]\s*/i,'').replace(/\s+/g,' ').trim();
+export const listTitle=fn=>String(fn||'').replace(/\.[^.]+$/,'').replace(/^.*?\b(buyers?(\s+list)?|enquir(y|ies)(\s+list)?|contact\s+report)\s*[-–:]\s*/i,'').replace(/(\d)\s*:\s*(\d)/g,'$1/$2').replace(/\s+/g,' ').trim();
 // the Dignam listing a list title names, if any
-export function listingFor(title,listings){ const q=String(title||'').toLowerCase().replace(/\s+/g,' ').trim(); if(!q) return null;
-  const full=t=>[t.address,t.suburb].filter(Boolean).join(', ').toLowerCase();
-  return (listings||[]).find(t=>t.address&&(full(t)===q||String(t.address).toLowerCase()===q||(q.startsWith(String(t.address).toLowerCase()+',')&&(!t.suburb||q.includes(String(t.suburb).toLowerCase())))))||null; }
+// Road and Rd, Street and St are the same street
+const ST78={road:'rd',street:'st',avenue:'ave',drive:'dr',parade:'pde',crescent:'cres',place:'pl',close:'cl',court:'ct',lane:'ln',terrace:'tce',highway:'hwy',circuit:'cct',grove:'gr',boulevard:'blvd',way:'way'};
+const nk78=s=>String(s||'').toLowerCase().replace(/[.]/g,'').replace(/\s*,\s*/g,', ').replace(/\s+/g,' ').trim().replace(/\b([a-z]+)\b/g,w=>ST78[w]||w);
+export function listingFor(title,listings){ const q=nk78(title); if(!q) return null;
+  const full=t=>nk78([t.address,t.suburb].filter(Boolean).join(', '));
+  return (listings||[]).find(t=>t.address&&(full(t)===q||nk78(t.address)===q||(q.startsWith(nk78(t.address)+',')&&(!t.suburb||q.includes(nk78(t.suburb))))))||null; }
 export const isCrmReport=t=>/Detailed Contact Report|Related\s+Properties/i.test(t)&&/\[Address\]:|Status:/.test(t);
+// the houses buyers bought, into the house rows of the same file: one row per address, the buyer as the new owner (HAY-134)
+const hk78=h=>[h.unit,h.house_number,h.street,h.suburb].map(x=>nk78(x)).join('|');
+export function withBought(rows,houses){ const out=[...(rows||[])];
+  for(const h of houses||[]){ const i=out.findIndex(r=>hk78(r)===hk78(h));
+    if(i<0){ out.push(h); continue; } const r=out[i], same=String(r.owner_name||'').toLowerCase()===String(h.owner_name||'').toLowerCase();
+    out[i]=same?{...r,owner2_name:r.owner2_name||h.owner2_name,phone2:r.phone2||h.phone2,last_sale_date:h.last_sale_date||r.last_sale_date,contact_as_of:[r.contact_as_of,h.contact_as_of].filter(Boolean).sort().pop()||''}:{...r,...h}; }
+  return out; }
 export { crmPdfRecords, pdfText, mapRows };

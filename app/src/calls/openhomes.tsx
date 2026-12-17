@@ -11,7 +11,7 @@ import { sydToISO, sydInput, later } from '../pipe';
 import { smsLink } from '../matches';
 import { fmtPh, firstName } from './logic';
 import { useCalls, tell, nav, setNav, refreshCalls, type Calls } from './store';
-import { pdfPages, buyerReport, isCrmReport, listTitle } from '../import/readers';
+import { pdfPages, buyerReport, isCrmReport, listTitle, listingFor } from '../import/readers';
 
 export const EOUT: Record<string, [string, string]> = { coming: ['Coming', 'win'], maybe: ['Maybe', 'later'], no_answer: ['No answer', 'nothing'], not_coming: ["Can't make it", 'none'], not_looking: ['Not looking now', 'none'], bought: ['Bought elsewhere', 'none'], wrong_number: ['Wrong number', 'none'], do_not_call: ['Do not call', 'bad'] };
 const RES: [string, string, string, string][] = ([['coming', 'Coming', 'win', 'check'], ['maybe', 'Maybe', 'later', 'clock'], ['no_answer', 'No answer', 'nothing', 'na'], ['not_coming', "Can't make it", 'none', 'cal'], ['not_looking', 'Not looking', 'bad', 'x']] as [string, string, string, string][]).reverse();
@@ -30,7 +30,7 @@ export const known: { listings: Raw[] } = { listings: [] };
 // ---- data: one list's people, kept while the app is open; demo is the current app's made up list ----
 const D: { rows: Record<number, Raw[]>; demoEl?: Raw[] } = { rows: {} };
 function demoBase() { if (!D.demoEl) { D.demoEl = [{ id: 1, listing_id: 11, title: '14 Hill View Cl', address: '14 Hill View Cl', suburb: 'Tarrawanna', open_at: new Date(Date.now() + 2 * 864e5).toISOString().slice(0, 11) + '00:00:00Z', archived: false }];
-  D.rows[1] = ['Priya Shah', 'Tom Walsh', 'Kate Nguyen', 'Ben Carter', 'Lucy Moore', 'Sam Patel'].map((n, i) => ({ id: i + 1, list_id: 1, name: n, phone: '04' + (12345670 + i * 1111), email: null, enquired_on: `2026-11-${10 + i}`, crm_note: i % 2 ? 'Asked about strata levies' : 'Wants the contract', outcome: null, attempts: 0, note: null, lead_id: null, dnc: false })); } }
+  D.rows[1] = ['Priya Shah', 'Tom Walsh', 'Kate Nguyen', 'Ben Carter', 'Lucy Moore', 'Sam Patel'].map((n, i) => ({ id: i + 1, list_id: 1, name: n, phone: '04' + (12345670 + i * 1111), email: null, enquired_on: `2026-11-${10 + i}`, crm_note: i === 0 ? 'Bought: 3/8 Lawrence Hargrave Dr, Austinmer · settled 2 Dec 2026\n12 Nov 2026: Loved the deck, wants a second look (MF)\nWith: Dev Shah (spouse) · 0412 555 018 · dev@example.com\nWants: Buy House in Thirroul $1,200,000 to $1,400,000\nLives: 3/8 Lawrence Hargrave Dr, Austinmer, 2515\nAgent: Max Fairnie\nClasses: Buyer, Owner' : i % 2 ? 'Asked about strata levies' : 'Wants the contract', outcome: null, attempts: 0, note: null, lead_id: null, dnc: false })); } }
 const counts = (l: Raw) => { const r = D.rows[l.id]; if (!r) return l; return { ...l, total: r.length, done: r.filter(c => c.outcome && c.outcome !== 'no_answer').length, coming: r.filter(c => c.outcome === 'coming').length, maybe: r.filter(c => c.outcome === 'maybe').length }; };
 export function demoElists(c: Calls) { if (!isDemo()) return; demoBase(); if (!c.el.length || c.el.length !== D.demoEl!.length || c.el.some(x => !D.demoEl!.some(y => y.id === x.id))) { c.el = D.demoEl!.map(counts); } }
 export async function loadElist(id: number, force = false) { if (D.rows[id] && !force) return D.rows[id]; if (isDemo()) { demoBase(); return D.rows[id] || []; }
@@ -103,11 +103,17 @@ export function OhDial({ c }: { c: Calls }) {
         <SheetRow icon="cal" tone="win" title={l.open_at ? 'Change the time' : 'Set the time'} chev onClick={() => setSetT(true)} /></div>
       <div {...stylex.props(s.card)}><span {...stylex.props(s.lab)}><i {...stylex.props(s.labT, s.accentB)}><Icon name="msg" px={14} /></i>Invite text</span><p {...stylex.props(s.tx)}>{txt}</p>
         <div {...stylex.props(s.pair)}>{can && <a {...stylex.props(s.btn, s.blue)} href={smsLink(x.phone, txt)}><Icon name="send" />Text it</a>}<button {...stylex.props(s.btn)} onClick={() => navigator.clipboard?.writeText(txt).then(() => toast('Invite copied'), () => toast("Couldn't copy"))}>Copy</button></div></div>
-      {x.crm_note && <div {...stylex.props(s.card)}><span {...stylex.props(s.lab)}><i {...stylex.props(s.labT, s.laterB)}><Icon name="search" px={14} /></i>Notes</span><p {...stylex.props(s.tx)}>{x.crm_note}</p></div>}
+      {x.crm_note && <div {...stylex.props(s.card)}><span {...stylex.props(s.lab)}><i {...stylex.props(s.labT, s.laterB)}><Icon name="search" px={14} /></i>Notes</span><CrmNote t={x.crm_note} /></div>}
     </section>
     {more && <EMore c={c} listId={id} id={x.id} onClose={() => setMore(false)} />}
     {setT && <ElSettings c={c} l={l} onClose={() => setSetT(false)} />}
   </div>;
+}
+
+// the CRM card, one line each (HAY-134): "Bought: 7/24 Cochrane Road" shows Bought on the left, the rest beside it
+function CrmNote({ t }: { t: string }) {
+  return <div {...stylex.props(s.nl)}>{String(t).split('\n').filter(l => l.trim()).map((l, i) => { const m = l.match(/^([^:]{1,24}):\s+(.*)$/);
+    return <div key={i} {...stylex.props(s.nr)}>{m ? <><span {...stylex.props(s.nk)}>{m[1]}</span><span {...stylex.props(s.nv)}>{m[2]}</span></> : <span {...stylex.props(s.nv)}>{l}</span>}</div>; })}</div>;
 }
 
 // More for one person (js/04 eMore)
@@ -117,7 +123,7 @@ function EMore({ c, listId, id, onClose }: { c: Calls; listId: number; id: numbe
   const lead = async () => { onClose(); try { const r = isDemo() ? { lead_id: 4 } : await send('econtact_lead', { id }); x.lead_id = r.lead_id; tell(); dispatchEvent(new CustomEvent('v2lead', { detail: r.lead_id })); } catch (e) { toast((e as Error).message); } };
   const set = (o: string | null) => { onClose(); eSet(c, listId, id, o); };
   return <Sheet title={eName(x).name} onClose={onClose}>
-    {x.crm_note && <div {...stylex.props(s.hint)}>{x.crm_note}</div>}
+    {x.crm_note && <div {...stylex.props(s.hint)}><CrmNote t={x.crm_note} /></div>}
     {x.phone && !x.dnc && <a {...stylex.props(s.rowA)} href={smsLink(x.phone, invite(l, x))}><SheetRow icon="msg" tone="accent" title="Text an invite" chev onClick={() => {}} /></a>}
     <SheetRow icon="users" tone="lead" title={x.lead_id ? 'Open buyer lead' : 'Make a buyer lead'} chev onClick={lead} />
     {['not_coming', 'not_looking', 'bought', 'wrong_number'].map(k => <SheetRow key={k} icon={x.outcome === k ? 'check' : 'x'} tone="plain" title={EOUT[k][0]} onClick={() => set(k)} />)}
@@ -187,16 +193,16 @@ export async function elistImport(body: { list_id: number | null; listing_id: nu
   for (let i = 0; i < dnc.length; i += 500) await send('import', { kind: 'dncr', rows: dnc.slice(i, i + 500).map(p => ({ phone: p, registered: true })) });
   const r = await send('elist_import', { ...body, rows }); delete D.rows[r.list_id]; return r; }
 export function ImportSheet({ c, listId, onClose }: { c: Calls; listId?: number; onClose: () => void }) {
-  const [addr, setAddr] = useState(''), [lid, setLid] = useState<number | null>(null), [open, setOpen] = useState(''), [fname, setFname] = useState(''), [paste, setPaste] = useState(''), [res, setRes] = useState<{ out: Raw[]; msg: string } | null>(null), [busy, setBusy] = useState(false);
+  const [addr, setAddr] = useState(''), [lid, setLid] = useState<number | null>(null), [open, setOpen] = useState(''), [fname, setFname] = useState(''), [paste, setPaste] = useState(''), [res, setRes] = useState<{ out: Raw[]; msg: string } | null>(null), [busy, setBusy] = useState(false), bought = useRef<Raw[]>([]);
   const listings: Raw[] = known.listings, full = (t: Raw) => [t.address, t.suburb].filter(Boolean).join(', ');
   const hits = !addr.trim() || lid ? [] : listings.filter(t => full(t).toLowerCase().includes(addr.trim().toLowerCase())).slice(0, 5);
-  const typed = (v: string) => { setAddr(v); const q = v.trim().toLowerCase(); setLid(listings.find(t => full(t).toLowerCase() === q || String(t.address || '').toLowerCase() === q)?.id || null); };
-  const file = async (f?: File) => { if (!f) return; setFname(f.name); setRes({ out: [], msg: 'Reading…' });
+  const typed = (v: string) => { setAddr(v); const q = v.trim().toLowerCase(); setLid(listings.find(t => full(t).toLowerCase() === q || String(t.address || '').toLowerCase() === q)?.id || listingFor(v, listings)?.id || null); };
+  const file = async (f?: File) => { if (!f) return; bought.current = []; setFname(f.name); setRes({ out: [], msg: 'Reading…' });
     try { let rows: unknown[][];
       if (/\.pdf$/i.test(f.name) || f.type === 'application/pdf') { const PDFJS = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.4.168/build/pdf.min.mjs', pj: Raw = await import(/* @vite-ignore */ PDFJS);
         pj.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.4.168/build/pdf.worker.min.mjs';
         const pg = await pdfPages(pj, new Uint8Array(await f.arrayBuffer()), null), b = isCrmReport(pg.text) ? buyerReport(pg.pages) : null;
-        if (b && b.rows.length) { if (!listId && !addr.trim()) typed(listTitle(f.name)); const dn = b.rows.filter((x: Raw) => x.dnc).length;
+        if (b && b.rows.length) { bought.current = b.houses; if (!listId && !addr.trim()) typed(listTitle(f.name)); const dn = b.rows.filter((x: Raw) => x.dnc).length;
           return setRes({ out: b.rows, msg: `${b.rows.length} buyers, ${b.rows.filter((x: Raw) => x.phone).length} with a number${dn ? `, ${dn} Do Not Call` : ''}` }); }
         rows = await pdfRows(f); }
       else if (/\.xlsx?$/i.test(f.name)) { const XLSX = 'https://cdn.sheetjs.com/xlsx-0.20.3/package/xlsx.mjs', X: Raw = await import(/* @vite-ignore */ XLSX); const wb = X.read(await f.arrayBuffer(), { cellDates: true }); rows = X.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, raw: false, defval: '' }); }
@@ -204,7 +210,8 @@ export function ImportSheet({ c, listId, onClose }: { c: Calls; listId?: number;
       setRes(impRows(rows)); } catch (e) { setRes({ out: [], msg: "Couldn't read that file. " + (e as Error).message }); } };
   const pasted = (t: string) => { setPaste(t); if (!t.trim()) return setRes(null); setRes(impRows(t.includes('\t') ? t.split(/\r?\n/).filter(l => l.trim()).map(l => l.split('\t')) : parseCSV(t))); };
   const go = async () => { if (!res?.out.length) return; if (!listId && !addr.trim()) return toast('Type the property address');
-    setBusy(true); try { const r = await elistImport({ list_id: listId || null, listing_id: listId ? null : lid || null, title: addr.trim(), open_at: open ? sydToISO(open) : null, rows: res.out }); if (isDemo()) c.el = D.demoEl!.map(counts);
+    setBusy(true); try { if (bought.current.length && !isDemo()) await send('import', { kind: 'properties', rows: bought.current });
+      const r = await elistImport({ list_id: listId || null, listing_id: listId ? null : lid || null, title: addr.trim(), open_at: open ? sydToISO(open) : null, rows: res.out }); if (isDemo()) c.el = D.demoEl!.map(counts);
       onClose(); toast(`${r.added} added${r.merged ? `, ${r.merged} already there` : ''}${r.skipped ? `, ${r.skipped} blank rows left out` : ''}`); await refreshCalls(); setNav({ view: 'list', elist: r.list_id, ohd: null }); }
     catch (e) { setBusy(false); toast((e as Error).message); } };
   return <Sheet title={listId ? 'Add more enquiries' : 'Import enquiries'} onClose={onClose}>
@@ -224,9 +231,10 @@ const s = stylex.create({
   tag: { marginLeft: space.s2, height: '18px', paddingInline: space.s2, display: 'inline-flex', alignItems: 'center', backgroundColor: color.lead, color: color.onColour, fontSize: size.xs, fontWeight: 600, verticalAlign: 'middle' },
   winT: { color: color.winText }, laterT: { color: color.laterText }, nothingT: { color: color.nothingText }, noneT: { color: color.text2 }, badT: { color: color.badText },
   winB: { backgroundColor: color.win }, laterB: { backgroundColor: color.later }, nothingB: { backgroundColor: color.nothing }, noneB: { backgroundColor: color.raised2 }, badB: { backgroundColor: color.bad }, doneB: { backgroundColor: color.done }, accentB: { backgroundColor: color.accent },
-  oh: { display: 'grid', gridTemplateColumns: 'minmax(0,1fr) minmax(0,1fr)', gap: '2px', height: '100%', minHeight: 0 },
-  l: { display: 'flex', flexDirection: 'column', gap: space.s3, minHeight: 0, padding: space.s5 },
-  r: { display: 'flex', flexDirection: 'column', gap: space.s4, minHeight: 0, overflowY: 'auto', padding: space.s5, backgroundColor: color.bg },
+  // phones: one column, the call side first and the open home and notes under it, the page scrolls (HAY-134)
+  oh: { display: 'grid', gridTemplateColumns: { default: 'minmax(0,1fr) minmax(0,1fr)', '@media (max-width: 760px)': 'minmax(0,1fr)' }, gap: '2px', height: { default: '100%', '@media (max-width: 760px)': 'auto' }, minHeight: 0, overflowY: { default: 'visible', '@media (max-width: 760px)': 'auto' } },
+  l: { display: 'flex', flexDirection: 'column', gap: space.s3, minHeight: 0, padding: { default: space.s5, '@media (max-width: 760px)': space.s4 } },
+  r: { display: 'flex', flexDirection: 'column', gap: space.s4, minHeight: 0, overflowY: { default: 'auto', '@media (max-width: 760px)': 'visible' }, padding: { default: space.s5, '@media (max-width: 760px)': space.s4 }, backgroundColor: color.bg },
   t: { display: 'flex', alignItems: 'center', justifyContent: 'space-between' },
   dim: { color: color.text2, fontSize: size.sm },
   name: { margin: 0, fontSize: size.xl, fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' },
@@ -250,6 +258,10 @@ const s = stylex.create({
   big: { fontSize: size.xl, color: color.text1 },
   tx: { margin: 0, fontSize: size.md, lineHeight: 1.5, color: color.text2 },
   pair: { display: 'flex', gap: '2px' },
+  nl: { display: 'flex', flexDirection: 'column' },
+  nr: { display: 'flex', gap: space.s4, paddingBlock: '6px', borderBottomWidth: '1px', borderBottomStyle: 'solid', borderBottomColor: color.line, fontSize: size.md, lineHeight: 1.4 },
+  nk: { flex: '0 0 96px', color: color.text2, fontSize: size.sm, paddingTop: '1px' },
+  nv: { flex: '1 1 0', minWidth: 0, color: color.text1, overflowWrap: 'anywhere' },
   btn: { flex: '1 1 0', height: '44px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: space.s2, borderWidth: 0, backgroundColor: { default: color.raised2, ':hover': color.raised3 }, color: color.text1, fontSize: size.sm, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit', textDecoration: 'none' },
   blue: { backgroundColor: { default: color.accent, ':hover': color.accentHover }, color: color.onColour },
   hint: { padding: space.s3, backgroundColor: color.surface, fontSize: size.sm, color: color.text2 },

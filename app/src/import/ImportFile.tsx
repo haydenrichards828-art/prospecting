@@ -6,7 +6,7 @@ import { useRef, useState } from 'react';
 import { color, size, space } from '../tokens.stylex';
 import { Icon, Sheet } from '../ui/parts';
 import { isDemo, send, toast, type Raw } from '../live';
-import { IMP, crmPdfRecords, pdfText, pdfPages, buyerReport, listTitle, listingFor, isCrmReport, mapRows } from './readers';
+import { IMP, crmPdfRecords, pdfText, pdfPages, buyerReport, listTitle, listingFor, isCrmReport, mapRows, withBought } from './readers';
 import { parseCSV, pdfRows, elistImport, known } from '../calls/openhomes';
 import { setNav, refreshCalls } from '../calls/store';
 
@@ -52,11 +52,11 @@ export function ImportFile({ onClose }: { onClose: () => void }) {
       setSt({ kind: 'reading', text: f.name });
       let rows: string[][] | null;
       if (pdf) { const { text: txt, pages } = await pdfPages(await pdfjs(), new Uint8Array(await f.arrayBuffer()), (p: number, n: number) => { if (p % 10 === 0 || p === n) setSt({ kind: 'reading', text: `page ${p} of ${n}`, p: p / n }); });
-        if (isCrmReport(txt)) { const r = crmPdfRecords(txt), b = buyerReport(pages); pending.current = r.rows; dnc.current = r.dnc; setK('crm'); const ex = r.rows[0];
+        if (isCrmReport(txt)) { const r = crmPdfRecords(txt), b = buyerReport(pages); pending.current = withBought(r.rows, b.houses); dnc.current = r.dnc; setK('crm'); const ex = r.rows[0];
           // a buyers list (HAY-131): every buyer goes to an open home call list named after the file, the houses as before
           if (b.rows.length && (/buyer|enquir/i.test(f.name) || b.wants * 2 >= b.rows.length)) { const title = listTitle(f.name) || 'Buyers', lst = listingFor(title, known.listings), bx = b.rows[0], dn = b.rows.filter((x: Raw) => x.dnc).length;
             buyers.current = { title, listing_id: lst ? +lst.id : null, rows: b.rows };
-            return found({ n: b.rows.length, what: b.rows.length === 1 ? 'buyer' : 'buyers', ph: b.rows.filter((x: Raw) => x.phone).length, lines: [`List: ${title}${lst ? ' · linked to the listing' : ''}`, `${fmt(r.rows.length)} ${r.rows.length === 1 ? 'house' : 'houses'} to the property database`, ...(dn ? [`${fmt(dn)} Do Not Call`] : []), `First: ${[bx.name, bx.phone || bx.email].filter(Boolean).join(' · ')}`] }); }
+            return found({ n: b.rows.length, what: b.rows.length === 1 ? 'buyer' : 'buyers', ph: b.rows.filter((x: Raw) => x.phone).length, lines: [`List: ${title}${lst ? ' · linked to the listing' : ''}`, `${fmt(pending.current.length)} ${pending.current.length === 1 ? 'house' : 'houses'} to the property database${b.houses.length ? `, ${fmt(b.houses.length)} with a new owner` : ''}`, ...(dn ? [`${fmt(dn)} Do Not Call`] : []), `First: ${[bx.name, bx.phone || bx.email].filter(Boolean).join(' · ')}`] }); }
           return found({ n: r.rows.length, what: r.rows.length === 1 ? 'house' : 'houses', ph: r.rows.filter((x: Raw) => x.phone).length, lines: [`Dignam CRM contact report`, `${fmt(r.records - r.rows.length)} contacts with no street address skipped`, ...(ex ? [`First: ${[ex.unit && ex.unit + '/', ex.house_number, ' ', ex.street, ', ', ex.suburb, ' · ', ex.owner_name, ' · ', ex.phone].join('')}`] : [])] }); }
         rows = tab(await pdfRows(f)); }
       else if (xl) rows = tab(await xlRows(f));
