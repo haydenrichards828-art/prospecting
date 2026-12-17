@@ -22,7 +22,7 @@ export function callExtras(r: Raw | null | undefined): Extra[] {
   return timeline(r).map((e, i) => { const tone = e.mine ? T[TONE[e.o || ''] || 'nothing'] : [color.lineStrong, color.text2];
     return { iso: e.at, key: 'c' + i, node: <div {...stylex.props(h.ev, h.edge(tone[0]))}>
       <span {...stylex.props(h.head)}><b {...stylex.props(h.col(tone[1]))}>{e.mine ? (LABEL[e.o || ''] || e.o) + ((e.n || 1) > 1 ? ` ×${e.n}` : '') : e.who || 'Dignam'}</b>
-        <span {...stylex.props(h.dim)}>{e.mine ? 'You · ' : 'Office · '}{whenShort(e.at)}</span></span>
+        <span {...stylex.props(h.dim)}>{e.mine ? 'You · ' : 'Office · '}{e.month && e.at ? mon(e.at) : whenShort(e.at)}</span></span>
       {e.text && <span {...stylex.props(h.text)}>{e.text}</span>}</div> }; });
 }
 
