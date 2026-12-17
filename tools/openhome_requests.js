@@ -28,7 +28,7 @@ const reply = a => a === 'elists' ? { rows: EL } : a === 'elist' ? { rows: EC } 
       else if (k === 'key') await p.keyboard.press(v);
       else if (k === 'wait') await p.waitForTimeout(v);
       else if (k === 'time') { if (old) { await p.evaluate(() => elSettings(1)); await p.waitForTimeout(400); await p.fill('#el_open', '2026-12-20T11:00'); await p.click('#sheet button:has-text("Save time")'); }
-        else { await p.click('button:has-text("Set the time")'); await p.waitForTimeout(400); await p.fill('[role=dialog] input[type=datetime-local]', '2026-12-20T11:00'); await p.click('[role=dialog] button:has-text("Save time")'); } }
+        else { await p.click('button[aria-label="List settings"]'); await p.waitForTimeout(400); await p.fill('[role=dialog] input[type=datetime-local]', '2026-12-20T11:00'); await p.click('[role=dialog] button:has-text("Save time")'); } }
       else if (k === 'lead') { if (old) { await p.evaluate(() => eMore(1)); await p.waitForTimeout(300); await p.click('#sheet .r2:has-text("Make a buyer lead")'); } else { await p.keyboard.press('m'); await p.waitForTimeout(300); await p.click('[role=dialog] button:has-text("Make a buyer lead")'); } }
       else if (k === 'import') { if (old) { await p.evaluate(() => importSheet()); await p.waitForTimeout(300); await p.fill('#im_addr', '7 Lake Rd'); await p.fill('#im_paste', v); await p.evaluate(() => impParse($('#im_paste').value)); await p.click('#im_go'); }
         else { await p.click('button:has-text("New call sheet")'); await p.waitForTimeout(300); await p.click('[role=dialog] button:has-text("Open home enquiries")'); await p.waitForTimeout(300); await p.fill('[role=dialog] input[aria-label=Property]', '7 Lake Rd'); await p.fill('[role=dialog] textarea', v); await p.click('[role=dialog] button:text-is("Import")'); } }
@@ -38,7 +38,7 @@ const reply = a => a === 'elists' ? { rows: EL } : a === 'elist' ? { rows: EC } 
     await p.waitForTimeout(800); await c.close(); return sent; }
   const CASES = [
     ['coming, after the Undo time', [['list'], ['dial'], ['key', '5'], ['wait', 7600]]],
-    ['set the open home time', [['list'], ['dial'], ['time']]],
+    ['set the open home time', [['list'], ['time']]],
     ['make a buyer lead', [['list'], ['dial'], ['lead']]],
     ['import pasted enquiries', [['import', 'Name\tMobile\tEmail\nJo Smith\t0412 345 678\tjo@x.com\nSam Lee\t0413 111 222\t']]],
     ['call sheet around an address', [['area']]],

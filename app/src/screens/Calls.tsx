@@ -9,7 +9,7 @@ import { Icon, Results, Sheet, SheetRow, Empty, Skeleton, useAsk, useNarrow } fr
 import { TimeWheel } from '../ui/wheel';
 import { openAdd } from '../ui/addperson';
 import { EditContact } from '../calls/contact';
-import { ElistPane, OhDial, ImportSheet, demoElists } from '../calls/openhomes';
+import { ElistPane, OhDial, ImportSheet, demoElists, elAddr } from '../calls/openhomes';
 import { AreaSheet } from '../calls/area';
 import { openId4me } from '../calls/id4me';
 import { svGet, svDate } from '../calls/streetview';
@@ -280,7 +280,7 @@ function Rail({ c }: { c: Calls }) {
     {c.callbacks.some(x => !x.done) && <Row k="cb" label="Call backs" n={cbN} icon="clock" list />}
     <Booked c={c} />
     {has(sum(campList.map(x => x[1])), 'radius') && campList.length > 0 && <Sec k="radius" label="Radius lists" n={sum(campList.map(x => x[1]))}>{campList.map(([k, n]) => <Row key={k} k={'g:' + k} label={campName(k)} n={n} icon="pin" />)}</Sec>}
-    {(buyers.length > 0 || fin.length > 0) && <Sec k="buyers" label="Buyers" n={sum(buyers.map(bl))}>{[...buyers.filter(x => bl(x) > 0 || nav.elist === x.id), ...(finOpen ? fin : [])].map(x => <button key={x.id} {...stylex.props(s.railB, nav.elist === x.id && s.railOn)} aria-current={nav.elist === x.id || undefined} onClick={() => setNav({ elist: x.id, ohd: null })}><Icon name="house" px={14} /><span {...stylex.props(s.grow)}>{String(x.address || x.title || '').replace(/,.*$/, '')}</span><span {...stylex.props(s.railN)}>{x.archived ? x.coming || 0 : bl(x)}</span></button>)}
+    {(buyers.length > 0 || fin.length > 0) && <Sec k="buyers" label="Buyers" n={sum(buyers.map(bl))}>{[...buyers.filter(x => bl(x) > 0 || nav.elist === x.id), ...(finOpen ? fin : [])].map(x => <button key={x.id} {...stylex.props(s.railB, nav.elist === x.id && s.railOn)} aria-current={nav.elist === x.id || undefined} onClick={() => setNav({ elist: x.id, ohd: null })}><Icon name="house" px={14} /><span {...stylex.props(s.grow)}>{elAddr(x, false).replace(/,.*$/, '')}</span><span {...stylex.props(s.railN)}>{x.archived ? x.coming || 0 : bl(x)}</span></button>)}
       {fin.length > 0 && <button {...stylex.props(s.railB)} aria-expanded={finOpen} onClick={() => { setFinOpen(!finOpen); }}><Icon name={finOpen ? 'down' : 'chev'} px={14} /><span {...stylex.props(s.grow)}>Finished open homes</span><span {...stylex.props(s.railN)}>{fin.length}</span></button>}</Sec>}
     {newSheet && <NewSheet c={c} onClose={() => setNewSheet(false)} />}
     {has(sum(subs.map(x => x[1].n)), 'suburbs') && <Sec k="suburbs" label="Suburbs" n={sum(subs.map(x => x[1].n))}>

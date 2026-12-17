@@ -43,7 +43,9 @@ export function eSet(c: Calls, listId: number, id: number, outcome: string | nul
       try { await send('econtact', { id, outcome, note }, keep); if (outcome === 'do_not_call') { row.dnc = true; tell(); } } catch (e) { Object.assign(row, prev); recount(c, listId); toast("Couldn't save that. " + (e as Error).message); } },
     () => { Object.keys(row).forEach(k => delete row[k]); Object.assign(row, prev); recount(c, listId); }); }
 const queueOf = (rows: Raw[]) => { const open = (x: Raw) => !x.dnc && !!x.phone && (!x.outcome || x.outcome === 'no_answer'); return rows.filter(x => open(x) && !x.outcome).concat(rows.filter(x => open(x) && x.outcome === 'no_answer')); };
-const invite = (l: Raw, x: Raw) => { const a = l.address || l.title || 'the property'; return `Hi ${firstName(x.name)}, it's Marlowe from Dignam. Thanks for your enquiry on ${a}.${l.open_at ? ` We're open ${ohWhen(l.open_at)}, would you like to come through?` : ''}`; };
+// the list's address as it should read: a Mac file name saves 7/24 as 7:24, so lists made before HAY-134 still say 7:24 (HAY-136)
+export const elAddr = (l: Raw, full = true) => String((l.address ? (full && l.suburb ? `${l.address}, ${l.suburb}` : l.address) : l.title) || '').replace(/^(\s*\d+[a-z]?):(\d+[a-z]?\s)/i, '$1/$2');
+const invite = (l: Raw, x: Raw) => { const a = elAddr(l, false) || 'the property'; return `Hi ${firstName(x.name)}, it's Marlowe from Dignam. Thanks for your enquiry on ${a}.${l.open_at ? ` We're open ${ohWhen(l.open_at)}, would you like to come through?` : ''}`; };
 
 function useRows(id: number) { const [rows, setRows] = useState<Raw[] | null>(D.rows[id] || null), c = useCalls();
   useEffect(() => { let gone = false; loadElist(id).then(r => { if (!gone) { setRows([...r]); recount(c, id); } }).catch(e => toast((e as Error).message)); return () => { gone = true; }; }, [id]);   // eslint-disable-line react-hooks/exhaustive-deps
@@ -51,13 +53,15 @@ function useRows(id: number) { const [rows, setRows] = useState<Raw[] | null>(D.
 
 // the list, in the call list's main area
 export function ElistPane({ c, id, s0 }: { c: Calls; id: number; s0: Raw }) {
-  const rows = useRows(id), [more, setMore] = useState<number | null>(null);
+  const rows = useRows(id), [more, setMore] = useState<number | null>(null), [opt, setOpt] = useState(false), l = c.el.find(x => x.id === id) || {};
   useEffect(() => { const k = (e: KeyboardEvent) => { if (e.key === 'Enter' && !/INPUT|TEXTAREA|SELECT|BUTTON/.test((document.activeElement as HTMLElement)?.tagName || '') && !document.querySelector('[role=dialog]')) { const q = queueOf(D.rows[id] || []); if (q.length) { e.preventDefault(); setNav({ ohd: q[0].id }); } } };
     addEventListener('keydown', k); return () => removeEventListener('keydown', k); });
   if (!rows) return <div {...stylex.props(s0.lm)}><span {...stylex.props(s.note)}>Loading</span></div>;
   const q = queueOf(rows);
   return <div {...stylex.props(s0.lm)}>
-    <button {...stylex.props(s0.go)} disabled={!q.length} onClick={() => setNav({ ohd: q[0].id })}><Icon name="phone" px={16} /><b {...stylex.props(s0.grow, s0.left0)}>{q.length ? 'Start calling' : 'Everyone has been called'}</b><span>{q.length} left</span></button>
+    {/* the open home's time, more enquiries and finished moved here from the dial (HAY-136) */}
+    <div {...stylex.props(s.goRow)}><button {...stylex.props(s0.go, s0.grow)} disabled={!q.length} onClick={() => setNav({ ohd: q[0].id })}><Icon name="phone" px={16} /><b {...stylex.props(s0.grow, s0.left0)}>{q.length ? 'Start calling' : 'Everyone has been called'}</b><span>{q.length} left</span></button>
+      <button {...stylex.props(s.opt)} onClick={() => setOpt(true)} aria-label="List settings" data-tip="List settings"><Icon name="more" px={16} /></button></div>
     <div {...stylex.props(s0.rows)} aria-label="Open home call list">{rows.length ? rows.map(x => { const nm = eName(x), o = EOUT[x.outcome], last = x.dnc ? ['Do not call', 'bad'] : o;
       return <button key={x.id} {...stylex.props(s0.row, !!x.outcome && x.outcome !== 'no_answer' && s0.rowDone)} onClick={() => setNav({ ohd: x.id })} data-tip={x.name || ''}>
         <span {...stylex.props(s0.thumb, s.ini)}>{ini(nm.name)}</span>
@@ -66,12 +70,13 @@ export function ElistPane({ c, id, s0 }: { c: Calls; id: number; s0: Raw }) {
         <span {...stylex.props(s0.stack)}>{last && <><b {...stylex.props(s0.ellip, s[(last[1] + 'T') as 'winT'])}>{last[0]}</b><span {...stylex.props(s0.dim)}>{x.attempts ? x.attempts + (x.attempts === 1 ? ' call' : ' calls') : ''}</span></>}</span>
         <span {...stylex.props(s0.dim)}><Icon name="chev" /></span></button>; }) : <p {...stylex.props(s.note)}>Nobody on this list</p>}</div>
     {more != null && <EMore c={c} listId={id} id={more} onClose={() => setMore(null)} />}
+    {opt && <ElSettings c={c} l={l} onClose={() => setOpt(false)} />}
   </div>;
 }
 
 // the dial mode, in place of the call screen
 export function OhDial({ c }: { c: Calls }) {
-  const id = nav.elist!, l = c.el.find(x => x.id === id) || {}, rows = useRows(id), [more, setMore] = useState(false), [setT, setSetT] = useState(false), noteRef = useRef<HTMLTextAreaElement>(null);
+  const id = nav.elist!, l = c.el.find(x => x.id === id) || {}, rows = useRows(id), [more, setMore] = useState(false), noteRef = useRef<HTMLTextAreaElement>(null);
   const x = rows?.find(r => r.id === nav.ohd);
   const q = rows ? queueOf(rows) : [], pos = x ? q.findIndex(r => r.id === x.id) : -1;
   const nextAfter = (cid: number) => { const qq = q.filter(r => r.id !== cid), all = rows || [], i = all.findIndex(r => r.id === cid); return (qq.find(r => all.indexOf(r) > i && !r.outcome) || qq.find(r => !r.outcome) || qq[0] || {}).id || null; };
@@ -85,7 +90,7 @@ export function OhDial({ c }: { c: Calls }) {
     addEventListener('keydown', k); return () => removeEventListener('keydown', k); });
   useEffect(() => { if (rows && !x) setNav({ ohd: null }); });
   if (!rows || !x) return null;
-  const nm = eName(x), o = EOUT[x.outcome], addr = l.address ? `${l.address}${l.suburb ? ', ' + l.suburb : ''}` : (l.title || 'Open home'), txt = invite(l, x), can = x.phone && !x.dnc;
+  const nm = eName(x), o = EOUT[x.outcome], addr = elAddr(l) || 'Open home', txt = invite(l, x), can = x.phone && !x.dnc;
   return <div {...stylex.props(s.oh)}>
     <section {...stylex.props(s.l)}>
       <div {...stylex.props(s.t)}><Back onClick={exit} label="Back to the list">{pos >= 0 ? `${pos + 1} of ${q.length}` : `${q.length} left`}</Back></div>
@@ -97,16 +102,13 @@ export function OhDial({ c }: { c: Calls }) {
       <div {...stylex.props(s.ends)}><button {...stylex.props(s.end)} onClick={skip} aria-label="Skip" data-tip="Skip"><Icon name="skip" px={16} />Skip<span {...stylex.props(s.k)}>S</span></button><button {...stylex.props(s.end)} onClick={() => setMore(true)} aria-label="More" data-tip="More"><Icon name="more" px={16} />More<span {...stylex.props(s.k)}>M</span></button></div>
     </section>
     <section {...stylex.props(s.r)}>
-      <div {...stylex.props(s.card)}><span {...stylex.props(s.lab)}><i {...stylex.props(s.labT, s.doneB)}><Icon name="house" px={14} /></i>The open home</span><b {...stylex.props(s.ad)}>{addr}</b>
-        {l.open_at ? <p {...stylex.props(s.wh)}>Open {ohWhen(l.open_at)}</p> : <p {...stylex.props(s.wh, s.laterT)}>No time set yet</p>}
-        <div {...stylex.props(s.ct)}><span {...stylex.props(s.cc)}><b {...stylex.props(s.big, s.winT)}>{l.coming || 0}</b>Coming</span><span {...stylex.props(s.cc)}><b {...stylex.props(s.big, s.laterT)}>{l.maybe || 0}</b>Maybe</span><span {...stylex.props(s.cc)}><b {...stylex.props(s.big)}>{q.length}</b>Left to call</span></div>
-        <SheetRow icon="cal" tone="win" title={l.open_at ? 'Change the time' : 'Set the time'} chev onClick={() => setSetT(true)} /></div>
+      {/* HAY-136: just the address; the label, the time line, the counts and Set the time are gone */}
+      <div {...stylex.props(s.card)}><b {...stylex.props(s.ad)}>{addr}</b>{l.open_at && <p {...stylex.props(s.wh)}>Open {ohWhen(l.open_at)}</p>}</div>
       <div {...stylex.props(s.card)}><span {...stylex.props(s.lab)}><i {...stylex.props(s.labT, s.accentB)}><Icon name="msg" px={14} /></i>Invite text</span><p {...stylex.props(s.tx)}>{txt}</p>
         <div {...stylex.props(s.pair)}>{can && <a {...stylex.props(s.btn, s.blue)} href={smsLink(x.phone, txt)}><Icon name="send" />Text it</a>}<button {...stylex.props(s.btn)} onClick={() => navigator.clipboard?.writeText(txt).then(() => toast('Invite copied'), () => toast("Couldn't copy"))}>Copy</button></div></div>
       {x.crm_note && <CrmNote t={x.crm_note} />}
     </section>
     {more && <EMore c={c} listId={id} id={x.id} onClose={() => setMore(false)} />}
-    {setT && <ElSettings c={c} l={l} onClose={() => setSetT(false)} />}
   </div>;
 }
 
@@ -286,15 +288,14 @@ const s = stylex.create({
   lab: { display: 'flex', alignItems: 'center', gap: space.s3, fontSize: size.sm, fontWeight: 600, color: color.text2 },
   labT: { width: '24px', height: '24px', display: 'grid', placeItems: 'center', color: color.onColour, fontStyle: 'normal' },
   ad: { fontSize: size.xl }, wh: { margin: 0, fontSize: size.md, color: color.text2 },
-  ct: { display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '2px' },
-  cc: { display: 'flex', flexDirection: 'column', gap: '2px', padding: space.s3, backgroundColor: color.surface, fontSize: size.xs, color: color.text2 },
-  big: { fontSize: size.xl, color: color.text1 },
   tx: { margin: 0, fontSize: size.md, lineHeight: 1.5, color: color.text2 },
   pair: { display: 'flex', gap: '2px' },
   nl: { display: 'flex', flexDirection: 'column' },
   nr: { display: 'flex', alignItems: 'baseline', gap: space.s4, paddingBlock: '6px', borderBottomWidth: '1px', borderBottomStyle: 'solid', borderBottomColor: color.line, fontSize: size.md, lineHeight: 1.4 },
   nrW: { flexWrap: 'wrap', columnGap: space.s3 },
   nk: { flex: '0 0 76px', color: color.text2, fontSize: size.sm, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' },
+  goRow: { display: 'flex', gap: '2px', flexShrink: 0 },
+  opt: { width: '48px', height: '48px', flexShrink: 0, display: 'grid', placeItems: 'center', borderWidth: 0, backgroundColor: { default: color.raised2, ':hover': color.raised3, ':active': color.raised3 }, color: color.text1, cursor: 'pointer', outlineOffset: '-2px' },
   nv: { flex: '1 1 0', minWidth: 0, color: color.text1, overflowWrap: 'anywhere' },
   nvW: { flexBasis: { default: '140px', '@media (max-width: 760px)': '96px' } },
   nb: { flexShrink: 0, fontSize: size.xs, fontWeight: 600, color: color.text3 },

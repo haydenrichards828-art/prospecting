@@ -2544,6 +2544,10 @@
   background-color: var(--p-raised2);
 }
 
+.x1l0kge3:active:not(#\#):not(#\#):not(#\#) {
+  background-color: var(--p-raised3);
+}
+
 .x15ds0n0:active:not(#\#):not(#\#):not(#\#) {
   color: var(--p-onColour);
 }
