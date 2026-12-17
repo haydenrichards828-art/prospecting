@@ -84,6 +84,8 @@ export function NotesPanel({ notes, urls = {}, onAdd, onEdit, onDelete, onFiles,
   // a note with only a short date ("29 Nov", the demo) is put in this year, or last year if that's still to come
   const nt = (n: Note) => { if (n.iso) return t(n.iso); const y = new Date().getFullYear(), d = Date.parse(`${n.at} ${y}`); return isNaN(d) ? Date.now() : d > Date.now() + 864e5 ? Date.parse(`${n.at} ${y - 1}`) : d; };
   const merged: (Note | Extra)[] = extra ? [...notes, ...extra].sort((a, b) => ('node' in b ? t(b.iso) : nt(b)) - ('node' in a ? t(a.iso) : nt(a))) : notes;
+  // undated office notes go last under No date, not 1970 (Hayden, 17 Dec)
+  const yearOf = (x: Note | Extra) => 'node' in x ? (x.iso && t(x.iso) ? String(new Date(t(x.iso)).getFullYear()) : 'No date') : String(new Date(nt(x)).getFullYear());
   const lim = extra ? 8 : 3, shown = all ? merged : merged.slice(0, lim);
   // 14 Dec: a note you've just added slides in at the top; notes already there when the panel opened don't move
   const seen = useRef<Set<string> | null>(null); if (!seen.current) seen.current = new Set(notes.map(n => n.body));
@@ -110,8 +112,7 @@ export function NotesPanel({ notes, urls = {}, onAdd, onEdit, onDelete, onFiles,
       </div>;
   return <div {...stylex.props(s.list)}>
     {top && compose}
-    {shown.map((x, i) => { const yr = extra ? new Date('node' in x ? t(x.iso) : nt(x)).getFullYear() : 0, prev = i && extra ? shown[i - 1] : null,
-        py = prev ? new Date('node' in prev ? t(prev.iso) : nt(prev)).getFullYear() : new Date().getFullYear();
+    {shown.map((x, i) => { const yr = extra ? yearOf(x) : 0, prev = i && extra ? shown[i - 1] : null, py = prev ? yearOf(prev) : String(new Date().getFullYear());
       // a year line where the year changes, so the calls around each sale read together (Hayden, 17 Dec)
       const line = extra && yr !== py && <div key={'y' + yr + i} {...stylex.props(s.year)}>{yr}</div>;
       if ('node' in x) return [line, <div key={x.key}>{x.node}</div>]; const n = x, k = key(n, i), on = edit?.key === k;

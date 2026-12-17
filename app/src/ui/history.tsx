@@ -38,9 +38,9 @@ export function saleExtras(r: Raw | null | undefined): Extra[] {
 
 // calls and sales newest first with a year line where the year changes (the dial screen's History, 17 Dec)
 export function histNodes(xs: Extra[]): ReactNode[] {
-  const t = (x: string | null) => x ? Date.parse(x) || 0 : 0, out: ReactNode[] = []; let py = new Date().getFullYear();
-  xs.slice().sort((a, b) => t(b.iso) - t(a.iso)).forEach(x => { const y = new Date(t(x.iso)).getFullYear();
-    if (x.iso && y !== py) { out.push(<div key={'y' + y + x.key} {...stylex.props(h.year)}>{y}</div>); py = y; } out.push(<div key={x.key}>{x.node}</div>); });
+  const t = (x: string | null) => x ? Date.parse(x) || 0 : 0, out: ReactNode[] = []; let py = String(new Date().getFullYear());
+  xs.slice().sort((a, b) => t(b.iso) - t(a.iso)).forEach(x => { const y = t(x.iso) ? String(new Date(t(x.iso)).getFullYear()) : 'No date';   // undated last, not 1970
+    if (y !== py) { out.push(<div key={'y' + y + x.key} {...stylex.props(h.year)}>{y}</div>); py = y; } out.push(<div key={x.key}>{x.node}</div>); });
   return out; }
 
 const h = stylex.create({
