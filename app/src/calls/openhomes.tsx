@@ -11,6 +11,7 @@ import { sydToISO, sydInput, later } from '../pipe';
 import { smsLink } from '../matches';
 import { fmtPh, firstName } from './logic';
 import { useCalls, tell, nav, setNav, refreshCalls, type Calls } from './store';
+import { pdfPages, buyerReport, isCrmReport, listTitle } from '../import/readers';
 
 export const EOUT: Record<string, [string, string]> = { coming: ['Coming', 'win'], maybe: ['Maybe', 'later'], no_answer: ['No answer', 'nothing'], not_coming: ["Can't make it", 'none'], not_looking: ['Not looking now', 'none'], bought: ['Bought elsewhere', 'none'], wrong_number: ['Wrong number', 'none'], do_not_call: ['Do not call', 'bad'] };
 const RES: [string, string, string, string][] = ([['coming', 'Coming', 'win', 'check'], ['maybe', 'Maybe', 'later', 'clock'], ['no_answer', 'No answer', 'nothing', 'na'], ['not_coming', "Can't make it", 'none', 'cal'], ['not_looking', 'Not looking', 'bad', 'x']] as [string, string, string, string][]).reverse();
@@ -31,7 +32,7 @@ const D: { rows: Record<number, Raw[]>; demoEl?: Raw[] } = { rows: {} };
 function demoBase() { if (!D.demoEl) { D.demoEl = [{ id: 1, listing_id: 11, title: '14 Hill View Cl', address: '14 Hill View Cl', suburb: 'Tarrawanna', open_at: new Date(Date.now() + 2 * 864e5).toISOString().slice(0, 11) + '00:00:00Z', archived: false }];
   D.rows[1] = ['Priya Shah', 'Tom Walsh', 'Kate Nguyen', 'Ben Carter', 'Lucy Moore', 'Sam Patel'].map((n, i) => ({ id: i + 1, list_id: 1, name: n, phone: '04' + (12345670 + i * 1111), email: null, enquired_on: `2026-11-${10 + i}`, crm_note: i % 2 ? 'Asked about strata levies' : 'Wants the contract', outcome: null, attempts: 0, note: null, lead_id: null, dnc: false })); } }
 const counts = (l: Raw) => { const r = D.rows[l.id]; if (!r) return l; return { ...l, total: r.length, done: r.filter(c => c.outcome && c.outcome !== 'no_answer').length, coming: r.filter(c => c.outcome === 'coming').length, maybe: r.filter(c => c.outcome === 'maybe').length }; };
-export function demoElists(c: Calls) { if (!isDemo()) return; demoBase(); if (!c.el.length || c.el.some(x => !D.demoEl!.some(y => y.id === x.id))) { c.el = D.demoEl!.map(counts); } }
+export function demoElists(c: Calls) { if (!isDemo()) return; demoBase(); if (!c.el.length || c.el.length !== D.demoEl!.length || c.el.some(x => !D.demoEl!.some(y => y.id === x.id))) { c.el = D.demoEl!.map(counts); } }
 export async function loadElist(id: number, force = false) { if (D.rows[id] && !force) return D.rows[id]; if (isDemo()) { demoBase(); return D.rows[id] || []; }
   const r = await send('elist', { id }); D.rows[id] = r.rows || []; return D.rows[id]; }
 function recount(c: Calls, id: number) { const i = c.el.findIndex(x => x.id === id); if (i >= 0) c.el[i] = counts(c.el[i]); tell(); }
@@ -175,6 +176,16 @@ export async function pdfRows(f: File) {
   for (const l of lines) { const t = l.items.map(i => i.s).join(' '); const ph = (t.match(/(\+?61\s?|0)4[\d ]{8,11}\d/) || t.match(/\(?0[2-8]\)?[\d ]{8,10}\d/) || [''])[0], em = (t.match(/[\w.+-]+@[\w-]+\.[\w.]+/) || [''])[0];
     if (!ph && !em) continue; out.push([t.replace(ph, '').replace(em, '').replace(/\s{2,}/g, ' ').trim(), ph.trim(), em]); }
   return out; }
+// send buyers to an open home call list (elist_import); in the demo the list is made here. Buyers marked Do Not Call in
+// the CRM have their numbers blocked first (import kind dncr), so the list shows them as Do not call (HAY-131).
+export async function elistImport(body: { list_id: number | null; listing_id: number | null; title: string; open_at: string | null; rows: Raw[] }): Promise<Raw> {
+  const dnc = [...new Set(body.rows.filter(x => x.dnc).flatMap(x => x.phones || [x.phone]).filter(Boolean))] as string[];
+  const rows = body.rows.map(x => ({ name: x.name, phone: x.phone, email: x.email, enquired_on: x.enquired_on, note: x.note }));
+  if (isDemo()) { demoBase(); let nid = body.list_id; if (!nid) { nid = D.demoEl!.length + 1; D.demoEl!.push({ id: nid, listing_id: body.listing_id, title: body.title, address: body.title, suburb: '', open_at: body.open_at, archived: false }); D.rows[nid] = []; }
+    body.rows.forEach((x, i) => D.rows[nid!].push({ id: Date.now() + i + Math.random(), list_id: nid, ...rows[i], crm_note: x.note, outcome: null, attempts: 0, lead_id: null, dnc: !!x.dnc }));
+    return { list_id: nid, added: rows.length, merged: 0, skipped: 0 }; }
+  for (let i = 0; i < dnc.length; i += 500) await send('import', { kind: 'dncr', rows: dnc.slice(i, i + 500).map(p => ({ phone: p, registered: true })) });
+  const r = await send('elist_import', { ...body, rows }); delete D.rows[r.list_id]; return r; }
 export function ImportSheet({ c, listId, onClose }: { c: Calls; listId?: number; onClose: () => void }) {
   const [addr, setAddr] = useState(''), [lid, setLid] = useState<number | null>(null), [open, setOpen] = useState(''), [fname, setFname] = useState(''), [paste, setPaste] = useState(''), [res, setRes] = useState<{ out: Raw[]; msg: string } | null>(null), [busy, setBusy] = useState(false);
   const listings: Raw[] = known.listings, full = (t: Raw) => [t.address, t.suburb].filter(Boolean).join(', ');
@@ -182,17 +193,19 @@ export function ImportSheet({ c, listId, onClose }: { c: Calls; listId?: number;
   const typed = (v: string) => { setAddr(v); const q = v.trim().toLowerCase(); setLid(listings.find(t => full(t).toLowerCase() === q || String(t.address || '').toLowerCase() === q)?.id || null); };
   const file = async (f?: File) => { if (!f) return; setFname(f.name); setRes({ out: [], msg: 'Reading…' });
     try { let rows: unknown[][];
-      if (/\.pdf$/i.test(f.name) || f.type === 'application/pdf') rows = await pdfRows(f);
+      if (/\.pdf$/i.test(f.name) || f.type === 'application/pdf') { const PDFJS = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.4.168/build/pdf.min.mjs', pj: Raw = await import(/* @vite-ignore */ PDFJS);
+        pj.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.4.168/build/pdf.worker.min.mjs';
+        const pg = await pdfPages(pj, new Uint8Array(await f.arrayBuffer()), null), b = isCrmReport(pg.text) ? buyerReport(pg.pages) : null;
+        if (b && b.rows.length) { if (!listId && !addr.trim()) typed(listTitle(f.name)); const dn = b.rows.filter((x: Raw) => x.dnc).length;
+          return setRes({ out: b.rows, msg: `${b.rows.length} buyers, ${b.rows.filter((x: Raw) => x.phone).length} with a number${dn ? `, ${dn} Do Not Call` : ''}` }); }
+        rows = await pdfRows(f); }
       else if (/\.xlsx?$/i.test(f.name)) { const XLSX = 'https://cdn.sheetjs.com/xlsx-0.20.3/package/xlsx.mjs', X: Raw = await import(/* @vite-ignore */ XLSX); const wb = X.read(await f.arrayBuffer(), { cellDates: true }); rows = X.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, raw: false, defval: '' }); }
       else rows = parseCSV(await f.text());
       setRes(impRows(rows)); } catch (e) { setRes({ out: [], msg: "Couldn't read that file. " + (e as Error).message }); } };
   const pasted = (t: string) => { setPaste(t); if (!t.trim()) return setRes(null); setRes(impRows(t.includes('\t') ? t.split(/\r?\n/).filter(l => l.trim()).map(l => l.split('\t')) : parseCSV(t))); };
   const go = async () => { if (!res?.out.length) return; if (!listId && !addr.trim()) return toast('Type the property address');
-    setBusy(true); try { const body = { list_id: listId || null, listing_id: listId ? null : lid || null, title: addr.trim(), open_at: open ? sydToISO(open) : null, rows: res.out };
-      let r: Raw; if (isDemo()) { demoBase(); let nid = listId; if (!nid) { nid = D.demoEl!.length + 1; D.demoEl!.push({ id: nid, listing_id: lid, title: addr.trim(), address: addr.trim(), suburb: '', open_at: body.open_at, archived: false }); D.rows[nid] = []; }
-        res.out.forEach(x => D.rows[nid!].push({ id: Date.now() + Math.random(), list_id: nid, ...x, crm_note: x.note, outcome: null, attempts: 0, lead_id: null, dnc: false })); r = { list_id: nid, added: res.out.length, merged: 0, skipped: 0 }; c.el = D.demoEl!.map(counts); }
-      else { r = await send('elist_import', body); delete D.rows[r.list_id]; }
-      onClose(); toast(`${r.added} added${r.merged ? `, ${r.merged} already there` : ''}${r.skipped ? `, ${r.skipped} with no phone or email left out` : ''}`); await refreshCalls(); setNav({ view: 'list', elist: r.list_id, ohd: null }); }
+    setBusy(true); try { const r = await elistImport({ list_id: listId || null, listing_id: listId ? null : lid || null, title: addr.trim(), open_at: open ? sydToISO(open) : null, rows: res.out }); if (isDemo()) c.el = D.demoEl!.map(counts);
+      onClose(); toast(`${r.added} added${r.merged ? `, ${r.merged} already there` : ''}${r.skipped ? `, ${r.skipped} blank rows left out` : ''}`); await refreshCalls(); setNav({ view: 'list', elist: r.list_id, ohd: null }); }
     catch (e) { setBusy(false); toast((e as Error).message); } };
   return <Sheet title={listId ? 'Add more enquiries' : 'Import enquiries'} onClose={onClose}>
     {!listId && <><div {...stylex.props(s.rel)}><input {...stylex.props(s.in, !!lid && s.linked)} placeholder="Property address" aria-label="Property" autoComplete="off" value={addr} onChange={e => typed(e.target.value)} />

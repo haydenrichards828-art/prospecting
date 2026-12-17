@@ -124,4 +124,61 @@ function mapRows(rows){
     out.push(o); }
   return {out, col, heads};
 }
+
+// One pass over a PDF: the text (as pdfText reads it) and every page's words with where they sit, for the buyer report
+export async function pdfPages(pdfjs,data,onPage){ const doc=await pdfjs.getDocument({data}).promise; let t=''; const pages=[];
+  for(let p=1;p<=doc.numPages;p++){ const tc=await (await doc.getPage(p)).getTextContent();
+    for(const it of tc.items){ t+=it.str+(it.hasEOL?'\n':''); } t+='\n';
+    pages.push(tc.items.filter(i=>i.str&&i.str.trim()).map(i=>({s:i.str.trim(),x:i.transform[4],y:i.transform[5]}))); onPage&&onPage(p,doc.numPages); }
+  try{ await doc.destroy(); }catch(e){} return {text:t,pages}; }
+// The buyers in a Dignam "Detailed Contact Report" (js/78 buyerReport78, HAY-131): the table's cells wrap over many lines,
+// so it is read by column position, one record per "Status:". Every buyer is kept (HAY-131, Hayden: "do not skip any
+// buyers"): no number, no email or marked Do Not Call included; the first number is the one to call, the others go in
+// the note with the comments, the last notes and what they want. wants counts the records that read as a buyer.
+const FURN78=/^(Print this Page|Contact report is|ready for printing|Printed by:|Print Date:|Detailed Contact Report)$/;
+export function buyerReport(pages){
+  const COLS=['name','details','contact','rc','rp','req','notes','rec'], LAB=['Name','Details','Contact','Related Contacts','Related Properties','Requirements','Notes','Record'];
+  const ws=s=>String(s||'').replace(/\s+/g,' ').trim(), recs=[]; let cur=null;
+  const col=(x,xs)=>{ let k=0; xs.forEach((h,j)=>{ if(h!=null&&x>=h-6) k=j; }); return COLS[k]; };
+  for(const its of pages){
+    const head=its.find(i=>i.s==='Name'&&its.some(j=>j.s==='Details'&&Math.abs(j.y-i.y)<2)); if(!head){ if(cur) its.filter(i=>!FURN78.test(i.s)).forEach(i=>cur[col(i.x,cur.xs)].push(i.s)); continue; }
+    // the column headings left to right, whether the PDF keeps 'Related Contacts' as one piece or two
+    const hr=its.filter(i=>Math.abs(i.y-head.y)<16).map(i=>({...i,s:i.s.trim()})).sort((a,b)=>a.x-b.x||b.y-a.y); let j=0;
+    const xs=LAB.map(lab=>{ let k=j; while(k<hr.length&&!lab.startsWith(hr[k].s.split(' ')[0])) k++; if(k>=hr.length) return null; j=k; const x=hr[j].x; let got=hr[j++].s; while(j<hr.length&&got.length<lab.length&&lab.startsWith(got+' '+hr[j].s.split(' ')[0])) got+=' '+hr[j++].s; return x; });
+    const body=its.filter(i=>i.y<head.y-14&&!FURN78.test(i.s)).sort((a,b)=>b.y-a.y||a.x-b.x);
+    const st=body.filter(i=>col(i.x,xs)==='details'&&i.s==='Status:').map(i=>i.y), mine=st.map(()=>({xs,name:[],details:[],contact:[],rc:[],rp:[],req:[],notes:[],rec:[]}));
+    for(const i of body){ let k=-1; st.forEach((y,j)=>{ if(y>=i.y-2) k=j; }); const r=k>=0?mine[k]:cur; if(r) r[col(i.x,xs)].push(i.s); }
+    recs.push(...mine); if(mine.length) cur=mine[mine.length-1]; }
+  const out=[]; let wants=0;
+  for(const r of recs){
+    const name=ws(r.name.join(' ')).replace(/\s*\(.*$/,'').trim();
+    const c=r.contact.join(' '), ph=[]; for(const m of c.matchAll(/\[([MHW])\]:\s*((?:\+?61|0)[\d ]{7,13}\d)/g)){ const d=m[2].replace(/\D/g,'').replace(/^61/,'0'); if(d.length>=8&&!ph.some(x=>x.d===d)) ph.push({d,k:{M:'mobile',H:'home',W:'work'}[m[1]]}); }
+    ph.sort((a,b)=>(a.k!=='mobile')-(b.k!=='mobile'));
+    const em=((c.match(/\[E\]:\s*([^\s\[]+@[^\s\[]+)/)||[])[1]||'').replace(/[;,.]+$/,'');
+    if(!name&&!ph.length&&!em) continue;
+    const det=r.details.join(' ')+' '+r.name.join(' '), dnc=/Do Not Call/i.test(det);
+    if(ws(r.req.join(' '))||/Buyer/i.test(det)) wants++;
+    const also=ph.slice(1).map(p=>p.d+' '+p.k).join(', '), n=notes78(r.notes.join(' '), r.req.join(' '), r.rp.join(' '));
+    out.push({name:name||'Name unknown',phone:ph[0]?.d||'',email:em,enquired_on:'',note:[n.slice(0,980-also.length),also&&'Also '+also].filter(Boolean).join('\n'),dnc,phones:ph.map(p=>p.d)}); }
+  return {rows:out,wants};
+}
+function notes78(n,req,rp){ const ws=s=>String(s||'').replace(/\s+/g,' ').trim(), parts=[];
+  const bought=[...ws(rp).matchAll(/Purchased:\s*#?\S*\s*-?\s*([^()]+?)\s*\(/g)].map(m=>m[1].trim());
+  if(bought.length) parts.push('Bought '+bought.join(', '));
+  const wants=ws(req).split(/(?=For Sale:|For Lease:)/).map(x=>x.trim()).filter(Boolean).map(x=>{
+    const t=(x.match(/\(([^)]+)\)/)||[])[1]||'', sub=(x.match(/Suburbs:\s*(.+?)(?=Price:|Bed|Bath|Car|$)/)||[])[1]||'', pr=(x.match(/Price:\s*(.+)$/)||[])[1]||'';
+    const lease=/For Lease/.test(x); return ws([lease?'Rent':'Buy',t,sub&&'in '+sub.trim(),pr&&pr.replace(/\s*-\s*/,' to ')].filter(Boolean).join(' ')); });
+  n=ws(n); const com=(n.match(/Comments:\s*(.*?)(?=Last 3 notes:|$)/)||[])[1]; if(com&&ws(com)) parts.push('Comment: '+ws(com));
+  const last=(n.match(/Last 3 notes:\s*(.*)$/)||[])[1]||'';
+  for(const m of last.split(/(?=\b\d{1,2} [A-Z][a-z]{2} \d{4}:)/)){ const t=ws(m); if(!t||/system generated|Conflicting contact details/i.test(t)) continue;
+    parts.push(t.replace(/\s*\(Added by:\s*([^)]+)\)/,' ($1)').replace(/\s+-\s*\(/,' (').replace(/:\s*/,': ')); }
+  const w=[...new Set(wants)]; if(w.length) parts.push('Wants: '+w.join('; '));
+  return parts.join('\n'); }
+// "Buyers List - 9 Gum Tree Lane, Thirroul.pdf" is the list for 9 Gum Tree Lane, Thirroul
+export const listTitle=fn=>String(fn||'').replace(/\.[^.]+$/,'').replace(/^.*?\b(buyers?(\s+list)?|enquir(y|ies)(\s+list)?|contact\s+report)\s*[-–:]\s*/i,'').replace(/\s+/g,' ').trim();
+// the Dignam listing a list title names, if any
+export function listingFor(title,listings){ const q=String(title||'').toLowerCase().replace(/\s+/g,' ').trim(); if(!q) return null;
+  const full=t=>[t.address,t.suburb].filter(Boolean).join(', ').toLowerCase();
+  return (listings||[]).find(t=>t.address&&(full(t)===q||String(t.address).toLowerCase()===q||(q.startsWith(String(t.address).toLowerCase()+',')&&(!t.suburb||q.includes(String(t.suburb).toLowerCase())))))||null; }
+export const isCrmReport=t=>/Detailed Contact Report|Related\s+Properties/i.test(t)&&/\[Address\]:|Status:/.test(t);
 export { crmPdfRecords, pdfText, mapRows };
