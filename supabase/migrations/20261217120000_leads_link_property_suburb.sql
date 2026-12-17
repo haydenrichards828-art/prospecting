@@ -1,0 +1,6 @@
+-- 17 Dec (Hayden: link new leads to their house): a lead typed or imported with the whole address in one box
+-- ("13 Rixon Avenue Bulli Nsw 2516", no suburb) never linked, because the match needs a suburb. The leads_link_property
+-- trigger now takes the suburb off the end of the address (the longest suburb we have homes in), stores address and
+-- suburb apart, then links. Applied with apply_migration "leads_link_property_suburb_in_address"; the live definition is
+-- pg_get_functiondef('public.leads_link_property()'::regprocedure). Tested with a rolled back insert:
+-- '17 Point Street Bulli Nsw 2516' became 17 Point Street, Bulli, linked to its home.
