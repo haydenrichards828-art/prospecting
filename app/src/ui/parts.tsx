@@ -103,12 +103,12 @@ const f = stylex.create({
 const NARROW = '(max-width: 700px)';
 export function useNarrow() { const [n, set] = useState(() => matchMedia(NARROW).matches);
   useEffect(() => { const m = matchMedia(NARROW), f = () => set(m.matches); m.addEventListener('change', f); return () => m.removeEventListener('change', f); }, []); return n; }
-export function Frame({ side, title, children, panel, actions, onBack, onAdd, addLabel = 'Add a person', search, bottom, searching }: { side: ReactNode; title: string; children: ReactNode; panel?: ReactNode; actions?: ReactNode; onBack?: () => void; onAdd?: () => void; addLabel?: string; search?: ReactNode; bottom?: ReactNode; searching?: boolean }) {
+export function Frame({ side, title, children, panel, actions, onBack, onAdd, addLabel = 'Add a person', search, bottom, searching, lead }: { side: ReactNode; title: string; children: ReactNode; panel?: ReactNode; actions?: ReactNode; lead?: ReactNode; onBack?: () => void; onAdd?: () => void; addLabel?: string; search?: ReactNode; bottom?: ReactNode; searching?: boolean }) {
   const narrow = useNarrow(), [find, setFind] = useState(false), open = find || !!searching;
   const [mini, setMiniS] = useState(() => { try { return localStorage.getItem('dp_mini') === '1'; } catch { return false; } });
   const head = <header {...stylex.props(f.head, narrow && f.headN)}>
     {narrow && open ? <><div {...stylex.props(f.grow)}>{search}</div><button {...stylex.props(f.cancel)} onClick={() => { setFind(false); (document.activeElement as HTMLElement)?.blur(); dispatchEvent(new Event('v2clearsearch')); }}>Cancel</button></>
-      : <>{onBack ? <h1 {...stylex.props(f.title, narrow && f.titleN)}><Back onClick={onBack} label={'Back: ' + title}>{title}</Back></h1> : <h1 {...stylex.props(f.title, narrow && f.titleN)}>{title}</h1>}
+      : <>{lead}{onBack ? <h1 {...stylex.props(f.title, narrow && f.titleN)}><Back onClick={onBack} label={'Back: ' + title}>{title}</Back></h1> : <h1 {...stylex.props(f.title, narrow && f.titleN)}>{title}</h1>}
       {actions}
       {narrow ? <button {...stylex.props(f.iconBtn)} aria-label="Search everything" onClick={() => { setFind(true); setTimeout(() => (document.querySelector('input[aria-label="Search everything"]') as HTMLInputElement | null)?.focus(), 30); }}><Icon name="search" px={16} /></button>
         : search || <div {...stylex.props(f.search)}><Icon name="search" px={14} />Search everything</div>}

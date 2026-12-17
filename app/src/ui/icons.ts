@@ -43,6 +43,7 @@ export const ICONS: Record<string, string> = {
  "back": "M15 6l-6 6 6 6",
  "down": "M6 9l6 6 6-6",
  "upc": "M6 15l6-6 6 6",
+ "panel": "M4 5h16v14H4zM9 5v14",
  "msg": "M4 5h16v11H8l-4 4zM8 10h8",
  "star": "M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z",
  "warn": "M12 3l10 18H2zM12 10v5M12 18h.01",

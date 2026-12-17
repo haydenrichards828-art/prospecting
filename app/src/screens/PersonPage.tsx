@@ -27,9 +27,9 @@ export function useHome(pid?: number | null, where?: Raw) {
 // History goes on the right under the house (Hayden, 17 Dec); the person's side puts it here
 export const HistSlot = createContext<HTMLElement | null>(null);
 export function PersonPage({ pid, where, children, list, at = -1, onGo }: { pid?: number | null; where?: Raw; children: ReactNode; list?: StepItem[]; at?: number; onGo?: (k: number) => void }) {
-  const row = useHome(pid, where), [slot, setSlot] = useState<HTMLElement | null>(null), can = !!list && list.length > 1 && !!onGo, rail = useRail() && can;
-  return <HistSlot.Provider value={slot}><div {...stylex.props(s.page, rail ? s.pageRail : can && s.pageTab)}>
-    {rail ? <Rail items={list!} at={at} onGo={onGo!} /> : can && <button {...stylex.props(s.tab)} aria-label="Show the list" data-tip="Show the list (L)" data-tip-side="right" onClick={flipRail}><span {...stylex.props(s.tabI)}><Icon name="list" px={16} /></span></button>}
+  const row = useHome(pid, where), [slot, setSlot] = useState<HTMLElement | null>(null), can = !!list && list.length > 1 && !!onGo, rs = useRail(), rail = rs.on && can;
+  return <HistSlot.Provider value={slot}><div {...stylex.props(s.page, rail && s.pageRail)}>
+    {rail ? <Rail items={list!} at={at} onGo={onGo!} /> : can && rs.peek && <Rail over items={list!} at={at} onGo={k => { setPeek(false); onGo!(k); }} />}
     <div {...stylex.props(s.left)}>{children}</div>
     <div {...stylex.props(s.right)}>
       <div {...stylex.props(s.house)}>{row ? <Home r={row} rooms={roomsOf(row)} page /> : row === null ? <div {...stylex.props(s.none)}><Icon name="house" px={32} /><span>No house linked</span></div> : <div {...stylex.props(s.wait)} />}</div>
@@ -41,10 +41,23 @@ export function PersonPage({ pid, where, children, list, at = -1, onGo }: { pid?
 // The list beside the person (Hayden, 17 Dec, option A): names down the left in the list's order and groups, the person
 // you're on lit. The list button in the top bar, or L, shows and hides it; it stays how you left it on this device.
 export type StepItem = { name: string; sub?: string; group?: string; late?: boolean };
-let railOn = (() => { try { return localStorage.getItem('dp_rail') !== '0'; } catch { return true; } })();
-const railSubs = new Set<() => void>();
-const flipRail = () => { railOn = !railOn; try { localStorage.setItem('dp_rail', railOn ? '1' : '0'); } catch { /* private */ } railSubs.forEach(f => f()); };
-function useRail() { const [, tick] = useState(0); useEffect(() => { const f = () => tick(t => t + 1); railSubs.add(f); return () => { railSubs.delete(f); }; }, []); return railOn; }
+// Where it's opened and closed (Hayden, 17 Dec: "high quality, not in the way"), after Linear and Figma: one button in the
+// same spot whether the list is open or not, the top left corner right above where the list sits, and no strip when it's
+// closed. Resting the pointer on the button shows the list over the page (GitLab's peek on the toggle); moving off hides it.
+// Clicking keeps it open. L does the same as clicking.
+let railOn = (() => { try { return localStorage.getItem('dp_rail') !== '0'; } catch { return true; } })(), peek = false;
+const railSubs = new Set<() => void>(), ping = () => railSubs.forEach(f => f());
+const flipRail = () => { railOn = !railOn; peek = false; try { localStorage.setItem('dp_rail', railOn ? '1' : '0'); } catch { /* private */ } ping(); };
+const setPeek = (v: boolean) => { if (peek !== v) { peek = v; ping(); } };
+function useRail() { const [, tick] = useState(0); useEffect(() => { const f = () => tick(t => t + 1); railSubs.add(f); return () => { railSubs.delete(f); }; }, []); return { on: railOn, peek: peek && !railOn }; }
+let peekT = 0;
+export function RailToggle() {
+  const { on } = useRail();
+  return <button {...stylex.props(s.toggle, on && s.toggleOn)} aria-pressed={on} aria-label={on ? 'Hide the list' : 'Show the list'} data-tip={on ? 'Hide the list (L)' : 'Show the list (L)'}
+    onMouseEnter={() => { if (!railOn) { clearTimeout(peekT); peekT = window.setTimeout(() => setPeek(true), 200); } }}
+    onMouseLeave={e => { clearTimeout(peekT); if (!(e.relatedTarget as HTMLElement | null)?.closest?.('[data-rail]')) peekT = window.setTimeout(() => setPeek(false), 250); }}
+    onClick={flipRail}><Icon name="panel" px={18} /></button>;
+}
 
 // "3 of 12" with up and down in the top bar; J and K do the same (Linear's keys)
 export function Stepper({ i, n, onGo, items }: { i: number; n: number; onGo: (to: number) => void; items?: StepItem[] }) {
@@ -57,18 +70,18 @@ export function Stepper({ i, n, onGo, items }: { i: number; n: number; onGo: (to
     <button {...stylex.props(s.arrow)} disabled={i <= 0} aria-label="Previous person" data-tip="Previous (K)" onClick={() => onGo(i - 1)}><Icon name="upc" px={16} /></button>
     <button {...stylex.props(s.arrow)} disabled={i >= n - 1} aria-label="Next person" data-tip="Next (J)" onClick={() => onGo(i + 1)}><Icon name="down" px={16} /></button></div>;
 }
-function Rail({ items, at, onGo }: { items: StepItem[]; at: number; onGo: (k: number) => void }) {
+function Rail({ items, at, onGo, over }: { items: StepItem[]; at: number; onGo: (k: number) => void; over?: boolean }) {
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => { box.current?.querySelector('[aria-current]')?.scrollIntoView({ block: 'nearest' }); }, [at]);
-  return <nav ref={box} aria-label="People" {...stylex.props(s.rail)}>
-    <button {...stylex.props(s.fold)} aria-label="Hide the list" data-tip="Hide the list (L)" data-tip-side="right" onClick={flipRail}><Icon name="left" px={14} />Hide</button>
+  return <nav ref={box} data-rail="" aria-label="People" {...stylex.props(s.rail, over && s.railOver)}
+    onMouseEnter={() => clearTimeout(peekT)} onMouseLeave={() => { if (over) peekT = window.setTimeout(() => setPeek(false), 250); }}>
     {items.map((x, k) => <div key={k}>
     {x.group && (k === 0 || items[k - 1].group !== x.group) && <div {...stylex.props(s.rg)}>{x.group}</div>}
     <button aria-current={k === at ? 'true' : undefined} data-tip={x.sub || undefined} data-tip-side="right" {...stylex.props(s.rr, k === at && s.ron)} onClick={() => onGo(k)}>{x.name}</button></div>)}</nav>;
 }
 
 const s = stylex.create({
-  page: { display: 'grid', gridTemplateColumns: 'minmax(0,1fr) clamp(340px, 34%, 440px)', height: '100%', minHeight: 0 },
+  page: { position: 'relative', display: 'grid', gridTemplateColumns: 'minmax(0,1fr) clamp(340px, 34%, 440px)', height: '100%', minHeight: 0 },
   left: { minWidth: 0, minHeight: 0, overflow: 'auto', display: 'flex', flexDirection: 'column', gap: '2px' },
   right: { minWidth: 0, minHeight: 0, display: 'flex', flexDirection: 'column', borderLeftWidth: '1px', borderLeftStyle: 'solid', borderLeftColor: color.line },
   house: { flexShrink: 0, height: '40%', minHeight: '220px', display: 'flex', flexDirection: 'column' },
@@ -77,10 +90,9 @@ const s = stylex.create({
   wait: { flexGrow: 1, backgroundColor: color.surface, borderLeftWidth: '1px', borderLeftStyle: 'solid', borderLeftColor: color.line },
   step: { display: 'flex', alignItems: 'center', gap: '2px', marginRight: space.s3 },
   pageRail: { gridTemplateColumns: '200px minmax(0,1fr) clamp(340px, 30%, 440px)' },
-  pageTab: { gridTemplateColumns: '36px minmax(0,1fr) clamp(340px, 34%, 440px)' },
-  tabI: { width: '32px', height: '32px', display: 'grid', placeItems: 'center', backgroundColor: color.raised2, color: color.text1 },
-  tab: { width: '36px', display: 'flex', justifyContent: 'center', alignItems: 'flex-start', padding: 0, paddingTop: '2px', borderWidth: 0, borderRightWidth: '1px', borderRightStyle: 'solid', borderRightColor: color.line, backgroundColor: { default: color.bg, ':hover': color.hover }, color: color.text2, cursor: 'pointer' },
-  fold: { flexShrink: 0, height: '32px', display: 'flex', alignItems: 'center', gap: space.s2, paddingInline: space.s4, borderWidth: 0, backgroundColor: { default: 'transparent', ':hover': color.hover }, color: color.text2, fontSize: size.xs, fontWeight: 600, fontFamily: 'inherit', cursor: 'pointer' },
+  toggle: { width: '32px', height: '32px', flexShrink: 0, display: 'grid', placeItems: 'center', marginRight: space.s2, borderWidth: 0, backgroundColor: { default: 'transparent', ':hover': color.raised2 }, color: color.text2, cursor: 'pointer' },
+  toggleOn: { color: color.text1 },
+  railOver: { position: 'absolute', top: 0, left: 0, bottom: 0, width: '220px', zIndex: 40, backgroundColor: color.bg, boxShadow: '8px 0 24px rgba(0,0,0,.5)' },
   railOn: { backgroundColor: { default: color.selected, ':hover': color.selected }, color: color.selectedText },
   rail: { minHeight: 0, overflow: 'auto', display: 'flex', flexDirection: 'column', gap: '2px', paddingBlock: '2px', borderRightWidth: '1px', borderRightStyle: 'solid', borderRightColor: color.line },
   rg: { fontSize: size.xs, fontWeight: 600, color: color.text3, paddingInline: space.s4, paddingTop: space.s3, paddingBottom: space.s1 },
