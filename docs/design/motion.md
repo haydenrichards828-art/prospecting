@@ -69,8 +69,8 @@ Everything is in `app/src/ui/motion.ts`; no part sets its own timings.
 - Hover and press are automatic (`app/src/base.css`). Every `:hover` is wrapped for a mouse by the build
   (`app/vite.config.ts`), because a phone leaves the last thing tapped lit.
 - Only opacity, translate, scale and clip-path. Never width, height, top or left. One exception: the sidebar's width, because
-  what's on the right of the board has to stay still while the left moves. Computers only; every screen holds 60 frames a
-  second doing it, and the card drop map takes its new size once instead of on every frame (`v2fold`).
+  what's on the right of the board has to stay still while the left moves. Computers only; every screen but Card drops holds 60 frames a
+  second doing it, and there the map takes its new size once instead of on every frame (`v2fold`).
 - Reduced motion keeps the fades and drops the movement.
 
 ## Why no animation library
