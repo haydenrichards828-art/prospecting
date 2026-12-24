@@ -372,13 +372,18 @@ const g = stylex.create({
   dots: { display: 'inline-flex', alignItems: 'center', paddingLeft: '3px' },
   seller: { backgroundColor: color.laterText }, buyer: { backgroundColor: color.leadText }, both: { backgroundColor: color.nothingText }, plain: { backgroundColor: color.text3 }, own: { backgroundColor: color.winText },
   row: { display: 'flex', alignItems: 'center', gap: space.s1, minWidth: 0, overflow: 'hidden', marginTop: '2px' },
+  // flat (HAY-147, the board): no grey block, just the dot and the word in grey, so a row reads as one quiet line
+  flatRow: { gap: space.s3, marginTop: 0, maxWidth: '100%' },
+  flat: { backgroundColor: 'transparent', paddingLeft: 0, paddingRight: 0, height: '18px', color: color.text2, fontWeight: 500, minWidth: 0 },
+  flatFirst: { flexShrink: 1 },
+  lab: { minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis' },
 });
 export type TagDot = TagKind | 'own';
-export const Tag = ({ kind, children }: { kind: TagDot; children: ReactNode }) => <span {...stylex.props(g.tag)}><i {...stylex.props(g.dot, g[kind])} />{children}</span>;
-export function TagRow({ items, show = 2 }: { items: { kind: TagDot; label: string }[]; show?: number }) { if (!items.length) return null;
-  const full = items.length <= show + 1 ? items : items.slice(0, show), rest = items.slice(full.length);
-  return <span {...stylex.props(g.row)}>{full.map((x, i) => <Tag key={x.label + i} kind={x.kind}>{x.label}</Tag>)}
-    {rest.length > 0 && <span {...stylex.props(g.tag)} data-tip={rest.map(x => x.label).join(', ')}><span {...stylex.props(g.dots)}>{rest.slice(0, 4).map((x, i) => <i key={i} {...stylex.props(g.dot, g[x.kind], g.stackDot)} style={{ zIndex: 10 - i }} />)}</span>+{rest.length} tags</span>}</span>; }
+export const Tag = ({ kind, children, flat }: { kind: TagDot; children: ReactNode; flat?: boolean }) => <span {...stylex.props(g.tag, flat && g.flat, flat && g.flatFirst)}><i {...stylex.props(g.dot, g[kind])} />{flat ? <span {...stylex.props(g.lab)}>{children}</span> : children}</span>;
+export function TagRow({ items, show = 2, flat }: { items: { kind: TagDot; label: string }[]; show?: number; flat?: boolean }) { if (!items.length) return null;
+  const full = items.length <= show + (flat ? 0 : 1) ? items : items.slice(0, show), rest = items.slice(full.length);
+  return <span {...stylex.props(g.row, flat && g.flatRow)}>{full.map((x, i) => <Tag key={x.label + i} kind={x.kind} flat={flat}>{x.label}</Tag>)}
+    {rest.length > 0 && <span {...stylex.props(g.tag, flat && g.flat)} data-tip={rest.map(x => x.label).join(', ')}><span {...stylex.props(g.dots)}>{rest.slice(0, 4).map((x, i) => <i key={i} {...stylex.props(g.dot, g[x.kind], g.stackDot)} style={{ zIndex: 10 - i }} />)}</span>+{rest.length}{flat ? '' : ' tags'}</span>}</span>; }
 
 // ---- buttons in the top bar: solid grey, the main one blue; Filter shows how many are on ----
 const hb = stylex.create({
