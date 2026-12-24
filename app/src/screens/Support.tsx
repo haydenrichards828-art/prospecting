@@ -51,9 +51,9 @@ function How({ onAsk }: { onAsk: () => void }) {
   const [q, setQ] = useState(keep.q || ''), [gt, setGt] = useState<string | null>(keep.gt || null), l = hits(q), x = l.find(y => y.t === gt) || l[0];
   useEffect(() => { keep.q = q; keep.gt = gt; });
   const stuck = <button {...stylex.props(s.row, s.stuck)} onClick={onAsk}><Tile icon="send" tone="bad" /><b>Still stuck? Report it</b></button>;
-  return <div {...stylex.props(s.two)}>
+  return <div {...stylex.props(s.two, s.howTwo)}>
     <div {...stylex.props(s.col, s.left)}><label {...stylex.props(s.search)}><Icon name="search" px={14} /><input type="search" placeholder="Search guides" aria-label="Search the guides" value={q} onChange={e => setQ(e.target.value)} {...stylex.props(s.sin)} autoComplete="off" /></label>
-      <div {...stylex.props(s.list)}>{l.length ? l.map(y => <button key={y.t} {...stylex.props(s.row, y === x && s.rowOn)} onClick={() => setGt(y.t)} aria-current={y === x || undefined}><Tile icon={y.ic} tone={y.tone} /><span {...stylex.props(s.grow)}><b {...stylex.props(s.block)}>{y.t}</b></span><Icon name="chev" /></button>)
+      <div {...stylex.props(s.list)}>{l.length ? l.map(y => <button key={y.t} {...stylex.props(s.row, y === x && s.rowOn)} onClick={() => setGt(y.t)} aria-current={y === x || undefined}><Tile icon={y.ic} tone={y.tone} /><span {...stylex.props(s.grow)}><b {...stylex.props(s.block)}>{y.t}</b></span></button>)
         : <><span {...stylex.props(s.note)}>No guide for that</span>{stuck}</>}</div></div>
     {x && <div {...stylex.props(s.col, s.detail)}><div {...stylex.props(s.gh)}><Tile icon={x.ic} tone={x.tone} big /><h2 {...stylex.props(s.h2)}>{x.t}</h2></div>
       {x.v && <video key={x.v} {...stylex.props(s.video)} src={`../media/howto/${x.v}.mp4`} controls controlsList="nodownload noplaybackrate noremoteplayback" disablePictureInPicture muted playsInline loop preload="metadata" aria-label={'Video: ' + x.t} />}
@@ -210,6 +210,8 @@ const s = stylex.create({
   tabOn: { backgroundColor: { default: color.accent, ':hover': color.accent }, color: color.onColour },
   body: { flexGrow: 1, minHeight: 0 },
   two: { display: 'grid', gridTemplateColumns: { default: 'minmax(260px, 340px) 1fr', '@media (max-width: 700px)': 'minmax(0,1fr)' }, gap: space.s4, height: '100%', minHeight: 0 },
+  // How to: the guide list only as wide as its longest name, the video gets the rest (HAY-143)
+  howTwo: { gridTemplateColumns: { default: '248px 1fr', '@media (max-width: 700px)': 'minmax(0,1fr)' } },
   col: { display: 'flex', flexDirection: 'column', gap: '2px', minHeight: 0, minWidth: 0 },
   left: { overflowY: 'auto' }, detail: { overflowY: 'auto', gap: space.s3 }, form: { gap: '2px' }, side: { overflowY: 'auto', gap: space.s3, padding: space.s4, backgroundColor: color.bg },
   search: { display: 'flex', alignItems: 'center', gap: space.s3, height: '40px', paddingInline: space.s4, backgroundColor: color.surface, color: color.text3, flexShrink: 0 },
@@ -230,7 +232,7 @@ const s = stylex.create({
   dim: { color: color.text2, fontSize: size.sm }, note: { color: color.text3, fontSize: size.sm, padding: space.s3 },
   gh: { display: 'flex', alignItems: 'center', gap: space.s3 },
   h1: { margin: 0, fontSize: size.xl, fontWeight: 600 }, h2: { margin: 0, fontSize: size.md, fontWeight: 600 }, h3: { margin: 0, marginTop: space.s4, fontSize: size.md, fontWeight: 600 }, h4: { margin: 0, fontSize: size.sm, color: color.text2, fontWeight: 600 },
-  video: { width: '100%', maxHeight: '58vh', backgroundColor: color.surface, display: 'block' },
+  video: { width: '100%', maxHeight: '52vh', backgroundColor: color.surface, display: 'block' },
   steps: { display: 'flex', flexDirection: 'column', gap: '2px' },
   step: { display: 'flex', alignItems: 'flex-start', gap: space.s3, padding: space.s3, backgroundColor: color.surface, fontSize: size.md, lineHeight: 1.5 },
   num: { width: '24px', height: '24px', display: 'grid', placeItems: 'center', backgroundColor: color.raised, fontSize: size.sm, fontWeight: 600, flexShrink: 0 },
