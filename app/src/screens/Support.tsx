@@ -1,7 +1,7 @@
 // Support (js/51-support.js, js/81-reference.js): How to guides with a short video each, Report a problem straight to
 // Hayden (the support function, which files it in Linear), Quick fixes and call screen keys, Reference (a real screen
 // with numbered boxes and what each colour and word means), and What's new. Content is the current app's, as data.
-import { edge } from '../ui/motion';
+import { edge, flow } from '../ui/motion';
 import { PhonePage, PRow, Tabs } from '../ui/phone';
 import { useNarrow } from '../ui/stack';
 import * as stylex from '@stylexjs/stylex';
@@ -38,11 +38,18 @@ let keep: Raw = { tab: 'how' };   // where she was, kept while the app is open
 export function SupportScreen({ from, onGo }: { from: string; onGo: (tab: string) => void }) {
   const [tab, setTab0] = useState<string>(keep.tab), setTab = (t: string) => { keep.tab = t; setTab0(t); };
   useEffect(() => { try { localStorage.setItem('dp_news43', D.news[0].date); } catch { /* private */ } }, []);
-  const narrow = useNarrow(), view = tab === 'how' ? <How onAsk={() => setTab('report')} /> : tab === 'report' ? <Report from={from} /> : tab === 'fix' ? <Fixes onGo={onGo} /> : tab === 'ref' ? <Reference /> : <News onGo={onGo} />;
+  // the guide list can be put away so the video has the whole width (HAY-143, Hayden: "like the list of leads"): the same
+  // panel button in the same spot, open or not, and L; it stays how you left it on this device
+  const [list, setList0] = useState(() => { try { return localStorage.getItem('dp_guides') !== '0'; } catch { return true; } }), hasList = tab === 'how' || tab === 'ref';
+  const setList = (v: boolean) => { setList0(v); try { localStorage.setItem('dp_guides', v ? '1' : '0'); } catch { /* private */ } };
+  useEffect(() => { if (!hasList) return; const k = (e: KeyboardEvent) => { const t = e.target as HTMLElement; if (e.key !== 'l' || e.metaKey || e.ctrlKey || e.altKey || t.closest?.('input,textarea,select,[contenteditable=true],[role=dialog]')) return; e.preventDefault(); setList(!list); };
+    addEventListener('keydown', k); return () => removeEventListener('keydown', k); }, [hasList, list]);   // eslint-disable-line react-hooks/exhaustive-deps
+  const narrow = useNarrow(), view = tab === 'how' ? <How list={list || narrow} onAsk={() => setTab('report')} /> : tab === 'report' ? <Report from={from} /> : tab === 'fix' ? <Fixes onGo={onGo} /> : tab === 'ref' ? <Reference list={list || narrow} /> : <News onGo={onGo} />;
   // phones: the tabs stay, everything under them is one scroll, and a guide or a topic opens as its own page
   if (narrow) return <div {...stylex.props(s.pageN)}><div {...stylex.props(s.tabsN)}><Tabs label="Support" at={tab} onPick={setTab} items={TABS.map(([v, , l]) => ({ v, label: ({ report: 'Report', fix: 'Fixes', news: 'New' } as Record<string, string>)[v] || l }))} /></div><div key={tab} {...stylex.props(s.bodyN)}>{view}</div></div>;
   return <div {...stylex.props(s.page)}>
-    <div role="tablist" aria-label="Support" {...stylex.props(s.tabs)}>{TABS.map(([v, ic, l]) => <button key={v} role="tab" aria-selected={tab === v} {...stylex.props(s.tab, tab === v && s.tabOn)} onClick={() => setTab(v)}><Icon name={ic} />{l}</button>)}</div>
+    <div {...stylex.props(s.tabRow)}>{hasList && <button {...stylex.props(s.listBtn, list && s.listOn)} aria-pressed={list} aria-label={list ? 'Hide the list' : 'Show the list'} data-tip={list ? 'Hide the list (L)' : 'Show the list (L)'} onClick={() => setList(!list)}><Icon name="panel" px={18} /></button>}
+    <div role="tablist" aria-label="Support" {...stylex.props(s.tabs)}>{TABS.map(([v, ic, l]) => <button key={v} role="tab" aria-selected={tab === v} {...stylex.props(s.tab, tab === v && s.tabOn)} onClick={() => setTab(v)}><Icon name={ic} />{l}</button>)}</div></div>
     <div {...stylex.props(s.body)}>{view}</div>
   </div>;
 }
@@ -53,8 +60,8 @@ function hits(q: string): Guide[] { q = q.toLowerCase().trim();
   const g = (D.how as [string, string, string[]][]).map(([t, , steps], i) => ({ t, steps, ic: D.gi[i] || 'help', tone: GT[i] || 'accent', v: D.gv[i] })).filter(x => !q || (x.t + ' ' + x.steps.join(' ')).toLowerCase().includes(q));
   const f = q ? (D.fix as string[][]).map((x, i) => ({ x, i })).filter(({ x }) => (x[1] + ' ' + x[2]).toLowerCase().includes(q)).map(({ x, i }) => ({ t: x[1], steps: [x[2]], ic: x[3], tone: FT[i] })) : [];
   return [...g, ...f]; }
-function How({ onAsk }: { onAsk: () => void }) {
-  const narrow = useNarrow(), [q, setQ] = useState(keep.q || ''), [gt, setGt] = useState<string | null>(narrow ? null : keep.gt || null), l = hits(q), x = l.find(y => y.t === gt) || (narrow ? undefined : l[0]);
+function How({ onAsk, list }: { onAsk: () => void; list: boolean }) {
+  const narrow = useNarrow(), [q, setQ] = useState(keep.q || ''), [gt, setGt] = useState<string | null>(narrow ? null : keep.gt || null), l = hits(list ? q : ''), x = l.find(y => y.t === gt) || (narrow ? undefined : l[0]);
   useEffect(() => { keep.q = q; keep.gt = gt; });
   const stuck = <button {...stylex.props(s.row, s.stuck)} onClick={onAsk}><Tile icon="send" tone="bad" /><b>Still stuck? Report it</b></button>;
   if (narrow) return <>
@@ -65,10 +72,10 @@ function How({ onAsk }: { onAsk: () => void }) {
       {x.v && <video key={x.v} {...stylex.props(s.video)} src={`../media/howto/${x.v}.mp4`} controls controlsList="nodownload noplaybackrate noremoteplayback" disablePictureInPicture muted playsInline loop preload="metadata" aria-label={'Video: ' + x.t} />}
       <div {...stylex.props(s.steps)}>{x.steps.map((y, i) => <div key={i} {...stylex.props(s.step)}><span {...stylex.props(s.num, s[(x.tone + 'T') as 'accentT'])}>{i + 1}</span><span>{y}</span></div>)}</div>{stuck}</div></PhonePage>}
   </>;
-  return <div {...stylex.props(s.two, s.howTwo)}>
-    <div {...edge(stylex.props(s.col, s.left))}><label {...stylex.props(s.search)}><Icon name="search" px={14} /><input type="search" placeholder="Search guides" aria-label="Search the guides" value={q} onChange={e => setQ(e.target.value)} {...stylex.props(s.sin)} autoComplete="off" /></label>
+  return <div ref={flow} {...stylex.props(s.two, s.howTwo, !list && s.one)}>
+    {list && <div {...edge(stylex.props(s.col, s.left))}><label {...stylex.props(s.search)}><Icon name="search" px={14} /><input type="search" placeholder="Search guides" aria-label="Search the guides" value={q} onChange={e => setQ(e.target.value)} {...stylex.props(s.sin)} autoComplete="off" /></label>
       <div {...stylex.props(s.list)}>{l.length ? l.map(y => <button key={y.t} {...stylex.props(s.row, y === x && s.rowOn)} onClick={() => setGt(y.t)} aria-current={y === x || undefined}><Tile icon={y.ic} tone={y.tone} /><span {...stylex.props(s.grow)}><b {...stylex.props(s.block)}>{y.t}</b></span></button>)
-        : <><span {...stylex.props(s.note)}>No guide for that</span>{stuck}</>}</div></div>
+        : <><span {...stylex.props(s.note)}>No guide for that</span>{stuck}</>}</div></div>}
     {x && <div {...edge(stylex.props(s.col, s.detail))}><div {...stylex.props(s.gh)}><Tile icon={x.ic} tone={x.tone} big /><h2 {...stylex.props(s.h2)}>{x.t}</h2></div>
       {x.v && <video key={x.v} {...stylex.props(s.video)} src={`../media/howto/${x.v}.mp4`} controls controlsList="nodownload noplaybackrate noremoteplayback" disablePictureInPicture muted playsInline loop preload="metadata" aria-label={'Video: ' + x.t} />}
       <div {...stylex.props(s.steps)}>{x.steps.map((y, i) => <div key={i} {...stylex.props(s.step)}><span {...stylex.props(s.num, s[(x.tone + 'T') as 'accentT'])}>{i + 1}</span><span>{y}</span></div>)}</div>{stuck}</div>}
@@ -178,10 +185,11 @@ function topics(): [string, string, string, Tone, [string, RRow[]][]][] { return
     ['Source', [['none', '', '', chips(SOURCES)]]], ['Tags', [['none', 'Your own words', 'Anything else']]]]],
   ['open', 'Open home calls', 'cal', 'later', [['Results', [['win', 'Coming', 'Booked to come'], ['later', 'Maybe', 'Call again closer'], ['nothing', 'No answer', 'Try again'], ['none', "Can't make it", 'Ask about the next one'], ['none', 'Not looking', 'Off this list'], ['none', 'Bought', 'Found a home']]]]],
   ['keys', 'Keyboard', 'key', 'none', [['', [['none', 'Call results', '', kbs('1', '2', '3', '4', '5')], ['none', 'Call', '', kbs('C')], ['none', 'Text', '', kbs('T')], ['none', 'Note', '', kbs('N')], ['none', 'Skip', '', kbs('S')], ['none', 'Copy address', '', kbs('A')], ['none', 'More', '', kbs('M')], ['none', 'Start calling', '', kbs('Enter')], ['none', 'Close', '', kbs('Esc')]]]]]]; }
-function Reference() {
+function Reference({ list }: { list: boolean }) {
   const narrow = useNarrow(), TOPICS = topics().filter(x => !narrow || x[0] !== 'keys'), [openN, setOpenN] = useState(false);
   const [t0, setT] = useState<string>(keep.rt || 'calls'), [q, setQ] = useState(''), [hl, setHl] = useState(-1), [hov, setHov] = useState(-1), [vid, setVid] = useState(false);
   useEffect(() => { keep.rt = t0; });
+  useEffect(() => { if (!list) setQ(''); }, [list]);   // a hidden list takes its search with it
   const t = TOPICS.find(x => x[0] === t0) || TOPICS[0], P = PICS[t[0]], on = hov >= 0 ? hov : hl;
   const row = ([tone, a, b, mk]: RRow, i: number) => <div key={i} {...stylex.props(s.rw, s[(tone + 'E') as 'accentE'])}>{mk}{a && <b>{a}</b>}{b && <span {...stylex.props(s.dim)}>{b}</span>}</div>;
   const groups = (gs: [string, RRow[]][]) => gs.map(([h, rs]) => <div key={h} {...stylex.props(s.grpBox)}>{h && <div {...stylex.props(s.gr)}><b>{h}</b></div>}{rs.map(row)}</div>);
@@ -202,9 +210,9 @@ function Reference() {
     {found ? <div {...stylex.props(s.padN)}>{found}</div> : TOPICS.map(x => <button key={x[0]} {...stylex.props(s.rowN)} onClick={() => { setT(x[0]); setHl(-1); setVid(false); setOpenN(true); }}><Tile icon={x[2]} tone={x[3]} /><span {...stylex.props(s.grow)}>{x[1]}</span><Icon name="chev" px={16} /></button>)}
     {openN && <PhonePage label={t[1]} title={t[1]} onBack={() => setOpenN(false)}><div {...stylex.props(s.col, s.padN, s.guideN)}>{topic}</div></PhonePage>}
   </>;
-  return <div {...stylex.props(s.two)}>
-    <div {...edge(stylex.props(s.col, s.left))}><label {...stylex.props(s.search)}><Icon name="search" px={14} /><input type="search" placeholder="Search words" aria-label="Search the reference" value={q} onChange={e => setQ(e.target.value)} {...stylex.props(s.sin)} autoComplete="off" /></label>
-      <div {...stylex.props(s.list)}>{TOPICS.map(x => <button key={x[0]} aria-pressed={!qq && x[0] === t[0]} {...stylex.props(s.row, !qq && x[0] === t[0] && s.rowOn)} onClick={() => { setT(x[0]); setQ(''); setHl(-1); setVid(false); }}><Tile icon={x[2]} tone={x[3]} /><b>{x[1]}</b></button>)}</div></div>
+  return <div ref={flow} {...stylex.props(s.two, !list && s.one)}>
+    {list && <div {...edge(stylex.props(s.col, s.left))}><label {...stylex.props(s.search)}><Icon name="search" px={14} /><input type="search" placeholder="Search words" aria-label="Search the reference" value={q} onChange={e => setQ(e.target.value)} {...stylex.props(s.sin)} autoComplete="off" /></label>
+      <div {...stylex.props(s.list)}>{TOPICS.map(x => <button key={x[0]} aria-pressed={!qq && x[0] === t[0]} {...stylex.props(s.row, !qq && x[0] === t[0] && s.rowOn)} onClick={() => { setT(x[0]); setQ(''); setHl(-1); setVid(false); }}><Tile icon={x[2]} tone={x[3]} /><b>{x[1]}</b></button>)}</div></div>}
     <div {...edge(stylex.props(s.col, s.detail))}>
       {found || <><div {...stylex.props(s.gh)}><Tile icon={t[2]} tone={t[3]} big /><h2 {...stylex.props(s.h2)}>{t[1]}</h2></div>{topic}</>}
     </div>
@@ -238,6 +246,11 @@ const s = stylex.create({
   tab: { height: '40px', paddingInline: space.s4, flexShrink: 0, whiteSpace: 'nowrap', display: 'flex', alignItems: 'center', gap: space.s2, borderWidth: 0, backgroundColor: { default: color.surface, ':hover': color.hover }, color: color.text2, fontSize: size.md, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' },
   tabOn: { backgroundColor: { default: color.accent, ':hover': color.accent }, color: color.onColour },
   body: { flexGrow: 1, minHeight: 0 },
+  // the panel button sits left of the tabs, right above the list it shows and hides (HAY-143)
+  tabRow: { display: 'flex', gap: '2px', flexShrink: 0, minWidth: 0 },
+  listBtn: { width: '40px', height: '40px', flexShrink: 0, display: 'grid', placeItems: 'center', borderWidth: 0, backgroundColor: { default: color.surface, ':hover': color.hover }, color: color.text2, cursor: 'pointer' },
+  listOn: { color: color.text1 },
+  one: { gridTemplateColumns: 'minmax(0,1fr)' },
   two: { display: 'grid', gridTemplateColumns: { default: 'minmax(260px, 340px) 1fr', '@media (max-width: 700px)': 'minmax(0,1fr)' }, gap: space.s4, height: '100%', minHeight: 0 },
   // How to: the guide list only as wide as its longest name, the video gets the rest (HAY-143)
   howTwo: { gridTemplateColumns: { default: '248px 1fr', '@media (max-width: 700px)': 'minmax(0,1fr)' } },
