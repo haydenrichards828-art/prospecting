@@ -12,7 +12,7 @@ It was the computer version squeezed. Measured as an iPhone (393 by 852, with th
 | | Before | After |
 |---|---|---|
 | Screens with words or buttons under the iPhone's clock | 32 of 32 | 0 |
-| Buttons too small for a thumb | 288 of 769 | 0 of 947 |
+| Buttons too small for a thumb | 288 of 769 | 0 of 948 |
 | Boxes that make an iPhone zoom in when you tap them | 64 | 0 |
 | Phone's back button | left the app | goes back one step |
 | Swipe to go back, pull a sheet down | no | yes |
@@ -58,7 +58,7 @@ Nothing new was installed. Base UI's Drawer (already in the app) does the sheets
 
 ## Motion
 
-A page slides in from the right in 280ms and leaves in 220; a sheet rises in 280 and leaves in 220. The computer version
+A page slides in from the right in 280ms and leaves in 220; a sheet rises and leaves in 200, Linear's own speed and curve. The computer version
 opens a page with no movement at all (docs/design/motion.md), and a phone is the exception for a reason: the slide is what
 tells you that swiping right will take you back. A page your finger has already dragged away isn't animated a second time.
 With reduced motion on, both just appear.
