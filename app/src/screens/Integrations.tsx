@@ -181,7 +181,7 @@ function ViaSheet({ app, onClose, onZapier }: SheetP & { app: string; onZapier: 
 
 const s = stylex.create({
   pair: { display: 'flex', gap: { default: '2px', '@media (max-width: 700px)': 0 } }, grow: { flexGrow: 1, minWidth: 0 }, fit: { width: 'auto', flexShrink: 1, flexBasis: '0%' },
-  flip: { width: { default: '68px', '@media (max-width: 700px)': '76px' }, display: 'grid', placeItems: 'center', borderWidth: 0, backgroundColor: { default: color.surface, ':hover': color.hover, '@media (max-width: 700px)': { default: 'transparent', ':hover': color.hover } }, boxShadow: { default: 'none', '@media (max-width: 700px)': `inset 0 -1px 0 ${color.line}` }, cursor: 'pointer', flexShrink: 0 },
+  flip: { width: { default: '68px', '@media (max-width: 700px)': '76px' }, display: 'grid', placeItems: 'center', borderWidth: 0, backgroundColor: { default: color.surface, ':hover': color.hover, '@media (max-width: 700px)': { default: 'transparent', ':hover': color.hover } }, boxShadow: 'none', cursor: 'pointer', flexShrink: 0 },
   head: { display: 'flex', alignItems: 'center', gap: space.s3, height: '48px', paddingInline: space.s5, flexShrink: 0 },   // HAY-108: the arrow lost its box, so the header keeps the page edge
   h: { fontSize: size.xl, fontWeight: 600, letterSpacing: '-0.02em' },
   err: { display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: space.s3, padding: space.s5, backgroundColor: color.surface },

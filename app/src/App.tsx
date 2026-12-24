@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { flushSync } from 'react-dom';
 import { Frame, Brand, NavItem, Grow, MiniToggle, BottomTabs, MoreSheet, PanelPop, StepCtx, useNarrow } from './ui/parts';
-import { Tabs } from './ui/phone';
+import { BarButton, Tabs } from './ui/phone';
 import { LeadsList, LeadPanel, LeadFilterButton, leadOrder } from './screens/Leads';
 import { PersonPage, Stepper, RailToggle, loadHome } from './screens/PersonPage';
 import { useLeads, whenDrained, isDemo, type Raw } from './live';
@@ -28,7 +29,7 @@ import { SignIn, needsSignIn } from './screens/SignIn';
 import { StockScreen, StockFilterButton, openStock } from './screens/Stock';
 import { SearchBox, SearchResults } from './screens/Search';
 import { ColourEditor } from './screens/ColourEditor';
-import { DropsBar } from './drops/bar';
+import { DropsBar, DropsMore } from './drops/bar';
 import { INT, startInt } from './integrations';
 import { WorkmailHost } from './screens/Integrations';
 import { SmsQRHost } from './ui/qr';
@@ -77,6 +78,7 @@ export default function App() {
   const close = () => setPick({});
   // 17 Dec (board A): on a computer a person opened from Leads, Appraisals, Listings or Sold fills the screen, the house beside them
   const narrow = useNarrow(), paged = !narrow && !searching && (lead || dealRow) && ['leads', 'appraisal', 'listed', 'sold'].includes(tab);
+  useEffect(() => { if (narrow && tab === 'board') setTab('leads'); }, [narrow, tab]);
   // 24 Dec: a phone opens them as a page over the list, and its arrows step through the same order
   const inList = !searching && !!(lead || dealRow) && ['leads', 'appraisal', 'listed', 'sold'].includes(tab), stepping = paged || (narrow && inList);
   const order: Pick[] = !stepping ? [] : tab === 'leads' ? leadOrder(leads.data || []).map(l => ({ lead: l.id }))
@@ -91,10 +93,11 @@ export default function App() {
   if (needsSignIn() || leads.signedOut) return <SignIn />;
   const leadsGate = (node: ReactNode) => leads.data ? node : leads.signedOut ? <Empty line="Signed out" action="Sign in" onClick={() => { try { localStorage.removeItem('dp_token'); } catch { /* private */ } location.reload(); }} /> : leads.error ? <Empty line={leads.error} action="Retry" onClick={() => location.reload()} /> : <Skeleton rows={8} />;
   // phones: tabs along the bottom (Calls, Pipeline, Messages, More), as the current app
-  const pipeTabs: Tab[] = ['board', 'leads', 'appraisal', 'listed', 'sold'], main: Tab[] = ['calls', 'messages', 'tasks', ...pipeTabs];
+  // a phone has no board: it showed one column at a time, the same people as these lists (25 Dec). Swipe between them
+  const pipeTabs: Tab[] = [...(narrow ? [] : ['board' as Tab]), 'leads', 'appraisal', 'listed', 'sold'], main: Tab[] = ['calls', 'messages', 'tasks', ...pipeTabs];
   const bottom = <>{narrow && <Waiting strip />}<BottomTabs items={[
     { icon: 'phone', label: 'Calls', on: tab === 'calls' && !more, onClick: () => go('calls') },
-    { icon: 'board', label: 'Pipeline', on: pipeTabs.includes(tab) && !more, onClick: () => go(pipeTabs.includes(tab) ? 'board' : pipeAt.current) },
+    { icon: 'board', label: 'Pipeline', on: pipeTabs.includes(tab) && !more, onClick: () => go(pipeTabs.includes(tab) || pipeAt.current === 'board' ? 'leads' : pipeAt.current) },
     { icon: 'check', label: 'Tasks', on: tab === 'tasks' && !more, count: taskAlerts, onClick: () => go('tasks') },
     { icon: 'msg', label: 'Messages', on: tab === 'messages' && !more, onClick: () => go('messages') },
     { icon: 'more', label: 'More', on: more || !main.includes(tab), onClick: () => setMore(true) }]} /></>;
@@ -102,9 +105,11 @@ export default function App() {
     .map(x => ({ icon: x.icon, label: x.label, on: tab === x.t, onClick: () => go(x.t as Tab) }))
     .concat([{ icon: 'eye', label: 'Colours', on: false, onClick: () => setEdit(true) }, { icon: 'back', label: 'Old version', on: false, onClick: () => { location.href = '../index.html?old=1' + (new URLSearchParams(location.search).get('demo') ? '#demo' : ''); } }]);
   // the pipeline's five views, one tap apart on a phone (they were behind More)
-  const sub = !narrow ? undefined : pipeTabs.includes(tab) ? <Tabs label="Pipeline" at={tab} onPick={t => go(t)} items={[{ v: 'board', label: 'Board' }, { v: 'leads', label: 'Leads' }, { v: 'appraisal', label: 'Appraisals' }, { v: 'listed', label: 'Listings' }, { v: 'sold', label: 'Sold' }] as { v: Tab; label: string }[]} /> : tab === 'drops' ? <DropsBar /> : undefined;
-  return <StepCtx.Provider value={narrow && inList && at >= 0 ? { i: at, n: order.length, onGo: k => setPick(order[k]) } : null}><Frame sub={sub} title={searching ? 'Search' : narrow && pipeTabs.includes(tab) ? 'Pipeline' : TITLE[tab]} bottom={bottom} searching={searching} search={<SearchBox q={sq} setQ={setSq} />} addLabel={tab === 'tasks' ? 'New workflow' : tab === 'stock' ? 'Add a listing' : undefined} onAdd={() => tab === 'stock' ? dispatchEvent(new Event('v2addlisting')) : tab === 'tasks' ? dispatchEvent(new Event('v2startflow')) : openAdd(tab === 'calls' ? { kind: 'callback' } : tab === 'appraisal' ? { kind: 'appraisal' } : tab === 'listed' ? { kind: 'listed' } : tab === 'sold' ? { kind: 'sold' } : { kind: 'lead', side: 'seller' })} lead={paged && (stepItems?.length || 0) > 1 ? <RailToggle /> : undefined} onBack={paged ? close : !searching && tab === 'calls' && cnav.view === 'call' ? () => setNav({ view: 'list' }) : undefined}
-    actions={searching ? null : paged ? <Stepper i={at} n={order.length} items={stepItems} onGo={k => setPick(order[k])} /> : tab === 'stock' ? <StockFilterButton /> : tab === 'drops' ? (narrow ? null : <DropsBar />) : tab === 'leads' ? <LeadFilterButton leads={leads.data || []} /> : tab === 'calls' ? <CallProgress /> : null}
+  const sub = !narrow ? undefined : pipeTabs.includes(tab) ? <Tabs label="Pipeline" at={tab} onPick={t => go(t)} items={[{ v: 'leads', label: 'Leads' }, { v: 'appraisal', label: 'Appraisals' }, { v: 'listed', label: 'Listings' }, { v: 'sold', label: 'Sold' }] as { v: Tab; label: string }[]} /> : tab === 'drops' ? <DropsBar /> : undefined;
+  return <StepCtx.Provider value={narrow && inList && at >= 0 ? { i: at, n: order.length, onGo: k => setPick(order[k]) } : null}><Frame sub={sub} title={searching ? 'Search' : narrow && pipeTabs.includes(tab) ? 'Pipeline' : TITLE[tab]} bottom={bottom} searching={searching} search={<SearchBox q={sq} setQ={setSq} />} addLabel={tab === 'tasks' ? (narrow ? 'New task' : 'New workflow') : narrow && tab === 'calls' ? 'Add' : tab === 'stock' ? 'Add a listing' : undefined} onAdd={narrow && ['settings', 'stats', 'support', 'drops'].includes(tab) ? undefined : () => tab === 'stock' ? dispatchEvent(new Event('v2addlisting')) : tab === 'tasks' ? dispatchEvent(new Event(narrow ? 'v2addtask' : 'v2startflow')) : narrow && tab === 'calls' ? dispatchEvent(new Event('v2calladd')) : openAdd(tab === 'calls' ? { kind: 'callback' } : tab === 'appraisal' ? { kind: 'appraisal' } : tab === 'listed' ? { kind: 'listed' } : tab === 'sold' ? { kind: 'sold' } : { kind: 'lead', side: 'seller' })} lead={paged && (stepItems?.length || 0) > 1 ? <RailToggle /> : undefined} onBack={paged ? close : !searching && tab === 'calls' && cnav.view === 'call' ? () => setNav({ view: 'list' }) : undefined}
+    actions={searching ? null : paged ? <Stepper i={at} n={order.length} items={stepItems} onGo={k => setPick(order[k])} /> : tab === 'stock' ? <StockFilterButton /> : tab === 'drops' ? (narrow ? <DropsMore /> : <DropsBar />) : tab === 'leads' ? <LeadFilterButton leads={leads.data || []} /> : tab === 'calls' ? <><CallProgress />{narrow && cnav.view === 'call' && <BarButton icon="more" px={22} label="More" onClick={() => dispatchEvent(new Event('v2callmore'))} />}</> : null}
+    bare={narrow && tab === 'calls' && cnav.view === 'call'} onFind={narrow && tab === 'messages' ? () => dispatchEvent(new Event('v2chatfind')) : undefined}
+    sides={pipeTabs.includes(tab) && !searching ? { can: d => !!pipeTabs[pipeTabs.indexOf(tab) + d], go: d => flushSync(() => go(pipeTabs[pipeTabs.indexOf(tab) + d])) } : undefined}
     side={<><Brand />
       <NavItem icon="phone" label="Calls" on={tab === 'calls'} onClick={() => go('calls')} />
       <NavItem icon="board" label="Pipeline" on={tab === 'board' || (pShut && ['leads', 'appraisal', 'listed', 'sold'].includes(tab))} onClick={() => go('board')} shut={pShut} onToggle={() => { setPShut(!pShut); try { localStorage.setItem('dp_pshut', pShut ? '' : '1'); } catch { /* */ } }}

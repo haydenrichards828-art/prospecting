@@ -2,7 +2,7 @@
 // this home as rows like the Workflows table (name, health, progress), and Start to begin one with the address filled in.
 import * as stylex from '@stylexjs/stylex';
 import { color, size, space } from '../tokens.stylex';
-import { Icon, Section, SectionButton } from '../ui/parts';
+import { Icon, Section, SectionButton, useNarrow } from '../ui/parts';
 import { useBoards, PENDING, loadBoards } from './store';
 import { StartSheet } from './Templates';
 import { useEffect, useState } from 'react';
@@ -20,7 +20,9 @@ export function LeadTasks({ address, property_id }: { address: string; property_
   const [starting, setStarting] = useState(false);
   useEffect(() => { if (starting && !B.tpls.length) loadBoards(); }, [starting, B.tpls.length]);
   const start = () => setStarting(true);
+  const narrow = useNarrow(); useEffect(() => { addEventListener('v2starttask', start); return () => removeEventListener('v2starttask', start); });   // a phone's menu on the person
   const sheet = starting && <StartSheet tpls={B.tpls} at={{ address, property_id: property_id ?? null }} onClose={() => setStarting(false)} onStarted={() => setStarting(false)} />;
+  if (narrow && !mine.length) return sheet || null;
   // no tasks yet: one thin row instead of a heading and an empty box (Hayden, 14 Dec)
   // always a Tasks section, so Start a task sits inside it rather than floating (Hayden, 14 Dec)
   return <Section title="Tasks" aside={mine.length ? <SectionButton label="Start" onClick={start} /> : undefined}>
@@ -35,7 +37,7 @@ export function LeadTasks({ address, property_id }: { address: string; property_
   </Section>;
 }
 const s = stylex.create({
-  row: { width: '100%', display: 'flex', alignItems: 'center', gap: space.s3, minHeight: { default: '48px', '@media (max-width: 700px)': '56px' }, paddingInline: space.s4, borderWidth: 0, textAlign: 'left', fontFamily: 'inherit', color: color.text1, cursor: 'pointer', backgroundColor: { default: color.surface, ':hover': color.hover } },
+  row: { width: '100%', display: 'flex', alignItems: 'center', gap: space.s3, minHeight: { default: '48px', '@media (max-width: 700px)': '56px' }, paddingInline: { default: space.s4, '@media (max-width: 700px)': 0 }, borderWidth: 0, textAlign: 'left', fontFamily: 'inherit', color: color.text1, cursor: 'pointer', backgroundColor: { default: color.surface, ':hover': color.hover, '@media (max-width: 700px)': 'transparent' } },
   icon: { width: '24px', height: '24px', display: 'grid', placeItems: 'center', flexShrink: 0, borderRadius: 0, backgroundColor: color.accent, color: color.onColour },
   words: { display: 'flex', flexDirection: 'column', minWidth: 0, flexGrow: 1 },
   sub: { fontSize: size.xs, color: color.text3, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' },

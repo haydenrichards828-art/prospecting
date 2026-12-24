@@ -8,6 +8,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { color, size, space } from '../tokens.stylex';
 import { Icon } from './parts';
 import { Anchored } from './float';
+import { Choice } from './phone';
 import { useNarrow } from './stack';
 import { sydInput, sydToISO } from '../pipe';
 
@@ -27,6 +28,7 @@ const s = stylex.create({
   day: { flex: '2.4' },
   hourWide: { flex: '1.5' }, off: { opacity: 0.25 },
   pad: { display: 'block', height: '72px' },
+  quick: { display: 'flex', justifyContent: 'space-between', paddingBottom: space.s3 },   // phones: the usual days, one tap
   title: { display: 'flex', alignItems: 'center', height: '40px', fontSize: size.md, fontWeight: 600 },
   item: { height: '36px', lineHeight: '36px', textAlign: 'center', scrollSnapAlign: 'center', fontSize: '15px', color: color.text3, cursor: 'pointer', whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums', userSelect: 'none' },
   on: { color: color.text1, fontWeight: 600 },
@@ -86,6 +88,8 @@ export function TimeWheel({ at, title, iso, day, auto, fresh, past, allDay, labe
   return <Anchored at={at} onClose={onClose} onOutside={() => auto ? save() : onClose()} label={title} width={W} align="center" gap={6} xs={s.box}>
     <div ref={boxRef} {...stylex.props(s.inner)}>
       {narrow && <div {...stylex.props(s.title)}>{title}</div>}
+      {narrow && auto && <div {...stylex.props(s.quick)}>{(allDay ? [['Today', 0], ['Tomorrow', 1], ['3 days', 3], ['1 week', 7]] : [['Tomorrow', 1], ['3 days', 3], ['1 week', 7], ['1 month', 30]] as [string, number][]).map(([l, n]) =>
+        <Choice key={l} on={false} onClick={() => { const x = [...vr.current]; x[0] = addDays(today, n as number); onGo(local(x)); }}>{l}</Choice>)}</div>}
       <div {...stylex.props(s.wheels)}><i {...stylex.props(s.band)} />
         {cols.map((c, ci) => <div key={c.name} ref={el => { els.current[ci] = el; }} role="listbox" aria-label={c.name} tabIndex={0} {...stylex.props(s.col, ci === 0 && s.day, ci === 1 && allDay && s.hourWide, ci > 1 && +h < 0 && s.off)}
           onScroll={e => pick(ci, Math.round(e.currentTarget.scrollTop / ROW))}>

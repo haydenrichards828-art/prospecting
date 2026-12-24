@@ -109,7 +109,7 @@ function StatusMenu({ at, f, s, onClose }: { at: HTMLElement; f: Flow; s: Step; 
 // a person as a name chip with their initial (Hayden's pick, 13 Dec)
 export const NameChip = ({ name, onClick, short }: { name?: string; onClick?: (el: HTMLElement) => void; short?: boolean }) => {
   const inner = <><Avatar name={name} px={18} /><span {...stylex.props(u.ncName, !name && u.faint, short && u.ncShort)}>{name || 'Anyone'}</span></>;
-  return onClick ? <button data-hit="" {...stylex.props(u.nc, u.ncBtn)} aria-label={short ? name || 'Anyone' : undefined} onClick={e => { e.stopPropagation(); onClick(e.currentTarget); }}>{inner}</button> : <span {...stylex.props(u.nc)}>{inner}</span>; };
+  return onClick ? <button data-hit="" {...stylex.props(u.nc, u.ncBtn, !short && u.ncN)} aria-label={short ? name || 'Anyone' : undefined} onClick={e => { e.stopPropagation(); onClick(e.currentTarget); }}>{inner}</button> : <span {...stylex.props(u.nc)}>{inner}</span>; };
 // a date as a small calendar tile: coloured month strip, big day. Red when late, green once booked and done.
 export function CalTile({ d, tone, label, onClick }: { d: number | Date | null; tone?: 'late' | 'done' | 'booked'; label?: string; onClick?: (el: HTMLElement) => void }) {
   const t = d == null ? null : new Date(d), mon = t ? t.toLocaleString('en-AU', { month: 'short' }).toUpperCase() : (label || 'DATE'), day = t ? t.getDate() : '+';
@@ -119,7 +119,7 @@ export function CalTile({ d, tone, label, onClick }: { d: number | Date | null; 
     : <span {...stylex.props(u.cal)} data-tip={title}>{body}</span>; }
 export function WhenPick({ date, title, onPick, children }: { date?: string; title: string; onPick: (v: string) => void; children: (open: (el: HTMLElement) => void) => ReactNode }) {
   const [at, setAt] = useState<HTMLElement | null>(null);
-  return <>{children(setAt)}{at && <TimeWheel at={at} title={title} day={date?.slice(0, 10)} iso={date && date.length > 10 ? new Date(date).toISOString() : undefined} past allDay auto fresh={!date} onGo={v => { setAt(null); onPick(v); }} onClose={() => setAt(null)} />}</>; }
+  return <>{children(setAt)}{at && <span onClick={e => e.stopPropagation()} onKeyDown={e => e.stopPropagation()}><TimeWheel at={at} title={title} day={date?.slice(0, 10)} iso={date && date.length > 10 ? new Date(date).toISOString() : undefined} past allDay auto fresh={!date} onGo={v => { setAt(null); onPick(v); }} onClose={() => setAt(null)} /></span>}</>; }   // inside a row that opens on a click: picking a day must not open it
 export const whenTxt = (d: string) => { const t = dateOf(d); return t.toLocaleDateString('en-AU', { weekday: 'short', day: 'numeric', month: 'short' }).replace(',', '') + (d.length > 10 ? ' ' + t.toLocaleTimeString('en-AU', { hour: 'numeric', minute: '2-digit' }).replace(' ', '').replace(':00', '').toLowerCase() : ''); };
 // a step's person and date are buttons wherever they show (Hayden, 14 Dec): tap the name to give it to someone,
 // tap the date for the wheel. The date is a calendar icon and the day in words, like the follow up button.
@@ -279,6 +279,7 @@ export const u = stylex.create({
   ncBtn: { cursor: 'pointer', backgroundColor: { default: 'transparent', ':hover': color.hover } },
   ncName: { overflow: 'hidden', textOverflow: 'ellipsis' },
   // on a phone, inside the step line, a person is just their initial and the date only as wide as it is, so the step name gets the room (HAY-114)
+  ncN: { height: { default: '24px', '@media (max-width: 700px)': '32px' }, paddingLeft: { default: '3px', '@media (max-width: 700px)': '7px' }, paddingRight: { default: space.s3, '@media (max-width: 700px)': space.s4 }, fontSize: { default: size.xs, '@media (max-width: 700px)': size.sm }, backgroundColor: { default: 'transparent', ':hover': color.hover, '@media (max-width: 700px)': color.surface } },
   ncShort: { display: { default: null, '@media (max-width: 700px)': 'none' } },
   // a default of null would wipe the column width at every size (Hayden, 14 Dec: keep the columns even)
   // the step line (HAY-114): person and date keep the same width on every row, so they line up down the page whether or
@@ -290,7 +291,7 @@ export const u = stylex.create({
   whenShortNone: { display: { default: null, '@media (max-width: 700px)': 'none' }, color: color.text3 },
   wkShort: { display: { default: null, '@media (max-width: 700px)': 'none' } },
   whoCol: { display: 'flex', width: '120px', flexShrink: 0 },
-  when: { display: 'inline-flex', alignItems: 'center', gap: space.s3, height: '28px', width: '136px', paddingInline: space.s3, flexShrink: 0, borderWidth: 0, borderRadius: 0, backgroundColor: { default: color.raised, ':hover': color.raised2 }, color: color.text3, fontSize: size.sm, fontFamily: 'inherit', whiteSpace: 'nowrap', cursor: 'pointer', fontVariantNumeric: 'tabular-nums' },
+  when: { display: 'inline-flex', alignItems: 'center', gap: space.s3, height: { default: '28px', '@media (max-width: 700px)': '32px' }, width: { default: '136px', '@media (max-width: 700px)': 'auto' }, paddingInline: { default: space.s3, '@media (max-width: 700px)': space.s4 }, flexShrink: 0, borderWidth: 0, borderRadius: 0, backgroundColor: { default: color.raised, ':hover': color.raised2, '@media (max-width: 700px)': color.surface }, color: { default: color.text3, '@media (max-width: 700px)': color.text2 }, fontSize: size.sm, fontFamily: 'inherit', whiteSpace: 'nowrap', cursor: 'pointer', fontVariantNumeric: 'tabular-nums' },
   whenVal: { color: color.text1, fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis' },
   whenLateVal: { color: color.late },
   whenGap: { display: { default: null, '@media (max-width: 700px)': 'none' }, backgroundColor: { default: 'transparent', ':hover': 'transparent' }, cursor: 'default', width: { default: '124px', '@media (max-width: 700px)': '0px' }, paddingInline: { default: space.s3, '@media (max-width: 700px)': '0px' } },

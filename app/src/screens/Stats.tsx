@@ -2,7 +2,7 @@
 // 300ms, so the one thing you came to read couldn't be read). Call results across the top double
 // as the key to the blocks, one block per call coloured by how far it got, filled towards the period's goal. Phone time
 // and best time to call (every call ever) underneath, appraisals by suburb beside them. Data: the boot function, stats.
-import { BarButton, Tabs } from '../ui/phone';
+import { BarButton, PhonePage, Tabs } from '../ui/phone';
 import { useNarrow } from '../ui/stack';
 import { cachedRead, readNow } from '../reads';
 import { age } from '../sync';
@@ -79,7 +79,7 @@ function Blocks({ d }: { d: Raw }) {
 export function StatsScreen() {
   const narrow = useNarrow(), [per, setPer] = useState<Per>(() => { try { const p = localStorage.getItem('dp_st9') as Per; return PERS.includes(p) ? p : 'week'; } catch { return 'week'; } });
   const [off, setOff] = useState(0), [d, setD] = useState<Raw | null>(() => peek(per, 0)), [A, setA] = useState<Raw | null>(() => all || (isDemo() ? null : readNow<Raw>('stats:all') || null)), [busy, setBusy] = useState(false);
-  const [fresh, setFresh] = useState(0); useEffect(() => { const f = () => setFresh(n => n + 1); addEventListener('v2stats', f); return () => removeEventListener('v2stats', f); }, []);
+  const [hours, setHours] = useState(false), [fresh, setFresh] = useState(0); useEffect(() => { const f = () => setFresh(n => n + 1); addEventListener('v2stats', f); return () => removeEventListener('v2stats', f); }, []);
   useEffect(() => { const p0 = peek(per, off); if (p0) setD(p0); setBusy(!p0); let gone = false; load(per, off).then(x => { if (!gone) { setD(x); setBusy(false); } }).catch(e => { setBusy(false); if (!p0) toast((e as Error).message || 'Could not load stats'); }); return () => { gone = true; }; }, [per, off, fresh]);
   useEffect(() => { loadAll().then(setA).catch(() => {}); }, [fresh]);
   const pick = (p: Per) => { setPer(p); setOff(0); try { localStorage.setItem('dp_st9', p); } catch { /* private */ } };
@@ -90,6 +90,7 @@ export function StatsScreen() {
   const hrs = [9, 10, 11, 12, 13, 14, 15, 16, 17, 18], dn = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], hc = (A || {}).heat_calls || 0, enough = hc >= 100;
   let best: { r: number; d: string; h: number } | null = null; const rates: number[] = [];
   if (enough) dn.forEach((nm, i) => hrs.forEach(h => { const x = H[(i + 1) + '|' + h]; if (x && x.n >= 5) { const r = x.a / x.n; rates.push(r); if (!best || r > best.r) best = { r, d: nm, h }; } }));
+  const tops = enough ? dn.flatMap((nm, i) => hrs.map(h => { const x = H[(i + 1) + '|' + h]; return x && x.n >= 5 ? { d: nm, h, r: x.a / x.n } : null; })).filter(x => x !== null).sort((p, q) => q.r - p.r).slice(0, 3) : [];
   const top = rates.slice().sort((p, q) => q - p)[Math.min(4, rates.length - 1)] ?? 2, lo = Math.min(...rates, 1), hi = Math.max(...rates, 0);
   const subs: Raw[] = d.suburbs || [], mx = Math.max(1, ...subs.map(x => x.ap));
   const bst = best as { r: number; d: string; h: number } | null;
@@ -98,7 +99,7 @@ export function StatsScreen() {
         <div {...stylex.props(s.bar)}>{hasT ? T.map(([key, , v]) => <i key={key} {...stylex.props(s.seg2)} style={{ flex: Math.max(tm[key] || 0, 0), background: `var(${v})` }} />) : <i {...stylex.props(s.seg2)} style={{ flex: 1, background: 'var(--p-surface)' }} />}</div>
         <div {...stylex.props(s.leg)}>{T.map(([key, l, v]) => <span key={key} {...stylex.props(s.legI)}><u {...stylex.props(s.dot)} style={{ background: `var(${v})` }} /><b>{hasT ? pc(tm[key] || 0, act) + '%' : '0%'}</b> {l}</span>)}</div></>;
   const bestTime = <>
-        <div {...stylex.props(s.hrow, s.gapTop)}><h3 {...stylex.props(s.h)}>Best time to call</h3><span {...stylex.props(s.dim)}>{bst ? `${bst.d} ${hl(bst.h)} ${Math.round(bst.r * 100)}%, ${hc.toLocaleString('en-AU')} calls` : ''}</span></div>
+        <div {...stylex.props(s.hrow, s.gapTop)}>{!narrow && <h3 {...stylex.props(s.h)}>Best time to call</h3>}<span {...stylex.props(s.dim)}>{bst ? `${bst.d} ${hl(bst.h)} ${Math.round(bst.r * 100)}%, ${hc.toLocaleString('en-AU')} calls` : ''}</span></div>
         {enough ? <><div {...stylex.props(s.heat)}>{dn.map((nm, i) => [<span key={nm} {...stylex.props(s.dim, s.hd)}>{nm}</span>, ...hrs.map(h => { const x = H[(i + 1) + '|' + h]; if (!x || x.n < 5) return <i key={h} {...stylex.props(s.cell)} />;
             const r = x.a / x.n, v = hi > lo ? (r - lo) / (hi - lo) : 1; return <i key={h} data-tip={`${nm} ${hl(h)}: ${x.a} of ${x.n} answered`} {...stylex.props(s.cell)} style={{ background: `color-mix(in srgb, var(--p-accent) ${Math.round((.18 + v * .82) * 100)}%, transparent)` }}>{r >= top ? Math.round(r * 100) + '%' : ''}</i>; })])}
             <span />{hrs.map(h => <span key={h} {...stylex.props(s.dim, s.hx)} aria-label={hl(h)}>{narrow ? h % 12 || 12 : hl(h)}</span>)}</div>
@@ -110,10 +111,16 @@ export function StatsScreen() {
   if (narrow) return <div {...stylex.props(s.pageN, busy && s.busy)}>
     <div {...stylex.props(s.tabsN)}><Tabs label="Period" at={per} onPick={pick} items={PERS.map(p => ({ v: p, label: p[0].toUpperCase() + p.slice(1) }))} /></div>
     <div {...stylex.props(s.navN)}><BarButton icon="back" label={'Previous ' + per} onClick={() => setOff(off - 1)} /><b {...stylex.props(s.labN)}>{label(per, a, b)}</b><BarButton icon="chev" label={'Next ' + per} disabled={off >= 0} onClick={() => setOff(off + 1)} /></div>
-    <div {...stylex.props(s.resN)}><div {...stylex.props(s.rc, s.rcAll)}><b {...stylex.props(s.bigN)}>{N.toLocaleString('en-AU')}</b><span {...stylex.props(s.dim)}>of {goal.toLocaleString('en-AU')} calls</span></div>
-      {K.map(([key, l, v]) => <div key={key} {...stylex.props(s.rc)} style={{ boxShadow: `inset 3px 0 0 var(${v})` }}><b {...stylex.props(s.big)}>{(mix[key] || 0).toLocaleString('en-AU')}<small {...stylex.props(s.pc)}>{pc(mix[key] || 0, N)}%</small></b><span {...stylex.props(s.dim)}>{l}</span></div>)}</div>
-    <div {...stylex.props(s.blocksN)}><Blocks d={d} /></div>
-    <section {...stylex.props(s.secN)}>{phoneTime}</section><section {...stylex.props(s.secN)}>{bestTime}</section><section {...stylex.props(s.secN)}>{bySuburb}</section>
+    <div {...stylex.props(s.totN)}><b {...stylex.props(s.bigN)}>{N.toLocaleString('en-AU')}</b><span {...stylex.props(s.dim)}>of {goal.toLocaleString('en-AU')} calls</span></div>
+    {/* 25 Dec: one bar for what the calls came to, in place of six boxes and a field of dots */}
+    <div {...stylex.props(s.goalN)} role="img" aria-label={`${N} calls of ${goal}`}>{K.map(([key, , v]) => <i key={key} style={{ width: `${Math.min(100, (mix[key] || 0) / Math.max(goal, N) * 100)}%`, background: `var(${v})` }} />)}</div>
+    <div {...stylex.props(s.linesN)}>{K.slice().reverse().map(([key, l, v]) => <div key={key} {...stylex.props(s.lineN)}><u {...stylex.props(s.dotN)} style={{ background: `var(${v})` }} /><span {...stylex.props(s.grow)}>{l}</span><span {...stylex.props(s.pcN)}>{pc(mix[key] || 0, N)}%</span><b {...stylex.props(s.numN)}>{(mix[key] || 0).toLocaleString('en-AU')}</b></div>)}</div>
+    <section {...stylex.props(s.secN)}><div {...stylex.props(s.hrow)}><h3 {...stylex.props(s.hN)}>Phone time</h3><span {...stylex.props(s.dim)}>{hasT ? hm(act) : 'None yet'}</span></div>
+      {hasT && T.map(([key, l]) => <div key={key} {...stylex.props(s.lineN)}><span {...stylex.props(s.grow)}>{l}</span><b {...stylex.props(s.numN)}>{pc(tm[key] || 0, act)}%</b></div>)}</section>
+    <section {...stylex.props(s.secN)}><div {...stylex.props(s.hrow)}><h3 {...stylex.props(s.hN)}>Best time to call</h3>{enough && <button {...stylex.props(s.allN)} data-hit="" onClick={() => setHours(true)}>Every hour</button>}</div>
+      {enough ? tops.map(x => <div key={x.d + x.h} {...stylex.props(s.lineN)}><span {...stylex.props(s.grow)}>{x.d} {hl(x.h)}</span><b {...stylex.props(s.numN)}>{Math.round(x.r * 100)}% answer</b></div>) : <span {...stylex.props(s.dim)}>{hc} of 100 calls</span>}</section>
+    <section {...stylex.props(s.secN)}><h3 {...stylex.props(s.hN)}>Appraisals by suburb</h3>{subs.length ? subs.map(x => <div key={x.s} {...stylex.props(s.lineN)}><span {...stylex.props(s.grow)}>{x.s}</span><b {...stylex.props(s.numN)}>{x.ap}</b></div>) : <span {...stylex.props(s.dim)}>None in this period</span>}</section>
+    {hours && <PhonePage label="Best time to call" title="Best time to call" onBack={() => setHours(false)}><div {...stylex.props(s.hoursN)}>{bestTime}</div></PhonePage>}
   </div>;
   return <div {...stylex.props(s.page, busy && s.busy)}>
     <div {...stylex.props(s.top)}><h2 {...stylex.props(s.h)}>Call results</h2><span {...stylex.props(s.grow)} />
@@ -136,12 +143,12 @@ export function StatsScreen() {
 const s = stylex.create({
   // phones: one column that scrolls, the total first, then what the calls came to
   pageN: { height: '100%', overflowY: 'auto', overscrollBehaviorY: 'contain', paddingBottom: space.s6, transitionProperty: 'opacity', transitionDuration: '150ms' },
-  tabsN: { paddingTop: space.s4 },
+  tabsN: {},
   navN: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingInline: '6px' }, labN: { fontSize: size.md, fontWeight: 600 },
-  resN: { display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0,1fr))', gap: '2px', paddingInline: space.s5 },
-  rcAll: { justifyContent: 'center' }, bigN: { fontSize: '28px', lineHeight: 1.1, fontWeight: 600, letterSpacing: '-0.02em', fontVariantNumeric: 'tabular-nums' },
-  blocksN: { height: '120px', display: 'flex', flexDirection: 'column', marginInline: space.s5, marginTop: space.s4 },
-  secN: { display: 'flex', flexDirection: 'column', gap: space.s4, marginTop: space.s6, paddingInline: space.s5 },
+  totN: { display: 'flex', alignItems: 'baseline', gap: space.s3, paddingInline: space.s5, paddingTop: space.s4 }, bigN: { fontSize: '44px', lineHeight: 1.1, fontWeight: 600, letterSpacing: '-0.02em', fontVariantNumeric: 'tabular-nums' },
+  goalN: { display: 'flex', height: '10px', marginInline: space.s5, marginTop: space.s4, marginBottom: space.s4, backgroundColor: color.surface, overflow: 'hidden' },
+  linesN: { display: 'flex', flexDirection: 'column', paddingInline: space.s5 }, lineN: { display: 'flex', alignItems: 'center', gap: space.s4, minHeight: '44px', fontSize: size.md }, dotN: { width: '10px', height: '10px', flexShrink: 0 }, pcN: { color: color.text3, fontVariantNumeric: 'tabular-nums' }, numN: { minWidth: '32px', textAlign: 'right', fontWeight: 600, fontVariantNumeric: 'tabular-nums' },
+  secN: { display: 'flex', flexDirection: 'column', marginTop: '28px', paddingInline: space.s5 }, hN: { margin: 0, fontSize: '17px', fontWeight: 600, letterSpacing: '-0.01em', lineHeight: '32px' }, allN: { height: '44px', padding: 0, borderWidth: 0, backgroundColor: 'transparent', color: color.accentText, fontFamily: 'inherit', fontSize: size.sm, fontWeight: 600, cursor: 'pointer' }, hoursN: { display: 'flex', flexDirection: 'column', gap: space.s4, padding: space.s5 },
   page: { display: 'flex', flexDirection: 'column', gap: space.s4, height: '100%', minHeight: 0, overflowY: { default: null, '@media (max-width: 700px)': 'auto' }, padding: { default: space.s5, '@media (max-width: 700px)': space.s3 }, boxSizing: 'border-box', transitionProperty: 'opacity', transitionDuration: '150ms' },
   busy: { opacity: 0.6 },
   no: { color: color.text2 },

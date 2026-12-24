@@ -2,6 +2,7 @@
 // first, with All, Calls and Notes along the top. Calls look the same as on the dial screen.
 import * as stylex from '@stylexjs/stylex';
 import { useState, type ReactNode } from 'react';
+import { Icon, Menu, useNarrow } from './parts';
 import { color, size, space } from '../tokens.stylex';
 import { timeline, whenShort, sales, LABEL, TONE } from '../calls/logic';
 import type { Extra } from './notes';
@@ -12,9 +13,13 @@ export function useHistKind() {
   const [k, set] = useState<HistKind>(() => { try { return (localStorage.getItem('dp_hist') as HistKind) || 'all'; } catch { return 'all'; } });
   return [k, (v: HistKind) => { set(v); try { localStorage.setItem('dp_hist', v); } catch { /* private */ } }] as const;
 }
-export const HistFilter = ({ k, set, noNotes }: { k: HistKind; set: (v: HistKind) => void; noNotes?: boolean }) =>
-  <span {...stylex.props(h.seg)} role="group" aria-label="Show">{([['all', 'All'], ['calls', 'Calls'], ...(noNotes ? [] : [['notes', 'Notes']]), ['sales', 'Sales']] as [HistKind, string][]).map(([v, l]) =>
-    <button key={v} type="button" data-hit="" {...stylex.props(h.b, k === v && h.on)} aria-pressed={k === v} onClick={() => set(v)}>{l}</button>)}</span>;
+export function HistFilter({ k, set, noNotes }: { k: HistKind; set: (v: HistKind) => void; noNotes?: boolean }) {
+  const [at, setAt] = useState<HTMLElement | null>(null), opts = ([['all', 'All'], ['calls', 'Calls'], ...(noNotes ? [] : [['notes', 'Notes']]), ['sales', 'Sales']] as [HistKind, string][]);
+  // a phone: one quiet button, the choices in a sheet; it says what's picked when that isn't everything
+  if (useNarrow()) return <><button type="button" data-hit="" {...stylex.props(h.one, k !== 'all' && h.oneOn)} aria-label={'Show: ' + (opts.find(o => o[0] === k) || opts[0])[1]} onClick={e => setAt(e.currentTarget)}>{k !== 'all' && opts.find(o => o[0] === k)?.[1]}<Icon name="filter" px={18} /></button>
+    {at && <Menu at={at} onClose={() => setAt(null)} onPick={v => { setAt(null); set(v as HistKind); }} items={opts.map(([v, label]) => ({ v, label, on: v === k }))} />}</>;
+  return <span {...stylex.props(h.seg)} role="group" aria-label="Show">{opts.map(([v, l]) =>
+    <button key={v} type="button" data-hit="" {...stylex.props(h.b, k === v && h.on)} aria-pressed={k === v} onClick={() => set(v)}>{l}</button>)}</span>; }
 
 const T: Record<string, [string, string]> = { nothing: [color.nothing, color.nothingText], bad: [color.bad, color.badText], later: [color.later, color.laterText], lead: [color.lead, color.leadText], win: [color.win, color.winText] };
 export function callExtras(r: Raw | null | undefined): Extra[] {
@@ -44,16 +49,17 @@ export function histNodes(xs: Extra[]): ReactNode[] {
   return out; }
 
 const h = stylex.create({
-  year: { fontSize: size.xs, fontWeight: 600, color: color.text3, paddingTop: space.s2, paddingInline: space.s5, flexShrink: 0 },
+  one: { display: 'inline-flex', alignItems: 'center', gap: '6px', height: '32px', padding: 0, borderWidth: 0, backgroundColor: 'transparent', color: color.text3, fontFamily: 'inherit', fontSize: size.sm, fontWeight: 600, cursor: 'pointer' }, oneOn: { color: color.accentText },
+  year: { display: { default: null, '@media (max-width: 700px)': 'none' }, fontSize: size.xs, fontWeight: 600, color: color.text3, paddingTop: space.s2, paddingInline: space.s5, flexShrink: 0 },
   val: { marginLeft: 'auto', fontSize: size.md, color: color.text1 },
   sub: { fontSize: size.sm, color: color.text2 }, up: { color: color.winText }, down: { color: color.badText },
   seg: { display: 'inline-flex', gap: '2px' },
   b: { minWidth: { default: null, '@media (max-width: 700px)': '44px' }, height: { default: '24px', '@media (max-width: 700px)': '30px' }, paddingInline: { default: space.s3, '@media (max-width: 700px)': '10px' }, borderWidth: 0, backgroundColor: { default: color.raised, ':hover': color.raised2 }, color: color.text2, fontSize: size.xs, fontWeight: 600, fontFamily: 'inherit', cursor: 'pointer' },
   on: { backgroundColor: { default: color.accent, ':hover': color.accent }, color: color.onColour },
-  ev: { display: 'flex', flexDirection: 'column', gap: space.s1, paddingBlock: space.s3, paddingInline: space.s4, paddingRight: space.s5, backgroundColor: color.surface },
-  edge: (c: string) => ({ boxShadow: `inset 3px 0 0 ${c}` }),
+  ev: { display: 'flex', flexDirection: 'column', gap: { default: space.s1, '@media (max-width: 700px)': space.s2 }, paddingBlock: { default: space.s3, '@media (max-width: 700px)': '10px' }, paddingLeft: { default: space.s4, '@media (max-width: 700px)': 0 }, paddingRight: { default: space.s5, '@media (max-width: 700px)': 0 }, backgroundColor: { default: color.surface, '@media (max-width: 700px)': 'transparent' } },
+  edge: (c: string) => ({ boxShadow: { default: `inset 3px 0 0 ${c}`, '@media (max-width: 700px)': 'none' } }),
   head: { display: 'flex', alignItems: 'baseline', gap: space.s3, fontSize: size.sm },
   col: (c: string) => ({ color: c }),
-  dim: { color: color.text3, fontSize: size.xs, fontWeight: 600 },
+  dim: { color: color.text3, fontSize: { default: size.xs, '@media (max-width: 700px)': size.sm }, fontWeight: { default: 600, '@media (max-width: 700px)': 400 } },
   text: { fontSize: size.md, lineHeight: 1.45, color: color.text1, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' },
 });

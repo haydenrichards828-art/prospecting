@@ -2,7 +2,7 @@
 // Hayden (the support function, which files it in Linear), Quick fixes and call screen keys, Reference (a real screen
 // with numbered boxes and what each colour and word means), and What's new. Content is the current app's, as data.
 import { edge } from '../ui/motion';
-import { PhonePage, PRow, Tabs } from '../ui/phone';
+import { Detail, Details, PRow, PhonePage, Tabs } from '../ui/phone';
 import { useNarrow } from '../ui/stack';
 import * as stylex from '@stylexjs/stylex';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
@@ -146,14 +146,17 @@ function Fixes({ onGo }: { onGo: (tab: string) => void }) {
     if (k === 'net') { const t0 = performance.now(); let ok = navigator.onLine; if (ok) try { if (isDemo()) await new Promise(r => setTimeout(r, 300)); else await fetch('../manifest.webmanifest?vc=' + Date.now(), { cache: 'no-store' }); } catch { ok = false; }
       const w = ok ? (performance.now() - t0 > 1500 ? 'Slow' : 'Online') : 'Offline'; setNet(w); flash(k, w); } };
   const cell = (ic: string, tone: Tone, cap: string, v: string, ok?: boolean | null, onClick?: () => void) => <button {...stylex.props(s.cell)} onClick={onClick} disabled={!onClick}><Tile icon={ic} tone={tone} /><span {...stylex.props(s.grow)}><span {...stylex.props(s.dim, s.block)}>{cap}</span><b>{v}</b></span>{ok != null && <span {...stylex.props(s.pill, ok ? s.winB : s.badB)}>{ok ? 'OK' : 'Check'}</span>}</button>;
+  if (narrow) return <><Details><Detail label="App" value={live == null ? 'Checking…' : live && mine && live !== mine ? 'Update ready, tap to get it' : live ? 'Up to date' : 'Not checked'} tone={live && mine && live !== mine ? 'add' : undefined} onClick={live && mine && live !== mine ? () => location.reload() : undefined} />
+      <Detail label="Connection" value={net} /><Detail label="Build" value={mine || 'Preview'} /></Details>
+    <div {...stylex.props(s.fixN)}>{(D.fix as string[][]).map(x => <div key={x[0]} {...stylex.props(s.fixR)}><span {...stylex.props(s.grow, s.min)}><b {...stylex.props(s.block, s.fixT)}>{x[1]}</b><span {...stylex.props(s.dim)}>{x[2]}</span></span><button {...stylex.props(s.fb)} onClick={() => run(x[0])}>{done[x[0]] || x[6]}</button></div>)}</div></>;
   return <div {...edge(stylex.props(s.fx))}>
     <div {...stylex.props(s.cells)}>{live == null ? cell('refresh', 'accent', 'App', 'Checking…') : live && mine && live !== mine ? cell('refresh', 'accent', 'App', 'Update ready', null, () => location.reload()) : cell('refresh', 'accent', 'App', live ? 'Up to date' : 'Not checked', !!live)}
       {cell('wifi', 'later', 'Connection', net, net === 'Online')}{cell('star', 'none', 'Build', mine || 'Preview')}</div>
     <div {...stylex.props(s.list)}>{(D.fix as string[][]).map((x, i) => <div key={x[0]} {...stylex.props(s.row, s.static)}><Tile icon={x[3]} tone={FT[i]} /><span {...stylex.props(s.grow)}><b {...stylex.props(s.block)}>{x[1]}</b><span {...stylex.props(s.dim)}>{x[2]}</span></span>
       <button {...stylex.props(s.fb)} onClick={() => run(x[0])}><Icon name={done[x[0]] ? 'check' : x[5]} />{done[x[0]] || x[6]}</button></div>)}</div>
-    {!narrow && <><h3 {...stylex.props(s.h3)}>Call screen keys</h3>
+    <><h3 {...stylex.props(s.h3)}>Call screen keys</h3>
     <div {...stylex.props(s.keys)}>{[['Log the result', OUT.map(o => [o.key, o.label, o.kind])], ...D.keys].map(([h, ks]) => <section key={h as string} {...stylex.props(s.kg)}><h4 {...stylex.props(s.h4)}>{h as string}</h4>
-      {(ks as string[][]).map(([k, w, kind]) => <div key={k} {...stylex.props(s.kr)}><kbd {...stylex.props(s.kbd, kind ? s[(kind + 'K') as 'laterK'] : null)}>{k}</kbd><span>{w}</span></div>)}</section>)}</div></>}
+      {(ks as string[][]).map(([k, w, kind]) => <div key={k} {...stylex.props(s.kr)}><kbd {...stylex.props(s.kbd, kind ? s[(kind + 'K') as 'laterK'] : null)}>{k}</kbd><span>{w}</span></div>)}</section>)}</div></>
   </div>;
 }
 
@@ -183,7 +186,7 @@ function Reference() {
   const [t0, setT] = useState<string>(keep.rt || 'calls'), [q, setQ] = useState(''), [hl, setHl] = useState(-1), [hov, setHov] = useState(-1), [vid, setVid] = useState(false);
   useEffect(() => { keep.rt = t0; });
   const t = TOPICS.find(x => x[0] === t0) || TOPICS[0], P = PICS[t[0]], on = hov >= 0 ? hov : hl;
-  const row = ([tone, a, b, mk]: RRow, i: number) => <div key={i} {...stylex.props(s.rw, s[(tone + 'E') as 'accentE'])}>{mk}{a && <b>{a}</b>}{b && <span {...stylex.props(s.dim)}>{b}</span>}</div>;
+  const row = ([tone, a, b, mk]: RRow, i: number) => <div key={i} {...stylex.props(s.rw, !narrow && s[(tone + 'E') as 'accentE'])}>{mk}{a && <b>{a}</b>}{b && <span {...stylex.props(s.dim)}>{b}</span>}</div>;
   const groups = (gs: [string, RRow[]][]) => gs.map(([h, rs]) => <div key={h} {...stylex.props(s.grpBox)}>{h && <div {...stylex.props(s.gr)}><b>{h}</b></div>}{rs.map(row)}</div>);
   const qq = q.toLowerCase().trim();
   const found = !qq ? null : (() => { const out = TOPICS.map(x => { const rs: RRow[] = []; (PICS[x[0]]?.[2] || []).forEach(p => { if (p[0].toLowerCase().includes(qq)) rs.push(['later', p[0], '']); });
@@ -214,7 +217,7 @@ function Reference() {
 // ---- What's new ----
 function News({ onGo }: { onGo: (tab: string) => void }) {
   return <div {...edge(stylex.props(s.news))}>{(D.news as Raw[]).map((w, i) => { const [hero, ...rest] = w.items as Raw[], intro = ([] as string[]).concat(w.intro);
-    const stage = (it: Raw) => <div {...stylex.props(s.stage)} style={{ gridTemplateColumns: `repeat(${it.img.length}, 1fr)` }}>{it.img.map((n: string) => <img key={n} src={`../media/news/${n}.webp`} alt="" loading="lazy" {...stylex.props(s.stImg)} />)}</div>;
+    const stage = (it: Raw) => <div {...stylex.props(s.stage)} style={{ gridTemplateColumns: `repeat(${it.img.length}, 1fr)` }}>{it.img.map((n: string) => <img key={n} src={`../media/news/${n}.webp`} alt="" loading="lazy" {...stylex.props(s.stImg)} onLoad={e => { const g = e.currentTarget; g.style.flexGrow = String(g.naturalWidth / g.naturalHeight); }} />)}</div>;
     const body = (it: Raw) => <><p {...stylex.props(s.np)}>{it.text}</p>{it.points && <ul {...stylex.props(s.ul)}>{it.points.map(([b, x]: string[]) => <li key={b}><b>{b}.</b> {x}</li>)}</ul>}
       {it.find && <p {...stylex.props(s.np, s.dim)}>Try it: {it.find}.{it.go && <button {...stylex.props(s.link)} onClick={() => onGo(it.go === 'insights' ? 'stats' : it.go === 'drops' ? 'drops' : it.go)}>Open {String(it.find).split(',')[0]}</button>}</p>}</>;
     return <section key={i} {...stylex.props(s.nw)}><div {...stylex.props(s.nd)}><span {...stylex.props(i === 0 ? s.ndOn : s.dim)}>{w.date}</span></div><div {...stylex.props(s.nb)}>
@@ -228,11 +231,12 @@ function News({ onGo }: { onGo: (tab: string) => void }) {
 
 const s = stylex.create({
   // phones
-  pageN: { display: 'flex', flexDirection: 'column', height: '100%' }, tabsN: { flexShrink: 0, paddingTop: space.s4, borderBottomWidth: '1px', borderBottomStyle: 'solid', borderBottomColor: color.line },
+  pageN: { display: 'flex', flexDirection: 'column', height: '100%' }, tabsN: { flexShrink: 0 },
   bodyN: { flexGrow: 1, minHeight: 0, overflowY: 'auto', overscrollBehaviorY: 'contain', display: 'flex', flexDirection: 'column', paddingBottom: space.s6 },
   padN: { paddingInline: space.s5 }, guideN: { gap: space.s3, paddingBlock: space.s4 }, threadN: { paddingBlock: space.s5 }, repN: { marginTop: space.s5 },
   searchN: { margin: space.s5, marginBottom: space.s3, height: '44px' },
-  rowN: { display: 'flex', alignItems: 'center', gap: space.s4, minHeight: '52px', flexShrink: 0, paddingInline: space.s5, borderWidth: 0, backgroundColor: { default: 'transparent', ':hover': color.hover }, boxShadow: `inset 0 -1px 0 ${color.line}`, color: color.text1, fontFamily: 'inherit', fontSize: size.md, fontWeight: 500, textAlign: 'left', cursor: 'pointer' },
+  fixN: { display: 'flex', flexDirection: 'column', gap: space.s6, paddingInline: space.s5, paddingTop: space.s5 }, fixR: { display: 'flex', alignItems: 'center', gap: space.s5 }, fixT: { fontWeight: 600, marginBottom: '2px' },
+  rowN: { display: 'flex', alignItems: 'center', gap: space.s4, minHeight: '56px', flexShrink: 0, paddingInline: space.s5, borderWidth: 0, backgroundColor: 'transparent', color: color.text1, fontFamily: 'inherit', fontSize: size.md, fontWeight: 500, textAlign: 'left', cursor: 'pointer' },
   page: { display: 'flex', flexDirection: 'column', height: '100%', minHeight: 0, gap: space.s3, padding: space.s4, boxSizing: 'border-box' },
   tabs: { display: 'flex', gap: '2px', flexShrink: 0, overflowX: 'auto', scrollbarWidth: 'none' },   // phone: the tabs slide sideways, never wrap
   tab: { height: '40px', paddingInline: space.s4, flexShrink: 0, whiteSpace: 'nowrap', display: 'flex', alignItems: 'center', gap: space.s2, borderWidth: 0, backgroundColor: { default: color.surface, ':hover': color.hover }, color: color.text2, fontSize: size.md, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' },
@@ -242,11 +246,11 @@ const s = stylex.create({
   // How to: the guide list only as wide as its longest name, the video gets the rest (HAY-143)
   howTwo: { gridTemplateColumns: { default: '248px 1fr', '@media (max-width: 700px)': 'minmax(0,1fr)' } },
   col: { display: 'flex', flexDirection: 'column', gap: '2px', minHeight: 0, minWidth: 0 },
-  left: { '--eg': '2px', overflowY: 'auto' }, detail: { '--eg': space.s3, overflowY: 'auto', gap: space.s3 }, form: { gap: '2px', padding: { default: 0, '@media (max-width: 700px)': space.s5 } }, side: { '--eg': space.s3, overflowY: 'auto', gap: space.s3, padding: space.s4, backgroundColor: color.bg },
+  left: { '--eg': '2px', overflowY: 'auto' }, detail: { '--eg': space.s3, overflowY: 'auto', gap: space.s3 }, form: { gap: { default: '2px', '@media (max-width: 700px)': space.s3 }, padding: { default: 0, '@media (max-width: 700px)': space.s5 } }, side: { '--eg': space.s3, overflowY: 'auto', gap: space.s3, padding: space.s4, backgroundColor: color.bg },
   search: { display: 'flex', alignItems: 'center', gap: space.s3, height: '40px', paddingInline: space.s4, backgroundColor: color.surface, color: color.text3, flexShrink: 0 },
   sin: { flexGrow: 1, minWidth: 0, height: '100%', borderWidth: 0, outline: 'none', backgroundColor: 'transparent', color: color.text1, fontSize: size.md, fontFamily: 'inherit' },
   list: { display: 'flex', flexDirection: 'column', gap: '2px' },
-  row: { display: 'flex', alignItems: 'center', gap: space.s3, minHeight: '40px', paddingBlock: space.s1, paddingInline: space.s3, borderWidth: 0, backgroundColor: { default: color.surface, ':hover': color.hover }, color: color.text1, textAlign: 'left', cursor: 'pointer', fontFamily: 'inherit', fontSize: size.md, flexShrink: 0, width: '100%' },
+  row: { display: 'flex', alignItems: 'center', gap: space.s3, minHeight: { default: '40px', '@media (max-width: 700px)': '44px' }, paddingBlock: space.s1, paddingInline: { default: space.s3, '@media (max-width: 700px)': 0 }, borderWidth: 0, backgroundColor: { default: color.surface, ':hover': color.hover, '@media (max-width: 700px)': 'transparent' }, color: color.text1, textAlign: 'left', cursor: 'pointer', fontFamily: 'inherit', fontSize: size.md, flexShrink: 0, width: '100%' },
   rowOn: { backgroundColor: { default: color.selected, ':hover': color.selected } },
   rowNew: { boxShadow: `inset 3px 0 0 ${color.accent}` },
   static: { cursor: 'default', backgroundColor: { default: color.surface, ':hover': color.surface }, paddingBlock: space.s3 },
@@ -263,20 +267,20 @@ const s = stylex.create({
   h1: { margin: 0, fontSize: size.xl, fontWeight: 600 }, h2: { margin: 0, fontSize: size.md, fontWeight: 600 }, h3: { margin: 0, marginTop: space.s4, fontSize: size.md, fontWeight: 600 }, h4: { margin: 0, fontSize: size.sm, color: color.text2, fontWeight: 600 },
   video: { width: '100%', maxHeight: '52vh', backgroundColor: color.surface, display: 'block' },
   steps: { display: 'flex', flexDirection: 'column', gap: '2px' },
-  step: { display: 'flex', alignItems: 'flex-start', gap: space.s3, padding: space.s3, backgroundColor: color.surface, fontSize: size.md, lineHeight: 1.5 },
-  num: { width: '24px', height: '24px', display: 'grid', placeItems: 'center', backgroundColor: color.raised, fontSize: size.sm, fontWeight: 600, flexShrink: 0 },
+  step: { display: 'flex', alignItems: 'flex-start', gap: space.s3, paddingBlock: space.s3, paddingInline: { default: space.s3, '@media (max-width: 700px)': 0 }, backgroundColor: { default: color.surface, '@media (max-width: 700px)': 'transparent' }, fontSize: size.md, lineHeight: 1.5 },
+  num: { width: '24px', height: '24px', display: 'grid', placeItems: 'center', backgroundColor: { default: color.raised, '@media (max-width: 700px)': 'transparent' }, fontSize: { default: size.sm, '@media (max-width: 700px)': size.md }, fontWeight: 600, flexShrink: 0 },
   title: { height: '48px', paddingInline: space.s4, borderWidth: 0, outline: 'none', backgroundColor: color.surface, boxShadow: { default: 'none', ':focus': `inset 3px 0 0 ${color.accent}` }, color: color.text1, fontSize: size.md, fontWeight: 600, fontFamily: 'inherit' },
   what: { flexGrow: { default: 1, '@media (max-width: 700px)': 0 }, minHeight: '120px', padding: space.s4, borderWidth: 0, outline: 'none', resize: 'none', backgroundColor: color.surface, boxShadow: { default: 'none', ':focus': `inset 3px 0 0 ${color.accent}` }, color: color.text1, fontSize: size.md, fontFamily: 'inherit', lineHeight: 1.5 },
   drop: { height: '44px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: space.s3, borderWidth: 0, backgroundColor: { default: color.surface, ':hover': color.hover }, color: color.text3, fontSize: size.sm, cursor: 'pointer', fontFamily: 'inherit' },
   att: { display: 'flex', alignItems: 'center', gap: space.s3, padding: space.s3, backgroundColor: color.surface },
   attImg: { width: '48px', height: '48px', objectFit: 'cover' },
-  bar: { display: 'flex', alignItems: 'center', gap: '2px', padding: { default: space.s3, '@media (max-width: 700px)': space.s2 }, backgroundColor: color.surface },
+  bar: { display: 'flex', alignItems: 'center', gap: { default: '2px', '@media (max-width: 700px)': space.s3 }, padding: { default: space.s3, '@media (max-width: 700px)': 0 }, backgroundColor: { default: color.surface, '@media (max-width: 700px)': 'transparent' } },
   chip: { height: { default: '32px', '@media (max-width: 700px)': '44px' }, paddingInline: space.s3, display: 'inline-flex', alignItems: 'center', gap: space.s2, borderWidth: 0, backgroundColor: { default: color.raised2, ':hover': color.raised3 }, color: color.text1, fontSize: size.sm, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' },
   chipNil: { color: color.text3 },
   send: { width: { default: '40px', '@media (max-width: 700px)': '44px' }, height: { default: '40px', '@media (max-width: 700px)': '44px' }, borderRadius: '50%', display: 'grid', placeItems: 'center', borderWidth: 0, backgroundColor: { default: color.accent, ':hover': color.accentHover }, color: color.onColour, cursor: 'pointer' },
   sent: { backgroundColor: { default: color.win, ':hover': color.win } },
   grpBox: { display: 'flex', flexDirection: 'column', gap: '2px' },
-  gr: { display: 'flex', alignItems: 'center', gap: space.s3, height: '28px', fontSize: size.sm },
+  gr: { display: 'flex', alignItems: 'center', gap: space.s3, height: { default: '28px', '@media (max-width: 700px)': '44px' }, fontSize: { default: size.sm, '@media (max-width: 700px)': size.md } },
   dot: { width: '10px', height: '10px', borderRadius: '50%', flexShrink: 0 },
   newR: { display: 'block', fontSize: size.sm, color: color.accentText, fontWeight: 600 },
   thread: { display: 'flex', flexDirection: 'column', gap: space.s3 },
@@ -294,7 +298,7 @@ const s = stylex.create({
   kr: { display: 'flex', alignItems: 'center', gap: space.s3, padding: space.s2, backgroundColor: color.surface, fontSize: size.sm },
   kbd: { minWidth: '28px', height: '26px', paddingInline: space.s2, display: 'inline-grid', placeItems: 'center', backgroundColor: color.raised2, color: color.text1, fontSize: size.sm, fontWeight: 600, fontFamily: 'inherit' },
   kbs: { display: 'inline-flex', gap: '2px', width: '150px', flexShrink: 0 },
-  rw: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', columnGap: space.s3, minHeight: { default: '40px', '@media (max-width: 700px)': '48px' }, paddingBlock: { default: 0, '@media (max-width: 700px)': space.s2 }, paddingInline: space.s4, backgroundColor: color.surface, fontSize: size.md },
+  rw: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', columnGap: space.s3, minHeight: { default: '40px', '@media (max-width: 700px)': '48px' }, paddingBlock: { default: 0, '@media (max-width: 700px)': space.s2 }, paddingInline: { default: space.s4, '@media (max-width: 700px)': 0 }, backgroundColor: { default: color.surface, '@media (max-width: 700px)': 'transparent' }, fontSize: size.md },
   mk: { width: '28px', height: '28px', display: 'grid', placeItems: 'center', color: color.onColour, fontWeight: 600, fontSize: size.sm, flexShrink: 0 },
   cps: { display: 'flex', flexWrap: 'wrap', gap: '2px', paddingBlock: space.s2 }, cp: { fontStyle: 'normal', height: '24px', paddingInline: space.s2, display: 'inline-flex', alignItems: 'center', backgroundColor: color.raised2, fontSize: size.sm },
   pic: { display: 'grid', gridTemplateColumns: { default: 'minmax(0, 360px) 1fr', '@media (max-width: 700px)': 'minmax(0,1fr)' }, gap: space.s4, alignItems: 'start' },
@@ -309,8 +313,8 @@ const s = stylex.create({
   nw: { display: 'grid', gridTemplateColumns: { default: '160px minmax(0, 760px)', '@media (max-width: 700px)': 'minmax(0,1fr)' }, gap: space.s5 },
   nd: { fontSize: size.sm, paddingTop: space.s1 }, ndOn: { color: color.accentText, fontWeight: 600 },
   nb: { display: 'flex', flexDirection: 'column', gap: space.s3 },
-  stage: { display: 'grid', gap: { default: '2px', '@media (max-width: 700px)': space.s3 }, alignItems: { default: null, '@media (max-width: 700px)': 'start' }, backgroundColor: { default: color.surface, '@media (max-width: 700px)': 'transparent' } },
-  stImg: { width: '100%', display: 'block' },
+  stage: { display: { default: 'grid', '@media (max-width: 700px)': 'flex' }, gap: { default: '2px', '@media (max-width: 700px)': space.s3 }, alignItems: { default: null, '@media (max-width: 700px)': 'start' }, backgroundColor: { default: color.surface, '@media (max-width: 700px)': 'transparent' } },
+  stImg: { width: { default: '100%', '@media (max-width: 700px)': 0 }, flexBasis: { default: null, '@media (max-width: 700px)': 0 }, minWidth: 0, display: 'block' },
   np: { margin: 0, fontSize: size.md, lineHeight: 1.6, color: color.text2 },
   ul: { margin: 0, paddingLeft: space.s5, display: 'flex', flexDirection: 'column', gap: space.s2, fontSize: size.md, lineHeight: 1.5, color: color.text2 },
   art: { display: 'flex', flexDirection: 'column', gap: space.s3, marginTop: space.s3 },

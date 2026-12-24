@@ -5,7 +5,8 @@ import * as stylex from '@stylexjs/stylex';
 import { DateField } from './datefield';
 import { useEffect, useState } from 'react';
 import { color, size, space } from '../tokens.stylex';
-import { Section, Facts, Results, Menu, Sheet, useAsk, type Fact, type Meaning } from './parts';
+import { Section, Facts, Results, Menu, Sheet, useAsk, useNarrow, type Fact, type Meaning } from './parts';
+import { Big, Detail, Details, ResultGrid } from './phone';
 import { readMoney, showMoney } from './factedit';
 import { isDemo, send, toast, type Raw } from '../live';
 import { setStage, loadPipe, patchPipe, putBack, apptTxt, sydInput, money2, rangeOf, apprNoResult, AGENTS, PNEXT, SOURCES, pipeCache } from '../pipe';
@@ -26,7 +27,7 @@ export const ON_DEAL = ['Appraisal Booked', 'Appraisal', 'Listed', 'Sold', 'List
 
 // p: the person's raw row (may be missing for a deal with nobody on it); onPerson: their row changed
 export function DealBlock({ x, p, onBook, onTheirPrice, onPerson }: { x: Raw; p?: Raw; onBook: (el: HTMLElement) => void; onTheirPrice?: () => void; onPerson?: (patch: Raw | null) => void }) {
-  const [menu, setMenu] = useState<HTMLElement | null>(null), [form, setForm] = useState(false), [est, setEst] = useState(false), [askNode, ask] = useAsk();
+  const [menu, setMenu] = useState<HTMLElement | null>(null), [form, setForm] = useState(false), [est, setEst] = useState(false), [askNode, ask] = useAsk(), narrow = useNarrow(), [ends, setEnds] = useState(false);
   const pid = x.property_id, s = x.stage, t: Fact[] = [];
   const price = rangeOf(x), apForm = () => setForm(true);
   // the Appraisal chip at the top opens the same form, so a done appraisal can still be changed (Hayden, 14 Dec)
@@ -67,6 +68,12 @@ export function DealBlock({ x, p, onBook, onTheirPrice, onPerson }: { x: Raw; p?
     if (v && (v < 50000 || v > 1e8)) return toast('That value looks wrong. Type it like 1.25m');
     patchPipe(pid, { value_est: v, value_at: v ? new Date().toISOString() : null });
     try { if (!isDemo()) await send('set_value', { property_id: pid, value: v || null }); toast(v ? `Value saved: ${money2(v)}` : 'Value cleared'); } catch (e) { patchPipe(pid, was); toast("Couldn't save the value. " + (e as Error).message); } }
+  // a phone: the same facts as plain lines, and one button for how it ended, its choices in a sheet (25 Dec)
+  if (narrow) return <><Details>{t.map(f => <Detail key={f.label} label={/^Booked/.test(f.label) ? 'Appraisal' : f.label} value={f.value || 'Add'} tone={f.tone === 'add' || !f.value ? 'add' : f.tone === 'bad' ? 'late' : undefined} onClick={f.onClick} />)}</Details>
+    {acts.length > 0 && <div {...stylex.props(d.end)}><Big quiet icon="check" onClick={() => acts.length === 1 ? acts[0].on() : setEnds(true)}>{acts.length === 1 ? acts[0].label : s === 'listed' ? 'Sold or withdrawn' : 'Add the result'}</Big></div>}
+    {ends && <Sheet title={s === 'listed' ? 'Sold or withdrawn' : 'Result'} onClose={() => setEnds(false)}><ResultGrid items={acts.map(a => ({ ...a, on: () => { setEnds(false); a.on(); } }))} /></Sheet>}
+    {est && <Sheet title="Our estimate" onClose={() => setEst(false)}><EstEdit value={x.value_est} onSave={saveEst} /></Sheet>}
+    {form && <ApprForm x={x} p={p} onClose={() => setForm(false)} onSaved={h => onPerson?.({ expect_price: h })} />}{askNode}</>;
   return <Section title={PLAB[s] || 'Deal'} >
     <div><Facts items={t} joined={acts.length > 0} />
       {acts.length > 0 && <Results items={acts} />}   {/* one thin bar, icon beside the word (Hayden, 14 Dec: the appraisal block was too heavy) */}</div>
@@ -115,6 +122,7 @@ function ApprForm({ x, p, onClose, onSaved }: { x: Raw; p?: Raw; onClose: () => 
 }
 
 const d = stylex.create({
+  end: { paddingInline: space.s5, paddingTop: space.s2, paddingBottom: space.s4, flexShrink: 0 },
   src: { height: '28px', paddingInline: space.s3, borderWidth: 0, backgroundColor: { default: color.raised, ':hover': color.raised2 }, color: color.text2, fontSize: size.xs, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' },
   input: { height: '44px', paddingInline: space.s4, borderWidth: 0, outline: 'none', backgroundColor: color.surface, boxShadow: { default: 'none', ':focus': `inset 3px 0 0 ${color.accent}` }, color: color.text1, fontSize: size.md, fontFamily: 'inherit', colorScheme: 'dark', width: '100%', minWidth: 0 },
   bad: { boxShadow: `inset 3px 0 0 ${color.bad}` },

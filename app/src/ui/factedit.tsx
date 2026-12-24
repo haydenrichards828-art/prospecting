@@ -4,31 +4,32 @@ import * as stylex from '@stylexjs/stylex';
 import { useEffect, useRef, useState } from 'react';
 import { color, size, space } from '../tokens.stylex';
 import { Icon } from './parts';
+import { isPhone } from './stack';
 
 const s = stylex.create({
-  wrap: { display: 'flex', flexDirection: 'column', gap: space.s1, marginTop: space.s1 },
-  chips: { display: 'flex', flexWrap: 'wrap', gap: space.s1 },
-  c: { height: '32px', paddingInline: space.s4, borderWidth: 0, backgroundColor: { default: color.surface, ':hover': color.hover }, color: color.text1, fontSize: size.sm, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' },
+  wrap: { display: 'flex', flexDirection: 'column', gap: { default: space.s1, '@media (max-width: 700px)': space.s4 }, marginTop: space.s1 },
+  chips: { display: 'flex', flexWrap: 'wrap', gap: { default: space.s1, '@media (max-width: 700px)': space.s3 } },
+  c: { height: { default: '32px', '@media (max-width: 700px)': '40px' }, paddingInline: { default: space.s4, '@media (max-width: 700px)': '14px' }, borderWidth: 0, backgroundColor: { default: color.surface, ':hover': color.hover }, color: color.text1, fontSize: size.sm, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' },
   on: { backgroundColor: { default: color.accent, ':hover': color.accentHover }, color: color.onColour },
-  box: { height: '40px', paddingInline: space.s4, borderWidth: 0, outline: 'none',   // one block with its label (Hayden, 13 Dec): blue edge only while typing
+  box: { height: { default: '40px', '@media (max-width: 700px)': '48px' }, paddingInline: space.s4, borderWidth: 0, outline: 'none',   // one block with its label (Hayden, 13 Dec): blue edge only while typing
     backgroundColor: { default: color.surface, ':hover': color.raised, ':focus': color.raised }, boxShadow: { default: 'none', ':focus': `inset 3px 0 0 ${color.accent}` }, color: color.text1, fontSize: size.md, fontFamily: 'inherit', minWidth: 0, width: '100%', boxSizing: 'border-box', cursor: 'text' },
   area: { height: 'auto', minHeight: '64px', paddingBlock: '8px', resize: 'vertical', lineHeight: 1.45 },
   bad: { boxShadow: `inset 3px 0 0 ${color.bad}` },
   bar: { display: 'flex', gap: space.s1 },
-  sp: { flexGrow: 1 },
-  btn: { height: '36px', paddingInline: space.s4, borderWidth: 0, fontSize: size.sm, fontWeight: 600, fontFamily: 'inherit', cursor: 'pointer' },
+  sp: { flexGrow: 1, display: { default: null, '@media (max-width: 700px)': 'none' } },
+  btn: { height: { default: '36px', '@media (max-width: 700px)': '48px' }, flexGrow: { default: null, '@media (max-width: 700px)': 1 }, flexBasis: { default: null, '@media (max-width: 700px)': 0 }, paddingInline: space.s4, borderWidth: 0, fontSize: size.sm, fontWeight: 600, fontFamily: 'inherit', cursor: 'pointer' },
   grey: { backgroundColor: { default: color.raised, ':hover': color.raised2 }, color: color.text1 },
   blue: { backgroundColor: { default: color.accent, ':hover': color.accentHover }, color: color.onColour },
   red: { backgroundColor: { default: color.raised, ':hover': color.bad }, color: color.badText },
   hint: { fontSize: size.xs, color: color.text3, paddingInline: space.s4 },
   err: { fontSize: size.xs, color: color.badText, paddingInline: space.s4 },
-  grid: { display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0,1fr))', gap: space.s1 },
-  grid3: { display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0,1fr))', gap: space.s1 },
-  field: { display: 'flex', flexDirection: 'column', minWidth: 0, backgroundColor: color.surface },
-  lab: { fontSize: size.xs, fontWeight: 600, color: color.text2, paddingInline: space.s4, paddingTop: space.s3, paddingBottom: 0 },
-  group: { display: 'flex', flexDirection: 'column', gap: space.s1, backgroundColor: color.surface, paddingBottom: space.s1 },
-  sub: { display: 'inline-flex', alignItems: 'center', gap: space.s1, height: '32px', paddingLeft: space.s4, backgroundColor: color.accent, color: color.onColour, fontSize: size.sm, fontWeight: 600 },
-  x: { width: '28px', height: '32px', display: 'grid', placeItems: 'center', borderWidth: 0, backgroundColor: 'transparent', color: color.onColour, cursor: 'pointer', padding: 0 },
+  grid: { display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0,1fr))', gap: { default: space.s1, '@media (max-width: 700px)': space.s3 } },
+  grid3: { display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0,1fr))', gap: { default: space.s1, '@media (max-width: 700px)': space.s3 } },
+  field: { display: 'flex', flexDirection: 'column', minWidth: 0, backgroundColor: { default: color.surface, '@media (max-width: 700px)': 'transparent' } },
+  lab: { fontSize: { default: size.xs, '@media (max-width: 700px)': size.sm }, fontWeight: 600, color: color.text2, paddingInline: { default: space.s4, '@media (max-width: 700px)': 0 }, paddingTop: { default: space.s3, '@media (max-width: 700px)': 0 }, paddingBottom: { default: 0, '@media (max-width: 700px)': '6px' } },
+  group: { display: 'flex', flexDirection: 'column', gap: { default: space.s1, '@media (max-width: 700px)': space.s3 }, backgroundColor: { default: color.surface, '@media (max-width: 700px)': 'transparent' }, paddingBottom: space.s1 },
+  sub: { display: 'inline-flex', alignItems: 'center', gap: space.s1, height: { default: '32px', '@media (max-width: 700px)': '40px' }, paddingLeft: space.s4, backgroundColor: color.accent, color: color.onColour, fontSize: size.sm, fontWeight: 600 },
+  x: { width: { default: '28px', '@media (max-width: 700px)': '40px' }, height: { default: '32px', '@media (max-width: 700px)': '40px' }, display: 'grid', placeItems: 'center', borderWidth: 0, backgroundColor: 'transparent', color: color.onColour, cursor: 'pointer', padding: 0 },
 });
 
 // ---- money, the current app's reading: m or k if typed, otherwise under 100 is millions, under 10,000 is thousands ----
@@ -87,7 +88,7 @@ export function BuyEdit({ value, onSave, onCancel }: { value: BuyRaw; onSave: (b
       <label {...stylex.props(s.field)}><span {...stylex.props(s.lab)}>Price up to</span><input inputMode="decimal" {...stylex.props(s.box)} value={hi} placeholder="$1.4m" onChange={e => { setHi(e.target.value); setErr(''); }} /></label></div>
     {err && <span role="alert" {...stylex.props(s.err)}>{err}</span>}
     <div {...stylex.props(s.grid3)}>
-      {(['beds', 'baths', 'cars'] as const).map(k => <label key={k} {...stylex.props(s.field)}><span {...stylex.props(s.lab)}>{k === 'beds' ? 'Beds' : k === 'baths' ? 'Baths' : 'Cars'} at least</span>
+      {(['beds', 'baths', 'cars'] as const).map(k => <label key={k} {...stylex.props(s.field)}><span {...stylex.props(s.lab)}>{k === 'beds' ? 'Beds' : k === 'baths' ? 'Baths' : 'Cars'}{isPhone() ? '' : ' at least'}</span>
         <input type="number" min={0} max={9} inputMode="numeric" {...stylex.props(s.box)} value={b[k] || ''} onChange={num(k)} /></label>)}</div>
     <div {...stylex.props(s.group)}><span {...stylex.props(s.lab)}>Type</span><div {...stylex.props(s.chips)}>
       {TYPES.map(t => <button key={t} {...stylex.props(s.c, (b.types || []).includes(t) && s.on)} aria-pressed={(b.types || []).includes(t)} onClick={() => setB(x => ({ ...x, types: tog(x.types, t) }))}>{t}</button>)}

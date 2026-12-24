@@ -7,9 +7,9 @@ import * as stylex from '@stylexjs/stylex';
 import { Fragment, useEffect, useState, type ReactNode } from 'react';
 import { color, size, space } from '../tokens.stylex';
 import { Pop } from '../ui/pickers';
-import { Icon, Back, Sheet, Empty, GroupBar, Tag, HeadButton, useNarrow } from '../ui/parts';
+import { Icon, Back, Section, Sheet, SheetRow, Empty, GroupBar, Tag, HeadButton, useNarrow } from '../ui/parts';
 import { useLayer } from '../ui/stack';
-import { Dots, PGroup, PRow, PhonePage } from '../ui/phone';
+import { Beside, Big, BottomSheet, Choice, Choices, Detail, Details, PGroup, PRow, PhonePage } from '../ui/phone';
 import { isDemo, send, toast, type Raw, type LeadStore } from '../live';
 import { matchLead, hasCriteria, ltype, priceShown, listingLine, pitch, smsLink, type Match } from '../matches';
 import demoData from '../stock/demo.json';
@@ -91,8 +91,8 @@ function List({ ts, grp, leads, dom, onOpen, onClear }: { ts: Raw[]; grp: string
     const meta = (grouped ? [dom(t)] : [w.a, w.s, dom(t)]).filter(Boolean).join(' · ');
     const pill = <Tag kind={top ? 'own' : 'plain'}>{top ? `${top} buyer${top > 1 ? 's' : ''} to call` : by.length ? `${by.length} nearby` : 'No buyers'}</Tag>;
     if (narrow) { const line = listingLine(t), pr = priceShown(t);
-      return <PRow key={t.id} name={`${t.address}${t.suburb ? `, ${t.suburb}` : ''}`} photo={ph} right={pr} sub={line.startsWith(pr) ? line.slice(pr.length).replace(/^\s*·\s*/, '') : line} onClick={() => onOpen(t.id)}
-        end={<Dots items={[...(underOffer(t) ? [{ kind: 'seller' as const, label: 'Under offer' }] : []), { kind: top ? 'own' as const : 'plain' as const, label: top ? `${top} buyer${top > 1 ? 's' : ''}` : by.length ? `${by.length} nearby` : 'No buyers' }]} />} />; }
+      return <PRow key={t.id} name={`${t.address}${t.suburb ? `, ${t.suburb}` : ''}`} photo={ph} right={pr} sub={[t.beds && `${t.beds} bed`, t.baths && `${t.baths} bath`, t.cars && `${t.cars} car`].filter(Boolean).join(', ') || line} onClick={() => onOpen(t.id)}
+        end={underOffer(t) ? <span {...stylex.props(k.uoN)}>Under offer</span> : top ? <span {...stylex.props(k.buyN)}>{top} buyer{top > 1 ? 's' : ''}</span> : undefined} />; }
     return <button key={t.id} {...stylex.props(k.row)} onClick={() => onOpen(t.id)}>
       {ph && <img src={ph} alt="" loading="lazy" {...stylex.props(k.thumb)} onError={e => e.currentTarget.remove()} />}
       <span {...stylex.props(k.tx)}><span {...stylex.props(k.addr)}><b {...stylex.props(k.ell)}>{t.address}{t.suburb ? `, ${t.suburb}` : ''}</b>{underOffer(t) && <span {...stylex.props(k.deskOnly)}><Tag kind="seller">Under offer</Tag></span>}</span>
@@ -115,7 +115,7 @@ const why = (l: Raw) => { const b = l.buy || {}, sub = (b.suburbs || []).slice(0
   return [b.max ? 'Up to ' + money(b.max) : b.min ? 'From ' + money(b.min) : '', b.beds ? b.beds + '+ bed' : '', sub].filter(Boolean).join(' · '); };
 
 function Page({ t, by, dom, onBack, onLead, onReject }: { t: Raw; by: Buyer[]; dom: string; onBack: () => void; onLead: (id: number) => void; onReject: (l: Raw) => void }) {
-  const near = by.filter(x => x.m.tier === 1), far = by.filter(x => x.m.tier !== 1), [farOpen, setFarOpen] = useState<boolean | null>(null), [more, setMore] = useState(false), [view, setView] = useState<number | null>(null);
+  const near = by.filter(x => x.m.tier === 1), far = by.filter(x => x.m.tier !== 1), [farOpen, setFarOpen] = useState<boolean | null>(null), [more, setMore] = useState(false), [view, setView] = useState<number | null>(null), [whoN, setWhoN] = useState<Raw | null>(null);
   const showFar = farOpen ?? !near.length, narrow = useNarrow();
   useLayer(narrow && view != null, () => setView(null));
   useEffect(() => { const f = (e: KeyboardEvent) => { if (e.key === 'Escape' && !narrow && view == null && !document.querySelector('[role=dialog]')) onBack(); }; addEventListener('keydown', f); return () => removeEventListener('keydown', f); });
@@ -155,8 +155,20 @@ function Page({ t, by, dom, onBack, onLead, onReject }: { t: Raw; by: Buyer[]; d
           <details {...stylex.props(k.txd)}><summary {...stylex.props(k.sum)}><Icon name="msg" px={14} />What the text says</summary><p {...stylex.props(k.txp)}>{pitch(by[0].l, t)}</p></details></>
           : <span {...stylex.props(k.dim3)}>Nobody matches this home yet</span>}
   </>;
-  // phones: the photo, the price, then who to call about it, before the reading
-  if (narrow) return <><PhonePage label="Home for sale" title={[t.address, t.suburb].filter(Boolean).join(', ')} onBack={onBack}><div {...stylex.props(k.shotN)}>{gallery}</div><div {...stylex.props(k.pageN)}>{price}<div {...stylex.props(k.sec)}>{match}</div>{words}{specs}{agents}</div></PhonePage>
+  // 25 Dec: who matches are plain rows (their page a tap away, texting them this home right there); the figures are plain lines
+  const rowN = ({ l, m }: Buyer) => <div key={l.id} {...stylex.props(k.pN)}><button {...stylex.props(k.pnN)} onClick={() => setWhoN(l)}><b {...stylex.props(k.ell)}>{l.name || 'No name'}</b><span {...stylex.props(k.dim)}>{[why(l) || fmtPh(l.phone || '') || 'No phone', m.unknown.length ? 'check ' + m.unknown.join(', ') : ''].filter(Boolean).join(' · ')}</span></button>
+    {l.phone && <a {...stylex.props(k.txN)} href={smsLink(l.phone, pitch(l, t))} aria-label={'Text ' + l.name}><Icon name="msg" px={22} /></a>}</div>;
+  if (narrow) return <><PhonePage label="Home for sale" title={[t.address, t.suburb].filter(Boolean).join(', ')} onBack={onBack}>{ps.length > 0 && <div {...stylex.props(k.shotN)}>{gallery}</div>}
+      <div {...stylex.props(k.topN)}><b {...stylex.props(k.priceN)}>{priceShown(t)}</b><span {...stylex.props(k.lineN)}>{[t.beds && `${t.beds} bed`, t.baths && `${t.baths} bath`, t.cars && `${t.cars} car`, ltype(t.ptype)].filter(Boolean).join(', ')}</span></div>
+      <Section title="People who match">{near.map(rowN)}{!by.length && <span {...stylex.props(k.dim3)}>Nobody yet</span>}
+        {far.length > 0 && (showFar ? <><b {...stylex.props(k.farN)}>Other areas</b>{far.map(rowN)}</> : <button {...stylex.props(k.more, k.moreN)} onClick={() => setFarOpen(true)}>{far.length} in other areas</button>)}</Section>
+      <Details>{underOffer(t) && <Detail label="Status" value="Under offer" />}{op.map((o: Raw) => <Detail key={o.txt} label="Open home" value={o.txt} />)}{spec.filter(x => !['Property type', 'Leads who match'].includes(x[1])).map(([, key, v]) => <Detail key={key} label={({ 'Land area': 'Land', 'Price per m² of land': 'Per m²', 'On the market': 'On market', 'First listed': 'Listed' } as Record<string, string>)[key] || key} value={v} />)}{ags.map(a => <Detail key={a.name} label={/assoc/i.test(a.role || '') ? 'Associate' : 'Agent'} value={a.name} />)}</Details>
+      {(head || body) && <Section title={head || 'About'}>{body && <p {...stylex.props(k.ds, body.length > 420 && !more && k.clamp)}>{body}</p>}{body.length > 420 && <button {...stylex.props(k.more, k.moreN)} onClick={() => setMore(!more)}>{more ? 'Read less' : 'Read more'}</button>}</Section>}
+      <div {...stylex.props(k.endN)} /></PhonePage>
+    {whoN && <Sheet title={whoN.name || 'No name'} onClose={() => setWhoN(null)}>
+      {whoN.phone && <SheetRow icon="phone" tone="accent" title="Call" sub={fmtPh(whoN.phone)} onClick={() => { location.href = 'tel:' + telOf(whoN.phone); setWhoN(null); }} />}
+      <SheetRow icon="user" title="Open their page" onClick={() => { const id = whoN.id; setWhoN(null); onLead(id); }} />
+      <SheetRow icon="x" tone="bad" title="Not a match for them" onClick={() => { const l = whoN; setWhoN(null); onReject(l); }} /></Sheet>}
     {view != null && <Viewer ps={ps} i={view} onClose={() => setView(null)} />}</>;
   return <div {...stylex.props(k.page)}>
     <div {...stylex.props(k.tb)}><h2 {...stylex.props(k.h1, k.min)}><Back onClick={onBack} label={'Back to stock: ' + t.address} sub={t.suburb}>{t.address}</Back></h2></div>
@@ -189,6 +201,14 @@ function FilterDrop({ at, onClose }: { at: HTMLElement; onClose: () => void }) {
   const num = (key: 'beds' | 'baths' | 'cars', icon: string, label: string) => pick(icon, label, F[key] ? (F[('x' + key) as 'xbeds'] ? 'x' : 'm') + F[key] : '0',
     [['0', 'Any'], ...NUMS.map(v => ['m' + v, v + '+'] as [string, string]), ...NUMS.map(v => ['x' + v, v + ' only'] as [string, string])], v => setF({ [key]: +v.slice(1) || 0, ['x' + key]: v[0] === 'x' } as Partial<F>));
   const prices = (none: string) => [['0', none], ...PRICES.map(v => [String(v), money(v)] as [string, string])] as [string, string][];
+  if (useNarrow()) { const sel = (label: string, value: string, opts: [string, string][], set: (v: string) => void) => <label key={label} {...stylex.props(k.fN)}><span {...stylex.props(k.fL)}>{label}</span><select aria-label={label} {...stylex.props(k.fS)} value={value} onChange={e => set(e.target.value)}>{opts.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></label>;
+    const nOpts = [['0', 'Any'], ...NUMS.map(v => ['m' + v, v + '+']), ...NUMS.map(v => ['x' + v, v + ' only'])] as [string, string][], nm = (key: 'beds' | 'baths' | 'cars', label: string) => sel(label, F[key] ? (F[('x' + key) as 'xbeds'] ? 'x' : 'm') + F[key] : '0', nOpts, v => setF({ [key]: +v.slice(1) || 0, ['x' + key]: v[0] === 'x' } as Partial<F>));
+    return <BottomSheet title="Filters" onClose={onClose} foot={<Beside>{on && <Big quiet onClick={() => setF(blank())}>Clear</Big>}<Big quiet onClick={onClose}>{n ? `Show ${n} home${n === 1 ? '' : 's'}` : 'No homes match'}</Big></Beside>}>
+      <Choices label="Sort by">{[['agent', 'Agent'], ['new', 'Newest']].map(([v, l]) => <Choice key={v} on={s.grp === v} onClick={() => setGrp(v)}>{l}</Choice>)}</Choices>
+      <Choices label="Type">{TYPES.map(([v]) => <Choice key={v} on={F.type.includes(v)} onClick={() => { const a = F.type.includes(v) ? F.type.filter(x => x !== v) : [...F.type, v]; setF({ type: a.length === TYPES.length ? [] : a }); }}>{v}</Choice>)}</Choices>
+      <div {...stylex.props(k.fG)}>{sel('Price from', String(F.pmin), prices('Any'), v => setF({ pmin: +v, pmax: F.pmax && +v > F.pmax ? 0 : F.pmax }))}{sel('Price to', String(F.pmax), prices('Any'), v => setF({ pmax: +v, pmin: F.pmin && +v && +v < F.pmin ? 0 : F.pmin }))}
+        {nm('beds', 'Beds')}{nm('baths', 'Baths')}{nm('cars', 'Cars')}{sel('Land', String(F.land), LANDS.map(v => [String(v), v ? v + '+ m²' : 'Any'] as [string, string]), v => setF({ land: +v }))}</div>
+      <input type="search" {...stylex.props(k.fW)} placeholder="Street, waterfront, agent" aria-label="Keywords" value={F.kw} onChange={e => setF({ kw: e.target.value })} autoComplete="off" /></BottomSheet>; }
   return <Pop at={at} onClose={onClose} label="Filters" w={380}>
     {line('sort', 'Sort', <div {...stylex.props(k.seg, k.grow)}>{[['agent', 'Agent'], ['new', 'Newest']].map(([v, l]) => <button key={v} aria-pressed={s.grp === v} {...stylex.props(k.sg, k.dsg, k.flex, s.grp === v && k.sgOn)} onClick={() => setGrp(v)}>{l}</button>)}</div>)}
     {line('house', 'Type', <div {...stylex.props(k.seg, k.grow, k.nowrap)}>{TYPES.map(([v]) => <button key={v} aria-pressed={F.type.includes(v)} {...stylex.props(k.sg, k.dsg, k.flex, F.type.includes(v) && k.sgOn)} onClick={() => { const a = F.type.includes(v) ? F.type.filter(x => x !== v) : [...F.type, v]; setF({ type: a.length === TYPES.length ? [] : a }); }}>{v}</button>)}</div>)}
@@ -226,7 +246,13 @@ function ListingSheet({ onClose, onSaved }: { onClose: () => void; onSaved: () =
 
 const k = stylex.create({
   list: { '--eg': '2px', display: 'flex', flexDirection: 'column', gap: '2px', height: '100%', overflowY: 'auto' },
-  listN: { gap: 0 }, shotN: { flexShrink: 0 }, pageN: { display: 'flex', flexDirection: 'column', gap: space.s6, paddingInline: space.s5, paddingTop: space.s5, paddingBottom: 'calc(24px + env(safe-area-inset-bottom))', flexShrink: 0 },
+  fG: { display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: space.s3, paddingBottom: space.s3 }, fN: { display: 'flex', alignItems: 'center', height: '48px', paddingLeft: space.s4, backgroundColor: color.surface }, fL: { color: color.text2, fontSize: size.sm, whiteSpace: 'nowrap' }, fS: { flexGrow: 1, minWidth: 0, height: '100%', paddingRight: space.s4, borderWidth: 0, outline: 'none', backgroundColor: 'transparent', color: color.text1, fontFamily: 'inherit', textAlign: 'right', textAlignLast: 'right', colorScheme: 'dark', appearance: 'none', cursor: 'pointer' },
+  fW: { height: '48px', paddingInline: space.s4, marginBottom: space.s3, borderWidth: 0, borderRadius: 0, outline: 'none', backgroundColor: color.surface, color: color.text1, fontFamily: 'inherit' },
+  uoN: { flexShrink: 0, color: color.laterText }, buyN: { flexShrink: 0, color: color.winText },
+  topN: { display: 'flex', flexDirection: 'column', gap: '6px', paddingInline: space.s5, paddingTop: space.s5, paddingBottom: space.s3, flexShrink: 0 }, priceN: { fontSize: '26px', fontWeight: 600, letterSpacing: '-0.02em', lineHeight: 1.2 }, lineN: { fontSize: size.md, color: color.text2 },
+  pN: { display: 'flex', alignItems: 'center', gap: space.s3, minHeight: '64px' }, pnN: { flexGrow: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: '4px', paddingBlock: space.s3, paddingInline: 0, borderWidth: 0, backgroundColor: 'transparent', color: color.text1, fontFamily: 'inherit', fontSize: size.md, textAlign: 'left', cursor: 'pointer' }, txN: { width: '44px', height: '44px', marginRight: '-11px', display: 'grid', placeItems: 'center', flexShrink: 0, color: color.accentText },
+  farN: { color: color.text2, fontSize: size.sm, paddingTop: space.s4 }, moreN: { height: '44px' }, endN: { height: 'calc(24px + env(safe-area-inset-bottom))', flexShrink: 0 },
+  listN: { gap: 0 }, shotN: { flexShrink: 0 },
   grp: { display: 'flex', flexDirection: 'column', gap: '2px' },
   gh: { display: 'flex', alignItems: 'center', gap: space.s3, height: '34px', paddingInline: space.s5, backgroundColor: color.raised, fontSize: size.sm, flexShrink: 0 },
   row: { display: 'flex', alignItems: 'center', gap: space.s4, minHeight: '64px', paddingInline: space.s5, paddingBlock: { default: 0, '@media (max-width: 599px)': space.s3 }, borderWidth: 0, backgroundColor: { default: color.surface, ':hover': color.hover }, color: color.text1, textAlign: 'left', cursor: 'pointer', fontFamily: 'inherit', flexShrink: 0 },

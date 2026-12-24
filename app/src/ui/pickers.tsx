@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from 'react';
 import { color, size, space } from '../tokens.stylex';
 import { Anchored } from './float';
 import { isPhone } from './stack';
+import { Beside, Big, BottomSheet, Choice, Choices } from './phone';
 
 const s = stylex.create({
   pop: { width: '300px', padding: space.s3, backgroundColor: color.raised, display: 'flex', flexDirection: 'column', gap: space.s2 },
@@ -73,6 +74,10 @@ export function TagPicker({ at, have, all, onSet, onClose }: { at: HTMLElement; 
 export function FilterPop({ at, groups, onClose, onClear }: { at: HTMLElement; groups: { title: string; all: string[]; have: string[]; onSet: (v: string[]) => void }[]; onClose: () => void; onClear: () => void }) {
   const [v, setV] = useState(''), i = useRef<HTMLInputElement>(null); useEffect(() => { if (!isPhone()) i.current?.focus(); }, []);   // a phone shows the list first, not its keyboard
   const q = v.trim().toLowerCase(), any = groups.some(g => g.have.length), [had] = useState(any);   // Clear stays put once shown, so the list never jumps
+  if (isPhone()) { const many = groups.reduce((n, g) => n + g.all.length, 0) > 24;
+    return <BottomSheet title="Filter" onClose={onClose} foot={any ? <Beside><Big quiet onClick={onClear}>Clear</Big><Big quiet onClick={onClose}>Done</Big></Beside> : undefined}>
+      {many && <input {...stylex.props(s.box)} value={v} placeholder="Find a type, suburb or tag" aria-label="Find a filter" onChange={e => setV(e.target.value)} />}
+      {groups.map(g => { const list = g.all.filter(t => !q || t.toLowerCase().includes(q)); return list.length ? <Choices key={g.title} label={g.title}>{list.map(t => { const on = g.have.includes(t); return <Choice key={t} on={on} onClick={() => g.onSet(on ? g.have.filter(x => x !== t) : [...g.have, t])}>{t}</Choice>; })}</Choices> : null; })}</BottomSheet>; }
   return <Pop at={at} onClose={onClose} label="Filter">
     <input ref={i} {...stylex.props(s.box)} value={v} placeholder="Find a type, suburb or tag" aria-label="Find a filter" onChange={e => setV(e.target.value)} />
     <div {...edge(stylex.props(s.tl))}>{groups.map(g => { const list = g.all.filter(t => !q || t.toLowerCase().includes(q)); if (!list.length) return null;

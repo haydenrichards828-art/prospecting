@@ -7,7 +7,7 @@ import * as stylex from '@stylexjs/stylex';
 import { useEffect, useRef, useState } from 'react';
 import { color, size, space } from '../tokens.stylex';
 import { Icon, Back, Sheet, SheetRow, useAsk, Results } from '../ui/parts';
-import { BarButton, Dial, GrowNote, InBar, InFoot, PhonePage, PRow } from '../ui/phone';
+import { BarButton, Beside, Big, Detail, Details, Dial, GrowNote, InBar, InFoot, PhonePage, PRow, ResultGrid } from '../ui/phone';
 import { useNarrow } from '../ui/stack';
 import { isDemo, send, toast, type Raw } from '../live';
 import { sydToISO, sydInput, later } from '../pipe';
@@ -88,7 +88,7 @@ export function ElistPane({ c, id, s0 }: { c: Calls; id: number; s0: Raw }) {
 
 // the dial mode, in place of the call screen
 export function OhDial({ c }: { c: Calls }) {
-  const id = nav.elist!, narrow = useNarrow(), l = c.el.find(x => x.id === id) || {}, rows = useRows(id), [more, setMore] = useState(false), noteRef = useRef<HTMLTextAreaElement>(null);
+  const id = nav.elist!, narrow = useNarrow(), l = c.el.find(x => x.id === id) || {}, rows = useRows(id), [more, setMore] = useState(false), [called, setCalled] = useState(false), noteRef = useRef<HTMLTextAreaElement>(null);
   const x = rows?.find(r => r.id === nav.ohd);
   const q = rows ? queueOf(rows) : [], pos = x ? q.findIndex(r => r.id === x.id) : -1;
   const nextAfter = (cid: number) => { const qq = q.filter(r => r.id !== cid), all = rows || [], i = all.findIndex(r => r.id === cid); return (qq.find(r => all.indexOf(r) > i && !r.outcome) || qq.find(r => !r.outcome) || qq[0] || {}).id || null; };
@@ -101,20 +101,25 @@ export function OhDial({ c }: { c: Calls }) {
       if (key === 'c') { const a = document.querySelector<HTMLAnchorElement>('a[data-dial]'); if (a) { e.preventDefault(); a.click(); } return; } if (key === 'escape') { e.preventDefault(); exit(); } };
     addEventListener('keydown', k); return () => removeEventListener('keydown', k); });
   useEffect(() => { if (rows && !x) setNav({ ohd: null }); });
+  useEffect(() => { setCalled(false); }, [nav.ohd]);   // the next person starts at Call
   if (!rows || !x) return null;
   const nm = eName(x), o = EOUT[x.outcome], addr = elAddr(l) || 'Open home', txt = invite(l, x), can = x.phone && !x.dnc;
-  if (narrow) return <PhonePage label={nm.name} title={<span {...stylex.props(s.countN)}>{pos >= 0 ? `${pos + 1} of ${q.length}` : `${q.length} left`}</span>} onBack={exit} line={false} still>
-    <Dial k={x.id} dock={<>
+  // a phone (25 Dec): the same two halves as a call. Before it, who they are and Call; after it, the note and how it went
+  if (narrow) { const crm = x.crm_note ? readCrmNote(x.crm_note) : null, order = ['no_answer', 'maybe', 'not_looking', 'not_coming', 'coming'];
+    return <PhonePage label={nm.name} title={<span {...stylex.props(s.countN)}>{pos >= 0 ? `${pos + 1} of ${q.length}` : `${q.length} left`}</span>} onBack={exit} still actions={<BarButton icon="more" label="More" onClick={() => setMore(true)} />}>
+    <Dial k={x.id} dock={called ? <>
       <OhNote key={x.id} x={x} boxRef={noteRef} />
-      {can ? <a data-kb-hide="" data-dial {...stylex.props(s.numN)} href={'tel:' + telOf(x.phone)}><Icon name="phone" px={18} />{fmtPh(x.phone)}</a> : <div data-kb-hide="" {...stylex.props(s.numN, s.numOff)} aria-disabled="true">{x.dnc ? 'Do not call' : 'No phone'}</div>}
-      <Results alone tall items={RES.map(([k, label, tone, icon]) => ({ label, kind: tone as 'win', icon, on: () => act(k) }))} />
-      <div data-kb-hide="" {...stylex.props(s.tailN)}>{can && <a {...stylex.props(s.tailB)} href={smsLink(x.phone, txt)}>Text invite</a>}<button {...stylex.props(s.tailB)} onClick={skip}>Skip</button><button {...stylex.props(s.tailB, s.tailI)} aria-label="More" onClick={() => setMore(true)}><Icon name="more" px={18} /></button></div></>}>
+      <ResultGrid items={order.map(k => RES.find(y => y[0] === k)!).map(([k, label, tone, icon]) => ({ label, kind: (tone === 'away' ? 'none' : tone) as 'win', icon, on: () => act(k) }))} /></>
+      : <>{can ? <Big icon="phone" href={'tel:' + telOf(x.phone)} onClick={() => setTimeout(() => setCalled(true), 350)}>{fmtPh(x.phone)}</Big> : <Big quiet>{x.dnc ? 'Do not call' : 'No phone'}</Big>}
+        <Beside><Big quiet onClick={skip}>Skip</Big>{can && <Big quiet href={smsLink(x.phone, txt)}>Text</Big>}<Big quiet onClick={() => setCalled(true)}>Result</Big></Beside></>}>
       <div {...stylex.props(s.topN)}><h1 {...stylex.props(s.nameN)}>{nm.name}</h1>
-        <p {...stylex.props(s.subN)}>{[nm.extra, enq(x), x.attempts ? x.attempts + (x.attempts === 1 ? ' call' : ' calls') : '', o ? o[0] : ''].filter(Boolean).join(' · ')}</p>
-        <div {...stylex.props(s.homeN)}><Icon name="house" px={18} /><span {...stylex.props(s.grow)}><b {...stylex.props(s.homeA)}>{addr}</b>{l.open_at && <span {...stylex.props(s.dim)}>Open {ohWhen(l.open_at)}</span>}</span></div>
-        {x.crm_note && <CrmNote t={x.crm_note} />}</div>
+        <p {...stylex.props(s.subN)}>{[nm.extra, enq(x), x.attempts ? x.attempts + (x.attempts === 1 ? ' call' : ' calls') : '', o ? o[0] : ''].filter(Boolean).join(', ')}</p>
+        {called && can && <a data-hit="" {...stylex.props(s.telN)} href={'tel:' + telOf(x.phone)}>{fmtPh(x.phone)}</a>}</div>
+      <Details><Detail label="Home" value={addr} sub={l.open_at ? 'Open ' + ohWhen(l.open_at) : undefined} />
+        {crm?.wants.map((w, i) => <Detail key={'w' + i} label={i ? '' : 'Wants'} value={[w.what, w.where].filter(Boolean).join(', ')} sub={[w.price, w.bed && `${w.bed} bed`, w.bath && `${w.bath} bath`, w.car && `${w.car} car`].filter(Boolean).join(', ') || undefined} />)}
+        {crm?.lines.map((y, i) => <Detail key={'l' + i} label={y.k} value={y.t} />)}</Details>
     </Dial>
-    {more && <EMore c={c} listId={id} id={x.id} onClose={() => setMore(false)} />}</PhonePage>;
+    {more && <EMore c={c} listId={id} id={x.id} onClose={() => setMore(false)} />}</PhonePage>; }
   return <div {...stylex.props(s.oh)}>
     <section {...stylex.props(s.l)}>
       <div {...stylex.props(s.t)}><Back onClick={exit} label="Back to the list">{pos >= 0 ? `${pos + 1} of ${q.length}` : `${q.length} left`}</Back></div>
@@ -290,13 +295,10 @@ export function ImportSheet({ c, listId, onClose }: { c: Calls; listId?: number;
 const s = stylex.create({
   // phones: ui/phone.tsx Dial
   countN: { flexGrow: 1, color: color.text2, fontSize: size.sm, fontVariantNumeric: 'tabular-nums' },
-  topN: { display: 'flex', flexDirection: 'column', paddingInline: space.s5, paddingTop: space.s2, paddingBottom: space.s5, gap: space.s4 },
-  nameN: { margin: 0, fontSize: '22px', fontWeight: 600, letterSpacing: '-0.02em', lineHeight: 1.2, overflowWrap: 'anywhere' },
-  subN: { margin: 0, marginTop: '-8px', fontSize: size.md, color: color.text2 },
-  homeN: { display: 'flex', alignItems: 'center', gap: space.s4, minHeight: '52px', paddingInline: space.s4, backgroundColor: color.surface, color: color.text2 }, homeA: { display: 'block', color: color.text1, fontWeight: 600 },
-  numN: { height: '56px', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: space.s4, backgroundColor: color.accent, color: color.onColour, fontSize: size.xl, fontWeight: 600, fontVariantNumeric: 'tabular-nums', textDecoration: 'none' },
-  tailN: { display: 'flex', gap: '2px' },
-  tailB: { flex: '1 1 0', height: '44px', display: 'grid', placeItems: 'center', borderWidth: 0, backgroundColor: color.surface, color: color.text1, fontSize: size.sm, fontWeight: 600, fontFamily: 'inherit', textDecoration: 'none', cursor: 'pointer' }, tailI: { flex: '0 0 56px' },
+  topN: { display: 'flex', flexDirection: 'column', alignItems: 'flex-start', paddingInline: space.s5, paddingTop: space.s2, paddingBottom: space.s4, flexShrink: 0 },
+  nameN: { margin: 0, fontSize: '28px', fontWeight: 600, letterSpacing: '-0.02em', lineHeight: 1.2, overflowWrap: 'anywhere' },
+  subN: { margin: 0, marginTop: '6px', fontSize: size.md, color: color.text2 },
+  telN: { marginTop: '18px', color: color.accentText, fontSize: size.md, fontWeight: 600, fontVariantNumeric: 'tabular-nums', textDecoration: 'none' },
   note: { color: color.text3, fontSize: size.sm, padding: space.s5 },
   ini: { display: 'grid', placeItems: 'center', fontWeight: 600, fontSize: size.sm, color: color.text2, backgroundColor: color.raised },
   tag: { marginLeft: space.s2, height: '18px', paddingInline: space.s2, display: 'inline-flex', alignItems: 'center', backgroundColor: color.lead, color: color.onColour, fontSize: size.xs, fontWeight: 600, verticalAlign: 'middle' },

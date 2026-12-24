@@ -3,11 +3,12 @@
 import { cachedRead, readNow } from '../reads';
 import { QR, desk } from '../ui/qr';
 import { edge, flow, mo, out as exits, useBoth } from '../ui/motion';
+import { flushSync } from 'react-dom';
 import * as stylex from '@stylexjs/stylex';
 import { useEffect, useRef, useState } from 'react';
 import { color, size, space } from '../tokens.stylex';
 import { Icon, Back, Sheet, Skeleton, useAsk, useNarrow } from '../ui/parts';
-import { BarButton, PhonePage } from '../ui/phone';
+import { BarButton, PhonePage, Tabs } from '../ui/phone';
 import { isDemo, send, toast, type Raw } from '../live';
 import { smsLink } from '../matches';
 import { useCalls } from '../calls/store';
@@ -39,7 +40,8 @@ export function MessagesScreen({ leads, onLead }: { leads: Raw[]; onLead: (id: n
   useEffect(() => { refresh(); const t = window.setInterval(() => { if (!document.querySelector('[role=dialog]') && document.activeElement?.tagName !== 'TEXTAREA') { box.at = 0; refresh(); } }, 60e3); return () => clearInterval(t); }, []);   // eslint-disable-line react-hooks/exhaustive-deps
   const msRef = useRef<HTMLDivElement>(null), both = useBoth(msRef, flow);
   useEffect(() => { if (msRef.current) msRef.current.scrollTop = msRef.current.scrollHeight; }, [sel, th, all]);
-  const narrow = useNarrow(), [pm, setPm] = useState(false);
+  const narrow = useNarrow(), [pm, setPm] = useState(false), [finding, setFinding] = useState(false);
+  useEffect(() => { const f = () => { flushSync(() => setFinding(true)); (document.querySelector('input[aria-label="Search chats"]') as HTMLInputElement | null)?.focus(); }; addEventListener('v2chatfind', f); return () => removeEventListener('v2chatfind', f); }, []);   // the search at the top finds a chat here
   // the newest message stays in view when the keyboard comes up or the box you type in grows
   useEffect(() => { const e = msRef.current; if (!e || !narrow) return; let end = true; const on = () => { end = e.scrollHeight - e.scrollTop - e.clientHeight < 60; }; e.addEventListener('scroll', on, { passive: true });
     const ro = new ResizeObserver(() => { if (end) e.scrollTop = e.scrollHeight; }); ro.observe(e); return () => { ro.disconnect(); e.removeEventListener('scroll', on); }; }, [narrow, sel]);
@@ -79,17 +81,18 @@ export function MessagesScreen({ leads, onLead }: { leads: Raw[]; onLead: (id: n
   return <div {...stylex.props(m.page, !narrow && cur?.t.kind === 'lead' && cur.t.lead && m.page3, narrow && m.pageN)}>
     <nav {...stylex.props(m.left)} aria-label="Chats">
       {(!narrow || fo > 0) && <div {...stylex.props(m.lh)}><b {...stylex.props(m.lt)}>Chats</b>{fo > 0 && <><span {...stylex.props(m.fo)}>Focus until {clock(fo)}</span><button {...stylex.props(m.sm)} onClick={() => { focusEnd(); tick(n => n + 1); }}>End</button></>}</div>}
-      <label {...stylex.props(m.search)}><Icon name="search" px={14} /><input type="search" placeholder="Search or find a chat" aria-label="Search chats" value={q} onChange={e => setQ(e.target.value)} {...stylex.props(m.sIn)} autoComplete="off" /></label>
-      <div role="group" aria-label="Show" {...stylex.props(m.chips)}>{Object.keys(KIND).filter(k => k === 'all' || k === 'unread' || rows.some(x => kindOk(x, k))).map(k =>
-        <button key={k} data-hit="" aria-pressed={f === k} {...stylex.props(m.chip, f === k && m.chipOn)} onClick={() => setF(k)}>{KIND[k]}{k === 'unread' && unread > 0 ? ` ${unread}` : ''}</button>)}</div>
-      <button {...stylex.props(m.need, view === 'needs' && m.rowOn)} onClick={() => { setView('needs'); setSel(null); setPm(true); }}><Icon name="flag" /><b {...stylex.props(m.grow)}>Needs you</b>{!fo && acts.length > 0 && <span {...stylex.props(m.badge)}>{acts.length}</span>}</button>
-      <div ref={flow} {...edge(stylex.props(m.list))}>{list.map(x => { const t = x.t, mode = t.group ? (s.groups[t.id] || 'needs') : '', b = !fo && x.badge > 0, lm = last(x);
+      {(!narrow || finding || !!q) && <label {...stylex.props(m.search)}><Icon name="search" px={14} /><input type="search" placeholder="Search or find a chat" aria-label="Search chats" value={q} onChange={e => setQ(e.target.value)} onBlur={() => { if (!q) setFinding(false); }} {...stylex.props(m.sIn)} autoComplete="off" /></label>}
+      {narrow ? !finding && !q && <Tabs label="Show" at={f} onPick={k => setF(k)} items={Object.keys(KIND).filter(k => k === 'all' || k === 'unread' || rows.some(x => kindOk(x, k))).map(k => ({ v: k, label: KIND[k] }))} /> : <div role="group" aria-label="Show" {...stylex.props(m.chips)}>{Object.keys(KIND).filter(k => k === 'all' || k === 'unread' || rows.some(x => kindOk(x, k))).map(k =>
+        <button key={k} data-hit="" aria-pressed={f === k} {...stylex.props(m.chip, f === k && m.chipOn)} onClick={() => setF(k)}>{KIND[k]}{k === 'unread' && unread > 0 ? ` ${unread}` : ''}</button>)}</div>}
+      {!narrow && <button {...stylex.props(m.need, view === 'needs' && m.rowOn)} onClick={() => { setView('needs'); setSel(null); setPm(true); }}><Icon name="flag" /><b {...stylex.props(m.grow)}>Needs you</b>{!fo && acts.length > 0 && <span {...stylex.props(m.badge)}>{acts.length}</span>}</button>}
+      <div ref={flow} {...edge(stylex.props(m.list))}>{narrow && !q && !finding && f === 'all' && !fo && acts.length > 0 && <button {...stylex.props(m.chat)} onClick={() => { setView('needs'); setSel(null); setPm(true); }}><span {...stylex.props(m.av, m.avFlag)} aria-hidden="true"><Icon name="flag" px={20} /></span><b {...stylex.props(m.grow)}>Needs you</b><span {...stylex.props(m.badge)}>{acts.length}</span></button>}{list.map(x => { const t = x.t, mode = t.group ? (s.groups[t.id] || 'needs') : '', b = !fo && x.badge > 0, lm = last(x);
         return <button key={t.id} {...stylex.props(m.chat, cur?.t.id === t.id && m.rowOn)} onClick={() => open(t.id)} aria-current={cur?.t.id === t.id || undefined}><Av t={t} />
           <span {...stylex.props(m.cb)}><span {...stylex.props(m.ct)}><b {...stylex.props(m.grow, b && m.bold)}>{t.name}</b>{lm && <time {...stylex.props(m.time, b && m.timeOn)}>{wt(lm.at)}</time>}</span>
             <span {...stylex.props(m.ct)}><span {...stylex.props(m.pv)}>{lm ? (lm.mine ? 'You: ' : t.group ? String(lm.who).split(' ')[0] + ': ' : '') + lm.text : (t.members || t.via || '')}</span>
               {mode === 'never' && <span {...stylex.props(m.dim)} role="img" aria-label="Muted"><Icon name="ban" px={14} /></span>}{b && <span {...stylex.props(m.badge)} aria-label={`${x.badge} for you`}>{x.badge}</span>}</span></span></button>; })}
-        {!list.length && <span {...stylex.props(m.note)}>{q ? 'No chats match that' : f === 'unread' ? 'Nothing unread' : 'No chats here yet'}</span>}</div>
-      <button {...stylex.props(m.need)} onClick={() => setView('old')}><Icon name="clock" /><span {...stylex.props(m.grow)}>Scheduled texts</span></button>
+        {!list.length && <span {...stylex.props(m.note)}>{q ? 'No chats match that' : f === 'unread' ? 'Nothing unread' : 'No chats here yet'}</span>}
+        {narrow && !q && f === 'all' && <button {...stylex.props(m.chat)} onClick={() => setView('old')}><span {...stylex.props(m.av, m.avG)} aria-hidden="true"><Icon name="clock" px={20} /></span><span {...stylex.props(m.grow)}>Scheduled texts</span></button>}</div>
+      {!narrow && <button {...stylex.props(m.need)} onClick={() => setView('old')}><Icon name="clock" /><span {...stylex.props(m.grow)}>Scheduled texts</span></button>}
     </nav>
     {midOn && (() => {
       const needs = <div {...edge(stylex.props(m.ms, narrow && m.msList))}>{fo ? <span {...stylex.props(m.note)}>{acts.length} waiting until focus ends</span> : acts.length ? acts.map((a, i) => <button key={i} {...stylex.props(m.act)} onClick={() => open(a.th.id)}>
@@ -198,7 +201,7 @@ const m = stylex.create({
   page3: { gridTemplateColumns: '340px minmax(0,1fr) 280px' },
   pageN: { gridTemplateColumns: 'minmax(0,1fr)' },
   // phones: the list and the chat are pages of their own, the chat runs edge to edge like the phone's own messages app
-  msN: { paddingInline: space.s4, paddingBlock: space.s4 }, msList: { padding: 0, gap: 0, overflowY: 'visible' }, cpN: { backgroundColor: color.bg, paddingBlock: space.s3, paddingInline: space.s4 },
+  msN: { paddingInline: space.s4, paddingBlock: space.s4 }, msList: { paddingInline: 0, paddingBlock: 0, gap: 0, overflowY: 'visible' }, cpN: { backgroundColor: color.bg, paddingBlock: space.s3, paddingInline: space.s4 },
   hwT: { minWidth: 0, display: 'block' }, ell: { display: 'block', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }, avMid: { width: '34px', height: '34px', fontSize: size.xs },
   barA: { width: '44px', height: '44px', display: 'grid', placeItems: 'center', color: color.text1 },
   oldHd: { display: 'flex', alignItems: 'center', height: '44px', paddingInline: space.s5 },
@@ -212,7 +215,8 @@ const m = stylex.create({
   chipOn: { backgroundColor: { default: color.accent, ':hover': color.accent }, color: color.onColour },
   need: { display: 'flex', alignItems: 'center', gap: { default: space.s3, '@media (max-width: 700px)': space.s4 }, height: { default: '44px', '@media (max-width: 700px)': '48px' }, paddingInline: space.s5, borderWidth: 0, backgroundColor: { default: color.surface, ':hover': color.hover }, color: color.text1, fontSize: size.md, textAlign: 'left', cursor: 'pointer', fontFamily: 'inherit', flexShrink: 0 },
   list: { '--eg': '2px', flexGrow: 1, minHeight: 0, overflowY: 'auto', overscrollBehaviorY: 'contain', display: 'flex', flexDirection: 'column', gap: { default: '2px', '@media (max-width: 700px)': 0 } },
-  chat: { display: 'flex', alignItems: 'center', gap: space.s4, minHeight: { default: '64px', '@media (max-width: 700px)': '68px' }, paddingInline: space.s5, borderWidth: 0, borderBottomWidth: { default: 0, '@media (max-width: 700px)': '1px' }, borderBottomStyle: 'solid', borderBottomColor: color.line, backgroundColor: { default: color.surface, ':hover': color.hover, '@media (max-width: 700px)': color.bg }, color: color.text1, textAlign: 'left', cursor: 'pointer', fontFamily: 'inherit', flexShrink: 0 },
+  chat: { display: 'flex', alignItems: 'center', gap: space.s4, minHeight: { default: '64px', '@media (max-width: 700px)': '72px' }, paddingInline: space.s5, borderWidth: 0, backgroundColor: { default: color.surface, ':hover': color.hover, '@media (max-width: 700px)': color.bg }, color: color.text1, fontSize: { default: null, '@media (max-width: 700px)': size.md }, textAlign: 'left', cursor: 'pointer', fontFamily: 'inherit', flexShrink: 0 },
+  avFlag: { backgroundColor: color.accent },
   rowOn: { backgroundColor: { default: color.selected, ':hover': color.selected } },
   cb: { display: 'flex', flexDirection: 'column', gap: space.s1, minWidth: 0, flexGrow: 1 },
   ct: { display: 'flex', alignItems: 'center', gap: space.s3, minWidth: 0 },
@@ -240,7 +244,7 @@ const m = stylex.create({
   tile: { width: '40px', height: '40px', borderRadius: '50%', display: 'grid', placeItems: 'center', borderWidth: 0, backgroundColor: { default: color.raised2, ':hover': color.raised3 }, color: color.text1, cursor: 'pointer', flexShrink: 0 },
   send: { backgroundColor: { default: color.accent, ':hover': color.accentHover }, color: color.onColour },
   ms: { '--eg': '3px', flexGrow: 1, minHeight: 0, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '3px', paddingBlock: space.s5, paddingInline: space.s6 },
-  act: { display: 'flex', alignItems: 'center', gap: space.s4, minHeight: { default: '64px', '@media (max-width: 700px)': '68px' }, paddingInline: { default: space.s4, '@media (max-width: 700px)': space.s5 }, borderWidth: 0, borderBottomWidth: { default: 0, '@media (max-width: 700px)': '1px' }, borderBottomStyle: 'solid', borderBottomColor: color.line, borderRadius: { default: '12px', '@media (max-width: 700px)': 0 }, backgroundColor: { default: color.surface, ':hover': color.hover, '@media (max-width: 700px)': color.bg }, color: color.text1, textAlign: 'left', cursor: 'pointer', fontFamily: 'inherit', flexShrink: 0 },
+  act: { display: 'flex', alignItems: 'center', gap: space.s4, minHeight: { default: '64px', '@media (max-width: 700px)': '68px' }, paddingInline: { default: space.s4, '@media (max-width: 700px)': space.s5 }, borderWidth: 0, borderRadius: { default: '12px', '@media (max-width: 700px)': 0 }, backgroundColor: { default: color.surface, ':hover': color.hover, '@media (max-width: 700px)': color.bg }, color: color.text1, textAlign: 'left', cursor: 'pointer', fontFamily: 'inherit', flexShrink: 0 },
   why: { fontSize: size.xs, fontWeight: 600, color: color.accentText },
   day: { display: 'flex', justifyContent: 'center', paddingBlock: space.s2 },
   dayChip: { paddingInline: space.s4, height: '26px', borderRadius: '13px', display: 'grid', placeItems: 'center', backgroundColor: color.raised, color: color.text2, fontSize: size.xs, fontWeight: 600 },
