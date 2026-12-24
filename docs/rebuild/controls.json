@@ -92,7 +92,7 @@
   "(link) Buyers: an open home list opens its dialler": "current (opened by link: ?elist=ID)",
   "(link) New call sheet and Add a person": "current (opened by link: ?do=newsheet, ?add=call)",
   "(key) Enter starts calling": "v2: Start calling #left",
-  "(sheet) Booked call backs: count, Change the time, Cancel, Add a person": "v2: Booked call backs"
+  "(sheet) Booked call backs: count, Change the time, Cancel, Add a person": "dropped: Hayden, 24 Dec (HAY-141), the list still opens from Settings, Booked call backs"
  },
  "Add person": {
   "Close": "v2: Close",

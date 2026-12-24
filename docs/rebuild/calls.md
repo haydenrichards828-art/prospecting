@@ -47,7 +47,7 @@ dignam_listed, rented, rented_dignam, recent_buyer, wrong_names, wrong_reason, o
 Do not call (dncSheet2).
 
 ## List
-Rail: Sellers / Landlords / Solicitors switch, Booked call backs (upcoming_callbacks), Call backs, Lists (call sheets,
+Rail: Sellers / Landlords / Solicitors switch, Call backs (Booked call backs left the rail, HAY-141; Settings opens it), Lists (call sheets,
 open homes, Needs a number), suburbs with counts. Main: Start calling (n left), rows: photo, name, street, why, Bought,
 last contact (today, yours, Dignam), Called today divider. Click a row: call that person within its group.
 

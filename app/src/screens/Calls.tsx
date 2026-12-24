@@ -291,15 +291,11 @@ function Rail({ c }: { c: Calls }) {
     {has(ll, 'll') && <Row k="ll" label="Landlords" n={ll} icon="key" />}
   </nav>;
 }
-// Booked call backs (js/03 upcomingCB, moveCB, cancelCB; js/11 the count, none says so): change the time or cancel
-let bookedN: number | null = null, bookedAt = 0;
+// Booked call backs (js/03 upcomingCB, moveCB, cancelCB): change the time or cancel. Opened from Settings only; the rail button went (HAY-141)
 function Booked({ c }: { c: Calls }) {
-  const [rows, setRows] = useState<Raw[] | null>(null), [open, setOpen] = useState(false), [move, setMove] = useState<Raw | null>(null), [v, setV] = useState(''), [askNode, ask] = useAsk(), [, tick] = useState(0);
-  if (bookedN === null && !isDemo()) { const s0 = readNow<Raw>('booked'); if (s0) bookedN = (s0.rows || []).length; }   // 14 Dec: the saved count straight away
-  useEffect(() => { if (isDemo() || Date.now() - bookedAt < 120000) return; bookedAt = Date.now(); cachedRead<Raw>('booked', () => send('upcoming_callbacks', {})).then(x => { bookedN = (x.rows || []).length; tick(t => t + 1); }).catch(() => {}); }, []);
+  const [rows, setRows] = useState<Raw[] | null>(null), [open, setOpen] = useState(false), [move, setMove] = useState<Raw | null>(null), [v, setV] = useState(''), [askNode, ask] = useAsk();
   const load = async () => { const s0 = isDemo() ? null : readNow<Raw>('booked'); setRows(s0 ? s0.rows || [] : null);   // the saved list straight away, the latest behind it
-    try { const x = isDemo() ? { rows: c.callbacks.map(cb => ({ ...cb, call_id: cb.call_id })) } : await cachedRead<Raw>('booked', () => send('upcoming_callbacks', {})); setRows(x.rows || []); bookedN = (x.rows || []).length; } catch (e) { if (!s0) { toast((e as Error).message); setOpen(false); } } };
-  const show = () => { if (bookedN === 0) return toast('No call backs booked'); setOpen(true); load(); };
+    try { const x = isDemo() ? { rows: c.callbacks.map(cb => ({ ...cb, call_id: cb.call_id })) } : await cachedRead<Raw>('booked', () => send('upcoming_callbacks', {})); setRows(x.rows || []); } catch (e) { if (!s0) { toast((e as Error).message); setOpen(false); } } };
   useEffect(() => { const f = () => { setOpen(true); load(); }; addEventListener('v2booked', f); return () => removeEventListener('v2booked', f); });   // Settings, Booked call backs
   const fmt = (d: string) => new Date(d).toLocaleString('en-AU', { timeZone: 'Australia/Sydney', weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
   const save = async () => { const x = move!; if (!v) return toast('Pick a date and time');
@@ -309,7 +305,6 @@ function Booked({ c }: { c: Calls }) {
   const cancel = async (x: Raw) => { if (!(await ask(`Cancel the call back with ${people(x.owner_name)[0] || 'them'}?${x.reminder_id ? '' : ' They go back into the normal list.'}`, 'Cancel call back'))) return;
     try { if (!isDemo()) await (x.reminder_id ? send('reminder', { id: x.reminder_id, cancel: true }) : send('undo_outcome', { call_id: x.call_id })); } catch (e) { return toast((e as Error).message); } toast('Call back cancelled'); refreshCalls(); load(); };
   return <>
-    <button {...stylex.props(s.railB)} onClick={show}><Icon name="cal" px={14} /><span {...stylex.props(s.grow)}>Booked call backs</span>{bookedN != null && <span {...stylex.props(s.railN)}>{bookedN}</span>}</button>
     {open && !move && <Sheet title="Booked call backs" onClose={() => setOpen(false)}>
       <SheetRow icon="lead" tone="accent" title="Add a person" chev onClick={() => openAdd({ kind: 'callback' })} />
       {rows === null ? <span {...stylex.props(s.dash, s.railPad)}>…</span> : !rows.length ? <span {...stylex.props(s.dash, s.railPad)}>None booked</span>
