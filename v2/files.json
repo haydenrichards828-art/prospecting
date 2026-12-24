@@ -4,7 +4,7 @@
     "src": "_index-CV7xggbG.css"
   },
   "index.html": {
-    "file": "assets/index-BZnka4H9.js",
+    "file": "assets/index-BVgLDHtf.js",
     "name": "index",
     "src": "index.html",
     "isEntry": true,
@@ -18,7 +18,7 @@
     ]
   },
   "src/drops/map.ts": {
-    "file": "assets/map-L5lty70M.js",
+    "file": "assets/map-aaWEZcb9.js",
     "name": "map",
     "src": "src/drops/map.ts",
     "isDynamicEntry": true,
@@ -30,7 +30,7 @@
     ]
   },
   "src/screens/Drops.tsx": {
-    "file": "assets/Drops-BrzUAkrI.js",
+    "file": "assets/Drops-zQ_QiTIo.js",
     "name": "Drops",
     "src": "src/screens/Drops.tsx",
     "isDynamicEntry": true,
@@ -40,7 +40,7 @@
     ]
   },
   "src/screens/Tasks.tsx": {
-    "file": "assets/Tasks-DUXiiO9j.js",
+    "file": "assets/Tasks-BOT-Bp8e.js",
     "name": "Tasks",
     "src": "src/screens/Tasks.tsx",
     "isDynamicEntry": true,

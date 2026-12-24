@@ -7,6 +7,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { newMatches } from './matches';
 import { LEADS, DEAL_LEADS, type Lead } from './data';
 import { fmtPh } from './phone';
+import { uxApi } from './track';
 
 export const API = 'https://hywtghpfhhvbygunokca.supabase.co/functions/v1/api';
 export const isDemo = () => new URLSearchParams(location.search).has('demo') || !localStorage.getItem('dp_token');
@@ -90,10 +91,10 @@ export async function send(action: string, body: Raw, opt: boolean | { keepalive
   // can't be read back there, so the call list came back with no rows
   const o = typeof opt === 'boolean' ? { keepalive: opt } as { keepalive?: boolean; fn?: string; op?: string } : opt, op = READS.has(action) ? undefined : (o.op || newOp()), keepalive = !!o.keepalive;
   const fn = o.fn || (EDITS.has(action) ? 'edits' : NOTES.has(action) ? 'notes' : INTEG.has(action) ? 'integrations' : EXTRA.has(action) ? 'extra' : 'api');
-  let r: Response;
+  let r: Response; const t0 = performance.now();
   try { r = await fetch(API.replace(/\/api$/, '/' + fn), { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-session': localStorage.getItem('dp_token') || '' }, body: JSON.stringify({ action, ...body, op }), keepalive }); }
-  catch { throw new NetError("Can't reach the server. Check your signal."); }
-  const j = await r.json().catch(() => ({})); if (!r.ok) { if ([502, 503, 504].includes(r.status)) throw new NetError('The server is busy. It will try again.'); throw new Error(j.error || 'Something went wrong'); }
+  catch { uxApi(action, performance.now() - t0, false); throw new NetError("Can't reach the server. Check your signal."); }
+  const j = await r.json().catch(() => ({})); uxApi(action, performance.now() - t0, r.ok); if (!r.ok) { if ([502, 503, 504].includes(r.status)) throw new NetError('The server is busy. It will try again.'); throw new Error(j.error || 'Something went wrong'); }
   if (fn !== 'integrations') sent?.(action, body); return j; }
 
 // ---- changes waiting for signal (14 Dec) ----
