@@ -1,4 +1,4 @@
-// The Card drops top bar: Map or List, Top N, download, and print on the list. Kept apart from the screen so the map
+// The Card drops top bar: Map or List, Top N and download (no print, HAY-139). Kept apart from the screen so the map
 // library only loads when Card drops opens.
 import * as stylex from '@stylexjs/stylex';
 import { useEffect, useRef, useState } from 'react';
@@ -13,7 +13,6 @@ export function DropsBar() { useDrops(); const narrow = useNarrow(); const [, t]
     <div {...stylex.props(s.seg)} role="group" aria-label="View">{([['map', 'map', 'Map'], ['list', 'list', 'List']] as const).map(([v, ic, l]) => <button key={v} aria-pressed={V.dview === v} aria-label={l} data-tip={l} onClick={() => setV({ dview: v })} {...stylex.props(s.sb, s.ic, V.dview === v && s.sbOn)}><Icon name={ic} px={16} /></button>)}</div>
     {!V.focus && narrow && <select {...stylex.props(s.sel)} aria-label="How many" value={V.dtop} onChange={e => setV({ dtop: +e.target.value })}>{TOPS.map(([n, l]) => <option key={n} value={n}>{n ? 'Top ' + l : l}</option>)}</select>}
     {!V.focus && !narrow && <TopPick />}
-    {V.dview === 'list' && !narrow && <button {...stylex.props(s.sb, s.ic)} aria-label="Print" data-tip="Print" onClick={() => print()}><Icon name="print" px={16} /></button>}
     <button {...stylex.props(s.sb, s.ic)} aria-label="Download" data-tip="Download" onClick={downloadDrops}><Icon name="download" px={16} /></button>
   </div>; }
 
