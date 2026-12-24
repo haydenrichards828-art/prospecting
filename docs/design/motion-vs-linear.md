@@ -26,6 +26,9 @@ and with the app.
 | Your own edit in a long list | There at once |
 | A row arriving by itself in a long list | Rows slide apart over 300ms, the new one is uncovered and fades in; only when you haven't pressed anything for 300ms |
 | Side panel over the page | 20px sideways with a fade, spring (10000, 600, mass 20) |
+| Side panel that pushes the page | The page slides across with it, spring (1000, 40, mass .1) |
+| Controls that show when you point at a row | In at once, out over .15s |
+| Less motion turned on | Nothing slides or grows |
 | Sidebar folds | Width springs (stiffness 420, damping 38) |
 | Board card dropped | Flies to its place, 200ms |
 | Message at the bottom | Slides up its whole height and fades, .4s, goes the same way, stacks with an 8px gap, can be swiped away |
@@ -43,7 +46,8 @@ and with the app.
 3. **Same length.** 95% done within a quarter of Linear's time. Half the mark within a half.
 4. **Same curve.** Laid over Linear's own curve, frame by frame, the average gap is under 6%. Half the mark under 12%.
 5. **Holds up.** Turned round halfway it carries on from where it is (nothing jumps more than a fifth in one frame), and no
-   frame takes longer than 25ms. Half a mark each.
+   frame takes longer than 25ms. Half a mark each. (Fast springs cover a fifth in a frame anyway, so it's the step at the turn,
+   over and above the biggest step in a normal run.)
 
 Where Linear does nothing, on purpose, it's 5 if Prospect does nothing and 0 if it moves.
 
