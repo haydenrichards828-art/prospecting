@@ -13,6 +13,8 @@ import { readMoney } from './factedit';
 import { LATER, monthsAhead, longLab, people, fmtPh } from '../calls/logic';
 import { sydToISO } from '../pipe';
 import { telTyped } from '../phone';
+import { toBox } from './missed';
+import { toLead } from '../live';
 
 export type AddKind = 'callback' | 'lead' | 'appraisal' | 'listed' | 'sold';
 const KINDS: [AddKind, string, string][] = [['callback', 'To call', 'phone'], ['lead', 'Lead', 'lead'], ['appraisal', 'Appraisal', 'appr'], ['listed', 'Listing', 'star'], ['sold', 'Sold', 'tag']];
@@ -29,10 +31,12 @@ const addDaysKey = (n: number) => new Date(Date.now() + n * 864e5).toLocaleDateS
 const nice = (t: string) => String(t).toLowerCase().replace(/\b\w/g, c => c.toUpperCase());
 const subOf = (t: string) => { const l = t.toLowerCase().replace(/[,\s]+$/, ''); return SUBURBS.filter(x => l.endsWith(' ' + x.toLowerCase()) || l.endsWith(',' + x.toLowerCase())).sort((x, y) => y.length - x.length)[0] || null; };
 
-const Field = ({ f, err, children }: { f: string; err: { f: string; m: string } | null; children: React.ReactNode }) => <div {...stylex.props(a.field)}>{children}{err?.f === f && <span role="alert" {...stylex.props(a.err)}>{err.m}</span>}</div>;
+const Field = ({ f, err, children }: { f: string; err: { f: string; m: string } | null; children: React.ReactNode }) => <div data-f={f} {...stylex.props(a.field)}>{children}{err?.f === f && <span role="alert" {...stylex.props(a.err)}>{err.m}</span>}</div>;
 function Chips<T>({ items, on, pick, label: lb }: { items: [T, string][]; on: T | null; pick: (v: T) => void; label: string }) {
   return <div role="group" aria-label={lb} {...stylex.props(a.chips)}>{items.map(([v, l]) => <button key={String(v)} type="button" {...stylex.props(a.chip, on === v && a.chipOn)} aria-pressed={on === v} onClick={() => pick(v)}>{l}</button>)}</div>; }
 
+// the demo has no server to hand the new person back, so it makes the row itself
+function demoLead(lead: Raw, _side: string, note: string, tags: string[], fu: string): Raw { const id = Date.now(), at = new Date().toISOString(); return { id, demo: toLead({ ...lead, id, status: 'Lead', tags, follow_up: fu, last_contact: todayKey(), notes: note ? [{ id: id + 1, at, body: note }] : [] }) }; }
 export function AddPerson({ kind: k0, side: s0 = 'seller', fill, allTags = [], onClose, onDone, onOpenLead }: { kind: AddKind; side?: 'seller' | 'buyer' | 'both'; fill?: Raw; allTags?: string[];
   onClose: () => void; onDone: (what: AddKind, r: Raw) => void; onOpenLead: (id: number) => void }) {
   const [kind, setKind] = useState<AddKind>(k0), [side, setSide] = useState(s0), [busy, setBusy] = useState(false), [err, setErr] = useState<{ f: string; m: string } | null>(null);
@@ -53,7 +57,9 @@ export function AddPerson({ kind: k0, side: s0 = 'seller', fill, allTags = [], o
     if (!name.trim() && p.owner_name) setName(people(p.owner_name)[0] || p.owner_name); if (!phone.trim() && p.phone) setPhone(fmtPh(p.phone)); };
   const checkDupe = async () => { const v = phone.replace(/\D/g, ''); if (v.length < 8 || isDemo()) { setDupe(null); return; } try { const r = await send('search', { q: v }); setDupe((r.leads || [])[0] || null); } catch { /* none */ } };
   const tagAdd = () => { const v = tag.trim().replace(/\s+/g, ' ').slice(0, 30); setTag(''); if (v && tags.length < 12 && !tags.some(t => t.toLowerCase() === v.toLowerCase())) setTags([...tags, v]); return v; };
-  const bad = (f: string, m: string) => { setErr({ f, m }); };
+  // the message shows under the box that's missing and the cursor goes there, ready to type (Hayden, 25 Dec, from Linear's list)
+  const bodyRef = useRef<HTMLDivElement>(null), bad = (f: string, m: string) => { setErr({ f, m }); toBox(bodyRef.current?.querySelector(`[data-f="${f}"] input`)); };
+  const fixed = (f: string) => setErr(e => e?.f === f || e?.f === 'name' ? null : e);
   const label = fill?.lead_id && (kind === 'appraisal' || kind === 'listed') ? (kind === 'listed' ? 'Move to Listings' : 'Move to Appraisals') : { callback: 'Add to call backs', lead: side === 'buyer' ? 'Add buyer lead' : side === 'both' ? 'Add lead' : 'Add seller lead', appraisal: 'Add to Appraisals', listed: 'Add to Listings', sold: 'Add to Sold' }[kind];
 
   async function save() { setErr(null);
@@ -74,7 +80,7 @@ export function AddPerson({ kind: k0, side: s0 = 'seller', fill, allTags = [], o
       const lead: Raw = { name: nm || null, phone: ph ? ph.replace(/[^\d+]/g, '') : null, address: a || null, suburb: s || null, lead_type: side === 'buyer' ? 'Buyer' : side === 'both' ? 'Buyer/Vendor' : 'Potential Vendor', source: sr ? (LEADSRC[sr[0]] || sr[1]) : null, temperature: 'Warm', follow_up: addDaysKey(fu || 3) };
       if (tf) lead.timeframe = tf;
       if (side !== 'seller') { const buy: Raw = {}, mx = readMoney(max); if (mx) buy.max = mx; if (beds) buy.beds = beds; if (subs.length) buy.suburbs = subs; if (Object.keys(buy).length) lead.buy = buy; }
-      setBusy(true); try { const r = isDemo() ? { id: Date.now() } : await send('save_lead', { lead, property_id: pid || undefined });
+      setBusy(true); try { const r: Raw = isDemo() ? demoLead(lead, side, nt, allT, addDaysKey(fu || 3)) : await send('save_lead', { lead, property_id: pid || undefined });
         if (nt && !isDemo()) await send('lead_note', { id: r.id, body: nt, follow_up: lead.follow_up });
         if (allT.length && !isDemo()) try { await send('set_tags', { id: r.id, tags: allT }); } catch { /* the lead is saved */ }
         onDone('lead', r); toast(r.existing ? 'Already a lead, updated' : `Added ${nm || a || 'lead'}`, { label: 'Open', run: () => onOpenLead(r.id) }); }
@@ -101,12 +107,12 @@ export function AddPerson({ kind: k0, side: s0 = 'seller', fill, allTags = [], o
   return <Sheet title="Add a person" onClose={onClose}>
     <div role="tablist" aria-label="What are they" {...stylex.props(a.kinds)}>{KINDS.map(([k, l, ic]) => <button key={k} role="tab" type="button" aria-selected={k === kind} {...stylex.props(a.kind, k === kind && a.kindOn)} onClick={() => setKind(k)}><Icon name={ic} px={16} /><span>{l}</span></button>)}</div>
     {kind === 'lead' && <Chips items={[['seller', 'Selling'], ['buyer', 'Buying'], ['both', 'Both']] as ['seller' | 'buyer' | 'both', string][]} on={side} pick={setSide} label="Selling or buying" />}
-    <div {...stylex.props(a.body)}>
-      <Field f="name" err={err}><input ref={nameRef} {...stylex.props(a.input)} autoComplete="off" placeholder="Name" aria-label="Name" value={name} onChange={e => setName(e.target.value)} /></Field>
-      <Field f="phone" err={err}><input {...stylex.props(a.input)} inputMode="tel" placeholder="Phone" aria-label="Phone" autoComplete="off" value={phone} onChange={e => setPhone(telTyped(e))} onBlur={() => { const d = phone.replace(/\D/g, ''); if (/^0\d{9}$/.test(d)) setPhone(fmtPh(d)); checkDupe(); }} />
+    <div ref={bodyRef} {...stylex.props(a.body)}>
+      <Field f="name" err={err}><input ref={nameRef} {...stylex.props(a.input)} autoComplete="off" placeholder="Name" aria-label="Name" value={name} onChange={e => { setName(e.target.value); fixed('name'); }} /></Field>
+      <Field f="phone" err={err}><input {...stylex.props(a.input)} inputMode="tel" placeholder="Phone" aria-label="Phone" autoComplete="off" value={phone} onChange={e => { setPhone(telTyped(e)); fixed('phone'); }} onBlur={() => { const d = phone.replace(/\D/g, ''); if (/^0\d{9}$/.test(d)) setPhone(fmtPh(d)); checkDupe(); }} />
         {dupe && <button type="button" {...stylex.props(a.hit, a.warn)} onClick={() => { onClose(); onOpenLead(dupe.id); }}><Icon name="warn" /><span>{dupe.name || dupe.address || 'A lead'} already has this number. Open them</span></button>}</Field>
       <Field f="addr" err={err}><input {...stylex.props(a.input, !!pid && a.linked)} autoComplete="off" placeholder={kind === 'lead' && side === 'buyer' ? 'Address (optional)' : 'Address'} aria-label="Address" role="combobox" aria-expanded={!!(hits.props.length || hits.leads.length)} aria-controls="ad_hits" value={addr}
-          data-tip={pid ? 'Linked to the home on file' : ''} onChange={e => find(e.target.value)}
+          data-tip={pid ? 'Linked to the home on file' : ''} onChange={e => { find(e.target.value); fixed('addr'); }}
           onKeyDown={e => { const n = hits.leads.length + hits.props.length; if (!n) return; if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); setHi((hi + (e.key === 'ArrowDown' ? 1 : -1) + n) % n); }
             else if (e.key === 'Enter' && hi >= 0) { e.preventDefault(); if (hi < hits.leads.length) { onClose(); onOpenLead(hits.leads[hi].id); } else link(hits.props[hi - hits.leads.length]); } else if (e.key === 'Escape') { e.stopPropagation(); setHits({ props: [], leads: [] }); } }} />
         <div id="ad_hits" role="listbox">{hits.leads.map((l, i) => <button key={'l' + l.id} type="button" {...stylex.props(a.hit, hi === i && a.hitOn)} onClick={() => { onClose(); onOpenLead(l.id); }}><Icon name="lead" /><span>Already a lead: {l.name || l.address}. Open them</span></button>)}

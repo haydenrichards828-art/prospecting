@@ -41,7 +41,7 @@ The springs are Linear's own numbers, read out of Linear. How close we are is sc
 
 ## What never moves
 
-On a computer: opening or changing page (a phone slides them, because the slide shows that a swipe goes back: docs/design/phone.md). Everywhere: Opening a person, or stepping to the next. Logging a call. Numbers going up. A new sort. Icons
+On a computer: opening or changing page (a phone slides them, because the slide shows that a swipe goes back: docs/design/phone.md). Everywhere: Opening a person, or stepping to the next. Logging a call. Numbers you read going up (a count of what's waiting does roll: touches.md). A new sort. Icons
 under the pointer. Details that load a moment after a page opens: they are simply there.
 
 `tools/micro_check.js` (step 17c of `tools/check.sh`) opens every screen and fails if any of these move.
@@ -53,6 +53,7 @@ under the pointer. Details that load a moment after a page opens: they are simpl
 - **Ticks drawing themselves on checklists.** The box filling green says it. Kept on tasks, where Hayden asked for it.
 - **The slide, fade and glow on Undo together.** Three effects for one event; the green glow does the job.
 - **"Sent to ..." over the message box.** The bubble is the answer, and it covered where you type next.
+- **Brought back on 25 Dec because Hayden picked them:** waiting counts rolling, Stats bars sliding. See [touches.md](touches.md).
 - Tried and thrown out the same day: counts rolling in the sidebar and on Calls, a shake on a wrong price, reasons to call
   dropping in one by one, search boxes sliding out of their button, a list dimming when sorted or unfolded.
 

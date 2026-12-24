@@ -23,6 +23,7 @@ const s = stylex.create({
 const QUICK = 350, SLOW = 700, WARM = 500, GRACE = 100;
 
 let el: HTMLDivElement | null = null, cur: HTMLElement | null = null, pending: HTMLElement | null = null, stuck: HTMLElement | null = null;
+let ptr: [number, number] = [-1, -1];
 let showT = 0, hideT = 0, lastHide = 0, still: [number, number] | null = null;
 const now = () => performance.now(), norm = (v: string | null | undefined) => (v || '').replace(/\s+/g, ' ').trim();
 const tipOf = (t: EventTarget | null) => { const e = t instanceof Element ? t.closest<HTMLElement>('[data-tip]') : null; return e && norm(e.dataset.tip) ? e : null; };
@@ -79,8 +80,10 @@ export function startTips() {
   el.addEventListener('pointerleave', e => { if (!cur?.contains(e.relatedTarget as Node)) later(); });
   document.addEventListener('pointerover', over, true);
   document.addEventListener('pointerdown', e => { const t = tipOf(e.target); hideTip(); stuck = t; lastHide = 0; still = [e.clientX, e.clientY]; }, true);
-  document.addEventListener('pointermove', e => { if (still && Math.hypot(e.clientX - still[0], e.clientY - still[1]) > 3) { still = null; over(e); } }, true);
-  document.addEventListener('keydown', e => { if (e.key === 'Escape' && cur) hideTip(); }, true);
+  document.addEventListener('pointermove', e => { ptr = [e.clientX, e.clientY]; if (still && Math.hypot(e.clientX - still[0], e.clientY - still[1]) > 3) { still = null; over(e); } }, true);
+  // it gets out of the way when you type, and stays away until the pointer moves (Hayden, 25 Dec, from Linear's list)
+  document.addEventListener('keydown', e => { if (!cur && !pending) return; if (e.key === 'Escape') return hideTip();
+    if (e.metaKey || e.ctrlKey || e.altKey || !(e.key.length === 1 || /^(Backspace|Delete|Enter)$/.test(e.key))) return; hideTip(); lastHide = 0; still = ptr; }, true);
   document.addEventListener('focusin', e => { const t = tipOf(e.target); if (!t || t !== e.target || t === stuck || !t.matches(':focus-visible') || !useful(t)) return;
     if (cur || now() - lastHide < WARM) show(t, false); else { clearTimeout(showT); pending = t; showT = window.setTimeout(() => show(t, true), wait(t)); } });
   document.addEventListener('focusout', e => { if (e.target === cur || e.target === pending) hideTip(); });

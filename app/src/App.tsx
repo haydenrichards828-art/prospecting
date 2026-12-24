@@ -1,9 +1,12 @@
-import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Frame, Brand, NavItem, Grow, MiniToggle, BottomTabs, MoreSheet, PanelPop, StepCtx, useNarrow } from './ui/parts';
 import { Tabs } from './ui/phone';
-import { LeadsList, LeadPanel, LeadFilterButton, leadOrder } from './screens/Leads';
+import { LeadsList, LeadPanel, LeadFilterButton, leadOrder, showAdded } from './screens/Leads';
+import { RowTools } from './ui/rowtools';
+import { arrived, cameBack } from './ui/leave';
 import { PersonPage, Stepper, RailToggle, loadHome } from './screens/PersonPage';
 import { useLeads, whenDrained, isDemo, type Raw } from './live';
+import type { Lead } from './data';
 import { Empty, Skeleton } from './ui/parts';
 import { Toaster } from './ui/toaster';
 import { PipelineList, DealPanel, pipeOrder, pipeGroup } from './screens/Pipeline';
@@ -54,6 +57,10 @@ export default function App() {
   // what is open beside the list: a person (lead) and, from the pipeline, the deal they were opened from
   const [pick, setPick] = useState<Pick>({});
   const pipeAt = useRef<Tab>('board'); if (['board', 'leads', 'appraisal', 'listed', 'sold'].includes(tab)) pipeAt.current = tab;   // Pipeline on a phone goes back to the view you left
+  // back at the list: whoever you just had open is lit for a moment, so you never have to find your place again (Hayden, 25 Dec)
+  const lastPick = useRef<{ p: Pick; tab: Tab }>({ p: {}, tab });
+  useLayoutEffect(() => { const w = lastPick.current; lastPick.current = { p: pick, tab }; if (w.tab !== tab || pick.lead || pick.deal || !(w.p.lead || w.p.deal) || !['leads', 'appraisal', 'listed', 'sold'].includes(tab)) return;
+    cameBack(tab === 'leads' ? [`lead-${w.p.lead}`] : [!!w.p.deal && `deal-${w.p.deal}`, !!w.p.lead && `lead-${w.p.lead}`]); }, [pick, tab]);
   const go = (t: Tab) => { if (t === 'support') prevTab.current = tab; tabFocus(t); setTab(t); setPick({}); setSq(''); };
   useEffect(() => { const f = (e: Event) => go((e as CustomEvent).detail); addEventListener('v2tab', f); return () => removeEventListener('v2tab', f); }, []);
   useEffect(() => { const f = () => setSq(''); addEventListener('v2clearsearch', f); return () => removeEventListener('v2clearsearch', f); }, []);
@@ -103,7 +110,7 @@ export default function App() {
     .concat([{ icon: 'eye', label: 'Colours', on: false, onClick: () => setEdit(true) }, { icon: 'back', label: 'Old version', on: false, onClick: () => { location.href = '../index.html?old=1' + (new URLSearchParams(location.search).get('demo') ? '#demo' : ''); } }]);
   // the pipeline's five views, one tap apart on a phone (they were behind More)
   const sub = !narrow ? undefined : pipeTabs.includes(tab) ? <Tabs label="Pipeline" at={tab} onPick={t => go(t)} items={[{ v: 'board', label: 'Board' }, { v: 'leads', label: 'Leads' }, { v: 'appraisal', label: 'Appraisals' }, { v: 'listed', label: 'Listings' }, { v: 'sold', label: 'Sold' }] as { v: Tab; label: string }[]} /> : tab === 'drops' ? <DropsBar /> : undefined;
-  return <StepCtx.Provider value={narrow && inList && at >= 0 ? { i: at, n: order.length, onGo: k => setPick(order[k]) } : null}><Frame sub={sub} title={searching ? 'Search' : narrow && pipeTabs.includes(tab) ? 'Pipeline' : TITLE[tab]} bottom={bottom} searching={searching} search={<SearchBox q={sq} setQ={setSq} />} addLabel={tab === 'tasks' ? 'New workflow' : tab === 'stock' ? 'Add a listing' : undefined} onAdd={narrow && tab === 'calls' && cnav.view === 'call' ? undefined : () => tab === 'stock' ? dispatchEvent(new Event('v2addlisting')) : tab === 'tasks' ? dispatchEvent(new Event('v2startflow')) : openAdd(tab === 'calls' ? { kind: 'callback' } : tab === 'appraisal' ? { kind: 'appraisal' } : tab === 'listed' ? { kind: 'listed' } : tab === 'sold' ? { kind: 'sold' } : { kind: 'lead', side: 'seller' })} lead={paged && (stepItems?.length || 0) > 1 ? <RailToggle /> : undefined} onBack={paged ? close : !searching && tab === 'calls' && cnav.view === 'call' ? () => setNav({ view: 'list' }) : undefined}
+  return <StepCtx.Provider value={narrow && inList && at >= 0 ? { i: at, n: order.length, onGo: k => setPick(order[k]) } : null}><Frame scene={searching || paged ? '' : tab} sub={sub} title={searching ? 'Search' : narrow && pipeTabs.includes(tab) ? 'Pipeline' : TITLE[tab]} bottom={bottom} searching={searching} search={<SearchBox q={sq} setQ={setSq} />} addLabel={tab === 'tasks' ? 'New workflow' : tab === 'stock' ? 'Add a listing' : undefined} onAdd={narrow && tab === 'calls' && cnav.view === 'call' ? undefined : () => tab === 'stock' ? dispatchEvent(new Event('v2addlisting')) : tab === 'tasks' ? dispatchEvent(new Event('v2startflow')) : openAdd(tab === 'calls' ? { kind: 'callback' } : tab === 'appraisal' ? { kind: 'appraisal' } : tab === 'listed' ? { kind: 'listed' } : tab === 'sold' ? { kind: 'sold' } : { kind: 'lead', side: 'seller' })} lead={paged && (stepItems?.length || 0) > 1 ? <RailToggle /> : undefined} onBack={paged ? close : !searching && tab === 'calls' && cnav.view === 'call' ? () => setNav({ view: 'list' }) : undefined}
     actions={searching ? null : paged ? <Stepper i={at} n={order.length} items={stepItems} onGo={k => setPick(order[k])} /> : tab === 'stock' ? <StockFilterButton /> : tab === 'drops' ? (narrow ? null : <DropsBar />) : tab === 'leads' ? <LeadFilterButton leads={leads.data || []} /> : tab === 'calls' ? <CallProgress /> : null}
     side={<><Brand />
       <NavItem icon="phone" label="Calls" on={tab === 'calls'} onClick={() => go('calls')} />
@@ -123,7 +130,8 @@ export default function App() {
     {edit && <ColourEditor onClose={() => setEdit(false)} />}
     {more && <MoreSheet items={moreItems} onClose={() => setMore(false)} />}
     <AddHost allTags={[...new Set((leads.data || []).flatMap(x => x.tags || []))].sort()} onOpenLead={toLead}
-      onDone={w => { if (w === 'callback') refreshCalls(); else { leads.refresh(); if (w !== 'lead') loadPipe(); } }} />
+      onDone={(w, r) => { if (w === 'callback') return refreshCalls(); if (r.demo) leads.put(r.demo as Lead); leads.refresh(); if (w === 'lead') { if (r.id) showAdded(r.id); } else { loadPipe(); if (r.property_id) arrived([`deal-${r.property_id}`]); } }} />
+    <RowTools store={leads} scene={paged || searching ? '' : tab} />
     <TextHost listings={leads.listings} onLater={pid => openLater(pid)} />
     <LaterHost />
     <WorkmailHost /><SmsQRHost />
@@ -142,7 +150,7 @@ export default function App() {
       : paged ? <div data-person="" style={{ height: '100%' }}><PersonPage list={stepItems} at={at} onGo={k => setPick(order[k])} pid={pagePid ?? (isDemo() && lead ? 900 + lead.id : null)} where={dealRow || (lead ? { street_address: lead.address, suburb: lead.suburb } : undefined)}>
           {lead ? <LeadPanel page l={lead} store={leads} ctx={pick.deal} onClose={close} onOpen={id => setPick({ lead: id })} /> : dealRow ? <DealPanel page x={dealRow} store={leads} onClose={close} onLead={toLead} /> : null}</PersonPage></div>
       : tab === 'board' ? leadsGate(<Board store={leads} pick={pick} setPick={setPick} onGo={go} />)
-      : tab === 'leads' ? leadsGate(<LeadsList leads={leads.data || []} open={pick.lead ?? null} setOpen={id => setPick(id == null ? {} : { lead: id })} />)
+      : tab === 'leads' ? leadsGate(<LeadsList store={leads} leads={leads.data || []} open={pick.lead ?? null} setOpen={id => setPick(id == null ? {} : { lead: id })} />)
       : leadsGate(<PipelineList stage={tab} store={leads} pick={pick} setPick={setPick} />)}
   </Frame></StepCtx.Provider>;
 }

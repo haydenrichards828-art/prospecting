@@ -1,5 +1,6 @@
 // Tasks store: one load of templates and workflows. Every change goes to the boards function (the step rules live in
 // the database) and the workflow comes back and is swapped in. The demo runs the same rules here, without a server.
+import { remember } from '../undo';
 import { useEffect, useState } from 'react';
 import { isDemo, isNet, newOp, overlayFlows, queue, send, toast, type Raw } from '../live';
 import { keep, snap } from '../sync';
@@ -84,12 +85,15 @@ async function call(action: string, body: Raw): Promise<Flow | null> {
 
 export async function startFlow(t: Tpl, opt: { name?: string; address?: string; property_id?: number | null; steps?: Step[] }): Promise<Flow | null> {
   const steps = (opt.steps || t.steps).map(({ state: _s, done_at: _d, ready_at: _r, files: _f, reason: _re, ...s }) => s);
-  if (isDemo()) { const f = demoSave({ id: Date.now(), name: opt.name || t.name, icon: t.icon, address: opt.address || null, property_id: opt.property_id || null, template_id: t.id, steps: [], status: 'running', started_at: now(), activity: [{ at: now(), what: 'started' }], files: [] }, steps); put(f); return f; }
-  return call('start', { template_id: t.id, name: opt.name || '', address: opt.address || '', property_id: opt.property_id || null, steps }); }
+  if (isDemo()) { const f = demoSave({ id: Date.now(), name: opt.name || t.name, icon: t.icon, address: opt.address || null, property_id: opt.property_id || null, template_id: t.id, steps: [], status: 'running', started_at: now(), activity: [{ at: now(), what: 'started' }], files: [] }, steps); put(f); remember(() => archiveFlow(B.flows.find(y => y.id === f.id) || f)); return f; }
+  const made = await call('start', { template_id: t.id, name: opt.name || '', address: opt.address || '', property_id: opt.property_id || null, steps }); if (made) remember(() => archiveFlow(B.flows.find(y => y.id === made.id) || made)); return made; }
 
 export async function stepAct(f: Flow, step: string, change: { state?: string; reason?: string; who?: string; note?: string }) {
   const s0 = f.steps.find(x => x.id === step); if (!s0) return;
   if (change.state === 'done' && s0.needs_doc && !(s0.files || []).length) return toast('Attach the file first');
+  // Ctrl Z puts back just what this changed (undo.ts)
+  const back = { ...(change.state ? { state: s0.state || 'open', ...(s0.state === 'stuck' ? { reason: s0.reason } : {}) } : {}), ...(change.who !== undefined ? { who: s0.who || '' } : {}), ...(change.note !== undefined ? { note: s0.note || '' } : {}) };
+  remember(() => { const nf = B.flows.find(y => y.id === f.id); if (nf) return stepAct(nf, step, back); }, false, true);
   {   // shown straight away the way the database will save it; the server's copy replaces it
     const steps = f.steps.map(x => ({ ...x })), s = steps.find(x => x.id === step)!, st = change.state, act: Act[] = [];
     if (st === 'open') { delete s.state; delete s.done_at; delete s.reason; let more = true; while (more) { more = false; for (const x of steps) if (finished(x) && (x.waits || []).some(w => !finished(steps.find(y => y.id === w)!))) { delete x.state; delete x.done_at; more = true; } } }
@@ -100,7 +104,8 @@ export async function stepAct(f: Flow, step: string, change: { state?: string; r
     put(demoSave(f, steps, act)); }
   if (!isDemo()) await call('step', { id: f.id, step, ...change }); }
 
-export async function setSteps(f: Flow, steps: Step[], name?: string) {
+export async function setSteps(f: Flow, steps: Step[], name?: string) { const was = f.steps, wasName = f.name;
+  remember(() => { const nf = B.flows.find(y => y.id === f.id); if (nf) return setSteps(nf, was.map(x => { const y = nf.steps.find(z => z.id === x.id); return y ? { ...x, state: y.state, done_at: y.done_at, reason: y.reason, files: y.files } : x; }), name ? wasName : undefined); }, false, true);
   put(demoSave({ ...f, name: name || f.name }, steps, [{ at: now(), what: 'steps changed' }]));
   if (!isDemo()) await call('set_steps', { id: f.id, steps: steps.map(({ id, name, who, waits, needs_doc, due_days, note, stage, checks, needs_date, date }) => ({ id, name, who, waits, needs_doc, due_days, note, stage, checks, needs_date, date })), name }); }
 

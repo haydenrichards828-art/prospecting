@@ -1,6 +1,7 @@
 // The deal at the top of a person (js/91-standard.js section, 11 Dec: "context is needed if you are in appraisals"):
 // what matters at each stage as tiles, the result buttons (negative left, positive right), where the deal came from, and
 // the appraisal result form (js/39 apprEdit39, set_appraisal). Same requests as the current app.
+import { toBox } from './missed';
 import * as stylex from '@stylexjs/stylex';
 import { DateField } from './datefield';
 import { useEffect, useState } from 'react';
@@ -90,7 +91,7 @@ function ApprForm({ x, p, onClose, onSaved }: { x: Raw; p?: Raw; onClose: () => 
   const [dec, setDec] = useState(x.decide_by || ''), [ddOn, setDdOn] = useState<number | null>(null), [on, setOn] = useState(on0), [busy, setBusy] = useState(false), [bad, setBad] = useState('');
   async function save() { const v: Raw = {};
     for (const [raw, k] of [[low, 'appr_low'], [high, 'appr_high'], [hope, 'expect_price']] as [string, string][]) { const n = raw.trim() ? readMoney(raw.trim()) : null;
-      if (raw.trim() && (n == null || isNaN(n))) { setBad(k); return toast('Type the price like 1.2m or 950k'); } v[k] = n || null; }
+      if (raw.trim() && (n == null || isNaN(n))) { setBad(k); toBox({ appr_low: 'Our price from', appr_high: 'Our price to' }[k] || 'They hope for'); return toast('Type the price like 1.2m or 950k'); } v[k] = n || null; }
     if (v.appr_low && v.appr_high && v.appr_low > v.appr_high) [v.appr_low, v.appr_high] = [v.appr_high, v.appr_low];
     if (!v.appr_high && v.appr_low) v.appr_high = v.appr_low;
     v.decide_by = dec || null; v.appraised_on = on || todayK();

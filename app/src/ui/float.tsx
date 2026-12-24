@@ -6,7 +6,7 @@ import * as stylex from '@stylexjs/stylex';
 import type { StyleXStyles } from '@stylexjs/stylex';
 import type { ReactNode } from 'react';
 import { Popover } from '@base-ui/react/popover';
-import { mo, out } from './motion';
+import { mo, out, useLit } from './motion';
 import { useNarrow } from './stack';
 import { BottomSheet } from './phone';
 
@@ -21,7 +21,7 @@ const f = stylex.create({
 // onOutside: what a click outside does, when that isn't simply closing (the time wheel saves).
 type Q = { title?: string; at: HTMLElement; onClose: () => void; onOutside?: () => void; label: string; width: number; xs?: StyleXStyles; align?: 'start' | 'end' | 'center'; gap?: number; role?: string; stop?: boolean; children: ReactNode };
 // on a phone the same thing comes up from the bottom, full width (24 Dec)
-export function Anchored(q: Q) { return useNarrow() ? <BottomSheet above title={q.title} label={q.label} role={q.role} onClose={q.onClose} onOutside={q.onOutside}>{q.children}</BottomSheet> : <Under {...q} />; }
+export function Anchored(q: Q) { useLit(q.at); return useNarrow() ? <BottomSheet above title={q.title} label={q.label} role={q.role} onClose={q.onClose} onOutside={q.onOutside}>{q.children}</BottomSheet> : <Under {...q} />; }
 function Under({ at, onClose, onOutside, label, width, xs, align = 'start', gap = 4, role, stop, children }: Q) {
   return <Popover.Root open modal onOpenChange={(o, d) => { if (!o) (d.reason === 'outside-press' && onOutside ? onOutside : onClose)(); }}>
     <Popover.Portal><Popover.Positioner anchor={at} side="bottom" align={align} sideOffset={gap} collisionPadding={8} {...stylex.props(f.at)}>

@@ -1,6 +1,9 @@
 // The parts every screen is built from. Each part owns its look; screens pass data, never styles (Linear's lesson:
 // styling from outside a part is how a design drifts). Colours, sizes and spacing come only from tokens.stylex.ts.
-import { edge, mo, out, flow, push, pageChanged } from './motion';
+import { edge, mo, out, flow, push, pageChanged, useLit } from './motion';
+import { useKept } from './keep';
+import { Count } from './count';
+import { ageOf, onDay } from '../live';
 import { Box } from './box';
 import { LOGO } from '../theme';
 import * as stylex from '@stylexjs/stylex';
@@ -64,6 +67,10 @@ const f = stylex.create({
   // or what's on the right of the board would jump. Computers only, a phone has tabs along the bottom instead.
   side: { width: '216px', overflow: 'visible', backgroundColor: color.side, display: 'flex', flexDirection: 'column', padding: space.s3, gap: space.s1, minHeight: 0, transition: { default: 'none', [MOVE]: `width 320ms ${FOLD_SIDE}` } },
   sideMini: { width: '48px' },
+  // folded, and the pointer is at the left edge: the whole sidebar slides out over the page, which doesn't move (its margin
+  // gives back what its width takes)
+  sideOver: { width: '216px', marginRight: '-168px', position: 'relative', zIndex: 60, boxShadow: `12px 0 32px ${color.shade}` },
+  sideCan: { transition: { default: 'none', [MOVE]: `width 320ms ${FOLD_SIDE}, margin-right 320ms ${FOLD_SIDE}, box-shadow 200ms ease-out` } },
   brand: { display: 'flex', alignItems: 'center', gap: '9px', height: '40px', paddingLeft: '5px', fontSize: size.md, fontWeight: 600, marginBottom: space.s3 },   // the logo's middle sits over the icons' middle, the name over their words
   logo: { width: '20px', height: '20px', borderRadius: radius.control, backgroundColor: color.accent, display: 'grid', placeItems: 'center', color: color.onColour },
   nav: { display: 'flex', alignItems: 'center', gap: space.s4, height: '32px', paddingInline: space.s3, borderRadius: radius.control, borderWidth: 0, backgroundColor: { default: 'transparent', ':hover': color.hover }, color: color.text2, fontSize: size.md, fontWeight: 500, cursor: 'pointer', textAlign: 'left', width: '100%', position: 'relative' },
@@ -119,10 +126,20 @@ const f = stylex.create({
   mt: { display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: space.s3, height: '88px', borderWidth: 0, backgroundColor: { default: color.raised, ':hover': color.raised2 }, color: color.text1, fontFamily: 'inherit', fontSize: size.sm, fontWeight: 600, cursor: 'pointer', textAlign: 'center' },
 });
 
-export function Frame({ side, title, children, panel, actions, sub, onBack, onAdd, addLabel = 'Add a person', search, bottom, searching, lead }: { side: ReactNode; title: string; children: ReactNode; panel?: ReactNode; actions?: ReactNode; sub?: ReactNode; lead?: ReactNode; onBack?: () => void; onAdd?: () => void; addLabel?: string; search?: ReactNode; bottom?: ReactNode; searching?: boolean }) {
+export function Frame({ side, title, children, panel, actions, sub, onBack, onAdd, addLabel = 'Add a person', search, bottom, searching, lead, scene = '' }: { scene?: string; side: ReactNode; title: string; children: ReactNode; panel?: ReactNode; actions?: ReactNode; sub?: ReactNode; lead?: ReactNode; onBack?: () => void; onAdd?: () => void; addLabel?: string; search?: ReactNode; bottom?: ReactNode; searching?: boolean }) {
   const narrow = useNarrow(), [find, setFind] = useState(false), open = find || !!searching, was = useRef(title);
   if (was.current !== title) { was.current = title; pageChanged(); }   // a panel that comes or goes with the page doesn't slide
   const [mini, setMiniS] = useState(() => { try { return localStorage.getItem('dp_mini') === '1'; } catch { return false; } });
+  // which screen is showing, so its list is where you left it when you come back ('' starts at the top)
+  const kept = useKept(scene);
+  const [over, setOver] = useState(false), wait = useRef(0);
+  useEffect(() => { if (!mini || narrow) { setOver(false); return; }
+    // resting at the very edge, not passing over it on the way out of the window
+    const mv = (e: PointerEvent) => { if (e.pointerType !== 'mouse' || e.buttons) return; if (e.clientX <= 3) { if (!wait.current) wait.current = window.setTimeout(() => setOver(true), 90); } else if (wait.current) { clearTimeout(wait.current); wait.current = 0; } };
+    const off = () => { clearTimeout(wait.current); wait.current = 0; }, key = (e: KeyboardEvent) => { if (e.key === 'Escape') setOver(false); };
+    document.addEventListener('pointermove', mv, { passive: true }); document.documentElement.addEventListener('pointerleave', off); document.addEventListener('keydown', key);
+    return () => { off(); document.removeEventListener('pointermove', mv); document.documentElement.removeEventListener('pointerleave', off); document.removeEventListener('keydown', key); }; }, [mini, narrow]);
+  const gone = useRef(0), leave = () => { clearTimeout(gone.current); gone.current = window.setTimeout(() => setOver(false), 160); }, stay = () => clearTimeout(gone.current), folded = mini && !over;
   const shut = () => { setFind(false); (document.activeElement as HTMLElement)?.blur(); dispatchEvent(new Event('v2clearsearch')); };
   useLayer(narrow && open, shut);   // the phone's back leaves the search
   // focused in the same tap (flushSync), or an iPhone won't bring the keyboard up
@@ -135,26 +152,27 @@ export function Frame({ side, title, children, panel, actions, sub, onBack, onAd
               {onAdd && <BarButton icon="plus" px={22} label={addLabel} onClick={onAdd} />}</>}
         </header>
         {sub && !open && <div {...stylex.props(f.subN)}>{sub}</div>}
-        <div {...stylex.props(f.body)}>{children}</div></main>
+        <div ref={kept} {...stylex.props(f.body)}>{children}</div></main>
       {bottom}{panel}</div>; }
   const head = <header {...stylex.props(f.head)}>{lead}{onBack ? <h1 {...stylex.props(f.title)}><Back onClick={onBack} label={'Back: ' + title}>{title}</Back></h1> : <h1 {...stylex.props(f.title)}>{title}</h1>}
       {actions}{search || <div {...stylex.props(f.search)}><Icon name="search" px={14} />Search everything</div>}
       <button {...stylex.props(f.addBtn)} aria-label={addLabel} data-tip={addLabel} onClick={onAdd}><Icon name="plus" /></button></header>;
   return <div {...stylex.props(f.app)}>
-    <nav ref={flow} data-to={mini ? 48 : 216} {...stylex.props(f.side, mini && f.sideMini)}><Mini.Provider value={{ mini, setMini: (v: boolean) => { dispatchEvent(new CustomEvent('v2fold', { detail: v ? 168 : 0 })); setMiniS(v); try { localStorage.setItem('dp_mini', v ? '1' : ''); } catch { /* */ } } }}>{side}</Mini.Provider></nav>
-    <main {...stylex.props(f.main)}>{head}<div {...edge(stylex.props(f.body))}>{children}</div></main>
+    <nav ref={flow} data-to={folded ? 48 : 216} onPointerLeave={over ? leave : undefined} onPointerEnter={over ? stay : undefined} {...stylex.props(f.side, mini && f.sideCan, folded && f.sideMini, mini && over && f.sideOver)}><Mini.Provider value={{ mini: folded, real: mini, setMini: (v: boolean) => { dispatchEvent(new CustomEvent('v2fold', { detail: v ? 168 : 0 })); setMiniS(v); try { localStorage.setItem('dp_mini', v ? '1' : ''); } catch { /* */ } } }}>{side}</Mini.Provider></nav>
+    <main {...stylex.props(f.main)}>{head}<div ref={kept} {...edge(stylex.props(f.body))}>{children}</div></main>
     {panel}
   </div>;
 }
 // the tabs along the bottom on a phone, and More with everything else as a grid of tiles
 export const BottomTabs = ({ items }: { items: { icon: string; label: string; on?: boolean; count?: number; onClick: () => void }[] }) =>
-  <nav {...stylex.props(f.tabs)} data-kb-hide="" aria-label="Pages">{items.map(x => <button key={x.label} {...stylex.props(f.tab, x.on && f.tabOn)} aria-current={x.on ? 'page' : undefined} onClick={x.onClick}><span {...stylex.props(f.tabIc, x.on && f.tabIcOn)}><Icon name={x.icon} px={20} />{!!x.count && <span {...stylex.props(f.tabN)} aria-label={`${x.count} need you`}>{x.count}</span>}</span><span>{x.label}</span></button>)}</nav>;
+  <nav {...stylex.props(f.tabs)} data-kb-hide="" aria-label="Pages">{items.map(x => <button key={x.label} {...stylex.props(f.tab, x.on && f.tabOn)} aria-current={x.on ? 'page' : undefined} onClick={x.onClick}><span {...stylex.props(f.tabIc, x.on && f.tabIcOn)}><Icon name={x.icon} px={20} />{x.count != null && <Count still n={x.count} xs={f.tabN} label={`${x.count} need you`} />}</span><span>{x.label}</span></button>)}</nav>;
 export function MoreSheet({ items, onClose }: { items: { icon: string; label: string; on?: boolean; onClick: () => void }[]; onClose: () => void }) {
   const big = items.slice(0, 6), rest = items.slice(6);
   return <Sheet title="More" onClose={onClose}><div {...stylex.props(f.more)}>{big.map(x => <button key={x.label} {...stylex.props(f.mt, x.on && f.mtOn)} onClick={() => { onClose(); x.onClick(); }}><span {...stylex.props(f.mtIc, x.on && f.mtIcOn)}><Icon name={x.icon} px={22} /></span><span>{x.label}</span></button>)}</div>
     {rest.map(x => <button key={x.label} {...stylex.props(f.mrow)} onClick={() => { onClose(); x.onClick(); }}><Icon name={x.icon} px={18} />{x.label}</button>)}</Sheet>; }
 // the sidebar can fold to icons only (Hayden, 13 Dec); the button by the name folds and unfolds it
-const Mini = createContext<{ mini: boolean; setMini: (v: boolean) => void }>({ mini: false, setMini: () => {} });
+// mini: showing icons only right now. real: folded, even while it's out over the page (then the button at the bottom keeps it open)
+const Mini = createContext<{ mini: boolean; real: boolean; setMini: (v: boolean) => void }>({ mini: false, real: false, setMini: () => {} });
 export const Brand = () => { const { mini } = useContext(Mini);
   return <div {...stylex.props(f.brand)}><Logo /><span {...stylex.props(f.navLab, mini && f.labOff)}>Prospect</span></div>; };
 // the Prospect logo, the same drawing as the current app (js/05 LOGO2): a house in a speech bubble
@@ -163,9 +181,9 @@ export const Logo = ({ px = 22 }: { px?: number }) => <svg width={px} height={px
   <rect x="15.3" y="5.3" width="1.7" height="3.4" rx=".4" fill={LOGO.white} /><path d="M5.8 9.9 12 5l6.2 4.9" fill="none" stroke={LOGO.white} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
   <path d="M6.9 9.4 12 5.4l5.1 4v6.3H6.9z" fill={LOGO.white} /><path d="M10.5 15.7v-4a.4.4 0 0 1 .4-.4h2.2a.4.4 0 0 1 .4.4v4z" fill={LOGO.blue} /></svg>;
 // at the bottom of the sidebar (Hayden, 13 Dec): fold to icons only, or open again
-export const MiniToggle = () => { const { mini, setMini } = useContext(Mini);
-  return <button {...stylex.props(f.nav)} onClick={() => setMini(!mini)} aria-label={mini ? 'Show the sidebar' : 'Icons only'} data-tip={mini ? 'Show the sidebar' : 'Icons only'} data-tip-side="right">
-    <span {...stylex.props(f.miniArrow, mini && f.miniArrowOn)}><Icon name="left" /></span><span {...stylex.props(f.navLab, mini && f.labOff)}>Icons only</span></button>; };
+export const MiniToggle = () => { const { mini, real, setMini } = useContext(Mini);
+  return <button {...stylex.props(f.nav)} onClick={() => setMini(!real)} aria-label={real ? 'Show the sidebar' : 'Icons only'} data-tip={real ? 'Show the sidebar' : 'Icons only'} data-tip-side="right">
+    <span {...stylex.props(f.miniArrow, real && f.miniArrowOn)}><Icon name="left" /></span><span {...stylex.props(f.navLab, mini && f.labOff)}>{real && !mini ? 'Keep it open' : 'Icons only'}</span></button>; };
 // shut / onToggle: a parent with sub pages (Pipeline) gets an arrow that folds them away
 // fly: with the sidebar on icons only, hovering this shows its sub pages beside it (Hayden, 14 Dec: Leads, Appraisals and
 // Listings must still be one move away)
@@ -189,7 +207,7 @@ const withClass = (p: { className?: string }, c: string) => ({ ...p, className: 
 const NavBtn = ({ icon, label, on, sub, onClick, shut, onToggle, count, mini, tip = true }: { icon?: string; label: string; on?: boolean; sub?: boolean; onClick?: () => void; shut?: boolean; onToggle?: () => void; count?: number; mini: boolean; tip?: boolean }) => {
   return <button {...stylex.props(f.nav, sub && f.navSub, on && f.navOn)} onClick={onClick} aria-current={on ? 'page' : undefined} aria-label={mini ? label : undefined} data-tip={mini && tip ? label : undefined} data-tip-side="right" data-tip-slow="">
     {icon && <i {...stylex.props(f.navIc)}><Icon name={icon} /></i>}<span {...stylex.props(f.navLab, mini && f.labOff)}>{label}</span>
-    {!!count && <span {...stylex.props(f.navCount, mini && f.navCountMini)} aria-label={`${count} need you`}>{count}</span>}
+    {count != null && <Count still n={count} xs={[f.navCount, mini && f.navCountMini]} label={`${count} need you`} />}
     {onToggle && <span role="button" tabIndex={mini ? -1 : 0} aria-label={shut ? `Show ${label} pages` : `Hide ${label} pages`} aria-expanded={!shut} {...stylex.props(f.chevBtn, shut && f.chevShut, mini && f.labOff)}
       onClick={e => { e.stopPropagation(); onToggle(); }} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); onToggle(); } }}><Icon name="down" px={14} /></span>}</button>; };
 export const Grow = () => <div {...stylex.props(f.grow)} />;
@@ -282,14 +300,14 @@ export const StepCtx = createContext<{ i: number; n: number; onGo: (k: number) =
 export const TopChip = ({ icon, label, value, onClick }: { icon: string; label: string; value: string; onClick: (el: HTMLElement) => void }) => useNarrow() ? <button {...stylex.props(p.chipN)} onClick={e => onClick(e.currentTarget)} aria-haspopup="dialog" aria-label={`${label}: ${value}`}><span {...stylex.props(p.chipIc)}><Icon name={icon} px={18} /></span><span {...stylex.props(p.chipW)}><span {...stylex.props(p.chipL)}>{label}</span><span {...stylex.props(p.chipV)}>{value}</span></span></button> :
   <button {...stylex.props(p.chip)} onClick={e => onClick(e.currentTarget)} aria-haspopup="dialog" aria-label={`${label}: ${value}`}>{label} <span {...stylex.props(p.chipVal)}>{value}</span></button>;
 export type TopActs = { onStatus?: (el: HTMLElement) => void; onRole?: (el: HTMLElement) => void; onFollowUp?: (el: HTMLElement) => void; onTag?: (el: HTMLElement) => void; onRemoveTag?: (t: string) => void; extra?: ReactNode };
-export function PanelTop({ name, role, status, statusColor, address, spoke, phone, followUp, tags, onClose, tools, acts = {}, noClose, mid, shot, facts = true }: { mid?: ReactNode; shot?: ReactNode; facts?: boolean; name: string; role: string; status: string; statusColor: string; address: string; spoke: string; phone: string; followUp?: string; tags?: string[]; onClose: () => void; tools?: ReactNode; acts?: TopActs; noClose?: boolean }) {
+export function PanelTop({ name, role, status, statusColor, address, spoke, spokeAt, phone, followUp, tags, onClose, tools, acts = {}, noClose, mid, shot, facts = true }: { mid?: ReactNode; shot?: ReactNode; facts?: boolean; name: string; role: string; status: string; statusColor: string; address: string; spoke: string; spokeAt?: string; phone: string; followUp?: string; tags?: string[]; onClose: () => void; tools?: ReactNode; acts?: TopActs; noClose?: boolean }) {
   const tel = phone.split(/\s*[,/;]\s*/)[0].replace(/[^\d+]/g, ''), narrow = useNarrow(), step = useContext(StepCtx), topRef = useRef<HTMLDivElement>(null), nameRef = useNameInBar(name);
   useEffect(() => { topRef.current?.closest('[data-page-body]')?.scrollTo(0, 0); }, [step?.i]);
   if (narrow) { const kind = role === 'Seller' ? 'seller' : role === 'Buyer' ? 'buyer' : role === 'Buying and selling' ? 'both' : 'plain';
     return <div ref={topRef} {...stylex.props(p.topN)}>
       <InBar>{step && step.n > 1 && step.i >= 0 && <><BarButton icon="upc" label="Previous person" disabled={step.i <= 0} onClick={() => step.onGo(step.i - 1)} /><BarButton icon="down" label="Next person" disabled={step.i >= step.n - 1} onClick={() => step.onGo(step.i + 1)} /></>}{tools}</InBar>
       <div {...stylex.props(p.headP)}><div {...stylex.props(p.whoP)}><h2 ref={nameRef} {...stylex.props(p.nameN)}>{name}</h2>
-      <div {...stylex.props(p.whereN)}>{address && <span>{address}</span>}{spoke && <span {...stylex.props(p.faint)}>{spoke}</span>}</div></div>{shot}</div>
+      <div {...stylex.props(p.whereN)}>{address && <span>{address}</span>}{spoke && <span {...stylex.props(p.faint)}><Spoke txt={spoke} at={spokeAt} /></span>}</div></div>{shot}</div>
       <div ref={flow} {...stylex.props(p.tagsN)}>
         <button data-hit="" {...stylex.props(p.tagN)} onClick={e => acts.onStatus?.(e.currentTarget)} aria-haspopup="menu" aria-label={`Stage: ${status}. Change`}><i {...stylex.props(p.dot(statusColor))} />{status}</button>
         <button data-hit="" {...stylex.props(p.tagN)} onClick={e => acts.onRole?.(e.currentTarget)} aria-haspopup="menu" aria-label={`Role: ${role}. Change`}><i {...stylex.props(g.dot, g[kind], p.dotN)} />{role}</button>
@@ -307,7 +325,7 @@ export function PanelTop({ name, role, status, statusColor, address, spoke, phon
       {/* stage first, then the tags (role and their own), then + to add one (Hayden, 14 Dec) */}
       {(tags || []).map(t => <button key={t} {...stylex.props(p.bare)} aria-label={`Tag ${t}. Change tags`} onClick={e => acts.onTag?.(e.currentTarget)}><Tag kind="own">{t}</Tag></button>)}
       <button {...stylex.props(p.tag, p.stBtn, p.tagAdd)} onClick={e => acts.onTag?.(e.currentTarget)} aria-haspopup="dialog" aria-label="Add a tag"><Icon name="plus" px={12} />Tag</button></div>
-    <span {...stylex.props(p.sub)}>{address}</span><span {...stylex.props(p.faint)}>{spoke}</span>
+    <span {...stylex.props(p.sub)}>{address}</span><span {...stylex.props(p.faint)}><Spoke txt={spoke} at={spokeAt} /></span>
     <div {...stylex.props(p.chips)}>
       <button {...stylex.props(p.chip)} onClick={e => acts.onFollowUp?.(e.currentTarget)} aria-haspopup="dialog">Follow up <span {...stylex.props(p.chipVal)}>{followUp || 'Set a date'}</span></button>
       {acts.extra}
@@ -442,7 +460,7 @@ const hb = stylex.create({
   wrap: { position: 'relative', display: 'flex' }, on: { position: 'absolute', top: '10px', right: '9px', width: '7px', height: '7px', borderRadius: '50%', backgroundColor: color.accentText },
 });
 export const HeadButton = ({ icon, label, main, count, onClick }: { icon: string; label: string; main?: boolean; count?: number; onClick?: (el: HTMLElement) => void }) => useNarrow() ? <span {...stylex.props(hb.wrap)}><BarButton icon={icon} label={count ? `${label}, ${count} on` : label} on={!!count} onClick={el => onClick?.(el)} />{count ? <i {...stylex.props(hb.on)} /> : null}</span> :
-  <button {...stylex.props(hb.btn, main && hb.main)} onClick={onClick ? e => onClick(e.currentTarget) : undefined}><Icon name={icon} px={14} />{label}{count ? <span {...stylex.props(hb.n)}>{count}</span> : null}</button>;
+  <button {...stylex.props(hb.btn, main && hb.main)} onClick={onClick ? e => onClick(e.currentTarget) : undefined}><Icon name={icon} px={14} />{label}{count ? <span data-n="" {...stylex.props(hb.n)}>{count}</span> : null}</button>;
 
 // ---- a lead row: everything the current app shows (Hayden, 12 Dec: one line rows dropped the notes, tags and photo) ----
 const lr = stylex.create({
@@ -461,14 +479,16 @@ const lr = stylex.create({
   two: { display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden', lineHeight: 1.4 },
   meta: { color: color.text3, fontSize: size.xs, fontVariantNumeric: 'tabular-nums' },
   when: { color: color.text3, fontSize: size.xs, fontWeight: 600, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap', marginRight: space.s3 },
-  late: { color: color.lateText }, today: { color: color.accentText }, do: { color: color.text1 },
+  late: { color: color.lateText }, today: { color: color.accentText }, do: { color: color.text1 }, warm: { color: color.warnText }, old: { color: color.lateText },
 });
-export type LeadRowData = { name: string; tag: TagKind; tagLabel: string; tags?: string[]; status?: string; send?: number; place: string; photo?: string; about?: string; meta: string;
+export type LeadRowData = { name: string; tag: TagKind; tagLabel: string; tags?: string[]; status?: string; send?: number; place: string; photo?: string; about?: string; meta?: string; spoke?: string; spokeAt?: string; noteIso?: string;
   next: string; when?: string; tone?: 'late' | 'today'; noteAt?: string; note?: string };
 const leadDots = (d: LeadRowData): { kind: TagDot; label: string }[] => [{ kind: d.tag, label: d.tagLabel }, ...(d.status ? [{ kind: 'plain' as const, label: d.status }] : []), ...(d.send ? [{ kind: 'buyer' as const, label: d.send === 1 ? '1 home to send' : `${d.send} homes to send` }] : []), ...(d.tags || []).map(t => ({ kind: 'own' as const, label: t }))];
 export const LeadHead = ({ wide }: { wide: boolean }) => useNarrow() ? null :
   <div {...stylex.props(lr.cols, wide ? lr.four : lr.three, l.colHead)}><span>Lead</span>{wide && <span {...stylex.props(lr.hideN)}>About them</span>}<span>Next</span><span {...stylex.props(lr.hideN)}>Last note</span></div>;
-export const LeadRow = ({ d, edge, on, wide, onClick, row }: { d: LeadRowData; edge?: string; on?: boolean; wide: boolean; onClick: () => void; row?: string }) => useNarrow()
+// how long since you spoke, with the day it was when you point at it; the words warm up the longer it's been (Hayden, 25 Dec, from Linear's list)
+export const Spoke = ({ txt, at }: { txt?: string; at?: string }) => { if (!txt) return null; const a = ageOf(at); return <span data-tip={onDay(at) || undefined} data-age={a} {...stylex.props(a === 'warm' && lr.warm, a === 'old' && lr.old)}>{txt}</span>; };
+export const LeadRow = ({ d, edge, on, wide, onClick, row }: { d: LeadRowData; edge?: string; on?: boolean; wide: boolean; onClick: (e?: React.MouseEvent) => void; row?: string }) => useNarrow()
   ? <PRow row={row} name={d.name} on={on} photo={d.photo} onClick={onClick} right={<>{d.when && <>{d.when} </>}<span {...stylex.props(lr.do)}>{d.next}</span></>} tone={d.tone === 'today' ? 'today' : undefined} sub={d.place}
       end={<Dots items={leadDots(d)} />} /> :
   <button data-row={row} {...stylex.props(lr.cols, wide ? lr.four : lr.three, lr.row, edge ? l.edge(edge) : null, on && lr.on)} onClick={onClick}>
@@ -476,9 +496,9 @@ export const LeadRow = ({ d, edge, on, wide, onClick, row }: { d: LeadRowData; e
       <span {...stylex.props(lr.stack)}><span {...stylex.props(lr.name)}>{d.name}</span>
         <span {...stylex.props(lr.dim)}>{d.place}</span>
         <TagRow items={leadDots(d)} /></span></span>
-    {wide && <span {...stylex.props(lr.stack, lr.hideN)}>{d.about && <span {...stylex.props(lr.two)}>{d.about}</span>}<span {...stylex.props(lr.meta)}>{d.meta}</span></span>}
+    {wide && <span {...stylex.props(lr.stack, lr.hideN)}>{d.about && <span {...stylex.props(lr.two)}>{d.about}</span>}<span {...stylex.props(lr.meta)}>{d.meta}{d.meta && d.spoke ? ' · ' : ''}<Spoke txt={d.spoke} at={d.spokeAt} /></span></span>}
     <span {...stylex.props(lr.stack)}><b>{d.next}</b>{d.when && <span {...stylex.props(lr.meta, d.tone === 'late' && lr.late, d.tone === 'today' && lr.today)}>{d.when}</span>}</span>
-    <span {...stylex.props(lr.two, lr.hideN)}>{d.noteAt && <span {...stylex.props(lr.when)}>{d.noteAt}</span>}{d.note || ''}</span>
+    <span {...stylex.props(lr.two, lr.hideN)}>{d.noteAt && <span data-tip={onDay(d.noteIso) || undefined} {...stylex.props(lr.when)}>{d.noteAt}</span>}{d.note || ''}</span>
   </button>;
 
 // ---- loading and empty (Hayden's pick A: grey blocks in the shape of the content; one bold line and one blue button) ----
@@ -488,7 +508,8 @@ const le = stylex.create({
   emptyLine: { fontSize: size.md, fontWeight: 600, color: color.text1 },
   emptyBtn: { height: '40px', paddingInline: space.s5, borderWidth: 0, borderRadius: radius.control, backgroundColor: { default: color.accent, ':hover': color.accentHover }, color: color.onColour, fontSize: size.sm, fontWeight: 600, cursor: 'pointer' },
 });
-export const Skeleton = ({ rows }: { rows: number }) => <div aria-busy="true">{Array.from({ length: rows }, (_, i) => <div key={i} {...stylex.props(le.skel)} />)}</div>;
+export const Skeleton = ({ rows }: { rows: number }) => <div aria-busy="true">{Array.from({ length: rows }, (_, i) => <div key={i} {...sweep(stylex.props(le.skel), i)} />)}</div>;
+export const sweep = (p: { className?: string }, i = 0) => ({ ...p, className: ((p.className || '') + ' sweep').trim(), style: { '--i': i } as React.CSSProperties });   // base.css: anything still loading
 export const Empty = ({ line, action, onClick }: { line: string; action: string; onClick?: () => void }) =>
   <div {...stylex.props(le.empty)}><span {...stylex.props(le.emptyLine)}>{line}</span><button {...stylex.props(le.emptyBtn)} onClick={onClick}>{action}</button></div>;
 
@@ -529,11 +550,16 @@ const mn = stylex.create({
 export type MenuItem = { v: string; label: string; dot?: string; on?: boolean };
 // 16 Dec: built on Base UI's Menu (arrow keys, typing a letter to jump, Escape, focus back to the button, flipping above
 // when there's no room below, never cut off at the screen edge), in Prospect's own look
+// 1 to 9 picks that one down (Hayden, 25 Dec, from Linear's list). Nothing on screen says so; a list with a number at the start of
+// its own words keeps typing to jump. The row lights as it goes, so you see which one you got.
+export const byNumber = (labels: string[], pick: (i: number) => void) => (e: React.KeyboardEvent<HTMLElement>) => { if (!/^[1-9]$/.test(e.key) || e.metaKey || e.ctrlKey || e.altKey || (e.target as HTMLElement).closest('input,textarea') || labels.some(l => l.startsWith(e.key))) return;
+  const i = +e.key - 1; if (i >= labels.length) return; e.preventDefault(); e.stopPropagation(); e.currentTarget.querySelectorAll('[role^="menuitem"]')[i]?.setAttribute('data-press', 'lit'); pick(i); };
 export function Menu({ at, items, onPick, onClose }: { at: HTMLElement; items: MenuItem[]; onPick: (v: string) => void; onClose: () => void }) {
+  useLit(at);
   if (useNarrow()) return <PhoneMenu items={items} onPick={onPick} onClose={onClose} label={at.getAttribute('aria-label')?.replace(/[:.].*$/, '') || undefined} />;
   return <BMenu.Root open onOpenChange={o => { if (!o) onClose(); }}>
     <BMenu.Portal><BMenu.Positioner anchor={at} side="bottom" align="start" sideOffset={4} collisionPadding={8} {...stylex.props(mn.at)}>
-      <BMenu.Popup ref={out.pop} {...stylex.props(mn.menu, mo.pop)}>
+      <BMenu.Popup ref={out.pop} onKeyDownCapture={byNumber(items.map(x => x.label), i => onPick(items[i].v))} {...stylex.props(mn.menu, mo.pop)}>
         {items.map(x => <BMenu.Item key={x.v} closeOnClick={false} {...stylex.props(mn.item, x.on && mn.on)} onClick={() => onPick(x.v)}>{x.dot && <i {...stylex.props(mn.dot(x.dot))} />}{x.label}</BMenu.Item>)}
       </BMenu.Popup></BMenu.Positioner></BMenu.Portal></BMenu.Root>;
 }

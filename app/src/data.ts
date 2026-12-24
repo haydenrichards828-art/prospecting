@@ -30,7 +30,7 @@ export type Note = { id?: number; at: string; iso?: string; body: string; files?
 export type Lead = {
   id: number; name: string; role: 'Seller' | 'Buyer' | 'Buying and selling' | 'Investor' | 'Past client' | 'Other'; address: string; suburb: string; phone: string;
   about: string; next: string; when?: string; group: 'Overdue' | 'Today' | 'Next 7 days' | 'Later' | 'No date';
-  noteAt?: string; note?: string; spoke: string; tags?: string[]; photo?: string; temperature?: string; buy?: import('./ui/parts').Buy; status?: string; stage?: string; home?: boolean; send?: number; notes?: Note[]; sortKey?: string; followUp?: string; timeframe?: string; motivation?: string; theirPrice?: string; wants?: string;
+  noteAt?: string; noteIso?: string; note?: string; spoke: string; spokeAt?: string; tags?: string[]; photo?: string; temperature?: string; buy?: import('./ui/parts').Buy; status?: string; stage?: string; home?: boolean; send?: number; notes?: Note[]; sortKey?: string; followUp?: string; timeframe?: string; motivation?: string; theirPrice?: string; wants?: string;
 };
 const BASE: Lead[] = [
   { id: 1, name: 'Grace Holloway', role: 'Seller', address: '9 Cliff Pde', suburb: 'Thirroul', phone: '0491 572 101', about: 'Consolidating assets, moving in with her partner in Sydney', next: 'Book appraisal', when: '3 days late', group: 'Overdue',
@@ -63,4 +63,6 @@ const extra: Lead[] = Array.from({ length: 34 }, (_, i) => {
 // each made up lead's last note as a real note with an id, so the demo shows the same note buttons as real leads
 export const DEAL_LEADS: Lead[] = DEALS.map(d => ({ id: 500 + d.id, name: d.name, role: d.role, address: d.address, suburb: d.suburb, phone: d.phone, about: '', next: d.next, when: d.nextWhen, group: d.group,
   spoke: d.spoke, status: d.status, stage: ({ 'Appraisal booked': 'Appraisal Booked', 'Appraisal done': 'Appraisal', Listed: 'Listed', Sold: 'Sold' } as Record<string, string>)[d.status] || 'Lead', timeframe: d.timeframe, motivation: d.motivation, theirPrice: d.theirPrice, notes: d.note ? [{ id: d.id * 100, at: d.noteAt || '', body: d.note }] : [] }));
-export const LEADS: Lead[] = [...BASE, ...extra].map(l => ({ ...l, notes: l.notes ?? (l.note ? [{ id: l.id * 100, at: l.noteAt || '', body: l.note }] : []) }));
+// "Spoke 3 months ago" as a day, so the demo's dates and colours work the way real ones do
+const spokeDay = (s: string) => { const m = s.match(/(\d+) (day|week|month)/), n = /today/.test(s) ? 0 : /yesterday/.test(s) ? 1 : m ? +m[1] * ({ day: 1, week: 7, month: 30.4 } as Record<string, number>)[m[2]] : NaN; return isNaN(n) ? undefined : new Date(Date.now() - n * 864e5).toISOString().slice(0, 10); };
+export const LEADS: Lead[] = [...BASE, ...extra].map(l => ({ ...l, spokeAt: spokeDay(l.spoke), notes: l.notes ?? (l.note ? [{ id: l.id * 100, at: l.noteAt || '', body: l.note }] : []) }));

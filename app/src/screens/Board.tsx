@@ -5,6 +5,9 @@
 // move them along; the requests are the current app's, word for word.
 import { land } from '../ui/leave';
 import { carry, edge, flow, EASE, type Carry } from '../ui/motion';
+import { edgeScroll } from '../ui/drag';
+import { holdScroll, useStay } from '../ui/keep';
+import { Marked } from '../ui/marked';
 import * as stylex from '@stylexjs/stylex';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { color, size, space, radius } from '../tokens.stylex';
@@ -88,10 +91,10 @@ const fit = (el: HTMLElement) => { const all = lists(el); all.forEach(x => x.sty
   all.forEach(x => x.style.setProperty('--card-h', ch)); };
 const fitObs = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(es => es.forEach(e => fit(e.target as HTMLElement))) : null;
 const fitMut = typeof MutationObserver !== 'undefined' ? new MutationObserver(ms => new Set(ms.map(m => m.target as HTMLElement)).forEach(fit)) : null;
-const fitCards = (el: HTMLDivElement | null) => { if (!el) return; fitObs?.observe(el); fitMut?.observe(el, { childList: true }); const end = flow(el); return () => { fitObs?.unobserve(el); end?.(); }; };   // cards glide as others come and go
+const fitCards = (el: HTMLDivElement | null) => { if (!el) return; fitObs?.observe(el); fitMut?.observe(el, { childList: true }); const end = flow(el), kept = holdScroll(el, 'board:' + el.closest<HTMLElement>('[data-col]')?.dataset.col); return () => { fitObs?.unobserve(el); end?.(); kept(); }; };   // cards glide as others come and go
 export function Board({ store, pick, setPick, onGo }: { store: LeadStore; pick: Pick; setPick: (p: Pick) => void; onGo: (tab: 'leads' | 'appraisal' | 'listed') => void }) {
   const pipe = usePipe(), [askNode, ask] = useAsk();
-  const [q, setQ] = useState<Record<K, string>>({ ld: '', ap: '', ls: '' }), [qOpen, setQOpen] = useState<Record<K, boolean>>({ ld: false, ap: false, ls: false });
+  const [q, setQ] = useStay<Record<K, string>>('board:q', { ld: '', ap: '', ls: '' }), [qOpen, setQOpen] = useState<Record<K, boolean>>({ ld: false, ap: false, ls: false });   // what you searched is still there when you come back
   const [sorts, setSorts] = useState<Record<string, string>>(SORTS), [menu, setMenu] = useState<{ k: K; at: HTMLElement } | null>(null);
   useEffect(() => { loadPipe(); }, []);
   const people = useMemo(() => [...(store.data || []), ...store.more], [store.data, store.more]);
@@ -151,7 +154,7 @@ export function Board({ store, pick, setPick, onGo }: { store: LeadStore; pick: 
     const put = () => { const r = el.getBoundingClientRect(); rs.setProperty('--pop-l', r.left + 'px'); rs.setProperty('--pop-t', r.top + 'px'); rs.setProperty('--pop-r', innerWidth - r.right + 'px'); rs.setProperty('--pop-b', innerHeight - r.bottom + 'px'); };
     put(); const ro = new ResizeObserver(put); ro.observe(el); addEventListener('resize', put); return () => { ro.disconnect(); removeEventListener('resize', put); ['--pop-l', '--pop-t', '--pop-r', '--pop-b'].forEach(v => rs.removeProperty(v)); }; }, [kOpen]);
   // (HAY-111) search lives in the column's top bar: the title stays, the box fills the space beside it (on a phone Sort and + step aside while searching)
-  const finding = (k: K) => qOpen[k] || !!q[k], shut = (k: K) => { setQ(o => ({ ...o, [k]: '' })); setQOpen(o => ({ ...o, [k]: false })); };
+  const finding = (k: K) => qOpen[k] || !!q[k], shut = (k: K) => { setQ({ ...q, [k]: '' }); setQOpen(o => ({ ...o, [k]: false })); };
   const COLS: [K, string, string, string][] = [['ld', 'Leads', 'Find a lead', 'lead'], ['ap', 'Appraisals', 'Find an appraisal', 'appraisal'], ['ls', 'Listings', 'Find a listing', 'listed']];
   const HEAD: Record<K, [string, 'hLead' | 'hWin' | 'hLater']> = { ld: ['user', 'hLead'], ap: ['house', 'hWin'], ls: ['star', 'hLater'] };
   return <div {...stylex.props(b.board, !!kOpen && b.boardOpen)}>
@@ -170,7 +173,7 @@ export function Board({ store, pick, setPick, onGo }: { store: LeadStore; pick: 
           {/* no + per column: the + at the top adds anything (Hayden, 14 Dec) */}
         </div>
         <div ref={fitCards} data-fit {...edge(stylex.props(b.list))}>
-          {list.map(c => <CardView key={c.k + c.id} c={c} on={c.k === 'ld' ? pick.lead === c.id && !pick.deal : pick.deal === c.id} lifted={drag.card === c} onOpen={() => { if (!drag.justDropped()) open(c); }} onDown={e => drag.down(e, c)} />)}
+          {list.map(c => <CardView key={c.k + c.id} c={c} q={q[k]} on={c.k === 'ld' ? pick.lead === c.id && !pick.deal : pick.deal === c.id} lifted={drag.card === c} onOpen={() => { if (!drag.justDropped()) open(c); }} onDown={e => drag.down(e, c)} />)}
           {!list.length && <p {...stylex.props(b.none)}>{q[k] ? 'No one matches' : 'Nothing here yet'}</p>}
         </div>
       </section>; })}
@@ -184,12 +187,12 @@ export function Board({ store, pick, setPick, onGo }: { store: LeadStore; pick: 
 // HAY-147 (Hayden: make this cleaner): rows flat on the page with a line under each, like Settings; the name has the
 // whole first line (tags no longer squeeze it to "Jacqui ..."); tags sit quiet on the right with what's next, lined up
 // row to row; the house photo is flush to the right edge, so every name starts at the same place with or without one.
-function CardView({ c, on, lifted, ghost, onOpen, onDown }: { c: Card; on?: boolean; lifted?: boolean; ghost?: boolean; onOpen?: () => void; onDown?: (e: React.PointerEvent) => void }) {
+function CardView({ c, q, on, lifted, ghost, onOpen, onDown }: { c: Card; q?: string; on?: boolean; lifted?: boolean; ghost?: boolean; onOpen?: () => void; onDown?: (e: React.PointerEvent) => void }) {
   const tags = [...(c.role ? [{ kind: tagOf(c.role), label: c.role }] : []), ...(c.lead?.tags || []).map(t => ({ kind: 'own' as const, label: t }))];
   const [pic, setPic] = useState(!!c.photo);
   return <div data-row={c.k === 'ld' ? `lead-${c.id}` : `deal-${c.id}${c.r?.id ? ' lead-' + c.r.id : ''}`} role="button" tabIndex={0} aria-label={`${c.name}, ${c.addr}${c.role ? ', ' + c.role : ''}`} {...stylex.props(b.card, c.tone === 'od' && b.late, c.tone === 'td' && b.today, on && b.on, lifted && b.src, ghost && b.ghost, pic && b.withPic)}
     onClick={onOpen} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onOpen?.(); } }} onPointerDown={onDown}>
-    <span {...stylex.props(b.stack)}><span {...stylex.props(b.name)}>{c.name}</span><span {...stylex.props(b.addr)}>{c.addr}</span></span>
+    <span {...stylex.props(b.stack)}><span {...stylex.props(b.name)}><Marked t={c.name} q={q} /></span><span {...stylex.props(b.addr)}><Marked t={c.addr} q={q} /></span></span>
     {(c.key || c.sub || tags.length > 0) && <span {...stylex.props(b.right)}>
       {c.key && <b {...stylex.props(b.key, c.tone === 'od' && b.keyLate, c.tone === 'td' && b.keyToday)}>{c.key}</b>}
       {c.sub ? <span {...stylex.props(b.line)}><span {...stylex.props(b.sub)}>{c.sub}</span></span> : tags.length > 0 && <TagRow items={tags} show={1} flat />}</span>}
@@ -202,18 +205,21 @@ function CardView({ c, on, lifted, ghost, onOpen, onDown }: { c: Card; on?: bool
 function useDrag(onDrop: (c: Card, to: K, fly: Carry) => void) {
   const float = useRef<HTMLDivElement>(null), lift1 = useCallback((el: HTMLDivElement | null) => { float.current = el; (el?.firstElementChild as HTMLElement | null)?.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.02)' }], { duration: 120, easing: EASE }); }, []);
   const [st, setSt] = useState<{ card: Card; r: DOMRect; x0: number; y0: number; x: number; y: number; over: K | null } | null>(null);
-  const ref = useRef<{ card: Card; el: HTMLElement; pid: number; touch: boolean; x0: number; y0: number; live: boolean; timer?: number; over: K | null } | null>(null), skip = useRef(0);
+  const ref = useRef<{ card: Card; el: HTMLElement; pid: number; touch: boolean; x0: number; y0: number; live: boolean; timer?: number; over: K | null } | null>(null), skip = useRef(0), at = useRef<[number, number] | null>(null), goes = useRef<ReturnType<typeof edgeScroll> | null>(null);
+  useEffect(() => () => goes.current?.stop(), []);
   const colAt = (x: number, y: number, from: K) => { const c = document.elementFromPoint(x, y)?.closest('[data-col]') as HTMLElement | null, k = c?.dataset.col as K | undefined; return k && k !== from ? k : null; };
+  // hold a card near the end of a column and the column keeps going; which column it's over is worked out again as it does
   useEffect(() => {
+    const going = goes.current ||= edgeScroll(() => { const s = ref.current; if (!s?.live || !at.current) return; const o = colAt(at.current[0], at.current[1], s.card.k); if (o !== s.over) { s.over = o; setSt(p => p && { ...p, over: o }); } });
     const lift = (x: number, y: number) => { const s = ref.current; if (!s) return; s.live = true; clearTimeout(s.timer); getSelection()?.removeAllRanges(); try { navigator.vibrate?.(8); } catch { /* none */ }
       setSt({ card: s.card, r: s.el.getBoundingClientRect(), x0: s.x0, y0: s.y0, x, y, over: null }); };
     const move = (e: PointerEvent) => { const s = ref.current; if (!s || e.pointerId !== s.pid) return;
       if (!s.live) { const far = Math.hypot(e.clientX - s.x0, e.clientY - s.y0); if (s.touch ? far > 10 : far > 5) { if (s.touch) { clearTimeout(s.timer); ref.current = null; } else lift(e.clientX, e.clientY); } return; }
-      e.preventDefault(); s.over = colAt(e.clientX, e.clientY, s.card.k); setSt(p => p && { ...p, x: e.clientX, y: e.clientY, over: s.over }); };
-    const end = (e: PointerEvent, cancel = false) => { const s = ref.current; if (!s || e.pointerId !== s.pid) return; clearTimeout(s.timer); ref.current = null;
+      e.preventDefault(); at.current = [e.clientX, e.clientY]; going.at(e.clientX, e.clientY); s.over = colAt(e.clientX, e.clientY, s.card.k); setSt(p => p && { ...p, x: e.clientX, y: e.clientY, over: s.over }); };
+    const end = (e: PointerEvent, cancel = false) => { const s = ref.current; if (!s || e.pointerId !== s.pid) return; clearTimeout(s.timer); ref.current = null; going.stop();
       if (!s.live) return; e.preventDefault(); skip.current = performance.now(); const fly = carry(float.current, s.el); setSt(null); if (!cancel && s.over) onDrop(s.card, s.over, fly); else fly?.home(); };
     const up = (e: PointerEvent) => end(e), cancel = (e: PointerEvent) => end(e, true);
-    const key = (e: KeyboardEvent) => { if (e.key === 'Escape' && ref.current?.live) { const fly = carry(float.current, ref.current.el); ref.current = null; setSt(null); fly?.home(); } };
+    const key = (e: KeyboardEvent) => { if (e.key === 'Escape' && ref.current?.live) { const fly = carry(float.current, ref.current.el); ref.current = null; going.stop(); setSt(null); fly?.home(); } };
     const tm = (e: TouchEvent) => { if (ref.current?.live) e.preventDefault(); };
     addEventListener('pointermove', move, { passive: false }); addEventListener('pointerup', up); addEventListener('pointercancel', cancel); addEventListener('keydown', key);
     document.addEventListener('touchmove', tm, { passive: false });

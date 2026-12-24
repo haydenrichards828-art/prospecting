@@ -4,13 +4,18 @@ import { cachedRead, readNow } from '../reads';
 import { QR, desk } from '../ui/qr';
 import { edge, flow, mo, out as exits, useBoth } from '../ui/motion';
 import * as stylex from '@stylexjs/stylex';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { color, size, space } from '../tokens.stylex';
 import { Icon, Back, Sheet, Skeleton, useAsk, useNarrow } from '../ui/parts';
 import { BarButton, PhonePage } from '../ui/phone';
 import { isDemo, send, toast, type Raw } from '../live';
 import { smsLink } from '../matches';
 import { useCalls } from '../calls/store';
+import { Count } from '../ui/count';
+import { draft as halfTyped, useDraft, useKept } from '../ui/keep';
+import { cameBack } from '../ui/leave';
+import { Marked } from '../ui/marked';
+import { onDay } from '../live';
 import { box, load, done, primeInbox, ms, msSave, info, forMe, focus, focusEnd, clock, t15, ib, type Thread, type Ctx } from '../messages/store';
 import { fmtPh } from '../phone';
 
@@ -34,12 +39,13 @@ export function MessagesScreen({ leads, onLead }: { leads: Raw[]; onLead: (id: n
   useEffect(() => { if (!isDemo()) cachedRead<Raw>('templates', () => send('templates', {})).then(t => setTpl(t.rows || [])).catch(() => {}); }, []);
   primeInbox();
   const [th, setTh] = useState<Thread[] | null | undefined>(box.th === null ? undefined : box.th), [err, setErr] = useState(''), [, tick] = useState(0);
-  const [view, setView] = useState<'needs' | 'chat' | 'old'>(() => { const o = box.openOld; box.openOld = false; return o ? 'old' : 'needs'; }), [sel, setSel] = useState<string | null>(null), [f, setF] = useState('all'), [q, setQ] = useState(''), [all, setAll] = useState(false), [draft, setDraft] = useState(''), [setup, setSetup] = useState<'' | 'phone' | 'mac'>('');
+  const [view, setView] = useState<'needs' | 'chat' | 'old'>(() => { const o = box.openOld; box.openOld = false; return o ? 'old' : 'needs'; }), [sel, setSel] = useState<string | null>(null), [f, setF] = useState('all'), [q, setQ] = useState(''), [all, setAll] = useState(false), [draft, setDraft] = useDraft(sel ? 'chat:' + sel : ''), [setup, setSetup] = useState<'' | 'phone' | 'mac'>('');
   const refresh = (force = false) => load(ctx, force).then(x => { setTh(x); setErr(''); }).catch(e => { if (box.th) return; setErr((e as Error).message); setTh(null); });   // a saved copy on screen stays put
   useEffect(() => { refresh(); const t = window.setInterval(() => { if (!document.querySelector('[role=dialog]') && document.activeElement?.tagName !== 'TEXTAREA') { box.at = 0; refresh(); } }, 60e3); return () => clearInterval(t); }, []);   // eslint-disable-line react-hooks/exhaustive-deps
   const msRef = useRef<HTMLDivElement>(null), both = useBoth(msRef, flow);
   useEffect(() => { if (msRef.current) msRef.current.scrollTop = msRef.current.scrollHeight; }, [sel, th, all]);
-  const narrow = useNarrow(), [pm, setPm] = useState(false);
+  const narrow = useNarrow(), [pm, setPm] = useState(false), chats = useKept('chats', flow), wasSel = useRef<string | null>(null);
+  useLayoutEffect(() => { if (narrow && !sel && wasSel.current) cameBack(['chat-' + wasSel.current]); wasSel.current = sel; }, [sel, narrow]);   // a computer keeps the open chat lit
   // the newest message stays in view when the keyboard comes up or the box you type in grows
   useEffect(() => { const e = msRef.current; if (!e || !narrow) return; let end = true; const on = () => { end = e.scrollHeight - e.scrollTop - e.clientHeight < 60; }; e.addEventListener('scroll', on, { passive: true });
     const ro = new ResizeObserver(() => { if (end) e.scrollTop = e.scrollHeight; }); ro.observe(e); return () => { ro.disconnect(); e.removeEventListener('scroll', on); }; }, [narrow, sel]);
@@ -66,7 +72,7 @@ export function MessagesScreen({ leads, onLead }: { leads: Raw[]; onLead: (id: n
   const cur = view === 'chat' && sel ? byId[sel] : null;
   // phones: the chats, or one chat (or Needs you) full width with a back button, as iMessage and WhatsApp
   const midOn = !narrow || !!cur || pm, back = () => { setPm(false); setView('needs'); setSel(null); };
-  const open = (id: string) => { setView('chat'); setSel(id); setAll(false); setDraft(''); };
+  const open = (id: string) => { setView('chat'); setSel(id); setAll(false); };   // half typed words stay with their chat (ui/keep.ts)
   const markDone = (id: string) => { done(id); tick(n => n + 1); };
   const cycle = (id: string) => { const k = ['needs', 'every', 'never'], c = s.groups[id] || 'needs', nx = k[(k.indexOf(c) + 1) % 3]; msSave({ groups: { ...s.groups, [id]: nx } }); toast('Notify me: ' + MODES[nx].toLowerCase()); tick(n => n + 1); };
   async function sendMsg() { const txt = draft.trim(); if (!txt || (txt[0] === '/' && !txt.includes(' '))) return toast('Write a message first'); if (!cur) return;
@@ -82,12 +88,12 @@ export function MessagesScreen({ leads, onLead }: { leads: Raw[]; onLead: (id: n
       <label {...stylex.props(m.search)}><Icon name="search" px={14} /><input type="search" placeholder="Search or find a chat" aria-label="Search chats" value={q} onChange={e => setQ(e.target.value)} {...stylex.props(m.sIn)} autoComplete="off" /></label>
       <div role="group" aria-label="Show" {...stylex.props(m.chips)}>{Object.keys(KIND).filter(k => k === 'all' || k === 'unread' || rows.some(x => kindOk(x, k))).map(k =>
         <button key={k} data-hit="" aria-pressed={f === k} {...stylex.props(m.chip, f === k && m.chipOn)} onClick={() => setF(k)}>{KIND[k]}{k === 'unread' && unread > 0 ? ` ${unread}` : ''}</button>)}</div>
-      <button {...stylex.props(m.need, view === 'needs' && m.rowOn)} onClick={() => { setView('needs'); setSel(null); setPm(true); }}><Icon name="flag" /><b {...stylex.props(m.grow)}>Needs you</b>{!fo && acts.length > 0 && <span {...stylex.props(m.badge)}>{acts.length}</span>}</button>
-      <div ref={flow} {...edge(stylex.props(m.list))}>{list.map(x => { const t = x.t, mode = t.group ? (s.groups[t.id] || 'needs') : '', b = !fo && x.badge > 0, lm = last(x);
-        return <button key={t.id} {...stylex.props(m.chat, cur?.t.id === t.id && m.rowOn)} onClick={() => open(t.id)} aria-current={cur?.t.id === t.id || undefined}><Av t={t} />
-          <span {...stylex.props(m.cb)}><span {...stylex.props(m.ct)}><b {...stylex.props(m.grow, b && m.bold)}>{t.name}</b>{lm && <time {...stylex.props(m.time, b && m.timeOn)}>{wt(lm.at)}</time>}</span>
-            <span {...stylex.props(m.ct)}><span {...stylex.props(m.pv)}>{lm ? (lm.mine ? 'You: ' : t.group ? String(lm.who).split(' ')[0] + ': ' : '') + lm.text : (t.members || t.via || '')}</span>
-              {mode === 'never' && <span {...stylex.props(m.dim)} role="img" aria-label="Muted"><Icon name="ban" px={14} /></span>}{b && <span {...stylex.props(m.badge)} aria-label={`${x.badge} for you`}>{x.badge}</span>}</span></span></button>; })}
+      <button {...stylex.props(m.need, view === 'needs' && m.rowOn)} onClick={() => { setView('needs'); setSel(null); setPm(true); }}><Icon name="flag" /><b {...stylex.props(m.grow)}>Needs you</b><Count n={fo ? 0 : acts.length} xs={m.badge} /></button>
+      <div ref={chats} {...edge(stylex.props(m.list))}>{list.map(x => { const t = x.t, half = cur?.t.id === t.id ? '' : halfTyped('chat:' + t.id).replace(/^\/\S*$/, ''), mode = t.group ? (s.groups[t.id] || 'needs') : '', b = !fo && x.badge > 0, lm = last(x);
+        return <button key={t.id} data-back={'chat-' + t.id} {...stylex.props(m.chat, cur?.t.id === t.id && m.rowOn)} onClick={() => open(t.id)} aria-current={cur?.t.id === t.id || undefined}><Av t={t} />
+          <span {...stylex.props(m.cb)}><span {...stylex.props(m.ct)}><b {...stylex.props(m.grow, b && m.bold)}><Marked t={t.name} q={q} /></b>{lm && <time data-tip={onDay(new Date(lm.at).toISOString())} {...stylex.props(m.time, b && m.timeOn)}>{wt(lm.at)}</time>}</span>
+            <span {...stylex.props(m.ct)}><span {...stylex.props(m.pv)}>{half ? <><b {...stylex.props(m.half)}>Draft</b> {half}</> : <Marked q={q} t={lm ? (lm.mine ? 'You: ' : t.group ? String(lm.who).split(' ')[0] + ': ' : '') + lm.text : (t.members || t.via || '')} />}</span>
+              {mode === 'never' && <span {...stylex.props(m.dim)} role="img" aria-label="Muted"><Icon name="ban" px={14} /></span>}<Count n={b ? x.badge : 0} xs={m.badge} label={`${x.badge} for you`} /></span></span></button>; })}
         {!list.length && <span {...stylex.props(m.note)}>{q ? 'No chats match that' : f === 'unread' ? 'Nothing unread' : 'No chats here yet'}</span>}</div>
       <button {...stylex.props(m.need)} onClick={() => setView('old')}><Icon name="clock" /><span {...stylex.props(m.grow)}>Scheduled texts</span></button>
     </nav>
@@ -100,12 +106,12 @@ export function MessagesScreen({ leads, onLead }: { leads: Raw[]; onLead: (id: n
       const t = cur.t, mode = t.group ? (s.groups[t.id] || 'needs') : '', filt = t.group && !all && mode !== 'every', ph = t.kind === 'lead' && t.lead?.phone;
           const out: React.ReactNode[] = []; let hid = 0, prev: Raw | null = null, pday = ''; const flush = () => { if (hid) { out.push(<div key={'h' + out.length} {...stylex.props(m.day)}><button {...stylex.props(m.sm)} onClick={() => setAll(true)}>{hid} message{hid === 1 ? '' : 's'} hidden, show</button></div>); hid = 0; prev = null; } };
           cur.vis.forEach((mm, i) => { const why = t.group ? forMe(mm, t) : false, dk = new Date(mm.at).toDateString();
-            if (dk !== pday) { flush(); out.push(<div key={'d' + i} {...stylex.props(m.day)}><span {...stylex.props(m.dayChip)}>{dayChip(mm.at)}</span></div>); pday = dk; prev = null; }
+            if (dk !== pday) { flush(); out.push(<div key={'d' + i} {...stylex.props(m.day)}><span data-tip={onDay(new Date(mm.at).toLocaleDateString('en-CA'))} {...stylex.props(m.dayChip)}>{dayChip(mm.at)}</span></div>); pday = dk; prev = null; }
             if (filt && !mm.mine && !why) { hid++; return; } flush();
             const first = !prev || prev.mine !== mm.mine || prev.who !== mm.who || mm.at - prev.at > 6e5; prev = mm;
             out.push(<div key={i} {...stylex.props(m.bu, mm.mine && m.buMe, first && m.buFirst)}>{t.group && !mm.mine && (first ? <Av t={{ name: mm.who }} small /> : <span {...stylex.props(m.avSp)} />)}
               <div {...stylex.props(m.bb, mm.mine ? m.bbMe : m.bbTh, first && (mm.mine ? m.tailMe : m.tailTh), !!why && m.bbTag)}>{t.group && !mm.mine && first && <b {...stylex.props(m.who)}>{mm.who}</b>}{why && t.group && <span {...stylex.props(m.why)}>{why}</span>}
-                {mm.replyMine && <span {...stylex.props(m.reply)}><b>You</b> {mm.replyMine}</span>}<span {...stylex.props(m.tx)}>{mm.text}</span><span {...stylex.props(m.tm)}>{hhmm(mm.at)}</span></div></div>); });
+                {mm.replyMine && <span {...stylex.props(m.reply)}><b>You</b> {mm.replyMine}</span>}<span {...stylex.props(m.tx)}>{mm.text}</span><span data-tip={onDay(new Date(mm.at).toISOString())} {...stylex.props(m.tm)}>{hhmm(mm.at)}</span></div></div>); });
           flush();
           const about = t.group ? t.members : t.kind === 'lead' && t.lead ? [t.lead.stage, t.via].filter(Boolean).join(', ') : t.via, bell = `Notifications for this group: ${MODES[mode]}. Click to change.`;
           const head = <button {...stylex.props(m.hw)} onClick={() => t.lead?.id && onLead(+t.lead.id)} disabled={!t.lead?.id}><Av t={t} mid={narrow} /><span {...stylex.props(m.hwT)}><h2 {...stylex.props(m.h2, narrow && m.ell)}>{t.name}</h2><span {...stylex.props(m.dim, narrow && m.ell)}>{about}</span></span></button>;
@@ -220,6 +226,7 @@ const m = stylex.create({
   bold: { fontWeight: 600 }, block: { display: 'block' },
   time: { fontSize: size.xs, color: color.text3, flexShrink: 0 }, timeOn: { color: color.accentText, fontWeight: 600 },
   pv: { flexGrow: 1, minWidth: 0, fontSize: size.sm, color: color.text2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' },
+  half: { color: color.accentText, fontWeight: 600 },
   badge: { minWidth: '20px', height: '20px', paddingInline: '6px', borderRadius: '10px', display: 'grid', placeItems: 'center', backgroundColor: color.accent, color: color.onColour, fontSize: size.xs, fontWeight: 600, flexShrink: 0, boxSizing: 'border-box' },
   av: { width: '44px', height: '44px', borderRadius: '50%', display: 'grid', placeItems: 'center', flexShrink: 0, color: color.onColour, fontSize: size.sm, fontWeight: 600 },
   avBig: { width: '72px', height: '72px', fontSize: size.xl },

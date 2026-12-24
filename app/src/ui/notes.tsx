@@ -8,7 +8,10 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { color, size, space } from '../tokens.stylex';
 import { Icon, Bin, Menu, useNarrow } from './parts';
 import type { Note } from '../data';
-import type { NoteFile } from '../notefiles';
+import { born, same, type NoteFile } from '../notefiles';
+import { onDay } from '../live';
+import { sweep } from './parts';
+import { useDraft } from './keep';
 
 const s = stylex.create({
   list: { display: 'flex', flexDirection: 'column', gap: space.s1 },
@@ -21,6 +24,7 @@ const s = stylex.create({
   thumbs: { display: 'flex', flexWrap: 'wrap', gap: space.s1 },
   thumb: { position: 'relative', width: '64px', height: '64px', backgroundColor: color.raised, display: 'block' },
   img: { width: '64px', height: '64px', objectFit: 'cover', display: 'block' },
+  going: { opacity: 0.5 }, lift: { transition: 'opacity 200ms ease-out' }, line: { position: 'absolute', left: 0, bottom: 0, width: '100%', height: '3px', backgroundColor: color.accentText, transformOrigin: '0 0', transition: 'transform 120ms linear, opacity 200ms ease-out' }, lineOff: { opacity: 0 },
   chip: { position: 'relative', display: 'inline-flex', alignItems: 'center', gap: space.s2, height: '32px', paddingLeft: space.s3, paddingRight: '32px', backgroundColor: color.raised, color: color.text1, fontSize: size.sm, textDecoration: 'none', maxWidth: '100%' },
   chipName: { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
   x: { position: 'absolute', top: 0, right: 0, width: { default: '24px', '@media (max-width: 700px)': '32px' }, height: { default: '24px', '@media (max-width: 700px)': '32px' }, display: 'grid', placeItems: 'center', borderWidth: 0, backgroundColor: { default: color.shade, ':hover': color.bad }, color: color.onColour, cursor: 'pointer', padding: 0 },
@@ -65,21 +69,23 @@ function withPhones(t: string): ReactNode[] {
 }
 
 function Files({ files, urls, onRemove }: { files: NoteFile[]; urls: Record<string, string>; onRemove: (f: NoteFile) => void }) {
-  return <div {...stylex.props(s.thumbs)}>{files.map(f => { const url = f.url || urls[f.path], x = <button {...stylex.props(s.x)} aria-label={`Remove ${f.name}`} data-tip="Remove" onClick={e => { e.preventDefault(); onRemove(f); }}><Icon name="x" px={14} /></button>;
+  return <div {...stylex.props(s.thumbs)}>{files.map(f => { const url = f.url || urls[f.path], up = f.going != null, k = same.get(f.path) || f.path, bar = (up || same.has(f.path)) && <i aria-hidden="true" {...stylex.props(s.line, !up && s.lineOff)} style={{ transform: `scaleX(${up ? Math.max(.04, f.going!) : 1})` }} />, x = !up && <button {...stylex.props(s.x)} aria-label={`Remove ${f.name}`} data-tip="Remove" onClick={e => { e.preventDefault(); onRemove(f); }}><Icon name="x" px={14} /></button>;
     return /^image\//.test(f.type)
-      ? <a key={f.path} {...stylex.props(s.thumb)} href={url || undefined} target="_blank" rel="noopener noreferrer" aria-label={f.name}>{url && <img {...stylex.props(s.img)} src={url} alt={f.name} loading="lazy" />}{x}</a>
-      : <a key={f.path} {...stylex.props(s.chip)} href={url || undefined} target="_blank" rel="noopener noreferrer"><Icon name="clip" px={14} /><span {...stylex.props(s.chipName)}>{f.name}</span>{x}</a>; })}</div>;
+      ? <a key={k} {...(url ? stylex.props(s.thumb) : sweep(stylex.props(s.thumb)))} href={up ? undefined : url || undefined} target="_blank" rel="noopener noreferrer" aria-label={up ? `${f.name}, adding` : f.name} data-going={up ? '' : undefined}>{url && <img {...stylex.props(s.img, s.lift, up && s.going)} src={url} alt={f.name} loading={up || same.has(f.path) ? undefined : 'lazy'} />}{bar}{x}</a>
+      : <a key={k} {...stylex.props(s.chip)} href={up ? undefined : url || undefined} target="_blank" rel="noopener noreferrer" data-going={up ? '' : undefined}><Icon name="clip" px={14} /><span {...stylex.props(s.chipName, s.lift, up && s.going)}>{f.name}</span>{bar}{x}</a>; })}</div>;
 }
 function pick(go: (fs: FileList) => void) { const i = document.createElement('input'); i.type = 'file'; i.accept = 'image/*,application/pdf'; i.multiple = true; i.onchange = () => i.files && go(i.files); i.click(); }
 
 // extra: other things that happened (calls, office notes) slotted in by date; top: the note box first (the person page's History, 17 Dec)
 export type Extra = { iso: string | null; key: string; node: ReactNode };
-export function NotesPanel({ notes, urls = {}, onAdd, onEdit, onDelete, onFiles, onRemoveFile, extra, top }: { notes: Note[]; urls?: Record<string, string>; onAdd: (body: string) => Promise<boolean>; onEdit: (n: Note, body: string) => Promise<boolean>; onDelete: (n: Note) => void;
+// k: whose notes these are, so words half typed for them are still there when you come back
+export function NotesPanel({ k: whose, notes, urls = {}, onAdd, onEdit, onDelete, onFiles, onRemoveFile, extra, top }: { k: string; notes: Note[]; urls?: Record<string, string>; onAdd: (body: string) => Promise<boolean>; onEdit: (n: Note, body: string) => Promise<boolean>; onDelete: (n: Note) => void;
   onFiles: (files: FileList | File[], typed: string, note?: Note) => Promise<boolean>; onRemoveFile: (n: Note, f: NoteFile) => void; extra?: Extra[]; top?: boolean }) {
   const [over, setOver] = useState(false), narrow = useNarrow(), [menu, setMenu] = useState<{ at: HTMLElement; n: Note; k: string } | null>(null);
   async function files(fs: FileList | File[], n?: Note) { const typed = n ? '' : draft.trim(); if (!n) setDraft(''); const ok = await onFiles(fs, typed, n); if (!ok && !n) setDraft(typed); }
-  const [draft, setDraft] = useState(''), [edit, setEdit] = useState<{ key: string; body: string } | null>(null), [all, setAll] = useState(false), [busy, setBusy] = useState(false);
-  const key = (n: Note, i: number) => String(n.id ?? 'x' + i);
+  const [draft, setDraft] = useDraft(whose), [edit, setEdit] = useState<{ key: string; body: string } | null>(null), [all, setAll] = useState(false), [busy, setBusy] = useState(false);
+  // a note keeps its place on screen while its photos go up and when the server names it
+  const key = (n: Note, i: number) => { const f = n.files?.[0]; return f && (f.going != null && n.id == null ? f.path : born.get(f.path)) || String(n.id ?? 'x' + i); };
   const t = (x: string | null | undefined) => x ? Date.parse(x) || 0 : 0;
   // a note with only a short date ("29 Nov", the demo) is put in this year, or last year if that's still to come
   const nt = (n: Note) => { if (n.iso) return t(n.iso); const y = new Date().getFullYear(), d = Date.parse(`${n.at} ${y}`); return isNaN(d) ? Date.now() : d > Date.now() + 864e5 ? Date.parse(`${n.at} ${y - 1}`) : d; };
@@ -100,7 +106,7 @@ export function NotesPanel({ notes, urls = {}, onAdd, onEdit, onDelete, onFiles,
         {draft.trim() && <button {...stylex.props(s.send)} aria-label="Save note" data-tip="Save note" onClick={add}><Icon name="check" px={16} /></button>}</div>
     </div>;
   const renderNote = (n: Note, k: string, on: boolean) => <div key={k} {...stylex.props(s.item, !!extra && s.edge)}>
-        <span {...stylex.props(s.meta)}>{extra ? <><b {...stylex.props(s.lab)}>Note</b><span {...stylex.props(s.when, s.whenH)}>{n.at}</span></> : <><i {...stylex.props(s.dot)} /><span {...stylex.props(s.when)}>{n.at}</span></>}
+        <span {...stylex.props(s.meta)}>{extra ? <><b {...stylex.props(s.lab)}>Note</b><span {...stylex.props(s.when, s.whenH)}><span data-tip={onDay(n.iso) || undefined}>{n.at}</span></span></> : <><i {...stylex.props(s.dot)} /><span {...stylex.props(s.when)}><span data-tip={onDay(n.iso) || undefined}>{n.at}</span></span></>}
           {/* phones: one button, the three choices in a sheet; side by side they were too small for a thumb */}
           {n.id != null && !on && narrow && <button data-hit="" {...stylex.props(s.tool)} aria-label="Note options" onClick={e => setMenu({ at: e.currentTarget, n, k })}><Icon name="more" px={16} /></button>}
           {n.id != null && !on && !narrow && <><button {...stylex.props(s.tool)} aria-label="Add a photo or file to this note" data-tip="Add a photo or file" onClick={() => pick(fs => files(fs, n))}><Icon name="clip" px={14} /></button><button {...stylex.props(s.tool)} aria-label="Edit note" data-tip="Edit note" onClick={() => setEdit({ key: k, body: n.body })}><Icon name="pencil" px={14} /></button>

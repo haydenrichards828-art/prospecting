@@ -30,6 +30,7 @@ for f in supabase/migrations/*.sql; do grep -qiE "^--.*ALLOW-DESTRUCTIVE" "$f" &
 echo "17b. The device copy: instant on reopening, works with no signal, changes wait for signal and send once, instant delete, sign in and off switch (tools/sync_check.js)"; $W node tools/sync_check.js || ok=0
 echo "17c. The small things: menus grow out of their button, the tag picker never jumps, tooltips wait then follow along, reduced motion, icons (tools/micro_check.js)"; $W node tools/micro_check.js || ok=0
 echo "17d. Silent tracking records in the new app and keeps nothing personal (tools/ux_check.js)"; $W node tools/ux_check.js || ok=0
+echo "17e. The 22 small touches, each used (tools/touches.js, docs/design/touches.md)"; $W node tools/touches.js || ok=0
 echo "18b. The phone version: every screen, sheet and menu fits, clears the clock, and every button suits a thumb (tools/v2_phone.js)"; $W node tools/v2_phone.js || ok=0
 echo "18c. How the phone version moves: swipe back, pull a sheet down, the phone's back, the keyboard (tools/phone_moves.js)"; $W node tools/phone_moves.js || ok=0
 echo "19. Rebuild parity: every request the current app sends is done, still current, or dropped with Hayden's yes (tools/parity.js)"; node tools/parity.js || ok=0

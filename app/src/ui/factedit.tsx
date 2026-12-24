@@ -1,5 +1,6 @@
 // Editing What we know and Looking to buy, as the current app does (js/40-facts.js, index.html readBuy):
 // each fact saves the moment it's picked or saved; prices read 1.4m, 950k, 1.4 or 950 the same way (js/35-money.js).
+import { toBox } from './missed';
 import * as stylex from '@stylexjs/stylex';
 import { useEffect, useRef, useState } from 'react';
 import { color, size, space } from '../tokens.stylex';
@@ -58,7 +59,7 @@ export function PriceEdit({ value, onSave, onCancel }: { value?: number | null; 
   const [v, setV] = useState(value ? showMoney(value) : ''), [err, setErr] = useState(''), r = useRef<HTMLInputElement>(null);
   useEffect(() => { r.current?.focus(); }, []);
   const n = readMoney(v);
-  const go = () => { if (n !== null && Number.isNaN(n)) { setErr('Type the price like 1.4m or 950k'); return; } onSave(n as number | null); };
+  const go = () => { if (n !== null && Number.isNaN(n)) { setErr('Type the price like 1.4m or 950k'); toBox(r.current); return; } onSave(n as number | null); };
   return <div {...stylex.props(s.wrap)}><input ref={r} inputMode="decimal" autoComplete="off" {...stylex.props(s.box, !!err && s.bad)} value={v} placeholder="$1.4m" aria-label="Price they hope for"
     onChange={e => { setV(e.target.value); setErr(''); }} onKeyDown={e => { if (e.key === 'Enter') go(); if (e.key === 'Escape') onCancel(); }} />
     {err ? <span role="alert" {...stylex.props(s.err)}>{err}</span> : n && !Number.isNaN(n) ? <span {...stylex.props(s.hint)}>Saves as {showMoney(n)}{odd(n) ? '. Check the zeros' : ''}</span> : null}
@@ -75,7 +76,7 @@ export function BuyEdit({ value, onSave, onCancel }: { value: BuyRaw; onSave: (b
   const num = (k: 'beds' | 'baths' | 'cars' | 'land') => (e: React.ChangeEvent<HTMLInputElement>) => setB(x => ({ ...x, [k]: +e.target.value || undefined }));
   const addSub = () => { const t = sub.trim().replace(/\s+/g, ' ').replace(/\b\w/g, c => c.toUpperCase()); if (t && !(b.suburbs || []).includes(t)) setB(x => ({ ...x, suburbs: [...(x.suburbs || []), t] })); setSub(''); };
   function go() { const mn = readMoney(lo), mx = readMoney(hi);
-    if ((mn !== null && Number.isNaN(mn)) || (mx !== null && Number.isNaN(mx))) return setErr('Type prices like 1.4m or 950k');
+    if ((mn !== null && Number.isNaN(mn)) || (mx !== null && Number.isNaN(mx))) { toBox(Number.isNaN(mn) ? 'Price from' : 'Price up to'); return setErr('Type prices like 1.4m or 950k'); }
     const extra = must.trim(), t = sub.trim();
     const out: BuyRaw = { ...b, min: (mn as number) || undefined, max: (mx as number) || undefined, musts: [...(b.musts || []), ...(extra ? [extra] : [])],
       suburbs: t ? [...(b.suburbs || []), t.replace(/\b\w/g, c => c.toUpperCase())] : b.suburbs };
@@ -83,8 +84,8 @@ export function BuyEdit({ value, onSave, onCancel }: { value: BuyRaw; onSave: (b
     onSave(out); }
   return <div {...stylex.props(s.wrap)}>
     <div {...stylex.props(s.grid)}>
-      <label {...stylex.props(s.field)}><span {...stylex.props(s.lab)}>Price from</span><input inputMode="decimal" {...stylex.props(s.box)} value={lo} placeholder="$900k" onChange={e => { setLo(e.target.value); setErr(''); }} /></label>
-      <label {...stylex.props(s.field)}><span {...stylex.props(s.lab)}>Price up to</span><input inputMode="decimal" {...stylex.props(s.box)} value={hi} placeholder="$1.4m" onChange={e => { setHi(e.target.value); setErr(''); }} /></label></div>
+      <label {...stylex.props(s.field)}><span {...stylex.props(s.lab)}>Price from</span><input aria-label="Price from" inputMode="decimal" {...stylex.props(s.box)} value={lo} placeholder="$900k" onChange={e => { setLo(e.target.value); setErr(''); }} /></label>
+      <label {...stylex.props(s.field)}><span {...stylex.props(s.lab)}>Price up to</span><input aria-label="Price up to" inputMode="decimal" {...stylex.props(s.box)} value={hi} placeholder="$1.4m" onChange={e => { setHi(e.target.value); setErr(''); }} /></label></div>
     {err && <span role="alert" {...stylex.props(s.err)}>{err}</span>}
     <div {...stylex.props(s.grid3)}>
       {(['beds', 'baths', 'cars'] as const).map(k => <label key={k} {...stylex.props(s.field)}><span {...stylex.props(s.lab)}>{k === 'beds' ? 'Beds' : k === 'baths' ? 'Baths' : 'Cars'} at least</span>
