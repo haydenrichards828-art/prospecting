@@ -132,7 +132,7 @@ export function Frame({ side, title, children, panel, actions, sub, onBack, onAd
           {open ? <><div {...stylex.props(f.findN)}>{search}</div><button {...stylex.props(f.cancel)} onClick={shut}>Cancel</button></>
             : <>{onBack && <button {...stylex.props(f.backN)} aria-label={'Back: ' + title} onClick={onBack}><Icon name="back" px={22} /></button>}<h1 {...stylex.props(f.titleN)}>{title}</h1>{actions}
               <BarButton icon="search" label="Search everything" onClick={() => { flushSync(() => setFind(true)); (document.querySelector('input[aria-label="Search everything"]') as HTMLInputElement | null)?.focus(); }} />
-              <BarButton icon="plus" px={22} label={addLabel} onClick={() => onAdd?.()} /></>}
+              {onAdd && <BarButton icon="plus" px={22} label={addLabel} onClick={onAdd} />}</>}
         </header>
         {sub && !open && <div {...stylex.props(f.subN)}>{sub}</div>}
         <div {...stylex.props(f.body)}>{children}</div></main>
@@ -255,6 +255,7 @@ const p = stylex.create({
   tagsN: { display: 'flex', flexWrap: 'wrap', columnGap: '6px', rowGap: '12px', marginTop: space.s4 },
   tagN: { display: 'inline-flex', alignItems: 'center', gap: '7px', height: '30px', paddingInline: '10px', borderWidth: 0, backgroundColor: color.raised, color: color.text1, fontFamily: 'inherit', fontSize: size.sm, fontWeight: 500, whiteSpace: 'nowrap', cursor: 'pointer' },
   tagAddN: { width: '30px', paddingInline: 0, justifyContent: 'center', color: color.text2 }, dotN: { width: '6px', height: '6px' },
+  midN: { marginInline: '-16px', marginTop: space.s5, marginBottom: '-8px' },
   chipsN: { display: 'grid', gridAutoFlow: 'column', gridAutoColumns: 'minmax(0,1fr)', gap: '2px', marginTop: space.s4 },
   chipN: { display: 'flex', alignItems: 'center', gap: space.s4, minWidth: 0, height: '52px', paddingInline: space.s4, borderWidth: 0, backgroundColor: color.surface, color: color.text1, fontFamily: 'inherit', textAlign: 'left', cursor: 'pointer' },
   chipIc: { display: 'flex', flexShrink: 0, color: color.text3 }, chipW: { minWidth: 0, display: 'flex', flexDirection: 'column', gap: '1px' }, chipL: { fontSize: size.xs, color: color.text3 }, chipV: { fontSize: size.sm, fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' },
@@ -280,7 +281,7 @@ export const StepCtx = createContext<{ i: number; n: number; onGo: (k: number) =
 export const TopChip = ({ icon, label, value, onClick }: { icon: string; label: string; value: string; onClick: (el: HTMLElement) => void }) => useNarrow() ? <button {...stylex.props(p.chipN)} onClick={e => onClick(e.currentTarget)} aria-haspopup="dialog" aria-label={`${label}: ${value}`}><span {...stylex.props(p.chipIc)}><Icon name={icon} px={18} /></span><span {...stylex.props(p.chipW)}><span {...stylex.props(p.chipL)}>{label}</span><span {...stylex.props(p.chipV)}>{value}</span></span></button> :
   <button {...stylex.props(p.chip)} onClick={e => onClick(e.currentTarget)} aria-haspopup="dialog" aria-label={`${label}: ${value}`}>{label} <span {...stylex.props(p.chipVal)}>{value}</span></button>;
 export type TopActs = { onStatus?: (el: HTMLElement) => void; onRole?: (el: HTMLElement) => void; onFollowUp?: (el: HTMLElement) => void; onTag?: (el: HTMLElement) => void; onRemoveTag?: (t: string) => void; extra?: ReactNode };
-export function PanelTop({ name, role, status, statusColor, address, spoke, phone, followUp, tags, onClose, tools, acts = {}, noClose }: { name: string; role: string; status: string; statusColor: string; address: string; spoke: string; phone: string; followUp?: string; tags?: string[]; onClose: () => void; tools?: ReactNode; acts?: TopActs; noClose?: boolean }) {
+export function PanelTop({ name, role, status, statusColor, address, spoke, phone, followUp, tags, onClose, tools, acts = {}, noClose, mid, facts = true }: { mid?: ReactNode; facts?: boolean; name: string; role: string; status: string; statusColor: string; address: string; spoke: string; phone: string; followUp?: string; tags?: string[]; onClose: () => void; tools?: ReactNode; acts?: TopActs; noClose?: boolean }) {
   const tel = phone.split(/\s*[,/;]\s*/)[0].replace(/[^\d+]/g, ''), narrow = useNarrow(), step = useContext(StepCtx), topRef = useRef<HTMLDivElement>(null), nameRef = useNameInBar(name);
   useEffect(() => { topRef.current?.closest('[data-page-body]')?.scrollTo(0, 0); }, [step?.i]);
   if (narrow) { const kind = role === 'Seller' ? 'seller' : role === 'Buyer' ? 'buyer' : role === 'Buying and selling' ? 'both' : 'plain';
@@ -293,7 +294,8 @@ export function PanelTop({ name, role, status, statusColor, address, spoke, phon
         <button data-hit="" {...stylex.props(p.tagN)} onClick={e => acts.onRole?.(e.currentTarget)} aria-haspopup="menu" aria-label={`Role: ${role}. Change`}><i {...stylex.props(g.dot, g[kind], p.dotN)} />{role}</button>
         {(tags || []).map(t => <button key={t} data-hit="" {...stylex.props(p.tagN)} aria-label={`Tag ${t}. Change tags`} onClick={e => acts.onTag?.(e.currentTarget)}><i {...stylex.props(g.dot, g.own, p.dotN)} />{t}</button>)}
         {acts.onTag && <button data-hit="" {...stylex.props(p.tagN, p.tagAddN)} onClick={e => acts.onTag?.(e.currentTarget)} aria-haspopup="dialog" aria-label="Add a tag"><Icon name="plus" px={14} /></button>}</div>
-      {(acts.onFollowUp || acts.extra) && <div {...stylex.props(p.chipsN)}>{acts.onFollowUp && <TopChip icon="clock" label="Follow up" value={followUp || 'Set a date'} onClick={acts.onFollowUp} />}{acts.extra}</div>}
+      {mid && <div {...stylex.props(p.midN)}>{mid}</div>}
+      {facts && (acts.onFollowUp || acts.extra) && <div {...stylex.props(p.chipsN)}>{acts.onFollowUp && <TopChip icon="clock" label="Follow up" value={followUp || 'Set a date'} onClick={acts.onFollowUp} />}{acts.extra}</div>}
       <InFoot><div data-kb-hide="" {...stylex.props(p.footN)}><a {...stylex.props(p.call, p.callN)} href={tel ? `tel:${tel}` : undefined}><Icon name="phone" px={18} />{fmtPh(phone) || phone || 'No number'}</a><a {...stylex.props(p.msg, p.callN)} href={tel ? `sms:${tel}` : undefined} aria-label="Text them"><Icon name="msg" px={20} /></a></div></InFoot>
     </div>; }
   return <div {...stylex.props(p.top)}>

@@ -569,6 +569,10 @@
   margin-block: 4px;
 }
 
+.xlutiju:not(#\#):not(#\#) {
+  margin-inline: -16px;
+}
+
 .xrxpjvj:not(#\#):not(#\#) {
   margin-inline: 0;
 }
@@ -1771,6 +1775,10 @@
 
 .x1i1m3gp:not(#\#):not(#\#):not(#\#) {
   font-size: 22px;
+}
+
+.x1pvqxga:not(#\#):not(#\#):not(#\#) {
+  font-size: 24px;
 }
 
 .xneq65o:not(#\#):not(#\#):not(#\#) {
@@ -3410,6 +3418,10 @@
 
 .x1xxup4m:not(#\#):not(#\#):not(#\#):not(#\#) {
   left: var(--pop-l, 30vw);
+}
+
+.x1wsgfga:not(#\#):not(#\#):not(#\#):not(#\#) {
+  margin-bottom: -8px;
 }
 
 .xat24cr:not(#\#):not(#\#):not(#\#):not(#\#) {

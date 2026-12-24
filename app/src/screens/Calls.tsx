@@ -6,8 +6,8 @@ import { edge, flow, mo, out } from '../ui/motion';
 import * as stylex from '@stylexjs/stylex';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { color, size, space, radius } from '../tokens.stylex';
-import { Icon, Results, Sheet, SheetRow, Empty, Skeleton, useAsk, useNarrow } from '../ui/parts';
-import { BarButton, Dial, GrowNote, PhonePage, PRow } from '../ui/phone';
+import { Icon, Results, Sheet, SheetRow, Empty, Skeleton, useAsk, useNarrow, Section } from '../ui/parts';
+import { PhonePage, PRow, Tabs } from '../ui/phone';
 import { isPhone, useLayer } from '../ui/stack';
 import { TimeWheel } from '../ui/wheel';
 import { openAdd } from '../ui/addperson';
@@ -77,8 +77,8 @@ function CallOne({ c, onLead }: { c: Calls; onLead: (id: number) => void }) {
       if (key === 't') openText({ name: people(r.owner_name)[0] || '', phone: r.owner_phone || r.phone || '', property_id: r.property_id, call: true }); else if (key === 's') skip(); else if (key === 'm') setSheet({ kind: 'more', id: r.property_id }); else if (key === 'n') noteRef.current?.focus(); else if (key === 'c') callRef.current?.click(); else if (key === 'a') copy(); else return; e.preventDefault(); };
     addEventListener('keydown', k); return () => removeEventListener('keydown', k); });
 
-  const narrow = useNarrow(), [house, setHouse] = useState(false), [hk, setHk] = useHistKind();
-  useEffect(() => { setHouse(false); }, [r?.property_id]);
+  const narrow = useNarrow(), [pane, setPane] = useState<'call' | 'house' | 'hist'>('call'), [hk, setHk] = useHistKind();
+  useEffect(() => { setPane('call'); }, [r?.property_id]);
   useLayer(narrow, () => setNav({ view: 'list' }));   // the phone's own back goes to the list, not out of the app
   useEffect(() => { if (narrow) fromCall = true; }, [narrow]);
   if (!c.rows.length && !callQ(c).length) return <Empty line="No list yet for today" action="Build it now" onClick={buildNow} />;
@@ -120,28 +120,27 @@ function CallOne({ c, onLead }: { c: Calls; onLead: (id: number) => void }) {
       : <a ref={callRef} {...stylex.props(s.call, narrow && !!r.phone2 && s.callHalf)} href={'tel:' + telOf(r.phone)} onClick={dial}><Icon name="phone" px={narrow ? 18 : 16} />{probate ? 'Solicitor ' : ''}{fmtPh(r.phone)}</a>}
     {r.phone2 && !probate && <a {...stylex.props(s.call, s.call2, narrow && s.callHalf)} href={'tel:' + telOf(r.phone2)} onClick={dial}><Icon name="phone" px={16} />{fmtPh(r.phone2)}</a>}
     {!probate && <button {...stylex.props(s.id4)} data-tip="Copy the address, open iD4me, then copy the number there" aria-label="Find the number on iD4me" onClick={() => { openId4me(addr); setId4(true); }}><Icon name="search" px={16} /><span>iD4me</span></button>}</>;
-  // phones (24 Dec): one screen, not two panes. Who they are and what was said at the top; the note, the call and the results
-  // at the bottom in the order you use them, so a whole call is one thumb. The house is a row that opens its own page.
-  if (narrow) { const th = aerialUrl(r, 240, 240), bought = r.last_sale_date ? `Bought ${String(r.last_sale_date).slice(0, 4)}${r.last_sale_price ? ' for ' + price2(r.last_sale_price) : ''}` : '';
-    const ex = [...(hk === 'sales' ? [] : callExtras(r)), ...(hk === 'calls' ? [] : saleExtras(r))];
-    return <><Dial k={r.property_id} dock={<>
-        <GrowNote boxRef={noteRef} value={note} onChange={note1} />
+  const ex = [...(hk === 'sales' ? [] : callExtras(r)), ...(hk === 'calls' ? [] : saleExtras(r))];
+  // phones (25 Dec, Hayden: "it has to look like the desktop version but there's too much stuff in a small space"): the computer's
+  // panels one at a time behind a joined bar. Call is its left panel as it is, in the same order; House and History are its right one.
+  if (narrow) return <><div key={r.property_id} {...stylex.props(s.phN)}>
+      <div data-kb-hide="" {...stylex.props(s.whoP)}><h1 {...stylex.props(s.nameP)} data-hit="" role="button" tabIndex={0} aria-label={`${nm}. Edit names and numbers`} onClick={() => setEditC(true)}>{nm}{two && <span {...stylex.props(s.and)}> &amp; {firstName(r.owner2_name)}</span>}</h1>
+        <button {...stylex.props(s.addrP)} data-hit="" onClick={copy}><span {...stylex.props(s.addrT)}>{addr}</span><span {...stylex.props(s.copy)} aria-label="Copy address"><Icon name="copy" px={16} /></span></button>
+        {(ppl.length > 1 || two) && <div {...stylex.props(s.alsoP)}>{[ppl.length > 1 ? 'Also on file: ' + ppl.slice(1).join(', ') : '', two ? 'Second owner: ' + r.owner2_name : ''].filter(Boolean).join(' · ')}</div>}</div>
+      <div data-kb-hide=""><Tabs label="This person" at={pane} onPick={setPane} items={[{ v: 'call', label: 'Call' }, { v: 'house', label: 'House' }, { v: 'hist', label: 'History' }]} /></div>
+      {pane === 'call' ? <div {...stylex.props(s.paneN)}>
+        {r.today_outcome && <div {...stylex.props(s.today)}><Icon name="check" /><span {...stylex.props(s.grow)}>Called today: {LABEL[r.today_outcome] || r.today_outcome}</span>
+          {today && <button {...stylex.props(s.change)} onClick={() => undoToday(r.property_id, today.id)}>Change result</button>}</div>}
         <div data-kb-hide="" {...stylex.props(s.callRow)}>{dialBtns}</div>
+        {why.length > 0 && <div data-kb-hide=""><Why why={why} /></div>}
+        <textarea ref={noteRef} {...stylex.props(s.note)} placeholder="Notes" aria-label="Notes" value={note} onChange={e => note1(e.target.value)} />
         <div ref={apprRef}><Results alone tall items={OUT.map(o => ({ label: o.label, kind: o.kind, icon: o.icon, on: () => act(o.o) }))} /></div>
-        <div data-kb-hide="" {...stylex.props(s.tail)}><button {...stylex.props(s.skip)} onClick={skip}>Skip</button><button {...stylex.props(s.more)} aria-label="More" onClick={() => setSheet({ kind: 'more', id: r.property_id })}><Icon name="more" /></button></div></>}>
-      <div {...stylex.props(s.whoN)}><h1 {...stylex.props(s.nameN)}>{nm}{two && <span {...stylex.props(s.and)}> &amp; {firstName(r.owner2_name)}</span>}</h1><BarButton icon="pencil" label="Edit names and numbers" px={18} onClick={() => setEditC(true)} /></div>
-      <button {...stylex.props(s.addrN)} data-hit="" onClick={copy}><span {...stylex.props(s.addrT)}>{addr}</span><span {...stylex.props(s.copy)} aria-label="Copy address"><Icon name="copy" px={16} /></span></button>
-      {(ppl.length > 1 || two) && <div {...stylex.props(s.alsoN)}>{[ppl.length > 1 ? 'Also on file: ' + ppl.slice(1).join(', ') : '', two ? 'Second owner: ' + r.owner2_name : ''].filter(Boolean).join(' · ')}</div>}
-      {r.today_outcome && <div {...stylex.props(s.today, s.todayN)}><Icon name="check" /><span {...stylex.props(s.grow)}>Called today: {LABEL[r.today_outcome] || r.today_outcome}</span>
-        {today && <button {...stylex.props(s.change)} onClick={() => undoToday(r.property_id, today.id)}>Change result</button>}</div>}
-      <div {...stylex.props(s.whyN)}>{why.length > 0 && <Why why={why} />}
-        <button {...stylex.props(s.houseN)} aria-label="The house" onClick={() => setHouse(true)}><span {...stylex.props(s.thumbN)}><Icon name="house" px={18} />{th && <img src={th} alt="" {...stylex.props(s.photoImg, s.photoLayer)} onError={e => { (e.target as HTMLElement).style.display = 'none'; }} />}</span>
-          <span {...stylex.props(s.roomsN)}>{rooms.map(([i, n, l]) => <span key={i} {...stylex.props(s.cellLi)} aria-label={`${n} ${l}`}><Icon name={i} px={18} />{n}</span>)}{!rooms.length && <span>House</span>}</span>{bought && <span {...stylex.props(s.dim, s.ellip)}>{bought}</span>}<span {...stylex.props(s.chevN)}><Icon name="chev" px={16} /></span></button></div>
-      <div {...stylex.props(s.histH)}><span>History</span><HistFilter k={hk === 'notes' ? 'all' : hk} set={setHk} noNotes /></div>
-      <div {...stylex.props(s.histN)}>{r.callback && r.notes && hk !== 'sales' && <div {...stylex.props(s.ev)}><i {...stylex.props(s.evBar, s.later)} /><span {...stylex.props(s.evHead)}><b {...stylex.props(s.laterT)}>Call back note</b><span {...stylex.props(s.dim)}>{dayMon(r.callback_at)}</span></span><span {...stylex.props(s.evTextN)}>{r.notes}</span></div>}
-        {histNodes(ex)}{!ex.length && !(r.callback && r.notes) && <span {...stylex.props(s.dash)}>No calls yet</span>}</div>
-    </Dial>
-      {house && <PhonePage label="The house" title={addr} onBack={() => setHouse(false)}><Home r={r} rooms={rooms} phone /></PhonePage>}{pops}</>; }
+        <div data-kb-hide="" {...stylex.props(s.tail)}><button {...stylex.props(s.skip)} onClick={skip}>Skip</button><button {...stylex.props(s.more)} aria-label="More" onClick={() => setSheet({ kind: 'more', id: r.property_id })}><Icon name="more" /></button></div></div>
+        : <div {...stylex.props(s.scrN)}>{pane === 'house' ? <Home r={r} rooms={rooms} phone /> : <div {...stylex.props(s.histP)}>
+          <Section title="History" aside={<HistFilter k={hk === 'notes' ? 'all' : hk} set={setHk} noNotes />}>
+            {r.callback && r.notes && hk !== 'sales' && <div {...stylex.props(s.ev)}><i {...stylex.props(s.evBar, s.later)} /><span {...stylex.props(s.evHead)}><b {...stylex.props(s.laterT)}>Call back note</b><span {...stylex.props(s.dim)}>{dayMon(r.callback_at)}</span></span><span {...stylex.props(s.evTextN)}>{r.notes}</span></div>}
+            {histNodes(ex)}{!ex.length && !(r.callback && r.notes) && <span {...stylex.props(s.dash)}>No calls yet</span>}</Section></div>}</div>}
+    </div>{pops}</>;
   return <div key={r.property_id} {...stylex.props(s.page)}>
     <div {...edge(stylex.props(s.left))}>
       <div>
@@ -404,6 +403,13 @@ function NewSheet({ c, onClose }: { c: Calls; onClose: () => void }) {
 
 const s = stylex.create({
   page: { display: 'grid', gridTemplateColumns: { default: 'minmax(0,1fr) minmax(0,1fr)', '@media (max-width: 700px)': 'minmax(0,1fr)' }, gap: '2px', height: '100%', minHeight: 0, backgroundColor: color.bg },
+  phN: { display: 'flex', flexDirection: 'column', height: '100%', minHeight: 0 },
+  whoP: { display: 'flex', flexDirection: 'column', alignItems: 'flex-start', paddingInline: space.s5, paddingBottom: space.s5, flexShrink: 0 },
+  nameP: { position: 'relative', zIndex: 1, margin: 0, paddingTop: space.s4,  maxWidth: '100%', fontSize: '24px', fontWeight: 600, letterSpacing: '-0.02em', lineHeight: 1.25, overflowWrap: 'anywhere', cursor: 'pointer' },
+  addrP: { display: 'flex', alignItems: 'center', gap: space.s3, maxWidth: '100%', height: '28px', padding: 0, borderWidth: 0, backgroundColor: 'transparent', color: color.text2, fontSize: size.md, fontFamily: 'inherit', cursor: 'pointer' },
+  alsoP: { color: color.text3, fontSize: size.sm },
+  paneN: { flexGrow: 1, minHeight: 0, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: space.s4, paddingInline: space.s5, paddingTop: space.s1, paddingBottom: space.s5 },
+  scrN: { flexGrow: 1, minHeight: 0, overflowY: 'auto', overscrollBehaviorY: 'contain', display: 'flex', flexDirection: 'column' }, histP: { display: 'flex', flexDirection: 'column' },
   whoN: { display: 'flex', alignItems: 'center', paddingLeft: space.s5, paddingRight: '6px', paddingTop: space.s3, flexShrink: 0 },
   nameN: { flexGrow: 1, minWidth: 0, margin: 0, fontSize: '22px', fontWeight: 600, letterSpacing: '-0.02em', lineHeight: 1.2, overflowWrap: 'anywhere' },
   addrN: { display: 'flex', alignItems: 'center', gap: space.s3, alignSelf: 'flex-start', maxWidth: '100%', height: '28px', flexShrink: 0, paddingInline: space.s5, paddingBlock: 0, borderWidth: 0, backgroundColor: 'transparent', color: color.text2, fontSize: size.md, fontFamily: 'inherit', cursor: 'pointer' },

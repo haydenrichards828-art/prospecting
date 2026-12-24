@@ -5,11 +5,12 @@ const X = (t, i = 0) => async p => { const l = p.getByText(t, { exact: true }); 
 const A = (t, i = 0) => T(`[aria-label="${t}"]`, i);
 const row0 = T('main button:has(b)');
 module.exports = [
- ['calls', 'calls', []], ['calls-house', 'calls', [A('The house')]], ['calls-people', 'calls', [A('Back: Calls')]], ['calls-list', 'calls', [A('Back: Calls'), A('Back')]], ['calls-callback', 'calls', [X('Call back')]], ['calls-more', 'calls', [A('More', 0)]], ['calls-appt', 'calls', [X('Appraisal')]], ['calls-edit', 'calls', [A('Edit names and numbers')]],
+ ['calls', 'calls', []], ['calls-house', 'calls', [T('[role=tab]:has-text("House")')]], ['calls-hist', 'calls', [T('[role=tab]:has-text("History")')]], ['calls-people', 'calls', [A('Back: Calls')]], ['calls-list', 'calls', [A('Back: Calls'), A('Back')]], ['calls-callback', 'calls', [X('Call back')]], ['calls-more', 'calls', [A('More', 0)]], ['calls-appt', 'calls', [X('Appraisal')]], ['calls-edit', 'calls', [A('Edit names and numbers')]],
  ['buyers', 'calls', [A('Back: Calls'), A('Back'), T('nav[aria-label=Lists] button:has-text("Buyers")'), T('nav[aria-label=Lists] button:has-text("Hill View")')]], ['buyers-dial', 'calls', [A('Back: Calls'), A('Back'), T('nav[aria-label=Lists] button:has-text("Buyers")'), T('nav[aria-label=Lists] button:has-text("Hill View")'), X('Priya Shah')]],
  ['calls-newsheet', 'calls', [A('Back: Calls'), A('Back'), X('New call sheet')]],
  ['board', 'board', []], ['board-person', 'board', [X('Grace Holloway')]],
  ['leads', 'leads', []], ['leads-filter', 'leads', [A('Filter')]], ['leads-person', 'leads', [X('Grace Holloway')]], ['leads-person-follow', 'leads', [X('Grace Holloway'), T('[data-page] button[aria-label^="Follow up"]')]], ['leads-person-tag', 'leads', [X('Grace Holloway'), A('Add a tag')]], ['leads-person-stage', 'leads', [X('Grace Holloway'), T('[data-page] button[aria-label^="Stage"]')]],
+ ['leads-person-house', 'leads', [X('Grace Holloway'), T('[data-page] [role=tab]:has-text("House")')]], ['leads-person-hist', 'leads', [X('Grace Holloway'), T('[data-page] [role=tab]:has-text("History")')]],
  ['leads-person-sam', 'leads', [X('Sam Carter')]],
  ['appraisal', 'appraisal', []], ['appraisal-person', 'appraisal', [X('Helen Marsh')]], ['listed', 'listed', []], ['listed-person', 'listed', [X('Ken Adams')]], ['sold', 'sold', []],
  ['stock', 'stock', []], ['stock-open', 'stock', [T('main button:has-text("41 Shore St")')]], ['stock-filter', 'stock', [A('Filters')]],
