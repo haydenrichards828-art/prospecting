@@ -10,7 +10,7 @@ import { fmtPh } from '../phone';
 import { Menu as BMenu } from '@base-ui/react/menu';
 import { Dialog } from '@base-ui/react/dialog';
 // stylex reads these from this file (it can't follow plain constants imported from elsewhere); same values as ui/motion.ts
-const MOVE = '@media (prefers-reduced-motion: no-preference)', EASE = 'cubic-bezier(0.23, 1, 0.32, 1)';
+const MOVE = '@media (prefers-reduced-motion: no-preference)', EASE = 'cubic-bezier(0.23, 1, 0.32, 1)', GLIDE = 'cubic-bezier(0.32, 0.72, 0, 1)';
 
 // Copy is drawn in two parts so it can turn into a tick once it has copied (base.css). No other icon moves (24 Dec).
 const PARTS: Record<string, [string, string][]> = {
@@ -54,25 +54,28 @@ export function Bin({ onClick, label, px = 16, small, children }: { onClick: (e:
 
 // ---- frame ----
 const f = stylex.create({
-  app: { display: 'grid', gridTemplateColumns: '216px minmax(0,1fr) auto', height: '100%', overflow: 'clip', backgroundColor: color.side, color: color.text1, fontSize: size.md },
-  side: { backgroundColor: color.side, display: 'flex', flexDirection: 'column', padding: space.s3, gap: space.s1, minHeight: 0 },
-  brand: { display: 'flex', alignItems: 'center', gap: '6px', height: '40px', paddingInline: space.s3, fontSize: size.md, fontWeight: 600, marginBottom: space.s3 },
+  app: { display: 'grid', gridTemplateColumns: 'auto minmax(0,1fr) auto', height: '100%', overflow: 'clip', backgroundColor: color.side, color: color.text1, fontSize: size.md },
+  // 24 Dec (Hayden's recording: "this could be improved"): folding slides. The icons don't move at all, their words fade and
+  // the board's left edge glides over while its right edge stays put. This is the one place a width animates: it has to,
+  // or what's on the right of the board would jump. Computers only, a phone has tabs along the bottom instead.
+  side: { width: '216px', overflow: 'visible', backgroundColor: color.side, display: 'flex', flexDirection: 'column', padding: space.s3, gap: space.s1, minHeight: 0, transition: { default: 'none', [MOVE]: `width 220ms ${GLIDE}` } },
+  sideMini: { width: '48px' },
+  brand: { display: 'flex', alignItems: 'center', gap: '9px', height: '40px', paddingLeft: '5px', fontSize: size.md, fontWeight: 600, marginBottom: space.s3 },   // the logo's middle sits over the icons' middle, the name over their words
   logo: { width: '20px', height: '20px', borderRadius: radius.control, backgroundColor: color.accent, display: 'grid', placeItems: 'center', color: color.onColour },
   nav: { display: 'flex', alignItems: 'center', gap: space.s4, height: '32px', paddingInline: space.s3, borderRadius: radius.control, borderWidth: 0, backgroundColor: { default: 'transparent', ':hover': color.hover }, color: color.text2, fontSize: size.md, fontWeight: 500, cursor: 'pointer', textAlign: 'left', width: '100%', position: 'relative' },
-  navSub: { paddingLeft: '36px' },
+  navSub: { paddingLeft: '36px' }, navIc: { display: 'flex', flexShrink: 0 },
   flyWrap: { position: 'relative' },
   fly: { position: 'absolute', left: '100%', top: '-6px', zIndex: 60, minWidth: '170px', padding: space.s2, flexDirection: 'column', gap: '2px', backgroundColor: color.raised, borderWidth: '1px', borderStyle: 'solid', borderColor: color.lineStrong, borderRadius: '8px' },
   flyHead: { paddingInline: space.s3, paddingBlock: space.s2, fontSize: size.xs, fontWeight: 600, color: color.text3 },
-  navCount: { minWidth: '16px', height: '16px', paddingInline: '4px', borderRadius: '8px', boxSizing: 'border-box', display: 'grid', placeItems: 'center', backgroundColor: color.bad, color: color.onColour, fontSize: '10px', fontWeight: 600, lineHeight: 1, flexShrink: 0 },
-  navCountMini: { position: 'absolute', top: '2px', left: 'calc(50% + 9px)', right: 'auto', minWidth: '14px', height: '14px', fontSize: '9px', paddingInline: '3px', borderRadius: '7px' },   // sub item words line up with their parent's words (icon 16 + gap 12 + padding 8)
+  navCount: { position: 'absolute', top: '8px', right: '8px', transition: { default: 'none', [MOVE]: `top 220ms ${GLIDE}, right 220ms ${GLIDE}` }, minWidth: '16px', height: '16px', paddingInline: '4px', borderRadius: '8px', boxSizing: 'border-box', display: 'grid', placeItems: 'center', backgroundColor: color.bad, color: color.onColour, fontSize: '10px', fontWeight: 600, lineHeight: 1, flexShrink: 0 },
+  navCountMini: { top: '2px', right: '-3px', minWidth: '14px', height: '14px', fontSize: '9px', paddingInline: '3px', borderRadius: '7px' },   // sub item words line up with their parent's words (icon 16 + gap 12 + padding 8)
   navOn: { backgroundColor: { default: color.accent, ':hover': color.accent }, color: color.onColour },   /* picked page: the same blue as the main buttons (Hayden, 14 Dec: purple, make it blue) */
   grow: { flexGrow: 1, minWidth: 0 },
-  appMini: { gridTemplateColumns: '56px minmax(0,1fr) auto' },
-  navMini: { justifyContent: 'center', paddingInline: 0 },
-  navLab: { flexGrow: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
-  chevBtn: { display: 'grid', placeItems: 'center', width: '22px', height: '22px', marginRight: '-4px', borderRadius: radius.control, color: color.text3, backgroundColor: { default: 'transparent', ':hover': color.raised }, transition: { default: 'background-color 150ms ease-out', [MOVE]: `background-color 150ms ease-out, transform 160ms ${EASE}` } },
+  navLab: { flexGrow: 1, minWidth: 0, overflow: 'hidden', whiteSpace: 'nowrap', transition: 'opacity 160ms ease-out 40ms, visibility 0s' },
+  labOff: { opacity: 0, visibility: 'hidden', pointerEvents: 'none', transition: 'opacity 90ms ease-out, visibility 0s 90ms' },   // still there, so it can fade; hidden from a screen reader and the keyboard
+  chevBtn: { position: 'absolute', right: '4px', top: '5px', display: 'grid', placeItems: 'center', width: '22px', height: '22px', borderRadius: radius.control, color: color.text3, backgroundColor: { default: 'transparent', ':hover': color.raised }, transition: { default: 'background-color 150ms ease-out, opacity 160ms ease-out 40ms', [MOVE]: `background-color 150ms ease-out, opacity 160ms ease-out 40ms, transform 160ms ${EASE}` } },
   chevShut: { transform: 'rotate(-90deg)' },
-  miniArrow: { display: 'grid', placeItems: 'center', transition: { default: 'none', [MOVE]: `transform 160ms ${EASE}` } },
+  miniArrow: { display: 'grid', placeItems: 'center', flexShrink: 0, transition: { default: 'none', [MOVE]: `transform 220ms ${GLIDE}` } },
   miniArrowOn: { transform: 'rotate(180deg)' },
   miniBtn: { marginLeft: 'auto', display: 'grid', placeItems: 'center', width: '26px', height: '26px', borderWidth: 0, borderRadius: radius.control, color: color.text3, cursor: 'pointer', backgroundColor: { default: 'transparent', ':hover': color.hover } },
   brandMini: { flexDirection: 'column', height: 'auto', gap: space.s2, paddingInline: 0 },
@@ -114,8 +117,8 @@ export function Frame({ side, title, children, panel, actions, onBack, onAdd, ad
   if (narrow) return <div {...stylex.props(f.appN)}>
     <main {...stylex.props(f.main, f.mainN)}>{head}<div {...stylex.props(f.body)}>{children}</div></main>
     {bottom}{panel}</div>;
-  return <div {...stylex.props(f.app, mini && f.appMini)}>
-    <nav ref={flow} data-scene={mini ? 'mini' : 'full'} {...stylex.props(f.side)}><Mini.Provider value={{ mini, setMini: (v: boolean) => { setMiniS(v); try { localStorage.setItem('dp_mini', v ? '1' : ''); } catch { /* */ } } }}>{side}</Mini.Provider></nav>
+  return <div {...stylex.props(f.app)}>
+    <nav ref={flow} data-to={mini ? 48 : 216} {...stylex.props(f.side, mini && f.sideMini)}><Mini.Provider value={{ mini, setMini: (v: boolean) => { dispatchEvent(new CustomEvent('v2fold', { detail: v ? 168 : 0 })); setMiniS(v); try { localStorage.setItem('dp_mini', v ? '1' : ''); } catch { /* */ } } }}>{side}</Mini.Provider></nav>
     <main {...stylex.props(f.main)}>{head}<div {...stylex.props(f.body)}>{children}</div></main>
     {panel}
   </div>;
@@ -128,7 +131,7 @@ export function MoreSheet({ items, onClose }: { items: { icon: string; label: st
 // the sidebar can fold to icons only (Hayden, 13 Dec); the button by the name folds and unfolds it
 const Mini = createContext<{ mini: boolean; setMini: (v: boolean) => void }>({ mini: false, setMini: () => {} });
 export const Brand = () => { const { mini } = useContext(Mini);
-  return <div {...stylex.props(f.brand, mini && f.navMini)}><Logo />{!mini && 'Prospect'}</div>; };
+  return <div {...stylex.props(f.brand)}><Logo /><span {...stylex.props(f.navLab, mini && f.labOff)}>Prospect</span></div>; };
 // the Prospect logo, the same drawing as the current app (js/05 LOGO2): a house in a speech bubble
 export const Logo = ({ px = 22 }: { px?: number }) => <svg width={px} height={px} viewBox="0 0 24 24" aria-hidden="true" style={{ flex: 'none' }}>
   <rect x="2" y="2.2" width="20" height="15.6" rx="4.2" fill={LOGO.blue} /><path d="M5.2 16.8 4.4 22.4 10.6 17.4z" fill={LOGO.blue} stroke={LOGO.blue} strokeWidth="1" strokeLinejoin="round" />
@@ -136,27 +139,27 @@ export const Logo = ({ px = 22 }: { px?: number }) => <svg width={px} height={px
   <path d="M6.9 9.4 12 5.4l5.1 4v6.3H6.9z" fill={LOGO.white} /><path d="M10.5 15.7v-4a.4.4 0 0 1 .4-.4h2.2a.4.4 0 0 1 .4.4v4z" fill={LOGO.blue} /></svg>;
 // at the bottom of the sidebar (Hayden, 13 Dec): fold to icons only, or open again
 export const MiniToggle = () => { const { mini, setMini } = useContext(Mini);
-  return <button {...stylex.props(f.nav, mini && f.navMini)} onClick={() => setMini(!mini)} aria-label={mini ? 'Show the sidebar' : 'Icons only'} data-tip={mini ? 'Show the sidebar' : 'Icons only'}>
-    <span {...stylex.props(f.miniArrow, mini && f.miniArrowOn)}><Icon name="left" /></span>{!mini && <span {...stylex.props(f.navLab)}>Icons only</span>}</button>; };
+  return <button {...stylex.props(f.nav)} onClick={() => setMini(!mini)} aria-label={mini ? 'Show the sidebar' : 'Icons only'} data-tip={mini ? 'Show the sidebar' : 'Icons only'} data-tip-side="right">
+    <span {...stylex.props(f.miniArrow, mini && f.miniArrowOn)}><Icon name="left" /></span><span {...stylex.props(f.navLab, mini && f.labOff)}>Icons only</span></button>; };
 // shut / onToggle: a parent with sub pages (Pipeline) gets an arrow that folds them away
 // fly: with the sidebar on icons only, hovering this shows its sub pages beside it (Hayden, 14 Dec: Leads, Appraisals and
 // Listings must still be one move away)
 export const NavItem = ({ icon, label, on, sub, onClick, shut, onToggle, count, fly }: { icon?: string; label: string; on?: boolean; sub?: boolean; onClick?: () => void; shut?: boolean; onToggle?: () => void; count?: number; fly?: { label: string; on?: boolean; onClick: () => void }[] }) => {
   const { mini } = useContext(Mini); if (mini && sub) return null;
-  const btn = <NavBtn icon={icon} label={label} on={on} sub={sub} onClick={onClick} shut={shut} onToggle={onToggle} count={count} mini={mini} tip={!(mini && fly)} />;
-  if (!mini || !fly) return btn;
+  const btn = <NavBtn icon={icon} label={label} on={on || (mini && !!fly?.some(x => x.on))} sub={sub} onClick={onClick} shut={shut} onToggle={onToggle} count={count} mini={mini} tip={!(mini && fly)} />;
+  if (!fly) return btn;
   // the safe triangle (base.css .fly::before) runs from the pointer to the sub pages, so it follows the pointer over the parent
   const aim = (e: RPointerEvent<HTMLDivElement>) => { const fl = e.currentTarget.lastElementChild as HTMLElement | null; if (!fl || fl.contains(e.target as Node)) return;
     const r = fl.getBoundingClientRect(); fl.style.setProperty('--tx', Math.round(80 + e.clientX - r.left) + 'px'); fl.style.setProperty('--ty', Math.round(e.clientY - r.top) + 'px'); };
-  return <div {...withClass(stylex.props(f.flyWrap), "flyp")} onPointerMove={aim}>{btn}<div role="menu" aria-label={label} {...withClass(stylex.props(f.fly), "fly")}>
+  return <div {...withClass(stylex.props(f.flyWrap), "flyp")} onPointerMove={aim}>{btn}{mini && <div role="menu" aria-label={label} {...withClass(stylex.props(f.fly), "fly")}>
     <div {...stylex.props(f.flyHead)}>{label}</div>
-    {fly.map(x => <button key={x.label} role="menuitem" {...stylex.props(f.nav, x.on && f.navOn)} onClick={e => { e.currentTarget.blur(); x.onClick(); }}><span {...stylex.props(f.navLab)}>{x.label}</span></button>)}</div></div>; };
+    {fly.map(x => <button key={x.label} role="menuitem" {...stylex.props(f.nav, x.on && f.navOn)} onClick={e => { e.currentTarget.blur(); x.onClick(); }}><span {...stylex.props(f.navLab)}>{x.label}</span></button>)}</div>}</div>; };
 const withClass = (p: { className?: string }, c: string) => ({ ...p, className: ((p.className || '') + ' ' + c).trim() });   // stylex's className would replace a plain one
 const NavBtn = ({ icon, label, on, sub, onClick, shut, onToggle, count, mini, tip = true }: { icon?: string; label: string; on?: boolean; sub?: boolean; onClick?: () => void; shut?: boolean; onToggle?: () => void; count?: number; mini: boolean; tip?: boolean }) => {
-  return <button {...stylex.props(f.nav, sub && f.navSub, on && f.navOn, mini && f.navMini)} onClick={onClick} aria-current={on ? 'page' : undefined} aria-label={mini ? label : undefined} data-tip={mini && tip ? label : undefined} data-tip-side="right" data-tip-slow="">
-    {icon && <Icon name={icon} />}{!mini && <span {...stylex.props(f.navLab)}>{label}</span>}
+  return <button {...stylex.props(f.nav, sub && f.navSub, on && f.navOn)} onClick={onClick} aria-current={on ? 'page' : undefined} aria-label={mini ? label : undefined} data-tip={mini && tip ? label : undefined} data-tip-side="right" data-tip-slow="">
+    {icon && <i {...stylex.props(f.navIc)}><Icon name={icon} /></i>}<span {...stylex.props(f.navLab, mini && f.labOff)}>{label}</span>
     {!!count && <span {...stylex.props(f.navCount, mini && f.navCountMini)} aria-label={`${count} need you`}>{count}</span>}
-    {!mini && onToggle && <span role="button" tabIndex={0} aria-label={shut ? `Show ${label} pages` : `Hide ${label} pages`} aria-expanded={!shut} {...stylex.props(f.chevBtn, shut && f.chevShut)}
+    {onToggle && <span role="button" tabIndex={mini ? -1 : 0} aria-label={shut ? `Show ${label} pages` : `Hide ${label} pages`} aria-expanded={!shut} {...stylex.props(f.chevBtn, shut && f.chevShut, mini && f.labOff)}
       onClick={e => { e.stopPropagation(); onToggle(); }} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); onToggle(); } }}><Icon name="down" px={14} /></span>}</button>; };
 export const Grow = () => <div {...stylex.props(f.grow)} />;
 

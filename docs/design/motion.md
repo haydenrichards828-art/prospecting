@@ -16,8 +16,9 @@ information.) Something done a hundred times a day needs a better reason than so
 |---|---|---|
 | Point at a control | Lights at once, fades when you leave | 0 in, 150ms out |
 | Press a control | Lights. One standing alone also gives by about 4px; one joined to its neighbours keeps its size | 70ms in, 200ms back |
-| Menu, picker, pop up opens | Grows from the button that opened it, solid inside 50ms | 160 to 180ms |
-| Menu, picker, pop up closes | Fades. The app has already moved on, nothing waits for it | 150ms |
+| Menu, picker, pop up opens | Builds to solid over about 70ms while it grows from 97.5% out of its button | 160 to 180ms |
+| Menu, picker, pop up closes | Draws back to 98% towards its button, then dissolves. The app has already moved on, nothing waits for it | 80ms, 170ms in all |
+| Sidebar folds or opens | Icons stay exactly still, words fade, the board's left edge glides and its right edge stays put; a sub page's blue folds into Pipeline | 220ms |
 | Side panel | Slides 16px in, 12px out | 220ms, 150ms |
 | Something added or removed (note, tag, task, step, fact) | The rows under it slide over it or off it like a drawer, so words never overlap | 220ms |
 | Board card dropped | Flies to its slot, or home. If the app asks first, it waits where you let go until you answer | 160 to 260ms |
@@ -29,8 +30,8 @@ information.) Something done a hundred times a day needs a better reason than so
 
 ## What never moves
 
-Opening or changing page. Opening a person, or stepping to the next. Logging a call. Numbers going up. A new sort. Folding
-the sidebar. Icons under the pointer. Anything while typing. **Anything that arrives by itself**: details that load a moment
+Opening or changing page. Opening a person, or stepping to the next. Logging a call. Numbers going up. A new sort. Icons
+under the pointer. Anything while typing. **Anything that arrives by itself**: details that load a moment
 after a page opens, or a change from someone else's device, are simply there.
 
 `tools/micro_check.js` (step 17c of `tools/check.sh`) opens every screen and fails if any of these move.
@@ -43,8 +44,7 @@ after a page opens, or a change from someone else's device, are simply there.
 - **The slide, fade and glow on Undo together.** Three effects for one event; the green glow does the job.
 - **"Sent to ..." over the message box.** The bubble is the answer, and it covered where you type next.
 - Tried and thrown out the same day: counts rolling in the sidebar and on Calls, a shake on a wrong price, reasons to call
-  dropping in one by one, search boxes sliding out of their button, a list dimming when sorted or unfolded, the board
-  sliding as the sidebar folds.
+  dropping in one by one, search boxes sliding out of their button, a list dimming when sorted or unfolded.
 
 ## The numbers
 
@@ -68,7 +68,9 @@ Everything is in `app/src/ui/motion.ts`; no part sets its own timings.
 - `mo.pop`, `mo.sheet`, `mo.shade`, `mo.toast`, `mo.panel`: the way in, as styles.
 - Hover and press are automatic (`app/src/base.css`). Every `:hover` is wrapped for a mouse by the build
   (`app/vite.config.ts`), because a phone leaves the last thing tapped lit.
-- Only opacity, translate, scale and clip-path. Never width, height, top or left.
+- Only opacity, translate, scale and clip-path. Never width, height, top or left. One exception: the sidebar's width, because
+  what's on the right of the board has to stay still while the left moves. Computers only; every screen holds 60 frames a
+  second doing it, and the card drop map takes its new size once instead of on every frame (`v2fold`).
 - Reduced motion keeps the fades and drops the movement.
 
 ## Why no animation library
@@ -77,6 +79,19 @@ Measured, gzipped: Motion 58 to 60KB, GSAP with Flip 37KB, anime.js 15KB, AutoAn
 two seconds and watches every row). Motion's own 3KB version is a thin cover over the browser's animation API. Prospect
 already has Base UI for how menus and pop ups behave, so it uses that plus the browser's API directly: 230 lines, nothing
 to download.
+
+## Measured against Linear (Hayden's recordings, 24 Dec, 9:16 and 9:19pm)
+
+Both filmed at 60 frames a second on his screen: Prospect's Filters against Linear's Display options, three goes each.
+
+| | Linear | Prospect before | Prospect now |
+|---|---|---|---|
+| Opening, first frame seen | 27% solid, 98.3% size | about 90% solid: a snap | builds the same way |
+| Solid by | about 65ms | 1 frame | about 70ms |
+| Closing | shrinks to 98% while still solid, then 50%, 18%, 7%, gone at 170ms | a flat fade with no movement, 40% gone in the first frame | same shape, 170ms |
+
+The lesson: an article said Linear's pop ups arrive at once, so the first version did too. On his screen they don't. Measure the
+real thing before copying a description of it.
 
 ## Where the rules come from
 

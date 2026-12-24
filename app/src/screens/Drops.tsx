@@ -42,6 +42,9 @@ function MapView({ ask, onAround }: { ask: (q: string, ok: string) => Promise<bo
   setPanel = setP;
   useEffect(() => { if (!GL.ok || !box.current) return; mountMap(box.current, ask); onHi(setHi); const off = onWalk(() => t(n => n + 1)), off2 = onSteps(() => t(n => n + 1)); return () => { off(); off2(); parkMap(); }; }, []);
   useEffect(() => { sync(); }, [D.v]);
+  // the sidebar folding slides the map's edge: the map takes its wider size once and is uncovered, instead of redrawing on every frame
+  useEffect(() => { let t = 0; const f = (e: Event) => { const el = box.current; if (!el) return; clearTimeout(t); el.style.right = 'auto'; el.style.width = el.offsetWidth + (e as CustomEvent<number>).detail + 'px'; t = window.setTimeout(() => { el.style.right = ''; el.style.width = ''; }, 260); };
+    addEventListener('v2fold', f); return () => { removeEventListener('v2fold', f); clearTimeout(t); }; }, []);
   useEffect(() => { const f = (e: KeyboardEvent) => { if (e.key === 'Escape' && full) { e.stopPropagation(); setFull(false); } }; addEventListener('keydown', f, true); [0, 120, 350].forEach(ms => setTimeout(resizeMap, ms)); return () => removeEventListener('keydown', f, true); }, [full]);
   const gs = dropGroups(V.dgroup).slice(0, 12), wk = W.walk;
   return <div {...stylex.props(s.split)}>

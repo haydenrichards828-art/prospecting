@@ -3,7 +3,7 @@
 // is open; tooltips wait on the first and show at once along a row, hide on a click, Escape or touch, and never use the
 // browser's own hover text; reduced motion keeps fades and drops movement; Copy turns into a tick.
 // 24 Dec (Hayden: quality, "not for the sake of it"): motion only ever answers something you did. Opening a page, changing
-// page, stepping through people, logging a call, sorting and folding the sidebar move nothing; pop ups leave softly; every
+// page, stepping through people, logging a call and sorting move nothing; the sidebar slides with its icons still; pop ups leave softly; every
 // control answers a press; nothing runs longer than it should. Rules in docs/design/motion.md.
 // Run: node tools/with_server.js node tools/micro_check.js
 const { chromium } = require(process.env.PW || 'playwright');
@@ -105,11 +105,16 @@ const box = async (p, sel) => p.locator(sel).first().boundingBox();
     const start = p.getByText('Start calling').first(); if (await start.count()) await start.click(); await p.waitForTimeout(700); const calls = [];
     for (const n of ['No answer', 'Not selling', 'Skip']) { const m = await moved(p, () => p.locator(`button:has-text("${n}")`).first().click()); if (m.length) calls.push(n + ': ' + m[0]); }
     ok(!calls.length, `logging a call moves nothing${calls.length ? ' (' + calls.join(', ') + ')' : ''}`);
-    await p.goto(URL); await p.waitForTimeout(1500); const quiet = [...await moved(p, () => panel(p)), ...await moved(p, () => p.keyboard.press('j')), ...await moved(p, () => p.locator('button[aria-label="Icons only"]').click())];
-    ok(!quiet.length, `opening a person, the next person and folding the sidebar move nothing${quiet.length ? ' (' + quiet[0] + ')' : ''}`);
+    await p.goto(URL); await p.waitForTimeout(1500); const quiet = [...await moved(p, () => panel(p)), ...await moved(p, () => p.keyboard.press('j'))];
+    ok(!quiet.length, `opening a person and the next person move nothing${quiet.length ? ' (' + quiet[0] + ')' : ''}`);
     await p.goto(URL.replace('tab=leads', 'tab=board')); await p.waitForTimeout(1500); await p.locator('button[aria-label^="Sort:"]').first().click(); await p.waitForTimeout(300);
     const sort = await moved(p, () => p.getByText('Name A to Z').first().click()); ok(!sort.length, 'a new sort is there at once');
     await c.close(); }
+  { const { c, p } = await open(b); await p.goto(URL.replace('tab=leads', 'tab=settings')); await p.waitForTimeout(1500);   // Hayden's recording, 24 Dec: the sidebar snapped, and clicking its arrow picked up the page's title in blue
+    const at = () => p.evaluate(() => ({ w: Math.round(document.querySelector('nav').getBoundingClientRect().width), ic: [...document.querySelectorAll('nav button')].filter(x => /Calls|Support|Settings/.test(x.getAttribute('aria-label') || x.textContent)).map(x => Math.round(x.querySelector('svg').getBoundingClientRect().left)).join(), add: Math.round(document.querySelector('header button:last-of-type').getBoundingClientRect().right) }));
+    const a = await at(); await p.locator('button[aria-label="Icons only"]').click(); await p.waitForTimeout(60); const m = await at(); await p.waitForTimeout(400); const z = await at();
+    ok(a.w > m.w && m.w > z.w, `the sidebar slides shut (${a.w}, ${m.w}, ${z.w}px)`); ok(a.ic === m.ic && m.ic === z.ic, 'its icons stay exactly where they were'); ok(a.add === m.add && m.add === z.add, 'and the right of the page stays put');
+    await p.locator('button[aria-label="Show the sidebar"]').dblclick(); ok(await p.evaluate(() => getSelection().toString()) === '', 'clicking it twice quickly selects no words'); await c.close(); }
   { const { c, p } = await open(b); await p.evaluate(record); await panel(p); await p.mouse.move(5, 300);
     const soft = async (n, sel, shut) => { await p.locator(sel).first().click(); await p.waitForTimeout(300); await shut(); await p.waitForTimeout(40); const g = await p.evaluate(() => document.querySelectorAll('[data-ghost]').length); await p.waitForTimeout(400); const l = await p.evaluate(() => document.querySelectorAll('[data-ghost]').length); ok(g > 0 && l === 0, `${n} fades out when it closes, and nothing is left behind`); };
     await soft('a menu', 'button[aria-label^="Stage:"]', () => p.keyboard.press('Escape')); await soft('a pop up', 'button[aria-label="Add a person"]', () => p.keyboard.press('Escape'));

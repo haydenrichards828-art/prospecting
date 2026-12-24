@@ -10,6 +10,9 @@ button{font:inherit;color:inherit}
    Hover rules are for a mouse only: the build wraps every :hover in @media (hover: hover) (vite.config.ts), because a
    phone leaves the last thing tapped lit. */
 html { -webkit-tap-highlight-color: transparent; }
+/* clicking a control twice quickly picked up the nearest words in blue (Hayden's recording, 24 Dec): the frame and its controls
+   aren't text. What people read and copy (names, addresses, notes) still selects. */
+nav, header, button, [role="button"], [role="menu"] { -webkit-user-select: none; user-select: none; }
 :where(button, a, summary, [role="button"], [role="menuitem"], [role="menuitemradio"], [role="menuitemcheckbox"], [role="option"], [role="tab"], [role="radio"], [role="switch"], [data-lit]) {
   transition: background-color 150ms ease-out, color 150ms ease-out, opacity 150ms ease-out, filter 150ms ease-out, box-shadow 150ms ease-out, scale 200ms cubic-bezier(0.23, 1, 0.32, 1); }
 :where(button, a, summary, [role="button"], [role="menuitem"], [role="menuitemradio"], [role="menuitemcheckbox"], [role="option"], [role="tab"], [role="radio"], [role="switch"], [data-lit]):where(:hover, :focus-visible, [data-press], [data-highlighted], [aria-selected="true"], [aria-pressed="true"], [aria-checked="true"], [aria-current]:not([aria-current="false"])) {
@@ -52,10 +55,10 @@ html { -webkit-tap-highlight-color: transparent; }
   clip-path: polygon(var(--tx, 70px) var(--ty, 0), 100% 0, 100% 100%, var(--tx, 70px) calc(var(--ty, 100%) + 1px)); }
 /* it grows out of the parent, from the corner beside it; reduced motion keeps a plain fade */
 @keyframes flyFade { from { opacity: 0; } }
-@keyframes flyIn { from { opacity: 0; transform: translateX(-4px) scale(0.97); } }
+@keyframes flyIn { 0% { opacity: 0; transform: scale(0.975); animation-timing-function: linear; } 45% { opacity: 1; transform: scale(0.992); animation-timing-function: ease-out; } }
 .fly { opacity: 0; transition: opacity 150ms ease-out, display 150ms; transition-behavior: allow-discrete; }   /* leaves softly where the browser can hold display (not Firefox: it just goes) */
-.flyp:hover .fly, .flyp:has(:focus-visible) .fly { opacity: 1; transition-duration: 0s; transform-origin: 0 20px; animation: flyFade 120ms cubic-bezier(0.23, 1, 0.32, 1); }
-@media (prefers-reduced-motion: no-preference) { .flyp:hover .fly, .flyp:has(:focus-visible) .fly { animation: flyIn 160ms cubic-bezier(0.23, 1, 0.32, 1); } }
+.flyp:hover .fly, .flyp:has(:focus-visible) .fly { opacity: 1; transition-duration: 0s; transform-origin: 0 20px; animation: flyFade 80ms linear; }
+@media (prefers-reduced-motion: no-preference) { .flyp:hover .fly, .flyp:has(:focus-visible) .fly { animation: flyIn 160ms; } }
 
 /* Copy turns into a green tick for a moment, the one icon that moves: nothing else on screen says the copy worked
    (ui/motion.ts startIconMotion). 24 Dec: the bin's lid, Send and the plus used to wiggle on hover; the highlight already
@@ -68,5 +71,4 @@ svg[data-ic="copy"].ic-done .ic-ok { opacity: 1; }
 @media (prefers-reduced-motion: no-preference) { svg[data-ic="copy"].ic-done .ic-ok { stroke-dasharray: 1; animation: icDraw 200ms cubic-bezier(0.23, 1, 0.32, 1) both; } }
 
 /* 16 Dec: Base UI menus and pop ups. A menu above its button grows upwards; the highlighted item (pointer or arrow keys) is lit */
-[data-side="top"] { --pop-dy: 4px; }
 [role="menuitem"][data-highlighted] { background-color: var(--p-raised2) !important; outline: none; }   /* StyleX rules carry :not(#\#) x3, so this needs !important */

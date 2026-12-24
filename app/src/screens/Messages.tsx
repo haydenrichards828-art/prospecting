@@ -26,7 +26,7 @@ const digits = (p: string) => String(p || '').replace(/\D/g, '').replace(/^61/, 
 const Av = ({ t, small }: { t: { name: string; group?: boolean }; small?: boolean }) => <span {...stylex.props(m.av, small && m.avSm, t.group ? m.avG : m[hue(t.name)])} aria-hidden="true">{t.group ? <Icon name="users" px={small ? 14 : 18} /> : ini(t.name)}</span>;
 
 // the templates open above the box, so they grow upwards from it
-const UP = { '--pop-dy': '4px', transformOrigin: '0 100%' } as React.CSSProperties;
+const UP = { transformOrigin: '0 100%' } as React.CSSProperties;
 export function MessagesScreen({ leads, onLead }: { leads: Raw[]; onLead: (id: number) => void }) {
   const calls = useCalls(), ctx: Ctx = { leads, rows: calls.rows || [] };
   const [templates, setTpl] = useState<Raw[]>(() => readNow<Raw>('templates')?.rows || []);

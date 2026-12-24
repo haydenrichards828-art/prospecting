@@ -1,12 +1,12 @@
 // Prospect's motion, all of it (24 Dec, Hayden: "the microanimations are subpar, I want it to feel like Linear").
-// One rule from Linear's own stylesheet: things arrive at once and leave softly. A highlight lights with no wait and
-// fades over 150ms; a menu is there straight away and fades when you're done with it. What moves on screen glides to its
+// One rule from Linear's own stylesheet: things arrive fast and leave softly. A highlight lights with no wait and
+// fades over 150ms; a menu builds in about 70ms and draws back into its button when you're done with it. What moves on screen glides to its
 // new place instead of jumping, so you never lose track of it. The audit and the numbers are in docs/design/motion.md.
 //
 //   The test for every one (Hayden, 24 Dec: "not for the sake of it"): it shows you something a hard cut wouldn't. Where
 //   something went, that a press was felt, or which person was just deleted. If the still picture says as much, no motion.
 //   Never animated: changing page, opening or stepping through people, logging a call, numbers going up, a new sort,
-//   folding the sidebar, icons on hover, anything while typing, and anything that arrives by itself.
+//   icons on hover, anything while typing, and anything that arrives by itself.
 //   Only opacity and movement (translate, scale) animate, never width or height, so nothing stutters on a phone.
 //   Reduced motion keeps the fades and drops the movement (a fade is not motion under WCAG 2.3.3).
 //
@@ -26,13 +26,14 @@ export const calm = () => typeof matchMedia === 'function' && matchMedia('(prefe
 
 // ---- the way in ----
 const fade = stylex.keyframes({ from: { opacity: 0 } });
-// solid within about 50ms while it's still settling, so the words behind never show through it
-const popIn = stylex.keyframes({ '0%': { opacity: 0, transform: 'translateY(var(--pop-dy, -4px)) scale(0.97)' }, '30%': { opacity: 1 }, '100%': { opacity: 1, transform: 'none' } });
-const sheetIn = stylex.keyframes({ '0%': { opacity: 0, transform: 'translateY(8px) scale(0.98)' }, '35%': { opacity: 1 }, '100%': { opacity: 1, transform: 'none' } });
+// Linear's own pop up, measured frame by frame from Hayden's recording (24 Dec, 9:19pm): it builds to solid over about
+// 70ms, evenly, while it grows from 98% out of its button. The first try here was solid in one frame, which read as a snap.
+const popIn = stylex.keyframes({ '0%': { opacity: 0, transform: 'scale(0.975)', animationTimingFunction: 'linear' }, '45%': { opacity: 1, transform: 'scale(0.992)', animationTimingFunction: 'ease-out' }, '100%': { opacity: 1, transform: 'none' } });
+const sheetIn = stylex.keyframes({ '0%': { opacity: 0, transform: 'scale(0.975)', animationTimingFunction: 'linear' }, '50%': { opacity: 1, transform: 'scale(0.992)', animationTimingFunction: 'ease-out' }, '100%': { opacity: 1, transform: 'none' } });
 const toastIn = stylex.keyframes({ from: { opacity: 0, transform: 'translateX(-50%) translateY(8px)' }, to: { opacity: 1, transform: 'translateX(-50%)' } });
 const panelIn = stylex.keyframes({ from: { opacity: 0, transform: 'translateX(16px)' }, to: { opacity: 1, transform: 'none' } });
 const rowIn = stylex.keyframes({ from: { opacity: 0, transform: 'translateY(-6px)' }, to: { opacity: 1, transform: 'none' } });
-const peekIn = stylex.keyframes({ '0%': { opacity: 0, transform: 'translateX(-10px)' }, '35%': { opacity: 1 }, '100%': { opacity: 1, transform: 'none' } });
+const peekIn = stylex.keyframes({ '0%': { opacity: 0, transform: 'translateX(-10px)', animationTimingFunction: 'linear' }, '45%': { opacity: 1, transform: 'translateX(-3px)', animationTimingFunction: 'ease-out' }, '100%': { opacity: 1, transform: 'none' } });
 export const mo = stylex.create({
   pop: { animationName: { default: fade, [MOVE]: popIn }, animationDuration: { default: '120ms', [MOVE]: '160ms' }, animationTimingFunction: EASE, transformOrigin: 'var(--transform-origin, top left)' },   // Base UI sets --transform-origin to the side touching the button
   sheet: { animationName: { default: fade, [MOVE]: sheetIn }, animationDuration: { default: '120ms', [MOVE]: '180ms' }, animationTimingFunction: EASE },
@@ -53,34 +54,39 @@ export function place(r: DOMRect, w: number, h: number, o: { right?: boolean; ce
   const want = o.centre ? r.left + r.width / 2 - w / 2 : o.right ? r.right - w : r.left, left = clamp(want, 8, Math.max(8, innerWidth - w - 8));
   const ox = o.centre ? clamp(r.left + r.width / 2 - left, 0, w) : clamp((o.right ? r.right : r.left) - left, 0, w);
   const v = up ? { bottom: innerHeight - r.top + gap, top: 'auto' } : { top: r.bottom + gap };
-  return { ...v, left, transformOrigin: `${Math.round(ox)}px ${up ? '100%' : '0'}`, ['--pop-dy' as string]: up ? '4px' : '-4px' } as CSSProperties;
+  return { ...v, left, transformOrigin: `${Math.round(ox)}px ${up ? '100%' : '0'}` } as CSSProperties;
 }
 
 // ---- the way out ----
 // React takes a closed menu, sheet or row off the page in one go. The app is right to move on that fast, so nothing here
 // makes it wait: the piece React just let go of is put in a layer over the page that can't be clicked, and fades there.
 // It is the same element, not a copy, so there's nothing to draw twice.
-type Gone = { r: DOMRect; from: number; css: string; clip: DOMRect | null; scroll: [Element, number, number][] };
-type Way = { ms?: number; dx?: number; dy?: number; z?: number; edge?: { side: 'bottom' | 'right'; from: number; to: number } };
+type Gone = { r: DOMRect; from: number; origin?: string; css: string; clip: DOMRect | null; scroll: [Element, number, number][] };
+type Way = { ms?: number; dx?: number; dy?: number; z?: number; back?: boolean; edge?: { side: 'bottom' | 'right'; from: number; to: number }; side?: { from: number; to: number } };
 function scrollerOf(el: Element | null): DOMRect | null { for (let e = el; e && e !== document.body; e = e.parentElement) if (/auto|scroll|hidden|clip/.test(getComputedStyle(e).overflowY)) return e.getBoundingClientRect(); return null; }
 function look(el: HTMLElement, clip = false): Gone | null {
   if (document.hidden) return null; const r = el.getBoundingClientRect(); if (!r.width || !r.height || r.bottom < 0 || r.top > innerHeight) return null;
   const up = el.parentElement ? getComputedStyle(el.parentElement) : null, scroll: Gone['scroll'] = [];
   for (const e of [el, ...el.querySelectorAll('*')]) if (e.scrollTop || e.scrollLeft) scroll.push([e, e.scrollTop, e.scrollLeft]);
-  return { r, from: Math.max(0.6, +getComputedStyle(el).opacity || 0), css: up ? `color:${up.color};font:${up.font};letter-spacing:${up.letterSpacing};line-height:${up.lineHeight}` : '', clip: clip ? scrollerOf(el.parentElement) : null, scroll };
+  return { r, from: Math.max(0.6, +getComputedStyle(el).opacity || 0), origin: getComputedStyle(el).transformOrigin, css: up ? `color:${up.color};font:${up.font};letter-spacing:${up.letterSpacing};line-height:${up.lineHeight}` : '', clip: clip ? scrollerOf(el.parentElement) : null, scroll };
 }
 const NAMES = ['id', 'role', 'aria-label', 'aria-labelledby', 'data-row', 'data-col', 'data-rail', 'data-tip', 'data-person', 'autofocus'];   // so nothing finds it by name while it fades
 function fadeAway(el: HTMLElement, g: Gone, w: Way = {}) {
   const box = document.createElement('div'); box.setAttribute('data-ghost', ''); box.setAttribute('aria-hidden', 'true'); box.inert = true;
-  const c = g.clip, up0 = (n: number) => Math.max(0, n) + 'px', cut = (at?: number) => `inset(${up0(c?.top ?? 0)} ${up0(Math.max(innerWidth - (c?.right ?? innerWidth), at != null && w.edge?.side === 'right' ? innerWidth - at : 0))} ${up0(Math.max(innerHeight - (c?.bottom ?? innerHeight), at != null && w.edge?.side === 'bottom' ? innerHeight - at : 0))} ${up0(c?.left ?? 0)})`, clip = c ? `clip-path:${cut()};` : '';
+  const c = g.clip, px = (n: number) => Math.max(0, n) + 'px';
+  const cut = (bottom = innerHeight, right = innerWidth) => `inset(${px(c?.top ?? 0)} ${px(innerWidth - Math.min(right, c?.right ?? innerWidth))} ${px(innerHeight - Math.min(bottom, c?.bottom ?? innerHeight))} ${px(c?.left ?? 0)})`, clip = c ? `clip-path:${cut()};` : '';
+  const at = (k: 'from' | 'to') => cut(w.edge?.side === 'bottom' ? w.edge[k] : undefined, w.edge?.side === 'right' ? w.edge[k] : w.side?.[k]);
   box.style.cssText = `position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:${w.z ?? 20};${clip}${g.css}`;
   for (const e of [el, ...el.querySelectorAll('[id],[role],[data-row],[data-tip],[aria-label]')]) for (const n of NAMES) e.removeAttribute(n);
   el.getAnimations().forEach(a => a.cancel());
   Object.assign(el.style, { position: 'absolute', inset: 'auto', left: g.r.left + 'px', top: g.r.top + 'px', width: g.r.width + 'px', height: g.r.height + 'px', minWidth: '0', minHeight: '0', maxWidth: 'none', maxHeight: 'none', margin: '0', transform: 'none', translate: 'none', scale: 'none', animation: 'none', transition: 'none' });
   box.appendChild(el); document.body.appendChild(box); for (const [e, t, l] of g.scroll) { e.scrollTop = t; e.scrollLeft = l; }
   const go = !calm() && (w.dx || w.dy), done = () => box.remove();
-  const a = el.animate([{ opacity: g.from || 1, translate: '0 0' }, { opacity: 0, translate: go ? `${w.dx || 0}px ${w.dy || 0}px` : '0 0' }], { duration: w.edge ? MS.glide : w.ms ?? MS.out, easing: 'ease-out', fill: 'both' });
-  if (w.edge) box.animate([{ clipPath: cut(w.edge.from) }, { clipPath: cut(w.edge.to) }], { duration: MS.glide, easing: GLIDE, fill: 'both' });
+  // back: a pop up draws back towards its button first, then dissolves (Linear's way out, from the same recording)
+  if (w.back && !calm()) { if (g.origin) el.style.transformOrigin = g.origin; el.animate([{ scale: '1' }, { scale: '0.98' }], { duration: 80, easing: 'ease-out', fill: 'both' }); }
+  const a = w.back ? el.animate([{ opacity: g.from || 1 }, { opacity: (g.from || 1) * 0.94, offset: 0.24, easing: 'ease-out' }, { opacity: 0 }], { duration: 170, fill: 'both' })
+    : el.animate([{ opacity: g.from || 1, translate: '0 0' }, { opacity: 0, translate: go ? `${w.dx || 0}px ${w.dy || 0}px` : '0 0' }], { duration: w.edge ? MS.glide : w.ms ?? MS.out, easing: 'ease-out', fill: 'both' });
+  if (w.edge || w.side) box.animate([{ clipPath: at('from') }, { clipPath: at('to') }], { duration: MS.glide, easing: GLIDE, fill: 'both' });
   a.finished.then(done, done); return box;
 }
 // A sheet that steps to another sheet (Text them, then who to) is one box changing, not one leaving and one arriving: when
@@ -104,8 +110,8 @@ const leaver = (w: Way, kind?: Kind) => (el: HTMLElement | null) => {
       const b = fadeAway(el, g, w); if (kind) of(kind).boxes.push(b); }); };
 };
 export const out = {
-  pop: leaver({ z: 90 }),
-  shade: leaver({ z: 64 }, 'shade'), sheet: leaver({ z: 66 }, 'sheet'), ask: leaver({ z: 72 }),
+  pop: leaver({ z: 90, back: true }),
+  shade: leaver({ z: 64 }, 'shade'), sheet: leaver({ z: 66, back: true }, 'sheet'), ask: leaver({ z: 72 }),
   toast: leaver({ z: 60, dy: 6 }, 'toast'), pill: leaver({ z: 60, dy: 6 }), panel: leaver({ z: 41, dx: 12 }), page: leaver({ z: 41 }), item: leaver({ z: 20 }),
 };
 
@@ -157,9 +163,12 @@ function edgeIn(r: DOMRect, ms: Moved[]): Edge | undefined {
 function play(ps: Plan[]) {
   const all = ps.flatMap(p => p.moved), still = calm();
   for (const { b, moved, stay, fresh, gone, seen, clip } of ps) {
+    // the sidebar folding: what leaves is cut off by its moving edge, so it never lies over the board (data-to: the width it's going to)
+    const f = b.el.dataset.to, v = f && !still ? b.el.getBoundingClientRect() : null, side = v && Math.abs(v.width - +f!) > 1 ? { from: v.right, to: v.left + +f! } : undefined;
     if (gone.length <= 6) { const cs = gone.length ? getComputedStyle(b.el) : null;
-      for (const [k, r] of gone) if (cs && !k.isConnected && k.dataset.left == null && seen(r)) fadeAway(k, { r, from: 1, css: `color:${cs.color};font:${cs.font};letter-spacing:${cs.letterSpacing};line-height:${cs.lineHeight}`, clip, scroll: [] }, { z: 20, ms: 120, edge: still ? undefined : edgeOut(r, all) }); }
+      for (const [k, r] of gone) if (cs && !k.isConnected && k.dataset.left == null && seen(r)) fadeAway(k, { r, from: 1, css: `color:${cs.color};font:${cs.font};letter-spacing:${cs.letterSpacing};line-height:${cs.lineHeight}`, clip, scroll: [] }, { z: 20, ms: 120, edge: still ? undefined : edgeOut(r, all), side }); }
     for (const [k, r] of fresh) { if (!seen(r) || k.getAnimations().length) continue; const e = still ? undefined : edgeIn(r, all), below = b.el.dataset.from === 'below';
+      if (side) { k.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 160, delay: 40, easing: 'ease-out', fill: 'backwards' }); continue; }   // with the other words
       if (fresh.length <= 4) k.animate(still || e ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 0, translate: below ? '0 12px' : '0 -6px' }, { opacity: 1, translate: '0 0' }], { duration: e ? 120 : 180, easing: EASE });   // a whole group opening is just there, uncovered by the group under it
       if (e) { const cut = (at: number) => e.side === 'bottom' ? `inset(0 0 ${r.bottom - at}px 0)` : `inset(0 ${r.right - at}px 0 0)`; k.animate([{ clipPath: cut(e.from) }, { clipPath: cut(e.to) }], { duration: MS.glide, easing: GLIDE }); } }
     if (still) continue;
