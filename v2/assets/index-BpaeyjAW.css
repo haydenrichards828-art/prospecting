@@ -2346,6 +2346,10 @@
   resize: vertical;
 }
 
+.xxs79tx:not(#\#):not(#\#):not(#\#) {
+  row-gap: 0;
+}
+
 .xp1r0qw:not(#\#):not(#\#):not(#\#) {
   row-gap: 12px;
 }
@@ -3400,10 +3404,6 @@
   height: var(--app, 100dvh);
 }
 
-.x1aiz3ha:not(#\#):not(#\#):not(#\#):not(#\#) {
-  height: var(--card-h, auto);
-}
-
 .x1ypnk07:not(#\#):not(#\#):not(#\#):not(#\#) {
   left: -10px;
 }
@@ -3696,10 +3696,6 @@
   max-width: 380px;
 }
 
-.xthy2uy:not(#\#):not(#\#):not(#\#):not(#\#) {
-  max-width: 50%;
-}
-
 .x14lmr3l:not(#\#):not(#\#):not(#\#):not(#\#) {
   max-width: 62%;
 }
@@ -3830,6 +3826,10 @@
 
 .x1edz59j:not(#\#):not(#\#):not(#\#):not(#\#) {
   min-height: 96px;
+}
+
+.x4wwuw7:not(#\#):not(#\#):not(#\#):not(#\#) {
+  min-height: var(--card-h, 52px);
 }
 
 .xeuugli:not(#\#):not(#\#):not(#\#):not(#\#) {
@@ -4072,12 +4072,12 @@
   padding-right: 4px;
 }
 
-.x15xlstr:not(#\#):not(#\#):not(#\#):not(#\#) {
-  padding-right: 64px;
-}
-
 .x1ug7bdz:not(#\#):not(#\#):not(#\#):not(#\#) {
   padding-right: 6px;
+}
+
+.x1dxfcig:not(#\#):not(#\#):not(#\#):not(#\#) {
+  padding-right: 76px;
 }
 
 .xges95c:not(#\#):not(#\#):not(#\#):not(#\#) {

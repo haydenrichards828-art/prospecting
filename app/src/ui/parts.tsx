@@ -441,12 +441,15 @@ const g = stylex.create({
   flat: { backgroundColor: 'transparent', paddingLeft: 0, paddingRight: 0, height: '18px', color: color.text2, fontWeight: 500, minWidth: 0 },
   flatFirst: { flexShrink: 1 },
   lab: { minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis' },
+  // wrap (HAY-147, round two: "see everything, nothing squashed or half showing"): every tag shown whole, onto a new line if needed
+  wrapRow: { flexWrap: 'wrap', overflow: 'visible', rowGap: 0 },
+  whole: { flexShrink: 0, whiteSpace: 'nowrap' },
 });
 export type TagDot = TagKind | 'own';
-export const Tag = ({ kind, children, flat }: { kind: TagDot; children: ReactNode; flat?: boolean }) => <span {...stylex.props(g.tag, flat && g.flat, flat && g.flatFirst)}><i {...stylex.props(g.dot, g[kind])} />{flat ? <span {...stylex.props(g.lab)}>{children}</span> : children}</span>;
-export function TagRow({ items, show = 2, flat }: { items: { kind: TagDot; label: string }[]; show?: number; flat?: boolean }) { if (!items.length) return null;
-  const full = items.length <= show + (flat ? 0 : 1) ? items : items.slice(0, show), rest = items.slice(full.length);
-  return <span {...stylex.props(g.row, flat && g.flatRow)}>{full.map((x, i) => <Tag key={x.label + i} kind={x.kind} flat={flat}>{x.label}</Tag>)}
+export const Tag = ({ kind, children, flat, whole }: { kind: TagDot; children: ReactNode; flat?: boolean; whole?: boolean }) => <span {...stylex.props(g.tag, flat && g.flat, flat && !whole && g.flatFirst, whole && g.whole)}><i {...stylex.props(g.dot, g[kind])} />{flat ? <span {...stylex.props(g.lab)}>{children}</span> : children}</span>;
+export function TagRow({ items, show = 2, flat, wrap }: { items: { kind: TagDot; label: string }[]; show?: number; flat?: boolean; wrap?: boolean }) { if (!items.length) return null;
+  const full = wrap || items.length <= show + (flat ? 0 : 1) ? items : items.slice(0, show), rest = items.slice(full.length);
+  return <span {...stylex.props(g.row, flat && g.flatRow, wrap && g.wrapRow)}>{full.map((x, i) => <Tag key={x.label + i} kind={x.kind} flat={flat} whole={wrap}>{x.label}</Tag>)}
     {rest.length > 0 && <span {...stylex.props(g.tag, flat && g.flat)} data-tip={rest.map(x => x.label).join(', ')}><span {...stylex.props(g.dots)}>{rest.slice(0, 4).map((x, i) => <i key={i} {...stylex.props(g.dot, g[x.kind], g.stackDot)} style={{ zIndex: 10 - i }} />)}</span>+{rest.length}{flat ? '' : ' tags'}</span>}</span>; }
 
 // ---- buttons in the top bar: solid grey, the main one blue; Filter shows how many are on ----

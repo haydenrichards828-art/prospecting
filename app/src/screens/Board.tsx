@@ -86,7 +86,9 @@ const lists = (el: HTMLElement) => { const root = el.closest('[data-col]')?.pare
 const kidsOf = (el: HTMLElement) => [...el.children].filter(c => (c as HTMLElement).tagName === 'BUTTON' || (c as HTMLElement).getAttribute('role') === 'button') as HTMLElement[];
 const fit = (el: HTMLElement) => { const all = lists(el); all.forEach(x => x.style.removeProperty('--card-h'));
   const cs = getComputedStyle(el), GAP = parseFloat(cs.rowGap) || 0, top = parseFloat(cs.paddingTop) || 0, h = el.clientHeight - top;
-  const nat = Math.max(0, ...all.flatMap(x => kidsOf(x).slice(0, 8).map(c => c.offsetHeight))); if (!nat || h <= 0) return;
+  // HAY-147: the most common card height sets the step; a card that needs more (a long name, many tags) keeps it, never cut
+  const hs = all.flatMap(x => kidsOf(x).slice(0, 12).map(c => c.offsetHeight)).filter(Boolean), cnt = new Map<number, number>(); hs.forEach(v => cnt.set(v, (cnt.get(v) || 0) + 1));
+  const nat = hs.length ? [...cnt].sort((p, q) => q[1] - p[1] || q[0] - p[0])[0][0] : 0; if (!nat || h <= 0) return;
   const n = Math.max(1, Math.floor((h + GAP) / (nat + GAP))), ch = ((h - (n - 1) * GAP) / n).toFixed(2) + 'px';
   all.forEach(x => x.style.setProperty('--card-h', ch)); };
 const fitObs = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(es => es.forEach(e => fit(e.target as HTMLElement))) : null;
@@ -184,18 +186,23 @@ export function Board({ store, pick, setPick, onGo }: { store: LeadStore; pick: 
   </div>;
 }
 
-// HAY-147 (Hayden: make this cleaner): rows flat on the page with a line under each, like Settings; the name has the
-// whole first line (tags no longer squeeze it to "Jacqui ..."); tags sit quiet on the right with what's next, lined up
-// row to row; the house photo is flush to the right edge, so every name starts at the same place with or without one.
+// HAY-147 (Hayden: make this cleaner; then "see everything, nothing squashed or half showing, still nice and clean"):
+// rows flat on the page with a line under each, like Settings. Nothing is cut short: the name and what's next share the
+// first line, the address has the second, and every tag sits whole on the third under it (wrapping if there are many),
+// so everything lines up down the column. The house photo is flush to the right edge.
 function CardView({ c, q, on, lifted, ghost, onOpen, onDown }: { c: Card; q?: string; on?: boolean; lifted?: boolean; ghost?: boolean; onOpen?: () => void; onDown?: (e: React.PointerEvent) => void }) {
   const tags = [...(c.role ? [{ kind: tagOf(c.role), label: c.role }] : []), ...(c.lead?.tags || []).map(t => ({ kind: 'own' as const, label: t }))];
   const [pic, setPic] = useState(!!c.photo);
   return <div data-row={c.k === 'ld' ? `lead-${c.id}` : `deal-${c.id}${c.r?.id ? ' lead-' + c.r.id : ''}`} role="button" tabIndex={0} aria-label={`${c.name}, ${c.addr}${c.role ? ', ' + c.role : ''}`} {...stylex.props(b.card, c.tone === 'od' && b.late, c.tone === 'td' && b.today, on && b.on, lifted && b.src, ghost && b.ghost, pic && b.withPic)}
     onClick={onOpen} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onOpen?.(); } }} onPointerDown={onDown}>
-    <span {...stylex.props(b.stack)}><span {...stylex.props(b.name)}><Marked t={c.name} q={q} /></span><span {...stylex.props(b.addr)}><Marked t={c.addr} q={q} /></span></span>
-    {(c.key || c.sub || tags.length > 0) && <span {...stylex.props(b.right)}>
-      {c.key && <b {...stylex.props(b.key, c.tone === 'od' && b.keyLate, c.tone === 'td' && b.keyToday)}>{c.key}</b>}
-      {c.sub ? <span {...stylex.props(b.line)}><span {...stylex.props(b.sub)}>{c.sub}</span></span> : tags.length > 0 && <TagRow items={tags} show={1} flat />}</span>}
+    <span {...stylex.props(b.stack)}>
+      <span {...stylex.props(b.top)}><span {...stylex.props(b.name)}><Marked t={c.name} q={q} /></span>
+        {c.key && <b {...stylex.props(b.key, c.tone === 'od' && b.keyLate, c.tone === 'td' && b.keyToday)}>{c.key}</b>}</span>
+      {c.addr && <span {...stylex.props(b.addr)}><Marked t={c.addr} q={q} /></span>}
+      {(c.sub || tags.length > 0) && <span {...stylex.props(b.meta)}>
+        {c.sub && <span {...stylex.props(b.sub)}>{c.sub}</span>}
+        {tags.length > 0 && <TagRow items={tags} flat wrap />}</span>}
+    </span>
     {pic && <img {...stylex.props(b.photo)} src={c.photo} alt="" loading="lazy" decoding="async" draggable={false} onError={() => setPic(false)} />}
   </div>;
 }
@@ -252,23 +259,23 @@ const b = stylex.create({
   shut: { width: '36px', height: '36px', display: 'grid', placeItems: 'center', padding: 0, borderWidth: 0, backgroundColor: { default: 'transparent', ':hover': color.hover }, color: { default: color.text3, ':hover': color.text1 }, cursor: 'pointer', flexShrink: 0 },
   input: { flexGrow: 1, minWidth: 0, height: '100%', borderWidth: 0, outline: 'none', backgroundColor: 'transparent', color: color.text1, fontSize: size.md, fontFamily: 'inherit' },
   list: { flexGrow: 1, minHeight: 0, overflowY: 'auto', display: 'flex', flexDirection: 'column', overscrollBehavior: 'contain' },
-  card: { position: 'relative', display: 'flex', alignItems: 'center', gap: space.s4, minHeight: '52px', height: 'var(--card-h, auto)', boxSizing: 'border-box', overflow: 'hidden', paddingBlock: space.s2, flexShrink: 0, paddingInline: space.s5,
+  card: { position: 'relative', display: 'flex', alignItems: 'center', gap: space.s4, minHeight: 'var(--card-h, 52px)', boxSizing: 'border-box', overflow: 'hidden', paddingBlock: space.s3, flexShrink: 0, paddingInline: space.s5,
     borderBottomWidth: '1px', borderBottomStyle: 'solid', borderBottomColor: color.line, backgroundColor: { default: 'transparent', ':hover': color.hover, ':active': color.raised }, cursor: 'pointer', touchAction: { default: 'pan-y', '@media (max-width: 700px)': 'auto' }, outlineOffset: '-2px' },
-  withPic: { paddingRight: '64px' },   // room for the photo flush on the right (52 wide plus the 12 gap)
+  withPic: { paddingRight: '76px' },   // room for the photo flush on the right (64 wide plus the 12 gap)
   late: { boxShadow: `inset 3px 0 0 ${color.late}` },
   today: { boxShadow: `inset 3px 0 0 ${color.accent}` },
   on: { backgroundColor: { default: color.selected, ':hover': color.selected } },
   src: { opacity: 0.35 },
   ghost: { backgroundColor: { default: color.raised2, ':hover': color.raised3 }, transform: 'scale(1.02)', boxShadow: `0 10px 28px ${color.shade}`, cursor: 'grabbing' },
   float: { position: 'fixed', zIndex: 80, pointerEvents: 'none', willChange: 'transform' },
-  photo: { position: 'absolute', top: 0, right: 0, bottom: 0, width: '52px', height: '100%', objectFit: 'cover', backgroundColor: color.raised },
+  photo: { position: 'absolute', top: 0, right: 0, bottom: 0, width: '64px', height: '100%', objectFit: 'cover', backgroundColor: color.raised },
   stack: { display: 'flex', flexDirection: 'column', minWidth: 0, flexGrow: 1 },
-  name: { minWidth: 0, flexShrink: 1, fontSize: size.md, fontWeight: 600, lineHeight: '20px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', color: color.text1 },
-  addr: { fontSize: size.sm, lineHeight: '18px', color: color.text2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' },
-  right: { display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: space.s1, maxWidth: '50%', minWidth: 0, flexShrink: 1, overflow: 'hidden' },
-  key: { fontSize: size.sm, fontWeight: 600, color: color.text1, whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' },
+  top: { display: 'flex', alignItems: 'baseline', gap: space.s3, minWidth: 0 },
+  name: { minWidth: 0, flexGrow: 1, fontSize: size.md, fontWeight: 600, lineHeight: '20px', overflowWrap: 'anywhere', color: color.text1 },
+  addr: { fontSize: size.sm, lineHeight: '18px', color: color.text2, overflowWrap: 'anywhere' },
+  meta: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', columnGap: space.s4, minWidth: 0, marginTop: '2px' },
+  key: { flexShrink: 0, fontSize: size.sm, fontWeight: 600, color: color.text1, whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' },
   keyLate: { color: color.lateText }, keyToday: { color: color.accentText },
-  line: { display: 'flex', alignItems: 'center', gap: space.s3, minWidth: 0, maxWidth: '100%' },
-  sub: { fontSize: size.xs, color: color.text2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: '100%' },
+  sub: { fontSize: size.sm, lineHeight: '18px', fontWeight: 500, color: color.text2 },
   none: { margin: 0, padding: space.s5, color: color.text3, fontSize: size.sm },
 });
