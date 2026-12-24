@@ -219,9 +219,12 @@ type WhyRow = ReturnType<typeof whyRows>[number];
 function Why({ why }: { why: WhyRow[] }) {
   const [open, setOpen] = useState(() => { try { return localStorage.getItem('dp_why') === '1'; } catch { return false; } });
   const flip = () => { setOpen(o => { try { localStorage.setItem('dp_why', o ? '0' : '1'); } catch { /* private mode */ } return !o; }); };
-  const row = (w: WhyRow) => <div key={w.text} {...stylex.props(s.reason)}><span {...stylex.props(s.tile)}><Icon name={w.icon} px={14} /></span><span {...stylex.props(s.grow)}>{w.text}</span>
-        {w.level !== 'Note' && <span {...stylex.props(s.blocks)} role="img" aria-label={w.level === 'Strong' ? 'Strong sign' : w.level === 'Medium' ? 'Some sign' : 'Weak sign'}>{[0, 1, 2].map(k => <i key={k} {...stylex.props(s.block, k < STRENGTH[w.level] && s.blockOn)} />)}</span>}</div>;
-  if (open || why.length === 1) return <div {...stylex.props(s.strip)}>{why.map(row)}{why.length > 1 && <button {...stylex.props(s.whyLess)} onClick={flip} aria-expanded="true">Show less</button>}</div>;
+  const inner = (w: WhyRow) => <><span {...stylex.props(s.tile)}><Icon name={w.icon} px={14} /></span><span {...stylex.props(s.grow)}>{w.text}</span>
+        {w.level !== 'Note' && <span {...stylex.props(s.blocks)} role="img" aria-label={w.level === 'Strong' ? 'Strong sign' : w.level === 'Medium' ? 'Some sign' : 'Weak sign'}>{[0, 1, 2].map(k => <i key={k} {...stylex.props(s.block, k < STRENGTH[w.level] && s.blockOn)} />)}</span>}</>;
+  const row = (w: WhyRow) => <div key={w.text} {...stylex.props(s.reason)}>{inner(w)}</div>;
+  if (why.length === 1) return <div {...stylex.props(s.strip)}>{why.map(row)}</div>;
+  // open: the arrow stays where it was, turned up, on the first row; tap that row to fold them away (Hayden, HAY-144: no Show less bar under them)
+  if (open) return <div {...stylex.props(s.strip)}><button {...stylex.props(s.reason, s.whyBtn, s.whyTop)} onClick={flip} aria-expanded="true" aria-label={`${why[0].text}, show fewer reasons`}>{inner(why[0])}<span {...stylex.props(s.whyUp)}><Icon name="down" px={16} /></span></button>{why.slice(1).map(w => <div key={w.text} {...stylex.props(s.reason)}>{inner(w)}<span {...stylex.props(s.whyGap)} /></div>)}</div>;
   const w = why[0];
   return <button {...stylex.props(s.reason, s.whyBtn)} onClick={flip} aria-expanded="false" aria-label={`${w.text}, and ${why.length - 1} more reasons`}>
     <span {...stylex.props(s.tile)}><Icon name={w.icon} px={14} /></span><span {...stylex.props(s.grow)}>{w.text}</span>
@@ -384,7 +387,7 @@ const s = stylex.create({
   callNone: { backgroundColor: { default: color.surface, ':hover': color.surface }, color: color.text3, fontSize: size.md, cursor: 'default' },
   strip: { display: 'grid', gap: '2px' },
   whyBtn: { width: '100%', borderWidth: 0, color: color.text1, fontFamily: 'inherit', textAlign: 'left', cursor: 'pointer', height: '36px', gap: space.s3, backgroundColor: { default: color.surface, ':hover': color.hover } }, whyMore: { color: color.text2, fontSize: size.sm, fontWeight: 600, fontVariantNumeric: 'tabular-nums' },
-  whyLess: { height: '28px', borderWidth: 0, backgroundColor: { default: color.surface, ':hover': color.hover }, color: color.text2, fontFamily: 'inherit', fontSize: size.sm, fontWeight: 600, cursor: 'pointer' },
+  whyTop: { height: '44px', minWidth: 0, gap: space.s4 }, whyUp: { display: 'grid', placeItems: 'center', transform: 'rotate(180deg)' }, whyGap: { width: '16px', flexShrink: 0 },
   reason: { display: 'flex', alignItems: 'center', gap: space.s4, height: '44px', paddingInline: space.s4, backgroundColor: color.surface, fontSize: size.md, fontWeight: 600 },
   tile: { width: '24px', height: '24px', borderRadius: radius.control, display: 'grid', placeItems: 'center', backgroundColor: color.later, color: color.onColour, flexShrink: 0 },   /* solid tile like History and Their street */
   grow: { flexGrow: 1, minWidth: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' },
