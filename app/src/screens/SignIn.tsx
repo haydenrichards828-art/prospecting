@@ -1,4 +1,5 @@
 // Sign in (index.html renderLogin, login): one password. The first time, choose one of at least 10 characters.
+import { toBox } from '../ui/missed';
 import * as stylex from '@stylexjs/stylex';
 import { useEffect, useState } from 'react';
 import { color, size, space } from '../tokens.stylex';
@@ -11,8 +12,8 @@ export const needsSignIn = () => { const q = new URLSearchParams(location.search
 export function SignIn() {
   const [has, setHas] = useState(true), [pw, setPw] = useState(''), [pw2, setPw2] = useState(''), [err, setErr] = useState(''), [busy, setBusy] = useState(false);
   useEffect(() => { send('has_password', {}).then(r => setHas(!!r.has)).catch(() => {}); }, []);
-  const go = async (e: React.FormEvent) => { e.preventDefault(); if (!pw) return setErr('Enter your password'); if (!has && pw2 !== pw) return setErr("Passwords don't match");
-    setBusy(true); try { const r = await send('login', { password: pw }); localStorage.setItem('dp_token', r.token); location.reload(); } catch (x) { setBusy(false); setErr((x as Error).message); } };
+  const go = async (e: React.FormEvent) => { e.preventDefault(); if (!pw) { toBox('Password'); return setErr('Enter your password'); } if (!has && pw2 !== pw) { toBox('Confirm password'); return setErr("Passwords don't match"); }
+    setBusy(true); try { const r = await send('login', { password: pw }); localStorage.setItem('dp_token', r.token); location.reload(); } catch (x) { setBusy(false); setErr((x as Error).message); toBox('Password'); } };
   const demo = () => { const u = new URL(location.href); u.searchParams.set('demo', '1'); location.href = u.toString(); };
   return <div {...stylex.props(s.wrap)}><form {...stylex.props(s.box)} onSubmit={go}>
     <div {...stylex.props(s.brand)}><Logo px={26} />Prospect</div>

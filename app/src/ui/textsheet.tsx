@@ -11,6 +11,7 @@ import { isDemo, send, toast, type Raw } from '../live';
 import { matchesFor, smsLink } from '../matches';
 import { callingAllowed, firstName, fmtPh, telOf } from '../calls/logic';
 import { phoneProblem } from './addperson';
+import { toBox } from './missed';
 import { telTyped } from '../phone';
 
 export type Who = { name: string; phone?: string; email?: string; lead_id?: number | null; property_id?: number | null; lead?: Raw; call?: boolean };
@@ -102,7 +103,7 @@ function ReferSheet({ who, onClose }: { who: Who; onClose: () => void }) {
 }
 function PartnerSheet({ onBack, onClose, onSaved }: { onBack: () => void; onClose: () => void; onSaved: () => void }) {
   const [f, setF] = useState({ name: '', business: '', phone: '', email: '', kind: 'finance' }), set = (k: string) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => setF({ ...f, [k]: e.target.value });
-  async function save() { const e = phoneProblem(f.phone); if (e) return toast(e);
+  async function save() { const e = phoneProblem(f.phone); if (e) { toBox('phone'); return toast(e); }
     try { if (!isDemo()) await send('save_partner', { partner: { id: null, ...f } }); } catch (err) { return toast((err as Error).message); } toast('Saved'); onSaved(); }
   return <Sheet title="Someone you refer to" onClose={onClose} onBack={onBack}>
     {(['name', 'business', 'phone', 'email'] as const).map(k => <input key={k} {...stylex.props(t.input)} placeholder={k === 'name' ? 'Name' : k === 'business' ? 'Business' : k === 'phone' ? 'Phone' : 'Email'} aria-label={k} value={f[k]} onChange={k === 'phone' ? e => setF({ ...f, phone: telTyped(e) }) : set(k)} onBlur={k === 'phone' ? () => setF(x => ({ ...x, phone: fmtPh(x.phone) || x.phone })) : undefined} inputMode={k === 'phone' ? 'tel' : k === 'email' ? 'email' : undefined} />)}

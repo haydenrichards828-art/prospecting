@@ -3,8 +3,11 @@
 // associate, each with how many buyers suit it. Tapping a home opens its page: photos, price, facts, description,
 // specifications and agents on the left; the buyers who match on the right with call, text and not a match.
 import { edge, flow, mo, out } from '../ui/motion';
+import { toBox } from '../ui/missed';
+import { useKept } from '../ui/keep';
+import { cameBack } from '../ui/leave';
 import * as stylex from '@stylexjs/stylex';
-import { Fragment, useEffect, useState, type ReactNode } from 'react';
+import { Fragment, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { color, size, space } from '../tokens.stylex';
 import { Pop } from '../ui/pickers';
 import { Icon, Back, Sheet, Empty, GroupBar, Tag, HeadButton, useNarrow } from '../ui/parts';
@@ -77,7 +80,8 @@ export function StockScreen({ store, onLead }: { store: LeadStore; onLead: (id: 
     try { if (!isDemo()) await send('save_lead', { id: l.id, lead: { buy } }); }
     catch (e) { l.buy = prev; tick(n => n + 1); return toast("Couldn't save that. " + (e as Error).message); }
     toast(`${l.name || 'They'} removed from this home`, { label: 'Undo', run: () => { l.buy = prev; tick(n => n + 1); if (!isDemo()) send('save_lead', { id: l.id, lead: { buy: prev } }).catch(() => {}); } }); };
-  const t = open != null ? listings.find(x => x.id === open) : null;
+  const t = open != null ? listings.find(x => x.id === open) : null, was = useRef<number | null>(null);
+  useLayoutEffect(() => { if (open == null && was.current != null) cameBack(['stock-' + was.current]); was.current = open; }, [open]);
   const page = t && <Page t={t} by={buyersFor(t, leads)} dom={dom(t)} onBack={() => setOpen(null)} onLead={onLead} onReject={l => reject(l, t)} />, narrow = useNarrow();
   const body = t && !narrow ? page : !listings.length ? <Empty line="No properties yet" action="Add a property" onClick={() => setAdd(true)} />
     : <List ts={listings.filter(x => keep(x, s.f))} grp={s.grp} leads={leads} dom={dom} onOpen={setOpen} onClear={() => setF(blank())} />;
@@ -85,7 +89,7 @@ export function StockScreen({ store, onLead }: { store: LeadStore; onLead: (id: 
 }
 
 function List({ ts, grp, leads, dom, onOpen, onClear }: { ts: Raw[]; grp: string; leads: Raw[]; dom: (t: Raw) => string; onOpen: (id: number) => void; onClear: () => void }) {
-  const narrow = useNarrow();
+  const narrow = useNarrow(), kept = useKept('stock');
   if (!ts.length) return <Empty line="No homes match" action="Clear filters" onClick={onClear} />;
   const row = (t: Raw, grouped: boolean) => { const by = buyersFor(t, leads), top = by.filter(x => x.m.tier === 1).length, w = who(t), ph = photos(t)[0];
     const meta = (grouped ? [dom(t)] : [w.a, w.s, dom(t)]).filter(Boolean).join(' · ');
@@ -93,18 +97,18 @@ function List({ ts, grp, leads, dom, onOpen, onClear }: { ts: Raw[]; grp: string
     if (narrow) { const line = listingLine(t), pr = priceShown(t);
       return <PRow key={t.id} name={`${t.address}${t.suburb ? `, ${t.suburb}` : ''}`} photo={ph} right={pr} sub={line.startsWith(pr) ? line.slice(pr.length).replace(/^\s*·\s*/, '') : line} onClick={() => onOpen(t.id)}
         end={<Dots items={[...(underOffer(t) ? [{ kind: 'seller' as const, label: 'Under offer' }] : []), { kind: top ? 'own' as const : 'plain' as const, label: top ? `${top} buyer${top > 1 ? 's' : ''}` : by.length ? `${by.length} nearby` : 'No buyers' }]} />} />; }
-    return <button key={t.id} {...stylex.props(k.row)} onClick={() => onOpen(t.id)}>
+    return <button key={t.id} data-back={'stock-' + t.id} {...stylex.props(k.row)} onClick={() => onOpen(t.id)}>
       {ph && <img src={ph} alt="" loading="lazy" {...stylex.props(k.thumb)} onError={e => e.currentTarget.remove()} />}
       <span {...stylex.props(k.tx)}><span {...stylex.props(k.addr)}><b {...stylex.props(k.ell)}>{t.address}{t.suburb ? `, ${t.suburb}` : ''}</b>{underOffer(t) && <span {...stylex.props(k.deskOnly)}><Tag kind="seller">Under offer</Tag></span>}</span>
         <span {...stylex.props(k.dim, k.ell)}>{listingLine(t)}{meta && <span {...stylex.props(k.meta, k.deskOnlyIn)}> · {meta}</span>}</span>
         {/* 14 Dec, phones hide instead of squeeze: the pills drop to their own line under the facts, like the tags on Leads */}
         <span {...stylex.props(k.phoneTags)}>{pill}{underOffer(t) && <Tag kind="seller">Under offer</Tag>}</span></span>
       {/* 14 Dec: the same pill as the tags on Leads; a green dot when there are buyers to call */}<span {...stylex.props(k.deskOnly)}>{pill}</span><Icon name="chev" /></button>; };
-  if (grp !== 'agent') return <div {...stylex.props(k.list, narrow && k.listN)}>{[...ts].sort(newest).map(t => row(t, false))}</div>;
+  if (grp !== 'agent') return <div ref={kept} {...stylex.props(k.list, narrow && k.listN)}>{[...ts].sort(newest).map(t => row(t, false))}</div>;
   const m = new Map<string, { a: string; s: string; ts: Raw[] }>(); for (const t of ts) { const w = who(t), key = w.a + '\u0001' + w.s; if (!m.has(key)) m.set(key, { ...w, ts: [] }); m.get(key)!.ts.push(t); }
   const gs = [...m.values()].sort((x, y) => (+!x.a - +!y.a) || x.a.localeCompare(y.a) || (+!x.s - +!y.s) || x.s.localeCompare(y.s));
-  if (narrow) return <div {...stylex.props(k.list, k.listN)}>{gs.map(g => <div key={g.a + g.s}><PGroup name={g.a || 'No agent yet'} sub={g.s || (g.a ? 'No associate' : undefined)} />{g.ts.sort(newest).map(t => row(t, true))}</div>)}</div>;
-  return <div {...edge(stylex.props(k.list))}>{gs.map(g => <div key={g.a + g.s} {...stylex.props(k.grp)}><div {...stylex.props(k.gh)}><b>{g.a || 'No agent yet'}</b>{g.s ? <span {...stylex.props(k.dim)}>{g.s}</span> : g.a ? <span {...stylex.props(k.dim3)}>No associate</span> : null}<span {...stylex.props(k.grow)} /><span {...stylex.props(k.dim)}>{g.ts.length}</span></div>
+  if (narrow) return <div ref={kept} {...stylex.props(k.list, k.listN)}>{gs.map(g => <div key={g.a + g.s}><PGroup name={g.a || 'No agent yet'} sub={g.s || (g.a ? 'No associate' : undefined)} />{g.ts.sort(newest).map(t => row(t, true))}</div>)}</div>;
+  return <div ref={kept} {...edge(stylex.props(k.list))}>{gs.map(g => <div key={g.a + g.s} {...stylex.props(k.grp)}><div {...stylex.props(k.gh)}><b>{g.a || 'No agent yet'}</b>{g.s ? <span {...stylex.props(k.dim)}>{g.s}</span> : g.a ? <span {...stylex.props(k.dim3)}>No associate</span> : null}<span {...stylex.props(k.grow)} /><span {...stylex.props(k.dim)}>{g.ts.length}</span></div>
     {g.ts.sort(newest).map(t => row(t, true))}</div>)}</div>;
 }
 
@@ -211,7 +215,7 @@ function ListingSheet({ onClose, onSaved }: { onClose: () => void; onSaved: () =
     const listing: Raw = { address: g('address'), suburb: g('suburb') || null, price_text: g('price_text') || null, price_min: parseMoney(g('price_min')), price_max: parseMoney(g('price_max')), ptype: g('ptype') || null,
       beds: +g('beds') || null, baths: +g('baths') || null, cars: +g('cars') || null, land: +g('land') || null, url: g('url') || null, description: g('description') || null };
     if (listing.price_min && !listing.price_max) listing.price_max = listing.price_min;
-    if (!listing.address) { setBad(true); return toast('Add the address first'); }
+    if (!listing.address) { setBad(true); toBox('Address'); return toast('Add the address first'); }
     setBusy(true); try { if (isDemo()) demoListings().push({ ...listing, id: Date.now(), ago: 0 }); else await send('save_listing', { id: null, listing }); } catch (e) { setBusy(false); return toast((e as Error).message); }
     toast('Listing saved'); onSaved(); };
   return <Sheet title="Add a Dignam listing" onClose={onClose}>

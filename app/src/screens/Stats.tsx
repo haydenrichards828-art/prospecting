@@ -38,7 +38,7 @@ function demo(per: Per, a: Date, b: Date, off: number): Raw { let seed = a.getTi
   const heat: Raw[] = []; if (calls >= 100) for (let d = 1; d <= 6; d++) for (let h = 9; h <= 18; h++) { const n = Math.round(calls / 60 * (.5 + rnd())), v = Math.min(.95, .3 + .25 * Math.sin(h * .9 + d) + (h >= 16 ? .2 : 0) + rnd() * .15); heat.push({ d, h, n, a: Math.round(n * v) }); }
   const active = Math.round(calls * 190);
   const suburbs = ['Thirroul', 'Woonona', 'Bulli', 'Corrimal', 'Austinmer'].map((s, i) => ({ s, n: Math.round(calls * (.28 - i * .04)), ap: Math.round(mix.ap * (.3 - i * .04)) })).filter(x => x.ap > 0);
-  return { calls, goal, mix, time: { talk: Math.round(active * .12), ring: Math.round(active * .04), between: Math.round(active * .84), active, timed: calls }, heat, heat_calls: calls, suburbs }; }
+  return { calls, goal, mix, time: (() => { const talk = .1 + rnd() * .16, ring = .03 + rnd() * .05; return { talk: Math.round(active * talk), ring: Math.round(active * ring), between: Math.round(active * (1 - talk - ring)), active, timed: calls }; })(), heat, heat_calls: calls, suburbs }; }
 const cache: Record<string, Raw> = {}; let all: Raw | null = null;
 // 14 Dec, the device copy: a period seen before shows straight away and is read again behind it (when over a minute old);
 // the screen hears 'v2stats' and redraws with the latest
@@ -167,7 +167,8 @@ const s = stylex.create({
   hrow: { display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: space.s3 },
   gapTop: { marginTop: { default: space.s3, '@media (max-width: 700px)': 0 } },
   bar: { display: 'flex', gap: '2px', height: '20px' },
-  seg2: { display: 'block', minWidth: '2px' },
+  // changing the period slides each bar to its new length, so you see what grew and what shrank (Hayden, 25 Dec, from Linear's list)
+  seg2: { display: 'block', minWidth: '2px', transition: { default: 'none', '@media (prefers-reduced-motion: no-preference)': 'flex-grow 420ms cubic-bezier(0.23, 1, 0.32, 1)' } },
   leg: { display: 'flex', flexWrap: 'wrap', columnGap: space.s5, rowGap: space.s2, fontSize: size.sm, color: color.text2 },
   legI: { display: 'inline-flex', alignItems: 'center', gap: space.s2 },
   dot: { width: '10px', height: '10px', display: 'inline-block' },
@@ -178,7 +179,7 @@ const s = stylex.create({
   grad: { flexGrow: 1, height: '4px', backgroundImage: `linear-gradient(90deg, color-mix(in srgb, ${color.accent} 18%, transparent), ${color.accent})` },
   need: { display: 'flex', flexDirection: 'column', gap: space.s2 },
   track: { display: 'block', height: '8px', backgroundColor: color.raised, flexGrow: 1 },
-  fill: { display: 'block', height: '100%', backgroundColor: color.accent },
+  fill: { display: 'block', height: '100%', backgroundColor: color.accent, transition: { default: 'none', '@media (prefers-reduced-motion: no-preference)': 'width 420ms cubic-bezier(0.23, 1, 0.32, 1)' } },
   sub: { display: 'grid', gridTemplateColumns: '1fr 32px 1fr', alignItems: 'center', gap: space.s3, fontSize: size.sm },
   subT: { height: '8px' },
 });

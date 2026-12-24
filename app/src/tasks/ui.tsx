@@ -5,8 +5,8 @@ import { TimeWheel } from '../ui/wheel';
 import * as stylex from '@stylexjs/stylex';
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { color, size, space } from '../tokens.stylex';
-import { Icon } from '../ui/parts';
-import { edge, mo, out, useBoth } from '../ui/motion';
+import { Icon, byNumber } from '../ui/parts';
+import { edge, mo, out, useBoth, useLit } from '../ui/motion';
 import { Box } from '../ui/box';
 import { Anchored } from '../ui/float';
 import { BottomSheet, PGroup, PhoneMenu, PhonePage } from '../ui/phone';
@@ -255,9 +255,10 @@ type PopQ = { at: HTMLElement; items: { v: string; label: string; icon?: ReactNo
 // (a tap inside it must not also count as a tap on the row it was opened from)
 export function Pop(q: PopQ) { return useNarrow() ? <span onClick={e => e.stopPropagation()}><PhoneMenu items={q.items} onClose={q.onClose} onPick={v => { q.onPick(v); if (!q.keep) q.onClose(); }} /></span> : <PopBox {...q} />; }
 function PopBox({ at, items, onPick, onClose, keep }: PopQ) {
+  useLit(at);
   return <BMenu.Root open onOpenChange={o => { if (!o) onClose(); }}>
     <BMenu.Portal><BMenu.Positioner anchor={at} side="bottom" align="start" sideOffset={4} collisionPadding={8} {...stylex.props(u.popAt)}>
-      <BMenu.Popup ref={out.pop} {...edge(stylex.props(u.pop, mo.pop, u.popPlaced))} style={{ width: Math.min(260, innerWidth - 16) }}>
+      <BMenu.Popup ref={out.pop} onKeyDownCapture={byNumber(items.map(x => x.label), i => { onPick(items[i].v); if (!keep) onClose(); })} {...edge(stylex.props(u.pop, mo.pop, u.popPlaced))} style={{ width: Math.min(260, innerWidth - 16) }}>
         {items.map(x => keep
           ? <BMenu.CheckboxItem key={x.v} checked={!!x.on} closeOnClick={false} {...stylex.props(u.popItem)} onClick={() => onPick(x.v)}>{x.icon}<span {...stylex.props(u.popLab)}>{x.label}</span>{x.on && <Icon name="check" px={14} />}</BMenu.CheckboxItem>
           : <BMenu.Item key={x.v} closeOnClick={false} {...stylex.props(u.popItem)} onClick={() => { onPick(x.v); onClose(); }}>{x.icon}<span {...stylex.props(u.popLab)}>{x.label}</span>{x.on && <Icon name="check" px={14} />}</BMenu.Item>)}

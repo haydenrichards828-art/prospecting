@@ -3,6 +3,7 @@
 // row a person. Start calling, or tapping a person, opens the dial mode: name, the big number, notes and five results
 // (keys 1 to 5, Coming on the far right); the open home, the invite text and what they asked on the right.
 import { edge } from '../ui/motion';
+import { toBox } from '../ui/missed';
 import * as stylex from '@stylexjs/stylex';
 import { useEffect, useRef, useState } from 'react';
 import { color, size, space } from '../tokens.stylex';
@@ -271,7 +272,7 @@ export function ImportSheet({ c, listId, onClose }: { c: Calls; listId?: number;
       else rows = parseCSV(await f.text());
       setRes(impRows(rows)); } catch (e) { setRes({ out: [], msg: "Couldn't read that file. " + (e as Error).message }); } };
   const pasted = (t: string) => { setPaste(t); if (!t.trim()) return setRes(null); setRes(impRows(t.includes('\t') ? t.split(/\r?\n/).filter(l => l.trim()).map(l => l.split('\t')) : parseCSV(t))); };
-  const go = async () => { if (!res?.out.length) return; if (!listId && !addr.trim()) return toast('Type the property address');
+  const go = async () => { if (!res?.out.length) return; if (!listId && !addr.trim()) { toBox('Property'); return toast('Type the property address'); }
     setBusy(true); try { if (bought.current.length && !isDemo()) await send('import', { kind: 'properties', rows: bought.current });
       const r = await elistImport({ list_id: listId || null, listing_id: listId ? null : lid || null, title: addr.trim(), open_at: open ? sydToISO(open) : null, rows: res.out }); if (isDemo()) c.el = D.demoEl!.map(counts);
       onClose(); toast(`${r.added} added${r.merged ? `, ${r.merged} already there` : ''}${r.skipped ? `, ${r.skipped} blank rows left out` : ''}`); await refreshCalls(); setNav({ view: 'list', elist: r.list_id, ohd: null }); }

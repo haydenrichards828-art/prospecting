@@ -20,6 +20,7 @@ function rows(keys: Keys) {
 export async function animateOut(keys: Keys) {
   const els = rows(keys); if (!els.length) return;
   await Promise.all(els.map(async el => {
+    el.getAnimations().forEach(a => { if (a.id === 'here') a.cancel(); });
     el.style.pointerEvents = 'none'; el.dataset.left = '';   // already gone as far as the list is concerned, so it isn't faded out a second time
     const bg = getComputedStyle(el).backgroundColor, red = tint('late', 34, bg);
     await el.animate(calm() ? [{ opacity: 1 }, { opacity: 0 }] : [
@@ -43,6 +44,17 @@ export const animateIn = (keys: Keys) => whenThere(() => rows(keys), el => glow(
 
 // a card or row arriving somewhere new (moved to another stage). If a column is named, in that column.
 export const land = (keys: Keys, col?: string) => whenThere(() => rows(keys).filter(el => !col || el.closest('[data-col]')?.getAttribute('data-col') === col), el => glow(el, 'accent', 60, 700), 3000);
+
+// Hayden, 25 Dec (from Linear's list). Two times a row says "here": the one you just had open, when you come back to its list,
+// and someone you just added. Blue, held long enough to find, then it fades. Both bring the row into view first if it isn't.
+// whole: all of it has to show, clear of the message at the bottom (someone new). Otherwise any part will do: the list is where you left it, and stays there
+const inView = (el: HTMLElement, whole: boolean) => { let p = el.parentElement; while (p && !/auto|scroll/.test(getComputedStyle(p).overflowY)) p = p.parentElement; if (!p) return; const r = el.getBoundingClientRect(), q = p.getBoundingClientRect();
+  if (whole ? r.top < q.top + 32 || r.bottom > q.bottom - 90 : r.bottom < q.top + 12 || r.top > q.bottom - 12) p.scrollTop += r.top - q.top - (q.height - r.height) / 2; };
+const here = (el: HTMLElement, hold: number, ms: number, whole = false) => { inView(el, whole); el.getAnimations().forEach(a => { if (a.id === 'here') a.cancel(); }); const bg = getComputedStyle(el).backgroundColor, on = tint('accent', 85, bg);
+  el.animate([{ backgroundColor: on }, { offset: hold, backgroundColor: on }, { backgroundColor: bg }], { duration: ms, easing: 'ease', id: 'here' }); };
+const named = (keys: Keys) => { const seen = rows(keys); for (const k of keys) if (k) document.querySelectorAll<HTMLElement>(`[data-back="${CSS.escape(k)}"]`).forEach(el => seen.push(el)); return seen; };
+export const cameBack = (keys: Keys) => { named(keys).slice(0, 1).forEach(el => here(el, 0.4, 1700)); };
+export const arrived = (keys: Keys) => whenThere(() => rows(keys).slice(0, 1), el => here(el, 0.45, 2200, true), 5000);
 
 // 14 Dec, deletes are instant: the row leaves straight away while the server is asked at the same time. If the server
 // says no, the row slides back in (and the caller says why); the answer is what comes back when it says yes.

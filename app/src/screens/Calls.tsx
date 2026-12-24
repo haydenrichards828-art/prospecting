@@ -3,6 +3,8 @@
 // number, why they are on the list, notes, results), right is the home (photo, facts, history, sales, their street).
 import { cachedRead, readNow } from '../reads';
 import { edge, flow, mo, out } from '../ui/motion';
+import { useKept } from '../ui/keep';
+import { cameBack } from '../ui/leave';
 import * as stylex from '@stylexjs/stylex';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { color, size, space, radius } from '../tokens.stylex';
@@ -44,6 +46,7 @@ export function CallProgress() { const c = useCalls(), narrow = useNarrow(); if 
   if (narrow) return <div {...stylex.props(s.progS)} aria-label={`${c.ov.today_calls || 0} of ${tg} calls, ${c.ov.today_appraisals || 0} appraisals`}><span><b {...stylex.props(s.progB)}>{c.ov.today_calls || 0}</b>/{tg}</span><span {...stylex.props(s.progA)}><Icon name="appr" px={16} />{c.ov.today_appraisals || 0}</span></div>;
   return <div {...stylex.props(s.prog)}><span><b {...stylex.props(s.progN)}>{c.ov.today_calls || 0}</b> / {tg} calls</span><span><b {...stylex.props(s.progN, s.progWin)}>{c.ov.today_appraisals || 0}</b> appraisals</span></div>; }
 
+let lastRow: number | null = null;   // who was open, so their row is lit when you come back to the list
 let fromCall = false;   // the list was reached by going back from a call, so it opens on those people
 type SheetKind = { kind: 'callback' | 'pick' | 'later' | 'more' | 'dnc' | 'wrong' | 'sol'; id: number } | null;
 async function buildNow() { toast('Building list'); try { const r = isDemo() ? { rows: 0 } : await send('regenerate', {}); toast(r.rows >= 0 ? `List rebuilt (${r.rows} new)` : 'Build failed, see Insights'); refreshCalls(); } catch (e) { toast((e as Error).message); } }
@@ -348,14 +351,15 @@ function Booked({ c }: { c: Calls }) {
     {askNode}</>;
 }
 function CallList({ c }: { c: Calls }) {
-  const narrow = useNarrow(), [back] = useState(() => { const v = fromCall; fromCall = false; return v; }), [openN, setOpenN] = useState(back || nav.elist != null && nav.ohd != null);   // phones: which list's people are showing
+  const kept = useKept('calls:' + (nav.lsub || nav.focus || '')), narrow = useNarrow(), [back] = useState(() => { const v = fromCall; fromCall = false; return v; }), [openN, setOpenN] = useState(back || nav.elist != null && nav.ohd != null);   // phones: which list's people are showing
   const all = queue(c.rows, c.callbacks, nav.focus), cbs = all.filter(r => r.callback), rest = all.filter(r => !r.callback);
   const subs: string[] = []; rest.forEach(r => { const k = grp(r) || 'Suburb unknown'; if (!subs.includes(k)) subs.push(k); });
   const names = [...(cbs.length ? ['Call backs'] : []), ...subs];
   if (!nav.lsub || !names.includes(nav.lsub)) nav.lsub = nav.focus && names.includes(nav.focus) ? nav.focus : (names.find(n => n !== SOL_GROUP) || names[0] || null);
   const rows = (nav.lsub === 'Call backs' ? cbs : rest.filter(r => (grp(r) || 'Suburb unknown') === nav.lsub)).slice().sort((a, b) => (+!!a.today_outcome) - (+!!b.today_outcome));
   const left = rows.filter(r => !r.today_outcome).length;
-  const open = (r: Raw) => { nav.focus = nav.lsub === 'Call backs' && r.callback ? 'Call backs' : grpOf(r); setNav({ lsub: nav.focus, pick: r.property_id, view: 'call' }); };
+  useLayoutEffect(() => { if (lastRow) cameBack(['call-' + lastRow]); lastRow = null; }, []);
+  const open = (r: Raw) => { lastRow = r.property_id; nav.focus = nav.lsub === 'Call backs' && r.callback ? 'Call backs' : grpOf(r); setNav({ lsub: nav.focus, pick: r.property_id, view: 'call' }); };
   const start = () => { nav.skipped.clear(); setNav({ focus: nav.lsub, pick: null, view: 'call' }); };
   useEffect(() => { const k = (e: KeyboardEvent) => { if (e.key === 'Enter' && left && !/INPUT|TEXTAREA|SELECT|BUTTON/.test((document.activeElement as HTMLElement)?.tagName || '') && !document.querySelector('[role=dialog]')) { e.preventDefault(); start(); } };
     addEventListener('keydown', k); return () => removeEventListener('keydown', k); });
@@ -376,10 +380,10 @@ function CallList({ c }: { c: Calls }) {
     <Rail c={c} />
     {nav.elist != null ? <ElistPane c={c} id={nav.elist} s0={s} /> : <div {...stylex.props(s.lm)}>
       {left > 0 && <button {...stylex.props(s.go)} onClick={start}><Icon name="phone" px={16} /><b {...stylex.props(s.grow, s.left0)}>Start calling</b><span>{left} left</span></button>}
-      <div {...edge(stylex.props(s.rows))} aria-label="Call list">
+      <div ref={kept} {...edge(stylex.props(s.rows))} aria-label="Call list">
         {rows.map((r, ix) => { const ws = r.callback ? 'Call back ' + dayMon(r.callback_at) : (whyRows(r)[0]?.text || ''), [lt, ls] = last(r), u = aerialUrl(r, 240, 240);
           return <div key={r.property_id}>{r.today_outcome && (ix === 0 || !rows[ix - 1].today_outcome) && <div {...stylex.props(s.div)}>Called today</div>}
-            <button {...stylex.props(s.row, !!r.today_outcome && s.rowDone)} onClick={() => open(r)}>
+            <button data-back={'call-' + r.property_id} {...stylex.props(s.row, !!r.today_outcome && s.rowDone)} onClick={() => open(r)}>
               <span {...stylex.props(s.thumb)}>{u && <img src={u} alt="" loading="lazy" {...stylex.props(s.photoImg)} onError={e => { (e.target as HTMLElement).style.display = 'none'; }} />}</span>
               <span {...stylex.props(s.stack)}><b {...stylex.props(s.ellip)}>{/^probate/i.test(r.owner_name || '') ? 'Deceased estate' : (people(r.owner_name)[0] || 'Owner unknown')}</b><span {...stylex.props(s.dim, s.ellip)}>{r.street_address}{nav.lsub === SOL_GROUP && r.suburb ? ', ' + r.suburb : ''}</span></span>
               <span {...stylex.props(s.stack)}><b {...stylex.props(s.ellip)}>{ws}</b><span {...stylex.props(s.dim, s.ellip)}>{r.last_sale_date ? 'Bought ' + String(r.last_sale_date).slice(0, 4) + (r.last_sale_price ? ' for ' + price2(r.last_sale_price) : '') : 'No sale on record'}</span></span>

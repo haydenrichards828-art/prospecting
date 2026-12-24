@@ -4,6 +4,7 @@
 // the first one opens beside the list on arrival, so the page is never empty.
 import { animateIn, animateOut, departing } from '../ui/leave';
 import { flow } from '../ui/motion';
+import { useStay } from '../ui/keep';
 import { LeadTasks } from '../tasks/LeadTasks';
 import * as stylex from '@stylexjs/stylex';
 import { useState } from 'react';
@@ -42,7 +43,7 @@ export function pipeOrder(all: Raw[], stage: string): Raw[] { const list = all.f
   if (stage === 'sold') return list.slice().sort((a, b) => String(b.sold_at || '').localeCompare(String(a.sold_at || '')));
   return GN.flatMap((_, i) => list.filter(x => bucket(x) === i).sort((a, b) => +(dueOf(a) || 0) - +(dueOf(b) || 0))); }
 export function PipelineList({ stage, store, pick, setPick }: { stage: 'appraisal' | 'listed' | 'sold'; store: LeadStore; pick: Pick; setPick: (p: Pick) => void }) {
-  const [shut, setShut] = useState<Record<string, boolean>>({}), narrow = useNarrow();
+  const [shut, setShut] = useStay<Record<string, boolean>>('pipe:shut', {}), narrow = useNarrow();
   const pipe = usePipe(), list = pipe.filter(x => ptab(x.stage) === stage);
   const open = (x: Raw) => { const all = store.all(), who = (x.lead_id && all.find(l => l.id === x.lead_id)) || all.find(l => l.property_id === x.property_id) || (x.lead_id && store.more.find(l => l.id === x.lead_id));
     setPick(who ? { lead: who.id, deal: x.property_id } : { deal: x.property_id }); };

@@ -22,6 +22,21 @@ nav, header, button, [role="button"], [role="menu"] { -webkit-user-select: none;
 [data-press="lit"] { background-image: linear-gradient(color-mix(in srgb, var(--p-text1) 7%, transparent) 0 0); }
 [data-press="bare"] { opacity: 0.6; }
 
+/* the button its open menu belongs to (ui/motion.ts useLit; Hayden, 25 Dec: picked from Linear's list) */
+[data-open="full"] { background-color: var(--p-accent) !important; color: var(--p-onColour) !important; transition-duration: 0s; }
+[data-open="full"] :where(span, b, svg) { color: inherit !important; }
+[data-open="full"] [data-n] { background-color: var(--p-accentHover) !important; }
+[data-picked] [data-open="full"] { background-color: var(--p-accentHover) !important; }   /* on a bar that is already blue */
+[data-open="row"] { background-color: var(--p-raised) !important; transition-duration: 0s; }
+[data-open="lit"] { background-color: var(--p-raised3) !important; transition-duration: 0s; }
+
+/* a loading block has a sweep of light, so it reads as busy and not stuck. Each one a beat after the one above it, and nothing
+   for the first moment, or a quick load would flicker */
+.sweep { position: relative; overflow: hidden; }
+.sweep::after { content: ''; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 20%, color-mix(in srgb, var(--p-text1) 9%, transparent) 50%, transparent 80%); transform: translateX(-100%); }
+@keyframes sweep { to { transform: translateX(100%); } }
+@media (prefers-reduced-motion: no-preference) { .sweep::after { animation: sweep 1.5s ease-in-out calc(250ms + var(--i, 0) * 60ms) infinite; } }
+
 [data-press] [data-fill] { background-color: var(--p-done) !important; color: var(--p-onColour) !important; }
 
 /* card drop map: popups and markers are made outside React (src/drops/map.ts) */
@@ -99,6 +114,7 @@ svg[data-ic="copy"].ic-done .ic-ok { opacity: 1; }
   .toast[data-ending-style][data-swipe-direction="right"] { transform: translate(calc(var(--toast-swipe-movement-x, 0px) + 100%), calc(var(--s) * (var(--toast-offset-y, 0px) + var(--toast-index, 0) * 8px))); }
 }
 @media (prefers-reduced-motion: reduce) { .toast { transition-property: opacity; } }
+body:has([data-picked]) .toasts { bottom: 68px; }   /* above the bar that acts on the people you've picked */
 @media (max-width: 700px) { .toasts { bottom: calc(70px + env(safe-area-inset-bottom)); }
   body:has([data-sheet="sheet"]) .toasts { --s: 1; top: calc(8px + env(safe-area-inset-top)); bottom: auto; } body:has([data-sheet="sheet"]) .toast { top: 0; bottom: auto; } }
 

@@ -7,21 +7,22 @@ import { color, size, space } from '../tokens.stylex';
 import { Sheet, Icon } from '../ui/parts';
 import { isDemo, send, toast, type Raw } from '../live';
 import { phoneProblem } from '../ui/addperson';
+import { toBox } from '../ui/missed';
 import { fmtPh } from './logic';
 import { useCalls, tell } from './store';
 import { telTyped } from '../phone';
 
 export function EditContact({ r, onClose, focusPhone, onSaved }: { r: Raw; onClose: () => void; focusPhone?: boolean; onSaved?: (phone: string, name: string) => void }) {
-  const c = useCalls(), [v, setV] = useState({ n: r.owner_name || '', p: fmtPh(r.owner_phone || r.phone || ''), n2: r.owner2_name || '', p2: fmtPh(r.phone2 || '') }), [bad, setBad] = useState<{ k: string; m: string } | null>(null), [busy, setBusy] = useState(false);
+  const c = useCalls(), [v, setV] = useState({ n: r.owner_name || '', p: fmtPh(r.owner_phone || r.phone || ''), n2: r.owner2_name || '', p2: fmtPh(r.phone2 || '') }), [bad, setBad] = useState<{ k: string; m: string } | null>(null), [busy, setBusy] = useState(false), miss = (k: string, m: string) => { setBad({ k, m }); toBox(({ n: 'Name', p: 'Phone', n2: 'Second owner', p2: 'Their phone' } as Record<string, string>)[k]); };
   // back from iD4me with a number copied: it goes straight into the phone box (js/50)
   useEffect(() => { const back = () => setTimeout(async () => { const d = await numberFromId4me(); if (d && v.p.replace(/\D/g, '') !== d) { setV(x => ({ ...x, p: fmtPh(d) })); toast('Number filled in from iD4me. Tap Save'); } }, 150);
     addEventListener('focus', back); document.addEventListener('visibilitychange', back); return () => { removeEventListener('focus', back); document.removeEventListener('visibilitychange', back); }; });
   const f = (k: keyof typeof v, ph: string, tel?: boolean) => <input {...stylex.props(s.in, bad?.k === k && s.bad)} placeholder={ph} aria-label={ph} inputMode={tel ? 'tel' : undefined} autoComplete="off" autoFocus={focusPhone ? k === 'p' : k === 'n'} value={v[k]}
     onChange={e => { setBad(null); const nv = tel ? telTyped(e) : e.target.value; setV(x => ({ ...x, [k]: nv })); }} onBlur={() => tel && v[k] && !phoneProblem(v[k]) && setV(x => ({ ...x, [k]: fmtPh(x[k]) }))} />;
   const save = async () => { const prev = { owner_name: r.owner_name || '', phone: r.owner_phone || r.phone || '', owner2_name: r.owner2_name || '', phone2: r.phone2 || '' }, n = v.n.trim(), p = v.p.trim(), n2 = v.n2.trim(), p2 = v.p2.trim(), e = phoneProblem(p), e2 = phoneProblem(p2);
-    if (e) return setBad({ k: 'p', m: e }); if (e2) return setBad({ k: 'p2', m: e2 }); if (!n && !p) return setBad({ k: 'n', m: 'Add a name or a phone number.' });
+    if (e) return miss('p', e); if (e2) return miss('p2', e2); if (!n && !p) return miss('n', 'Add a name or a phone number.');
     setBusy(true); try { if (!isDemo()) await send('save_contact', { property_id: r.property_id, owner_name: n, phone: p, owner2_name: n2, phone2: p2 }); }
-    catch (err) { setBusy(false); return setBad({ k: /second/i.test((err as Error).message) ? 'p2' : 'p', m: (err as Error).message }); }
+    catch (err) { setBusy(false); return miss(/second/i.test((err as Error).message) ? 'p2' : 'p', (err as Error).message); }
     const nz = (x: string) => x.replace(/\D/g, '').replace(/^61(\d{9})$/, '0$1'), ph = nz(p), ph2 = nz(p2);
     [...c.rows, ...c.callbacks].filter(x => x.property_id === r.property_id).forEach(x => { x.owner_name = n || null; x.phone = ph || null; x.owner_phone = ph || null; x.owner2_name = n2 || null; x.phone2 = ph2 && ph2 !== ph ? ph2 : null; });
     tell(); onClose(); onSaved?.(ph, n);

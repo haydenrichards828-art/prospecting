@@ -16,7 +16,7 @@
 //   mo.pop, mo.sheet, mo.ask, mo.shade, mo.panel, mo.row   the way in, as styles
 //   Press and highlight are automatic on every button, link and row (base.css), nothing to add.
 import * as stylex from '@stylexjs/stylex';
-import { useCallback, type CSSProperties, type RefObject } from 'react';
+import { useCallback, useLayoutEffect, type CSSProperties, type RefObject } from 'react';
 import { drawn } from './stack';
 
 // Linear's springs as exact curves (tools/spring.js turns tension, friction and mass into these; don't edit by hand)
@@ -28,6 +28,7 @@ const GROW = 'linear(0, .009 0.7%, .029 1.3%, .057 2%, .287 6.7%, .401 9.3%, .49
 const PUSH = 'linear(0, .004 0.4%, .016 0.8%, .05 1.7%, .24 5.4%, .298 6.7%, .37 8.3%, .477 11.3%, .567 14.2%, .65 17.5%, .725 21.3%, .79 25.4%, .844 30%, .887 35%, .92 40.4%, .945 46.3%, .965 53.3%, .979 61.3%, .988 70.4%, 1)';   // 1000, 40, mass .1: a panel that moves the page over
 const SIDE = 'linear(0, .005 1.6%, .022 3.4%, .049 5.3%, .09 7.5%, .174 11.3%, .377 19.4%, .467 23.1%, .556 27.2%, .63 30.9%, .689 34.4%, .741 37.8%, .79 41.6%, .831 45.3%, .872 50%, .907 55%, .935 60.3%, .957 66.3%, .973 72.5%, .985 79.7%, 1)';   // 420, 38: the sidebar, the same as its width in parts.tsx
 export const EASE = 'cubic-bezier(0.23, 1, 0.32, 1)';        // small things of our own: quick, then settles
+export const POP_OUT = 'cubic-bezier(0.34, 1.4, 0.64, 1)';   // a small round thing arriving: just past its size, then settles
 const SOFT = 'cubic-bezier(0.25, 0.46, 0.45, 0.94)';         // pop ups in the middle, a card let go
 const ROOM = 'cubic-bezier(0.28, 0.48, 0.04, 1)';            // a long list making room for a row that turned up by itself
 const GLIDE = 'cubic-bezier(0.32, 0.72, 0, 1)';               // a page on a phone, the curve an iPhone uses (docs/design/phone.md)
@@ -164,7 +165,7 @@ const leaver = (w: Way, kind?: Kind) => (el: HTMLElement | null) => {
 export const out = {
   pop: leaver({ z: 90, how: 'pop' }),
   shade: leaver({ z: 64, ms: MS.soft }, 'shade'), sheet: leaver({ z: 66, how: 'box' }, 'sheet'), ask: leaver({ z: 72, how: 'ask', ms: MS.soft }),
-  pill: leaver({ z: 60, dy: 6 }), push: leaver({ z: 41, how: 'over' }), dim: leaver({ z: 40, ms: MS.leave }), panel: leaver({ z: 41, how: 'panel' }), page: leaver({ z: 41 }), item: leaver({ z: 20 }),
+  pill: leaver({ z: 60, dy: 6 }), bar: leaver({ z: 60, dy: 40 }), push: leaver({ z: 41, how: 'over' }), dim: leaver({ z: 40, ms: MS.leave }), panel: leaver({ z: 41, how: 'panel' }), page: leaver({ z: 41 }), item: leaver({ z: 20 }),
 };
 
 // ---- a panel beside the page: the page moves over with it, as one piece ----
@@ -281,6 +282,11 @@ export function startMotion() {
   document.addEventListener('input', e => { if ((e.target as Element)?.matches?.('input:not([type=checkbox]):not([type=radio]),textarea')) typedAt = performance.now(); }, true);
   document.addEventListener('touchstart', () => {}, { passive: true });   // iPhones only show a press state when something listens for touches
 }
+
+// ---- the button a menu belongs to stays lit until the menu closes (base.css [data-open]; Hayden, 25 Dec) ----
+// A button with words on it goes blue, like any button that's on. One that is only an icon lights a step, because a blue icon already means something is set.
+export function useLit(at: HTMLElement | null | undefined) { useLayoutEffect(() => { if (!at?.matches?.('button,[role="button"]')) return;
+  at.setAttribute('data-open', (at.textContent || '').trim() ? 'full' : 'lit'); return () => at.removeAttribute('data-open'); }, [at]); }
 
 // Copy turns into a tick for a moment after a copy button is pressed (base.css .ic-done). A copy button is one with
 // the copy icon whose name or tooltip says Copy, so "Save as a template" (same icon) is left alone.

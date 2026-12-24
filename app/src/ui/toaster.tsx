@@ -7,6 +7,7 @@ import { onToast, type Act } from '../live';
 
 const box = Toast.createToastManager(); let n = 0;
 onToast((m: string, a?: Act) => { const id = a ? 'a' + ++n : 'm' + m;   // the same words again just stay up longer
+  if (a) a.close = () => box.close(id);
   box.add({ id, title: m, timeout: a ? 6000 : 3000, actionProps: a && { children: a.label, onClick: () => { a.run(); box.close(id); } } }); });
 const List = () => <>{Toast.useToastManager().toasts.map(t => <Toast.Root key={t.id} toast={t} swipeDirection={['down', 'left', 'right']} data-sheet="toast" className={'toast' + (t.actionProps ? ' toast-act' : '')}>
   <Toast.Title render={<span />} />{t.actionProps && <Toast.Action />}</Toast.Root>)}</>;

@@ -12,6 +12,8 @@ import { isDemo, send, toast, type Raw, type LeadStore } from '../live';
 import { useCalls, tell } from '../calls/store';
 import { LABEL, fmtPh, telTyped } from '../calls/logic';
 import { openAdd, phoneProblem } from '../ui/addperson';
+import { toBox } from '../ui/missed';
+import { Marked } from '../ui/marked';
 import { smsLink } from '../matches';
 import { AreaSheet } from '../calls/area';
 import { sWords, sHay, sHit, addrQ, addrScore, addrRank, searchApi, localRes, checkBook, demoBook, type Res } from '../search/core';
@@ -67,14 +69,14 @@ export function SearchResults({ q, store, onLead, onListing, onTask }: { q: stri
   if (narrow) return <div {...stylex.props(s.listN)}>
     {miss && <PRow edge="var(--p-accent)" name={miss.label + (miss.suburb ? ', ' + miss.suburb : '')} sub="Not on file. Add them" chev onClick={() => openAdd({ kind: 'lead', fill: { addr: miss.label, suburb: miss.suburb } })} />}
     {!out.length && !miss && <div {...stylex.props(s.note)}>Nothing found</div>}
-    {out.map(x => <PRow key={x.k} name={x.title} sub={x.sub} right={x.tag} onClick={x.go} />)}
+    {out.map(x => <PRow key={x.k} name={<Marked t={x.title} q={qq} />} sub={<Marked t={x.sub} q={qq} />} right={x.tag} onClick={x.go} />)}
     {res.props.length >= 30 && <div {...stylex.props(s.note)}>Type more to narrow it down</div>}
     {sheet && <PropSheet x={sheet} onClose={() => setSheet(null)} onLead={id => { setSheet(null); store.refresh(); onLead(id); }} />}
   </div>;
   return <div {...edge(stylex.props(s.list))}>
     {miss && <button {...stylex.props(s.row, s.miss)} onClick={() => openAdd({ kind: 'lead', fill: { addr: miss.label, suburb: miss.suburb } })}><span {...stylex.props(s.tile)}><Icon name="plus" /></span><span {...stylex.props(s.tx)}><b>{miss.label}{miss.suburb ? ', ' + miss.suburb : ''}</b><span {...stylex.props(s.dim)}>Not on file. Add them</span></span></button>}
     {!out.length && !miss && <div {...stylex.props(s.note)}>Nothing found</div>}
-    {out.map(x => <button key={x.k} {...stylex.props(s.row)} onClick={x.go}><span {...stylex.props(s.tx)}><span {...stylex.props(s.t)}><b {...stylex.props(s.ell)}>{x.title}</b>{x.tag && <span {...stylex.props(s.tag)}>{x.tag}</span>}</span><span {...stylex.props(s.dim, s.ell)}>{x.sub}</span></span><Icon name="chev" /></button>)}
+    {out.map(x => <button key={x.k} {...stylex.props(s.row)} onClick={x.go}><span {...stylex.props(s.tx)}><span {...stylex.props(s.t)}><b {...stylex.props(s.ell)}><Marked t={x.title} q={qq} /></b>{x.tag && <span {...stylex.props(s.tag)}>{x.tag}</span>}</span><span {...stylex.props(s.dim, s.ell)}><Marked t={x.sub} q={qq} /></span></span><Icon name="chev" /></button>)}
     {res.props.length >= 30 && <div {...stylex.props(s.note)}>Type more to narrow it down</div>}
     {sheet && <PropSheet x={sheet} onClose={() => setSheet(null)} onLead={id => { setSheet(null); store.refresh(); onLead(id); }} />}
   </div>;
@@ -87,7 +89,7 @@ function PropSheet({ x, onClose, onLead }: { x: Raw; onClose: () => void; onLead
   const c = useCalls(), [area, setArea] = useState(false);
   const r = x.r, p = x.p, o: Raw = r || p, pid: number = r ? r.property_id : p.id;
   const was = { owner_name: o.owner_name || '', phone: o.owner_phone || o.phone || '', owner2_name: o.owner2_name || '', phone2: o.phone2 || '' };
-  const [v, setV] = useState({ n: was.owner_name, p: fmtPh(was.phone), n2: was.owner2_name, p2: fmtPh(was.phone2) }), [bad, setBad] = useState<{ k: string; m: string } | null>(null), [st, setSt] = useState<'' | 'busy' | 'done'>('');
+  const [v, setV] = useState({ n: was.owner_name, p: fmtPh(was.phone), n2: was.owner2_name, p2: fmtPh(was.phone2) }), [bad, setBad] = useState<{ k: string; m: string } | null>(null), [st, setSt] = useState<'' | 'busy' | 'done'>(''), miss = (k: string, m: string) => { setBad({ k, m }); toBox(({ n: 'Name', p: 'Phone', n2: 'Second owner', p2: 'Their phone' } as Record<string, string>)[k]); };
   const [, tick] = useState(0);
   const d = { name: o.owner_name, phone: o.owner_phone || o.phone, addr: o.street_address, suburb: o.suburb, lead: !!(p && p.is_lead), out: r ? r.today_outcome : null };
   const dig = (t: string) => t.replace(/\D/g, '');
@@ -96,9 +98,9 @@ function PropSheet({ x, onClose, onLead }: { x: Raw; onClose: () => void; onLead
     [...c.rows, ...c.callbacks, ...(r ? [r] : []), ...(p ? [p] : [])].filter(y => (y.property_id ?? y.id) === pid).forEach(y => { y.owner_name = q.owner_name || null; y.phone = ph || null; if ('owner_phone' in y) y.owner_phone = ph || null; y.owner2_name = q.owner2_name || null; y.phone2 = ph2 && ph2 !== ph ? ph2 : null; });
     tell(); tick(t => t + 1); };
   const save = async () => { const next = { owner_name: v.n.trim(), phone: v.p.trim(), owner2_name: v.n2.trim(), phone2: v.p2.trim() }, e = phoneProblem(next.phone), e2 = phoneProblem(next.phone2);
-    if (e) return setBad({ k: 'p', m: e }); if (e2) return setBad({ k: 'p2', m: e2 }); if (!next.owner_name && !next.phone) return setBad({ k: 'n', m: 'Add a name or a phone number.' });
+    if (e) return miss('p', e); if (e2) return miss('p2', e2); if (!next.owner_name && !next.phone) return miss('n', 'Add a name or a phone number.');
     setSt('busy'); try { if (!isDemo()) await send('save_contact', { property_id: pid, ...next }); }
-    catch (err) { setSt(''); return setBad({ k: /second/i.test((err as Error).message) ? 'p2' : 'p', m: (err as Error).message }); }
+    catch (err) { setSt(''); return miss(/second/i.test((err as Error).message) ? 'p2' : 'p', (err as Error).message); }
     put(next); setSt('done'); window.setTimeout(onClose, 700);
     if (!was.phone && next.phone) { toast('Saved'); return; }   // a number added to someone with none moves them onto today's list: no Undo (as on the call screen)
     toast('Saved', { label: 'Undo', run: async () => { try { if (!isDemo()) await send('save_contact', { property_id: pid, ...was }); } catch (e3) { return toast((e3 as Error).message); } put(was); toast('Undone'); } }); };

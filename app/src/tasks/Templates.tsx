@@ -2,6 +2,7 @@
 // monday.com, Notion and Trello: steps grouped by stage (a stage is the steps that can run at the same time), each
 // with an owner, a due time, whether it needs a file, and what it's blocked by. Starting one copies the steps, so
 // editing a template never changes workflows already running.
+import { toBox } from '../ui/missed';
 import * as stylex from '@stylexjs/stylex';
 import { useState } from 'react';
 import { color, size, space } from '../tokens.stylex';
@@ -45,7 +46,7 @@ export function StartSheet({ tpls, first, at, onClose, onStarted, onEditTpl }: {
   // the whole task's one date (HAY-114): it goes on the step marked Task date, else the last step
   const withDate = (st: Step[]) => { const d = date && dateStep(st); return d ? st.map(x => x.id === d.id ? { ...x, date } : x) : st; };
   const go = async () => { if (!t || busy) return; if (single && !name.trim()) return toast('Say what needs doing');
-    const ls = lines.split('\n').map(x => x.trim()).filter(Boolean); if (blank && (!name.trim() || !ls.length)) return toast('Give it a name and at least one step');
+    const ls = lines.split('\n').map(x => x.trim()).filter(Boolean); if (blank && (!name.trim() || !ls.length)) { toBox(name.trim() ? 'Steps, one per line' : 'Workflow name'); return toast('Give it a name and at least one step'); }
     setBusy(true); const f = await startFlow(t, { name: single || blank ? name.trim() : '', address: addr.trim(), property_id: at?.property_id ?? null,
       steps: blank ? withDate(ls.map((n, i) => ({ id: 's' + i, name: n, who: '', waits: i ? ['s' + (i - 1)] : [] }))) : single ? [{ id: 'a', name: name.trim(), who: who.trim(), waits: [], ...(doc ? { needs_doc: true } : {}), ...(date ? { date } : {}) }] : date ? withDate(t.steps) : undefined });
     setBusy(false); if (f) toast(`${f.name} started`); onStarted(f); };
@@ -87,7 +88,7 @@ export function TemplateEditor({ t, onClose }: { t: Tpl | null; onClose: () => v
   const later = (id: string) => { const out = new Set<string>([id]); const walk = (k: string) => { for (const y of steps) if ((y.waits || []).includes(k) && !out.has(y.id)) { out.add(y.id); walk(y.id); } }; walk(id); return out; };
   const label = (y: Step) => y.name.trim() || 'Step ' + (steps.indexOf(y) + 1);
   const save = async () => { const clean = steps.filter(x => x.name.trim()).map(x => ({ ...x, name: x.name.trim(), who: (x.who || '').trim() }));
-    if (!name.trim() || !clean.length) return toast('Give it a name and at least one step');
+    if (!name.trim() || !clean.length) { if (!name.trim()) toBox('Template name'); return toast('Give it a name and at least one step'); }
     setBusy(true); const r = await saveTpl({ id: t?.id, key: t?.key, name: name.trim(), icon, steps: clean }); setBusy(false); if (r) { toast('Template saved'); onClose(); } };
   const remove = async () => { if (!t || !await ask(`Remove the ${t.name} template? Workflows already running keep going.`, 'Remove')) return; archiveTpl(t); onClose(); toast('Template removed', { label: 'Undo', run: () => archiveTpl(t, true) }); };
   const m = menu?.id ? steps.find(x => x.id === menu.id) : null;

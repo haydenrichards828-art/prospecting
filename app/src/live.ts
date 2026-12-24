@@ -8,6 +8,7 @@ import { newMatches } from './matches';
 import { LEADS, DEAL_LEADS, type Lead } from './data';
 import { fmtPh } from './phone';
 import { uxApi } from './track';
+import { cant, drop, onSay, remember, saidSomething, undo } from './undo';
 
 export const API = 'https://hywtghpfhhvbygunokca.supabase.co/functions/v1/api';
 export const isDemo = () => new URLSearchParams(location.search).has('demo') || !localStorage.getItem('dp_token');
@@ -22,6 +23,13 @@ export const dayK3 = (k: string) => new Date(k + 'T00:00:00').toLocaleDateString
 function ago(iso?: string) { if (!iso) return ''; const d = Math.floor((Date.now() - new Date(iso).getTime()) / 864e5);
   if (d <= 0) return 'today'; if (d === 1) return 'yesterday'; if (d < 7) return d + ' days ago'; if (d < 30) { const w = Math.round(d / 7); return w + (w === 1 ? ' week ago' : ' weeks ago'); }
   if (d < 365) { const m = Math.round(d / 30.4); return m + (m === 1 ? ' month ago' : ' months ago'); } const y = Math.round(d / 365); return y + (y === 1 ? ' year ago' : ' years ago'); }
+// the real date behind "3 months ago" or "29 Nov", for when you point at it (Hayden, 25 Dec). A time only when one was saved
+export function onDay(iso?: string | null) { if (!iso) return ''; const day = /^\d{4}-\d\d-\d\d$/.test(iso), d = new Date(day ? iso + 'T00:00:00' : iso); if (isNaN(+d)) return ''; const z = day ? undefined : TZ;
+  const yr = d.toLocaleDateString('en-AU', { timeZone: z, year: 'numeric' }), part = d.toLocaleDateString('en-AU', { timeZone: z, weekday: 'short', day: 'numeric', month: 'short' }).replace(',', '') + (yr === todayKey().slice(0, 4) ? '' : ' ' + yr);
+  return day ? part : part + ', ' + d.toLocaleTimeString('en-AU', { timeZone: z, hour: 'numeric', minute: '2-digit' }).replace(/\s/g, '').toLowerCase(); }
+// how long since you spoke, as a colour: two months turns amber, four turns red (the words warm up, nothing else changes)
+export type Age = 'warm' | 'old' | undefined;
+export const ageOf = (iso?: string | null): Age => { if (!iso) return; const d = Math.floor((Date.now() - Date.parse(iso)) / 864e5); return d >= 120 ? 'old' : d >= 55 ? 'warm' : undefined; };
 export const hasCriteria = (b: Raw = {}) => !!(b.max || b.min || b.beds || b.baths || b.cars || (b.types || []).length || b.land || b.flat || (b.musts || []).length || (b.suburbs || []).length);
 function buyText(b: Raw = {}) { const p: string[] = [];
   if (b.max || b.min) p.push(b.min && b.max ? `${money(b.min)} to ${money(b.max)}` : b.max ? `up to ${money(b.max)}` : `from ${money(b.min)}`);
@@ -58,11 +66,11 @@ export function toLead(r: Raw, listings: Raw[] = []): Lead {
     tags: Array.isArray(r.tags) ? r.tags : [], photo: aerial(r), temperature: r.temperature, status: r.status === 'Not Ready' ? 'Not ready' : undefined, stage: r.status || 'Lead', home: !!r.property_id, send: toSend(r, listings),
     about: (() => { const w = hasCriteria(r.buy) ? buyText(r.buy) : '', m = String(r.motivation || '').replace(/\s+/g, ' ').trim();
       return role === 'Buyer' ? w : role === 'Buying and selling' ? [w, m].filter(Boolean).join(' · ') : m || (ROLE[r.lead_type] ? '' : w); })(),
-    timeframe: TFS[r.timeframe] || undefined, spoke: r.last_contact ? 'Spoke ' + ago(r.last_contact) : 'Not spoken to yet',
+    timeframe: TFS[r.timeframe] || undefined, spoke: r.last_contact ? 'Spoke ' + ago(r.last_contact) : 'Not spoken to yet', spokeAt: r.last_contact || undefined,
     next: next ? next[0].toUpperCase() + next.slice(1).toLowerCase() : 'Follow up',
     when: n === null ? 'No date' : n < 0 ? (n === -1 ? '1 day late' : `${-n} days late`) : n === 0 ? 'Today' : n === 1 ? 'Tomorrow' : dayK3(r.follow_up),
     group: n === null ? 'No date' : n < 0 ? 'Overdue' : n === 0 ? 'Today' : n <= 7 ? 'Next 7 days' : 'Later',
-    noteAt: note ? dayMon(note.at || note.created_at) : undefined, note: note ? String(note.body || '').replace(/\s+/g, ' ').trim() : 'No notes yet',
+    noteAt: note ? dayMon(note.at || note.created_at) : undefined, noteIso: note ? note.at || note.created_at : undefined, note: note ? String(note.body || '').replace(/\s+/g, ' ').trim() : 'No notes yet',
     followUp: r.follow_up ? dayK3(r.follow_up) : undefined, motivation: r.motivation || undefined, theirPrice: money(r.expect_price) || undefined,
     wants: hasCriteria(r.buy) ? buyText(r.buy) : undefined,
     buy: hasCriteria(r.buy) ? (() => { const b = r.buy || {};
@@ -73,7 +81,7 @@ export function toLead(r: Raw, listings: Raw[] = []): Lead {
 }
 
 export type Load<T> = { data: T | null; error: string | null; signedOut: boolean };
-export type LeadStore = Load<Lead[]> & { raw: (id: number) => Raw | undefined; change: (id: number, action: string, body: Raw, patch: Raw) => Promise<boolean>; remove: (id: number, label: string) => Promise<boolean>; refresh: () => void; listings: Raw[]; more: Lead[]; all: () => Raw[]; patch: (id: number, p: Raw) => void };
+export type LeadStore = Load<Lead[]> & { raw: (id: number) => Raw | undefined; change: (id: number, action: string, body: Raw, patch: Raw, own?: boolean) => Promise<boolean>; remove: (id: number, label: string) => Promise<boolean>; refresh: () => void; listings: Raw[]; more: Lead[]; all: () => Raw[]; patch: (id: number, p: Raw) => void; put: (l: Lead) => void; take: (ids: number[]) => void };
 export type { Raw };
 
 // a change: shown at once, sent with a key so a resend never saves twice (api_ops), put back if the server says no
@@ -86,10 +94,12 @@ export const newOp = () => 'v' + Date.now().toString(36) + Math.random().toStrin
 // an error that means the change never got an answer (no signal, the server briefly down), as opposed to the server saying no
 export class NetError extends Error {}
 export const isNet = (e: unknown) => e instanceof NetError;
-export async function send(action: string, body: Raw, opt: boolean | { keepalive?: boolean; fn?: string; op?: string } = false) {
+// (a change made through useLeads or the task store notes itself)
+export async function send(action: string, body: Raw, opt: boolean | { keepalive?: boolean; fn?: string; op?: string; known?: boolean } = false) {
   // 13 Dec: reads carry no op key. The server's once() saves a copy of each answer, and a compressed (large) answer
   // can't be read back there, so the call list came back with no rows
-  const o = typeof opt === 'boolean' ? { keepalive: opt } as { keepalive?: boolean; fn?: string; op?: string } : opt, op = READS.has(action) ? undefined : (o.op || newOp()), keepalive = !!o.keepalive;
+  const o = typeof opt === 'boolean' ? { keepalive: opt } as { keepalive?: boolean; fn?: string; op?: string; known?: boolean } : opt, op = READS.has(action) ? undefined : (o.op || newOp()), keepalive = !!o.keepalive;
+  if (!o.known && !draining && FINAL.has(action)) cant();
   const fn = o.fn || (EDITS.has(action) ? 'edits' : NOTES.has(action) ? 'notes' : INTEG.has(action) ? 'integrations' : EXTRA.has(action) ? 'extra' : 'api');
   let r: Response; const t0 = performance.now();
   try { r = await fetch(API.replace(/\/api$/, '/' + fn), { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-session': localStorage.getItem('dp_token') || '' }, body: JSON.stringify({ action, ...body, op }), keepalive }); }
@@ -137,10 +147,16 @@ setTimeout(() => { if (outbox().length) drain(); }, 3000);   // waiting from las
 // told after each change goes through (integrations sends events out from here)
 let sent: ((action: string, body: Raw) => void) | null = null;
 export const onSent = (f: (action: string, body: Raw) => void) => { sent = f; };
-export type Act = { label: string; run: () => void };
+export type Act = { label: string; run: () => void; close?: () => void };
 let toastFn: (m: string, a?: Act) => void = () => {};
 export const onToast = (f: (m: string, a?: Act) => void) => { toastFn = f; };
-export const toast = (m: string, a?: Act) => toastFn(m, a);
+// a message with Undo on it is also what Ctrl Z undoes (undo.ts), so pressing either one uses it up
+export const toast = (m: string, a?: Act) => { saidSomething(); if (a?.label !== 'Undo') return toastFn(m, a);
+  const d = remember(a.run, true); if (!d) return toastFn(m, a); const act: Act = { label: a.label, run: () => { undo(d).catch(() => {}); } }; d.close = () => act.close?.(); toastFn(m, act); };
+onSay(m => toast(m));
+// changes with no way back: Ctrl Z stops here and says so, it never skips past one to something older
+const FINAL = new Set(['save_contact', 'import', 'elist_import', 'elist_set', 'merge', 'add_pipeline', 'add_person', 'make_lead', 'set_value', 'set_appt', 'set_appraisal', 'set_solicitor', 'econtact', 'econtact_lead', 'street_update', 'attach', 'unattach', 'edit_lead_note', 'add_note', 'lead_note',
+  'save_listing', 'schedule_message', 'cancel_message', 'mark_sent', 'save_template', 'delete_template', 'save_referral', 'save_partner', 'restore_removed', 'regenerate', 'tpl_save', 'reassign_all', 'file_add', 'file_remove', 'send', 'done', 'prefs']);
 type LeadRows = { raw: Raw[]; listings: Raw[]; more?: Raw[] };
 const leadData = (r: LeadRows) => r.raw.map(x => toLead(x, r.listings)).sort((a, b) => (a.sortKey || '').localeCompare(b.sortKey || ''));
 export function useLeads(): LeadStore {
@@ -166,16 +182,20 @@ export function useLeads(): LeadStore {
   // people who aren't on the Leads list (an appraisal, a listing, a past client) come back as 'more'; the board opens them too
   const all = () => now.current ? [...now.current.raw, ...(now.current.more || [])] : [];
   const raw = (id: number) => all().find(x => x.id === id);
-  async function change(id: number, action: string, body: Raw, patch: Raw) {
+  // own: whoever asked shows their own message with Undo, so nothing is noted here for Ctrl Z
+  async function change(id: number, action: string, body: Raw, patch: Raw, own?: boolean) {
+    const was: Raw | undefined = isDemo() ? st.data?.find(l => l.id === id) : raw(id), back = (p: Raw = {}) => Object.fromEntries(Object.keys(p).map(k => [k, was?.[k] ?? null])), lead = body.lead as Raw | undefined;
+    const mark = own || !was ? null : action === 'save_lead' && lead ? remember(() => change(id, action, { id, lead: back(lead) }, { raw: back(patch.raw), demo: Object.fromEntries(Object.keys(patch.demo || {}).map(k => [k, was[k]])) }))
+      : action === 'set_tags' ? remember(() => change(id, action, { id, tags: was.tags || [] }, { raw: { tags: was.tags || [] }, demo: { tags: was.tags } })) : cant();
     if (isDemo()) { set(s => ({ ...s, data: (s.data || []).map(l => l.id === id ? { ...l, ...patch.demo } : l) })); return true; }
     const before = raw(id); if (!now.current || !before) return false;
     const lay = (p: Raw) => setRows(r => r && { ...r, raw: r.raw.map(x => x.id === id ? { ...x, ...p } : x), more: (r.more || []).map(x => x.id === id ? { ...x, ...p } : x) });
     lay(patch.raw || {});
     const op = newOp();
-    try { await send(action, body, { op }); return true; }
+    try { await send(action, body, { op, known: true }); return true; }
     catch (e) { if (isNet(e) && (action !== 'add_note' || !(body.files || []).length)) {   // 16 Dec: a typed note waits too (one with files still needs signal to upload)
        queue({ action, body, op, lead: id, patch: patch.raw || {}, label: before.name || 'A change' }); toast('No signal. Saved on this device, it will send when you are back online'); return true; }
-      lay(before); toast("Didn't save. " + (e as Error).message); return false; } }
+      drop(mark); lay(before); toast("Didn't save. " + (e as Error).message); return false; } }
   // delete: into the bin on the server (the same bin as the current app), with Undo to bring them back
   async function remove(id: number, label: string) {
     if (isDemo()) { const gone = st.data?.find(l => l.id === id); await animateOut([`lead-${id}`]); set(s => ({ ...s, data: (s.data || []).filter(l => l.id !== id) }));
@@ -188,6 +208,8 @@ export function useLeads(): LeadStore {
     return true; }
   // a change the server already has (sent elsewhere): shown here without sending again
   const patch = (id: number, p: Raw) => setRows(r => r && { ...r, raw: r.raw.map(x => x.id === id ? { ...x, ...p } : x), more: (r.more || []).map(x => x.id === id ? { ...x, ...p } : x) });
+  // the demo has no server to come back from, so someone added there goes straight into its list
+  const put = (l: Lead) => set(s => ({ ...s, data: [...(s.data || []), l] })), take = (ids: number[]) => set(s => ({ ...s, data: (s.data || []).filter(l => !ids.includes(l.id)) }));
   const more = useMemo(() => isDemo() ? DEAL_LEADS : (rows?.more || []).map(x => toLead(x, rows?.listings)), [rows]);
-  return { ...st, raw, change, remove, refresh, listings: rows?.listings || [], more, all, patch };
+  return { ...st, raw, change, remove, refresh, listings: rows?.listings || [], more, all, patch, put, take };
 }

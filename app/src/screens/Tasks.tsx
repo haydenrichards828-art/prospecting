@@ -6,7 +6,10 @@ import { PhonePage } from '../ui/phone';
 import { isPhone, useNarrow } from '../ui/stack';
 import { edge, flow as glides } from '../ui/motion';
 import * as stylex from '@stylexjs/stylex';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useKept as useScroll } from '../ui/keep';
+import { cameBack } from '../ui/leave';
+import { Marked } from '../ui/marked';
 import { color, size, space } from '../tokens.stylex';
 import { Icon, Back, Skeleton, Empty } from '../ui/parts';
 import { useBoards, PENDING, saveTpl, startFlow, reassignAll } from '../tasks/store';
@@ -44,6 +47,9 @@ export function TasksScreen() { const narrow = useNarrow(), [pages, setPages] = 
   // workflows in the same list: the ones that have a step for the person picked, or match what's typed
   const flowsShown = run.filter(f => (f.steps.length > 1 || f.address) && (!who || f.steps.some(x => ((x.who || '').trim() || 'Anyone') === who)) && (!ql || [f.address, f.name].some(v => (v || '').toLowerCase().includes(ql)) || f.steps.some(x => x.name.toLowerCase().includes(ql))));
   const flow = open ? live.find(f => f.id === open.id) || null : null, stepF = step ? live.find(f => f.id === step.f) : null, stepS = stepF?.steps.find(s => s.id === step!.s);
+  // back at the list: it's where you left it, and the task you had open is lit for a moment
+  const body = useScroll('tasks', glides), came = useRef(''), away = !!open || !!step || !!pages.length, wasAway = useRef(false), from = useCallback((k: string) => { came.current = k; }, []);
+  useLayoutEffect(() => { if (!away && wasAway.current && came.current) cameBack([came.current]); wasAway.current = away; }, [away]);
   if (!B.loaded) return <Skeleton rows={6} />;
   const editing = () => { const t = editTpl, fake: Flow = { id: -(t?.id || 1), name: t?.name || 'New template', icon: t?.icon || 'check', steps: t?.steps.map(x => ({ ...x })) || [{ id: 'a', name: 'First step', who: '', waits: [] }], status: 'running', started_at: new Date().toISOString() };
     return <FlowView key={'t' + (t?.id || 'new')} tpl f={fake} onBack={() => setEditTpl(undefined)} onSaveTpl={async d => !!await saveTpl({ id: t?.id, key: t?.key, name: d.name.trim() || 'New template', icon: d.icon, steps: d.steps })} />; };
@@ -65,10 +71,10 @@ export function TasksScreen() { const narrow = useNarrow(), [pages, setPages] = 
         {!narrow && <button data-hit="" {...stylex.props(s.findBtn)} aria-label="Find a task" data-tip="Find a task" onClick={() => setFinding(true)}><Icon name="search" px={16} /></button>}</>)}
     </div>
     {B.error && <div {...stylex.props(s.err)}><Icon name="warn" px={16} />{B.error}</div>}
-    <div ref={glides} {...edge(stylex.props(s.body))}>
+    <div ref={body} {...edge(stylex.props(s.body))}>
       <AddTask tpl={B.tpls.find(t => t.key === 'task')} names={[...new Set([...ppl.map(p => p[0]).filter(n => n !== 'Anyone'), 'Agent', 'Associate'])]} who={who} />
-      {!live.length ? <Empty line="Nothing to do yet" action="Start a workflow" onClick={() => setStart({})} /> : <MyTasks items={shown} one={!!who} onOpen={x => { if (narrow) return push(x.f.id, x.s.id, true); if (x.f.steps.length > 1) setOpen({ id: x.f.id, step: x.s.id }); if (x.f.steps.length < 2 || !matchMedia('(min-width: 900px)').matches) setStep({ f: x.f.id, s: x.s.id }); }} searching={!!ql}
-        flows={flowsShown} onOpenFlow={f => narrow ? push(f.id) : setOpen({ id: f.id })} />}
+      {!live.length ? <Empty line="Nothing to do yet" action="Start a workflow" onClick={() => setStart({})} /> : <MyTasks items={shown} one={!!who} q={q} onOpen={x => { from(`task-${x.f.id}-${x.s.id}`); if (narrow) return push(x.f.id, x.s.id, true); if (x.f.steps.length > 1) setOpen({ id: x.f.id, step: x.s.id }); if (x.f.steps.length < 2 || !matchMedia('(min-width: 900px)').matches) setStep({ f: x.f.id, s: x.s.id }); }} searching={!!ql}
+        flows={flowsShown} onOpenFlow={f => { from(`flow-${f.id}`); if (narrow) push(f.id); else setOpen({ id: f.id }); }} />}
     </div>
     {hand && <Pop at={hand} onClose={() => setHand(null)} onPick={async to => { const n = await reassignAll(who, to); toast(`${n} task${n === 1 ? '' : 's'} handed to ${to}`); setWho(to); }}
       items={[...new Set([...ppl.map(p => p[0]), 'Agent', 'Associate'])].filter(n => n !== who && n !== 'Anyone').map(n => ({ v: n, label: `Hand to ${n}`, icon: <Avatar name={n} px={18} /> }))} />}
@@ -100,18 +106,18 @@ function AddTask({ tpl, names, who }: { tpl?: Tpl; names: string[]; who: string 
 // My tasks: one list, the ones needing you first, soonest due next; Waiting and Done folded underneath.
 // A single task that isn't part of a workflow sits in the same list by its date.
 type X = { f: Flow; s: Step; lk: ReturnType<typeof look> };
-export function TaskRow({ f, s: x, onOpen, noWho, leaving }: { f: Flow; s: Step; onOpen: () => void; noWho?: boolean; leaving?: boolean }) {
+export function TaskRow({ f, s: x, onOpen, noWho, leaving, q }: { f: Flow; s: Step; onOpen: () => void; noWho?: boolean; leaving?: boolean; q?: string }) {
   const k = look(x, f.steps), late = overdue(x, f.steps), bad = k === 'stuck' || late, loose = f.steps.length === 1 && !f.address, checks = x.checks || [];
   // the second line only when it says something: where it is, why it's urgent, the checklist (no "Single task")
   const sub = [loose ? '' : f.address || f.name, k === 'stuck' ? x.reason || 'Urgent' : '', checks.length ? `${checks.filter(c => c.done).length}/${checks.length}` : ''].filter(Boolean).join(' · ');
-  return <div role="button" tabIndex={0} {...cx(stylex.props(s.task, bad && s.taskBad, leaving && s.leaving), "hvp")} onClick={onOpen} onKeyDown={e => { if (e.key === 'Enter') onOpen(); }}>
+  return <div role="button" tabIndex={0} data-back={`task-${f.id}-${x.id}`} {...cx(stylex.props(s.task, bad && s.taskBad, leaving && s.leaving), "hvp")} onClick={onOpen} onKeyDown={e => { if (e.key === 'Enter') onOpen(); }}>
     <CircleButton f={f} s={x} px={20} />
-    <span {...stylex.props(s.taskWords)}><span {...stylex.props(s.taskName, finished(x) && s.taskDone, (k === 'waiting' || k === 'skipped') && s.taskFaint)}>{x.name}</span>
-      {sub && <span {...stylex.props(s.taskSub)}>{sub}</span>}</span>
+    <span {...stylex.props(s.taskWords)}><span {...stylex.props(s.taskName, finished(x) && s.taskDone, (k === 'waiting' || k === 'skipped') && s.taskFaint)}><Marked t={x.name} q={q} /></span>
+      {sub && <span {...stylex.props(s.taskSub)}><Marked t={sub} q={q} /></span>}</span>
     {!noWho && <StepWho short f={f} s={x} />}<StepWhen short f={f} s={x} />
   </div>;
 }
-function MyTasks({ items, onOpen, searching, flows, onOpenFlow, one }: { items: X[]; onOpen: (x: X) => void; searching?: boolean; flows: Flow[]; onOpenFlow: (f: Flow) => void; one?: boolean }) {
+function MyTasks({ items, onOpen, searching, flows, onOpenFlow, one, q }: { q?: string; items: X[]; onOpen: (x: X) => void; searching?: boolean; flows: Flow[]; onOpenFlow: (f: Flow) => void; one?: boolean }) {
   const [shut, setShut] = useKept<string>('dp_tshut2', 'waiting,done'), closed = new Set(searching ? [] : shut.split(','));
   const toggle = (k: string) => { const n = new Set(closed); if (n.has(k)) n.delete(k); else n.add(k); setShut([...n].join(',')); };
   const due = (x: X) => { const d = x.f.steps.length > 1 ? dateStep(x.f.steps) : undefined; return dueAt(x.s) ?? (d && !finished(d) ? dueAt(d) : null) ?? 9e15; }, soon = (a: X, b: X) => due(a) - due(b), run = items.filter(x => x.f.status === 'running');
@@ -136,8 +142,8 @@ function MyTasks({ items, onOpen, searching, flows, onOpenFlow, one }: { items: 
   if (!groups.length) return <div {...stylex.props(u.empty)}>{searching ? 'No tasks match' : 'Nothing here'}</div>;
   return <div ref={glides} {...stylex.props(s.list)}>{groups.map(g => <div key={g.k} ref={glides} {...stylex.props(s.fold)}>
     <Group label={g.label} n={g.n} bad={g.bad} open={!closed.has(g.k)} onToggle={() => toggle(g.k)} />
-    {!closed.has(g.k) && (g.k === 'flows' ? (g.xs as Flow[]).map(f => <FlowBlock key={f.id} f={f} onOpen={() => onOpenFlow(f)} />)
-      : (g.xs as (X & { out?: boolean })[]).map(x => <TaskRow key={x.f.id + x.s.id} f={x.f} s={x.s} noWho={one} leaving={x.out} onOpen={() => onOpen(x)} />))}</div>)}</div>;
+    {!closed.has(g.k) && (g.k === 'flows' ? (g.xs as Flow[]).map(f => <FlowBlock key={f.id} f={f} q={q} onOpen={() => onOpenFlow(f)} />)
+      : (g.xs as (X & { out?: boolean })[]).map(x => <TaskRow key={x.f.id + x.s.id} f={x.f} s={x.s} q={q} noWho={one} leaving={x.out} onOpen={() => onOpen(x)} />))}</div>)}</div>;
 }
 
 // Workflows: a filled block per home with a coloured edge for its health, who's on it, what's next, and its stages
@@ -149,16 +155,16 @@ function Flows({ flows, onOpen }: { flows: Flow[]; onOpen: (f: Flow) => void }) 
     {done.length > 0 && <div {...stylex.props(s.fold)}><Group k="done" label="Done" n={done.length} open={showDone} onToggle={() => setShowDone(!showDone)} />{showDone && done.map(f => <FlowBlock key={f.id} f={f} onOpen={() => onOpen(f)} />)}</div>}
   </div>;
 }
-function FlowBlock({ f, onOpen }: { f: Flow; onOpen: () => void }) {
+function FlowBlock({ f, onOpen, q }: { f: Flow; onOpen: () => void; q?: string }) {
   // one row like a task (Hayden, 14 Dec: higher quality, simpler): a ring that fills as steps get done, the home and
   // workflow, what's next, the people as overlapping faces, steps done, and a word only when something is wrong
   const next = f.status === 'done' ? [] : holding(f), owners = [...new Set(f.steps.map(x => (x.who || '').trim()).filter(Boolean))];
   const done = f.steps.filter(finished).length, all = f.steps.length, n = all ? done / all : 0;
-  return <div role="button" tabIndex={0} {...stylex.props(s.task)} onClick={onOpen} onKeyDown={e => { if (e.key === 'Enter') onOpen(); }}>
+  return <div role="button" tabIndex={0} data-back={`flow-${f.id}`} {...stylex.props(s.task)} onClick={onOpen} onKeyDown={e => { if (e.key === 'Enter') onOpen(); }}>
     <span {...stylex.props(s.fbRing)}><CircleArt k={n >= 1 ? 'done' : 'doing'} n={n >= 1 ? 1 : n} px={20} /></span>
     <div {...stylex.props(s.fbWords)}>
       {/* the home in full on top; what kind of workflow and what's next share the line under (HAY-114: a phone cut the home to "7 Sample R...") */}
-      <b {...stylex.props(s.fbName)}>{f.address || f.name}</b>
+      <b {...stylex.props(s.fbName)}><Marked t={f.address || f.name} q={q} /></b>
       <span {...stylex.props(s.fbNext)}>{[f.address ? f.name : '', f.status === 'done' ? 'All done' : next.length ? next.slice(0, 2).map(x => x.name).join(', ') + (next.length > 2 ? ` +${next.length - 2}` : '') : ''].filter(Boolean).join(' · ')}</span>
     </div>
     <span {...stylex.props(s.fbFaces)}>{owners.slice(0, 4).map(o => <span key={o} data-tip={o} {...stylex.props(s.fbFace)}><Avatar name={o} px={20} /></span>)}</span>
