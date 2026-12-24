@@ -47,7 +47,7 @@ nav, header, button, [role="button"], [role="menu"] { -webkit-user-select: none;
 @media (hover: hover) { .hvp .hv { opacity: 0; transition: opacity .15s ease-out; } .hvp:hover .hv, .hvp:focus-within .hv, .hv:focus-visible { opacity: 1; transition-duration: 0s; } }
 
 /* icons only sidebar: a parent's pages show beside it on hover or keyboard focus (parts.tsx NavItem fly) */
-.fly { display: none; } .flyp:hover .fly, .flyp:has(:focus-visible) .fly { display: flex; }
+.fly { display: none; } .flyp:hover .fly, .flyp:has(:focus-visible) .fly, .flyp[data-kb] .fly { display: flex; }
 /* 15 Dec (Linear): the safe triangle. From where the pointer last was over the parent to the top and bottom of the
    sub pages, so moving diagonally down to Sold keeps them open instead of landing on the next page in the sidebar.
    --tx and --ty are set on pointer move (NavItem); before the first move it is the old plain 10px bridge. */
@@ -56,9 +56,13 @@ nav, header, button, [role="button"], [role="menu"] { -webkit-user-select: none;
 /* it grows out of the parent, from the corner beside it; reduced motion keeps a plain fade */
 @keyframes flyFade { from { opacity: 0; } }
 @keyframes flyIn { 0% { opacity: 0; transform: scale(0.975); animation-timing-function: linear; } 45% { opacity: 1; transform: scale(0.992); animation-timing-function: ease-out; } }
-.fly { opacity: 0; transition: opacity 150ms ease-out, display 150ms; transition-behavior: allow-discrete; }   /* leaves softly where the browser can hold display (not Firefox: it just goes) */
-.flyp:hover .fly, .flyp:has(:focus-visible) .fly { opacity: 1; transition-duration: 0s; transform-origin: 0 20px; animation: flyFade 80ms linear; }
-@media (prefers-reduced-motion: no-preference) { .flyp:hover .fly, .flyp:has(:focus-visible) .fly { animation: flyIn 160ms; } }
+/* 24 Dec (HAY-146): it leaves the way every other pop up does (ui/motion.ts out.pop): draws back to 98% towards Pipeline
+   while still solid, then dissolves, 170ms in all. It grows from and shrinks to the middle of the Pipeline button. */
+.fly { opacity: 0; transform-origin: 0 16px; transition: opacity 170ms linear(0, 0.06 24%, 1), display 170ms allow-discrete; }   /* leaves softly where the browser can hold display (not Firefox: it just goes). allow-discrete goes inside the shorthand: the build moved a separate transition-behavior in front of it, which reset it, so until 24 Dec this vanished in one frame */
+.flyp:hover .fly, .flyp:has(:focus-visible) .fly, .flyp[data-kb] .fly { opacity: 1; transition-duration: 0s; animation: flyFade 80ms linear; }
+@media (prefers-reduced-motion: no-preference) {
+  .fly { scale: 0.98; transition: opacity 170ms linear(0, 0.06 24%, 1), scale 80ms ease-out, display 170ms allow-discrete; }
+  .flyp:hover .fly, .flyp:has(:focus-visible) .fly, .flyp[data-kb] .fly { scale: 1; animation: flyIn 160ms; } }
 
 /* Copy turns into a green tick for a moment, the one icon that moves: nothing else on screen says the copy worked
    (ui/motion.ts startIconMotion). 24 Dec: the bin's lid, Send and the plus used to wiggle on hover; the highlight already

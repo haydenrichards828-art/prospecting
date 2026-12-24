@@ -4,7 +4,7 @@ import { mo, out, flow, useBoth } from './motion';
 import { LOGO } from '../theme';
 import * as stylex from '@stylexjs/stylex';
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode, type PointerEvent as RPointerEvent } from 'react';
-import { color, size, space, radius } from '../tokens.stylex';
+import { color, size, space, radius, box } from '../tokens.stylex';
 import { ICONS } from './icons';
 import { fmtPh } from '../phone';
 import { Menu as BMenu } from '@base-ui/react/menu';
@@ -65,8 +65,14 @@ const f = stylex.create({
   nav: { display: 'flex', alignItems: 'center', gap: space.s4, height: '32px', paddingInline: space.s3, borderRadius: radius.control, borderWidth: 0, backgroundColor: { default: 'transparent', ':hover': color.hover }, color: color.text2, fontSize: size.md, fontWeight: 500, cursor: 'pointer', textAlign: 'left', width: '100%', position: 'relative' },
   navSub: { paddingLeft: '36px' }, navIc: { display: 'flex', flexShrink: 0 },
   flyWrap: { position: 'relative' },
-  fly: { position: 'absolute', left: '100%', top: '-6px', zIndex: 60, minWidth: '170px', padding: space.s2, flexDirection: 'column', gap: '2px', backgroundColor: color.raised, borderWidth: '1px', borderStyle: 'solid', borderColor: color.lineStrong, borderRadius: '8px' },
-  flyHead: { paddingInline: space.s3, paddingBlock: space.s2, fontSize: size.xs, fontWeight: 600, color: color.text3 },
+  // 24 Dec (HAY-146): square and flush against the sidebar's edge, its name level with the button it came from, so it reads
+  // as that button opening out. Each page has its icon (the same as the phone's More), the open page is soft blue.
+  fly: { position: 'absolute', left: `calc(100% + ${space.s3})`, top: 0, zIndex: 60, minWidth: '184px', paddingBottom: space.s2, flexDirection: 'column', backgroundColor: color.raised },
+  flyHead: { display: 'flex', alignItems: 'center', height: box.row, paddingInline: space.s4, fontSize: size.sm, fontWeight: 600, color: color.text2 },
+  flyItem: { display: 'flex', alignItems: 'center', gap: space.s4, height: box.row, paddingInline: space.s4, borderWidth: 0, backgroundColor: { default: 'transparent', ':hover': color.raised2 }, color: color.text1, fontFamily: 'inherit', fontSize: size.md, fontWeight: 500, cursor: 'pointer', textAlign: 'left', outline: { default: 'none', ':focus-visible': `2px solid ${color.accent}` }, outlineOffset: '-2px' },
+  flyIc: { display: 'flex', flexShrink: 0, color: color.text3 },
+  flyOn: { backgroundColor: { default: color.accentSoft, ':hover': color.accentSoft }, color: color.accentText },
+  flyIcOn: { color: color.accentText },
   navCount: { position: 'absolute', top: '8px', right: '8px', transition: { default: 'none', [MOVE]: `top 220ms ${GLIDE}, right 220ms ${GLIDE}` }, minWidth: '16px', height: '16px', paddingInline: '4px', borderRadius: '8px', boxSizing: 'border-box', display: 'grid', placeItems: 'center', backgroundColor: color.bad, color: color.onColour, fontSize: '10px', fontWeight: 600, lineHeight: 1, flexShrink: 0 },
   navCountMini: { top: '2px', right: '-3px', minWidth: '14px', height: '14px', fontSize: '9px', paddingInline: '3px', borderRadius: '7px' },   // sub item words line up with their parent's words (icon 16 + gap 12 + padding 8)
   navOn: { backgroundColor: { default: color.accent, ':hover': color.accent }, color: color.onColour },   /* picked page: the same blue as the main buttons (Hayden, 14 Dec: purple, make it blue) */
@@ -144,16 +150,22 @@ export const MiniToggle = () => { const { mini, setMini } = useContext(Mini);
 // shut / onToggle: a parent with sub pages (Pipeline) gets an arrow that folds them away
 // fly: with the sidebar on icons only, hovering this shows its sub pages beside it (Hayden, 14 Dec: Leads, Appraisals and
 // Listings must still be one move away)
-export const NavItem = ({ icon, label, on, sub, onClick, shut, onToggle, count, fly }: { icon?: string; label: string; on?: boolean; sub?: boolean; onClick?: () => void; shut?: boolean; onToggle?: () => void; count?: number; fly?: { label: string; on?: boolean; onClick: () => void }[] }) => {
+export const NavItem = ({ icon, label, on, sub, onClick, shut, onToggle, count, fly }: { icon?: string; label: string; on?: boolean; sub?: boolean; onClick?: () => void; shut?: boolean; onToggle?: () => void; count?: number; fly?: { icon?: string; label: string; on?: boolean; onClick: () => void }[] }) => {
   const { mini } = useContext(Mini); if (mini && sub) return null;
   const btn = <NavBtn icon={icon} label={label} on={on || (mini && !!fly?.some(x => x.on))} sub={sub} onClick={onClick} shut={shut} onToggle={onToggle} count={count} mini={mini} tip={!(mini && fly)} />;
   if (!fly) return btn;
   // the safe triangle (base.css .fly::before) runs from the pointer to the sub pages, so it follows the pointer over the parent
   const aim = (e: RPointerEvent<HTMLDivElement>) => { const fl = e.currentTarget.lastElementChild as HTMLElement | null; if (!fl || fl.contains(e.target as Node)) return;
     const r = fl.getBoundingClientRect(); fl.style.setProperty('--tx', Math.round(80 + e.clientX - r.left) + 'px'); fl.style.setProperty('--ty', Math.round(e.clientY - r.top) + 'px'); };
-  return <div {...withClass(stylex.props(f.flyWrap), "flyp")} onPointerMove={aim}>{btn}{mini && <div role="menu" aria-label={label} {...withClass(stylex.props(f.fly), "fly")}>
+  // Tab went past the pages to Stock (24 Dec): Chrome picks where Tab goes before it draws the pages that focus revealed, and
+  // in the moment focus is between the parent and a page neither is focused, so the page counts as hidden. Tab or the right
+  // arrow on the parent holds the pages open (data-kb) and steps into them; it lets go once focus leaves the group.
+  const into = (e: React.KeyboardEvent<HTMLDivElement>) => { if (!mini || e.target !== e.currentTarget.firstElementChild || !((e.key === 'Tab' && !e.shiftKey) || e.key === 'ArrowRight')) return;
+    const first = e.currentTarget.querySelector<HTMLElement>('[role="menuitem"]'); if (first) { e.preventDefault(); e.currentTarget.setAttribute('data-kb', ''); first.focus(); } };
+  const left = (e: React.FocusEvent<HTMLDivElement>) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) e.currentTarget.removeAttribute('data-kb'); };
+  return <div {...withClass(stylex.props(f.flyWrap), "flyp")} onPointerMove={aim} onKeyDown={into} onBlur={left}>{btn}{mini && <div role="menu" aria-label={label} {...withClass(stylex.props(f.fly), "fly")}>
     <div {...stylex.props(f.flyHead)}>{label}</div>
-    {fly.map(x => <button key={x.label} role="menuitem" {...stylex.props(f.nav, x.on && f.navOn)} onClick={e => { e.currentTarget.blur(); x.onClick(); }}><span {...stylex.props(f.navLab)}>{x.label}</span></button>)}</div>}</div>; };
+    {fly.map(x => <button key={x.label} role="menuitem" aria-current={x.on ? 'page' : undefined} {...stylex.props(f.flyItem, x.on && f.flyOn)} onClick={e => { e.currentTarget.blur(); x.onClick(); }}>{x.icon && <i {...stylex.props(f.flyIc, x.on && f.flyIcOn)}><Icon name={x.icon} /></i>}<span {...stylex.props(f.navLab)}>{x.label}</span></button>)}</div>}</div>; };
 const withClass = (p: { className?: string }, c: string) => ({ ...p, className: ((p.className || '') + ' ' + c).trim() });   // stylex's className would replace a plain one
 const NavBtn = ({ icon, label, on, sub, onClick, shut, onToggle, count, mini, tip = true }: { icon?: string; label: string; on?: boolean; sub?: boolean; onClick?: () => void; shut?: boolean; onToggle?: () => void; count?: number; mini: boolean; tip?: boolean }) => {
   return <button {...stylex.props(f.nav, sub && f.navSub, on && f.navOn)} onClick={onClick} aria-current={on ? 'page' : undefined} aria-label={mini ? label : undefined} data-tip={mini && tip ? label : undefined} data-tip-side="right" data-tip-slow="">
