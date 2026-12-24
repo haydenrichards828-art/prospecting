@@ -27,8 +27,8 @@ const reply = a => a === 'drops' ? { version: 'v1', rows, streets, dropped: [] }
       if (k === 'best') await p.click(old ? '.bsd14 >> nth=0' : 'button[aria-label="Mark Ocean St, Woonona dropped"]');
       else if (k === 'undo') await p.click(old ? '#undo' : 'button:text-is("Undo")');
       else if (k === 'list') { if (old) await p.evaluate(() => { S.dview = 'list'; drawDrops(); }); else await p.click('button[aria-label="List"]'); }
-      else if (k === 'house') await p.click(old ? `.dr16:has-text("${v}")` : `button[aria-pressed]:has-text("${v}")`);
-      else if (k === 'all') await p.click(old ? `.ds16:has-text("${v}") button:has-text("Tick all")` : `div:has(> div > span > b:text-is("${v}")) button:has-text("Tick all")`);
+      else if (k === 'house') await p.click(old ? `.dr16:has-text("${v}")` : `button[aria-pressed][aria-label^="${v},"]`);
+      else if (k === 'all') await p.click(old ? `.ds16:has-text("${v}") button:has-text("Tick all")` : `button[aria-label="Tick all on ${v}"]`);
       await p.waitForTimeout(700); }
     await p.waitForTimeout(800); await c.close(); return sent; }
   const CASES = [

@@ -16,7 +16,6 @@ import { W, onWalk, walk, clearWalk, walkSuburb, soldHomes, openHomes, type Home
 import { known } from '../calls/openhomes';
 
 const TIER_COL: Record<string, string> = { most: MAP.most, likely: MAP.likely, some: MAP.some, done: MAP.painted, rest: MAP.rest };
-const nice = (s: string) => String(s).toLowerCase().replace(/\b\w/g, c => c.toUpperCase());
 const m2 = (r: number) => r >= 1000 ? '1 km' : r + ' m';
 
 export function DropsScreen() { const d = useDrops(), [askEl, ask] = useAsk(), [around, setAround] = useState<Home | null>(null);
@@ -144,29 +143,35 @@ const ring = (c: number[], r: number): Raw => { const p: number[][] = []; for (l
 const fit = (m: Raw, c: number[], r: number) => { const dl = r / 111320, dg = r / (111320 * Math.cos(c[0] * Math.PI / 180)); m.fitBounds([[c[1] - dg, c[0] - dl], [c[1] + dg, c[0] + dl]], { padding: 16, duration: 300 }); };
 
 // ---- the checklist: suburb, street, each house with a tick ----
-function Checklist({ ask }: { ask: (q: string, ok: string) => Promise<boolean> }) { const [q, setQ] = useState(''), [open, setOpen] = useState<Set<string>>(new Set()), refs = useRef<Record<string, HTMLElement | null>>({});
-  const rows = dropRows(), bySub = new Map<string, Map<string, Raw[]>>();
+// 24 Dec (HAY-140, Hayden: the list is too confusing and hard to get to something specific): one column instead of
+// streets flowing down newspaper columns; each house one line under its street (number, why, how good) instead of two
+// lines repeating the street; the suburb and street bars stay at the top while their houses scroll by; the search
+// filters the list as you type by street, suburb or address instead of only jumping to a suburb.
+function Checklist({ ask }: { ask: (q: string, ok: string) => Promise<boolean> }) { const [q, setQ] = useState(''), [open, setOpen] = useState<Set<string>>(new Set());
+  const all = dropRows(), words = q.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const addr = (x: Raw) => `${[x.unit && x.unit + '/', x.house_number].filter(Boolean).join('')} ${x.street || ''} ${x.suburb || ''}`.toLowerCase();
+  const rows = words.length ? all.filter(x => { const a = addr(x); return words.every(w => a.includes(w)); }) : all, bySub = new Map<string, Map<string, Raw[]>>();
   for (const x of rows) { const sb = x.suburb || 'Unknown', st = x.street || 'Unknown'; if (!bySub.has(sb)) bySub.set(sb, new Map()); const m = bySub.get(sb)!; if (!m.has(st)) m.set(st, []); m.get(st)!.push(x); }
   const num = (x: Raw) => parseInt(String(x.house_number || '').replace(/^.*\//, '')) || 0, unitN = (x: Raw) => parseInt(x.unit) || 0, big = rows.length > 1500, tier = dropTier();
   const subsL = [...bySub.entries()].sort((a, b) => a[0].localeCompare(b[0])).map(([sb, m]) => ({ sb, m, tot: [...m.values()].reduce((a, xs) => a + xs.length, 0), left: [...m.values()].reduce((a, xs) => a + xs.filter(x => !isDropped(x)).length, 0) }));
-  const ql = q.trim().toLowerCase(), hits = ql ? subsL.filter(o => o.sb.toLowerCase().includes(ql)) : [];
-  const go = (sb: string) => { setQ(''); setOpen(o => new Set(o).add(sb)); setTimeout(() => refs.current[sb]?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }), 0); };
+  const one = subsL.length === 1 && !words.length;
   return <div {...stylex.props(s.cl)}>
-    {subsL.length > 1 && <div {...stylex.props(s.finder)}><label {...stylex.props(s.search)}><Icon name="search" px={14} /><input type="search" placeholder="Find a suburb" aria-label="Find a suburb" autoComplete="off" value={q} onChange={e => setQ(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && hits[0]) go(hits[0].sb); else if (e.key === 'Escape') setQ(''); }} {...stylex.props(s.si)} /></label>
-      {hits.length > 0 && <div {...stylex.props(s.drop)}>{hits.slice(0, 12).map(o => <button key={o.sb} onClick={() => go(o.sb)} {...stylex.props(s.dropRow)}><b {...stylex.props(s.grow)}>{nice(o.sb)}</b><span {...stylex.props(s.dim)}>{o.left || 'Done'}</span></button>)}</div>}</div>}
+    {(all.length > 20 || words.length > 0) && <label {...stylex.props(s.search)}><Icon name="search" px={14} /><input type="search" placeholder="Street, suburb or address" aria-label="Find a street, suburb or address" autoComplete="off" value={q} onChange={e => setQ(e.target.value)} onKeyDown={e => { if (e.key === 'Escape') setQ(''); }} {...stylex.props(s.si)} />{words.length > 0 && <span {...stylex.props(s.dim, s.nw)}>{rows.length.toLocaleString('en-AU')}</span>}</label>}
     <div {...stylex.props(s.cols)}>
+      {!rows.length && <div {...stylex.props(s.noHit)}><b>No match</b><button {...stylex.props(s.sb)} onClick={() => setQ('')}><Icon name="x" px={14} />Clear</button></div>}
       {subsL.map(({ sb, m, tot, left }) => { const shut = big && !open.has(sb);
-        return <section key={sb} ref={el => { refs.current[sb] = el; }} {...stylex.props(s.subS)}>
-          <button {...stylex.props(s.subH)} aria-expanded={!shut} onClick={() => big && setOpen(o => { const n = new Set(o); n.has(sb) ? n.delete(sb) : n.add(sb); return n; })}><b {...stylex.props(s.grow)}>{sb}</b><span>{left} of {tot} to drop</span>{big && <Icon name={shut ? 'chev' : 'down'} px={14} />}</button>
-          {!shut && <div {...stylex.props(s.stCols)}>{[...m.entries()].sort((a, b) => a[0].localeCompare(b[0])).map(([st, xs]) => { xs.sort((a, b) => (+isDropped(a) - +isDropped(b)) || num(a) - num(b) || unitN(a) - unitN(b)); const ids = xs.filter(x => !isDropped(x)).map(x => x.id);
+        return <section key={sb} {...stylex.props(s.subS)}>
+          {!one && <button {...stylex.props(s.subH)} aria-expanded={!shut} onClick={() => big && setOpen(o => { const n = new Set(o); n.has(sb) ? n.delete(sb) : n.add(sb); return n; })}><b {...stylex.props(s.grow)}>{sb}</b><span {...stylex.props(s.nw)}>{left.toLocaleString('en-AU')}/{tot.toLocaleString('en-AU')}</span>{big && <Icon name={shut ? 'chev' : 'down'} px={14} />}</button>}
+          {!shut && [...m.entries()].sort((a, b) => a[0].localeCompare(b[0])).map(([st, xs]) => { xs.sort((a, b) => (+isDropped(a) - +isDropped(b)) || num(a) - num(b) || unitN(a) - unitN(b)); const ids = xs.filter(x => !isDropped(x)).map(x => x.id);
             return <div key={st} {...stylex.props(s.street)}>
-              <div {...stylex.props(s.stH)}><span {...stylex.props(s.grow, s.min)}><b {...stylex.props(s.block, s.ell)}>{st}</b><span {...stylex.props(s.dim)}>{ids.length ? `${ids.length} to drop` : 'All dropped'}</span></span>{ids.length > 1 && <button {...stylex.props(s.sb)} onClick={() => toggleDrop(ids, false, ask)}><Icon name="check" px={16} />Tick all</button>}</div>
+              <div {...stylex.props(s.stH, one && s.stTop)}><b {...stylex.props(s.ell)}>{st}</b>{ids.length ? <span {...stylex.props(s.dim, s.nw)}>{ids.length}</span> : <span {...stylex.props(s.okIc)} aria-label="All dropped"><Icon name="check" px={14} /></span>}<span {...stylex.props(s.grow)} />{ids.length > 1 && <button {...stylex.props(s.sb, s.sbSm)} aria-label={`Tick all on ${st}`} onClick={() => toggleDrop(ids, false, ask)}><Icon name="check" px={14} />Tick all</button>}</div>
               {xs.map(x => { const d = isDropped(x), n = [x.unit && x.unit + '/', x.house_number].filter(Boolean).join('') || '?', hk = dropHook(x), t = tier(x);
                 return <button key={x.id} aria-pressed={d} onClick={() => toggleDrop([x.id], d)} aria-label={`${n} ${st}, ${hk.t}, ${['', 'worth a card', 'good', 'one of the best'][t]}${d ? ', dropped, tap to undo' : ', tap when dropped'}`} {...stylex.props(s.hr, d && s.hrOn)}>
                   <span {...stylex.props(s.circ, d && s.circOn)}>{d && <Icon name="check" px={14} />}</span>
-                  <span {...stylex.props(s.grow, s.min)}><b {...stylex.props(s.block, s.ell, d && s.strike)}>{n} {st}</b><span {...stylex.props(s.hook)}><span {...stylex.props(s.hi, HT[hk.tone as keyof typeof HT])}><Icon name={hk.i} px={14} /></span><span {...stylex.props(s.ell)}>{hk.t}</span>{hk.s && <em {...stylex.props(s.dim)}>{hk.s}</em>}</span></span>
+                  <b {...stylex.props(s.hn, d && s.strike)}>{n}</b>
+                  <span {...stylex.props(s.hook, s.grow)}><span {...stylex.props(s.hi, HT[hk.tone as keyof typeof HT])}><Icon name={hk.i} px={14} /></span><span {...stylex.props(s.ell)}>{hk.t}</span>{hk.s && <em {...stylex.props(s.dim, s.nw)}>{hk.s}</em>}</span>
                   <span {...stylex.props(s.str)} aria-hidden="true">{[1, 2, 3].map(b => <i key={b} {...stylex.props(s.blk, b <= t && s.blkOn)} />)}</span></button>; })}
-            </div>; })}</div>}
+            </div>; })}
         </section>; })}
     </div></div>; }
 
@@ -227,18 +232,20 @@ const s = stylex.create({
   ac: { display: 'flex', alignItems: 'baseline', gap: space.s3 }, big: { fontSize: size.xl },
   range: { width: '100%', accentColor: color.accent },
   go: { height: '44px', borderWidth: 0, backgroundColor: { default: color.accent, ':hover': color.accentHover, ':disabled': color.raised2 }, color: color.onColour, fontFamily: 'inherit', fontSize: size.md, fontWeight: 600, cursor: 'pointer' },
-  cl: { flexGrow: 1, minHeight: 0, display: 'flex', flexDirection: 'column', gap: '2px' },
-  finder: { position: 'relative', flexShrink: 0 },
-  drop: { position: 'absolute', top: '42px', left: 0, width: '320px', maxWidth: '100%', display: 'flex', flexDirection: 'column', gap: '2px', backgroundColor: color.bg, zIndex: 5, boxShadow: `0 8px 24px ${color.shade}` },
-  dropRow: { display: 'flex', alignItems: 'center', gap: space.s3, height: '40px', paddingInline: space.s3, borderWidth: 0, backgroundColor: 'transparent', color: color.text1, fontFamily: 'inherit', fontSize: size.md, textAlign: 'left', cursor: 'pointer' },
+  cl: { flexGrow: 1, minHeight: 0, display: 'flex', flexDirection: 'column', gap: '2px', width: '100%', maxWidth: '1100px' },
+  noHit: { display: 'flex', alignItems: 'center', gap: space.s3, height: '44px', paddingInline: space.s3, color: color.text1 },
   cols: { flexGrow: 1, minHeight: 0, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '2px' },
-  stCols: { columnWidth: '340px', columnGap: '2px' },
   subS: { display: 'flex', flexDirection: 'column', gap: '2px' },
-  subH: { width: '100%', display: 'flex', alignItems: 'center', gap: space.s3, height: '40px', paddingInline: space.s3, borderWidth: 0, backgroundColor: color.accentSoft, color: color.selectedText, fontFamily: 'inherit', fontSize: size.md, textAlign: 'left', cursor: 'pointer', flexShrink: 0 },
-  street: { breakInside: 'avoid', display: 'flex', flexDirection: 'column', gap: '2px', marginBottom: '2px' },
-  stH: { display: 'flex', alignItems: 'center', gap: space.s3, minHeight: '44px', paddingInline: space.s3, backgroundColor: color.raised },
-  hr: { display: 'flex', alignItems: 'center', gap: space.s3, minHeight: '52px', paddingInline: space.s3, borderWidth: 0, backgroundColor: { default: color.surface, ':hover': color.hover }, color: color.text1, fontFamily: 'inherit', fontSize: size.md, textAlign: 'left', cursor: 'pointer', width: '100%' },
+  // The suburb bar and the street bar stay at the top of the list while their houses scroll under them.
+  subH: { position: 'sticky', top: 0, zIndex: 2, width: '100%', display: 'flex', alignItems: 'center', gap: space.s3, height: '40px', paddingInline: space.s3, borderWidth: 0, backgroundColor: color.accentSoft, color: color.selectedText, fontFamily: 'inherit', fontSize: size.md, textAlign: 'left', cursor: 'pointer', flexShrink: 0 },
+  street: { display: 'flex', flexDirection: 'column', gap: '2px' },
+  stH: { position: 'sticky', top: '40px', zIndex: 1, display: 'flex', alignItems: 'center', gap: space.s3, height: '36px', paddingInline: space.s3, backgroundColor: color.raised, color: color.text1, fontSize: size.md },
+  stTop: { top: 0 },
+  sbSm: { height: '28px', backgroundColor: { default: color.raised2, ':hover': color.hover } },
+  okIc: { display: 'grid', placeItems: 'center', color: color.done, flexShrink: 0 },
+  hr: { display: 'flex', alignItems: 'center', gap: space.s3, height: '40px', paddingInline: space.s3, borderWidth: 0, backgroundColor: { default: color.surface, ':hover': color.hover }, color: color.text1, fontFamily: 'inherit', fontSize: size.md, textAlign: 'left', cursor: 'pointer', width: '100%', flexShrink: 0 },
   hrOn: { opacity: 0.6 },
+  hn: { width: '72px', flexShrink: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', fontVariantNumeric: 'tabular-nums' },
   circ: { width: '22px', height: '22px', display: 'grid', placeItems: 'center', backgroundColor: color.raised2, color: color.onColour, flexShrink: 0 }, circOn: { backgroundColor: color.done },
   hook: { display: 'flex', alignItems: 'center', gap: space.s2, fontSize: size.sm, color: color.text2, minWidth: 0 },
   hi: { width: '18px', height: '18px', display: 'grid', placeItems: 'center', flexShrink: 0, color: color.onColour },

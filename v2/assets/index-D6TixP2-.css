@@ -1346,10 +1346,6 @@
   box-sizing: border-box;
 }
 
-.x1qgqlal:not(#\#):not(#\#):not(#\#) {
-  break-inside: avoid;
-}
-
 .x1heor9g:not(#\#):not(#\#):not(#\#) {
   color: inherit;
 }
@@ -1456,20 +1452,12 @@
   column-gap: 16px;
 }
 
-.x1ned7t2:not(#\#):not(#\#):not(#\#) {
-  column-gap: 2px;
-}
-
 .xav2l6d:not(#\#):not(#\#):not(#\#) {
   column-gap: 4px;
 }
 
 .x1c5542v:not(#\#):not(#\#):not(#\#) {
   column-gap: 8px;
-}
-
-.xqzf6l8:not(#\#):not(#\#):not(#\#) {
-  column-width: 340px;
 }
 
 .x12h1iku:not(#\#):not(#\#):not(#\#) {
@@ -3253,6 +3241,10 @@
   max-width: 100%;
 }
 
+.x1wmrhtn:not(#\#):not(#\#):not(#\#):not(#\#) {
+  max-width: 1100px;
+}
+
 .x2aouup:not(#\#):not(#\#):not(#\#):not(#\#) {
   max-width: 120px;
 }
@@ -3713,8 +3705,8 @@
   top: 3px;
 }
 
-.x1si2f76:not(#\#):not(#\#):not(#\#):not(#\#) {
-  top: 42px;
+.x9ri80z:not(#\#):not(#\#):not(#\#):not(#\#) {
+  top: 40px;
 }
 
 .x17wetxt:not(#\#):not(#\#):not(#\#):not(#\#), .xndqk7f:not(#\#):not(#\#):not(#\#):not(#\#) {
