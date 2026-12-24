@@ -9,7 +9,7 @@ import { color, size, space } from '../tokens.stylex';
 import { Pop } from '../ui/pickers';
 import { Icon, Back, Sheet, Empty, GroupBar, Tag, HeadButton, useNarrow } from '../ui/parts';
 import { useLayer } from '../ui/stack';
-import { Dots, PGroup, PRow, PhonePage } from '../ui/phone';
+import { Dots, PGroup, PRow, PhonePage, Tabs } from '../ui/phone';
 import { isDemo, send, toast, type Raw, type LeadStore } from '../live';
 import { matchLead, hasCriteria, ltype, priceShown, listingLine, pitch, smsLink, type Match } from '../matches';
 import demoData from '../stock/demo.json';
@@ -115,7 +115,7 @@ const why = (l: Raw) => { const b = l.buy || {}, sub = (b.suburbs || []).slice(0
   return [b.max ? 'Up to ' + money(b.max) : b.min ? 'From ' + money(b.min) : '', b.beds ? b.beds + '+ bed' : '', sub].filter(Boolean).join(' · '); };
 
 function Page({ t, by, dom, onBack, onLead, onReject }: { t: Raw; by: Buyer[]; dom: string; onBack: () => void; onLead: (id: number) => void; onReject: (l: Raw) => void }) {
-  const near = by.filter(x => x.m.tier === 1), far = by.filter(x => x.m.tier !== 1), [farOpen, setFarOpen] = useState<boolean | null>(null), [more, setMore] = useState(false), [view, setView] = useState<number | null>(null);
+  const near = by.filter(x => x.m.tier === 1), far = by.filter(x => x.m.tier !== 1), [farOpen, setFarOpen] = useState<boolean | null>(null), [more, setMore] = useState(false), [view, setView] = useState<number | null>(null), [side, setSide] = useState<'who' | 'about'>('who');
   const showFar = farOpen ?? !near.length, narrow = useNarrow();
   useLayer(narrow && view != null, () => setView(null));
   useEffect(() => { const f = (e: KeyboardEvent) => { if (e.key === 'Escape' && !narrow && view == null && !document.querySelector('[role=dialog]')) onBack(); }; addEventListener('keydown', f); return () => removeEventListener('keydown', f); });
@@ -156,7 +156,7 @@ function Page({ t, by, dom, onBack, onLead, onReject }: { t: Raw; by: Buyer[]; d
           : <span {...stylex.props(k.dim3)}>Nobody matches this home yet</span>}
   </>;
   // phones: the photo, the price, then who to call about it, before the reading
-  if (narrow) return <><PhonePage label="Home for sale" title={[t.address, t.suburb].filter(Boolean).join(', ')} onBack={onBack}><div {...stylex.props(k.shotN)}>{gallery}</div><div {...stylex.props(k.pageN)}>{price}<div {...stylex.props(k.sec)}>{match}</div>{words}{specs}{agents}</div></PhonePage>
+  if (narrow) return <><PhonePage label="Home for sale" title={[t.address, t.suburb].filter(Boolean).join(', ')} onBack={onBack}><div {...stylex.props(k.shotN)}>{gallery}</div><div {...stylex.props(k.pageN)}>{price}<div {...stylex.props(k.tabsN)}><Tabs label="This home" at={side} onPick={setSide} items={[{ v: 'who', label: 'Buyers' }, { v: 'about', label: 'Details' }]} /></div>{side === 'who' ? <div {...stylex.props(k.sec)}>{match}</div> : <>{specs}{agents}{words}</>}</div></PhonePage>
     {view != null && <Viewer ps={ps} i={view} onClose={() => setView(null)} />}</>;
   return <div {...stylex.props(k.page)}>
     <div {...stylex.props(k.tb)}><h2 {...stylex.props(k.h1, k.min)}><Back onClick={onBack} label={'Back to stock: ' + t.address} sub={t.suburb}>{t.address}</Back></h2></div>
@@ -226,7 +226,7 @@ function ListingSheet({ onClose, onSaved }: { onClose: () => void; onSaved: () =
 
 const k = stylex.create({
   list: { '--eg': '2px', display: 'flex', flexDirection: 'column', gap: '2px', height: '100%', overflowY: 'auto' },
-  listN: { gap: 0 }, shotN: { flexShrink: 0 }, pageN: { display: 'flex', flexDirection: 'column', gap: space.s6, paddingInline: space.s5, paddingTop: space.s5, paddingBottom: 'calc(24px + env(safe-area-inset-bottom))', flexShrink: 0 },
+  listN: { gap: 0 }, shotN: { flexShrink: 0 }, tabsN: { marginInline: '-16px' }, pageN: { display: 'flex', flexDirection: 'column', gap: space.s6, paddingInline: space.s5, paddingTop: space.s5, paddingBottom: 'calc(24px + env(safe-area-inset-bottom))', flexShrink: 0 },
   grp: { display: 'flex', flexDirection: 'column', gap: '2px' },
   gh: { display: 'flex', alignItems: 'center', gap: space.s3, height: '34px', paddingInline: space.s5, backgroundColor: color.raised, fontSize: size.sm, flexShrink: 0 },
   row: { display: 'flex', alignItems: 'center', gap: space.s4, minHeight: '64px', paddingInline: space.s5, paddingBlock: { default: 0, '@media (max-width: 599px)': space.s3 }, borderWidth: 0, backgroundColor: { default: color.surface, ':hover': color.hover }, color: color.text1, textAlign: 'left', cursor: 'pointer', fontFamily: 'inherit', flexShrink: 0 },

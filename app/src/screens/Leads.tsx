@@ -18,7 +18,7 @@ import { DetailsForm, TYPES, type Det } from '../ui/details';
 import { NotesPanel } from '../ui/notes';
 import { HistFilter, callExtras, saleExtras, useHistKind } from '../ui/history';
 import { useHome, HistSlot } from './PersonPage';
-import { Home, roomsOf } from './Calls';
+import { Home, roomsOf, HouseShot } from './Calls';
 import stockDemo from '../stock/demo.json';
 import { createPortal } from 'react-dom';
 import { Matches } from '../ui/matches';
@@ -39,7 +39,7 @@ import { Icon, useAsk, usePanelSize, toggleFull, Known, SectionButton, Menu, Top
 import { fmtPh } from '../phone';
 
 type G = Lead['group'];
-type Pane = 'me' | 'deal' | 'house' | 'hist';
+type Pane = 'me' | 'deal' | 'match' | 'house' | 'hist';
 const GROUPS: [G, string | undefined, boolean][] = [['Overdue', 'var(--p-late)', true], ['Today', 'var(--p-accent)', false], ['Next 7 days', undefined, false], ['Later', undefined, false], ['No date', undefined, false]];
 
 const rowData = (l: Lead): LeadRowData => ({
@@ -272,23 +272,24 @@ export function LeadPanel({ l, store, onClose: close, ctx, onOpen, page }: { l: 
   </Section>;
   const dm = isDemo() && l.buy ? matchesFor({ buy: { min: 1100000, max: 1600000, beds: 3 } }, stockDemo.listings as Raw[]) : null;   // the demo shows what matches look like
   const matchPage = (dm ? dm.length > 0 : hasCriteria(r1.buy)) && fact !== 'buy' && <Section title="Matching Dignam homes">
-    <Matches grid list={dm || matches} fresh={fresh} loaded={!!dm || listings.length > 0} sms={r1.phone ? m => smsLink(r1.phone, pitch(r1, m.t)) : undefined} onNo={noToHome} /></Section>;
+    <Matches grid={!narrow} list={dm || matches} fresh={fresh} loaded={!!dm || listings.length > 0} sms={r1.phone ? m => smsLink(r1.phone, pitch(r1, m.t)) : undefined} onNo={noToHome} /></Section>;
   // the person page's History: their calls and the office's notes from the home, with their notes (17 Dec)
   const home = useHome(page || narrow ? (pid ?? (isDemo() ? 900 + l.id : null)) : null, { street_address: l.address, suburb: l.suburb }), [hk, setHk] = useHistKind(), histSlot = useContext(HistSlot);
   const histSec = <Section title="History" aside={<HistFilter k={hk} set={setHk} />}>
         <NotesPanel top notes={hk === 'all' || hk === 'notes' ? l.notes || [] : []} extra={[...(hk === 'all' || hk === 'calls' ? callExtras(home) : []), ...(hk === 'all' || hk === 'sales' ? saleExtras(home) : [])]} urls={urls} onAdd={addNote} onEdit={editNote} onDelete={deleteNote} onFiles={addFiles} onRemoveFile={removeFile} /></Section>;
   // phones (25 Dec): the computer's panels one at a time behind a joined bar, the same bar as a call
-  const deadl = dealOn && !!deal, panes = [{ v: 'me', label: 'Person' }, ...(deadl ? [{ v: 'deal', label: deal!.stage === 'appraisal' ? 'Appraisal' : deal!.stage === 'sold' ? 'Sale' : 'Listing' }] : []), ...(home ? [{ v: 'house', label: 'House' }] : []), { v: 'hist', label: 'History' }] as { v: Pane; label: string }[];
+  const deadl = dealOn && !!deal, panes = [{ v: 'me', label: 'Person' }, ...(deadl ? [{ v: 'deal', label: deal!.stage === 'appraisal' ? 'Appraisal' : deal!.stage === 'sold' ? 'Sale' : 'Listing' }] : []), ...(matchPage ? [{ v: 'match', label: 'Matches' }] : []), ...(home ? [{ v: 'house', label: 'House' }] : []), { v: 'hist', label: 'History' }] as { v: Pane; label: string }[];
   const at0 = pane || (deadl && ctx === deal!.property_id ? 'deal' : 'me'), at = panes.some(x => x.v === at0) ? at0 : 'me';
   const body = <>
-    <PanelTop noClose={page} name={l.name} role={l.role} status={stage[1]} statusColor={stage[2]} address={[l.address, l.suburb].filter(Boolean).join(", ")} spoke={l.spoke} phone={l.phone} followUp={fuLabel} tags={l.tags} onClose={onClose} mid={narrow ? <Tabs label="This person" at={at} onPick={setPane} items={panes} /> : undefined} facts={!narrow || at === 'me'}
+    <PanelTop noClose={page} name={l.name} role={l.role} status={stage[1]} statusColor={stage[2]} address={[l.address, l.suburb].filter(Boolean).join(", ")} spoke={l.spoke} phone={l.phone} followUp={fuLabel} tags={l.tags} onClose={onClose} shot={narrow && home ? <HouseShot r={home} onClick={() => setPane('house')} /> : undefined} mid={narrow ? <Tabs label="This person" at={at} onPick={setPane} items={panes} /> : undefined} facts={!narrow || at === 'me'}
       acts={{ extra: l.role !== 'Buyer' && (!deal || deal.stage === 'appraisal') && <TopChip icon="house" label="Appraisal" value={ap.t} onClick={apTap} />,   /* not on a listing or a sale (Hayden, 14 Dec) */ onStatus: at => setMenu({ at, kind: 'stage' }), onRole: at => setMenu({ at, kind: 'role' }), onFollowUp: at => setMenu({ at, kind: 'fu' }), onTag: at => setMenu({ at, kind: 'tag' }), onRemoveTag: removeTag }} tools={<>{!page && !narrow && <ToolButton icon={full ? 'shrink' : 'grow'} label={full ? 'Make smaller' : 'Full screen'} menu={false} onClick={toggleFull} />}<ToolButton icon="pencil" label="Edit their details" menu={false} on={editing} onClick={() => { setEditing(x => !x); setPane('me'); }} /><ToolButton icon="send" label="Hand over or refer" onClick={at => setMenu({ at, kind: 'pass' })} /></>} />
     {(!narrow || at === 'me') && <>
     {editing && <Section title="Their details"><DetailsForm start={draft || det} onSave={saveDet} onCancel={() => { setEditing(false); setDraft(null); }} onDelete={del} /></Section>}
     {dupes.length > 0 && <div {...stylex.props(dp.box)}>{dupes.map(d => <div key={d.id} {...stylex.props(dp.row)}><span {...stylex.props(dp.t)}><i {...stylex.props(dp.why)}>{d.why}</i> {d.name}</span><button {...stylex.props(dp.btn)} onClick={() => merge(d)}>Merge</button></div>)}</div>}
     {askNode}
     {/* three blocks (Hayden, 14 Dec): their sale (Selling, then the appraisal or listing), their purchase (Buying, then matching homes), the work (Tasks, Notes) */}
-    {page ? <><div {...stylex.props(bw.pair, buyer && bw.one)}>{sellSec}{buyPage}</div>{matchPage}</> : narrow ? <>{sellSec}{buyPage}{matchPage}</> : sellSec}</>}
+    {page ? <><div {...stylex.props(bw.pair, buyer && bw.one)}>{sellSec}{buyPage}</div>{matchPage}</> : narrow ? <>{sellSec}{buyPage}</> : sellSec}</>}
+    {narrow && at === 'match' && matchPage}
     {dealOn && deal && (!narrow || at === 'deal') && <DealBlock x={deal} p={r1} onBook={at => setMenu({ at, kind: 'appt' })} onTheirPrice={() => setFact('pr')} onPerson={pt => pt ? store?.patch(l.id, pt) : store?.refresh()} />}
     {!narrow && <div {...stylex.props(bw.gap)} />}
     {!page && !narrow && buySec}

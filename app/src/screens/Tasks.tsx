@@ -199,7 +199,7 @@ const s = stylex.create({
   over: { position: 'absolute', inset: 0, width: '100%', height: '100%', opacity: 0, cursor: 'pointer', borderWidth: 0, padding: 0 },
   hidden: { position: 'absolute', left: '40px', bottom: 0, opacity: 0, width: '1px', height: '1px', pointerEvents: 'none' },
   fold: { display: 'flex', flexDirection: 'column', gap: { default: '2px', '@media (max-width: 700px)': 0 }, marginTop: { default: space.s3, '@media (max-width: 700px)': 0 } },
-  task: { display: 'flex', alignItems: 'center', gap: { default: space.s3, '@media (max-width: 700px)': space.s4 }, minHeight: { default: '56px', '@media (max-width: 700px)': '60px' }, paddingBlock: { default: 0, '@media (max-width: 700px)': space.s3 }, paddingLeft: { default: space.s3, '@media (max-width: 700px)': space.s4 }, paddingRight: { default: space.s3, '@media (max-width: 700px)': space.s5 }, backgroundColor: { default: 'transparent', ':hover': color.hover }, boxShadow: `inset 0 -1px 0 ${color.line}`, cursor: 'pointer', outline: 'none', minWidth: 0 },
+  task: { display: 'flex', alignItems: 'center', gap: { default: space.s3, '@media (max-width: 700px)': '14px' }, minHeight: { default: '56px', '@media (max-width: 700px)': '60px' }, paddingBlock: { default: 0, '@media (max-width: 700px)': space.s3 }, paddingLeft: { default: space.s3, '@media (max-width: 700px)': space.s4 }, paddingRight: { default: space.s3, '@media (max-width: 700px)': space.s5 }, backgroundColor: { default: 'transparent', ':hover': color.hover }, boxShadow: `inset 0 -1px 0 ${color.line}`, cursor: 'pointer', outline: 'none', minWidth: 0 },
   taskBad: {},
   // ticked off: holds for a beat so the tick is seen, then the list (flow, ui/motion.ts) fades it out and the rest glide up
   leaving: { pointerEvents: 'none' },

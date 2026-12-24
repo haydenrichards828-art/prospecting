@@ -123,16 +123,19 @@ function CallOne({ c, onLead }: { c: Calls; onLead: (id: number) => void }) {
   const ex = [...(hk === 'sales' ? [] : callExtras(r)), ...(hk === 'calls' ? [] : saleExtras(r))];
   // phones (25 Dec, Hayden: "it has to look like the desktop version but there's too much stuff in a small space"): the computer's
   // panels one at a time behind a joined bar. Call is its left panel as it is, in the same order; House and History are its right one.
+  const last = callExtras(r).slice(0, 1), said = r.callback && r.notes ? <span {...stylex.props(s.ev)}><i {...stylex.props(s.evBar, s.later)} /><span {...stylex.props(s.evHead)}><b {...stylex.props(s.laterT)}>Call back note</b><span {...stylex.props(s.dim)}>{dayMon(r.callback_at)}</span></span><span {...stylex.props(s.evTextN, s.clampP)}>{r.notes}</span></span> : last.length ? histNodes(last) : null;
   if (narrow) return <><div key={r.property_id} {...stylex.props(s.phN)}>
-      <div data-kb-hide="" {...stylex.props(s.whoP)}><h1 {...stylex.props(s.nameP)} data-hit="" role="button" tabIndex={0} aria-label={`${nm}. Edit names and numbers`} onClick={() => setEditC(true)}>{nm}{two && <span {...stylex.props(s.and)}> &amp; {firstName(r.owner2_name)}</span>}</h1>
-        <button {...stylex.props(s.addrP)} data-hit="" onClick={copy}><span {...stylex.props(s.addrT)}>{addr}</span><span {...stylex.props(s.copy)} aria-label="Copy address"><Icon name="copy" px={16} /></span></button>
-        {(ppl.length > 1 || two) && <div {...stylex.props(s.alsoP)}>{[ppl.length > 1 ? 'Also on file: ' + ppl.slice(1).join(', ') : '', two ? 'Second owner: ' + r.owner2_name : ''].filter(Boolean).join(' · ')}</div>}</div>
+      <div data-kb-hide="" {...stylex.props(s.headP)}><div {...stylex.props(s.whoP)}><h1 {...stylex.props(s.nameP)} role="button" tabIndex={0} aria-label={`${nm}. Edit names and numbers`} onClick={() => setEditC(true)}>{nm}{two && <span {...stylex.props(s.and)}> &amp; {firstName(r.owner2_name)}</span>}</h1>
+        <button {...stylex.props(s.addrP)} onClick={copy}><span {...stylex.props(s.addrT)}>{addr}</span><span {...stylex.props(s.copy)} aria-label="Copy address"><Icon name="copy" px={16} /></span></button>
+        {(ppl.length > 1 || two) && <div {...stylex.props(s.alsoP)}>{[ppl.length > 1 ? 'Also on file: ' + ppl.slice(1).join(', ') : '', two ? 'Second owner: ' + r.owner2_name : ''].filter(Boolean).join(' · ')}</div>}
+        {rooms.length > 0 && <div {...stylex.props(s.roomsP)}>{rooms.map(([i, n, l]) => <span key={i} {...stylex.props(s.roomP)} aria-label={`${n} ${l}`}><Icon name={i} px={18} />{n}</span>)}</div>}</div><HouseShot r={r} onClick={() => setPane('house')} /></div>
       <div data-kb-hide=""><Tabs label="This person" at={pane} onPick={setPane} items={[{ v: 'call', label: 'Call' }, { v: 'house', label: 'House' }, { v: 'hist', label: 'History' }]} /></div>
       {pane === 'call' ? <div {...stylex.props(s.paneN)}>
         {r.today_outcome && <div {...stylex.props(s.today)}><Icon name="check" /><span {...stylex.props(s.grow)}>Called today: {LABEL[r.today_outcome] || r.today_outcome}</span>
           {today && <button {...stylex.props(s.change)} onClick={() => undoToday(r.property_id, today.id)}>Change result</button>}</div>}
         <div data-kb-hide="" {...stylex.props(s.callRow)}>{dialBtns}</div>
         {why.length > 0 && <div data-kb-hide=""><Why why={why} /></div>}
+        {said && <button data-kb-hide="" {...stylex.props(s.saidP)} aria-label="What was said last. Open the history" onClick={() => setPane('hist')}>{said}</button>}
         <textarea ref={noteRef} {...stylex.props(s.note)} placeholder="Notes" aria-label="Notes" value={note} onChange={e => note1(e.target.value)} />
         <div ref={apprRef}><Results alone tall items={OUT.map(o => ({ label: o.label, kind: o.kind, icon: o.icon, on: () => act(o.o) }))} /></div>
         <div data-kb-hide="" {...stylex.props(s.tail)}><button {...stylex.props(s.skip)} onClick={skip}>Skip</button><button {...stylex.props(s.more)} aria-label="More" onClick={() => setSheet({ kind: 'more', id: r.property_id })}><Icon name="more" /></button></div></div>
@@ -192,6 +195,11 @@ function WrongSheet({ id, onBack, onClose }: { id: number; onBack: () => void; o
 const streetCache: Record<number, Raw[]> = {}, unitCache: Record<number, Raw[]> = {};
 // 17 Dec: the person page shows the same house side (Hayden: "the information about a lead is separated")
 export const roomsOf = (r: Raw) => ([['bed', r.bedrooms, 'bed'], ['bath', r.baths, 'bath'], ['car', r.cars, 'car']] as [string, number, string][]).filter(x => x[1] > 0);
+// a phone: the house beside their name, where the computer has it. Tap it for the House panel
+export function HouseShot({ r, onClick }: { r: Raw; onClick: () => void }) {
+  const a = aerialUrl(r, 276, 252), id = r.property_id, [sv, setSv] = useState<string | null>(null), [ok, setOk] = useState(true), src = sv || (ok ? a : undefined);
+  useEffect(() => { let gone = false; setSv(null); setOk(true); if (id) svGet(id, 'small').then(p => { if (!gone && p) setSv(p.url); }); return () => { gone = true; }; }, [id]);
+  return <button {...stylex.props(s.shotP)} aria-label="The house" onClick={onClick}><Icon name="house" px={24} />{src && <img src={src} alt="" {...stylex.props(s.photoImg, s.photoLayer)} onError={() => sv ? setSv(null) : setOk(false)} />}</button>; }
 export function Home({ r, rooms, page, phone }: { r: Raw; rooms: [string, number, string][]; page?: boolean; phone?: boolean }) {
   const noHistory = page || phone, [hk, setHk] = useHistKind();
   const ph = aerialUrl(r, 640, 440), ev = sales(r), tl = timeline(r), xs = extraFacts(r), id = r.property_id;
@@ -404,9 +412,13 @@ function NewSheet({ c, onClose }: { c: Calls; onClose: () => void }) {
 const s = stylex.create({
   page: { display: 'grid', gridTemplateColumns: { default: 'minmax(0,1fr) minmax(0,1fr)', '@media (max-width: 700px)': 'minmax(0,1fr)' }, gap: '2px', height: '100%', minHeight: 0, backgroundColor: color.bg },
   phN: { display: 'flex', flexDirection: 'column', height: '100%', minHeight: 0 },
-  whoP: { display: 'flex', flexDirection: 'column', alignItems: 'flex-start', paddingInline: space.s5, paddingBottom: space.s5, flexShrink: 0 },
-  nameP: { position: 'relative', zIndex: 1, margin: 0, paddingTop: space.s4,  maxWidth: '100%', fontSize: '24px', fontWeight: 600, letterSpacing: '-0.02em', lineHeight: 1.25, overflowWrap: 'anywhere', cursor: 'pointer' },
-  addrP: { display: 'flex', alignItems: 'center', gap: space.s3, maxWidth: '100%', height: '28px', padding: 0, borderWidth: 0, backgroundColor: 'transparent', color: color.text2, fontSize: size.md, fontFamily: 'inherit', cursor: 'pointer' },
+  headP: { display: 'flex', alignItems: 'flex-start', gap: space.s4, paddingInline: space.s5, paddingTop: space.s4, paddingBottom: space.s5, flexShrink: 0 },
+  whoP: { display: 'flex', flexDirection: 'column', alignItems: 'flex-start', flexGrow: 1, minWidth: 0 },
+  roomsP: { display: 'flex', gap: space.s5, height: '24px', alignItems: 'center' }, roomP: { display: 'inline-flex', alignItems: 'center', gap: space.s2, color: color.text1, fontSize: size.md, fontWeight: 600 },
+  shotP: { position: 'relative', width: '84px', height: '74px', display: 'grid', placeItems: 'center', flexShrink: 0, overflow: 'hidden', padding: 0, borderWidth: 0, backgroundColor: color.surface, color: color.text3, cursor: 'pointer' },
+  saidP: { display: 'block', width: '100%', flexShrink: 0, padding: 0, borderWidth: 0, backgroundColor: 'transparent', color: color.text1, fontFamily: 'inherit', fontSize: size.md, textAlign: 'left', cursor: 'pointer' }, clampP: { display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' },
+  nameP: { position: 'relative', zIndex: 1, margin: 0, marginTop: '-12px', paddingTop: '12px', maxWidth: '100%', fontSize: '22px', fontWeight: 600, letterSpacing: '-0.02em', lineHeight: 1.25, overflowWrap: 'anywhere', cursor: 'pointer' },
+  addrP: { position: 'relative', display: 'flex', alignItems: 'center', gap: space.s3, maxWidth: '100%', height: '42px', marginBottom: '-14px', paddingBlock: 0, paddingInline: 0, paddingBottom: '14px', boxSizing: 'border-box', borderWidth: 0, backgroundColor: 'transparent', color: color.text2, fontSize: size.md, fontFamily: 'inherit', cursor: 'pointer' },
   alsoP: { color: color.text3, fontSize: size.sm },
   paneN: { flexGrow: 1, minHeight: 0, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: space.s4, paddingInline: space.s5, paddingTop: space.s1, paddingBottom: space.s5 },
   scrN: { flexGrow: 1, minHeight: 0, overflowY: 'auto', overscrollBehaviorY: 'contain', display: 'flex', flexDirection: 'column' }, histP: { display: 'flex', flexDirection: 'column' },

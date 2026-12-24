@@ -42,7 +42,7 @@ export function useLayer(on: boolean, close: () => void) { const r = useRef(clos
 // row of tabs, a slider) or from a box being typed in. Past a third of the way, or a flick, it goes; otherwise it springs back.
 const GLIDE = 'cubic-bezier(0.32, 0.72, 0, 1)';
 function sideways(t: EventTarget | null, stop: HTMLElement) { for (let e = t as HTMLElement | null; e && e !== stop; e = e.parentElement) {
-    if (e.matches?.('input,textarea,select,[role="slider"],[data-noswipe],.maplibregl-map')) return true;
+    if (e.matches?.('select,[role="slider"],[data-noswipe],.maplibregl-map') || (e.matches?.('input,textarea') && e === document.activeElement)) return true;
     if (e.scrollWidth > e.clientWidth + 1 && /auto|scroll/.test(getComputedStyle(e).overflowX)) return true; } return false; }
 export function swipeAway(el: HTMLElement, dim: () => HTMLElement | null, onGone: () => void) {
   let x0 = 0, y0 = 0, t0 = 0, dx = 0, on = false, off = true;

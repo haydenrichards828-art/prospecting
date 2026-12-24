@@ -20,6 +20,29 @@ It was the computer version squeezed. Measured as an iPhone (393 by 852, with th
 By eye: the call list was crushed beside a 240px sidebar, titles read "Card d...", a person closed with an X in the corner,
 pop ups opened in the middle, Messages had two headers, and Support scrolled inside a scroll.
 
+## 25 Dec: the computer's panels, one at a time
+
+Hayden on the version above: "too messy, too many components and not enough space". A stripped back version (plain words, no
+tiles, icons or colour) went live for an hour: "this is a lot worse". What he wants: "it has to look like the desktop version
+but theres too much stuff in a small space".
+
+So the tiles, icons, colours and order are the computer's, and nothing is taken out. What changes is how much is up at once.
+The computer's left panel is already about as wide as a phone, and it looks calm there; the phone was crammed because three
+panels were stacked on one screen. Now each panel has the screen to itself, behind one joined bar (`Tabs`):
+
+| Screen | The bar |
+|---|---|
+| A call | Call, House, History. Call is the left panel in the same order: number, why, last thing said, notes, results, skip |
+| A person | Person, Appraisal or Listing (it opens there from those lists), Matches, House, History |
+| A buyer from an open home | Call, Notes, Invite text |
+| A home for sale | Buyers, Details |
+
+The house photo sits beside the name, where the computer has it. Tap it for House. Every main panel fits an iPhone with no
+scrolling (393 by 852); on the smallest ones (375 by 667) Person scrolls a little. Zoho did the same with its CRM: the phone
+page follows the web one, with the panels as tabs. Google's layout guide says the same: one panel when it's narrow.
+
+**Never simplify the phone by dropping the look.** If a screen is crammed, split it by panel.
+
 ## The rules
 
 1. **One thing at a time.** A phone never shows two panes. Something you open is a page over the one you were on
@@ -65,7 +88,7 @@ With reduced motion on, both just appear.
 
 ## Checking it
 
-`tools/v2_phone.js` opens all 59 phone screens, pages and sheets listed in `tools/phone_states.js` and fails on anything too
+`tools/v2_phone.js` opens all 66 phone screens, pages and sheets listed in `tools/phone_states.js` and fails on anything too
 small, under the clock, cut off or zooming. `tools/phone_moves.js` uses a real finger: swipes, pulls, the back button, the
 keyboard, search and tasks. Both are in `tools/check.sh` (18b, 18c). Add a line to `phone_states.js` with every new screen.
 

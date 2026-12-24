@@ -52,7 +52,7 @@ const bn = stylex.create({
   word: { color: { default: color.badText, ':hover': color.badText }, paddingInline: space.s1 },
 });
 export function Bin({ onClick, label, px = 16, small, children }: { onClick: (e: React.MouseEvent) => void; label: string; px?: number; small?: boolean; children?: ReactNode }) {
-  return <button type="button" {...stylex.props(bn.b, small && bn.small, children != null && bn.word)} onClick={onClick} aria-label={children != null ? undefined : label} data-tip={label}><Icon name="bin" px={px} />{children}</button>;
+  return <button type="button" data-hit="" {...stylex.props(bn.b, small && bn.small, children != null && bn.word)} onClick={onClick} aria-label={children != null ? undefined : label} data-tip={label}><Icon name="bin" px={px} />{children}</button>;
 }
 
 
@@ -250,12 +250,13 @@ const p = stylex.create({
   chipVal: { color: color.text1, fontWeight: 500 },
   callRow: { display: 'grid', gridTemplateColumns: '1fr 44px', gap: space.s1, marginTop: space.s4 },
   topN: { display: 'flex', flexDirection: 'column', paddingInline: space.s5, paddingTop: '2px', paddingBottom: space.s3, flexShrink: 0 },
+  headP: { display: 'flex', alignItems: 'flex-start', gap: space.s4 }, whoP: { flexGrow: 1, minWidth: 0 },
   nameN: { margin: 0, fontSize: '22px', fontWeight: 600, letterSpacing: '-0.02em', lineHeight: 1.2, overflowWrap: 'anywhere' },
   whereN: { display: 'flex', flexDirection: 'column', gap: '2px', marginTop: '6px', color: color.text2, fontSize: size.md },
   tagsN: { display: 'flex', flexWrap: 'wrap', columnGap: '6px', rowGap: '12px', marginTop: space.s4 },
   tagN: { display: 'inline-flex', alignItems: 'center', gap: '7px', height: '30px', paddingInline: '10px', borderWidth: 0, backgroundColor: color.raised, color: color.text1, fontFamily: 'inherit', fontSize: size.sm, fontWeight: 500, whiteSpace: 'nowrap', cursor: 'pointer' },
   tagAddN: { width: '30px', paddingInline: 0, justifyContent: 'center', color: color.text2 }, dotN: { width: '6px', height: '6px' },
-  midN: { marginInline: '-16px', marginTop: space.s5, marginBottom: '-8px' },
+  midN: { marginInline: '-16px', marginTop: space.s4, marginBottom: '-8px' },
   chipsN: { display: 'grid', gridAutoFlow: 'column', gridAutoColumns: 'minmax(0,1fr)', gap: '2px', marginTop: space.s4 },
   chipN: { display: 'flex', alignItems: 'center', gap: space.s4, minWidth: 0, height: '52px', paddingInline: space.s4, borderWidth: 0, backgroundColor: color.surface, color: color.text1, fontFamily: 'inherit', textAlign: 'left', cursor: 'pointer' },
   chipIc: { display: 'flex', flexShrink: 0, color: color.text3 }, chipW: { minWidth: 0, display: 'flex', flexDirection: 'column', gap: '1px' }, chipL: { fontSize: size.xs, color: color.text3 }, chipV: { fontSize: size.sm, fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' },
@@ -281,14 +282,14 @@ export const StepCtx = createContext<{ i: number; n: number; onGo: (k: number) =
 export const TopChip = ({ icon, label, value, onClick }: { icon: string; label: string; value: string; onClick: (el: HTMLElement) => void }) => useNarrow() ? <button {...stylex.props(p.chipN)} onClick={e => onClick(e.currentTarget)} aria-haspopup="dialog" aria-label={`${label}: ${value}`}><span {...stylex.props(p.chipIc)}><Icon name={icon} px={18} /></span><span {...stylex.props(p.chipW)}><span {...stylex.props(p.chipL)}>{label}</span><span {...stylex.props(p.chipV)}>{value}</span></span></button> :
   <button {...stylex.props(p.chip)} onClick={e => onClick(e.currentTarget)} aria-haspopup="dialog" aria-label={`${label}: ${value}`}>{label} <span {...stylex.props(p.chipVal)}>{value}</span></button>;
 export type TopActs = { onStatus?: (el: HTMLElement) => void; onRole?: (el: HTMLElement) => void; onFollowUp?: (el: HTMLElement) => void; onTag?: (el: HTMLElement) => void; onRemoveTag?: (t: string) => void; extra?: ReactNode };
-export function PanelTop({ name, role, status, statusColor, address, spoke, phone, followUp, tags, onClose, tools, acts = {}, noClose, mid, facts = true }: { mid?: ReactNode; facts?: boolean; name: string; role: string; status: string; statusColor: string; address: string; spoke: string; phone: string; followUp?: string; tags?: string[]; onClose: () => void; tools?: ReactNode; acts?: TopActs; noClose?: boolean }) {
+export function PanelTop({ name, role, status, statusColor, address, spoke, phone, followUp, tags, onClose, tools, acts = {}, noClose, mid, shot, facts = true }: { mid?: ReactNode; shot?: ReactNode; facts?: boolean; name: string; role: string; status: string; statusColor: string; address: string; spoke: string; phone: string; followUp?: string; tags?: string[]; onClose: () => void; tools?: ReactNode; acts?: TopActs; noClose?: boolean }) {
   const tel = phone.split(/\s*[,/;]\s*/)[0].replace(/[^\d+]/g, ''), narrow = useNarrow(), step = useContext(StepCtx), topRef = useRef<HTMLDivElement>(null), nameRef = useNameInBar(name);
   useEffect(() => { topRef.current?.closest('[data-page-body]')?.scrollTo(0, 0); }, [step?.i]);
   if (narrow) { const kind = role === 'Seller' ? 'seller' : role === 'Buyer' ? 'buyer' : role === 'Buying and selling' ? 'both' : 'plain';
     return <div ref={topRef} {...stylex.props(p.topN)}>
       <InBar>{step && step.n > 1 && step.i >= 0 && <><BarButton icon="upc" label="Previous person" disabled={step.i <= 0} onClick={() => step.onGo(step.i - 1)} /><BarButton icon="down" label="Next person" disabled={step.i >= step.n - 1} onClick={() => step.onGo(step.i + 1)} /></>}{tools}</InBar>
-      <h2 ref={nameRef} {...stylex.props(p.nameN)}>{name}</h2>
-      <div {...stylex.props(p.whereN)}>{address && <span>{address}</span>}{spoke && <span {...stylex.props(p.faint)}>{spoke}</span>}</div>
+      <div {...stylex.props(p.headP)}><div {...stylex.props(p.whoP)}><h2 ref={nameRef} {...stylex.props(p.nameN)}>{name}</h2>
+      <div {...stylex.props(p.whereN)}>{address && <span>{address}</span>}{spoke && <span {...stylex.props(p.faint)}>{spoke}</span>}</div></div>{shot}</div>
       <div ref={flow} {...stylex.props(p.tagsN)}>
         <button data-hit="" {...stylex.props(p.tagN)} onClick={e => acts.onStatus?.(e.currentTarget)} aria-haspopup="menu" aria-label={`Stage: ${status}. Change`}><i {...stylex.props(p.dot(statusColor))} />{status}</button>
         <button data-hit="" {...stylex.props(p.tagN)} onClick={e => acts.onRole?.(e.currentTarget)} aria-haspopup="menu" aria-label={`Role: ${role}. Change`}><i {...stylex.props(g.dot, g[kind], p.dotN)} />{role}</button>
