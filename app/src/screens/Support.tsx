@@ -1,6 +1,7 @@
 // Support (js/51-support.js, js/81-reference.js): How to guides with a short video each, Report a problem straight to
 // Hayden (the support function, which files it in Linear), Quick fixes and call screen keys, Reference (a real screen
 // with numbered boxes and what each colour and word means), and What's new. Content is the current app's, as data.
+import { edge } from '../ui/motion';
 import * as stylex from '@stylexjs/stylex';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { color, size, space } from '../tokens.stylex';
@@ -52,10 +53,10 @@ function How({ onAsk }: { onAsk: () => void }) {
   useEffect(() => { keep.q = q; keep.gt = gt; });
   const stuck = <button {...stylex.props(s.row, s.stuck)} onClick={onAsk}><Tile icon="send" tone="bad" /><b>Still stuck? Report it</b></button>;
   return <div {...stylex.props(s.two, s.howTwo)}>
-    <div {...stylex.props(s.col, s.left)}><label {...stylex.props(s.search)}><Icon name="search" px={14} /><input type="search" placeholder="Search guides" aria-label="Search the guides" value={q} onChange={e => setQ(e.target.value)} {...stylex.props(s.sin)} autoComplete="off" /></label>
+    <div {...edge(stylex.props(s.col, s.left))}><label {...stylex.props(s.search)}><Icon name="search" px={14} /><input type="search" placeholder="Search guides" aria-label="Search the guides" value={q} onChange={e => setQ(e.target.value)} {...stylex.props(s.sin)} autoComplete="off" /></label>
       <div {...stylex.props(s.list)}>{l.length ? l.map(y => <button key={y.t} {...stylex.props(s.row, y === x && s.rowOn)} onClick={() => setGt(y.t)} aria-current={y === x || undefined}><Tile icon={y.ic} tone={y.tone} /><span {...stylex.props(s.grow)}><b {...stylex.props(s.block)}>{y.t}</b></span></button>)
         : <><span {...stylex.props(s.note)}>No guide for that</span>{stuck}</>}</div></div>
-    {x && <div {...stylex.props(s.col, s.detail)}><div {...stylex.props(s.gh)}><Tile icon={x.ic} tone={x.tone} big /><h2 {...stylex.props(s.h2)}>{x.t}</h2></div>
+    {x && <div {...edge(stylex.props(s.col, s.detail))}><div {...stylex.props(s.gh)}><Tile icon={x.ic} tone={x.tone} big /><h2 {...stylex.props(s.h2)}>{x.t}</h2></div>
       {x.v && <video key={x.v} {...stylex.props(s.video)} src={`../media/howto/${x.v}.mp4`} controls controlsList="nodownload noplaybackrate noremoteplayback" disablePictureInPicture muted playsInline loop preload="metadata" aria-label={'Video: ' + x.t} />}
       <div {...stylex.props(s.steps)}>{x.steps.map((y, i) => <div key={i} {...stylex.props(s.step)}><span {...stylex.props(s.num, s[(x.tone + 'T') as 'accentT'])}>{i + 1}</span><span>{y}</span></div>)}</div>{stuck}</div>}
   </div>;
@@ -103,7 +104,7 @@ function Report({ from }: { from: string }) {
       {menu && <Menu at={menu.at} items={(menu.key === 'kind' ? KIND.map(k => ({ v: k[0], label: k[1] })) : menu.key === 'urg' ? URG.map(([v, l]) => ({ v, label: l })) : WHERE.map(w => ({ v: w, label: w }))).map(i => ({ ...i, on: f[menu.key] === i.v }))}
         onPick={v => { setF({ ...f, [menu.key]: v }); setMenu(null); }} onClose={() => setMenu(null)} />}
     </div>
-    <aside {...stylex.props(s.col, s.side)} aria-live="polite">
+    <aside {...edge(stylex.props(s.col, s.side))} aria-live="polite">
       {cur ? <><h2 {...stylex.props(s.h2)}><Back onClick={() => setOpen(null)} label="All reports">Your reports</Back></h2><Thread r={cur} /></>
         : rows.length ? <><h2 {...stylex.props(s.h2)}>Your reports <span {...stylex.props(s.dim)}>{rows.length}</span></h2>
           {GROUPS.map(([k, l]) => { const g = rows.filter(r => (STAT[r.status] ? r.status : 'new') === k); return g.length ? <div key={k} {...stylex.props(s.grpBox)}><div {...stylex.props(s.gr)}><b>{l}</b><span {...stylex.props(s.dim)}>{g.length}</span></div>
@@ -129,7 +130,7 @@ function Fixes({ onGo }: { onGo: (tab: string) => void }) {
     if (k === 'net') { const t0 = performance.now(); let ok = navigator.onLine; if (ok) try { if (isDemo()) await new Promise(r => setTimeout(r, 300)); else await fetch('../manifest.webmanifest?vc=' + Date.now(), { cache: 'no-store' }); } catch { ok = false; }
       const w = ok ? (performance.now() - t0 > 1500 ? 'Slow' : 'Online') : 'Offline'; setNet(w); flash(k, w); } };
   const cell = (ic: string, tone: Tone, cap: string, v: string, ok?: boolean | null, onClick?: () => void) => <button {...stylex.props(s.cell)} onClick={onClick} disabled={!onClick}><Tile icon={ic} tone={tone} /><span {...stylex.props(s.grow)}><span {...stylex.props(s.dim, s.block)}>{cap}</span><b>{v}</b></span>{ok != null && <span {...stylex.props(s.pill, ok ? s.winB : s.badB)}>{ok ? 'OK' : 'Check'}</span>}</button>;
-  return <div {...stylex.props(s.fx)}>
+  return <div {...edge(stylex.props(s.fx))}>
     <div {...stylex.props(s.cells)}>{live == null ? cell('refresh', 'accent', 'App', 'Checking…') : live && mine && live !== mine ? cell('refresh', 'accent', 'App', 'Update ready', null, () => location.reload()) : cell('refresh', 'accent', 'App', live ? 'Up to date' : 'Not checked', !!live)}
       {cell('wifi', 'later', 'Connection', net, net === 'Online')}{cell('star', 'none', 'Build', mine || 'Preview')}</div>
     <div {...stylex.props(s.list)}>{(D.fix as string[][]).map((x, i) => <div key={x[0]} {...stylex.props(s.row, s.static)}><Tile icon={x[3]} tone={FT[i]} /><span {...stylex.props(s.grow)}><b {...stylex.props(s.block)}>{x[1]}</b><span {...stylex.props(s.dim)}>{x[2]}</span></span>
@@ -170,9 +171,9 @@ function Reference() {
   const groups = (gs: [string, RRow[]][]) => gs.map(([h, rs]) => <div key={h} {...stylex.props(s.grpBox)}>{h && <div {...stylex.props(s.gr)}><b>{h}</b></div>}{rs.map(row)}</div>);
   const qq = q.toLowerCase().trim();
   return <div {...stylex.props(s.two)}>
-    <div {...stylex.props(s.col, s.left)}><label {...stylex.props(s.search)}><Icon name="search" px={14} /><input type="search" placeholder="Search words" aria-label="Search the reference" value={q} onChange={e => setQ(e.target.value)} {...stylex.props(s.sin)} autoComplete="off" /></label>
+    <div {...edge(stylex.props(s.col, s.left))}><label {...stylex.props(s.search)}><Icon name="search" px={14} /><input type="search" placeholder="Search words" aria-label="Search the reference" value={q} onChange={e => setQ(e.target.value)} {...stylex.props(s.sin)} autoComplete="off" /></label>
       <div {...stylex.props(s.list)}>{TOPICS.map(x => <button key={x[0]} aria-pressed={!qq && x[0] === t[0]} {...stylex.props(s.row, !qq && x[0] === t[0] && s.rowOn)} onClick={() => { setT(x[0]); setQ(''); setHl(-1); setVid(false); }}><Tile icon={x[2]} tone={x[3]} /><b>{x[1]}</b></button>)}</div></div>
-    <div {...stylex.props(s.col, s.detail)}>
+    <div {...edge(stylex.props(s.col, s.detail))}>
       {qq ? (() => { const out = TOPICS.map(x => { const rs: RRow[] = []; (PICS[x[0]]?.[2] || []).forEach(p => { if (p[0].toLowerCase().includes(qq)) rs.push(['later', p[0], '']); });
           x[4].forEach(([h, r]) => r.forEach(y => { if ((h + ' ' + y[1] + ' ' + y[2]).toLowerCase().includes(qq)) rs.push(y); })); return rs.length ? <div key={x[0]}>{groups([[x[1], rs]])}</div> : null; }).filter(Boolean);
         return out.length ? out : <span {...stylex.props(s.note)}>Nothing called that</span>; })()
@@ -190,7 +191,7 @@ function Reference() {
 
 // ---- What's new ----
 function News({ onGo }: { onGo: (tab: string) => void }) {
-  return <div {...stylex.props(s.news)}>{(D.news as Raw[]).map((w, i) => { const [hero, ...rest] = w.items as Raw[], intro = ([] as string[]).concat(w.intro);
+  return <div {...edge(stylex.props(s.news))}>{(D.news as Raw[]).map((w, i) => { const [hero, ...rest] = w.items as Raw[], intro = ([] as string[]).concat(w.intro);
     const stage = (it: Raw) => <div {...stylex.props(s.stage)} style={{ gridTemplateColumns: `repeat(${it.img.length}, 1fr)` }}>{it.img.map((n: string) => <img key={n} src={`../media/news/${n}.webp`} alt="" loading="lazy" {...stylex.props(s.stImg)} />)}</div>;
     const body = (it: Raw) => <><p {...stylex.props(s.np)}>{it.text}</p>{it.points && <ul {...stylex.props(s.ul)}>{it.points.map(([b, x]: string[]) => <li key={b}><b>{b}.</b> {x}</li>)}</ul>}
       {it.find && <p {...stylex.props(s.np, s.dim)}>Try it: {it.find}.{it.go && <button {...stylex.props(s.link)} onClick={() => onGo(it.go === 'insights' ? 'stats' : it.go === 'drops' ? 'drops' : it.go)}>Open {String(it.find).split(',')[0]}</button>}</p>}</>;
@@ -213,7 +214,7 @@ const s = stylex.create({
   // How to: the guide list only as wide as its longest name, the video gets the rest (HAY-143)
   howTwo: { gridTemplateColumns: { default: '248px 1fr', '@media (max-width: 700px)': 'minmax(0,1fr)' } },
   col: { display: 'flex', flexDirection: 'column', gap: '2px', minHeight: 0, minWidth: 0 },
-  left: { overflowY: 'auto' }, detail: { overflowY: 'auto', gap: space.s3 }, form: { gap: '2px' }, side: { overflowY: 'auto', gap: space.s3, padding: space.s4, backgroundColor: color.bg },
+  left: { '--eg': '2px', overflowY: 'auto' }, detail: { '--eg': space.s3, overflowY: 'auto', gap: space.s3 }, form: { gap: '2px' }, side: { '--eg': space.s3, overflowY: 'auto', gap: space.s3, padding: space.s4, backgroundColor: color.bg },
   search: { display: 'flex', alignItems: 'center', gap: space.s3, height: '40px', paddingInline: space.s4, backgroundColor: color.surface, color: color.text3, flexShrink: 0 },
   sin: { flexGrow: 1, minWidth: 0, height: '100%', borderWidth: 0, outline: 'none', backgroundColor: 'transparent', color: color.text1, fontSize: size.md, fontFamily: 'inherit' },
   list: { display: 'flex', flexDirection: 'column', gap: '2px' },
@@ -256,7 +257,7 @@ const s = stylex.create({
   bub: { alignSelf: 'flex-start', maxWidth: '85%', padding: space.s3, backgroundColor: color.raised },
   bubMe: { alignSelf: 'flex-end', backgroundColor: color.accent, color: color.onColour },
   p: { margin: 0, whiteSpace: 'pre-wrap', lineHeight: 1.5 }, small: { display: 'block', marginTop: space.s1, fontSize: size.xs, opacity: 0.75 },
-  fx: { display: 'flex', flexDirection: 'column', gap: space.s3, maxWidth: '980px', height: '100%', overflowY: 'auto' },
+  fx: { '--eg': space.s3, display: 'flex', flexDirection: 'column', gap: space.s3, maxWidth: '980px', height: '100%', overflowY: 'auto' },
   cells: { display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '2px' },
   cell: { display: 'flex', alignItems: 'center', gap: space.s3, padding: space.s3, borderWidth: 0, backgroundColor: color.surface, color: color.text1, textAlign: 'left', fontFamily: 'inherit', fontSize: size.md, cursor: { default: 'pointer', ':disabled': 'default' } },
   fb: { height: '36px', paddingInline: space.s3, display: 'inline-flex', alignItems: 'center', gap: space.s2, borderWidth: 0, backgroundColor: { default: color.raised2, ':hover': color.raised3 }, color: color.text1, fontSize: size.sm, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit', flexShrink: 0 },
@@ -276,7 +277,7 @@ const s = stylex.create({
   bxDim: { opacity: 0.25 }, bxOn: { opacity: 1, boxShadow: `0 0 0 3px ${color.accent}` },
   bxN: { position: 'absolute', top: '-10px', left: '-10px', width: '20px', height: '20px', display: 'grid', placeItems: 'center', backgroundColor: color.accent, color: color.onColour, fontSize: size.xs, fontWeight: 600, fontStyle: 'normal' },
   sl: { display: 'flex', flexDirection: 'column', gap: '2px' },
-  news: { height: '100%', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: space.s6 },
+  news: { '--eg': space.s6, height: '100%', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: space.s6 },
   nw: { display: 'grid', gridTemplateColumns: { default: '160px minmax(0, 760px)', '@media (max-width: 700px)': 'minmax(0,1fr)' }, gap: space.s5 },
   nd: { fontSize: size.sm, paddingTop: space.s1 }, ndOn: { color: color.accentText, fontWeight: 600 },
   nb: { display: 'flex', flexDirection: 'column', gap: space.s3 },

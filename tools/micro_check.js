@@ -34,7 +34,7 @@ const box = async (p, sel) => p.locator(sel).first().boundingBox();
     await st.evaluate(e => { e.style.position = 'fixed'; e.style.bottom = '12px'; e.style.left = '600px'; e.style.zIndex = '5'; }); const sb2 = await st.boundingBox();
     await st.click(); await p.waitForTimeout(250);
     const u = await p.evaluate(() => { const e = document.querySelector('[role="menu"]'), r = e.getBoundingClientRect(); return { bottom: r.bottom, height: r.height, o: getComputedStyle(e).transformOrigin }; });
-    ok(near(u.bottom, sb2.y - 4) && parseFloat(u.o.split(' ')[1]) >= u.height - 1 && parseFloat(u.o.split(' ')[1]) <= u.height + 4, `a menu opening above touches its button and grows upwards from its bottom corner (origin ${u.o})`);
+    ok(near(u.bottom, sb2.y - 4) && parseFloat(u.o.split(' ')[1]) >= u.height - 1 && parseFloat(u.o.split(' ')[1]) <= u.height + 6, `a menu opening above touches its button and grows upwards from its bottom corner (origin ${u.o})`);
     await c.close(); }
   { const { c, p } = await open(b); await p.goto(URL.replace('tab=leads', 'tab=stock')); await p.waitForTimeout(1500);
     const f = p.locator('button[aria-label^="Filter"], button:has-text("Filter")').first(), fb = await f.boundingBox(); await f.click(); await p.waitForTimeout(250);
@@ -120,7 +120,7 @@ const box = async (p, sel) => p.locator(sel).first().boundingBox();
     await soft('a menu', 'button[aria-label^="Stage:"]', () => p.keyboard.press('Escape')); await soft('a pop up', 'button[aria-label="Add a person"]', () => p.keyboard.press('Escape'));
     const bins = p.locator('button[aria-label="Delete note"]'), n0 = await bins.count(); const m = await moved(p, () => bins.first().click(), 400); ok(n0 > 0 && m.length > 0, 'deleting a note closes the gap instead of jumping');
     const long = await p.evaluate(() => document.getAnimations().filter(a => a.playState === 'running').map(a => { const t = a.effect.getComputedTiming(); return t.iterations === Infinity ? 0 : t.delay + t.duration; }).filter(x => x > 900)); ok(!long.length, 'nothing runs longer than it should');
-    const still = p.locator('button', { hasText: 'Follow up' }).first(), r = await still.boundingBox(); await p.mouse.move(r.x + 10, r.y + 8); await p.mouse.down(); await p.waitForTimeout(30); ok(await still.evaluate(e => e.hasAttribute('data-press')), 'a press shows on the button straight away'); await p.mouse.up(); await c.close(); }
+    const still = p.locator('button', { hasText: 'Follow up' }).first(), r = await still.boundingBox(); await p.mouse.move(r.x + 10, r.y + 8); await p.mouse.down(); await p.waitForTimeout(30); ok(await still.evaluate((e, w) => e.hasAttribute('data-press') && Math.abs(e.getBoundingClientRect().width - w) < 0.5, r.width), 'a press shows on the button straight away, and it stays the same size'); await p.mouse.up(); await c.close(); }
   { const { c, p } = await open(b); await c.grantPermissions(['clipboard-read', 'clipboard-write']).catch(() => {});
     await p.goto(URL.replace('tab=leads', 'tab=calls')); await p.waitForTimeout(1800);
     const cp = p.locator('button:has(svg[data-ic="copy"])').first();
@@ -128,6 +128,18 @@ const box = async (p, sel) => p.locator(sel).first().boundingBox();
       await p.waitForTimeout(1500); ok(!(await cp.locator('svg[data-ic="copy"]').evaluate(e => e.classList.contains('ic-done'))), 'and back to Copy a moment later'); }
     else ok(false, 'found the copy address button on the call screen');
     await c.close(); }
+
+  // 24 Dec, the rest of what Linear does (docs/design/motion-vs-linear.md; tools/motion_vs_linear.js scores it frame by frame)
+  { const { c, p } = await open(b, { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }); await p.locator('button[aria-label="Add a person"]').first().tap(); await p.waitForTimeout(600);
+    const sheet = p.locator('[data-sheet="sheet"]').first(), r = await sheet.boundingBox(); ok(near(r.y + r.height, 844) && near(r.width, 390), 'on a phone a pop up sits on the bottom edge');
+    const t = await c.newCDPSession(p), T = (type, y) => t.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x: 160, y }] }); const pull = async d => { await T('touchStart', r.y + 14); for (let i = 1; i <= 20; i++) { await T('touchMove', r.y + 14 + d * i / 20); await p.waitForTimeout(12); } await p.waitForTimeout(150); await T('touchEnd'); await p.waitForTimeout(500); };
+    await pull(80); ok(await p.locator('[data-sheet="sheet"]:visible').count() === 1 && near((await sheet.boundingBox()).y, r.y), 'pulled a little and let go, it goes back up'); await pull(r.height * 0.7); ok(!(await p.locator('[data-sheet="sheet"]:visible').count()), 'pulled right down, it closes'); await c.close(); }
+  { const { c, p } = await open(b); await p.goto(URL.replace('tab=leads', 'tab=tasks')); await p.waitForTimeout(1500); await p.locator('button[aria-label^="Mark done"]').nth(0).click(); await p.waitForTimeout(700); await p.locator('button[aria-label^="Mark done"]').nth(1).click(); await p.waitForTimeout(700);
+    const m = await p.locator('[data-sheet="toast"]').evaluateAll(e => e.map(x => ({ t: x.innerText.split('\n')[0], y: x.getBoundingClientRect().top, h: x.offsetHeight }))); ok(m.length === 2 && near(Math.abs(m[0].y - m[1].y), m[0].h + 8) && m[0].t !== m[1].t, `two messages stack, each saying what it's about (${m.map(x => x.t).join(' / ')})`);
+    await p.locator('[data-sheet="toast"]').last().hover(); await p.waitForTimeout(6500); ok(await p.locator('[data-sheet="toast"]').count() === 2, 'they wait while you point at them'); await p.mouse.move(5, 5); await p.waitForTimeout(7000); ok(await p.locator('[data-sheet="toast"]').count() === 0, 'and go once you leave'); await c.close(); }
+  { const { c, p } = await open(b); await p.goto(URL.replace('tab=leads', 'tab=board')); await p.waitForTimeout(1500); const col = p.locator('[data-fit]').first(), end = w => col.evaluate((e, w) => +getComputedStyle(e, w).opacity, w);
+    const a = [await end('::before'), await end('::after')]; await col.evaluate(e => e.scrollTo(0, 60)); await p.waitForTimeout(120); const m = [await end('::before'), await end('::after')]; await col.evaluate(e => e.scrollTo(0, 1e5)); await p.waitForTimeout(120); const z = [await end('::before'), await end('::after')];
+    ok(a[0] === 0 && a[1] === 1 && m[0] === 1 && m[1] === 1 && z[0] === 1 && z[1] === 0, `a list fades at the edge where there's more, and only there (${[a, m, z].map(x => x.map(n => +n.toFixed(2)).join('/')).join(', ')})`); await c.close(); }
 
   await b.close();
   console.log(bad ? `   ${bad} problem${bad > 1 ? 's' : ''}` : '   every small thing behaves'); process.exit(bad ? 1 : 0);

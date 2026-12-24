@@ -71,7 +71,7 @@ Gradients or glow, soft shadows under things that are not pop ups, rows of ident
 - Dangerous actions (Do not call): hold to confirm on a solid red button.
 - Loading: grey placeholder blocks in the shape of the content.
 - More menu: a grid of icon tiles.
-- Pop ups: centred box.
+- Pop ups: centred box on a computer; on a phone, up from the bottom edge and pulled down to close (24 Dec, as the old app and Linear do).
 - Map markers: coloured icon tiles with a white outline. Map or list toggle: joined icon only buttons.
 - House photo in a list: small square thumbnail, flush. Big photo: square corners, flush to the panel edges, joined to a strip under it.
 - Count on a menu item: red number pill.

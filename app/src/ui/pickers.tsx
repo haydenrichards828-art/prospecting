@@ -1,5 +1,6 @@
 // Small pickers that open under a button in the lead panel: when to follow up, and adding a tag.
 // Follow up as the current app has it (js/87-lead-head.js): quick days, any date, an optional time; "No time" keeps just the day.
+import { edge } from './motion';
 import * as stylex from '@stylexjs/stylex';
 import { Icon } from './parts';
 import { useEffect, useRef, useState } from 'react';
@@ -21,7 +22,7 @@ const s = stylex.create({
   grey: { backgroundColor: { default: color.surface, ':hover': color.hover }, color: color.text1 },
   blue: { backgroundColor: { default: color.accent, ':hover': color.accentHover }, color: color.onColour },
   sugg: { display: 'flex', flexWrap: 'wrap', gap: space.s1 },
-  tl: { display: 'flex', flexDirection: 'column', maxHeight: '280px', overflowY: 'auto' },
+  tl: { '--e': color.raised, display: 'flex', flexDirection: 'column', maxHeight: '280px', overflowY: 'auto' },
   tr: { display: 'flex', alignItems: 'center', gap: space.s3, height: '34px', paddingInline: space.s3, borderWidth: 0, backgroundColor: 'transparent', color: color.text1, fontFamily: 'inherit', fontSize: size.sm, textAlign: 'left', cursor: 'pointer', flexShrink: 0 },
   trOn: { backgroundColor: color.hover },
   trOff: { color: color.text4, cursor: 'default' },
@@ -59,7 +60,7 @@ export function TagPicker({ at, have, all, onSet, onClose }: { at: HTMLElement; 
     <input ref={i} {...stylex.props(s.box)} value={v} maxLength={30} placeholder="Change or add tags" aria-label="Change or add tags" onChange={e => { setV(e.target.value); setHi(0); }}
       onKeyDown={e => { if (e.key === 'ArrowDown') { e.preventDefault(); setHi(h => Math.min(rows.length - 1, h + 1)); } else if (e.key === 'ArrowUp') { e.preventDefault(); setHi(h => Math.max(0, h - 1)); }
         else if (e.key === 'Enter') { e.preventDefault(); const r = rows[hi]; if (r) flip(r.t); } }} />
-    <div {...stylex.props(s.tl)} role="listbox" aria-multiselectable="true">{rows.map((r, n) => <button key={r.t + (r.add ? '+' : '')} role="option" aria-selected={!r.add && has(r.t)} onMouseEnter={() => setHi(n)} onClick={() => flip(r.t)} {...stylex.props(s.tr, n === hi && s.trOn)}>
+    <div {...edge(stylex.props(s.tl))} role="listbox" aria-multiselectable="true">{rows.map((r, n) => <button key={r.t + (r.add ? '+' : '')} role="option" aria-selected={!r.add && has(r.t)} onMouseEnter={() => setHi(n)} onClick={() => flip(r.t)} {...stylex.props(s.tr, n === hi && s.trOn)}>
       {r.add ? <><Icon name="plus" px={14} /><span>Add tag <b>{r.t}</b></span></> : <><span {...stylex.props(s.ck, has(r.t) && s.ckOn)}>{has(r.t) && <Icon name="check" px={14} />}</span><i {...stylex.props(s.tdot)} /><span {...stylex.props(s.tn)}>{r.t}</span></>}
     </button>)}{!rows.length && <span {...stylex.props(s.none)}>No tags yet. Type one to add it.</span>}</div>
     {!q && (first.length > 0 || sel.length > 0) && <button {...stylex.props(s.tr, !sel.length && s.trOff)} disabled={!sel.length} onClick={() => put([])}><Icon name="x" px={14} /><span>Remove all tags</span></button>}
@@ -73,7 +74,7 @@ export function FilterPop({ at, groups, onClose, onClear }: { at: HTMLElement; g
   const q = v.trim().toLowerCase(), any = groups.some(g => g.have.length), [had] = useState(any);   // Clear stays put once shown, so the list never jumps
   return <Pop at={at} onClose={onClose} label="Filter">
     <input ref={i} {...stylex.props(s.box)} value={v} placeholder="Find a type, suburb or tag" aria-label="Find a filter" onChange={e => setV(e.target.value)} />
-    <div {...stylex.props(s.tl)}>{groups.map(g => { const list = g.all.filter(t => !q || t.toLowerCase().includes(q)); if (!list.length) return null;
+    <div {...edge(stylex.props(s.tl))}>{groups.map(g => { const list = g.all.filter(t => !q || t.toLowerCase().includes(q)); if (!list.length) return null;
       return <div key={g.title} role="group" aria-label={g.title}><div {...stylex.props(s.title, s.ft)}>{g.title}</div>{list.map(t => { const on = g.have.includes(t);
         return <button key={t} role="checkbox" aria-checked={on} {...stylex.props(s.tr)} onClick={() => g.onSet(on ? g.have.filter(x => x !== t) : [...g.have, t])}>
           <span {...stylex.props(s.ck, on && s.ckOn)}>{on && <Icon name="check" px={14} />}</span><span {...stylex.props(s.tn)}>{t}</span></button>; })}</div>; })}</div>

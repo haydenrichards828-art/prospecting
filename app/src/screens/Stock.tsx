@@ -2,7 +2,7 @@
 // offer, js/03 rejectMatch, index.html openListing and saveListing). Dignam homes for sale, grouped by listing agent and
 // associate, each with how many buyers suit it. Tapping a home opens its page: photos, price, facts, description,
 // specifications and agents on the left; the buyers who match on the right with call, text and not a match.
-import { flow, mo, out } from '../ui/motion';
+import { edge, flow, mo, out } from '../ui/motion';
 import * as stylex from '@stylexjs/stylex';
 import { Fragment, useEffect, useState, type ReactNode } from 'react';
 import { color, size, space } from '../tokens.stylex';
@@ -93,10 +93,10 @@ function List({ ts, grp, leads, dom, onOpen, onClear }: { ts: Raw[]; grp: string
         {/* 14 Dec, phones hide instead of squeeze: the pills drop to their own line under the facts, like the tags on Leads */}
         <span {...stylex.props(k.phoneTags)}>{pill}{underOffer(t) && <Tag kind="seller">Under offer</Tag>}</span></span>
       {/* 14 Dec: the same pill as the tags on Leads; a green dot when there are buyers to call */}<span {...stylex.props(k.deskOnly)}>{pill}</span><Icon name="chev" /></button>; };
-  if (grp !== 'agent') return <div {...stylex.props(k.list)}>{[...ts].sort(newest).map(t => row(t, false))}</div>;
+  if (grp !== 'agent') return <div {...edge(stylex.props(k.list))}>{[...ts].sort(newest).map(t => row(t, false))}</div>;
   const m = new Map<string, { a: string; s: string; ts: Raw[] }>(); for (const t of ts) { const w = who(t), key = w.a + '\u0001' + w.s; if (!m.has(key)) m.set(key, { ...w, ts: [] }); m.get(key)!.ts.push(t); }
   const gs = [...m.values()].sort((x, y) => (+!x.a - +!y.a) || x.a.localeCompare(y.a) || (+!x.s - +!y.s) || x.s.localeCompare(y.s));
-  return <div {...stylex.props(k.list)}>{gs.map(g => <div key={g.a + g.s} {...stylex.props(k.grp)}><div {...stylex.props(k.gh)}><b>{g.a || 'No agent yet'}</b>{g.s ? <span {...stylex.props(k.dim)}>{g.s}</span> : g.a ? <span {...stylex.props(k.dim3)}>No associate</span> : null}<span {...stylex.props(k.grow)} /><span {...stylex.props(k.dim)}>{g.ts.length}</span></div>
+  return <div {...edge(stylex.props(k.list))}>{gs.map(g => <div key={g.a + g.s} {...stylex.props(k.grp)}><div {...stylex.props(k.gh)}><b>{g.a || 'No agent yet'}</b>{g.s ? <span {...stylex.props(k.dim)}>{g.s}</span> : g.a ? <span {...stylex.props(k.dim3)}>No associate</span> : null}<span {...stylex.props(k.grow)} /><span {...stylex.props(k.dim)}>{g.ts.length}</span></div>
     {g.ts.sort(newest).map(t => row(t, true))}</div>)}</div>;
 }
 
@@ -122,7 +122,7 @@ function Page({ t, by, dom, onBack, onLead, onReject }: { t: Raw; by: Buyer[]; d
   return <div {...stylex.props(k.page)}>
     <div {...stylex.props(k.tb)}><h2 {...stylex.props(k.h1, k.min)}><Back onClick={onBack} label={'Back to stock: ' + t.address} sub={t.suburb}>{t.address}</Back></h2></div>
     <div {...stylex.props(k.bd)}>
-      <div {...stylex.props(k.left)}>
+      <div {...edge(stylex.props(k.left))}>
         {ps.length ? <div {...stylex.props(k.ga, ps.length < 3 && k.gaOne)}>{img(ps[0], 0, ps.length >= 3)}{ps.length >= 3 && img(ps[1], 1)}{ps.length >= 3 && img(ps[2], 2)}
           {ps.length > 1 && <button {...stylex.props(k.all)} onClick={() => setView(0)}><Icon name="eye" px={14} />All {ps.length} photos</button>}</div>
           : <div {...stylex.props(k.ga, k.gaOne)}><div {...stylex.props(k.gi, k.none)}><Icon name="house" px={36} /></div></div>}
@@ -137,7 +137,7 @@ function Page({ t, by, dom, onBack, onLead, onReject }: { t: Raw; by: Buyer[]; d
       </div>
       <div {...stylex.props(k.right)}>
         <div {...stylex.props(k.mh)}><h3 {...stylex.props(k.h3)}>People who match</h3><span {...stylex.props(k.dim3)}>{by.length}</span></div>
-        {by.length ? <><div ref={flow} {...stylex.props(k.ml)}>{[...near, ...(showFar ? far : [])].map(({ l, m }, i) => { const w = why(l), chk = m.unknown.length ? 'Check ' + m.unknown.join(', ') : '';
+        {by.length ? <><div ref={flow} {...edge(stylex.props(k.ml))}>{[...near, ...(showFar ? far : [])].map(({ l, m }, i) => { const w = why(l), chk = m.unknown.length ? 'Check ' + m.unknown.join(', ') : '';
             return <Fragment key={l.id}>{far.length > 0 && i === near.length && <GroupBar name="Other areas" n={far.length} shut={false} onToggle={() => setFarOpen(false)} />}<div {...stylex.props(k.p)}><button {...stylex.props(k.pn)} onClick={() => onLead(l.id)}><span {...stylex.props(k.pi)}>{ini(l.name || '?')}</span><span {...stylex.props(k.pt)}><b {...stylex.props(k.ell, k.block)}>{l.name || 'No name'}</b><span {...stylex.props(k.dim, k.ell, k.block)}>{w || fmtPh(l.phone || '') || 'No phone'}</span>{chk && <span {...stylex.props(k.chk)}>{chk}</span>}</span></button>
               <span {...stylex.props(k.acts)}><button {...stylex.props(k.pa, k.x)} onClick={() => onReject(l)} aria-label={`Remove ${l.name} from this home`} data-tip="Not a match for them"><Icon name="x" px={16} /></button>
               {l.phone && <a {...stylex.props(k.pa, k.text)} href={smsLink(l.phone, pitch(l, t))} aria-label={'Text ' + l.name} data-tip="Text them this home"><Icon name="msg" px={16} /></a>}
@@ -202,13 +202,13 @@ function ListingSheet({ onClose, onSaved }: { onClose: () => void; onSaved: () =
     <div {...stylex.props(k.g3)}>{f('price_text', 'Price as shown')}{f('price_min', 'Price from', 'decimal')}{f('price_max', 'Price to', 'decimal')}</div>
     <div {...stylex.props(k.g5)}><select aria-label="Type" {...stylex.props(k.sel)} value={v.ptype} onChange={e => setV(x => ({ ...x, ptype: e.target.value }))}>{['', 'House', 'Apartment', 'Townhouse', 'Villa', 'Land'].map(o => <option key={o} value={o}>{o || 'Type'}</option>)}</select>
       {f('beds', 'Beds', 'numeric')}{f('baths', 'Baths', 'numeric')}{f('cars', 'Parking', 'numeric')}{f('land', 'Land m²', 'numeric')}</div>
-    {f('url', 'Link', 'url')}
+    <div {...stylex.props(k.g1)}>{f('url', 'Link', 'url')}</div>
     <textarea {...stylex.props(k.sel, k.ta)} placeholder="Description" aria-label="Description" value={v.description} onChange={e => setV(x => ({ ...x, description: e.target.value }))} />
     <div {...stylex.props(k.seg)}><button {...stylex.props(k.sg, k.flex)} onClick={onClose}>Cancel</button><button disabled={busy} {...stylex.props(k.sg, k.flex, k.sgOn)} onClick={save}>Save listing</button></div></Sheet>;
 }
 
 const k = stylex.create({
-  list: { display: 'flex', flexDirection: 'column', gap: '2px', height: '100%', overflowY: 'auto' },
+  list: { '--eg': '2px', display: 'flex', flexDirection: 'column', gap: '2px', height: '100%', overflowY: 'auto' },
   grp: { display: 'flex', flexDirection: 'column', gap: '2px' },
   gh: { display: 'flex', alignItems: 'center', gap: space.s3, height: '34px', paddingInline: space.s5, backgroundColor: color.raised, fontSize: size.sm, flexShrink: 0 },
   row: { display: 'flex', alignItems: 'center', gap: space.s4, minHeight: '64px', paddingInline: space.s5, paddingBlock: { default: 0, '@media (max-width: 599px)': space.s3 }, borderWidth: 0, backgroundColor: { default: color.surface, ':hover': color.hover }, color: color.text1, textAlign: 'left', cursor: 'pointer', fontFamily: 'inherit', flexShrink: 0 },
@@ -233,7 +233,7 @@ const k = stylex.create({
   tb: { display: 'flex', alignItems: 'center', gap: space.s4, height: '56px', paddingInline: space.s5, flexShrink: 0, backgroundColor: color.surface },
   h1: { margin: 0, fontSize: size.xl, fontWeight: 600 },
   bd: { flexGrow: 1, minHeight: 0, overflowY: { default: null, '@media (max-width: 700px)': 'auto' }, display: 'grid', gridTemplateColumns: { default: 'minmax(0,1.5fr) minmax(330px,1fr)', '@media (max-width: 700px)': 'minmax(0,1fr)' }, gap: '2px' },
-  left: { display: 'flex', flexDirection: 'column', gap: space.s5, padding: space.s5, overflowY: 'auto', minWidth: 0 },
+  left: { '--eg': space.s5, display: 'flex', flexDirection: 'column', gap: space.s5, padding: space.s5, overflowY: 'auto', minWidth: 0 },
   right: { display: 'flex', flexDirection: 'column', gap: space.s3, padding: space.s5, backgroundColor: color.surface, minWidth: 0, minHeight: 0 },
   ga: { position: 'relative', flexShrink: 0, display: 'grid', gridTemplateColumns: '2fr 1fr', gridTemplateRows: '1fr 1fr', gap: '2px', aspectRatio: '16 / 8', maxHeight: '460px' },
   gaOne: { gridTemplateColumns: '1fr', gridTemplateRows: '1fr', aspectRatio: '16 / 9' },
@@ -297,6 +297,7 @@ const k = stylex.create({
   kwb: { flex: 'none', cursor: 'text' },
   sel: { flex: '1 1 0', minWidth: 0, height: '40px', paddingInline: space.s3, borderWidth: 0, outline: 'none', backgroundColor: color.surface, boxShadow: { default: 'none', ':focus': `inset 3px 0 0 ${color.accent}` }, color: color.text1, fontSize: size.sm, fontFamily: 'inherit', colorScheme: 'dark', boxSizing: 'border-box', width: '100%' },
   bad: { boxShadow: `inset 3px 0 0 ${color.badText}` },
-  ta: { height: '80px', paddingBlock: space.s3, resize: 'none' },
+  g1: { display: 'flex' },   // on its own in a column it was squashed to 18px
+  ta: { flex: 'none', height: '80px', paddingBlock: space.s3, resize: 'none' },
   g2: { display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '2px' }, g3: { display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '2px' }, g5: { display: 'grid', gridTemplateColumns: '1.4fr 1fr 1fr 1fr 1fr', gap: '2px' },
 });

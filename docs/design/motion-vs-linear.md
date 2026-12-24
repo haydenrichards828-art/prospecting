@@ -70,4 +70,27 @@ report says how many points that costs.
 
 | When | Score | What it was |
 |---|---|---|
-| 24 Dec, before | **62.5** | Everything as it was live that evening, after two rounds of motion work |
+| 24 Dec, before, first run | 62.5 | Everything as it was live that evening, after two rounds of motion work |
+| The same version, scored again with the finished tool | **63.2** | See the tool's own faults below. This is the one to compare with |
+| 24 Dec, after | **96.5** | Linear's exact springs everywhere, and the seven things Prospect didn't have |
+
+**Where the last 3.5 points are**
+
+- 2.3: ticking a task and deleting someone. Linear just changes the list. Prospect draws the tick and turns the person red as they
+  leave, because Hayden asked for both (14 Dec). His call; they stay.
+- 1.2: a frame of 26 to 34ms (the limit is 25) as a menu, a phone pop up and an arriving row first appear. That's on the test computer, which
+  draws without a graphics card. The version before had the same on menus. Not proved either way on a real computer.
+
+**What the score doesn't say.** It covers the 29 moments whose numbers could be read out of Linear, one example of each. It isn't a
+score for the whole app, or for how fast it is, how it's laid out or how it reads. Only Chrome's engine was measured: not Safari, not a
+real iPhone. The same person built the animations and the tool, which is why the rules went in first and the tool tests itself.
+
+**Changes to the tool after the first run** (the rules above didn't change). All were faults in how it looked, found by checking
+odd results both ways, and the old version was scored again with them: the pretend finger now moves 6px at a time to 60% of the pop up instead of
+eight 30px leaps; turning a menu round is measured against the whole fade, not the part it had reached; a dropped card is no longer mixed up
+with the one fading out of the old column; fades tied to scrolling don't count as something moving. Together they moved the old version up 0.7.
+
+## Doing it again
+
+`node tools/with_server.js node tools/motion_vs_linear.js` (about six minutes; add part of a name to play one moment). Run it after any
+change to `ui/motion.ts`, `ui/box.tsx`, `ui/toaster.tsx` or `base.css`. `node tools/spring.js 1500 100` turns one of Linear's springs into a curve.

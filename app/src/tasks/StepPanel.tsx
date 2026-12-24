@@ -2,7 +2,7 @@
 // opens over the line). Top to bottom: where it sits, its circle and name, the person and date, what to do next,
 // what it waits for and what follows, its checklist, files, note and activity. Everything changes in place.
 // In a template only the parts a template has are shown, and edits wait for Save.
-import { flow } from '../ui/motion';
+import { edge, flow } from '../ui/motion';
 import * as stylex from '@stylexjs/stylex';
 import { useState, type ReactNode } from 'react';
 import { color, size, space } from '../tokens.stylex';
@@ -43,7 +43,7 @@ export function StepPanel({ f, x, onClose, onOpenFlow, stuckNow, inline, focus, 
     <span {...stylex.props(u.grow)} />{onFull && <button {...stylex.props(u.x)} aria-label="Full screen" data-tip="Full screen" onClick={onFull}><Icon name="grow" px={15} /></button>}
     {/* HAY-115: the close sits beside full screen in the side column too, not only in the pop over */}
     <button {...stylex.props(u.x)} aria-label="Close" data-tip="Close" onClick={onClose}><Icon name="x" px={16} /></button></div>;
-  const body = <div ref={flow} data-scene={x.id} {...stylex.props(s.body)}>
+  const body = <div ref={flow} data-scene={x.id} {...edge(stylex.props(s.body))}>
     {focus && <FlowCard f={f} si={si} rs={rs} onOpenFlow={onOpenFlow} />}
     <div {...stylex.props(s.titleRow)}>{!ed.tpl && <CircleButton menu f={f} s={x} px={24} />}
       <textarea {...stylex.props(s.title)} rows={1} ref={el => { if (el) { el.style.height = "auto"; el.style.height = el.scrollHeight + "px"; } }} value={name} maxLength={120} aria-label="Step name" onChange={e => setName(e.target.value)} onBlur={() => { const n = name.trim(); if (n && n !== x.name) edit({ name: n }); else setName(x.name); }} onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); (e.target as HTMLTextAreaElement).blur(); } }} onInput={e => { const el = e.currentTarget; el.style.height = 'auto'; el.style.height = el.scrollHeight + 'px'; }} /></div>
@@ -156,7 +156,7 @@ const s = stylex.create({
   head: { display: 'flex', alignItems: 'center', gap: space.s2, minHeight: '40px', paddingInline: space.s5, paddingTop: space.s3, flexShrink: 0, minWidth: 0 },
   crumb: { display: 'inline-flex', alignItems: 'center', gap: space.s2, height: '28px', paddingInline: space.s2, borderWidth: 0, backgroundColor: { default: 'transparent', ':hover': color.hover }, color: color.text2, fontFamily: 'inherit', fontSize: size.sm, cursor: 'pointer', minWidth: 0 },
   crumbT: { whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', fontSize: size.sm }, sep: { color: color.text4 },
-  body: { flexGrow: 1, minHeight: 0, overflowY: 'auto', display: 'grid', alignContent: 'start', gridTemplateColumns: 'minmax(0, 1fr)', gap: space.s4, paddingInline: space.s5, paddingBottom: space.s5, paddingTop: space.s2 },
+  body: { '--eg': space.s4, flexGrow: 1, minHeight: 0, overflowY: 'auto', display: 'grid', alignContent: 'start', gridTemplateColumns: 'minmax(0, 1fr)', gap: space.s4, paddingInline: space.s5, paddingBottom: space.s5, paddingTop: space.s2 },
   titleRow: { display: 'flex', alignItems: 'flex-start', gap: space.s2 },
   title: { flexGrow: 1, minWidth: 0, borderWidth: 0, outline: 'none', backgroundColor: 'transparent', color: color.text1, fontSize: size.xl, fontWeight: 600, fontFamily: 'inherit', padding: 0, lineHeight: 1.25, resize: 'none', overflow: 'hidden', marginTop: '-1px' },
   chips: { display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: space.s3, position: 'relative' },
@@ -188,7 +188,7 @@ const s = stylex.create({
   addIn: { flexGrow: 1, minWidth: 0, height: '34px', padding: 0, borderWidth: 0, outline: 'none', backgroundColor: 'transparent', color: color.text1, fontSize: size.sm, fontFamily: 'inherit', '::placeholder': { color: color.text3 } },
   prog: { display: 'inline-flex', alignItems: 'center', gap: space.s2 },
   progBar: { width: '56px', height: '4px', borderRadius: '2px', backgroundColor: color.raised2, overflow: 'hidden' },
-  progFill: { display: 'block', height: '100%', backgroundColor: color.done, transformOrigin: 'left', transition: { default: 'none', '@media (prefers-reduced-motion: no-preference)': 'transform 220ms cubic-bezier(0.32, 0.72, 0, 1)' } },
+  progFill: { display: 'block', height: '100%', backgroundColor: color.done, transformOrigin: 'left', transition: { default: 'none', '@media (prefers-reduced-motion: no-preference)': 'transform 600ms ease' } },
   progN: { fontSize: size.xs, fontWeight: 600, color: color.text3, fontVariantNumeric: 'tabular-nums' },
   progAll: { color: color.winText },
   sec: { display: 'flex', flexDirection: 'column', gap: space.s1 },

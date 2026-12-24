@@ -4,7 +4,7 @@
 // on this device, shared with the current app) and its add. A card opens the person. Drag a card to another column to
 // move them along; the requests are the current app's, word for word.
 import { land } from '../ui/leave';
-import { carry, flow, EASE, type Carry } from '../ui/motion';
+import { carry, edge, flow, EASE, type Carry } from '../ui/motion';
 import * as stylex from '@stylexjs/stylex';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { color, size, space, radius } from '../tokens.stylex';
@@ -169,7 +169,7 @@ export function Board({ store, pick, setPick, onGo }: { store: LeadStore; pick: 
           <button {...stylex.props(b.tile, how !== OPTS[k][0][0] && b.tileOn, finding(k) && b.narrowHide)} aria-label={'Sort: ' + hl} data-tip={'Sort: ' + hl} aria-haspopup="menu" onClick={e => setMenu({ k, at: e.currentTarget })}><Icon name="sort" /></button>
           {/* no + per column: the + at the top adds anything (Hayden, 14 Dec) */}
         </div>
-        <div ref={fitCards} data-fit {...stylex.props(b.list)}>
+        <div ref={fitCards} data-fit {...edge(stylex.props(b.list))}>
           {list.map(c => <CardView key={c.k + c.id} c={c} on={c.k === 'ld' ? pick.lead === c.id && !pick.deal : pick.deal === c.id} lifted={drag.card === c} onOpen={() => { if (!drag.justDropped()) open(c); }} onDown={e => drag.down(e, c)} />)}
           {!list.length && <p {...stylex.props(b.none)}>{q[k] ? 'No one matches' : 'Nothing here yet'}</p>}
         </div>

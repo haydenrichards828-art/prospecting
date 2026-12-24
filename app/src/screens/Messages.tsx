@@ -2,7 +2,7 @@
 // the middle, a lead's details on the right. Not connected: connect the phone (or a Mac). Scheduled texts one click away.
 import { cachedRead, readNow } from '../reads';
 import { QR, desk } from '../ui/qr';
-import { flow, mo, out as exits, useBoth } from '../ui/motion';
+import { edge, flow, mo, out as exits, useBoth } from '../ui/motion';
 import * as stylex from '@stylexjs/stylex';
 import { useEffect, useRef, useState } from 'react';
 import { color, size, space } from '../tokens.stylex';
@@ -79,7 +79,7 @@ export function MessagesScreen({ leads, onLead }: { leads: Raw[]; onLead: (id: n
       <div role="group" aria-label="Show" {...stylex.props(m.chips)}>{Object.keys(KIND).filter(k => k === 'all' || k === 'unread' || rows.some(x => kindOk(x, k))).map(k =>
         <button key={k} aria-pressed={f === k} {...stylex.props(m.chip, f === k && m.chipOn)} onClick={() => setF(k)}>{KIND[k]}{k === 'unread' && unread > 0 ? ` ${unread}` : ''}</button>)}</div>
       <button {...stylex.props(m.need, view === 'needs' && m.rowOn)} onClick={() => { setView('needs'); setSel(null); setPm(true); }}><Icon name="flag" /><b {...stylex.props(m.grow)}>Needs you</b>{!fo && acts.length > 0 && <span {...stylex.props(m.badge)}>{acts.length}</span>}</button>
-      <div ref={flow} {...stylex.props(m.list)}>{list.map(x => { const t = x.t, mode = t.group ? (s.groups[t.id] || 'needs') : '', b = !fo && x.badge > 0, lm = last(x);
+      <div ref={flow} {...edge(stylex.props(m.list))}>{list.map(x => { const t = x.t, mode = t.group ? (s.groups[t.id] || 'needs') : '', b = !fo && x.badge > 0, lm = last(x);
         return <button key={t.id} {...stylex.props(m.chat, cur?.t.id === t.id && m.rowOn)} onClick={() => open(t.id)} aria-current={cur?.t.id === t.id || undefined}><Av t={t} />
           <span {...stylex.props(m.cb)}><span {...stylex.props(m.ct)}><b {...stylex.props(m.grow, b && m.bold)}>{t.name}</b>{lm && <time {...stylex.props(m.time, b && m.timeOn)}>{wt(lm.at)}</time>}</span>
             <span {...stylex.props(m.ct)}><span {...stylex.props(m.pv)}>{lm ? (lm.mine ? 'You: ' : t.group ? String(lm.who).split(' ')[0] + ': ' : '') + lm.text : (t.members || t.via || '')}</span>
@@ -90,7 +90,7 @@ export function MessagesScreen({ leads, onLead }: { leads: Raw[]; onLead: (id: n
     {midOn && <section {...stylex.props(m.mid)} aria-label={cur ? 'Conversation' : 'Needs you'}>
       {narrow && <div {...stylex.props(m.backN)}><Back onClick={back} label="Back to chats">Chats</Back></div>}
       {!cur ? <><div {...stylex.props(m.hd)}><h2 {...stylex.props(m.h2)}>Needs you</h2></div>
-        <div {...stylex.props(m.ms)}>{fo ? <span {...stylex.props(m.note)}>{acts.length} waiting until focus ends</span> : acts.length ? acts.map((a, i) => <button key={i} {...stylex.props(m.act)} onClick={() => open(a.th.id)}>
+        <div {...edge(stylex.props(m.ms))}>{fo ? <span {...stylex.props(m.note)}>{acts.length} waiting until focus ends</span> : acts.length ? acts.map((a, i) => <button key={i} {...stylex.props(m.act)} onClick={() => open(a.th.id)}>
             <Av t={a.th.group ? { name: a.m.who } : a.th} /><span {...stylex.props(m.cb)}><span {...stylex.props(m.ct)}><b>{a.m.who}</b><span {...stylex.props(m.dim)}>{a.th.group ? a.th.name + ', ' : ''}{clock(a.m.at)}</span>{a.th.group && <span {...stylex.props(m.why)}>{a.why}</span>}</span><span {...stylex.props(m.pv)}>{a.m.text}</span></span></button>)
           : <span {...stylex.props(m.note)}>All caught up</span>}
           {quiet > 0 && <span {...stylex.props(m.note)}>{quiet} group message{quiet === 1 ? '' : 's'} kept quiet</span>}</div></>
@@ -108,14 +108,14 @@ export function MessagesScreen({ leads, onLead }: { leads: Raw[]; onLead: (id: n
               <span {...stylex.props(m.grow)} />{ph && <a {...stylex.props(m.tile)} href={'tel:' + digits(ph)} aria-label={'Call ' + t.name} data-tip="Call"><Icon name="phone" /></a>}
               {t.group && <button {...stylex.props(m.tile)} onClick={() => cycle(t.id)} data-tip="Notifications for this group" aria-label={`Notifications for this group: ${MODES[mode]}. Click to change.`}><Icon name={mode === 'never' ? 'ban' : 'flag'} /></button>}
               {cur.badge > 0 && <button {...stylex.props(m.tile)} onClick={() => markDone(t.id)} data-tip="Mark done" aria-label="Mark done"><Icon name="check" /></button>}</div>
-            <div ref={both} data-scene={t.id} data-from="below" {...stylex.props(m.ms)}>{out}{cur.waiting > 0 && <span {...stylex.props(m.note)}>{cur.waiting} more at the next delivery</span>}</div>
+            <div ref={both} data-scene={t.id} data-from="below" {...edge(stylex.props(m.ms))}>{out}{cur.waiting > 0 && <span {...stylex.props(m.note)}>{cur.waiting} more at the next delivery</span>}</div>
             <div {...stylex.props(m.cp)}>{menu && <div ref={exits.pop} style={UP} {...stylex.props(m.menu, mo.pop)} role="menu">{hits.length ? hits.map((x, i) => <button key={i} role="menuitem" {...stylex.props(m.mi)} onClick={() => useTpl(x)}><b>{x.n}</b><span {...stylex.props(m.dim)}>{x.b}</span></button>) : <span {...stylex.props(m.note)}>No template called that</span>}</div>}
               <button {...stylex.props(m.tile)} aria-label="Templates" data-tip="Templates" onClick={() => setDraft(menu ? '' : '/')}><Icon name="plus" /></button>
               <textarea {...stylex.props(m.in)} rows={1} placeholder="Type a message" aria-label={'Message to ' + t.name} value={draft} onChange={e => setDraft(e.target.value)}
                 onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey && (matchMedia('(min-width:900px)').matches || e.metaKey || e.ctrlKey)) { e.preventDefault(); sendMsg(); } }} />
               <button {...stylex.props(m.tile, m.send)} aria-label="Send" data-tip="Send" onClick={sendMsg}><Icon name="send" /></button></div></>; })()}
     </section>}
-    {!narrow && cur?.t.kind === 'lead' && cur.t.lead && <aside {...stylex.props(m.side)} aria-label="Lead details">
+    {!narrow && cur?.t.kind === 'lead' && cur.t.lead && <aside {...edge(stylex.props(m.side))} aria-label="Lead details">
       <div {...stylex.props(m.card)}><span {...stylex.props(m.av, m.avBig, m[hue(cur.t.name)])} aria-hidden="true">{ini(cur.t.name)}</span><b {...stylex.props(m.cardName)}>{cur.t.lead.name || cur.t.name}</b><span {...stylex.props(m.dim)}>{cur.t.lead.stage}</span>
         <div {...stylex.props(m.acts)}>{cur.t.lead.phone && <a {...stylex.props(m.actT)} href={'tel:' + digits(cur.t.lead.phone)}><Icon name="phone" px={16} /><span>Call</span></a>}
           {cur.t.lead.id && <button {...stylex.props(m.actT)} onClick={() => onLead(+cur.t.lead!.id)}><Icon name="user" px={16} /><span>Lead</span></button>}</div></div>
@@ -199,7 +199,7 @@ const m = stylex.create({
   chip: { height: '30px', paddingInline: space.s4, borderWidth: 0, borderRadius: '15px', backgroundColor: { default: color.surface, ':hover': color.hover }, color: color.text2, fontSize: size.sm, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' },
   chipOn: { backgroundColor: { default: color.accent, ':hover': color.accent }, color: color.onColour },
   need: { display: 'flex', alignItems: 'center', gap: space.s3, height: '44px', paddingInline: space.s5, borderWidth: 0, backgroundColor: { default: color.surface, ':hover': color.hover }, color: color.text1, fontSize: size.md, textAlign: 'left', cursor: 'pointer', fontFamily: 'inherit', flexShrink: 0 },
-  list: { flexGrow: 1, minHeight: 0, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '2px' },
+  list: { '--eg': '2px', flexGrow: 1, minHeight: 0, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '2px' },
   chat: { display: 'flex', alignItems: 'center', gap: space.s4, minHeight: '64px', paddingInline: space.s5, borderWidth: 0, backgroundColor: { default: color.surface, ':hover': color.hover }, color: color.text1, textAlign: 'left', cursor: 'pointer', fontFamily: 'inherit', flexShrink: 0 },
   rowOn: { backgroundColor: { default: color.selected, ':hover': color.selected } },
   cb: { display: 'flex', flexDirection: 'column', gap: space.s1, minWidth: 0, flexGrow: 1 },
@@ -227,7 +227,7 @@ const m = stylex.create({
   h2: { margin: 0, fontSize: size.md, fontWeight: 600 },
   tile: { width: '40px', height: '40px', borderRadius: '50%', display: 'grid', placeItems: 'center', borderWidth: 0, backgroundColor: { default: color.raised2, ':hover': color.raised3 }, color: color.text1, cursor: 'pointer', flexShrink: 0 },
   send: { backgroundColor: { default: color.accent, ':hover': color.accentHover }, color: color.onColour },
-  ms: { flexGrow: 1, minHeight: 0, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '3px', paddingBlock: space.s5, paddingInline: space.s6 },
+  ms: { '--eg': '3px', flexGrow: 1, minHeight: 0, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '3px', paddingBlock: space.s5, paddingInline: space.s6 },
   act: { display: 'flex', alignItems: 'center', gap: space.s4, minHeight: '64px', paddingInline: space.s4, borderWidth: 0, borderRadius: '12px', backgroundColor: { default: color.surface, ':hover': color.hover }, color: color.text1, textAlign: 'left', cursor: 'pointer', fontFamily: 'inherit', flexShrink: 0 },
   why: { fontSize: size.xs, fontWeight: 600, color: color.accentText },
   day: { display: 'flex', justifyContent: 'center', paddingBlock: space.s2 },
@@ -242,7 +242,7 @@ const m = stylex.create({
   in: { flexGrow: 1, minHeight: '40px', maxHeight: '132px', fieldSizing: 'content', resize: 'none', paddingBlock: '9px', paddingInline: space.s5, borderWidth: 0, borderRadius: '20px', outline: 'none', backgroundColor: color.raised, color: color.text1, fontSize: size.md, fontFamily: 'inherit', lineHeight: 1.4, boxSizing: 'border-box' },
   menu: { position: 'absolute', left: space.s5, right: space.s5, bottom: '100%', maxHeight: '260px', overflowY: 'auto', backgroundColor: color.raised, borderRadius: '12px', display: 'flex', flexDirection: 'column' },
   mi: { display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: space.s1, paddingBlock: space.s3, paddingInline: space.s4, borderWidth: 0, backgroundColor: { default: 'transparent', ':hover': color.raised2 }, color: color.text1, textAlign: 'left', cursor: 'pointer', fontFamily: 'inherit' },
-  side: { display: 'flex', flexDirection: 'column', gap: space.s4, padding: space.s5, backgroundColor: color.bg, overflowY: 'auto' },
+  side: { '--eg': space.s4, display: 'flex', flexDirection: 'column', gap: space.s4, padding: space.s5, backgroundColor: color.bg, overflowY: 'auto' },
   fact: { display: 'flex', flexDirection: 'column', gap: space.s1, fontSize: size.md },
   dim: { color: color.text3, fontSize: size.sm },
   note: { color: color.text3, fontSize: size.sm, padding: space.s4, textAlign: 'center' },

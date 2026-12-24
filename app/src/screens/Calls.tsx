@@ -2,7 +2,7 @@
 // it carries over and where each came from). The call screen keeps Hayden's layout: left is the person (name, address,
 // number, why they are on the list, notes, results), right is the home (photo, facts, history, sales, their street).
 import { cachedRead, readNow } from '../reads';
-import { flow, mo, out } from '../ui/motion';
+import { edge, flow, mo, out } from '../ui/motion';
 import * as stylex from '@stylexjs/stylex';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { color, size, space, radius } from '../tokens.stylex';
@@ -89,7 +89,7 @@ function CallOne({ c, onLead }: { c: Calls; onLead: (id: number) => void }) {
   const paneBar = narrow && <div {...stylex.props(s.paneBar)} role="tablist">{([['call', 'phone', 'Call'], ['home', 'house', 'House']] as const).map(([v, ic, l]) => <button key={v} role="tab" aria-selected={pane === v} onClick={() => setPane(v)} {...stylex.props(s.paneBtn, pane === v && s.paneOn)}><Icon name={ic} />{l}</button>)}</div>;
   return <div key={r.property_id} {...stylex.props(s.page)}>
     {(editC || id4) && <EditContact r={r} focusPhone={id4} onClose={() => { setEditC(false); setId4(false); }} />}
-    {(!narrow || pane === 'call') && <div {...stylex.props(s.left)}>
+    {(!narrow || pane === 'call') && <div {...edge(stylex.props(s.left))}>
       {paneBar}
       <div>
         <h1 {...stylex.props(s.name)} data-tip="Tap to edit names and numbers" onClick={() => setEditC(true)}>{nm}{two && <span {...stylex.props(s.and)}> &amp; {firstName(r.owner2_name)}</span>}</h1>
@@ -279,7 +279,7 @@ function Rail({ c }: { c: Calls }) {
     {isOpen(k) && children}</>;
   const campList = [...camps.entries()].filter(([k, n]) => has(n, 'g:' + k)), sum = (a: number[]) => a.reduce((t, x) => t + x, 0);
   const subTop = (() => { const ql = q.trim().toLowerCase(); if (ql) return subs.filter(([k]) => k.toLowerCase().includes(ql)); const top = subs.filter(([, x]) => x.n > 0).slice(0, 8), on = subs.find(([k]) => 'g:' + k === act); if (on && !top.includes(on)) top.push(on); return top; })();
-  return <nav ref={flow} {...stylex.props(s.rail)} aria-label="Lists">
+  return <nav ref={flow} {...edge(stylex.props(s.rail))} aria-label="Lists">
     <div {...stylex.props(s.railTop)}><button {...stylex.props(s.blue, s.railNew)} onClick={() => setNewSheet(true)}><Icon name="plus" />New call sheet</button><button {...stylex.props(s.tileBtn)} aria-label="Add a person" data-tip="Add a person" onClick={() => openAdd({ kind: 'callback' })}><Icon name="lead" /></button></div>
     {c.callbacks.some(x => !x.done) && <Row k="cb" label="Call backs" n={cbN} icon="clock" list />}
     <Booked c={c} />
@@ -338,7 +338,7 @@ function CallList({ c }: { c: Calls }) {
     <Rail c={c} />
     {nav.elist != null ? <ElistPane c={c} id={nav.elist} s0={s} /> : <div {...stylex.props(s.lm)}>
       {left > 0 && <button {...stylex.props(s.go)} onClick={start}><Icon name="phone" px={16} /><b {...stylex.props(s.grow, s.left0)}>Start calling</b><span>{left} left</span></button>}
-      <div {...stylex.props(s.rows)} aria-label="Call list">
+      <div {...edge(stylex.props(s.rows))} aria-label="Call list">
         {rows.map((r, ix) => { const ws = r.callback ? 'Call back ' + dayMon(r.callback_at) : (whyRows(r)[0]?.text || ''), [lt, ls] = last(r), u = aerialUrl(r, 240, 240);
           return <div key={r.property_id}>{r.today_outcome && (ix === 0 || !rows[ix - 1].today_outcome) && <div {...stylex.props(s.div)}>Called today</div>}
             <button {...stylex.props(s.row, !!r.today_outcome && s.rowDone)} onClick={() => open(r)}>
@@ -370,7 +370,7 @@ const s = stylex.create({
   paneBtn: { flex: '1 1 0', height: '36px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: space.s2, borderWidth: 0, backgroundColor: color.surface, color: color.text2, fontFamily: 'inherit', fontSize: size.sm, fontWeight: 600, cursor: 'pointer' },
   paneOn: { backgroundColor: color.accent, color: color.onColour },
   paneN: { display: 'flex', flexDirection: 'column', gap: '2px', minHeight: 0, backgroundColor: color.bg },
-  left: { display: 'flex', flexDirection: 'column', gap: space.s4, padding: { default: space.s5, '@media (max-width: 700px)': space.s3 }, minHeight: 0, overflowY: 'auto', backgroundColor: color.bg },
+  left: { '--eg': space.s4, display: 'flex', flexDirection: 'column', gap: space.s4, padding: { default: space.s5, '@media (max-width: 700px)': space.s3 }, minHeight: 0, overflowY: 'auto', backgroundColor: color.bg },
   name: { fontSize: size.xl, fontWeight: 600, letterSpacing: '-0.02em', margin: 0, lineHeight: 1.2, cursor: 'pointer' },
   and: { color: color.text2 },
   also: { color: color.text3, fontSize: size.sm, marginTop: space.s1 },
@@ -453,7 +453,7 @@ const s = stylex.create({
   dnc: { display: 'flex', flexDirection: 'column', gap: space.s2, padding: space.s5, backgroundColor: color.surface, fontSize: size.md },
   input: { height: '44px', paddingInline: space.s4, borderWidth: 0, backgroundColor: color.surface, boxShadow: `inset 3px 0 0 ${color.accent}`, color: color.text1, fontSize: size.md, fontFamily: 'inherit', colorScheme: 'dark' },
   list: { display: 'grid', gridTemplateColumns: '240px minmax(0,1fr)', gap: '2px', height: '100%', minHeight: 0 },
-  rail: { display: 'flex', flexDirection: 'column', gap: '2px', overflowY: 'auto', minHeight: 0, backgroundColor: color.bg },
+  rail: { '--eg': '2px', display: 'flex', flexDirection: 'column', gap: '2px', overflowY: 'auto', minHeight: 0, backgroundColor: color.bg },
   bk: { display: 'grid', gridTemplateColumns: 'minmax(0,1fr) auto auto', alignItems: 'center', gap: '2px', minHeight: '56px', paddingLeft: space.s5, backgroundColor: color.surface },
   // 13 Dec: same 48px as Start calling and no space below, so the two columns line up with no gap.
   railTop: { display: 'grid', gridTemplateColumns: '1fr 48px', gap: '2px', flexShrink: 0 },

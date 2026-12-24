@@ -8,17 +8,17 @@
 import * as stylex from '@stylexjs/stylex';
 import { color, size } from '../tokens.stylex';
 // stylex reads these from this file (it can't follow plain constants imported from elsewhere); same values as ui/motion.ts
-const MOVE = '@media (prefers-reduced-motion: no-preference)', EASE = 'cubic-bezier(0.23, 1, 0.32, 1)';
+const MOVE = '@media (prefers-reduced-motion: no-preference)', POP = 'linear(0, .003 0.6%, .016 1.4%, .055 2.8%, .117 4.4%, .305 8.9%, .413 11.7%, .508 14.4%, .596 17.5%, .675 20.8%, .744 24.4%, .802 28.3%, .85 32.5%, .89 37.2%, .922 42.5%, .947 48.3%, .966 55%, .979 62.5%, .989 71.4%, 1)', POP_FADE = 'linear(0, .006 3.3%, .032 8.3%, .074 13.3%, .128 18.3%, .19 23.3%, .257 28.3%, .563 50%, .721 61.7%, .866 73.3%, .998 85%, 1)';
 
 
 const fadeIn = stylex.keyframes({ from: { opacity: 0 } });
-const slideIn = stylex.keyframes({ from: { opacity: 0, transform: 'translate(var(--tip-dx, 0), var(--tip-dy, -3px))' } });
+const grow = stylex.keyframes({ from: { transform: 'scale(0.98)' } });   // out of the thing it names, on the same spring as a menu (Linear)
 const s = stylex.create({
   tip: { position: 'fixed', zIndex: 1100, left: 0, top: 0, maxWidth: '280px', paddingBlock: '5px', paddingInline: '8px', backgroundColor: color.raised2, color: color.text1,
     borderWidth: '1px', borderStyle: 'solid', borderColor: color.lineStrong, boxShadow: `0 4px 14px ${color.shade}`, fontSize: size.xs, fontWeight: 500, lineHeight: 1.35,
     whiteSpace: 'pre-line', overflowWrap: 'anywhere', display: 'none' },
   on: { display: 'block' },
-  cold: { animationName: { default: fadeIn, [MOVE]: slideIn }, animationDuration: '120ms', animationTimingFunction: EASE },
+  cold: { animationName: { default: fadeIn, [MOVE]: `${fadeIn}, ${grow}` }, animationDuration: { default: '60ms', [MOVE]: '60ms, 360ms' }, animationTimingFunction: { default: POP_FADE, [MOVE]: `${POP_FADE}, ${POP}` } },
 });
 const QUICK = 350, SLOW = 700, WARM = 500, GRACE = 100;
 
@@ -34,10 +34,10 @@ const wait = (e: HTMLElement) => e.hasAttribute('data-tip-slow') || words(e) ? S
 
 function put(t: HTMLElement) {
   if (!el) return; const r = t.getBoundingClientRect(), w = el.offsetWidth, h = el.offsetHeight, cl = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(v, hi));
-  let left: number, top: number, dx = '0px', dy = '0px';
-  if (t.dataset.tipSide === 'right' && r.right + 8 + w <= innerWidth - 8) { left = r.right + 8; top = cl(r.top + r.height / 2 - h / 2, 8, innerHeight - h - 8); dx = '-3px'; }
-  else { const below = r.bottom + 6 + h <= innerHeight - 8; top = below ? r.bottom + 6 : Math.max(8, r.top - 6 - h); left = cl(r.left + r.width / 2 - w / 2, 8, Math.max(8, innerWidth - w - 8)); dy = below ? '-3px' : '3px'; }
-  el.style.left = Math.round(left) + 'px'; el.style.top = Math.round(top) + 'px'; el.style.setProperty('--tip-dx', dx); el.style.setProperty('--tip-dy', dy);
+  let left: number, top: number, from: string;
+  if (t.dataset.tipSide === 'right' && r.right + 8 + w <= innerWidth - 8) { left = r.right + 8; top = cl(r.top + r.height / 2 - h / 2, 8, innerHeight - h - 8); from = '0 50%'; }
+  else { const below = r.bottom + 6 + h <= innerHeight - 8; top = below ? r.bottom + 6 : Math.max(8, r.top - 6 - h); left = cl(r.left + r.width / 2 - w / 2, 8, Math.max(8, innerWidth - w - 8)); from = `${Math.round(r.left + r.width / 2 - left)}px ${below ? '0' : '100%'}`; }
+  el.style.left = Math.round(left) + 'px'; el.style.top = Math.round(top) + 'px'; el.style.transformOrigin = from;
 }
 function show(t: HTMLElement, cold: boolean) {
   if (!el || !t.isConnected) return; clearTimeout(showT); clearTimeout(hideT); pending = null; cur = t;

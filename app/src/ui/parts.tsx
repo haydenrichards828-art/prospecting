@@ -1,6 +1,7 @@
 // The parts every screen is built from. Each part owns its look; screens pass data, never styles (Linear's lesson:
 // styling from outside a part is how a design drifts). Colours, sizes and spacing come only from tokens.stylex.ts.
-import { mo, out, flow, useBoth } from './motion';
+import { edge, mo, out, flow, push, pageChanged } from './motion';
+import { Box } from './box';
 import { LOGO } from '../theme';
 import * as stylex from '@stylexjs/stylex';
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode, type PointerEvent as RPointerEvent } from 'react';
@@ -8,9 +9,8 @@ import { color, size, space, radius, box } from '../tokens.stylex';
 import { ICONS } from './icons';
 import { fmtPh } from '../phone';
 import { Menu as BMenu } from '@base-ui/react/menu';
-import { Dialog } from '@base-ui/react/dialog';
 // stylex reads these from this file (it can't follow plain constants imported from elsewhere); same values as ui/motion.ts
-const MOVE = '@media (prefers-reduced-motion: no-preference)', EASE = 'cubic-bezier(0.23, 1, 0.32, 1)', GLIDE = 'cubic-bezier(0.32, 0.72, 0, 1)';
+const MOVE = '@media (prefers-reduced-motion: no-preference)', EASE = 'cubic-bezier(0.23, 1, 0.32, 1)', FOLD_SIDE = 'linear(0, .005 1.6%, .022 3.4%, .049 5.3%, .09 7.5%, .174 11.3%, .377 19.4%, .467 23.1%, .556 27.2%, .63 30.9%, .689 34.4%, .741 37.8%, .79 41.6%, .831 45.3%, .872 50%, .907 55%, .935 60.3%, .957 66.3%, .973 72.5%, .985 79.7%, 1)';   // FOLD_SIDE is Linear's sidebar spring (420, 38)
 
 // Copy is drawn in two parts so it can turn into a tick once it has copied (base.css). No other icon moves (24 Dec).
 const PARTS: Record<string, [string, string][]> = {
@@ -58,7 +58,7 @@ const f = stylex.create({
   // 24 Dec (Hayden's recording: "this could be improved"): folding slides. The icons don't move at all, their words fade and
   // the board's left edge glides over while its right edge stays put. This is the one place a width animates: it has to,
   // or what's on the right of the board would jump. Computers only, a phone has tabs along the bottom instead.
-  side: { width: '216px', overflow: 'visible', backgroundColor: color.side, display: 'flex', flexDirection: 'column', padding: space.s3, gap: space.s1, minHeight: 0, transition: { default: 'none', [MOVE]: `width 220ms ${GLIDE}` } },
+  side: { width: '216px', overflow: 'visible', backgroundColor: color.side, display: 'flex', flexDirection: 'column', padding: space.s3, gap: space.s1, minHeight: 0, transition: { default: 'none', [MOVE]: `width 320ms ${FOLD_SIDE}` } },
   sideMini: { width: '48px' },
   brand: { display: 'flex', alignItems: 'center', gap: '9px', height: '40px', paddingLeft: '5px', fontSize: size.md, fontWeight: 600, marginBottom: space.s3 },   // the logo's middle sits over the icons' middle, the name over their words
   logo: { width: '20px', height: '20px', borderRadius: radius.control, backgroundColor: color.accent, display: 'grid', placeItems: 'center', color: color.onColour },
@@ -73,7 +73,7 @@ const f = stylex.create({
   flyIc: { display: 'flex', flexShrink: 0, color: color.text3 },
   flyOn: { backgroundColor: { default: color.accentSoft, ':hover': color.accentSoft }, color: color.accentText },
   flyIcOn: { color: color.accentText },
-  navCount: { position: 'absolute', top: '8px', right: '8px', transition: { default: 'none', [MOVE]: `top 220ms ${GLIDE}, right 220ms ${GLIDE}` }, minWidth: '16px', height: '16px', paddingInline: '4px', borderRadius: '8px', boxSizing: 'border-box', display: 'grid', placeItems: 'center', backgroundColor: color.bad, color: color.onColour, fontSize: '10px', fontWeight: 600, lineHeight: 1, flexShrink: 0 },
+  navCount: { position: 'absolute', top: '8px', right: '8px', transition: { default: 'none', [MOVE]: `top 320ms ${FOLD_SIDE}, right 320ms ${FOLD_SIDE}` }, minWidth: '16px', height: '16px', paddingInline: '4px', borderRadius: '8px', boxSizing: 'border-box', display: 'grid', placeItems: 'center', backgroundColor: color.bad, color: color.onColour, fontSize: '10px', fontWeight: 600, lineHeight: 1, flexShrink: 0 },
   navCountMini: { top: '2px', right: '-3px', minWidth: '14px', height: '14px', fontSize: '9px', paddingInline: '3px', borderRadius: '7px' },   // sub item words line up with their parent's words (icon 16 + gap 12 + padding 8)
   navOn: { backgroundColor: { default: color.accent, ':hover': color.accent }, color: color.onColour },   /* picked page: the same blue as the main buttons (Hayden, 14 Dec: purple, make it blue) */
   grow: { flexGrow: 1, minWidth: 0 },
@@ -81,7 +81,7 @@ const f = stylex.create({
   labOff: { opacity: 0, visibility: 'hidden', pointerEvents: 'none', transition: 'opacity 90ms ease-out, visibility 0s 90ms' },   // still there, so it can fade; hidden from a screen reader and the keyboard
   chevBtn: { position: 'absolute', right: '4px', top: '5px', display: 'grid', placeItems: 'center', width: '22px', height: '22px', borderRadius: radius.control, color: color.text3, backgroundColor: { default: 'transparent', ':hover': color.raised }, transition: { default: 'background-color 150ms ease-out, opacity 160ms ease-out 40ms', [MOVE]: `background-color 150ms ease-out, opacity 160ms ease-out 40ms, transform 160ms ${EASE}` } },
   chevShut: { transform: 'rotate(-90deg)' },
-  miniArrow: { display: 'grid', placeItems: 'center', flexShrink: 0, transition: { default: 'none', [MOVE]: `transform 220ms ${GLIDE}` } },
+  miniArrow: { display: 'grid', placeItems: 'center', flexShrink: 0, transition: { default: 'none', [MOVE]: `transform 320ms ${FOLD_SIDE}` } },
   miniArrowOn: { transform: 'rotate(180deg)' },
   miniBtn: { marginLeft: 'auto', display: 'grid', placeItems: 'center', width: '26px', height: '26px', borderWidth: 0, borderRadius: radius.control, color: color.text3, cursor: 'pointer', backgroundColor: { default: 'transparent', ':hover': color.hover } },
   brandMini: { flexDirection: 'column', height: 'auto', gap: space.s2, paddingInline: 0 },
@@ -110,7 +110,8 @@ const NARROW = '(max-width: 700px)';
 export function useNarrow() { const [n, set] = useState(() => matchMedia(NARROW).matches);
   useEffect(() => { const m = matchMedia(NARROW), f = () => set(m.matches); m.addEventListener('change', f); return () => m.removeEventListener('change', f); }, []); return n; }
 export function Frame({ side, title, children, panel, actions, onBack, onAdd, addLabel = 'Add a person', search, bottom, searching, lead }: { side: ReactNode; title: string; children: ReactNode; panel?: ReactNode; actions?: ReactNode; lead?: ReactNode; onBack?: () => void; onAdd?: () => void; addLabel?: string; search?: ReactNode; bottom?: ReactNode; searching?: boolean }) {
-  const narrow = useNarrow(), [find, setFind] = useState(false), open = find || !!searching;
+  const narrow = useNarrow(), [find, setFind] = useState(false), open = find || !!searching, was = useRef(title);
+  if (was.current !== title) { was.current = title; pageChanged(); }   // a panel that comes or goes with the page doesn't slide
   const [mini, setMiniS] = useState(() => { try { return localStorage.getItem('dp_mini') === '1'; } catch { return false; } });
   const head = <header {...stylex.props(f.head, narrow && f.headN)}>
     {narrow && open ? <><div {...stylex.props(f.grow)}>{search}</div><button {...stylex.props(f.cancel)} onClick={() => { setFind(false); (document.activeElement as HTMLElement)?.blur(); dispatchEvent(new Event('v2clearsearch')); }}>Cancel</button></>
@@ -121,11 +122,11 @@ export function Frame({ side, title, children, panel, actions, onBack, onAdd, ad
       <button {...stylex.props(f.addBtn, narrow && f.addN)} aria-label={addLabel} data-tip={addLabel} onClick={onAdd}><Icon name="plus" /></button></>}
   </header>;
   if (narrow) return <div {...stylex.props(f.appN)}>
-    <main {...stylex.props(f.main, f.mainN)}>{head}<div {...stylex.props(f.body)}>{children}</div></main>
+    <main {...stylex.props(f.main, f.mainN)}>{head}<div {...edge(stylex.props(f.body))}>{children}</div></main>
     {bottom}{panel}</div>;
   return <div {...stylex.props(f.app)}>
     <nav ref={flow} data-to={mini ? 48 : 216} {...stylex.props(f.side, mini && f.sideMini)}><Mini.Provider value={{ mini, setMini: (v: boolean) => { dispatchEvent(new CustomEvent('v2fold', { detail: v ? 168 : 0 })); setMiniS(v); try { localStorage.setItem('dp_mini', v ? '1' : ''); } catch { /* */ } } }}>{side}</Mini.Provider></nav>
-    <main {...stylex.props(f.main)}>{head}<div {...stylex.props(f.body)}>{children}</div></main>
+    <main {...stylex.props(f.main)}>{head}<div {...edge(stylex.props(f.body))}>{children}</div></main>
     {panel}
   </div>;
 }
@@ -205,7 +206,7 @@ export const Row = ({ name, place, next, when, late, on, onClick }: { name: stri
 
 // ---- the person panel ----
 const p = stylex.create({
-  panel: { position: 'relative', width: '460px', backgroundColor: color.bg, borderLeftWidth: '1px', borderLeftStyle: 'solid', borderLeftColor: color.line, overflow: 'auto', display: 'flex', flexDirection: 'column', gap: '2px' },
+  panel: { '--eg': '2px', position: 'relative', width: '460px', backgroundColor: color.bg, borderLeftWidth: '1px', borderLeftStyle: 'solid', borderLeftColor: color.line, overflow: 'auto', display: 'flex', flexDirection: 'column', gap: '2px' },
   popShade: { position: 'fixed', inset: 0, zIndex: 38, backgroundColor: color.shade },
   popBox: { position: 'fixed', zIndex: 39, top: 'var(--pop-t, 8vh)', left: 'var(--pop-l, 30vw)', right: 'var(--pop-r, 8vw)', bottom: 'var(--pop-b, 8vh)', width: 'auto', maxHeight: 'none', borderLeftWidth: 0 },
   panelN: { position: 'fixed', inset: 0, width: '100%', zIndex: 40, backgroundColor: color.bg },
@@ -297,9 +298,9 @@ export function Panel({ children }: { children: ReactNode }) {
     const mv = (ev: PointerEvent) => { const x = innerWidth - ev.clientX; setSize(x > m - ROOM ? { ...psz, full: true } : { w: Math.max(MIN, Math.round(x)), full: false }); };
     const up = () => { h.removeEventListener('pointermove', mv); h.removeEventListener('pointerup', up); h.removeEventListener('pointercancel', up); };
     h.addEventListener('pointermove', mv); h.addEventListener('pointerup', up); h.addEventListener('pointercancel', up); }
-  if (matchMedia('(max-width: 700px)').matches) return <aside ref={out.panel} {...stylex.props(p.panel, p.panelN, mo.panel)}>{children}</aside>;
-  if (pop) return <aside ref={out.panel} {...stylex.props(p.panel, p.popBox, mo.panel)}>{children}</aside>;   // board: fills the room beside the tapped column (Hayden, 14 Dec, option C)
-  return <aside ref={out.panel} {...stylex.props(p.panel, mo.panel)} style={{ width: sz.full ? m : part }}>
+  if (matchMedia('(max-width: 700px)').matches) return <aside ref={out.panel} {...edge(stylex.props(p.panel, p.panelN, mo.panel))}>{children}</aside>;
+  if (pop) return <aside ref={out.panel} {...edge(stylex.props(p.panel, p.popBox, mo.panel))}>{children}</aside>;   // board: fills the room beside the tapped column (Hayden, 14 Dec, option C)
+  return <aside ref={push} {...edge(stylex.props(p.panel))} style={{ width: sz.full ? m : part }}>
     <div {...stylex.props(p.edge)} role="separator" aria-orientation="vertical" aria-label="Resize lead panel" onPointerDown={drag} />{children}</aside>;
 }
 
@@ -463,16 +464,13 @@ export function BuyStrip({ b, noPrice }: { b: Buy; noPrice?: boolean }) {
   </>;
 }
 
-// ---- a small menu under a button (stage picker, hand over) and a short message at the bottom ----
+// ---- a small menu under a button (stage picker, hand over) ----
 const mn = stylex.create({
   at: { zIndex: 80 },   // LAYER in ui/float.tsx (StyleX can't read an imported constant)
   menu: { minWidth: '220px', paddingBlock: space.s2, backgroundColor: color.raised, display: 'flex', flexDirection: 'column', outline: 'none' },
   item: { display: 'flex', alignItems: 'center', gap: space.s4, height: '36px', paddingInline: space.s4, borderWidth: 0, backgroundColor: { default: 'transparent', ':hover': color.raised2 }, color: color.text1, fontSize: size.md, textAlign: 'left', cursor: 'pointer', fontFamily: 'inherit' },
   on: { fontWeight: 600 },
   dot: (c: string) => ({ width: '8px', height: '8px', borderRadius: '4px', backgroundColor: c, flexShrink: 0 }),
-  toastAct: { paddingRight: 0, gap: space.s5 },
-  undo: { height: '40px', paddingInline: space.s5, borderWidth: 0, backgroundColor: { default: color.accent, ':hover': color.accentHover }, color: color.onColour, fontSize: size.sm, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' },
-  toast: { position: 'fixed', left: '50%', bottom: '24px', transform: 'translateX(-50%)', zIndex: 60, paddingInline: space.s5, height: '40px', display: 'flex', alignItems: 'center', backgroundColor: color.raised2, color: color.text1, fontSize: size.sm, fontWeight: 600 },
 });
 export type MenuItem = { v: string; label: string; dot?: string; on?: boolean };
 // 16 Dec: built on Base UI's Menu (arrow keys, typing a letter to jump, Escape, focus back to the button, flipping above
@@ -484,8 +482,6 @@ export function Menu({ at, items, onPick, onClose }: { at: HTMLElement; items: M
         {items.map(x => <BMenu.Item key={x.v} closeOnClick={false} {...stylex.props(mn.item, x.on && mn.on)} onClick={() => onPick(x.v)}>{x.dot && <i {...stylex.props(mn.dot(x.dot))} />}{x.label}</BMenu.Item>)}
       </BMenu.Popup></BMenu.Positioner></BMenu.Portal></BMenu.Root>;
 }
-export const Toast = ({ text, act, onDone }: { text: string; act?: { label: string; run: () => void }; onDone?: () => void }) =>
-  <div role="status" ref={out.toast} data-sheet="toast" {...stylex.props(mn.toast, !!act && mn.toastAct, mo.toast)}>{text}{act && <button {...stylex.props(mn.undo)} onClick={() => { act.run(); onDone?.(); }}>{act.label}</button>}</div>;
 export const ToolButton = ({ icon, label, onClick, on, menu = true }: { icon: string; label: string; onClick: (el: HTMLElement) => void; on?: boolean; menu?: boolean }) =>
   <button {...stylex.props(p.tool, on && p.toolOn)} aria-label={label} data-tip={label} aria-haspopup={menu ? 'menu' : undefined} aria-expanded={menu ? undefined : !!on} onClick={e => onClick(e.currentTarget)}><Icon name={icon} /></button>;
 
@@ -504,7 +500,7 @@ export function useAsk(): [ReactNode, (q: string, ok: string) => Promise<boolean
   const ask = (q: string, ok: string) => new Promise<boolean>(done => set({ q, ok, done }));
   const end = (v: boolean) => { a?.done(v); set(null); };
   const node = a && <div ref={out.ask} {...stylex.props(ak.shade, mo.shade)} onClick={() => end(false)} onKeyDown={e => { if (e.key === 'Escape') end(false); }}>
-    <div role="alertdialog" aria-modal="true" aria-label={a.q} {...stylex.props(ak.box, mo.sheet)} onClick={e => e.stopPropagation()}>
+    <div role="alertdialog" aria-modal="true" aria-label={a.q} {...stylex.props(ak.box, mo.ask)} onClick={e => e.stopPropagation()}>
       <div {...stylex.props(ak.q)}>{a.q}</div>
       <div {...stylex.props(ak.row)}><button {...stylex.props(ak.btn, ak.no)} onClick={() => end(false)}>Cancel</button><button autoFocus {...stylex.props(ak.btn, ak.yes)} onClick={() => end(true)}>{a.ok}</button></div>
     </div></div>;
@@ -513,13 +509,9 @@ export function useAsk(): [ReactNode, (q: string, ok: string) => Promise<boolean
 
 // ---- a sheet: a centred box with a title, for choices that need more than a menu (call back times, More) ----
 const sh = stylex.create({
-  shade: { position: 'fixed', inset: 0, zIndex: 65, backgroundColor: color.shade },
-  view: { position: 'fixed', inset: 0, zIndex: 65, display: 'grid', placeItems: 'center' },
-  box: { outline: 'none', width: 'min(440px, calc(100vw - 32px))', maxHeight: 'calc(100vh - 32px)', overflowY: 'auto', backgroundColor: color.bg, display: 'flex', flexDirection: 'column', gap: space.s1 },
   head: { display: 'flex', alignItems: 'center', gap: space.s3, height: '48px', paddingLeft: space.s5, paddingRight: space.s1, backgroundColor: color.raised, flexShrink: 0 },
   title: { flexGrow: 1, fontSize: size.md, fontWeight: 600, margin: 0, color: color.text1, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' },
   x: { width: '44px', height: '44px', display: 'grid', placeItems: 'center', borderWidth: 0, borderRadius: radius.control, backgroundColor: { default: 'transparent', ':hover': color.raised2 }, color: color.text2, cursor: 'pointer', flexShrink: 0 },
-  body: { display: 'flex', flexDirection: 'column', gap: space.s1 },
   row: { display: 'flex', alignItems: 'center', gap: space.s4, minHeight: '56px', paddingInline: space.s5, borderWidth: 0, backgroundColor: { default: color.surface, ':hover': color.hover }, color: color.text1, textAlign: 'left', cursor: 'pointer', fontFamily: 'inherit', width: '100%' },
   tile: { width: '28px', height: '28px', display: 'grid', placeItems: 'center', flexShrink: 0, color: color.onColour },
   words: { display: 'flex', flexDirection: 'column', gap: space.s1, minWidth: 0, flexGrow: 1 },
@@ -528,16 +520,10 @@ const sh = stylex.create({
   chev: { color: color.text3, display: 'flex' },
   nothing: { backgroundColor: color.nothing }, bad: { backgroundColor: color.bad }, later: { backgroundColor: color.later }, lead: { backgroundColor: color.lead }, win: { backgroundColor: color.win }, none: { backgroundColor: color.none }, plain: { backgroundColor: color.raised2 }, accent: { backgroundColor: color.accent },
 });
-// 16 Dec: built on Base UI's Dialog (focus stays inside, Tab can't wander behind it, Escape goes back a step when there
-// is one, focus returns to whatever opened it, a menu or picker inside closes first on Escape), in Prospect's own look
+// The box itself, its phone version and how it moves are ui/box.tsx. Escape goes back a step when there is one.
 export function Sheet({ title, onClose, onBack, children }: { title: string; onClose: () => void; onBack?: () => void; children: ReactNode }) {
-  const box = useRef<HTMLDivElement>(null), both = useBoth(box, out.sheet);
-  return <Dialog.Root open modal onOpenChange={(o, d) => { if (!o) (d.reason === 'escape-key' && onBack ? onBack : onClose)(); }}>
-    <Dialog.Portal><Dialog.Backdrop ref={out.shade} data-sheet="shade" {...stylex.props(sh.shade, mo.shade)} /><Dialog.Viewport {...stylex.props(sh.view)}>
-      <Dialog.Popup ref={both} data-sheet="sheet" aria-label={title} {...stylex.props(sh.box, mo.sheet)} initialFocus={() => box.current?.contains(document.activeElement) ? false : box.current}>
-        <div {...stylex.props(sh.head)}><h2 {...stylex.props(sh.title)}>{onBack ? <Back onClick={onBack} label={'Back: ' + title} px={16}>{title}</Back> : title}</h2><button {...stylex.props(sh.x)} aria-label="Close" onClick={onClose}><Icon name="x" /></button></div>
-        <div {...stylex.props(sh.body)}>{children}</div>
-      </Dialog.Popup></Dialog.Viewport></Dialog.Portal></Dialog.Root>;
+  return <Box label={title} onClose={onClose} onEsc={onBack} head={
+    <div {...stylex.props(sh.head)}><h2 {...stylex.props(sh.title)}>{onBack ? <Back onClick={onBack} label={'Back: ' + title} px={16}>{title}</Back> : title}</h2><button {...stylex.props(sh.x)} aria-label="Close" onClick={onClose}><Icon name="x" /></button></div>}>{children}</Box>;
 }
 export type Tone = Meaning | 'plain' | 'accent';
 export const SheetRow = ({ icon, tone = 'plain', title, sub, chev, onClick }: { icon: string; tone?: Tone; title: string; sub?: string; chev?: boolean; onClick: () => void }) =>

@@ -2,8 +2,9 @@ import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } 
 import { Frame, Brand, NavItem, Grow, MiniToggle, BottomTabs, MoreSheet, PanelPop, useNarrow } from './ui/parts';
 import { LeadsList, LeadPanel, LeadFilterButton, leadOrder } from './screens/Leads';
 import { PersonPage, Stepper, RailToggle, loadHome } from './screens/PersonPage';
-import { useLeads, onToast, whenDrained, isDemo, type Act, type Raw } from './live';
-import { Empty, Skeleton, Toast } from './ui/parts';
+import { useLeads, whenDrained, isDemo, type Raw } from './live';
+import { Empty, Skeleton } from './ui/parts';
+import { Toaster } from './ui/toaster';
 import { PipelineList, DealPanel, pipeOrder, pipeGroup } from './screens/Pipeline';
 import { Board, type Pick } from './screens/Board';
 import { AddHost, openAdd } from './ui/addperson';
@@ -45,8 +46,6 @@ export default function App() {
   // a reload stays on the screen you were on (Hayden, 14 Dec): the tab lives in the address and in this browser
   const [tab, setTab] = useState<Tab>(() => { let t = q.get('tab'); if (!t) try { t = localStorage.getItem('dp_tab'); } catch { /* */ } return (t as Tab) || 'calls'; });
   useEffect(() => { try { localStorage.setItem('dp_tab', tab); const u = new URL(location.href); if (u.searchParams.get('tab') !== tab) { u.searchParams.set('tab', tab); history.replaceState(history.state, '', u); } } catch { /* */ } }, [tab]);
-  const [msg, setMsg] = useState<{ m: string; a?: Act; k: number } | null>(null);
-  useEffect(() => { let t = 0; onToast((m, a) => { setMsg({ m, a, k: Date.now() }); clearTimeout(t); t = window.setTimeout(() => setMsg(null), a ? 6000 : 3000); }); }, []);
   useEffect(() => { applyColours(); }, []);
   useEffect(() => { const f = () => setEdit(true); addEventListener('v2colours', f); return () => removeEventListener('v2colours', f); }, []);
   const [more, setMore] = useState(false), [edit, setEdit] = useState(false), [sq, setSq] = useState(''), prevTab = useRef<Tab>('calls');
@@ -123,7 +122,7 @@ export default function App() {
     <LaterHost />
     <WorkmailHost /><SmsQRHost />
     <Reminders leads={allLeads} callbacks={cnavCalls.callbacks} pipe={pipe} hide={tab === 'leads'} onOpen={id => { setSq(''); setTab('leads'); setPick(id != null ? { lead: id } : {}); }} />
-    {msg && <Toast key={msg.k} text={msg.m} act={msg.a} onDone={() => setMsg(null)} />}
+    <Toaster />
     <Waiting />
     {searching ? <SearchResults q={sq} store={leads} onLead={toLead} onListing={id => { openStock(id); go('stock'); }} />
       : tab === 'calls' ? <CallsScreen onLead={toLead} />

@@ -15,24 +15,33 @@ information.) Something done a hundred times a day needs a better reason than so
 | Moment | What happens | Time |
 |---|---|---|
 | Point at a control | Lights at once, fades when you leave | 0 in, 150ms out |
-| Press a control | Lights. One standing alone also gives by about 4px; one joined to its neighbours keeps its size | 70ms in, 200ms back |
-| Menu, picker, pop up opens | Builds to solid over about 70ms while it grows from 97.5% out of its button | 160 to 180ms |
-| Menu, picker, pop up closes | Draws back to 98% towards its button, then dissolves. The app has already moved on, nothing waits for it | 80ms, 170ms in all |
-| Sidebar folds or opens | Icons stay exactly still, words fade, the board's left edge glides and its right edge stays put; a sub page's blue folds into Pipeline | 220ms |
-| Side panel | Slides 16px in, 12px out | 220ms, 150ms |
-| Something added or removed (note, tag, task, step, fact) | The rows under it slide over it or off it like a drawer, so words never overlap | 220ms |
-| Board card dropped | Flies to its slot, or home. If the app asks first, it waits where you let go until you answer | 160 to 260ms |
-| Person or deal deleted | Turns red and leaves, then the gap closes | 300 + 220ms (was about 950) |
+| Press a control | Lights at once. Nothing changes size | 0 |
+| Menu, picker, tooltip opens | Solid in 60ms while it springs from 98% out of its button | spring 1500, 100 |
+| Menu, picker closes | Draws back towards its button while still solid, then dissolves. Opened again halfway, it turns round | spring 2500, 100 |
+| Menu gets shorter or longer as you type in it | Its box glides to the new height; the rows are already right | spring 20000, 500 |
+| Pop up in the middle | 98% to 100% with a fade, and back | 200ms |
+| Pop up on a phone | Comes up from the bottom edge, follows your finger, closes when pulled down | 200ms |
+| Sidebar folds or opens | Icons stay exactly still, words fade, everything moves on one spring | spring 420, 38 |
+| Panel beside the page (a person from Stock) | The page moves over with it, as one piece | spring 1000, 40, mass .1 |
+| Panel over the page | 20px in with a fade, and back | spring 10000, 600, mass 20 |
+| Something added or removed (note, tag, task, step, fact) | The rows under it slide over it or off it like a drawer, so words never overlap | spring 2000, 100 |
+| Someone turns up in a list by themselves | The rows part, then the new one is uncovered. Only once your hands have been still for 300ms | 300ms |
+| Board card dropped | Flies to its slot, or home, even if the slot is still settling | 200ms |
+| Message at the bottom | Slides up its own height; up to three stack, wait while you point at them, and can be pushed away | 400ms |
+| A list that goes on | Fades at the edge where there's more, sharp where it ends; the scrolling itself drives it | none |
+| Checklist bar | Fills | 600ms |
+| Person or deal deleted | Turns red and leaves, then the gap closes (Hayden, 14 Dec) | 300ms, then the spring |
 | Undo | The gap opens and the row glows green | 800ms glow |
 | Task ticked | The circle fills, the tick draws (Hayden, 14 Dec: "very well done"), the row leaves after a beat | 560ms hold |
 | Message sent | The bubble rises from the box you typed in | 180ms |
 | Copied | The icon is a green tick for a moment: nothing else says it worked | 1.4s |
 
+The springs are Linear's own numbers, read out of Linear. How close we are is scored: [motion-vs-linear.md](motion-vs-linear.md).
+
 ## What never moves
 
 Opening or changing page. Opening a person, or stepping to the next. Logging a call. Numbers going up. A new sort. Icons
-under the pointer. Anything while typing. **Anything that arrives by itself**: details that load a moment
-after a page opens, or a change from someone else's device, are simply there.
+under the pointer. Details that load a moment after a page opens: they are simply there.
 
 `tools/micro_check.js` (step 17c of `tools/check.sh`) opens every screen and fails if any of these move.
 
@@ -61,14 +70,17 @@ Measured by pressing and pointing at every kind of control in the demo (119 kind
 
 Everything is in `app/src/ui/motion.ts`; no part sets its own timings.
 
-- `ref={out.pop}` (or `sheet`, `shade`, `ask`, `toast`, `pill`, `panel`, `page`): fades when React removes it.
+- `ref={out.pop}` (or `sheet`, `shade`, `ask`, `pill`, `panel`, `page`): fades when React removes it. A form or question: use `Sheet` (`ui/box.tsx`), which
+  is also the phone version. A message: `toast('words', { label: 'Undo', run })`, and say what it's about, because they stack.
+- `{...edge(stylex.props(...))}` on anything that scrolls. `--eg` is the gap between its rows, `--e` what it sits on.
 - `ref={flow}` on a list or a stack of sections: things added, removed or moved, as above. Give rows stable keys (use
   `flatMap`, not nested arrays, or React rebuilds every row and nothing can be followed). `data-scene="..."` on a parent
   says when it's showing a different person, so nothing glides between two people.
-- `mo.pop`, `mo.sheet`, `mo.shade`, `mo.toast`, `mo.panel`: the way in, as styles.
+- `mo.pop`, `mo.sheet`, `mo.ask`, `mo.shade`, `mo.panel`: the way in, as styles.
 - Hover and press are automatic (`app/src/base.css`). Every `:hover` is wrapped for a mouse by the build
   (`app/vite.config.ts`), because a phone leaves the last thing tapped lit.
-- Only opacity, translate, scale and clip-path. Never width, height, top or left. One exception: the sidebar's width, because
+- Only opacity, translate, scale and clip-path. Never width, height, top or left. Three exceptions, all Linear's too: a menu's height as you type, the panel that
+  moves the page over, and the sidebar's width, because
   what's on the right of the board has to stay still while the left moves. Computers only; every screen but Card drops holds 60 frames a
   second doing it, and there the map takes its new size once instead of on every frame (`v2fold`).
 - Reduced motion keeps the fades and drops the movement.
@@ -97,7 +109,7 @@ real thing before copying a description of it.
 
 - Linear's own stylesheet: highlights in at 0s and out over .15s, speeds .1, .25 and .35s, no transitions on list items
   (performance.dev breakdown of Linear).
-- Emil Kowalski's standards: nothing on actions done 100 times a day, press to .95 to .98, pop ups grow from their button,
-  under 300ms, hover only for a mouse.
+- Emil Kowalski's standards: nothing on actions done 100 times a day, pop ups grow from their button, under 300ms, hover only
+  for a mouse. (His shrink on press came out on 24 Dec: Linear's buttons don't.)
 - WCAG 2.3.3: a fade is not motion; a slide or a scale is.
 - Speeds themselves are convention. No study sets a best one.

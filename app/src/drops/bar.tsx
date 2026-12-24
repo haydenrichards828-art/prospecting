@@ -31,7 +31,7 @@ const s = stylex.create({
   sb: { height: '32px', paddingInline: space.s3, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: space.s2, borderWidth: 0, backgroundColor: { default: color.raised, ':hover': color.raised2 }, color: color.text1, fontFamily: 'inherit', fontSize: size.sm, fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap', flexShrink: 0 },
   ic: { width: '32px', paddingInline: 0 },
   sel: { height: '32px', paddingInline: space.s2, borderWidth: 0, backgroundColor: color.raised, color: color.text1, fontFamily: 'inherit', fontSize: size.sm, fontWeight: 600, colorScheme: 'dark' },
-  slide: { maxWidth: '120px', overflow: 'hidden', transitionProperty: 'max-width, padding, opacity', transitionDuration: '200ms', transitionTimingFunction: 'cubic-bezier(0.23, 1, 0.32, 1)' },
+  slide: { maxWidth: '120px', overflow: 'hidden', transitionProperty: 'max-width, padding, opacity, background-color', transitionDuration: '200ms, 200ms, 200ms, 150ms', transitionTimingFunction: 'cubic-bezier(0.23, 1, 0.32, 1), cubic-bezier(0.23, 1, 0.32, 1), cubic-bezier(0.23, 1, 0.32, 1), ease' },
   tucked: { maxWidth: 0, paddingInline: 0, opacity: 0, marginLeft: '-2px' },
   sbOn: { backgroundColor: { default: color.accent, ':hover': color.accentHover }, color: color.onColour },
 });

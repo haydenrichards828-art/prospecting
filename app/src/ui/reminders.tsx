@@ -30,7 +30,7 @@ export function Reminders({ leads, callbacks, pipe, hide, onOpen }: { leads: Raw
     document.addEventListener('visibilitychange', v); return () => { clearTimeout(t0); clearInterval(t); document.removeEventListener('visibilitychange', v); }; }, [leads, callbacks, pipe]);
   if (!items.length || hide) return null;
   const n = items.length, first = items.find(i => i.lead != null);
-  return <button ref={out.pill} {...stylex.props(s.btn, mo.sheet)} aria-label={`${n} follow up${n === 1 ? '' : 's'} due, call them`} data-tip={`${n} follow up${n === 1 ? '' : 's'} due`} onClick={() => { setItems([]); onOpen(first ? first.lead! : null); }}><Icon name="phone" px={16} />{n}</button>;
+  return <button ref={out.pill} {...stylex.props(s.btn, mo.ask)} aria-label={`${n} follow up${n === 1 ? '' : 's'} due, call them`} data-tip={`${n} follow up${n === 1 ? '' : 's'} due`} onClick={() => { setItems([]); onOpen(first ? first.lead! : null); }}><Icon name="phone" px={16} />{n}</button>;
 }
 const s = stylex.create({
   btn: { position: 'fixed', right: space.s5, bottom: space.s5, zIndex: 30, height: '48px', paddingInline: space.s4, display: 'flex', alignItems: 'center', gap: space.s2, borderWidth: 0, backgroundColor: { default: color.later, ':hover': color.laterText }, color: color.onColour, fontSize: size.md, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' },

@@ -31,7 +31,7 @@ const SB = /hywtghpfhhvbygunokca\.supabase\.co/;
     await c.route(/maps\.six/, r => r.abort());
     await p.goto('http://localhost:8765/v2/index.html?tab=leads'); await p.waitForTimeout(1500);
     await p.click('main button:has-text("Nina Patel")'); await p.click('button[aria-label^="Stage"]'); await p.click('[role=menu] >> text=Not ready'); await p.waitForTimeout(700);
-    const chip = await p.innerText('button[aria-label^="Stage"]'), msg = await p.evaluate(() => document.querySelector('[role=status]')?.innerText || '');
+    const chip = await p.innerText('button[aria-label^="Stage"]'), msg = await p.evaluate(() => document.querySelector('[data-sheet=toast]')?.innerText || '');
     say(chip.includes('Lead') && /Didn't save/.test(msg), 'new version, refused change: put back and says Didn\'t save'); await c.close(); }
   // 4. current app offline: queued, not lost
   { const p = await b.newPage(); await p.goto('http://localhost:8765/index.html?old=1#demo'); await p.waitForTimeout(1500);

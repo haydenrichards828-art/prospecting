@@ -2,7 +2,7 @@
 // shows how far along it is (tap it to move on), Workflows as filled blocks with their stages as a line of dots, Team,
 // and Templates. Opening a workflow shows its steps on a line with the step you pick open beside it; opening a
 // template shows it on that same screen to edit.
-import { flow as glides } from '../ui/motion';
+import { edge, flow as glides } from '../ui/motion';
 import * as stylex from '@stylexjs/stylex';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { color, size, space } from '../tokens.stylex';
@@ -45,7 +45,7 @@ export function TasksScreen() {
   // one task open: it fills the screen; where it sits is one line at the top
   if (stepF && stepS) return <div {...stylex.props(s.wrap)}>
     <div {...stylex.props(s.pageTop)}><Back onClick={() => { if (open && open.id === stepF.id) setOpen({ id: stepF.id, step: stepS.id }); setStep(null); }} label={open && open.id === stepF.id ? 'Back to the workflow' : 'Back to tasks'} px={14}>{open && open.id === stepF.id ? (stepF.address || stepF.name) : 'Tasks'}</Back></div>
-    <div {...stylex.props(s.body)}><StepPanel key={stepF.id + stepS.id} focus f={stepF} x={stepS} onClose={() => setStep(null)} onOpenFlow={stepF.steps.length > 1 ? () => { setStep(null); setOpen({ id: stepF.id, step: stepS.id }); } : undefined} /></div></div>;
+    <div {...edge(stylex.props(s.body))}><StepPanel key={stepF.id + stepS.id} focus f={stepF} x={stepS} onClose={() => setStep(null)} onOpenFlow={stepF.steps.length > 1 ? () => { setStep(null); setOpen({ id: stepF.id, step: stepS.id }); } : undefined} /></div></div>;
   return <div {...stylex.props(s.wrap)}>
     {/* one row (Hayden, 14 Dec: simplify): whose tasks, and find. Tasks and workflows share one list. New is the + at the top. */}
     <div {...stylex.props(s.bar)}>
@@ -58,7 +58,7 @@ export function TasksScreen() {
         <button {...stylex.props(s.findBtn)} aria-label="Find a task" data-tip="Find a task" onClick={() => setFinding(true)}><Icon name="search" px={16} /></button></>)}
     </div>
     {B.error && <div {...stylex.props(s.err)}><Icon name="warn" px={16} />{B.error}</div>}
-    <div ref={glides} {...stylex.props(s.body)}>
+    <div ref={glides} {...edge(stylex.props(s.body))}>
       <AddTask tpl={B.tpls.find(t => t.key === 'task')} names={[...new Set([...ppl.map(p => p[0]).filter(n => n !== 'Anyone'), 'Agent', 'Associate'])]} who={who} />
       {!live.length ? <Empty line="Nothing to do yet" action="Start a workflow" onClick={() => setStart({})} /> : <MyTasks items={shown} one={!!who} onOpen={x => { if (x.f.steps.length > 1) setOpen({ id: x.f.id, step: x.s.id }); if (x.f.steps.length < 2 || !matchMedia('(min-width: 900px)').matches) setStep({ f: x.f.id, s: x.s.id }); }} searching={!!ql}
         flows={flowsShown} onOpenFlow={f => setOpen({ id: f.id })} />}

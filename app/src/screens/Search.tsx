@@ -1,5 +1,6 @@
 // Search results (index.html runSearch, openSearchProp, searchMakeLead; js/09 addMissing7). One list, the exact home
 // first, each home once: leads, people on the call list, every home in the address book, Dignam listings.
+import { edge } from '../ui/motion';
 import * as stylex from '@stylexjs/stylex';
 import { useEffect, useRef, useState } from 'react';
 import { color, size, space } from '../tokens.stylex';
@@ -58,7 +59,7 @@ export function SearchResults({ q, store, onLead, onListing }: { q: string; stor
   r2.props.filter(p => !calls.some(x => x.property_id === p.id)).forEach(p => { if (once(p.id, p.street_address, p.suburb)) out.push(propRow(p)); });
   r2.listings.forEach(t => out.push({ k: 't' + t.id, title: t.address, sub: [t.suburb, t.price_text].filter(Boolean).join(' · '), tag: 'Listing', go: () => onListing(t.id) }));
   const miss = AR && !AR.exact ? AR : null;
-  return <div {...stylex.props(s.list)}>
+  return <div {...edge(stylex.props(s.list))}>
     {miss && <button {...stylex.props(s.row, s.miss)} onClick={() => openAdd({ kind: 'lead', fill: { addr: miss.label, suburb: miss.suburb } })}><span {...stylex.props(s.tile)}><Icon name="plus" /></span><span {...stylex.props(s.tx)}><b>{miss.label}{miss.suburb ? ', ' + miss.suburb : ''}</b><span {...stylex.props(s.dim)}>Not on file. Add them</span></span></button>}
     {!out.length && !miss && <div {...stylex.props(s.note)}>Nothing found</div>}
     {out.map(x => <button key={x.k} {...stylex.props(s.row)} onClick={x.go}><span {...stylex.props(s.tx)}><span {...stylex.props(s.t)}><b {...stylex.props(s.ell)}>{x.title}</b>{x.tag && <span {...stylex.props(s.tag)}>{x.tag}</span>}</span><span {...stylex.props(s.dim, s.ell)}>{x.sub}</span></span><Icon name="chev" /></button>)}
@@ -113,7 +114,7 @@ function PropSheet({ x, onClose, onLead }: { x: Raw; onClose: () => void; onLead
 const s = stylex.create({
   box: { display: 'flex', alignItems: 'center', gap: space.s3, height: '32px', width: '220px', paddingInline: space.s4, backgroundColor: color.surface, color: color.text3 },
   in: { flexGrow: 1, minWidth: 0, height: '100%', borderWidth: 0, outline: 'none', backgroundColor: 'transparent', color: color.text1, fontSize: size.sm, fontFamily: 'inherit' },
-  list: { display: 'flex', flexDirection: 'column', gap: '2px', height: '100%', overflowY: 'auto' },
+  list: { '--eg': '2px', display: 'flex', flexDirection: 'column', gap: '2px', height: '100%', overflowY: 'auto' },
   row: { display: 'flex', alignItems: 'center', gap: space.s4, minHeight: '56px', paddingInline: space.s5, borderWidth: 0, backgroundColor: { default: color.surface, ':hover': color.hover }, color: color.text1, textAlign: 'left', cursor: 'pointer', fontFamily: 'inherit', flexShrink: 0 },
   miss: { boxShadow: `inset 3px 0 0 ${color.accent}` },
   tile: { width: '32px', height: '32px', display: 'grid', placeItems: 'center', backgroundColor: color.accent, color: color.onColour, flexShrink: 0 },

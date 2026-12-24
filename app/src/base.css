@@ -5,8 +5,7 @@ body{font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;f
 button{font:inherit;color:inherit}
 
 /* 24 Dec: every button, link and row answers the same way, and no part sets its own (ui/motion.ts has the whole system).
-   Linear's rule: a highlight arrives at once and leaves softly. Pressing gives by about 4px whatever the size (--press is
-   worked out from the width as the finger lands; a full width row only lights), quick to go down, slower to come back.
+   Linear's rule: a highlight arrives at once and leaves over .15s. Pressing changes colour, at once, and never size.
    Hover rules are for a mouse only: the build wraps every :hover in @media (hover: hover) (vite.config.ts), because a
    phone leaves the last thing tapped lit. */
 html { -webkit-tap-highlight-color: transparent; }
@@ -14,13 +13,13 @@ html { -webkit-tap-highlight-color: transparent; }
    aren't text. What people read and copy (names, addresses, notes) still selects. */
 nav, header, button, [role="button"], [role="menu"] { -webkit-user-select: none; user-select: none; }
 :where(button, a, summary, [role="button"], [role="menuitem"], [role="menuitemradio"], [role="menuitemcheckbox"], [role="option"], [role="tab"], [role="radio"], [role="switch"], [data-lit]) {
-  transition: background-color 150ms ease-out, color 150ms ease-out, opacity 150ms ease-out, filter 150ms ease-out, box-shadow 150ms ease-out, scale 200ms cubic-bezier(0.23, 1, 0.32, 1); }
-:where(button, a, summary, [role="button"], [role="menuitem"], [role="menuitemradio"], [role="menuitemcheckbox"], [role="option"], [role="tab"], [role="radio"], [role="switch"], [data-lit]):where(:hover, :focus-visible, [data-press], [data-highlighted], [aria-selected="true"], [aria-pressed="true"], [aria-checked="true"], [aria-current]:not([aria-current="false"])) {
-  transition-duration: 0s, 0s, 0s, 0s, 0s, 200ms; }
+  transition: background-color 150ms ease, color 150ms ease, opacity 150ms ease, filter 150ms ease, box-shadow 150ms ease; }
+:where(button, a, summary, [role="button"], [role="menuitem"], [role="menuitemradio"], [role="menuitemcheckbox"], [role="option"], [role="tab"], [role="radio"], [role="switch"], [data-lit]):where(:hover, :focus-visible, [data-press], [data-highlighted], [aria-selected="true"], [aria-current]:not([aria-current="false"])) {
+  transition-duration: 0s; }
 /* data-press is put on the one control under the finger (ui/motion.ts), so a button inside a row doesn't press the row too,
    and even the quickest tap is seen */
 [data-press="lit"] { background-image: linear-gradient(color-mix(in srgb, var(--p-text1) 7%, transparent) 0 0); }
-@media (prefers-reduced-motion: no-preference) { [data-press] { scale: var(--press, 0.97); transition-duration: 0s, 0s, 0s, 0s, 0s, 70ms; } }
+[data-press="bare"] { opacity: 0.6; }
 
 [data-press] [data-fill] { background-color: var(--p-done) !important; color: var(--p-onColour) !important; }
 
@@ -44,7 +43,7 @@ nav, header, button, [role="button"], [role="menu"] { -webkit-user-select: none;
 .dp-home { width: 22px; height: 22px; background: var(--p-accent); box-shadow: 0 0 0 3px var(--p-onColour); }
 
 /* controls that only matter when you reach for them show on hover or focus (Hayden, 14 Dec: simplify) */
-@media (hover: hover) { .hvp .hv { opacity: 0; transition: opacity .15s ease-out; } .hvp:hover .hv, .hvp:focus-within .hv, .hv:focus-visible { opacity: 1; transition-duration: 0s; } }
+@media (hover: hover) { .hvp .hv { opacity: 0; transition: opacity .15s ease, background-color .15s ease, color .15s ease; } .hvp:hover .hv, .hvp:focus-within .hv, .hv:focus-visible { opacity: 1; transition-duration: 0s; } }
 
 /* icons only sidebar: a parent's pages show beside it on hover or keyboard focus (parts.tsx NavItem fly) */
 .fly { display: none; } .flyp:hover .fly, .flyp:has(:focus-visible) .fly, .flyp[data-kb] .fly { display: flex; }
@@ -55,14 +54,15 @@ nav, header, button, [role="button"], [role="menu"] { -webkit-user-select: none;
   clip-path: polygon(var(--tx, 70px) var(--ty, 0), 100% 0, 100% 100%, var(--tx, 70px) calc(var(--ty, 100%) + 1px)); }
 /* it grows out of the parent, from the corner beside it; reduced motion keeps a plain fade */
 @keyframes flyFade { from { opacity: 0; } }
-@keyframes flyIn { 0% { opacity: 0; transform: scale(0.975); animation-timing-function: linear; } 45% { opacity: 1; transform: scale(0.992); animation-timing-function: ease-out; } }
-/* 24 Dec (HAY-146): it leaves the way every other pop up does (ui/motion.ts out.pop): draws back to 98% towards Pipeline
-   while still solid, then dissolves, 170ms in all. It grows from and shrinks to the middle of the Pipeline button. */
-.fly { opacity: 0; transform-origin: 0 16px; transition: opacity 170ms linear(0, 0.06 24%, 1), display 170ms allow-discrete; }   /* leaves softly where the browser can hold display (not Firefox: it just goes). allow-discrete goes inside the shorthand: the build moved a separate transition-behavior in front of it, which reset it, so until 24 Dec this vanished in one frame */
-.flyp:hover .fly, .flyp:has(:focus-visible) .fly, .flyp[data-kb] .fly { opacity: 1; transition-duration: 0s; animation: flyFade 80ms linear; }
+@keyframes flyIn { from { scale: 0.98; } }
+/* 24 Dec (HAY-146, then Linear's exact springs like every other pop up, ui/motion.ts): it grows from the middle of the Pipeline
+   button, and draws back into it while still solid before it dissolves. allow-discrete goes inside the shorthand: the build moved
+   a separate transition-behavior in front of it, which reset it, so until 24 Dec this vanished in one frame (Firefox: it just goes). */
+.fly { opacity: 0; transform-origin: 0 16px; transition: opacity 190ms linear(0, 0 17.4%, .014 17.9%, .104 19.5%, .188 21.1%, .266 22.6%, .361 24.7%, .425 26.3%, .484 27.9%, .587 31.1%, .631 32.6%, .683 34.7%, .758 38.4%, .824 42.6%, .873 46.8%, .908 51.1%, .934 55.3%, .955 60%, .971 65.3%, .99 77.9%, 1), display 190ms allow-discrete; }
+.flyp:hover .fly, .flyp:has(:focus-visible) .fly, .flyp[data-kb] .fly { opacity: 1; transition-duration: 0s; animation: flyFade 60ms linear; }
 @media (prefers-reduced-motion: no-preference) {
-  .fly { scale: 0.98; transition: opacity 170ms linear(0, 0.06 24%, 1), scale 80ms ease-out, display 170ms allow-discrete; }
-  .flyp:hover .fly, .flyp:has(:focus-visible) .fly, .flyp[data-kb] .fly { scale: 1; animation: flyIn 160ms; } }
+  .fly { scale: 0.98; transition: opacity 190ms linear(0, 0 17.4%, .014 17.9%, .104 19.5%, .188 21.1%, .266 22.6%, .361 24.7%, .425 26.3%, .484 27.9%, .587 31.1%, .631 32.6%, .683 34.7%, .758 38.4%, .824 42.6%, .873 46.8%, .908 51.1%, .934 55.3%, .955 60%, .971 65.3%, .99 77.9%, 1), scale 190ms linear(0, .005 1.2%, .018 2.4%, .037 3.5%, .075 5.3%, .156 8.2%, .355 14.7%, .459 18.2%, .552 21.8%, .633 25.3%, .702 28.8%, .76 32.4%, .808 35.9%, .847 39.4%, .888 44.1%, .919 48.8%, .944 54.1%, .964 60.6%, .978 67.1%, .988 75.3%, 1), display 190ms allow-discrete; }
+  .flyp:hover .fly, .flyp:has(:focus-visible) .fly, .flyp[data-kb] .fly { scale: 1; animation: flyFade 60ms linear(0, .006 3.3%, .032 8.3%, .074 13.3%, .128 18.3%, .19 23.3%, .257 28.3%, .563 50%, .721 61.7%, .866 73.3%, .998 85%, 1), flyIn 360ms linear(0, .003 0.6%, .016 1.4%, .055 2.8%, .117 4.4%, .305 8.9%, .413 11.7%, .508 14.4%, .596 17.5%, .675 20.8%, .744 24.4%, .802 28.3%, .85 32.5%, .89 37.2%, .922 42.5%, .947 48.3%, .966 55%, .979 62.5%, .989 71.4%, 1); } }
 
 /* Copy turns into a green tick for a moment, the one icon that moves: nothing else on screen says the copy worked
    (ui/motion.ts startIconMotion). 24 Dec: the bin's lid, Send and the plus used to wiggle on hover; the highlight already
@@ -76,3 +76,45 @@ svg[data-ic="copy"].ic-done .ic-ok { opacity: 1; }
 
 /* 16 Dec: Base UI menus and pop ups. A menu above its button grows upwards; the highlighted item (pointer or arrow keys) is lit */
 [role="menuitem"][data-highlighted] { background-color: var(--p-raised2) !important; outline: none; }   /* StyleX rules carry :not(#\#) x3, so this needs !important */
+
+/* ---- short messages at the bottom (ui/toaster.tsx) ----
+   Linear's: up its own height with a fade over .4s, the same way down, 8px apart, older ones move up to make room. On a phone they
+   sit above the tabs, or at the top while a pop up is open, so they never cover its buttons. --s is which way they stack. */
+.toasts { --s: -1; position: fixed; left: 0; right: 0; bottom: 24px; z-index: 95; pointer-events: none; outline: none; }
+.toast { position: absolute; left: 0; right: 0; bottom: 0; width: max-content; max-width: min(440px, calc(100vw - 24px)); height: 40px; margin-inline: auto; padding-inline: 16px; display: flex; align-items: center; gap: 16px; box-sizing: border-box;
+  background: var(--p-raised2); color: var(--p-text1); font-size: 13px; font-weight: 600; pointer-events: auto; cursor: default; outline: none; touch-action: none; -webkit-user-select: none; user-select: none;
+  transform: translate(var(--toast-swipe-movement-x, 0px), calc(var(--toast-swipe-movement-y, 0px) + var(--s) * (var(--toast-offset-y, 0px) + var(--toast-index, 0) * 8px))); transition: transform 400ms ease, opacity 400ms ease; }
+.toast > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.toast-act { padding-right: 0; }
+.toast button { height: 40px; padding-inline: 16px; border: 0; flex: none; background-color: var(--p-accent); color: var(--p-onColour); font-size: 13px; font-weight: 600; cursor: pointer; }
+.toast button:hover { background-color: var(--p-accentHover); }
+.toast[data-swiping] { transition: none; }
+.toast[data-starting-style], .toast[data-ending-style], .toast[data-limited] { opacity: 0; }
+.toast[data-limited] { pointer-events: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .toast[data-starting-style] { transform: translateY(calc(var(--s) * -100%)); }
+  .toast[data-ending-style] { transform: translate(var(--toast-swipe-movement-x, 0px), calc(var(--toast-swipe-movement-y, 0px) + var(--s) * (var(--toast-offset-y, 0px) + var(--toast-index, 0) * 8px - 100%))); }
+  .toast[data-ending-style][data-swipe-direction="left"] { transform: translate(calc(var(--toast-swipe-movement-x, 0px) - 100%), calc(var(--s) * (var(--toast-offset-y, 0px) + var(--toast-index, 0) * 8px))); }
+  .toast[data-ending-style][data-swipe-direction="right"] { transform: translate(calc(var(--toast-swipe-movement-x, 0px) + 100%), calc(var(--s) * (var(--toast-offset-y, 0px) + var(--toast-index, 0) * 8px))); }
+}
+@media (prefers-reduced-motion: reduce) { .toast { transition-property: opacity; } }
+@media (max-width: 700px) { .toasts { bottom: calc(70px + env(safe-area-inset-bottom)); }
+  body:has([data-sheet="sheet"]) .toasts { --s: 1; top: calc(8px + env(safe-area-inset-top)); bottom: auto; } body:has([data-sheet="sheet"]) .toast { top: 0; bottom: auto; } }
+
+/* a pop up on a phone follows the finger exactly (ui/box.tsx) */
+[data-sheet][data-swiping] { transition-duration: 0s !important; }
+
+/* ---- the edge of something that scrolls: it fades out where there's more, and is sharp where it ends (Linear) ----
+   The scrolling itself drives it, so there's nothing to keep in step. Drawn over the rows in the page's own colour, not as a
+   mask, so words stay as crisp as before. --e is what it sits on, --eg the gap between its rows. Older browsers: no fade. */
+.edge { min-height: 24px !important; }   /* or the fade itself would be taller than a one line list and make it scroll */
+.edge::before, .edge::after { content: ''; display: block; flex: none; position: sticky; z-index: 3; height: 24px; pointer-events: none; opacity: 0; }
+.edge::before { top: 0; margin-bottom: calc(-24px - var(--eg, 0px)); background: linear-gradient(var(--e, var(--p-bg)), transparent); }
+.edge::after { bottom: 0; margin-top: calc(-24px - var(--eg, 0px)); background: linear-gradient(transparent, var(--e, var(--p-bg))); }
+.edge-foot::before { display: none; }
+@supports (animation-timeline: scroll()) {
+  .edge::before, .edge::after { animation: edge linear both; animation-timeline: scroll(); }
+  .edge::before { animation-range: 0 24px; }
+  .edge::after { animation-direction: reverse; animation-range: calc(100% - 24px) 100%; }
+}
+@keyframes edge { from { opacity: 0; } to { opacity: 1; } }
