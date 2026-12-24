@@ -49,13 +49,25 @@ and with the app.
    frame takes longer than 25ms. Half a mark each. (Fast springs cover a fifth in a frame anyway, so it's the step at the turn,
    over and above the biggest step in a normal run.)
 
+If Linear moves something and Prospect just cuts, it's 0 for the whole moment. (Tightened on 24 Dec before anything was built: a hard
+cut was picking up a mark for changing the right thing, which is more than it deserves. On the starting run it costs 2.4 points: 62.5, not 64.9.)
+
 Where Linear does nothing, on purpose, it's 5 if Prospect does nothing and 0 if it moves.
 
 Each moment counts 3 if it happens all day (highlight, press, menus, changing page, next person), 2 if many times a day, 1 if
 now and then. The score is points earned over points possible, out of 100. Linear is 100 by definition.
+
+Every moment is played three times from a fresh page and the middle result counts, so one lucky or unlucky frame doesn't. The
+scorer tests itself first: Linear's own curves have to get full marks, a hard cut none, and the right move at half speed less.
 
 **Not scored**, because Linear's side couldn't be measured fairly: folding a long group in a list, how content appears once it
 has loaded, how a tooltip leaves.
 
 **Your calls.** Where Hayden has asked for something different from Linear it still scores what the rules give it, and the
 report says how many points that costs.
+
+## Scores
+
+| When | Score | What it was |
+|---|---|---|
+| 24 Dec, before | **62.5** | Everything as it was live that evening, after two rounds of motion work |
