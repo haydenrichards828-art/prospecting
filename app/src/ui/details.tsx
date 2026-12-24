@@ -34,7 +34,7 @@ const s = stylex.create({
   err: { fontSize: size.xs, color: color.badText, paddingInline: space.s2, paddingBlock: space.s1 },
   pair: { display: 'flex', flexDirection: 'column', backgroundColor: color.surface },
   row: { display: 'flex' },
-  add: { height: { default: '28px', '@media (max-width: 700px)': '44px' }, display: 'flex', alignItems: 'center', gap: space.s2, paddingInline: space.s4, borderWidth: 0, backgroundColor: { default: color.surface, ':hover': color.hover }, color: color.accentText, fontSize: size.xs, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' },
+  add: { height: '28px', display: 'flex', alignItems: 'center', gap: space.s2, paddingInline: space.s4, borderWidth: 0, backgroundColor: { default: color.surface, ':hover': color.hover }, color: color.accentText, fontSize: size.xs, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' },
   rm: { width: '36px', height: '36px', flexShrink: 0, display: 'grid', placeItems: 'center', borderWidth: 0, backgroundColor: { default: color.bg, ':hover': color.hover }, color: color.text3, cursor: 'pointer' },
   bar: { display: 'flex', gap: space.s1, marginTop: space.s3 },
   sp: { flexGrow: 1 },

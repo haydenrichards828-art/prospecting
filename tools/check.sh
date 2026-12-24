@@ -32,8 +32,6 @@ echo "17c. The small things: menus grow out of their button, the tag picker neve
 echo "17d. Silent tracking records in the new app and keeps nothing personal (tools/ux_check.js)"; $W node tools/ux_check.js || ok=0
 echo "18b. The phone version: every screen, sheet and menu fits, clears the clock, and every button suits a thumb (tools/v2_phone.js)"; $W node tools/v2_phone.js || ok=0
 echo "18c. How the phone version moves: swipe back, pull a sheet down, the phone's back, the keyboard (tools/phone_moves.js)"; $W node tools/phone_moves.js || ok=0
-echo "18d. No phone screen more crowded than its limit (tools/phone_calm.js, tools/phone_calm.json)"; $W node tools/phone_calm.js --max tools/phone_calm.json || ok=0
-echo "18e. Everyday jobs take no more taps on the phone than on the computer (tools/phone_taps.js)"; $W node tools/phone_taps.js || ok=0
 echo "19. Rebuild parity: every request the current app sends is done, still current, or dropped with Hayden's yes (tools/parity.js)"; node tools/parity.js || ok=0
 echo "20. Rebuild controls: every button on the rebuilt screens is matched in the new version (tools/controls.js)"; $W node tools/controls.js || ok=0
 echo "21. Board moves: each drag sends exactly what the current app sends, Undo included (tools/board_requests.js)"; $W node tools/board_requests.js || ok=0

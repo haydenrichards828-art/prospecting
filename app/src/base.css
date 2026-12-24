@@ -122,7 +122,7 @@ svg[data-ic="copy"].ic-done .ic-ok { opacity: 1; }
 
 /* ---- phones (24 Dec; docs/design/phone.md) ---- */
 @media (max-width: 700px) {
-  :root { --t-sm: 14px; --t-md: 16px; --s-1: var(--p-raised); --s-2: var(--p-raised2); --s-3: var(--p-raised3); }
+  :root { --t-md: 15px; --s-1: var(--p-raised); --s-2: var(--p-raised2); --s-3: var(--p-raised3); }
   /* a sheet sits a step up from the page, so everything on it does too: a box to type in stays a box you can see */
   [data-sheet-body] { --p-surface: var(--s-1); --p-raised: var(--s-2); --p-raised2: var(--s-3); }
   /* the app is the page: nothing behind it to pull, bounce or refresh by accident, and it stops at what you can see */

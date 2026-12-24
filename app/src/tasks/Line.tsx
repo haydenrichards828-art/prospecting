@@ -54,8 +54,6 @@ export function StepLine({ f, onOpen, openId }: { f: Flow; onOpen: (id: string) 
     return () => { removeEventListener('pointermove', move); removeEventListener('pointerup', up); }; }, [drag, f, ed]);
   // phones: the handles only show while a template is being built; on a live workflow they were a second column of noise
   const grip = (d: Drag, label: string) => (!narrow || ed.tpl) && <span role="button" tabIndex={-1} aria-label={label} data-tip="Drag to move" {...cx(stylex.props(l.grip), "hv")} onPointerDown={e => { e.preventDefault(); e.stopPropagation(); setDrag(d); }} onClick={e => e.stopPropagation()}><Icon name="menu" px={14} /></span>;
-  const live = narrow && !ed.tpl;   // a phone: no + and no count on every stage, they're in the menu and on the line (25 Dec)
-  useEffect(() => { const f = (e: Event) => { const k = rs.findIndex(r => r.some(x => !finished(x))); setAdding((e as CustomEvent).detail === 'stage' ? rs.length : k < 0 ? Math.max(0, rs.length - 1) : k); }; addEventListener('v2flowadd', f); return () => removeEventListener('v2flowadd', f); });
   const lineAt = (st: number, pos: number) => drag?.kind === 'step' && over?.st === st && over.pos === pos && <i {...stylex.props(l.drop)} />;
   const stageLine = (st: number) => drag?.kind === 'stage' && over?.st === st && <i {...stylex.props(l.drop)} />;
   // every place on the line in order, so the green can be one run from the top
@@ -73,9 +71,9 @@ export function StepLine({ f, onOpen, openId }: { f: Flow; onOpen: (id: string) 
         <div {...cx(stylex.props(l.stage), "hvp")}>
           {naming?.i === i ? <input {...stylex.props(l.stageIn)} autoFocus value={naming.v} maxLength={40} aria-label="Stage name" onChange={e => setNaming({ i, v: e.target.value })} onBlur={() => rename(i, naming.v)} onKeyDown={e => { if (e.key === 'Enter') rename(i, naming.v); if (e.key === 'Escape') setNaming(null); }} />
             : <button data-hit="" {...stylex.props(l.stageName)} data-tip="Rename this stage" onClick={() => r.length && setNaming({ i, v: r.find(x => x.stage)?.stage || '' })}>{r.length ? stageName(r, i) : 'New stage'}</button>}
-          {r.length > 0 && !ed.tpl && !live && (() => { const d = r.filter(finished).length; return <span {...stylex.props(l.count, d === r.length && l.countDone)} aria-label={`${d} of ${r.length} done`}>{d}/{r.length}</span>; })()}
+          {r.length > 0 && !ed.tpl && (() => { const d = r.filter(finished).length; return <span {...stylex.props(l.count, d === r.length && l.countDone)} aria-label={`${d} of ${r.length} done`}>{d}/{r.length}</span>; })()}
           <span {...stylex.props(u.grow)} />
-          {!live && <button data-hit="" {...cx(stylex.props(l.plus), "hv")} aria-label={`Add a step to ${stageName(r, i)}`} data-tip="Add a step" onClick={() => setAdding(i)}><Icon name="plus" px={14} /></button>}
+          <button data-hit="" {...cx(stylex.props(l.plus), "hv")} aria-label={`Add a step to ${stageName(r, i)}`} data-tip="Add a step" onClick={() => setAdding(i)}><Icon name="plus" px={14} /></button>
           {r.length > 0 && rs.length > 1 && grip({ kind: 'stage', i }, `Move ${stageName(r, i)}`)}</div></div>;
       const steps = r.map((x, j) => { const t = tone(f, x);
         return <div key={x.id} data-st={i} data-sp={j} {...stylex.props(l.row, l.rel, drag?.kind === 'step' && drag.id === x.id && l.lifted)}>{lineAt(i, j)}
@@ -88,7 +86,7 @@ export function StepLine({ f, onOpen, openId }: { f: Flow; onOpen: (id: string) 
           onChange={e => setN(e.target.value)} onBlur={() => { if (!n.trim()) setAdding(null); }} onKeyDown={e => { if (e.key === 'Enter') add(i); if (e.key === 'Escape') { setN(''); setAdding(null); } }} /></div></div>;
       return [stageRow, ...steps, adder]; })}
     <div data-st={rs.length} data-sp={-2} {...stylex.props(l.rel)}>{(lineAt(rs.length, 0) || stageLine(rs.length)) && <i {...stylex.props(l.drop)} />}
-      {!live && <button {...stylex.props(l.addStage)} onClick={() => setAdding(rs.length)}><Icon name="plus" px={14} />{drag?.kind === 'step' ? 'Drop here for a new stage' : 'Add a stage'}</button>}</div>
+      <button {...stylex.props(l.addStage)} onClick={() => setAdding(rs.length)}><Icon name="plus" px={14} />{drag?.kind === 'step' ? 'Drop here for a new stage' : 'Add a stage'}</button></div>
   </div>;
 }
 
@@ -145,7 +143,7 @@ const l = stylex.create({
   d_wait: { backgroundColor: color.bg, boxShadow: `inset 0 0 0 2px ${color.text4}` }, d_grey: { backgroundColor: color.text3 },
   node: { width: '20px', height: '20px', borderRadius: '50%', display: 'block', backgroundColor: color.bg, boxShadow: `inset 0 0 0 3px ${color.text3}` },
   nodeDone: { boxShadow: `inset 0 0 0 3px ${color.done}` }, nodeNow: { boxShadow: `inset 0 0 0 3px ${color.text1}` },
-  stage: { display: 'flex', alignItems: 'center', gap: space.s2, minHeight: { default: '40px', '@media (max-width: 700px)': '46px' }, paddingTop: { default: space.s3, '@media (max-width: 700px)': 0 }, paddingLeft: space.s3, paddingRight: space.s2, minWidth: 0, boxShadow: { default: `inset 0 -1px 0 ${color.line}`, '@media (max-width: 700px)': 'none' } },
+  stage: { display: 'flex', alignItems: 'center', gap: space.s2, minHeight: { default: '40px', '@media (max-width: 700px)': '46px' }, paddingTop: { default: space.s3, '@media (max-width: 700px)': 0 }, paddingLeft: space.s3, paddingRight: space.s2, minWidth: 0, boxShadow: `inset 0 -1px 0 ${color.line}` },
   count: { color: color.text3, fontSize: size.xs, fontWeight: 600, fontVariantNumeric: 'tabular-nums' },
   countDone: { color: color.done },
   stageName: { userSelect: 'none', borderWidth: 0, padding: 0, backgroundColor: 'transparent', color: color.text2, fontSize: size.sm, fontWeight: 600, fontFamily: 'inherit', cursor: 'text', whiteSpace: 'nowrap' },
@@ -153,7 +151,7 @@ const l = stylex.create({
   dim: { color: color.text3, fontSize: size.xs, whiteSpace: 'nowrap' },
   plus: { width: { default: '26px', '@media (max-width: 700px)': '44px' }, height: { default: '26px', '@media (max-width: 700px)': '36px' }, display: 'grid', placeItems: 'center', borderWidth: 0, backgroundColor: { default: 'transparent', ':hover': color.hover }, color: color.text3, cursor: 'pointer' },
   // rows sit flat on the page with a thin line under each, like Settings (HAY-114: the filled boxes looked unfinished at rest)
-  block: { display: 'flex', alignItems: 'center', gap: { default: space.s3, '@media (max-width: 700px)': space.s4 }, minHeight: { default: '52px', '@media (max-width: 700px)': '56px' }, paddingBlock: space.s2, paddingLeft: space.s3, paddingRight: { default: space.s2, '@media (max-width: 700px)': 0 }, backgroundColor: { default: 'transparent', ':hover': { default: color.hover, '@media (max-width: 700px)': 'transparent' } }, boxShadow: { default: `inset 0 -1px 0 ${color.line}`, '@media (max-width: 700px)': 'none' }, cursor: 'pointer', outline: 'none', minWidth: 0 },
+  block: { display: 'flex', alignItems: 'center', gap: { default: space.s3, '@media (max-width: 700px)': space.s4 }, minHeight: { default: '52px', '@media (max-width: 700px)': '56px' }, paddingBlock: space.s2, paddingLeft: space.s3, paddingRight: space.s2, backgroundColor: { default: 'transparent', ':hover': color.hover }, boxShadow: `inset 0 -1px 0 ${color.line}`, cursor: 'pointer', outline: 'none', minWidth: 0 },
   blockOn: { backgroundColor: { default: color.selected, ':hover': color.selected } },
   words: { display: 'flex', flexDirection: 'column', gap: '2px', minWidth: 0, flexGrow: 1 },
   name: { fontSize: size.md, fontWeight: 600, color: color.text1, lineHeight: 1.3, overflowWrap: 'anywhere', transition: 'color 220ms ease-out' },

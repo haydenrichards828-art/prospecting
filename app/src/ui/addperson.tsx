@@ -6,8 +6,6 @@ import { DateField } from './datefield';
 import { useEffect, useRef, useState } from 'react';
 import { color, size, space } from '../tokens.stylex';
 import { Icon, Sheet, Tag } from './parts';
-import { Big, BottomSheet, Choice, Choices, Tabs } from './phone';
-import { useNarrow } from './stack';
 import { TimeWheel } from './wheel';
 import { isDemo, send, toast, todayKey, type Raw } from '../live';
 import { apptTxt } from '../pipe';
@@ -43,7 +41,6 @@ export function AddPerson({ kind: k0, side: s0 = 'seller', fill, allTags = [], o
   const [when, setWhen] = useState<string | null>(null), [whenM, setWhenM] = useState<number | null>(null), [date, setDate] = useState('');
   const [fu, setFu] = useState(3), [tf, setTf] = useState(''), [src, setSrc] = useState<string>(fill?.src || ''), [tags, setTags] = useState<string[]>([]), [tag, setTag] = useState('');
   const [max, setMax] = useState(''), [beds, setBeds] = useState<number | null>(null), [subs, setSubs] = useState<string[]>([]), [subQ, setSubQ] = useState('');
-  const narrow = useNarrow(), [rest, setRest] = useState(false);
   const [appt, setAppt] = useState<string | null>(null), [wheel, setWheel] = useState<HTMLElement | null>(null), nameRef = useRef<HTMLInputElement>(null);
   useEffect(() => { setTimeout(() => nameRef.current?.focus(), 60); }, []);
   // the address finds the house in the property register as you type; picking it links them and fills the suburb
@@ -101,15 +98,9 @@ export function AddPerson({ kind: k0, side: s0 = 'seller', fill, allTags = [], o
       onKeyDown={e => { if (e.key === 'Enter' || e.key === ',') { e.preventDefault(); tagAdd(); } else if (e.key === 'Backspace' && !tag && tags.length) setTags(tags.slice(0, -1)); }} />
     <datalist id="ad_tl">{allTags.map(t => <option key={t} value={t} />)}</datalist>
     {tags.length > 0 && <div {...stylex.props(a.chips, a.wrap)}>{tags.map((t, i) => <button key={t} type="button" {...stylex.props(a.tagX)} aria-label={'Remove tag ' + t} onClick={() => setTags(tags.filter((_, j) => j !== i))}><Tag kind="buyer">{t} ×</Tag></button>)}</div>}</div>;
-  // a phone (25 Dec): who they are first, one choice under it, and the rest behind one tap. The button stays at the foot
-  const picks = <T,>(lb: string, items: [T, string][], on: T | null, pick: (v: T) => void) => <Choices label={lb}>{items.map(([v, l]) => <Choice key={String(v)} on={on === v} onClick={() => pick(v)}>{l}</Choice>)}</Choices>;
-  const after = narrow ? picks('Follow up in', FU.map(([l, d]) => [d, l === 'Tomorrow' ? '1 day' : l] as [number, string]), fu, setFu) : null;
-  const moreN = rest || tags.length > 0 || !!note || !!tf ? <><div {...stylex.props(a.two)}>{tfC}{srcC}</div>{tagsC}{noteC}</> : <button type="button" {...stylex.props(a.moreN)} onClick={() => setRest(true)}>Add more</button>;
-  const Shell = narrow ? BottomSheet : Sheet;
-  return <Shell title="Add a person" onClose={onClose} {...(narrow ? { foot: <Big onClick={busy ? undefined : save}>{busy ? 'Adding…' : label}</Big> } : {})}>
-    {narrow ? <div {...stylex.props(a.kindN)}><Tabs label="What are they" at={kind} onPick={setKind} items={KINDS.map(([v, l]) => ({ v, label: l }))} /></div> :
-    <div role="tablist" aria-label="What are they" {...stylex.props(a.kinds)}>{KINDS.map(([k, l, ic]) => <button key={k} role="tab" type="button" aria-selected={k === kind} {...stylex.props(a.kind, k === kind && a.kindOn)} onClick={() => setKind(k)}><Icon name={ic} px={16} /><span>{l}</span></button>)}</div>}
-    {kind === 'lead' && !narrow && <Chips items={[['seller', 'Selling'], ['buyer', 'Buying'], ['both', 'Both']] as ['seller' | 'buyer' | 'both', string][]} on={side} pick={setSide} label="Selling or buying" />}
+  return <Sheet title="Add a person" onClose={onClose}>
+    <div role="tablist" aria-label="What are they" {...stylex.props(a.kinds)}>{KINDS.map(([k, l, ic]) => <button key={k} role="tab" type="button" aria-selected={k === kind} {...stylex.props(a.kind, k === kind && a.kindOn)} onClick={() => setKind(k)}><Icon name={ic} px={16} /><span>{l}</span></button>)}</div>
+    {kind === 'lead' && <Chips items={[['seller', 'Selling'], ['buyer', 'Buying'], ['both', 'Both']] as ['seller' | 'buyer' | 'both', string][]} on={side} pick={setSide} label="Selling or buying" />}
     <div {...stylex.props(a.body)}>
       <Field f="name" err={err}><input ref={nameRef} {...stylex.props(a.input)} autoComplete="off" placeholder="Name" aria-label="Name" value={name} onChange={e => setName(e.target.value)} /></Field>
       <Field f="phone" err={err}><input {...stylex.props(a.input)} inputMode="tel" placeholder="Phone" aria-label="Phone" autoComplete="off" value={phone} onChange={e => setPhone(telTyped(e))} onBlur={() => { const d = phone.replace(/\D/g, ''); if (/^0\d{9}$/.test(d)) setPhone(fmtPh(d)); checkDupe(); }} />
@@ -120,40 +111,34 @@ export function AddPerson({ kind: k0, side: s0 = 'seller', fill, allTags = [], o
             else if (e.key === 'Enter' && hi >= 0) { e.preventDefault(); if (hi < hits.leads.length) { onClose(); onOpenLead(hits.leads[hi].id); } else link(hits.props[hi - hits.leads.length]); } else if (e.key === 'Escape') { e.stopPropagation(); setHits({ props: [], leads: [] }); } }} />
         <div id="ad_hits" role="listbox">{hits.leads.map((l, i) => <button key={'l' + l.id} type="button" {...stylex.props(a.hit, hi === i && a.hitOn)} onClick={() => { onClose(); onOpenLead(l.id); }}><Icon name="lead" /><span>Already a lead: {l.name || l.address}. Open them</span></button>)}
           {hits.props.map((p, i) => <button key={p.id} role="option" type="button" {...stylex.props(a.hit, hi === hits.leads.length + i && a.hitOn)} onClick={() => link(p)}><Icon name="house" /><span><b>{String(p.street_address || '').trim()}, {nice(p.suburb || '')}</b> {p.owner_name || 'Owner not known'}{p.is_lead ? ', already a lead' : ''}</span></button>)}</div></Field>
-      {kind === 'lead' && narrow && <div {...stylex.props(a.gapN)}>{picks('They are', [['seller', 'Selling'], ['buyer', 'Buying'], ['both', 'Both']] as ['seller' | 'buyer' | 'both', string][], side, setSide)}{after}</div>}
-      {kind === 'callback' && narrow && <><div {...stylex.props(a.gapN)}>{picks('Call them back in', LATER.map(([l, m]) => [m, l] as [number, string]), whenM, m => { setWhenM(m); setWhen(monthsAhead(m)); setDate(''); })}</div>
+      {kind === 'callback' && <><div {...stylex.props(a.lab)}><span {...stylex.props(a.labT)}>Call them back in</span><Chips items={LATER.map(([l, m]) => [m, l] as [number, string])} on={whenM} pick={m => { setWhenM(m); setWhen(monthsAhead(m)); setDate(''); }} label="Call them back in" /></div>
         <DateField sx={a.input} onSx={a.linked} future label="Or pick a date" value={date} onChange={v => { setDate(v); setWhen(v ? sydToISO(v + 'T10:00') : null); setWhenM(null); }} />{noteC}</>}
-      {kind === 'callback' && !narrow && <><div {...stylex.props(a.lab)}><span {...stylex.props(a.labT)}>Call them back in</span><Chips items={LATER.map(([l, m]) => [m, l] as [number, string])} on={whenM} pick={m => { setWhenM(m); setWhen(monthsAhead(m)); setDate(''); }} label="Call them back in" /></div>
-        <DateField sx={a.input} onSx={a.linked} future label="Or pick a date" value={date} onChange={v => { setDate(v); setWhen(v ? sydToISO(v + 'T10:00') : null); setWhenM(null); }} />{noteC}</>}
-      {kind === 'lead' && side === 'seller' && narrow && moreN}
-      {kind === 'lead' && side === 'seller' && !narrow && <>{fuC}<div {...stylex.props(a.two)}>{tfC}{srcC}</div>{tagsC}{noteC}</>}
+      {kind === 'lead' && side === 'seller' && <>{fuC}<div {...stylex.props(a.two)}>{tfC}{srcC}</div>{tagsC}{noteC}</>}
       {kind === 'lead' && side !== 'seller' && <><div {...stylex.props(a.two)}><input {...stylex.props(a.input)} inputMode="decimal" placeholder="Budget up to" aria-label="Budget up to, like 900k" value={max} onChange={e => setMax(e.target.value)} />
           <div {...stylex.props(a.field)}><input {...stylex.props(a.input)} placeholder="Suburbs they want" aria-label="Suburbs they want" autoComplete="off" value={subQ} onChange={e => setSubQ(e.target.value)} />
             {subQ.trim() && <div>{SUBURBS.filter(x => x.toLowerCase().includes(subQ.trim().toLowerCase()) && !subs.includes(x)).slice(0, 5).map(x => <button key={x} type="button" {...stylex.props(a.hit)} onClick={() => { setSubs([...subs, x]); setSubQ(''); }}>{x}</button>)}</div>}
             {subs.length > 0 && <div {...stylex.props(a.chips, a.wrap)}>{subs.map(x => <button key={x} type="button" {...stylex.props(a.tagX)} onClick={() => setSubs(subs.filter(y => y !== x))}><Tag kind="buyer">{x} ×</Tag></button>)}</div>}</div></div>
-        {narrow ? <div {...stylex.props(a.gapN)}>{picks('Bedrooms', [[1, '1+'], [2, '2+'], [3, '3+'], [4, '4+']] as [number, string][], beds, v => setBeds(beds === v ? null : v))}</div> : <div {...stylex.props(a.lab)}><span {...stylex.props(a.labT)}>Bedrooms</span><Chips items={[[1, '1+'], [2, '2+'], [3, '3+'], [4, '4+']] as [number, string][]} on={beds} pick={v => setBeds(beds === v ? null : v)} label="Bedrooms" /></div>}
-        {narrow ? moreN : <>{fuC}<div {...stylex.props(a.two)}>{tfC}{srcC}</div>{tagsC}{noteC}</>}</>}
+        <div {...stylex.props(a.lab)}><span {...stylex.props(a.labT)}>Bedrooms</span><Chips items={[[1, '1+'], [2, '2+'], [3, '3+'], [4, '4+']] as [number, string][]} on={beds} pick={v => setBeds(beds === v ? null : v)} label="Bedrooms" /></div>
+        {fuC}<div {...stylex.props(a.two)}>{tfC}{srcC}</div>{tagsC}{noteC}</>}
       {kind === 'appraisal' && <><button type="button" {...stylex.props(a.input, a.whenBtn)} onClick={e => setWheel(e.currentTarget)}><Icon name="cal" /><span>{appt ? apptTxt(appt) : 'When'}</span></button>{srcC}</>}
       {(kind === 'listed' || kind === 'sold') && srcC}
-      {!narrow && <button type="button" {...stylex.props(a.go)} disabled={busy} onClick={save}>{busy ? 'Adding…' : label}</button>}
+      <button type="button" {...stylex.props(a.go)} disabled={busy} onClick={save}>{busy ? 'Adding…' : label}</button>
     </div>
     {wheel && <TimeWheel at={wheel} title="Appraisal" iso={appt || undefined} label="Set" onClose={() => setWheel(null)} onGo={v => { setAppt(v); setWheel(null); }} onSkip={() => { setAppt(null); setWheel(null); }} />}
-  </Shell>;
+  </Sheet>;
 }
 
 const a = stylex.create({
   kinds: { display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: '2px' },
   kind: { height: '56px', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: space.s1, borderWidth: 0, backgroundColor: { default: color.surface, ':hover': color.hover }, color: color.text2, fontSize: size.xs, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' },
   kindOn: { backgroundColor: { default: color.accent, ':hover': color.accent }, color: color.onColour },
-  kindN: { marginInline: '-16px', marginBottom: space.s3 }, gapN: { paddingTop: space.s3 },
-  moreN: { alignSelf: 'flex-start', height: '44px', padding: 0, borderWidth: 0, backgroundColor: 'transparent', color: color.accentText, fontFamily: 'inherit', fontSize: size.md, fontWeight: 500, cursor: 'pointer' },
-  body: { display: 'flex', flexDirection: 'column', gap: { default: '2px', '@media (max-width: 700px)': space.s3 } },
+  body: { display: 'flex', flexDirection: 'column', gap: '2px' },
   field: { display: 'flex', flexDirection: 'column', gap: '2px' },
-  input: { height: { default: '44px', '@media (max-width: 700px)': '48px' }, paddingInline: space.s4, borderWidth: 0, outline: 'none', backgroundColor: color.surface, boxShadow: { default: 'none', ':focus': `inset 3px 0 0 ${color.accent}` }, color: color.text1, fontSize: size.md, fontFamily: 'inherit', colorScheme: 'dark', width: '100%' },
+  input: { height: '44px', paddingInline: space.s4, borderWidth: 0, outline: 'none', backgroundColor: color.surface, boxShadow: { default: 'none', ':focus': `inset 3px 0 0 ${color.accent}` }, color: color.text1, fontSize: size.md, fontFamily: 'inherit', colorScheme: 'dark', width: '100%' },
   linked: { boxShadow: `inset 3px 0 0 ${color.win}` },
   select: { cursor: 'pointer' },
   note: { height: 'auto', minHeight: '44px', paddingBlock: space.s3, resize: 'none', fieldSizing: 'content', maxHeight: '160px', lineHeight: 1.45 },
-  two: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: { default: '2px', '@media (max-width: 700px)': space.s3 } },
+  two: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '2px' },
   lab: { display: 'flex', flexDirection: 'column', gap: '2px' },
   labT: { fontSize: size.xs, color: color.text3, paddingInline: space.s4, paddingTop: space.s3 },
   chips: { display: 'flex', gap: '2px' }, wrap: { flexWrap: 'wrap' },

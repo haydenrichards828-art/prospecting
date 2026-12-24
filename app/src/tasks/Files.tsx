@@ -56,7 +56,7 @@ const s = stylex.create({
   count: { fontSize: size.xs, color: color.text3 },
   grow: { flexGrow: 1 },
   add: { width: '28px', height: '28px', display: 'grid', placeItems: 'center', borderWidth: 0, padding: 0, backgroundColor: { default: 'transparent', ':hover': color.hover, ':active': color.raised2 }, color: { default: color.text3, ':hover': color.text1 }, cursor: 'pointer', outline: { default: 'none', ':focus-visible': `2px solid ${color.accent}` } },
-  row: { display: 'flex', alignItems: 'center', gap: space.s3, minHeight: { default: '40px', '@media (max-width: 700px)': '48px' }, minWidth: 0, borderWidth: 0, borderBottomWidth: { default: '1px', '@media (max-width: 700px)': 0 }, borderBottomStyle: 'solid', borderBottomColor: color.line, padding: 0, backgroundColor: 'transparent', color: color.text1, fontFamily: 'inherit', textAlign: 'left' },
+  row: { display: 'flex', alignItems: 'center', gap: space.s3, minHeight: { default: '40px', '@media (max-width: 700px)': '48px' }, minWidth: 0, borderWidth: 0, borderBottomWidth: '1px', borderBottomStyle: 'solid', borderBottomColor: color.line, padding: 0, backgroundColor: 'transparent', color: color.text1, fontFamily: 'inherit', textAlign: 'left' },
   open: { display: 'flex', alignItems: 'center', gap: space.s3, flexGrow: 1, minWidth: 0, height: { default: '40px', '@media (max-width: 700px)': '48px' }, padding: 0, borderWidth: 0, backgroundColor: { default: 'transparent', ':hover': color.hover, ':active': color.raised2 }, color: color.text1, fontFamily: 'inherit', textAlign: 'left', cursor: 'pointer', outline: { default: 'none', ':focus-visible': `2px solid ${color.accent}` } },
   moreRow: { cursor: 'pointer', backgroundColor: { default: 'transparent', ':hover': color.hover, ':active': color.raised2 }, outline: { default: 'none', ':focus-visible': `2px solid ${color.accent}` } },
   busyRow: { color: color.text3 },
@@ -69,7 +69,7 @@ const s = stylex.create({
   moreName: { color: color.text2, fontWeight: 500 },
   addName: { color: color.text3, fontWeight: 400 },
   // 14 Dec: the same small outlined square as the checklist's add row
-  addPad: { minHeight: { default: '36px', '@media (max-width: 700px)': '48px' }, gap: { default: space.s3, '@media (max-width: 700px)': space.s4 }, paddingInline: { default: space.s2, '@media (max-width: 700px)': 0 }, borderTopWidth: { default: '1px', '@media (max-width: 700px)': 0 }, borderTopStyle: 'solid', borderTopColor: color.line },
+  addPad: { minHeight: { default: '36px', '@media (max-width: 700px)': '48px' }, gap: { default: space.s3, '@media (max-width: 700px)': space.s4 }, paddingInline: { default: space.s2, '@media (max-width: 700px)': 0 }, borderTopWidth: '1px', borderTopStyle: 'solid', borderTopColor: color.line },
   addBox: { width: { default: '18px', '@media (max-width: 700px)': '22px' }, height: { default: '18px', '@media (max-width: 700px)': '22px' }, flexShrink: 0, display: 'grid', placeItems: 'center', borderRadius: 0, boxShadow: `inset 0 0 0 1.5px ${color.line}`, color: color.text3 },
   need: { fontSize: size.xs, fontWeight: 600, color: color.warnText, paddingRight: space.s2 },
   meta: { flexShrink: 0, fontSize: size.xs, color: color.text3, whiteSpace: 'pre', paddingRight: space.s2 },

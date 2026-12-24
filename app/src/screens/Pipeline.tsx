@@ -9,7 +9,7 @@ import * as stylex from '@stylexjs/stylex';
 import { useState } from 'react';
 import { color, size, space } from '../tokens.stylex';
 import { GroupBar, Panel, PanelTop, Empty, useAsk, ToolButton, Menu, toggleFull, usePanelSize, useNarrow } from '../ui/parts';
-import { Detail, Details, PhoneMenu, PRow } from '../ui/phone';
+import { PRow } from '../ui/phone';
 import { DealBlock, PLAB } from '../ui/deal';
 import { TimeWheel } from '../ui/wheel';
 import { openAdd } from '../ui/addperson';
@@ -53,7 +53,7 @@ export function PipelineList({ stage, store, pick, setPick }: { stage: 'appraisa
   const what = stage === 'appraisal' ? 'Appraisal' : stage === 'listed' ? 'Listing' : 'Sale';
   const row = (x: Raw) => { const [nx, nw, nc] = nextOf(x), b = bucket(x), on = pick.deal === x.property_id, since = day(x[PST[x.stage]?.[2]] || x.updated_at);
     if (narrow) return <PRow key={x.property_id} row={`deal-${x.property_id}${x.lead_id ? ' lead-' + x.lead_id : ''}`} name={pName(x) || 'Owner unknown'} sub={[x.street_address, x.suburb].filter(Boolean).join(', ')} on={on} onClick={() => open(x)}
-      right={stage === 'sold' ? since : nx} end={stage === 'sold' || b === 0 && nw === 'Overdue' ? undefined : <span {...stylex.props(p.when, nc === 'td' && p.todayT)}>{nw}</span>} />;
+      right={stage === 'sold' ? since : <span {...stylex.props(p.do)}>{nx}</span>} end={stage === 'sold' || b === 0 && nw === 'Overdue' ? undefined : <span {...stylex.props(p.when, nc === 'td' && p.todayT)}>{nw}</span>} />;
     return <button key={x.property_id} data-row={`deal-${x.property_id}${x.lead_id ? ' lead-' + x.lead_id : ''}`} {...stylex.props(p.row, cols, on && p.on, stage !== 'sold' && b === 0 && p.lateEdge, stage !== 'sold' && b === 1 && p.todayEdge)} onClick={() => open(x)}>
       <span {...stylex.props(p.who)}><b {...stylex.props(p.cell)}>{pName(x) || 'Owner unknown'}</b><span {...stylex.props(p.cell, p.dim, p.phoneOnly)}>{x.street_address || x.suburb || ''}</span></span><span {...stylex.props(p.cell, p.dim, p.wide)}>{[x.street_address, x.suburb].filter(Boolean).join(', ')}</span>
       {hasNote && <span {...stylex.props(p.cell, p.dim, p.wide)} data-tip={x.notes || ''}>{x.notes || ''}</span>}
@@ -86,12 +86,9 @@ export function DealPanel({ x, store, onClose, onLead, page }: { x: Raw; store: 
     <PanelTop noClose={page} name={name} role="Seller" status={PLAB[x.stage] || x.stage} statusColor="var(--p-text3)" address={[x.street_address, x.suburb].filter(Boolean).join(', ')} spoke={x.value_est ? 'Worth ' + money2(+x.value_est) : ''} phone={ph ? fmtPh(ph) : ''} onClose={onClose}
       tools={<>{!page && !narrow && <ToolButton icon={full ? 'shrink' : 'grow'} label={full ? 'Make smaller' : 'Full screen'} menu={false} onClick={toggleFull} />}<ToolButton icon="more" label="More" onClick={setMore} /></>} />
     <DealBlock x={x} onBook={setWheel} />
-    {narrow && x.value_est && <Details><Detail label="Worth" value={money2(+x.value_est)} /></Details>}
     <LeadTasks address={[x.street_address, x.suburb].filter(Boolean).join(', ')} property_id={x.property_id ?? null} />
     {/* the Person buttons moved into the ⋯ menu at the top, like a lead's panel (Hayden, 14 Dec) */}
-    {more && narrow && <PhoneMenu label="More" items={[{ v: 'text', label: 'Send info', icon: 'msg' }, { v: 'lead', label: 'Make a lead', icon: 'lead' }, { v: 'task', label: 'Start a task', icon: 'check' }, { v: 'del', label: 'Delete', icon: 'bin', bad: true }]} onClose={() => setMore(null)}
-      onPick={v => { setMore(null); if (v === 'task') dispatchEvent(new Event('v2starttask')); else if (v === 'text') openText({ name: pName(x) || '', phone: x.lead_phone || x.phone || '', property_id: x.property_id, lead_id: x.lead_id || null }); else if (v === 'lead') makeLead(); else del(); }} />}
-    {more && !narrow && <Menu at={more} items={[{ v: 'text', label: 'Text them' }, { v: 'lead', label: 'Make a lead' }, { v: 'del', label: 'Delete' }]} onClose={() => setMore(null)}
+    {more && <Menu at={more} items={[{ v: 'text', label: 'Text them' }, { v: 'lead', label: 'Make a lead' }, { v: 'del', label: 'Delete' }]} onClose={() => setMore(null)}
       onPick={v => { setMore(null); if (v === 'text') openText({ name: pName(x) || '', phone: x.lead_phone || x.phone || '', property_id: x.property_id, lead_id: x.lead_id || null }); else if (v === 'lead') makeLead(); else del(); }} />}
     {wheel && <TimeWheel at={wheel} title="Appraisal time" iso={x.appt_at} label="Save" onClose={() => setWheel(null)} onGo={v => setAppt(v)} onSkip={() => setWheel(null)} />}
     {askNode}

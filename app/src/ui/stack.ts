@@ -62,23 +62,6 @@ export function swipeAway(el: HTMLElement, dim: () => HTMLElement | null, onGone
   return () => { el.removeEventListener('touchstart', start); el.removeEventListener('touchmove', move); el.removeEventListener('touchend', end); el.removeEventListener('touchcancel', end); };
 }
 
-// ---- swipe between the lists of one screen (Leads, Appraisals, Listings, Sold) ----
-// The list follows your finger; past a quarter of the way, or a flick, the next one comes in behind it. At either end it gives
-// a little and comes back.
-export function swipeSides(el: HTMLElement, can: (d: 1 | -1) => boolean, go: (d: 1 | -1) => void) {
-  let x0 = 0, y0 = 0, t0 = 0, dx = 0, on = false, off = true; const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const start = (e: TouchEvent) => { off = e.touches.length > 1 || sideways(e.target, el); x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; on = false; dx = 0; };
-  const move = (e: TouchEvent) => { if (off) return; const x = e.touches[0].clientX - x0, y = e.touches[0].clientY - y0;
-    if (!on) { if (Math.abs(x) < 10 && Math.abs(y) < 10) return; if (Math.abs(x) < Math.abs(y) * 1.6) { off = true; return; } on = true; t0 = performance.now(); x0 += x; return; }
-    dx = can(x < 0 ? 1 : -1) ? x : x * 0.2; el.style.transform = `translateX(${dx}px)`; };
-  const end = () => { if (off || !on) return; on = false; off = true; const w = el.offsetWidth, d = dx < 0 ? 1 : -1 as 1 | -1, v = Math.abs(dx) / Math.max(1, performance.now() - t0), pass = can(d) && (Math.abs(dx) > w / 4 || (v > 0.4 && Math.abs(dx) > 24)), from = dx;
-    const run = (a: Keyframe[], ms: number) => el.animate(a, { duration: calm() ? 1 : ms, easing: GLIDE });
-    el.style.transform = ''; if (!pass) { run([{ transform: `translateX(${from}px)` }, { transform: 'none' }], 240); return; }
-    const a = run([{ transform: `translateX(${from}px)` }, { transform: `translateX(${-d * w}px)` }], 130); el.style.visibility = ''; a.onfinish = () => { go(d); el.scrollTop = 0; run([{ transform: `translateX(${d * 60}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }], 200); }; };
-  el.addEventListener('touchstart', start, { passive: true }); el.addEventListener('touchmove', move, { passive: true }); el.addEventListener('touchend', end); el.addEventListener('touchcancel', end);
-  return () => { el.removeEventListener('touchstart', start); el.removeEventListener('touchmove', move); el.removeEventListener('touchend', end); el.removeEventListener('touchcancel', end); };
-}
-
 // ---- the keyboard ----
 // --app is the height you can see. An iPhone doesn't shrink the page for its keyboard, it slides the page up behind it, so
 // the page is made that height instead and put back at the top. data-kb is on while the keyboard is up.
