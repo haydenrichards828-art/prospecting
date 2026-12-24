@@ -109,7 +109,7 @@ const s = stylex.create({
   dim: { color: color.text2, fontSize: size.sm },
   prog: { display: 'flex', flexDirection: 'column', gap: space.s2, padding: space.s4, backgroundColor: color.surface },
   pl: { display: 'flex', alignItems: 'baseline', gap: space.s3, minWidth: 0 },
-  bar: { height: '6px', backgroundColor: color.raised2, overflow: 'hidden' }, fill: { display: 'block', height: '100%', backgroundColor: color.accent, transitionProperty: 'width', transitionDuration: '200ms' },
+  bar: { height: '6px', backgroundColor: color.raised2, overflow: 'hidden' }, fill: { display: 'block', height: '100%', backgroundColor: color.accent, transition: 'width 220ms cubic-bezier(0.32, 0.72, 0, 1)' },
   res: { display: 'flex', alignItems: 'flex-start', gap: space.s3, padding: space.s4, backgroundColor: color.surface, boxShadow: `inset 3px 0 0 ${color.done}` },
   ok: { width: '28px', height: '28px', display: 'grid', placeItems: 'center', backgroundColor: color.done, color: color.onColour, flexShrink: 0 },
   big: { fontSize: size.xl },

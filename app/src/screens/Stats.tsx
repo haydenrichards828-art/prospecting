@@ -1,4 +1,5 @@
-// Stats (js/13-stats.js, js/64 the numbers roll and the blocks fill in): one screen. Call results across the top double
+// Stats (js/13-stats.js): one screen. The numbers and blocks are there at once (24 Dec: they counted up from nothing for
+// 300ms, so the one thing you came to read couldn't be read). Call results across the top double
 // as the key to the blocks, one block per call coloured by how far it got, filled towards the period's goal. Phone time
 // and best time to call (every call ever) underneath, appraisals by suburb beside them. Data: the boot function, stats.
 import { cachedRead, readNow } from '../reads';
@@ -56,33 +57,20 @@ async function loadAll() { const b = today();
 const hm = (s: number) => { const m = Math.round((+s || 0) / 60); return m >= 600 ? Math.round(m / 60) + 'h' : m >= 60 ? Math.floor(m / 60) + 'h ' + (m % 60 ? m % 60 + 'm' : '') : m + 'm'; };
 const pc = (a: number, b: number) => b ? Math.round(a / b * 100) : 0;
 const hl = (h: number) => (h % 12 || 12) + (h < 12 ? 'am' : 'pm');
-const ease = (p: number) => 1 - Math.pow(1 - p, 3);
-const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-// a number that rolls from the last one shown to the new one (js/64)
-const shown: Record<string, number> = {};
-function Roll({ k, v }: { k: string; v: number }) {
-  const [n, setN] = useState(shown[k] ?? 0);
-  useEffect(() => { const from = shown[k] ?? 0; shown[k] = v; if (reduce() || from === v) { setN(v); return; } const t0 = performance.now(), d = Math.abs(v - from) > 3 ? 300 : 200; let raf = 0;
-    const f = (now: number) => { const p = Math.min(1, (now - t0) / d); setN(Math.round(from + (v - from) * ease(p))); if (p < 1) raf = requestAnimationFrame(f); }; raf = requestAnimationFrame(f); return () => cancelAnimationFrame(raf); }, [k, v]);
-  return <>{n.toLocaleString('en-AU')}</>;
-}
-
-// one block per call towards the goal, filled in order over 300ms
+// one block per call towards the goal
 function Blocks({ d }: { d: Raw }) {
   const ref = useRef<HTMLCanvasElement>(null);
-  useEffect(() => { const c = ref.current; if (!c) return; let raf = 0;
+  useEffect(() => { const c = ref.current; if (!c) return;
     const draw = (mix: Raw) => { const box = c.parentElement!, W = box.clientWidth, H = box.clientHeight; if (!W || !H) return; const N = d.calls || 0, n = Math.max(d.goal || 0, N, 1), dpr = devicePixelRatio || 1;
       c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); c.style.width = W + 'px'; c.style.height = H + 'px'; const x = c.getContext('2d')!; x.scale(dpr, dpr); const cs = getComputedStyle(document.documentElement);
       const col = Object.fromEntries(K.map(([key, , v]) => [key, cs.getPropertyValue(v).trim()])), empty = cs.getPropertyValue('--p-surface').trim();
       const cols = Math.max(1, Math.round(Math.sqrt(n * W / H))), rows = Math.ceil(n / cols), cw = W / cols, ch = H / rows, g = cw > 8 ? 2 : cw > 4 ? 1 : .6;
       const seq: string[] = []; K.forEach(([key]) => { for (let i = 0; i < (mix[key] || 0); i++) seq.push(col[key]); });
       for (let i = 0; i < n; i++) { const r = Math.floor(i / cols), k2 = i % cols; x.fillStyle = seq[i] || empty; x.fillRect(k2 * cw, r * ch, Math.max(.8, cw - g), Math.max(.8, ch - g)); } };
-    const N = d.calls || 0, n = Math.max(d.goal || 0, N, 1), mix = d.mix || {};
-    if (reduce() || !N || n > 3000) draw(mix);
-    else { const t0 = performance.now(), f = (now: number) => { const p = Math.min(1, (now - t0) / 300); let left = Math.round(N * ease(p)); const m: Raw = {}; for (const [key] of K) { const v = Math.min(mix[key] || 0, left); m[key] = v; left -= v; } draw(m); if (p < 1) raf = requestAnimationFrame(f); }; raf = requestAnimationFrame(f); }
+    const mix = d.mix || {}; draw(mix);
     let t = 0; const rz = () => { clearTimeout(t); t = window.setTimeout(() => draw(mix), 120); }; addEventListener('resize', rz);
-    return () => { cancelAnimationFrame(raf); removeEventListener('resize', rz); }; }, [d]);
+    return () => { clearTimeout(t); removeEventListener('resize', rz); }; }, [d]);
   return <div {...stylex.props(s.dots)}><canvas ref={ref} {...stylex.props(s.cv)} role="img" aria-label={`${d.calls || 0} calls of ${d.goal || 0}`} /></div>;
 }
 
@@ -108,8 +96,8 @@ export function StatsScreen() {
       <div {...stylex.props(s.nav)}><button {...stylex.props(s.arrow)} onClick={() => setOff(off - 1)} aria-label={'Previous ' + per}><Icon name="back" px={16} /></button><b {...stylex.props(s.lab)}>{label(per, a, b)}</b>
         <button {...stylex.props(s.arrow)} onClick={() => off < 0 && setOff(off + 1)} disabled={off >= 0} aria-label={'Next ' + per}><Icon name="chev" px={16} /></button></div>
       <div role="tablist" {...stylex.props(s.seg)}>{PERS.map(p => <button key={p} role="tab" aria-selected={p === per} {...stylex.props(s.sg, p === per && s.sgOn)} onClick={() => pick(p)}>{p[0].toUpperCase() + p.slice(1)}</button>)}</div></div>
-    <div {...stylex.props(s.res)}>{K.map(([key, l, v]) => <div key={key} {...stylex.props(s.rc)} style={{ boxShadow: `inset 3px 0 0 var(${v})` }}><span {...stylex.props(s.dim)}>{l}</span><b {...stylex.props(s.big)}><Roll k={l} v={mix[key] || 0} /><small {...stylex.props(s.pc)}>{pc(mix[key] || 0, N)}%</small></b></div>)}
-      <div {...stylex.props(s.tot)}><span {...stylex.props(s.dim)}>Calls</span><b {...stylex.props(s.big)}><Roll k="Calls" v={N} /><small {...stylex.props(s.pc)}>of {goal.toLocaleString('en-AU')}</small></b></div></div>
+    <div {...stylex.props(s.res)}>{K.map(([key, l, v]) => <div key={key} {...stylex.props(s.rc)} style={{ boxShadow: `inset 3px 0 0 var(${v})` }}><span {...stylex.props(s.dim)}>{l}</span><b {...stylex.props(s.big)}>{(mix[key] || 0).toLocaleString('en-AU')}<small {...stylex.props(s.pc)}>{pc(mix[key] || 0, N)}%</small></b></div>)}
+      <div {...stylex.props(s.tot)}><span {...stylex.props(s.dim)}>Calls</span><b {...stylex.props(s.big)}>{N.toLocaleString('en-AU')}<small {...stylex.props(s.pc)}>of {goal.toLocaleString('en-AU')}</small></b></div></div>
     <Blocks d={d} />
     <div {...stylex.props(s.bottom)}>
       <div {...stylex.props(s.col)}>

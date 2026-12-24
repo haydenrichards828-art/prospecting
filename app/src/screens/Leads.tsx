@@ -8,6 +8,7 @@ import { useContext, useEffect, useState } from 'react';
 import { useLF, lfCount, lfMatch, clearLF, setLF, LF } from '../leadfilter';
 import { FilterPop } from '../ui/pickers';
 import { HeadButton } from '../ui/parts';
+import { flow } from '../ui/motion';
 import * as stylex from '@stylexjs/stylex';
 import { color, size, space } from '../tokens.stylex';
 import { type LeadStore, type Raw, toast, isDemo } from '../live';
@@ -205,13 +206,13 @@ export function LeadPanel({ l, store, onClose: close, ctx, onOpen, page }: { l: 
     if (!isDemo() && (dl || !store?.raw(l.id))) {
       // 14 Dec: gone at once while the server is asked; back with a message if it says no
       const keys = [`lead-${l.id}`, dl && `deal-${dl.property_id}`], req = dl ? send('delete_pipeline', { property_id: dl.property_id, with_lead: true }) : send('delete_lead', { id: l.id });
-      close(); await new Promise(r => setTimeout(r, 260));
+      close(); await new Promise(r => setTimeout(r, 120));
       let r: Raw; try { r = await departing(keys, req); } catch (e) { toast("Couldn't delete. " + (e as Error).message); return; }
       loadPipe(); store?.refresh();
       toast(`${l.name} deleted`, { label: 'Undo', run: async () => { try { await send('restore_trash', { id: r.trash_id }); loadPipe(); store?.refresh(); animateIn(keys); toast('Brought back'); } catch (e) { toast("Couldn't bring it back. " + (e as Error).message); } } });
       return; }
     // the panel shuts first (without the follow up question) so the row is in view while it leaves
-    close(); await new Promise(r => setTimeout(r, 260)); await store?.remove(l.id, l.name); }
+    close(); await new Promise(r => setTimeout(r, 120)); await store?.remove(l.id, l.name); }
   const stage = STAGES.find(x => x[0] === (l.stage || 'Lead')) || STAGES[0];
   function pickStage(v: string) { setMenu(null); if (v === (l.stage || 'Lead')) return;
     // no home linked: the current app opens the add a home form first (js/90-one-stage.js); that form isn't rebuilt yet
@@ -305,10 +306,10 @@ export function LeadsList({ leads, open, setOpen }: { leads: Lead[]; open: numbe
   useLF(); const fl = lfCount() ? leads.filter(lfMatch) : leads;
   const groups = GROUPS.map(([g]) => { const rows = fl.filter(l => l.group === g); return { g, rows, n: rows.length, open: !shut[g] }; }).filter(x => x.n);
   if (!groups.length) return lfCount() ? <Empty line="No leads match" action="Clear filters" onClick={clearLF} /> : <Empty line="No leads yet" action="Add a lead" />;
-  return <div>
+  return <div ref={flow}>
     <LeadHead wide={wide} />
     {groups.map(x => { const [, edge, hot] = GROUPS.find(y => y[0] === x.g)!;
-      return <div key={x.g}>
+      return <div key={x.g} ref={flow}>
         <GroupBar name={x.g} n={x.n} edge={edge} hot={hot} shut={!x.open} onToggle={() => setShut({ ...shut, [x.g]: x.open })} />
         {x.open && x.rows.map(l => <LeadRow key={l.id} row={`lead-${l.id}`} d={rowData(l)} edge={edge} wide={wide} on={open === l.id} onClick={() => setOpen(open === l.id ? null : l.id)} />)}
       </div>; })}

@@ -46,7 +46,7 @@ Prospect is a calling and pipeline tool for one real estate prospector (Marlowe,
 | Icons | Tabler icon font (101 uses) and custom inline SVG ic2 (74) | two icon sets |
 | Breakpoints | 899, 900, 901, 1000, 1250, 760, 640, 600, 380, height 700 | ten breakpoints |
 | Code structure | index.html (old UI) with v2.js layered on top through 59 function wrappers | |
-| Motion | speeds .1s, .15s, .2s, .25s, .3s; curves ease, ease-out, ease-in, cubic-bezier(.2,.8,.2,1); only transform, opacity, filter and colours move | tools/motion_check.js scores it out of 100 (HAY-62) |
+| Motion | new version: docs/design/motion.md (all of it lives in app/src/ui/motion.ts). Old version: speeds .1s to .3s, only transform, opacity, filter and colours move | new: tools/micro_check.js; old: tools/motion_check.js scores it out of 100 (HAY-62) |
 
 ## Stack
 
@@ -157,7 +157,7 @@ Hayden named Linear as the reference ("amazing UI and animations, very thoughtfu
 - **Colour dictionary** (`KIT.COLOUR`): main and selected blue, overdue and danger red, today light blue, done green, waiting amber, the five call result colours, and the nine stage colours from the organisation standard. Everything else is grey.
 - **Stage icon**: removed 11 Dec. Hayden saw the ring on the pipeline rows and said get rid of it. Don't show a stage as an icon.
 - **States**: hover, pressed (scales to 0.97), keyboard focus ring, disabled, busy (a slow spinner, about 2 seconds a turn, the speed that feels shortest to wait for), done (green with a tick).
-- **Motion tokens**: 120ms colour changes, 180ms menus and toasts, 240ms side panels, one ease-out curve, only transform and opacity move, exits faster than entrances, nothing animates on logging a call or switching tabs, reduced motion keeps only fades. Durations follow the common convention (ui-evidence: 100 to 300ms for UI), not a measured optimum.
+- **Motion** (rewritten 24 Dec, Hayden: like Linear, and never for the sake of it): an animation has to show something a hard cut wouldn't. Highlights arrive at once and fade over 150ms, pop ups 160 to 180ms in and 150ms out, panels 220ms, lists close and open like a drawer in 220ms. Nothing moves on logging a call, changing page, stepping through people, sorting, or by itself. Rules, numbers and what was cut: docs/design/motion.md.
 - **New parts**: chip, menu (key on the right, tick on the current choice), toast with one action, selection bar.
 - **Never list**: on kit.html and in taste.md.
 - **New gallery measures**: AI look (gradients, soft shadows under in-page things, ALL CAPS, arrows on links), loose edges (text lining up with nothing), off grid spacing, icon sizes. The gate fails on any rise. First findings: the call screen's empty photo box is a gradient placeholder and uses 7 icon sizes; Add a person (pipeline) has 32 loose edges; Stats 27.

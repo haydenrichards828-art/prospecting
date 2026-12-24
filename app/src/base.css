@@ -4,6 +4,23 @@ body{font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;f
 *{box-sizing:border-box}
 button{font:inherit;color:inherit}
 
+/* 24 Dec: every button, link and row answers the same way, and no part sets its own (ui/motion.ts has the whole system).
+   Linear's rule: a highlight arrives at once and leaves softly. Pressing gives by about 4px whatever the size (--press is
+   worked out from the width as the finger lands; a full width row only lights), quick to go down, slower to come back.
+   Hover rules are for a mouse only: the build wraps every :hover in @media (hover: hover) (vite.config.ts), because a
+   phone leaves the last thing tapped lit. */
+html { -webkit-tap-highlight-color: transparent; }
+:where(button, a, summary, [role="button"], [role="menuitem"], [role="menuitemradio"], [role="menuitemcheckbox"], [role="option"], [role="tab"], [role="radio"], [role="switch"], [data-lit]) {
+  transition: background-color 150ms ease-out, color 150ms ease-out, opacity 150ms ease-out, filter 150ms ease-out, box-shadow 150ms ease-out, scale 200ms cubic-bezier(0.23, 1, 0.32, 1); }
+:where(button, a, summary, [role="button"], [role="menuitem"], [role="menuitemradio"], [role="menuitemcheckbox"], [role="option"], [role="tab"], [role="radio"], [role="switch"], [data-lit]):where(:hover, :focus-visible, [data-press], [data-highlighted], [aria-selected="true"], [aria-pressed="true"], [aria-checked="true"], [aria-current]:not([aria-current="false"])) {
+  transition-duration: 0s, 0s, 0s, 0s, 0s, 200ms; }
+/* data-press is put on the one control under the finger (ui/motion.ts), so a button inside a row doesn't press the row too,
+   and even the quickest tap is seen */
+[data-press="lit"] { background-image: linear-gradient(color-mix(in srgb, var(--p-text1) 7%, transparent) 0 0); }
+@media (prefers-reduced-motion: no-preference) { [data-press] { scale: var(--press, 0.97); transition-duration: 0s, 0s, 0s, 0s, 0s, 70ms; } }
+
+[data-press] [data-fill] { background-color: var(--p-done) !important; color: var(--p-onColour) !important; }
+
 /* card drop map: popups and markers are made outside React (src/drops/map.ts) */
 .maplibregl-popup-content { background: var(--p-raised); color: var(--p-text1); border-radius: 0; padding: 12px; font: 14px/1.4 inherit; box-shadow: 0 8px 24px var(--p-shade); }
 .maplibregl-popup-anchor-top .maplibregl-popup-tip, .maplibregl-popup-anchor-top-left .maplibregl-popup-tip, .maplibregl-popup-anchor-top-right .maplibregl-popup-tip { border-bottom-color: var(--p-raised); }
@@ -24,7 +41,7 @@ button{font:inherit;color:inherit}
 .dp-home { width: 22px; height: 22px; background: var(--p-accent); box-shadow: 0 0 0 3px var(--p-onColour); }
 
 /* controls that only matter when you reach for them show on hover or focus (Hayden, 14 Dec: simplify) */
-@media (hover: hover) { .hvp .hv { opacity: 0; transition: opacity .12s; } .hvp:hover .hv, .hvp:focus-within .hv, .hv:focus-visible { opacity: 1; } }
+@media (hover: hover) { .hvp .hv { opacity: 0; transition: opacity .15s ease-out; } .hvp:hover .hv, .hvp:focus-within .hv, .hv:focus-visible { opacity: 1; transition-duration: 0s; } }
 
 /* icons only sidebar: a parent's pages show beside it on hover or keyboard focus (parts.tsx NavItem fly) */
 .fly { display: none; } .flyp:hover .fly, .flyp:has(:focus-visible) .fly { display: flex; }
@@ -36,28 +53,19 @@ button{font:inherit;color:inherit}
 /* it grows out of the parent, from the corner beside it; reduced motion keeps a plain fade */
 @keyframes flyFade { from { opacity: 0; } }
 @keyframes flyIn { from { opacity: 0; transform: translateX(-4px) scale(0.97); } }
-.flyp:hover .fly, .flyp:has(:focus-visible) .fly { transform-origin: 0 20px; animation: flyFade 120ms cubic-bezier(0.23, 1, 0.32, 1); }
-@media (prefers-reduced-motion: no-preference) { .flyp:hover .fly, .flyp:has(:focus-visible) .fly { animation: flyIn 150ms cubic-bezier(0.23, 1, 0.32, 1); } }
+.fly { opacity: 0; transition: opacity 150ms ease-out, display 150ms; transition-behavior: allow-discrete; }   /* leaves softly where the browser can hold display (not Firefox: it just goes) */
+.flyp:hover .fly, .flyp:has(:focus-visible) .fly { opacity: 1; transition-duration: 0s; transform-origin: 0 20px; animation: flyFade 120ms cubic-bezier(0.23, 1, 0.32, 1); }
+@media (prefers-reduced-motion: no-preference) { .flyp:hover .fly, .flyp:has(:focus-visible) .fly { animation: flyIn 160ms cubic-bezier(0.23, 1, 0.32, 1); } }
 
-/* 15 Dec (useanimations, on Prospect's own icons, parts.tsx Icon): a few icons move to show what the button is about to
-   do, on hover or keyboard focus, and only those: the bin's lid lifts, Send leans forward, a plus turns. Copy turns into
-   a green tick for a moment once it has copied (ui/motion.ts startIconMotion). Nothing moves for reduced motion. */
+/* Copy turns into a green tick for a moment, the one icon that moves: nothing else on screen says the copy worked
+   (ui/motion.ts startIconMotion). 24 Dec: the bin's lid, Send and the plus used to wiggle on hover; the highlight already
+   says you're on the button, so that was movement for its own sake. */
 svg[data-ic] path { transform-box: view-box; }
-svg[data-ic="bin"] .ic-lid { transform-origin: 4px 7px; }
-svg[data-ic="plus"] path { transform-origin: 12px 12px; }
 svg[data-ic="copy"] .ic-ok { opacity: 0; stroke: var(--p-done); }
 svg[data-ic="copy"].ic-done .ic-cp { opacity: 0; }
 svg[data-ic="copy"].ic-done .ic-ok { opacity: 1; }
 @keyframes icDraw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
-@media (prefers-reduced-motion: no-preference) {
-  svg[data-ic="bin"] .ic-lid, svg[data-ic="send"] path, svg[data-ic="plus"] path { transition: transform 200ms cubic-bezier(0.23, 1, 0.32, 1); }
-  svg[data-ic="copy"].ic-done .ic-ok { stroke-dasharray: 1; animation: icDraw 240ms cubic-bezier(0.23, 1, 0.32, 1) both; }
-}
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  :is(button, a, [role="button"], [role="menuitem"]):is(:hover, :focus-visible) svg[data-ic="bin"] .ic-lid { transform: translateY(-1.5px) rotate(-14deg); }
-  :is(button, a, [role="button"], [role="menuitem"]):is(:hover, :focus-visible) svg[data-ic="send"] path { transform: translate(1.5px, -1.5px); }
-  :is(button, a, [role="button"], [role="menuitem"]):is(:hover, :focus-visible) svg[data-ic="plus"] path { transform: rotate(90deg); }
-}
+@media (prefers-reduced-motion: no-preference) { svg[data-ic="copy"].ic-done .ic-ok { stroke-dasharray: 1; animation: icDraw 200ms cubic-bezier(0.23, 1, 0.32, 1) both; } }
 
 /* 16 Dec: Base UI menus and pop ups. A menu above its button grows upwards; the highlighted item (pointer or arrow keys) is lit */
 [data-side="top"] { --pop-dy: 4px; }

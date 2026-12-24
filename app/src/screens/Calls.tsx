@@ -2,9 +2,10 @@
 // it carries over and where each came from). The call screen keeps Hayden's layout: left is the person (name, address,
 // number, why they are on the list, notes, results), right is the home (photo, facts, history, sales, their street).
 import { cachedRead, readNow } from '../reads';
+import { flow, mo, out } from '../ui/motion';
 import * as stylex from '@stylexjs/stylex';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { color, size, space, radius, motion } from '../tokens.stylex';
+import { color, size, space, radius } from '../tokens.stylex';
 import { Icon, Results, Sheet, SheetRow, Empty, Skeleton, useAsk, useNarrow } from '../ui/parts';
 import { TimeWheel } from '../ui/wheel';
 import { openAdd } from '../ui/addperson';
@@ -190,7 +191,7 @@ export function Home({ r, rooms, page }: { r: Raw; rooms: [string, number, strin
         <button {...stylex.props(s.svB, mode === 'st' && s.svOn)} aria-pressed={mode === 'st'} onClick={() => setMode('st')}>Street</button>
         <button {...stylex.props(s.svB, mode === 'ae' && s.svOn)} aria-pressed={mode === 'ae'} onClick={() => setMode('ae')}>Aerial</button></span>}
       <a {...stylex.props(s.maps)} href={mapsUrl(r)} target="_blank" rel="noopener" aria-label="Open in Google Maps" data-tip="Google Maps"><Icon name="ext" px={16} /></a></div>
-    {big && <div {...stylex.props(s.zoom)} onClick={() => setBig(false)} role="dialog" aria-label={`Photo of ${r.street_address || 'the house'}`} onKeyDown={e => { if (e.key === 'Escape') setBig(false); }}><img src={showSv ? sv!.url : aerialUrl(r, 1280, 880)} alt="" {...stylex.props(s.zoomImg)} /></div>}
+    {big && <div ref={out.ask} {...stylex.props(s.zoom, mo.shade)} onClick={() => setBig(false)} role="dialog" aria-label={`Photo of ${r.street_address || 'the house'}`} onKeyDown={e => { if (e.key === 'Escape') setBig(false); }}><img src={showSv ? sv!.url : aerialUrl(r, 1280, 880)} alt="" {...stylex.props(s.zoomImg)} /></div>}
     {/* the house in one joined strip (Hayden, 14 Dec): rooms, value and sale side by side in equal cells, split by thin lines */}
     <div {...stylex.props(s.cells)}>
       {/* rooms keep a box each (Hayden, 14 Dec) */}
@@ -275,7 +276,7 @@ function Rail({ c }: { c: Calls }) {
     {isOpen(k) && children}</>;
   const campList = [...camps.entries()].filter(([k, n]) => has(n, 'g:' + k)), sum = (a: number[]) => a.reduce((t, x) => t + x, 0);
   const subTop = (() => { const ql = q.trim().toLowerCase(); if (ql) return subs.filter(([k]) => k.toLowerCase().includes(ql)); const top = subs.filter(([, x]) => x.n > 0).slice(0, 8), on = subs.find(([k]) => 'g:' + k === act); if (on && !top.includes(on)) top.push(on); return top; })();
-  return <nav {...stylex.props(s.rail)} aria-label="Lists">
+  return <nav ref={flow} {...stylex.props(s.rail)} aria-label="Lists">
     <div {...stylex.props(s.railTop)}><button {...stylex.props(s.blue, s.railNew)} onClick={() => setNewSheet(true)}><Icon name="plus" />New call sheet</button><button {...stylex.props(s.tileBtn)} aria-label="Add a person" data-tip="Add a person" onClick={() => openAdd({ kind: 'callback' })}><Icon name="lead" /></button></div>
     {c.callbacks.some(x => !x.done) && <Row k="cb" label="Call backs" n={cbN} icon="clock" list />}
     <Booked c={c} />
@@ -366,7 +367,7 @@ function NewSheet({ c, onClose }: { c: Calls; onClose: () => void }) {
 }
 
 const s = stylex.create({
-  page: { display: 'grid', gridTemplateColumns: { default: 'minmax(0,1fr) minmax(0,1fr)', '@media (max-width: 700px)': 'minmax(0,1fr)' }, gap: '2px', height: '100%', minHeight: 0, backgroundColor: color.bg, animationName: stylex.keyframes({ from: { opacity: 0.4 }, to: { opacity: 1 } }), animationDuration: motion.base },
+  page: { display: 'grid', gridTemplateColumns: { default: 'minmax(0,1fr) minmax(0,1fr)', '@media (max-width: 700px)': 'minmax(0,1fr)' }, gap: '2px', height: '100%', minHeight: 0, backgroundColor: color.bg },
   paneBar: { display: 'flex', gap: '2px', flexShrink: 0 },
   paneBtn: { flex: '1 1 0', height: '36px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: space.s2, borderWidth: 0, backgroundColor: color.surface, color: color.text2, fontFamily: 'inherit', fontSize: size.sm, fontWeight: 600, cursor: 'pointer' },
   paneOn: { backgroundColor: color.accent, color: color.onColour },
@@ -406,14 +407,14 @@ const s = stylex.create({
   zoomImg: { maxWidth: 'calc(100vw - 64px)', maxHeight: 'calc(100vh - 64px)' },
   photo: { cursor: 'zoom-in', position: 'relative', flexBasis: '36%', flexGrow: 0, minHeight: '140px', backgroundColor: color.bg, borderBottomWidth: '1px', borderBottomStyle: 'solid', borderBottomColor: color.line, flexShrink: 0, overflow: 'hidden' },
   photoImg: { width: '100%', height: '100%', objectFit: 'cover', display: 'block' },
-  photoLayer: { position: 'absolute', inset: 0, opacity: 1, transitionProperty: 'opacity', transitionDuration: '200ms' },
+  photoLayer: { position: 'absolute', inset: 0, opacity: 1, transition: 'opacity 150ms ease-out' },
   photoHide: { opacity: 0, pointerEvents: 'none' },
   svSeg: { position: 'absolute', left: space.s3, top: space.s3, display: 'flex', gap: '2px' },
   svB: { height: '28px', paddingInline: space.s3, borderWidth: 0, backgroundColor: { default: color.raised2, ':hover': color.raised3 }, color: color.text1, fontSize: size.xs, fontWeight: 600, fontFamily: 'inherit', cursor: 'pointer' },
   svOn: { backgroundColor: { default: color.accent, ':hover': color.accent }, color: color.onColour },
   photoNone: { position: 'absolute', inset: 0, display: 'grid', placeItems: 'center', color: color.text3 },
   credit: { position: 'absolute', left: space.s3, bottom: space.s2, fontSize: size.xs, color: color.onColour, opacity: 0.7, textShadow: '0 1px 2px black' },
-  maps: { position: 'absolute', right: 0, bottom: 0, width: '40px', height: '40px', display: 'grid', placeItems: 'center', backgroundColor: color.raised, color: color.text1 },
+  maps: { position: 'absolute', right: 0, bottom: 0, width: '40px', height: '40px', display: 'grid', placeItems: 'center', backgroundColor: { default: color.raised, ':hover': color.raised2 }, color: color.text1 },
   facts: { display: 'flex', gap: space.s6, paddingInline: space.s5, marginTop: '2px' },   // one line of facts on the 16px edge, like everything else
   fact: { display: 'flex', alignItems: 'center', justifyContent: 'flex-start', gap: space.s3, height: '44px', backgroundColor: color.bg, fontSize: size.md, fontWeight: 600, whiteSpace: 'nowrap', color: color.text1 },
   factIc: { color: color.text3, display: 'flex' },
@@ -461,7 +462,7 @@ const s = stylex.create({
   railNew: { display: 'flex', alignItems: 'center', justifyContent: 'center', gap: space.s3, height: '48px' },
   tileBtn: { height: '48px', display: 'grid', placeItems: 'center', borderWidth: 0, backgroundColor: { default: color.raised2, ':hover': color.raised3 }, color: color.text1, cursor: 'pointer' },
   railSec: { color: color.text1, fontWeight: 600 },
-  chev: { display: 'flex', color: color.text3, transitionProperty: 'transform', transitionDuration: motion.quick }, chevOpen: { transform: 'rotate(90deg)' },
+  chev: { display: 'flex', color: color.text3, transition: { default: 'none', '@media (prefers-reduced-motion: no-preference)': 'transform 160ms cubic-bezier(0.23, 1, 0.32, 1)' } }, chevOpen: { transform: 'rotate(90deg)' },
   subQ: { height: '36px', paddingInline: space.s5, borderWidth: 0, outline: 'none', backgroundColor: color.surface, boxShadow: `inset 3px 0 0 ${color.accent}`, color: color.text1, fontSize: size.sm, fontFamily: 'inherit' },
   railPad: { paddingInline: space.s5 }, left0: { textAlign: 'left' },
   seg: { display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '2px', marginBottom: space.s3 },

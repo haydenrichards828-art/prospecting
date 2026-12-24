@@ -6,6 +6,8 @@ import * as stylex from '@stylexjs/stylex';
 import { createContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { color, size, space } from '../tokens.stylex';
 import { Icon } from '../ui/parts';
+import { flow, mo, out, useBoth } from '../ui/motion';
+const nothing = () => {};
 import { isDemo, send, type Raw } from '../live';
 import { Home, roomsOf } from './Calls';
 import demo from '../calls/demo.json';
@@ -28,9 +30,9 @@ export function useHome(pid?: number | null, where?: Raw) {
 export const HistSlot = createContext<HTMLElement | null>(null);
 export function PersonPage({ pid, where, children, list, at = -1, onGo }: { pid?: number | null; where?: Raw; children: ReactNode; list?: StepItem[]; at?: number; onGo?: (k: number) => void }) {
   const row = useHome(pid, where), [slot, setSlot] = useState<HTMLElement | null>(null), can = !!list && list.length > 1 && !!onGo, rs = useRail(), rail = rs.on && can;
-  return <HistSlot.Provider value={slot}><div {...stylex.props(s.page, rail && s.pageRail)}>
+  return <HistSlot.Provider value={slot}><div ref={flow} data-scene={`${pid ?? ''}:${at}`} {...stylex.props(s.page, rail && s.pageRail)}>
     {rail ? <Rail items={list!} at={at} onGo={onGo!} /> : can && rs.peek && <Rail over items={list!} at={at} onGo={k => { setPeek(false); onGo!(k); }} />}
-    <div {...stylex.props(s.left)}>{children}</div>
+    <div ref={flow} {...stylex.props(s.left)}>{children}</div>
     <div {...stylex.props(s.right)}>
       <div {...stylex.props(s.house)}>{row ? <Home r={row} rooms={roomsOf(row)} page /> : row === null ? <div {...stylex.props(s.none)}><Icon name="house" px={32} /><span>No house linked</span></div> : <div {...stylex.props(s.wait)} />}</div>
       <div ref={setSlot} {...stylex.props(s.hist)} />
@@ -71,9 +73,9 @@ export function Stepper({ i, n, onGo, items }: { i: number; n: number; onGo: (to
     <button {...stylex.props(s.arrow)} disabled={i >= n - 1} aria-label="Next person" data-tip="Next (J)" onClick={() => onGo(i + 1)}><Icon name="down" px={16} /></button></div>;
 }
 function Rail({ items, at, onGo, over }: { items: StepItem[]; at: number; onGo: (k: number) => void; over?: boolean }) {
-  const box = useRef<HTMLDivElement>(null);
+  const box = useRef<HTMLElement>(null), both = useBoth(box, over ? out.pop : nothing);
   useEffect(() => { box.current?.querySelector('[aria-current]')?.scrollIntoView({ block: 'nearest' }); }, [at]);
-  return <nav ref={box} data-rail="" aria-label="People" {...stylex.props(s.rail, over && s.railOver)}
+  return <nav ref={both} data-rail="" aria-label="People" {...stylex.props(s.rail, over && s.railOver, over && mo.peek)}
     onMouseEnter={() => clearTimeout(peekT)} onMouseLeave={() => { if (over) peekT = window.setTimeout(() => setPeek(false), 250); }}>
     {items.map((x, k) => <div key={k}>
     {x.group && (k === 0 || items[k - 1].group !== x.group) && <div {...stylex.props(s.rg)}>{x.group}</div>}
@@ -92,7 +94,7 @@ const s = stylex.create({
   pageRail: { gridTemplateColumns: '200px minmax(0,1fr) clamp(340px, 30%, 440px)' },
   toggle: { width: '32px', height: '32px', flexShrink: 0, display: 'grid', placeItems: 'center', marginRight: space.s2, borderWidth: 0, backgroundColor: { default: 'transparent', ':hover': color.raised2 }, color: color.text2, cursor: 'pointer' },
   toggleOn: { color: color.text1 },
-  railOver: { position: 'absolute', top: 0, left: 0, bottom: 0, width: '220px', zIndex: 40, backgroundColor: color.bg, boxShadow: '8px 0 24px rgba(0,0,0,.5)' },
+  railOver: { position: 'absolute', top: 0, left: 0, bottom: 0, width: '220px', zIndex: 40, backgroundColor: color.bg, boxShadow: `8px 0 24px ${color.shade}` },
   railOn: { backgroundColor: { default: color.selected, ':hover': color.selected }, color: color.selectedText },
   rail: { minHeight: 0, overflow: 'auto', display: 'flex', flexDirection: 'column', gap: '2px', paddingBlock: '2px', borderRightWidth: '1px', borderRightStyle: 'solid', borderRightColor: color.line },
   rg: { fontSize: size.xs, fontWeight: 600, color: color.text3, paddingInline: space.s4, paddingTop: space.s3, paddingBottom: space.s1 },

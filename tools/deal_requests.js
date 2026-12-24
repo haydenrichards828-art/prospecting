@@ -26,10 +26,10 @@ const WRITES = /^(set_stage|save_lead|set_source|set_appraisal|lead_note|set_app
     await p.waitForTimeout(900);
     const deal = old ? '#sheet .dl91' : 'aside section:has(> div > span:text-matches("^(Appraisal|Listing)$"))';
     for (const [k, v] of c0.steps) {
-      if (k === 'result') await p.click(old ? `${deal} .a91:text-is("${v}")` : `aside button:text-is("${v}")`);
+      if (k === 'result') await p.click(old ? `${deal} .a91:text-is("${v}")` : `button:text-is("${v}")`);
       else if (k === 'yes') { await p.waitForTimeout(400); await p.click(`button:text-is("${v}")`); }
-      else if (k === 'source') { await p.click(old ? `${deal} .sr91` : 'aside button[data-tip="Came from"]'); await p.waitForTimeout(300); await p.click(old ? `#pop2 button:has-text("${v}"), .pk71 button:has-text("${v}")` : `[role=menu] button:text-is("${v}")`); }
-      else if (k === 'tile') await p.click(old ? `${deal} .t91:has-text("${v}")` : `aside button:has-text("${v}")`);
+      else if (k === 'source') { await p.click(old ? `${deal} .sr91` : 'button[data-tip="Came from"]'); await p.waitForTimeout(300); await p.click(old ? `#pop2 button:has-text("${v}"), .pk71 button:has-text("${v}")` : `[role=menu] button:text-is("${v}")`); }
+      else if (k === 'tile') await p.click(old ? `${deal} .t91:has-text("${v}")` : `button:has-text("${v === 'Add the result' ? 'Our price' : v}")`);   // renamed (Hayden, 14 Dec)
       else if (k === 'fill') await p.fill(old ? v[0] : v[1], v[2]);
       else if (k === 'agent') await p.click(old ? `#ap_ag button:text-is("${v}")` : `[role=dialog] [aria-label="Other agents"] button:text-is("${v}")`);
       else if (k === 'save') await p.click(old ? '#ap_save' : '[role=dialog] button:text-is("Save")');
@@ -40,9 +40,9 @@ const WRITES = /^(set_stage|save_lead|set_source|set_appraisal|lead_note|set_app
     ['appraisal: Lost (asks, then after the Undo time)', { tab: 'appraisal', pid: 104, who: 'Grace Holloway', steps: [['result', 'Lost'], ['yes', 'Yes, lost'], ['wait', 8000]] }],
     ['listing: Sold (asks, then after the Undo time)', { tab: 'listed', pid: 105, who: 'Owen Fraser', steps: [['result', 'Sold'], ['yes', 'Yes, sold'], ['wait', 8000]] }],
     ['appraisal: No decision', { tab: 'appraisal', pid: 104, who: 'Grace Holloway', steps: [['result', 'No decision']] }],
-    ['where it came from', { tab: 'listed', pid: 105, who: 'Owen Fraser', steps: [['source', 'Referral']] }],
+    // 'where it came from' is gone from the new version's deal block (Hayden, 14 Dec: confusing); the source is changed in Edit their details
     ['How did it go?', { tab: 'appraisal', pid: 101, who: 'Nina Patel', steps: [['tile', 'Add the result'], ['fill', ['#ap_low', '[role=dialog] input[aria-label="Our price from"]', '1.2m']], ['fill', ['#ap_high', '[role=dialog] input[aria-label="Our price to"]', '1.3m']],
-      ['fill', ['#ap_hope', '[role=dialog] input[aria-label="They hope for"]', '1.45m']], ['agent', 'McGrath'], ['fill', ['#ap_dec', '[role=dialog] input[aria-label="Deciding by"]', '2026-12-30']], ['save']] }],
+      ['fill', ['#ap_hope', '[role=dialog] input[aria-label="They hope for"]', '1.45m']], ['fill', ['#ap_dec', '[role=dialog] input[aria-label="Deciding by"]', '2026-12-30']], ['save']] }],
   ];
   const only = process.argv[2];
   for (const [name, c0] of CASES) { if (only && !name.includes(only)) continue;

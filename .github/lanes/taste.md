@@ -22,7 +22,7 @@ Hayden named Linear as the app to learn from: "amazing UI and animations, very t
 - Rows on one line where they fit, with the details lined up in columns from row to row.
 - The same toolbar in the same place on every list; group labels with a count and a +.
 - Menus with the key on the right and a tick on the current choice; small toasts with one action; a selection bar when rows are ticked.
-- Motion that is fast and quiet (kit.css motion tokens). Nothing animates on actions done a hundred times a day.
+- Motion that is fast and quiet. Nothing animates on actions done a hundred times a day, and nothing animates for the sake of it (Hayden, 24 Dec): it has to show something a hard cut wouldn't. In the new version use app/src/ui/motion.ts and follow docs/design/motion.md; in the old one, kit.css motion tokens.
 Keep Hayden's own picks where Linear differs: square edges, blue for the current tab, rows flat on the page rather than inside a raised panel.
 
 ## Never (the look of an app made by AI)

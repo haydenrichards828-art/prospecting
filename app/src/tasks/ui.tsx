@@ -6,7 +6,7 @@ import * as stylex from '@stylexjs/stylex';
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { color, size, space } from '../tokens.stylex';
 import { Icon } from '../ui/parts';
-import { mo } from '../ui/motion';
+import { mo, out, useBoth } from '../ui/motion';
 import { Anchored } from '../ui/float';
 import { Menu as BMenu } from '@base-ui/react/menu';
 import { Dialog } from '@base-ui/react/dialog';
@@ -33,7 +33,7 @@ export function CircleArt({ k, n, late, px = 20, sid }: { k: Look; n: number; la
   const c = k === 'done' ? 'var(--p-done)' : k === 'stuck' || (n === 0 && late) ? 'var(--p-late)' : k === 'waiting' || k === 'skipped' ? 'var(--p-text4)' : n === 0 ? 'var(--p-text2)' : 'var(--p-warn)';
   const id = 'cf' + useId().replace(/:/g, ''), seen = useRef((sid && LAST.get(sid)) || k), [moved, setMoved] = useState(0);
   useLayoutEffect(() => { if (sid) LAST.set(sid, k); if (seen.current !== k) { seen.current = k; setMoved(m => m + 1); } }, [k, sid]);
-  const T = { transition: 'fill .22s ease-out, stroke .22s ease-out, y .32s cubic-bezier(.3,.7,.2,1), height .32s cubic-bezier(.3,.7,.2,1), opacity .15s' }, pop = moved > 0 && u.growIn;
+  const T = { transition: 'fill 150ms ease-out, stroke 150ms ease-out, y 220ms cubic-bezier(0.32, 0.72, 0, 1), height 220ms cubic-bezier(0.32, 0.72, 0, 1), opacity 150ms ease-out' }, pop = moved > 0 && u.growIn;
   return <svg width={px} height={px} viewBox="0 0 16 16" aria-hidden="true" overflow="visible" style={{ flex: 'none', ...T }}>
     {moved > 0 && k === 'done' && <circle key={'p' + moved} cx="8" cy="8" r="8" fill="none" stroke={c} strokeWidth="1.5" {...stylex.props(u.ping)} />}
     {k === 'waiting' ? <circle key="waiting" cx="8" cy="8" r="7" fill="none" stroke={c} strokeWidth="1.6" strokeDasharray="2.4 2" {...stylex.props(moved > 0 && u.fadeIn)} />
@@ -231,14 +231,14 @@ export function StepRow({ f, s, place, on, onOpen }: { f: Flow; s: Step; place?:
 const keepFocus = (box: { current: HTMLElement | null }) => () => box.current?.contains(document.activeElement) ? false : box.current;
 export function Side({ children, onClose, label }: { children: ReactNode; onClose: () => void; label: string }) {
   const box = useRef<HTMLDivElement>(null);
-  return <Dialog.Root open modal onOpenChange={o => { if (!o) onClose(); }}><Dialog.Portal><Dialog.Backdrop {...stylex.props(u.sideShade)} />
-    <Dialog.Popup ref={box} aria-label={label} initialFocus={keepFocus(box)} render={<aside />} {...stylex.props(u.side, u.noRing)}>{children}</Dialog.Popup></Dialog.Portal></Dialog.Root>;
+  return <Dialog.Root open modal onOpenChange={o => { if (!o) onClose(); }}><Dialog.Portal><Dialog.Backdrop ref={out.shade} data-sheet="shade" {...stylex.props(u.sideShade, mo.shade)} />
+    <Dialog.Popup ref={useBoth(box, out.panel)} aria-label={label} initialFocus={keepFocus(box)} render={<aside />} {...stylex.props(u.side, u.noRing, mo.panel)}>{children}</Dialog.Popup></Dialog.Portal></Dialog.Root>;
 }
 // a centred box for starting a workflow and building templates
 export function Modal({ title, onClose, children, foot, wide }: { title: string; onClose: () => void; children: ReactNode; foot?: ReactNode; wide?: boolean }) {
   const box = useRef<HTMLDivElement>(null);
-  return <Dialog.Root open modal onOpenChange={o => { if (!o) onClose(); }}><Dialog.Portal><Dialog.Backdrop {...stylex.props(u.shadeBg)} /><Dialog.Viewport {...stylex.props(u.shade, u.shadeClear)}>
-    <Dialog.Popup ref={box} aria-label={title} initialFocus={keepFocus(box)} {...stylex.props(u.modal, wide && u.modalWide, u.noRing)}>
+  return <Dialog.Root open modal onOpenChange={o => { if (!o) onClose(); }}><Dialog.Portal><Dialog.Backdrop ref={out.shade} data-sheet="shade" {...stylex.props(u.shadeBg, mo.shade)} /><Dialog.Viewport {...stylex.props(u.shade, u.shadeClear)}>
+    <Dialog.Popup ref={useBoth(box, out.sheet)} data-sheet="sheet" aria-label={title} initialFocus={keepFocus(box)} {...stylex.props(u.modal, wide && u.modalWide, u.noRing, mo.sheet)}>
     <div {...stylex.props(u.mHead)}><h2 {...stylex.props(u.mTitle)}>{title}</h2><button {...stylex.props(u.x)} aria-label="Close" onClick={onClose}><Icon name="x" px={16} /></button></div>
     <div {...stylex.props(u.mBody)}>{children}</div>{foot && <div {...stylex.props(u.mFoot)}>{foot}</div>}</Dialog.Popup></Dialog.Viewport></Dialog.Portal></Dialog.Root>;
 }
@@ -247,7 +247,7 @@ export function Modal({ title, onClose, children, foot, wide }: { title: string;
 export function Pop({ at, items, onPick, onClose, keep }: { at: HTMLElement; items: { v: string; label: string; icon?: ReactNode; on?: boolean }[]; onPick: (v: string) => void; onClose: () => void; keep?: boolean }) {
   return <BMenu.Root open onOpenChange={o => { if (!o) onClose(); }}>
     <BMenu.Portal><BMenu.Positioner anchor={at} side="bottom" align="start" sideOffset={4} collisionPadding={8} {...stylex.props(u.popAt)}>
-      <BMenu.Popup {...stylex.props(u.pop, mo.pop, u.popPlaced)} style={{ width: Math.min(260, innerWidth - 16) }}>
+      <BMenu.Popup ref={out.pop} {...stylex.props(u.pop, mo.pop, u.popPlaced)} style={{ width: Math.min(260, innerWidth - 16) }}>
         {items.map(x => keep
           ? <BMenu.CheckboxItem key={x.v} checked={!!x.on} closeOnClick={false} {...stylex.props(u.popItem)} onClick={() => onPick(x.v)}>{x.icon}<span {...stylex.props(u.popLab)}>{x.label}</span>{x.on && <Icon name="check" px={14} />}</BMenu.CheckboxItem>
           : <BMenu.Item key={x.v} closeOnClick={false} {...stylex.props(u.popItem)} onClick={() => { onPick(x.v); onClose(); }}>{x.icon}<span {...stylex.props(u.popLab)}>{x.label}</span>{x.on && <Icon name="check" px={14} />}</BMenu.Item>)}
@@ -255,16 +255,16 @@ export function Pop({ at, items, onPick, onClose, keep }: { at: HTMLElement; ite
       </BMenu.Popup></BMenu.Positioner></BMenu.Portal></BMenu.Root>;
 }
 
-const growIn = stylex.keyframes({ '0%': { opacity: .3, transform: 'scale(.45)' }, '60%': { opacity: 1, transform: 'scale(1.12)' }, '100%': { opacity: 1, transform: 'none' } });
+const growIn = stylex.keyframes({ '0%': { opacity: .3, transform: 'scale(.6)' }, '60%': { opacity: 1, transform: 'scale(1.08)' }, '100%': { opacity: 1, transform: 'none' } });
 const pingOut = stylex.keyframes({ from: { opacity: .55, transform: 'scale(1)' }, to: { opacity: 0, transform: 'scale(1.9)' } });
 const tickDraw = stylex.keyframes({ from: { strokeDashoffset: 1 }, to: { strokeDashoffset: 0 } });
 const fadeIn = stylex.keyframes({ from: { opacity: 0, transform: 'scale(.8)' }, to: { opacity: 1, transform: 'none' } });
 export const cx = (p: { className?: string; style?: object }, c: string) => ({ ...p, className: ((p.className || '') + ' ' + c).trim() });
 export const u = stylex.create({
-  growIn: { transformOrigin: '8px 8px', animationName: { default: growIn, '@media (prefers-reduced-motion: reduce)': 'none' }, animationDuration: '.34s', animationTimingFunction: 'cubic-bezier(.2,.8,.3,1)' },
-  ping: { transformOrigin: '8px 8px', opacity: 0, pointerEvents: 'none', animationName: { default: pingOut, '@media (prefers-reduced-motion: reduce)': 'none' }, animationDuration: '.6s', animationTimingFunction: 'cubic-bezier(.2,.7,.3,1)', animationDelay: '.08s', animationFillMode: 'both' },
-  tick: { animationName: { default: tickDraw, '@media (prefers-reduced-motion: reduce)': 'none' }, animationDuration: '.26s', animationTimingFunction: 'cubic-bezier(.4,0,.2,1)', animationDelay: '.12s', animationFillMode: 'both' },
-  fadeIn: { transformOrigin: '8px 8px', animationName: { default: fadeIn, '@media (prefers-reduced-motion: reduce)': 'none' }, animationDuration: '.2s', animationTimingFunction: 'ease-out' },
+  growIn: { transformOrigin: '8px 8px', animationName: { default: growIn, '@media (prefers-reduced-motion: reduce)': 'none' }, animationDuration: '260ms', animationTimingFunction: EASE },
+  ping: { transformOrigin: '8px 8px', opacity: 0, pointerEvents: 'none', animationName: { default: pingOut, '@media (prefers-reduced-motion: reduce)': 'none' }, animationDuration: '480ms', animationTimingFunction: EASE, animationDelay: '60ms', animationFillMode: 'both' },
+  tick: { animationName: { default: tickDraw, '@media (prefers-reduced-motion: reduce)': 'none' }, animationDuration: '200ms', animationTimingFunction: EASE, animationDelay: '70ms', animationFillMode: 'both' },
+  fadeIn: { transformOrigin: '8px 8px', animationName: { default: fadeIn, '@media (prefers-reduced-motion: reduce)': 'none' }, animationDuration: '160ms', animationTimingFunction: EASE },
   nc: { display: 'inline-flex', alignItems: 'center', gap: space.s2, height: '24px', paddingLeft: '3px', paddingRight: space.s3, backgroundColor: 'transparent', color: color.text2, fontSize: size.xs, fontWeight: 600, whiteSpace: 'nowrap', flexShrink: 0, maxWidth: '160px', borderWidth: 0, fontFamily: 'inherit' },
   ncBtn: { cursor: 'pointer', backgroundColor: { default: 'transparent', ':hover': color.hover } },
   ncName: { overflow: 'hidden', textOverflow: 'ellipsis' },
@@ -310,8 +310,8 @@ export const u = stylex.create({
   // group headers
   // flat on the page like Settings (HAY-114, Hayden 14 Dec: more relaxed and tidy): no band, a thin line under
   group: { display: 'flex', alignItems: 'center', height: '36px', paddingInline: space.s3, backgroundColor: color.bg, boxShadow: `inset 0 -1px 0 ${color.line}`, position: 'sticky', top: 0, zIndex: 1 },
-  groupBtn: { display: 'flex', alignItems: 'center', gap: space.s3, flexGrow: 1, height: '100%', padding: 0, borderWidth: 0, backgroundColor: 'transparent', color: color.text1, fontFamily: 'inherit', cursor: 'pointer', textAlign: 'left' },
-  caret: { display: 'grid', placeItems: 'center', color: color.text3, width: '12px', transition: { default: 'none', [MOVE]: `transform 180ms ${EASE}` } }, caretShut: { transform: 'rotate(-90deg)' },
+  groupBtn: { display: 'flex', alignItems: 'center', gap: space.s3, flexGrow: 1, height: '100%', padding: 0, borderWidth: 0, backgroundColor: 'transparent', color: color.text1, fontFamily: 'inherit', cursor: 'pointer', textAlign: 'left' , '--caret': { default: null, ':hover': color.text1 } },
+  caret: { display: 'grid', placeItems: 'center', color: `var(--caret, ${color.text3})`, width: '12px', transition: { default: 'none', [MOVE]: `transform 160ms ${EASE}` } }, caretShut: { transform: 'rotate(-90deg)' },
   groupName: { fontSize: size.sm, fontWeight: 600 }, groupBad: { color: color.late }, groupN: { fontSize: size.sm, color: color.text3 },
   groupAdd: { width: '28px', height: '28px', display: 'grid', placeItems: 'center', borderWidth: 0, borderRadius: 0, backgroundColor: { default: 'transparent', ':hover': color.hover }, color: color.text3, cursor: 'pointer' },
   // rows

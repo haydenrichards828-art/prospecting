@@ -48,21 +48,21 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   S.delay = 0; S.down = true; const t3 = await open(); await p.waitForTimeout(800); const tx3 = await text();
   say(t3 >= 0 && !/reach the server|Retry/.test(tx3), `opening with no signal shows the saved copy and no error screen (${t3}ms)`);
   // 4. a change with no signal
-  await p.click(`main button:has-text("${name}")`); await p.click('aside button[aria-label^="Stage"]'); await p.click('[role=menu] >> text=Not ready'); await p.waitForTimeout(700);
-  const chip4 = await p.innerText('aside button[aria-label^="Stage"]'), q4 = await p.evaluate(() => JSON.parse(localStorage.getItem('dp_outbox') || '[]')), tx4 = await text();
+  await p.click(`main button:has-text("${name}")`); await p.click('button[aria-label^="Stage"]'); await p.click('[role=menu] >> text=Not ready'); await p.waitForTimeout(700);
+  const chip4 = await p.innerText('button[aria-label^="Stage"]'), q4 = await p.evaluate(() => JSON.parse(localStorage.getItem('dp_outbox') || '[]')), tx4 = await text();
   say(/Not ready/.test(chip4) && q4.length === 1 && /waiting for signal/.test(tx4), `a change with no signal stays on screen, is kept on the device and the pill says so (${q4.length} waiting)`);
   const op = q4[0] && q4[0].op;
   // 5. reopen with it still waiting
   await p.waitForTimeout(600); await open(); await p.waitForTimeout(600);
   await p.click(`main button:has-text("${name}")`); await p.waitForTimeout(400);
-  const chip5 = await p.innerText('aside button[aria-label^="Stage"]'), q5 = await p.evaluate(() => JSON.parse(localStorage.getItem('dp_outbox') || '[]'));
+  const chip5 = await p.innerText('button[aria-label^="Stage"]'), q5 = await p.evaluate(() => JSON.parse(localStorage.getItem('dp_outbox') || '[]'));
   say(/Not ready/.test(chip5) && q5.length === 1, 'closed and opened again: the change is still on screen and still waiting');
   // 6. signal back
   S.down = false; S.sent = []; await p.evaluate(() => dispatchEvent(new Event('online'))); await p.waitForTimeout(1500);
   const q6 = await p.evaluate(() => JSON.parse(localStorage.getItem('dp_outbox') || '[]')), went = S.sent.filter(x => x.op === op), tx6 = await text();
   say(q6.length === 0 && went.length === 1 && !/waiting for signal/.test(tx6), `signal back: sent by itself once with the same key, the pill is gone (${went.length} sent)`);
   // 6b. a typed note with no signal (16 Dec)
-  S.down = true; const nb = p.locator('aside textarea, aside [placeholder="Add a note"]').first(); await nb.click(); await nb.fill('Offline note check'); await p.keyboard.press('Control+Enter'); await p.waitForTimeout(300); await p.mouse.click(5, 5); await p.waitForTimeout(800);
+  S.down = true; const nb = p.locator('textarea[placeholder="Add a note"], [placeholder="Add a note"]').first(); await nb.click(); await nb.fill('Offline note check'); await p.keyboard.press('Control+Enter'); await p.waitForTimeout(300); await p.mouse.click(5, 5); await p.waitForTimeout(800);
   const q6b = await p.evaluate(() => JSON.parse(localStorage.getItem('dp_outbox') || '[]')), tx6b = await text(), nop = (q6b.find(w => /note/.test(w.action)) || {}).op;
   say(!!nop && /Offline note check/.test(tx6b), `a note typed with no signal shows and waits on the device (${q6b.map(w => w.action).join(',')} waiting, shown ${/Offline note check/.test(tx6b)})`);
   S.down = false; S.sent = []; await p.evaluate(() => dispatchEvent(new Event('online'))); await p.waitForTimeout(1500);
@@ -72,7 +72,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   const row = async () => p.evaluate(n => { const b = [...document.querySelectorAll('main [data-row^="lead-"]')].find(e => e.innerText.includes(n)); return b ? b.getBoundingClientRect().height : 0; }, name);
   await p.click(`main button:has-text("${name}")`); await p.waitForTimeout(400);
   S.slow.delete_lead = 3000;
-  const editBtn = p.locator('aside button[aria-label^="Edit"]').first(); if (await editBtn.count()) await editBtn.click(); await p.waitForTimeout(300);
+  const editBtn = p.locator('button[aria-label^="Edit"]').first(); if (await editBtn.count()) await editBtn.click(); await p.waitForTimeout(300);
   await p.click('button:has-text("Delete")'); await p.click('button:has-text("Tap again")');
   await p.waitForTimeout(1600); const h7 = await row();
   say(h7 < 2, `deleting someone: gone at once, before the 3 second server answered (row height ${Math.round(h7)}px after 1.6s)`);

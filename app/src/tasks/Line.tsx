@@ -1,6 +1,7 @@
 // The line with the dots (Hayden's picks, 13 Dec): a thick line down the left, a solid dot for each step, green as far
 // down as everything is done; each stage is a big dot with its name; each step beside its dot is a filled block with a
 // coloured edge. Tapping a dot moves the step on (not started, doing, done); tapping the block opens the step.
+import { flow } from '../ui/motion';
 import * as stylex from '@stylexjs/stylex';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { color, size, space } from '../tokens.stylex';
@@ -62,8 +63,8 @@ export function StepLine({ f, onOpen, openId }: { f: Flow; onOpen: (id: string) 
   const g = ed.tpl ? 0 : firstOpen < 0 ? pts.length - 1 : firstOpen, last = useRef({ g, from: g });
   if (last.current.g !== g) last.current = { g, from: last.current.g };
   const rail = (key: string, dot: ReactNode) => <Rail p={pts.indexOf(key)} n={pts.length} g={g} was={last.current.from} dot={dot} />;
-  return <div {...stylex.props(l.wrap, !!drag && l.dragging)}>
-    {groups.map((r, i) => {
+  return <div ref={flow} {...stylex.props(l.wrap, !!drag && l.dragging)}>
+    {groups.flatMap((r, i) => {
       const stageRow = <div key={'g' + i} data-st={i} data-sp={-1} {...stylex.props(l.row, l.rel, drag?.kind === 'stage' && drag.i === i && l.lifted)}>{stageLine(i)}
         {rail('g' + i, null)}   {/* stages are headings on the line, not circles (Hayden, 14 Dec) */}
         <div {...cx(stylex.props(l.stage), "hvp")}>
@@ -149,10 +150,10 @@ const l = stylex.create({
   dim: { color: color.text3, fontSize: size.xs, whiteSpace: 'nowrap' },
   plus: { width: '26px', height: '26px', display: 'grid', placeItems: 'center', borderWidth: 0, backgroundColor: { default: 'transparent', ':hover': color.hover }, color: color.text3, cursor: 'pointer' },
   // rows sit flat on the page with a thin line under each, like Settings (HAY-114: the filled boxes looked unfinished at rest)
-  block: { display: 'flex', alignItems: 'center', gap: space.s3, minHeight: '52px', paddingBlock: space.s2, paddingLeft: space.s3, paddingRight: space.s2, backgroundColor: { default: 'transparent', ':hover': color.hover }, boxShadow: `inset 0 -1px 0 ${color.line}`, transitionProperty: 'background-color', transitionDuration: '.12s', cursor: 'pointer', outline: 'none', minWidth: 0 },
+  block: { display: 'flex', alignItems: 'center', gap: space.s3, minHeight: '52px', paddingBlock: space.s2, paddingLeft: space.s3, paddingRight: space.s2, backgroundColor: { default: 'transparent', ':hover': color.hover }, boxShadow: `inset 0 -1px 0 ${color.line}`, cursor: 'pointer', outline: 'none', minWidth: 0 },
   blockOn: { backgroundColor: { default: color.selected, ':hover': color.selected } },
   words: { display: 'flex', flexDirection: 'column', gap: '2px', minWidth: 0, flexGrow: 1 },
-  name: { fontSize: size.md, fontWeight: 600, color: color.text1, lineHeight: 1.3, overflowWrap: 'anywhere', transitionProperty: 'color', transitionDuration: '.3s', transitionTimingFunction: 'ease-out' },
+  name: { fontSize: size.md, fontWeight: 600, color: color.text1, lineHeight: 1.3, overflowWrap: 'anywhere', transition: 'color 220ms ease-out' },
   faint: { color: color.text3, fontWeight: 500 }, doneName: { color: color.text2, fontWeight: 500 },
   sub: { display: 'flex', alignItems: 'center', gap: space.s1, fontSize: size.xs, color: color.text3, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', minHeight: '16px' },
   clip: { display: 'inline-flex', alignItems: 'center', gap: '2px', marginLeft: space.s2 },

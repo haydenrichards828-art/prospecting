@@ -6,7 +6,7 @@ import * as stylex from '@stylexjs/stylex';
 import type { StyleXStyles } from '@stylexjs/stylex';
 import type { ReactNode } from 'react';
 import { Popover } from '@base-ui/react/popover';
-import { mo } from './motion';
+import { mo, out } from './motion';
 
 export const LAYER = 80;   // above sheets (65), confirm boxes (70) and the Tasks side panel, so one opened inside them shows
 
@@ -22,7 +22,7 @@ export function Anchored({ at, onClose, onOutside, label, width, xs, align = 'st
 }) {
   return <Popover.Root open modal onOpenChange={(o, d) => { if (!o) (d.reason === 'outside-press' && onOutside ? onOutside : onClose)(); }}>
     <Popover.Portal><Popover.Positioner anchor={at} side="bottom" align={align} sideOffset={gap} collisionPadding={8} {...stylex.props(f.at)}>
-      <Popover.Popup aria-label={label} {...(role ? { role } : {})} {...stylex.props(xs, mo.pop, f.pop)} style={{ width: Math.min(width, innerWidth - 16) }}
+      <Popover.Popup ref={out.pop} aria-label={label} {...(role ? { role } : {})} {...stylex.props(xs, mo.pop, f.pop)} style={{ width: Math.min(width, innerWidth - 16) }}
         onClick={stop ? e => e.stopPropagation() : undefined} onKeyDown={e => { if (stop || e.key === 'Escape') e.stopPropagation(); }}>{children}</Popover.Popup>
     </Popover.Positioner></Popover.Portal></Popover.Root>;
 }

@@ -47,7 +47,7 @@ Left:
    - Corners (12 Dec, Hayden picked A Square): no rounding anywhere.
    - Depth (12 Dec, Hayden picked A Blocks): areas are separated by darker filled blocks 2px apart, never by lines.
    - Empty, loading, error (12 Dec, Hayden picked A Plain): empty is one short bold line plus one blue button; loading is grey blocks in the shape of the content; error is a solid red bar with a few words and Retry.
-   - Motion (12 Dec, Hayden picked Smooth): about 0.3 seconds for things opening and closing; nothing moves on its own.
+   - Motion (12 Dec, Hayden picked Smooth; 24 Dec, like Linear and never for the sake of it): 0.15 to 0.22 seconds for things opening and closing; nothing moves on its own. Rules: docs/design/motion.md.
    - Filters (12 Dec, Hayden picked C): one Filter button beside search that opens a menu; it shows how many filters are on ("Filter · 2").
    - Tags on a person (12 Dec, Hayden not sure; set to A Coloured blocks to match his taste for bold meaning colours, change if he dislikes it).
    - Numbers (12 Dec, Hayden picked C Short): every digit the same width, and prices shortened ($1.33m, $925k).

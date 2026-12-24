@@ -2,6 +2,7 @@
 // the middle, a lead's details on the right. Not connected: connect the phone (or a Mac). Scheduled texts one click away.
 import { cachedRead, readNow } from '../reads';
 import { QR, desk } from '../ui/qr';
+import { flow, mo, out as exits, useBoth } from '../ui/motion';
 import * as stylex from '@stylexjs/stylex';
 import { useEffect, useRef, useState } from 'react';
 import { color, size, space } from '../tokens.stylex';
@@ -24,6 +25,8 @@ const dayChip = (ms0: number) => { const n = days(ms0), d = new Date(ms0); retur
 const digits = (p: string) => String(p || '').replace(/\D/g, '').replace(/^61/, '0');
 const Av = ({ t, small }: { t: { name: string; group?: boolean }; small?: boolean }) => <span {...stylex.props(m.av, small && m.avSm, t.group ? m.avG : m[hue(t.name)])} aria-hidden="true">{t.group ? <Icon name="users" px={small ? 14 : 18} /> : ini(t.name)}</span>;
 
+// the templates open above the box, so they grow upwards from it
+const UP = { '--pop-dy': '4px', transformOrigin: '0 100%' } as React.CSSProperties;
 export function MessagesScreen({ leads, onLead }: { leads: Raw[]; onLead: (id: number) => void }) {
   const calls = useCalls(), ctx: Ctx = { leads, rows: calls.rows || [] };
   const [templates, setTpl] = useState<Raw[]>(() => readNow<Raw>('templates')?.rows || []);
@@ -33,7 +36,7 @@ export function MessagesScreen({ leads, onLead }: { leads: Raw[]; onLead: (id: n
   const [view, setView] = useState<'needs' | 'chat' | 'old'>(() => { const o = box.openOld; box.openOld = false; return o ? 'old' : 'needs'; }), [sel, setSel] = useState<string | null>(null), [f, setF] = useState('all'), [q, setQ] = useState(''), [all, setAll] = useState(false), [draft, setDraft] = useState(''), [setup, setSetup] = useState<'' | 'phone' | 'mac'>('');
   const refresh = (force = false) => load(ctx, force).then(x => { setTh(x); setErr(''); }).catch(e => { if (box.th) return; setErr((e as Error).message); setTh(null); });   // a saved copy on screen stays put
   useEffect(() => { refresh(); const t = window.setInterval(() => { if (!document.querySelector('[role=dialog]') && document.activeElement?.tagName !== 'TEXTAREA') { box.at = 0; refresh(); } }, 60e3); return () => clearInterval(t); }, []);   // eslint-disable-line react-hooks/exhaustive-deps
-  const msRef = useRef<HTMLDivElement>(null);
+  const msRef = useRef<HTMLDivElement>(null), both = useBoth(msRef, flow);
   useEffect(() => { if (msRef.current) msRef.current.scrollTop = msRef.current.scrollHeight; }, [sel, th, all]);
   const narrow = useNarrow(), [pm, setPm] = useState(false);
   if (view === 'old') return <Scheduled onBack={() => setView('needs')} />;
@@ -64,7 +67,7 @@ export function MessagesScreen({ leads, onLead }: { leads: Raw[]; onLead: (id: n
   const cycle = (id: string) => { const k = ['needs', 'every', 'never'], c = s.groups[id] || 'needs', nx = k[(k.indexOf(c) + 1) % 3]; msSave({ groups: { ...s.groups, [id]: nx } }); toast('Notify me: ' + MODES[nx].toLowerCase()); tick(n => n + 1); };
   async function sendMsg() { const txt = draft.trim(); if (!txt || (txt[0] === '/' && !txt.includes(' '))) return toast('Write a message first'); if (!cur) return;
     try { if (!isDemo()) await ib('send', { chat: cur.t.id, text: txt }); } catch (e) { return toast((e as Error).message); }
-    cur.t.msgs.push({ who: 'me', mine: true, text: txt, at: Date.now() }); setDraft(''); markDone(cur.t.id); toast('Sent to ' + cur.t.name); }
+    cur.t.msgs.push({ who: 'me', mine: true, text: txt, at: Date.now() }); setDraft(''); markDone(cur.t.id); }   // the bubble rising in is the answer; a message on top of the box you're typing in only got in the way (24 Dec)
   const tps = templates.map(x => ({ n: x.name, b: x.body })).concat([{ n: 'Running late', b: 'Sorry, running about 10 minutes late. Marlowe' }, { n: 'On it', b: 'On it, I will let you know by lunch.' }]);
   const menu = draft[0] === '/' && !draft.includes(' '), hits = menu ? tps.filter(x => !draft.slice(1) || x.n.toLowerCase().includes(draft.slice(1).toLowerCase())) : [];
   const useTpl = (x: { b: string }) => { const fn = String(cur?.t.name || '').split(' ')[0]; setDraft(x.b.replace(/\{first_name\}/g, fn).replace(/\{address\}/g, cur?.t.lead?.address || 'your place')); };
@@ -76,7 +79,7 @@ export function MessagesScreen({ leads, onLead }: { leads: Raw[]; onLead: (id: n
       <div role="group" aria-label="Show" {...stylex.props(m.chips)}>{Object.keys(KIND).filter(k => k === 'all' || k === 'unread' || rows.some(x => kindOk(x, k))).map(k =>
         <button key={k} aria-pressed={f === k} {...stylex.props(m.chip, f === k && m.chipOn)} onClick={() => setF(k)}>{KIND[k]}{k === 'unread' && unread > 0 ? ` ${unread}` : ''}</button>)}</div>
       <button {...stylex.props(m.need, view === 'needs' && m.rowOn)} onClick={() => { setView('needs'); setSel(null); setPm(true); }}><Icon name="flag" /><b {...stylex.props(m.grow)}>Needs you</b>{!fo && acts.length > 0 && <span {...stylex.props(m.badge)}>{acts.length}</span>}</button>
-      <div {...stylex.props(m.list)}>{list.map(x => { const t = x.t, mode = t.group ? (s.groups[t.id] || 'needs') : '', b = !fo && x.badge > 0, lm = last(x);
+      <div ref={flow} {...stylex.props(m.list)}>{list.map(x => { const t = x.t, mode = t.group ? (s.groups[t.id] || 'needs') : '', b = !fo && x.badge > 0, lm = last(x);
         return <button key={t.id} {...stylex.props(m.chat, cur?.t.id === t.id && m.rowOn)} onClick={() => open(t.id)} aria-current={cur?.t.id === t.id || undefined}><Av t={t} />
           <span {...stylex.props(m.cb)}><span {...stylex.props(m.ct)}><b {...stylex.props(m.grow, b && m.bold)}>{t.name}</b>{lm && <time {...stylex.props(m.time, b && m.timeOn)}>{wt(lm.at)}</time>}</span>
             <span {...stylex.props(m.ct)}><span {...stylex.props(m.pv)}>{lm ? (lm.mine ? 'You: ' : t.group ? String(lm.who).split(' ')[0] + ': ' : '') + lm.text : (t.members || t.via || '')}</span>
@@ -105,8 +108,8 @@ export function MessagesScreen({ leads, onLead }: { leads: Raw[]; onLead: (id: n
               <span {...stylex.props(m.grow)} />{ph && <a {...stylex.props(m.tile)} href={'tel:' + digits(ph)} aria-label={'Call ' + t.name} data-tip="Call"><Icon name="phone" /></a>}
               {t.group && <button {...stylex.props(m.tile)} onClick={() => cycle(t.id)} data-tip="Notifications for this group" aria-label={`Notifications for this group: ${MODES[mode]}. Click to change.`}><Icon name={mode === 'never' ? 'ban' : 'flag'} /></button>}
               {cur.badge > 0 && <button {...stylex.props(m.tile)} onClick={() => markDone(t.id)} data-tip="Mark done" aria-label="Mark done"><Icon name="check" /></button>}</div>
-            <div ref={msRef} {...stylex.props(m.ms)}>{out}{cur.waiting > 0 && <span {...stylex.props(m.note)}>{cur.waiting} more at the next delivery</span>}</div>
-            <div {...stylex.props(m.cp)}>{menu && <div {...stylex.props(m.menu)} role="menu">{hits.length ? hits.map((x, i) => <button key={i} role="menuitem" {...stylex.props(m.mi)} onClick={() => useTpl(x)}><b>{x.n}</b><span {...stylex.props(m.dim)}>{x.b}</span></button>) : <span {...stylex.props(m.note)}>No template called that</span>}</div>}
+            <div ref={both} data-scene={t.id} data-from="below" {...stylex.props(m.ms)}>{out}{cur.waiting > 0 && <span {...stylex.props(m.note)}>{cur.waiting} more at the next delivery</span>}</div>
+            <div {...stylex.props(m.cp)}>{menu && <div ref={exits.pop} style={UP} {...stylex.props(m.menu, mo.pop)} role="menu">{hits.length ? hits.map((x, i) => <button key={i} role="menuitem" {...stylex.props(m.mi)} onClick={() => useTpl(x)}><b>{x.n}</b><span {...stylex.props(m.dim)}>{x.b}</span></button>) : <span {...stylex.props(m.note)}>No template called that</span>}</div>}
               <button {...stylex.props(m.tile)} aria-label="Templates" data-tip="Templates" onClick={() => setDraft(menu ? '' : '/')}><Icon name="plus" /></button>
               <textarea {...stylex.props(m.in)} rows={1} placeholder="Type a message" aria-label={'Message to ' + t.name} value={draft} onChange={e => setDraft(e.target.value)}
                 onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey && (matchMedia('(min-width:900px)').matches || e.metaKey || e.ctrlKey)) { e.preventDefault(); sendMsg(); } }} />

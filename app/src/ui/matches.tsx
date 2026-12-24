@@ -1,6 +1,7 @@
 // Matching Dignam homes in the lead panel, as the current app shows them (index.html mcard): a photo, the address, the
 // listing line, New on homes they haven't been shown, and three buttons: open the listing, text it to them, they don't
 // like it (hidden for them from then on, with Undo). The best five show; the rest, and other areas, behind Show more.
+import { flow } from './motion';
 import * as stylex from '@stylexjs/stylex';
 import { useState } from 'react';
 import { color, size, space } from '../tokens.stylex';
@@ -55,7 +56,7 @@ export function Matches({ list, fresh, sms, onNo, loaded, grid }: { list: Match[
       {sms && <a {...stylex.props(s.act)} href={sms(x)} aria-label="Text them this home" data-tip="Text them this home"><Icon name="msg" /></a>}
     </div>; };
   const n = grid ? 3 : 5, first = m1.length ? m1.slice(0, n) : [], rest = m1.slice(n);
-  return <div {...stylex.props(s.list, grid && s.grid)}>
+  return <div ref={flow} {...stylex.props(s.list, grid && s.grid)}>
     {m1.length ? first.map(card) : <span {...stylex.props(s.empty)}>Nothing in their suburbs yet</span>}
     {(rest.length > 0 || m2.length > 0) && (all ? <>{rest.map(card)}{m2.length > 0 && <span {...stylex.props(s.sub)}>Other areas</span>}{m2.map(card)}</>
       : <button {...stylex.props(s.more)} onClick={() => setAll(true)}>Show {rest.length + m2.length} more</button>)}

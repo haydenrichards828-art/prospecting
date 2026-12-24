@@ -23,7 +23,7 @@ const s = stylex.create({
 const QUICK = 350, SLOW = 700, WARM = 500, GRACE = 100;
 
 let el: HTMLDivElement | null = null, cur: HTMLElement | null = null, pending: HTMLElement | null = null, stuck: HTMLElement | null = null;
-let showT = 0, hideT = 0, lastHide = 0;
+let showT = 0, hideT = 0, lastHide = 0, still: [number, number] | null = null;
 const now = () => performance.now(), norm = (v: string | null | undefined) => (v || '').replace(/\s+/g, ' ').trim();
 const tipOf = (t: EventTarget | null) => { const e = t instanceof Element ? t.closest<HTMLElement>('[data-tip]') : null; return e && norm(e.dataset.tip) ? e : null; };
 const words = (e: HTMLElement) => norm(e.textContent).length > 0;
@@ -49,6 +49,7 @@ const later = () => { clearTimeout(hideT); hideT = window.setTimeout(hideTip, GR
 
 function over(e: PointerEvent) {
   if (e.pointerType === 'touch' || !el) return;
+  if (still) return;                                                    // the list slid under a pointer that hasn't moved since the click (tick a task, delete a note): nobody asked about the next row
   if (el.contains(e.target as Node)) { clearTimeout(hideT); return; }   // moving onto the tooltip to read it
   const f = tipOf(e.target), t = f && useful(f) ? f : null;
   if (stuck && f === stuck) return; stuck = null;                       // just clicked: not again until the pointer leaves it
@@ -77,7 +78,8 @@ export function startTips() {
   el = document.createElement('div'); el.id = 'tip'; el.setAttribute('role', 'tooltip'); el.className = stylex.props(s.tip).className || ''; document.body.appendChild(el);
   el.addEventListener('pointerleave', e => { if (!cur?.contains(e.relatedTarget as Node)) later(); });
   document.addEventListener('pointerover', over, true);
-  document.addEventListener('pointerdown', e => { const t = tipOf(e.target); hideTip(); stuck = t; lastHide = 0; }, true);
+  document.addEventListener('pointerdown', e => { const t = tipOf(e.target); hideTip(); stuck = t; lastHide = 0; still = [e.clientX, e.clientY]; }, true);
+  document.addEventListener('pointermove', e => { if (still && Math.hypot(e.clientX - still[0], e.clientY - still[1]) > 3) { still = null; over(e); } }, true);
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && cur) hideTip(); }, true);
   document.addEventListener('focusin', e => { const t = tipOf(e.target); if (!t || t !== e.target || t === stuck || !t.matches(':focus-visible') || !useful(t)) return;
     if (cur || now() - lastHide < WARM) show(t, false); else { clearTimeout(showT); pending = t; showT = window.setTimeout(() => show(t, true), wait(t)); } });

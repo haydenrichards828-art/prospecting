@@ -4,9 +4,10 @@
 // on this device, shared with the current app) and its add. A card opens the person. Drag a card to another column to
 // move them along; the requests are the current app's, word for word.
 import { land } from '../ui/leave';
+import { carry, flow, EASE, type Carry } from '../ui/motion';
 import * as stylex from '@stylexjs/stylex';
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { color, size, space, radius, motion } from '../tokens.stylex';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { color, size, space, radius } from '../tokens.stylex';
 import { Icon, Menu, TagRow, useAsk, type TagKind } from '../ui/parts';
 import { aerial, dayK3, dueIn, isDemo, money, send, toast, todayKey, type LeadStore, type Raw } from '../live';
 import { loadPipe, setStage, usePipe } from '../pipe';
@@ -87,7 +88,7 @@ const fit = (el: HTMLElement) => { const all = lists(el); all.forEach(x => x.sty
   all.forEach(x => x.style.setProperty('--card-h', ch)); };
 const fitObs = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(es => es.forEach(e => fit(e.target as HTMLElement))) : null;
 const fitMut = typeof MutationObserver !== 'undefined' ? new MutationObserver(ms => new Set(ms.map(m => m.target as HTMLElement)).forEach(fit)) : null;
-const fitCards = (el: HTMLDivElement | null) => { if (el) { fitObs?.observe(el); fitMut?.observe(el, { childList: true }); } };
+const fitCards = (el: HTMLDivElement | null) => { if (!el) return; fitObs?.observe(el); fitMut?.observe(el, { childList: true }); const end = flow(el); return () => { fitObs?.unobserve(el); end?.(); }; };   // cards glide as others come and go
 export function Board({ store, pick, setPick, onGo }: { store: LeadStore; pick: Pick; setPick: (p: Pick) => void; onGo: (tab: 'leads' | 'appraisal' | 'listed') => void }) {
   const pipe = usePipe(), [askNode, ask] = useAsk();
   const [q, setQ] = useState<Record<K, string>>({ ld: '', ap: '', ls: '' }), [qOpen, setQOpen] = useState<Record<K, boolean>>({ ld: false, ap: false, ls: false });
@@ -124,9 +125,12 @@ export function Board({ store, pick, setPick, onGo }: { store: LeadStore; pick: 
     setPick({ deal: c.id }); };   // a deal with nobody on it opens its own panel (DealPanel), no longer the current app
 
   // a drop (js/07 drop3, js/09 leadMove6, js/18 the add form when the address can't be read)
-  async function drop(c: Card, to: K) {
-    if (c.k === to) return;
-    land([c.k === 'ld' ? `lead-${c.id}` : `deal-${c.id}`, c.k === 'ld' && c.r?.property_id && `deal-${c.r.property_id}`, c.k !== 'ld' && c.r?.id && `lead-${c.r.id}`], to);
+  async function drop(c: Card, to: K, fly: Carry) {
+    if (c.k === to) return fly?.home();
+    const keys = [c.k === 'ld' ? `lead-${c.id}` : `deal-${c.id}`, c.k === 'ld' && c.r?.property_id && `deal-${c.r.property_id}`, c.k !== 'ld' && c.r?.id && `lead-${c.r.id}`].filter(Boolean) as string[];
+    // the card flies from the hand to its new slot; when the move has to ask or wait first it goes home, and glows where it lands later
+    const slot = () => keys.map(k => document.querySelector<HTMLElement>(`[data-col="${to}"] [data-row~="${k}"]`)).find(Boolean); let landed = false;
+    if (fly) fly.into(slot, () => { landed = true; }, () => { if (!landed) land(keys, to); }); else land(keys, to);
     if (c.k === 'ld') { const l = c.r || {}, stage = to === 'ap' ? 'appraisal' : 'listed';
       if (to !== 'ap' && to !== 'ls') return;
       if (l.property_id) return setStage(l.property_id, stage, ask, () => store.refresh());
@@ -191,7 +195,8 @@ function CardView({ c, on, lifted, ghost, onOpen, onDown }: { c: Card; on?: bool
 
 // drag (js/26-board-drag.js): the card lifts exactly where you grab it and follows one to one. Mouse: press and move.
 // Touch: press and hold a moment, then move (a quick swipe still scrolls). Let go over another column to move it there.
-function useDrag(onDrop: (c: Card, to: K) => void) {
+function useDrag(onDrop: (c: Card, to: K, fly: Carry) => void) {
+  const float = useRef<HTMLDivElement>(null), lift1 = useCallback((el: HTMLDivElement | null) => { float.current = el; (el?.firstElementChild as HTMLElement | null)?.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.02)' }], { duration: 120, easing: EASE }); }, []);
   const [st, setSt] = useState<{ card: Card; r: DOMRect; x0: number; y0: number; x: number; y: number; over: K | null } | null>(null);
   const ref = useRef<{ card: Card; el: HTMLElement; pid: number; touch: boolean; x0: number; y0: number; live: boolean; timer?: number; over: K | null } | null>(null), skip = useRef(0);
   const colAt = (x: number, y: number, from: K) => { const c = document.elementFromPoint(x, y)?.closest('[data-col]') as HTMLElement | null, k = c?.dataset.col as K | undefined; return k && k !== from ? k : null; };
@@ -202,9 +207,9 @@ function useDrag(onDrop: (c: Card, to: K) => void) {
       if (!s.live) { const far = Math.hypot(e.clientX - s.x0, e.clientY - s.y0); if (s.touch ? far > 10 : far > 5) { if (s.touch) { clearTimeout(s.timer); ref.current = null; } else lift(e.clientX, e.clientY); } return; }
       e.preventDefault(); s.over = colAt(e.clientX, e.clientY, s.card.k); setSt(p => p && { ...p, x: e.clientX, y: e.clientY, over: s.over }); };
     const end = (e: PointerEvent, cancel = false) => { const s = ref.current; if (!s || e.pointerId !== s.pid) return; clearTimeout(s.timer); ref.current = null;
-      if (!s.live) return; e.preventDefault(); skip.current = performance.now(); setSt(null); if (!cancel && s.over) onDrop(s.card, s.over); };
+      if (!s.live) return; e.preventDefault(); skip.current = performance.now(); const fly = carry(float.current, s.el); setSt(null); if (!cancel && s.over) onDrop(s.card, s.over, fly); else fly?.home(); };
     const up = (e: PointerEvent) => end(e), cancel = (e: PointerEvent) => end(e, true);
-    const key = (e: KeyboardEvent) => { if (e.key === 'Escape' && ref.current?.live) { ref.current = null; setSt(null); } };
+    const key = (e: KeyboardEvent) => { if (e.key === 'Escape' && ref.current?.live) { const fly = carry(float.current, ref.current.el); ref.current = null; setSt(null); fly?.home(); } };
     const tm = (e: TouchEvent) => { if (ref.current?.live) e.preventDefault(); };
     addEventListener('pointermove', move, { passive: false }); addEventListener('pointerup', up); addEventListener('pointercancel', cancel); addEventListener('keydown', key);
     document.addEventListener('touchmove', tm, { passive: false });
@@ -212,7 +217,7 @@ function useDrag(onDrop: (c: Card, to: K) => void) {
   const down = (e: React.PointerEvent, card: Card) => { if (ref.current || (e.pointerType === 'mouse' && e.button !== 0)) return;
     const touch = e.pointerType !== 'mouse'; ref.current = { card, el: e.currentTarget as HTMLElement, pid: e.pointerId, touch, x0: e.clientX, y0: e.clientY, live: false, over: null };
     if (touch) { const x = e.clientX, y = e.clientY; ref.current.timer = window.setTimeout(() => { if (ref.current && !ref.current.live) { ref.current.live = true; setSt({ card, r: ref.current.el.getBoundingClientRect(), x0: x, y0: y, x, y, over: null }); try { navigator.vibrate?.(8); } catch { /* none */ } } }, 300); } };
-  const ghost = st && <div aria-hidden="true" {...stylex.props(b.float)} style={{ left: st.r.left, top: st.r.top, width: st.r.width, height: st.r.height, transform: `translate3d(${st.x - st.x0}px,${st.y - st.y0}px,0)` }}><CardView c={st.card} ghost /></div>;
+  const ghost = st && <div ref={lift1} aria-hidden="true" {...stylex.props(b.float)} style={{ left: st.r.left, top: st.r.top, width: st.r.width, height: st.r.height, transform: `translate3d(${st.x - st.x0}px,${st.y - st.y0}px,0)` }}><CardView c={st.card} ghost /></div>;
   return { down, ghost, card: st?.card, over: st?.over ?? null, justDropped: () => performance.now() - skip.current < 400 };
 }
 
@@ -222,7 +227,7 @@ const b = stylex.create({
   boardOpen: { gridTemplateColumns: 'minmax(232px, calc(100% / 3)) minmax(0, 1fr)' },
   room: { borderLeftWidth: '1px', borderLeftStyle: 'solid', borderLeftColor: color.line },
   col: { display: 'flex', flexDirection: 'column', minHeight: 0, minWidth: 0, borderLeftWidth: { default: 0, ':not(:first-child)': '1px' }, borderLeftStyle: 'solid', borderLeftColor: color.line,   // thin lines between columns, one board (Hayden, 14 Dec)
-    scrollSnapAlign: 'start', transitionProperty: 'background-color', transitionDuration: motion.quick },
+    scrollSnapAlign: 'start', transition: 'background-color 150ms ease-out' },
   over: { backgroundColor: color.accentSoft },
   head: { display: 'flex', alignItems: 'center', gap: '2px', height: '40px', paddingLeft: space.s5, paddingRight: '2px', backgroundColor: color.surface, flexShrink: 0 },
   hTile: { width: '24px', height: '24px', display: 'grid', placeItems: 'center', color: color.onColour, flexShrink: 0 },
@@ -242,8 +247,8 @@ const b = stylex.create({
   late: { boxShadow: `inset 3px 0 0 ${color.late}` },
   today: { boxShadow: `inset 3px 0 0 ${color.accent}` },
   on: { backgroundColor: { default: color.selected, ':hover': color.selected } },
-  src: { opacity: 0.35 },
-  ghost: { backgroundColor: { default: color.raised2, ':hover': color.raised3 }, transform: 'scale(1.02)', cursor: 'grabbing' },
+  src: { opacity: 0.35, backgroundColor: color.surface },
+  ghost: { backgroundColor: { default: color.raised2, ':hover': color.raised3 }, transform: 'scale(1.02)', boxShadow: `0 10px 28px ${color.shade}`, cursor: 'grabbing' },
   float: { position: 'fixed', zIndex: 80, pointerEvents: 'none', willChange: 'transform' },
   photo: { width: '40px', height: '40px', flexShrink: 0, objectFit: 'cover', backgroundColor: color.raised },
   stack: { display: 'flex', flexDirection: 'column', minWidth: 0, flexGrow: 1 },

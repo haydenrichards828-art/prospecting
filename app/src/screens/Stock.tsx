@@ -2,6 +2,7 @@
 // offer, js/03 rejectMatch, index.html openListing and saveListing). Dignam homes for sale, grouped by listing agent and
 // associate, each with how many buyers suit it. Tapping a home opens its page: photos, price, facts, description,
 // specifications and agents on the left; the buyers who match on the right with call, text and not a match.
+import { flow, mo, out } from '../ui/motion';
 import * as stylex from '@stylexjs/stylex';
 import { Fragment, useEffect, useState, type ReactNode } from 'react';
 import { color, size, space } from '../tokens.stylex';
@@ -136,7 +137,7 @@ function Page({ t, by, dom, onBack, onLead, onReject }: { t: Raw; by: Buyer[]; d
       </div>
       <div {...stylex.props(k.right)}>
         <div {...stylex.props(k.mh)}><h3 {...stylex.props(k.h3)}>People who match</h3><span {...stylex.props(k.dim3)}>{by.length}</span></div>
-        {by.length ? <><div {...stylex.props(k.ml)}>{[...near, ...(showFar ? far : [])].map(({ l, m }, i) => { const w = why(l), chk = m.unknown.length ? 'Check ' + m.unknown.join(', ') : '';
+        {by.length ? <><div ref={flow} {...stylex.props(k.ml)}>{[...near, ...(showFar ? far : [])].map(({ l, m }, i) => { const w = why(l), chk = m.unknown.length ? 'Check ' + m.unknown.join(', ') : '';
             return <Fragment key={l.id}>{far.length > 0 && i === near.length && <GroupBar name="Other areas" n={far.length} shut={false} onToggle={() => setFarOpen(false)} />}<div {...stylex.props(k.p)}><button {...stylex.props(k.pn)} onClick={() => onLead(l.id)}><span {...stylex.props(k.pi)}>{ini(l.name || '?')}</span><span {...stylex.props(k.pt)}><b {...stylex.props(k.ell, k.block)}>{l.name || 'No name'}</b><span {...stylex.props(k.dim, k.ell, k.block)}>{w || fmtPh(l.phone || '') || 'No phone'}</span>{chk && <span {...stylex.props(k.chk)}>{chk}</span>}</span></button>
               <span {...stylex.props(k.acts)}><button {...stylex.props(k.pa, k.x)} onClick={() => onReject(l)} aria-label={`Remove ${l.name} from this home`} data-tip="Not a match for them"><Icon name="x" px={16} /></button>
               {l.phone && <a {...stylex.props(k.pa, k.text)} href={smsLink(l.phone, pitch(l, t))} aria-label={'Text ' + l.name} data-tip="Text them this home"><Icon name="msg" px={16} /></a>}
@@ -154,7 +155,7 @@ function Viewer({ ps, i, onClose }: { ps: string[]; i: number; onClose: () => vo
   const [n, setN] = useState(i), go = (d: number) => setN(x => (x + d + ps.length) % ps.length);
   useEffect(() => { const f = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.stopPropagation(); onClose(); } else if (e.key === 'ArrowLeft') go(-1); else if (e.key === 'ArrowRight') go(1); }; addEventListener('keydown', f, true); return () => removeEventListener('keydown', f, true); });
   let x0: number | null = null;
-  return <div role="dialog" aria-label="Photos" {...stylex.props(k.vw)} onClick={e => { if (e.target === e.currentTarget) onClose(); }} onTouchStart={e => { x0 = e.touches[0].clientX; }} onTouchEnd={e => { if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 40) go(dx < 0 ? 1 : -1); x0 = null; }}>
+  return <div ref={out.page} role="dialog" aria-label="Photos" {...stylex.props(k.vw, mo.shade)} onClick={e => { if (e.target === e.currentTarget) onClose(); }} onTouchStart={e => { x0 = e.touches[0].clientX; }} onTouchEnd={e => { if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 40) go(dx < 0 ? 1 : -1); x0 = null; }}>
     <div {...stylex.props(k.vt)}><span>{n + 1} / {ps.length}</span><button {...stylex.props(k.vb)} onClick={onClose} aria-label="Close"><Icon name="x" px={16} /></button></div>
     <button {...stylex.props(k.vb, k.vp, k.vl)} onClick={() => go(-1)} aria-label="Previous photo"><Icon name="back" px={16} /></button><img src={ps[n]} alt="" {...stylex.props(k.vimg)} /><button {...stylex.props(k.vb, k.vp, k.vr)} onClick={() => go(1)} aria-label="Next photo"><Icon name="chev" px={16} /></button>
     <div {...stylex.props(k.vs)}>{ps.map((u, j) => <button key={j} {...stylex.props(k.vsb, j === n && k.vsOn)} onClick={() => setN(j)}><img src={u} alt="" loading="lazy" {...stylex.props(k.img)} /></button>)}</div></div>;
@@ -269,7 +270,7 @@ const k = stylex.create({
   pt: { minWidth: 0, display: 'flex', flexDirection: 'column', gap: '1px' },
   acts: { display: 'flex', gap: space.s2, flexShrink: 0 },
   chk: { fontSize: size.xs, fontWeight: 600, color: color.laterText },
-  pa: { width: '36px', height: '36px', display: 'grid', placeItems: 'center', borderWidth: 0, cursor: 'pointer', flexShrink: 0, textDecoration: 'none', transitionProperty: 'background-color, color', transitionDuration: '150ms' },
+  pa: { width: '36px', height: '36px', display: 'grid', placeItems: 'center', borderWidth: 0, cursor: 'pointer', flexShrink: 0, textDecoration: 'none' },
   call: { backgroundColor: { default: color.raised, ':hover': color.done }, color: { default: color.winText, ':hover': color.onColour } }, text: { backgroundColor: { default: color.raised, ':hover': color.accent }, color: { default: color.accentText, ':hover': color.onColour } }, x: { backgroundColor: { default: color.raised, ':hover': color.bad }, color: { default: color.text3, ':hover': color.onColour } },
   txd: { fontSize: size.sm, color: color.text2 },
   sum: { display: 'flex', alignItems: 'center', gap: space.s2, cursor: 'pointer', fontWeight: 600, listStyle: 'none' },

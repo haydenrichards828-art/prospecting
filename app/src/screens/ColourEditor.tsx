@@ -1,5 +1,6 @@
 // The Colours panel: a compass that moves every result colour together (warmth across, saturation down), a brightness
 // row, and each colour on its own underneath for the odd fix. Kept on this device; Copy gives the codes.
+import { mo, out } from '../ui/motion';
 import * as stylex from '@stylexjs/stylex';
 import { useState } from 'react';
 import { color, size, space, radius } from '../tokens.stylex';
@@ -28,7 +29,7 @@ export function ColourEditor({ onClose }: { onClose: () => void }) {
   const [sh, setSh] = useState<Shift>(first); const [v, setV] = useState(saved()); const [copied, setCopied] = useState(false);
   const go = (n: Shift) => { setSh(n); setShift(n); setV(saved()); };
   const get = (k: string, d: string) => v[k] || d;
-  return <div {...stylex.props(s.box)} role="dialog" aria-label="Colours">
+  return <div ref={out.panel} {...stylex.props(s.box, mo.panel)} role="dialog" aria-label="Colours">
     <div {...stylex.props(s.head)}><span>Cooler</span><span>Warmth</span><span>Warmer</span></div>
     {S.map(sa => <div key={sa} {...stylex.props(s.grid)}>{W.map(w => { const c = shifted({ warm: w, sat: sa, light: sh.light });
       return <button key={w} aria-label={`Warmth ${w}, saturation ${sa}`} {...stylex.props(s.cell, w === sh.warm && sa === sh.sat && s.on)} onClick={() => go({ ...sh, warm: w, sat: sa })}>

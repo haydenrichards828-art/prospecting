@@ -270,7 +270,7 @@ const s = stylex.create({
   picWide: { gridTemplateColumns: '1fr' },
   im: { position: 'relative', width: '100%', backgroundColor: color.surface, overflow: 'hidden' },
   imImg: { position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' },
-  bx: { position: 'absolute', boxShadow: `0 0 0 2px ${color.accent}`, transitionProperty: 'opacity', transitionDuration: '120ms' },
+  bx: { position: 'absolute', boxShadow: `0 0 0 2px ${color.accent}`, transition: 'opacity 150ms ease-out' },
   bxDim: { opacity: 0.25 }, bxOn: { opacity: 1, boxShadow: `0 0 0 3px ${color.accent}` },
   bxN: { position: 'absolute', top: '-10px', left: '-10px', width: '20px', height: '20px', display: 'grid', placeItems: 'center', backgroundColor: color.accent, color: color.onColour, fontSize: size.xs, fontWeight: 600, fontStyle: 'normal' },
   sl: { display: 'flex', flexDirection: 'column', gap: '2px' },

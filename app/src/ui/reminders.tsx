@@ -3,6 +3,7 @@
 // Each item counts once a day (the current app's remind_seen_v1, shared); a small orange phone button with the count
 // sits in the corner (not on Leads, where they already show), and tapping it opens the first due lead. With permission,
 // the computer or phone also shows its own notification while the app is in the background.
+import { mo, out } from './motion';
 import * as stylex from '@stylexjs/stylex';
 import { useEffect, useState } from 'react';
 import { color, size, space } from '../tokens.stylex';
@@ -29,7 +30,7 @@ export function Reminders({ leads, callbacks, pipe, hide, onOpen }: { leads: Raw
     document.addEventListener('visibilitychange', v); return () => { clearTimeout(t0); clearInterval(t); document.removeEventListener('visibilitychange', v); }; }, [leads, callbacks, pipe]);
   if (!items.length || hide) return null;
   const n = items.length, first = items.find(i => i.lead != null);
-  return <button {...stylex.props(s.btn)} aria-label={`${n} follow up${n === 1 ? '' : 's'} due, call them`} data-tip={`${n} follow up${n === 1 ? '' : 's'} due`} onClick={() => { setItems([]); onOpen(first ? first.lead! : null); }}><Icon name="phone" px={16} /><span>{n}</span></button>;
+  return <button ref={out.pill} {...stylex.props(s.btn, mo.sheet)} aria-label={`${n} follow up${n === 1 ? '' : 's'} due, call them`} data-tip={`${n} follow up${n === 1 ? '' : 's'} due`} onClick={() => { setItems([]); onOpen(first ? first.lead! : null); }}><Icon name="phone" px={16} />{n}</button>;
 }
 const s = stylex.create({
   btn: { position: 'fixed', right: space.s5, bottom: space.s5, zIndex: 30, height: '48px', paddingInline: space.s4, display: 'flex', alignItems: 'center', gap: space.s2, borderWidth: 0, backgroundColor: { default: color.later, ':hover': color.laterText }, color: color.onColour, fontSize: size.md, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' },

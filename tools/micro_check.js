@@ -1,8 +1,11 @@
 // 15 Dec (Linear, Behind the Product): the small things, checked by what they do rather than how they look.
 // Menus grow out of the button that opened it (and touch it, above or below); the tag picker never moves a tag while it
 // is open; tooltips wait on the first and show at once along a row, hide on a click, Escape or touch, and never use the
-// browser's own hover text; reduced motion keeps fades and drops movement; the sidebar arrow turns, the bin lid lifts
-// and Copy turns into a tick. Run: node tools/with_server.js node tools/micro_check.js
+// browser's own hover text; reduced motion keeps fades and drops movement; Copy turns into a tick.
+// 24 Dec (Hayden: quality, "not for the sake of it"): motion only ever answers something you did. Opening a page, changing
+// page, stepping through people, logging a call, sorting and folding the sidebar move nothing; pop ups leave softly; every
+// control answers a press; nothing runs longer than it should. Rules in docs/design/motion.md.
+// Run: node tools/with_server.js node tools/micro_check.js
 const { chromium } = require(process.env.PW || 'playwright');
 const URL = 'http://localhost:8765/v2/index.html?tab=leads&demo=1';
 let bad = 0; const ok = (c, m) => { console.log((c ? '  ok   ' : '  X    ') + m); if (!c) bad++; };
@@ -22,7 +25,7 @@ const box = async (p, sel) => p.locator(sel).first().boundingBox();
 
   // ---- menus grow out of their button ----
   { const { c, p } = await open(b); await panel(p);
-    const st = p.locator('aside button[aria-label^="Stage:"]').first(), sb = await st.boundingBox(); await st.click(); await p.waitForTimeout(250);
+    const st = p.locator('button[aria-label^="Stage:"]').first(), sb = await st.boundingBox(); await st.click(); await p.waitForTimeout(250);
     const m = await p.evaluate(() => { const e = document.querySelector('[role="menu"]'), r = e.getBoundingClientRect(); return { top: r.top, bottom: r.bottom, left: r.left, o: getComputedStyle(e).transformOrigin }; });
     const [ox, oy] = m.o.split(' ').map(parseFloat);
     ok(near(m.top, sb.y + sb.height + 4) && oy >= -4 && oy <= 0 && near(m.left + ox, sb.x, 3), `a menu opening below touches its button and grows from the top corner beside it (origin ${m.o})`);
@@ -41,7 +44,7 @@ const box = async (p, sel) => p.locator(sel).first().boundingBox();
 
   // ---- the tag picker keeps its order while open ----
   { const { c, p } = await open(b); await panel(p);
-    const tagBtn = p.locator('aside button[aria-label="Add a tag"], aside button[aria-label^="Tags"]').first(); await tagBtn.click(); await p.waitForTimeout(250);
+    const tagBtn = p.locator('button[aria-label="Add a tag"], button[aria-label^="Tags"]').first(); await tagBtn.click(); await p.waitForTimeout(250);
     const rows = () => p.$$eval('[role="dialog"][aria-label="Tags"] [role="option"]', o => o.map(x => ({ t: x.textContent.trim(), on: x.getAttribute('aria-selected') === 'true', y: Math.round(x.getBoundingClientRect().top) })));
     const r0 = await rows(), pickI = r0.findIndex((x, i) => i >= 1 && !x.on);
     ok(r0.length >= 2 && pickI > 0, `the picker lists the tags (${r0.length})`);
@@ -52,7 +55,7 @@ const box = async (p, sel) => p.locator(sel).first().boundingBox();
     const r2 = await rows(); ok(JSON.stringify(r2.map(x => [x.t, x.y])) === JSON.stringify(r0.map(x => [x.t, x.y])), 'unticking it moves nothing either');
     await p.locator('[role="dialog"][aria-label="Tags"] [role="option"]').nth(pickI).click(); await p.waitForTimeout(250);
     await p.keyboard.press('Escape'); await p.waitForTimeout(250);
-    await p.locator('aside button[aria-label="Add a tag"], aside button[aria-label^="Tags"], aside button[aria-label^="Tag"]').first().click().catch(() => {}); await p.waitForTimeout(250);
+    await p.locator('button[aria-label="Add a tag"], button[aria-label^="Tags"], button[aria-label^="Tag"]').first().click().catch(() => {}); await p.waitForTimeout(250);
     const r3 = await rows(), firstOff = r3.findIndex(x => !x.on), at = r3.findIndex(x => x.t === r0[pickI].t);
     ok(at >= 0 && (firstOff === -1 || at < firstOff), 'opened again, the ticked tag sits with the other ticked ones at the top');
     await c.close(); }
@@ -62,17 +65,17 @@ const box = async (p, sel) => p.locator(sel).first().boundingBox();
     ok(await p.$$eval('[title]', x => x.filter(e => !e.closest('svg')).length) === 0, 'no browser hover text anywhere on the screen');
     const unnamed = await p.$$eval('button', bs => bs.filter(b => b.offsetParent && !(b.getAttribute('aria-label') || b.textContent.trim() || b.getAttribute('aria-labelledby'))).length);
     ok(unnamed === 0, `every button has a name a screen reader can read (${unnamed} without)`);
-    const a = await box(p, 'aside button[aria-label="Full screen"]'), b2 = await box(p, 'aside button[aria-label="Edit their details"]');
+    const a = await box(p, 'button[aria-label="Previous person"]'), b2 = await box(p, 'button[aria-label="Next person"]');
     await p.mouse.move(5, 300); await p.waitForTimeout(800);
     await p.mouse.move(a.x + a.width / 2, a.y + a.height / 2); await p.waitForTimeout(150);
     const t0 = await tip(p); await p.waitForTimeout(450); const t1 = await tip(p);
-    ok(!t0.on && t1.on && t1.text === 'Full screen', 'the first tooltip waits a moment, then shows (icon button, short wait)');
+    ok(!t0.on && t1.on && t1.text === 'Previous (K)', 'the first tooltip waits a moment, then shows (icon button, short wait)');
     ok(t1.r.top >= a.y + a.height && t1.r.top - (a.y + a.height) <= 10, 'it sits just under its button');
     await p.mouse.move(b2.x + b2.width / 2, b2.y + b2.height / 2); await p.waitForTimeout(40); const t2 = await tip(p);
-    ok(t2.on && t2.text === 'Edit their details', 'moving to the next button shows its tooltip at once');
+    ok(t2.on && t2.text === 'Next (J)', 'moving to the next button shows its tooltip at once');
     await p.mouse.down(); await p.mouse.up(); await p.waitForTimeout(80); const t3 = await tip(p);
     ok(!t3.on, 'a click hides it'); await c.close(); }
-  { const { c, p } = await open(b); await panel(p); const a = await box(p, 'aside button[aria-label="Full screen"]');
+  { const { c, p } = await open(b); await panel(p); const a = await box(p, 'button[aria-label="Previous person"]');
     await p.mouse.move(5, 300); await p.waitForTimeout(800);
     await p.mouse.move(a.x + a.width / 2, a.y + a.height / 2); await p.waitForTimeout(700); ok((await tip(p)).on, 'hover again later: shows again');
     await p.keyboard.press('Escape'); await p.waitForTimeout(60); ok(!(await tip(p)).on, 'Escape hides it');
@@ -85,20 +88,34 @@ const box = async (p, sel) => p.locator(sel).first().boundingBox();
 
   // ---- reduced motion: fades stay, movement goes ----
   { const { c, p } = await open(b, { reducedMotion: 'reduce' }); await panel(p);
-    await p.locator('aside button[aria-label^="Stage:"]').first().click(); await p.waitForTimeout(30);
+    await p.locator('button[aria-label^="Stage:"]').first().click(); await p.waitForTimeout(30);
     const k = await p.evaluate(() => { const a = document.querySelector('[role="menu"]').getAnimations()[0]; return a ? a.effect.getKeyframes().map(f => Object.keys(f).filter(x => !['offset', 'easing', 'composite', 'computedOffset'].includes(x)).join(',')) : []; });
     ok(k.length > 0 && !k.join().includes('transform'), `with reduced motion a menu only fades in (${k.join(' | ') || 'no animation'})`);
     await c.close(); }
 
-  // ---- motion that explains a change ----
-  { const { c, p } = await open(b); await panel(p);
-    const del = p.locator('aside button[aria-label="Delete note"]').first(); if (await del.count()) { await del.hover(); await p.waitForTimeout(350);
-      const tf = await del.evaluate(e => { const l = e.querySelector('.ic-lid'); return l ? getComputedStyle(l).transform : 'none'; });
-      ok(tf !== 'none', 'hovering Delete lifts the bin lid'); } else ok(false, 'found a Delete button with a bin');
-    const mini = p.locator('button[aria-label="Icons only"]'); await mini.click(); await p.waitForTimeout(450);
-    const rot = await p.locator('button[aria-label="Show the sidebar"] span').first().evaluate(e => getComputedStyle(e).transform);
-    ok(rot.startsWith('matrix(-1'), `folding the sidebar turns its arrow round (${rot})`);
-    await p.locator('button[aria-label="Show the sidebar"]').click(); await c.close(); }
+  // ---- motion only answers what you did (docs/design/motion.md) ----
+  const record = () => { window.__m = []; const a = Element.prototype.animate; Element.prototype.animate = function (k, o) { if ([].concat(k).some(f => (f.translate && f.translate !== '0 0') || (f.transform && f.transform !== 'none') || f.clipPath)) window.__m.push((this.innerText || this.tagName).slice(0, 30).replace(/\n/g, ' ')); return a.call(this, k, o); }; }, watch = c => c.addInitScript(record);
+  const moved = async (p, f, ms = 700) => { await p.evaluate(() => { window.__m = []; }); await f(); await p.waitForTimeout(ms); return p.evaluate(() => window.__m); };
+  { const c = await b.newContext({ viewport: { width: 1280, height: 760 } }); await watch(c); const p = await c.newPage(), by = [];
+    for (const t of ['calls', 'board', 'leads', 'appraisal', 'listed', 'sold', 'messages', 'stats', 'stock', 'support', 'tasks', 'settings', 'drops']) { await p.goto(URL.replace('tab=leads', 'tab=' + t)); await p.waitForTimeout(1500); const m = await p.evaluate(() => window.__m); if (m.length) by.push(t + ': ' + m[0]); }
+    ok(!by.length, `no screen moves by itself as it opens${by.length ? ' (' + by.join(', ') + ')' : ''}`);
+    await p.goto(URL); await p.waitForTimeout(1500); const pages = [];
+    for (const n of ['Tasks', 'Stock', 'Stats', 'Calls']) { const m = await moved(p, () => p.locator('nav button', { hasText: n }).first().click()); if (m.length) pages.push(n + ': ' + m[0]); }
+    ok(!pages.length, `changing page moves nothing${pages.length ? ' (' + pages.join(', ') + ')' : ''}`);
+    const start = p.getByText('Start calling').first(); if (await start.count()) await start.click(); await p.waitForTimeout(700); const calls = [];
+    for (const n of ['No answer', 'Not selling', 'Skip']) { const m = await moved(p, () => p.locator(`button:has-text("${n}")`).first().click()); if (m.length) calls.push(n + ': ' + m[0]); }
+    ok(!calls.length, `logging a call moves nothing${calls.length ? ' (' + calls.join(', ') + ')' : ''}`);
+    await p.goto(URL); await p.waitForTimeout(1500); const quiet = [...await moved(p, () => panel(p)), ...await moved(p, () => p.keyboard.press('j')), ...await moved(p, () => p.locator('button[aria-label="Icons only"]').click())];
+    ok(!quiet.length, `opening a person, the next person and folding the sidebar move nothing${quiet.length ? ' (' + quiet[0] + ')' : ''}`);
+    await p.goto(URL.replace('tab=leads', 'tab=board')); await p.waitForTimeout(1500); await p.locator('button[aria-label^="Sort:"]').first().click(); await p.waitForTimeout(300);
+    const sort = await moved(p, () => p.getByText('Name A to Z').first().click()); ok(!sort.length, 'a new sort is there at once');
+    await c.close(); }
+  { const { c, p } = await open(b); await p.evaluate(record); await panel(p); await p.mouse.move(5, 300);
+    const soft = async (n, sel, shut) => { await p.locator(sel).first().click(); await p.waitForTimeout(300); await shut(); await p.waitForTimeout(40); const g = await p.evaluate(() => document.querySelectorAll('[data-ghost]').length); await p.waitForTimeout(400); const l = await p.evaluate(() => document.querySelectorAll('[data-ghost]').length); ok(g > 0 && l === 0, `${n} fades out when it closes, and nothing is left behind`); };
+    await soft('a menu', 'button[aria-label^="Stage:"]', () => p.keyboard.press('Escape')); await soft('a pop up', 'button[aria-label="Add a person"]', () => p.keyboard.press('Escape'));
+    const bins = p.locator('button[aria-label="Delete note"]'), n0 = await bins.count(); const m = await moved(p, () => bins.first().click(), 400); ok(n0 > 0 && m.length > 0, 'deleting a note closes the gap instead of jumping');
+    const long = await p.evaluate(() => document.getAnimations().filter(a => a.playState === 'running').map(a => { const t = a.effect.getComputedTiming(); return t.iterations === Infinity ? 0 : t.delay + t.duration; }).filter(x => x > 900)); ok(!long.length, 'nothing runs longer than it should');
+    const still = p.locator('button', { hasText: 'Follow up' }).first(), r = await still.boundingBox(); await p.mouse.move(r.x + 10, r.y + 8); await p.mouse.down(); await p.waitForTimeout(30); ok(await still.evaluate(e => e.hasAttribute('data-press')), 'a press shows on the button straight away'); await p.mouse.up(); await c.close(); }
   { const { c, p } = await open(b); await c.grantPermissions(['clipboard-read', 'clipboard-write']).catch(() => {});
     await p.goto(URL.replace('tab=leads', 'tab=calls')); await p.waitForTimeout(1800);
     const cp = p.locator('button:has(svg[data-ic="copy"])').first();

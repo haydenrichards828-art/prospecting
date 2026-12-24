@@ -2,6 +2,7 @@
 // js/16 the map, js/24 every house, js/27 the suburb finder, js/62 a walk around a home). Houses with no phone number,
 // best first. The map shows them as pins, a heat map or streets coloured by how likely they are to sell; the side lists
 // the best streets or suburbs with a Dropped tick; Plan a walk draws a route. The list is a checklist to walk with.
+import { flow, mo, out } from '../ui/motion';
 import * as stylex from '@stylexjs/stylex';
 import { useEffect, useRef, useState } from 'react';
 import { color, size, space } from '../tokens.stylex';
@@ -58,21 +59,21 @@ function MapView({ ask, onAround }: { ask: (q: string, ok: string) => Promise<bo
           : panel === 'best' ? <button {...stylex.props(s.sb, s.sbMain)} onClick={() => setP(V.focus ? 'best' : 'home')} disabled={W.busy}><Icon name="pin" px={16} />Plan a walk</button>
           : <button {...stylex.props(s.sb)} onClick={() => setP('best')}>Cancel</button>}
       </div>
-      {wk ? <WalkSteps /> : panel === 'best' ? <div {...stylex.props(s.list)}>
+      {wk ? <WalkSteps /> : panel === 'best' ? <div ref={flow} {...stylex.props(s.list)}>
         {gs.length ? gs.map((g, i) => <BestRow key={g.k} g={g} i={i} on={hi === i} ask={ask} />) : <div {...stylex.props(s.none)}>Everything has been dropped in the last {DROP_DAYS} days.</div>}
       </div> : <WalkPick mode={panel} setMode={setP} onPick={h => onAround(h)} />}
     </aside>
   </div>; }
 const changed = () => !(V.lays.size === 1 && V.lays.has('pins')) || V.tiers.size < STREET_KEYS.length || V.mx.sales || V.mx.pipe;
 function BestRow({ g, i, on, ask }: { g: Group; i: number; on: boolean; ask: (q: string, ok: string) => Promise<boolean> }) { const [st, ...rest] = g.k.split(', '), sub = rest.join(', '), n = g.ids.length;
-  return <div {...stylex.props(s.br, on && s.bmOn)}><button {...stylex.props(s.bm)} onClick={() => zoomTo(g, i)} data-tip={`Show ${g.k} on the map`}><span {...stylex.props(s.min, s.grow)}><b {...stylex.props(s.ell, s.block)}>{st}</b><span {...stylex.props(s.dim, s.ell, s.block)}>{sub ? sub + ', ' : ''}{n} letterbox{n === 1 ? '' : 'es'}</span></span></button>
-    <button {...stylex.props(s.tick)} aria-label={`Mark ${g.k} dropped`} data-tip="Dropped" onClick={() => toggleDrop(g.ids, false, ask)}><span {...stylex.props(s.tickDot)}><Icon name="check" px={16} /></span></button></div>; }
+  return <div data-lit="" {...stylex.props(s.br, on && s.bmOn)}><button {...stylex.props(s.bm)} onClick={() => zoomTo(g, i)} data-tip={`Show ${g.k} on the map`}><span {...stylex.props(s.min, s.grow)}><b {...stylex.props(s.ell, s.block)}>{st}</b><span {...stylex.props(s.dim, s.ell, s.block)}>{sub ? sub + ', ' : ''}{n} letterbox{n === 1 ? '' : 'es'}</span></span></button>
+    <button {...stylex.props(s.tick)} aria-label={`Mark ${g.k} dropped`} data-tip="Dropped" onClick={() => toggleDrop(g.ids, false, ask)}><span data-fill="" {...stylex.props(s.tickDot)}><Icon name="check" px={16} /></span></button></div>; }
 
 function Filters({ onClose }: { onClose: () => void }) { useDrops(); const [, t] = useState(0); const c = extraCounts();
   const lay = (v: string) => { const L = new Set(V.lays); L.has(v) ? L.delete(v) : L.add(v); setV({ lays: L }); };
   const tier = (k: string) => { const T = new Set(V.tiers); T.has(k) ? T.delete(k) : T.add(k); setV({ tiers: T }); };
   const mx = (k: 'pipe' | 'sales', on: boolean) => { setV({ mx: { ...V.mx, [k]: on } }); extras(() => t(n => n + 1)); };
-  return <div {...stylex.props(s.fp)} role="dialog" aria-label="Map filters">
+  return <div ref={out.pop} {...stylex.props(s.fp, mo.pop)} role="dialog" aria-label="Map filters">
     <div {...stylex.props(s.fh)}><b {...stylex.props(s.grow)}>Map</b><button {...stylex.props(s.sb)} onClick={() => { setV({ lays: new Set(['pins']), tiers: new Set(STREET_KEYS), mx: { sales: false, pipe: false } }); extras(); }}>Clear all</button><button {...stylex.props(s.sb, s.ic)} aria-label="Close" onClick={onClose}><Icon name="x" px={16} /></button></div>
     <div {...stylex.props(s.seg)}>{([['pins', 'Pins'], ['heat', 'Heat'], ['streets', 'Streets']] as const).filter(([v]) => !(v === 'heat' && GL.light)).map(([v, l]) => <button key={v} aria-pressed={V.lays.has(v)} onClick={() => lay(v)} {...stylex.props(s.sb, s.grow, V.lays.has(v) && s.sbOn)}>{l}</button>)}</div>
     {V.lays.has('streets') && <div {...stylex.props(s.seg)}>{STREET_KEYS.map(k => <button key={k} aria-pressed={V.tiers.has(k)} onClick={() => tier(k)} {...stylex.props(s.sb, s.grow, s.tierB, !V.tiers.has(k) && s.tierOff)}><i {...stylex.props(s.sw)} style={{ backgroundColor: TIER_COL[k] }} />{STREET_LABELS[k]}</button>)}</div>}
@@ -204,14 +205,14 @@ const s = stylex.create({
   list: { display: 'flex', flexDirection: 'column', gap: '2px', minHeight: 0, flexGrow: 1, overflowY: 'auto' },
   none: { padding: space.s4, color: color.text3, fontSize: size.sm },
   // 13 Dec: one hover for the whole row (name and tick together); only the circle itself fills green.
-  br: { display: 'flex', gap: 0, flexShrink: 0, backgroundColor: { default: color.surface, ':hover': color.hover }, transitionProperty: 'background-color', transitionDuration: '150ms' },
+  br: { display: 'flex', gap: 0, flexShrink: 0, backgroundColor: { default: color.surface, ':hover': color.hover } },
   bm: { flexGrow: 1, minWidth: 0, display: 'flex', alignItems: 'center', gap: space.s3, height: '52px', paddingInline: space.s3, borderWidth: 0, backgroundColor: 'transparent', color: color.text1, fontFamily: 'inherit', fontSize: size.md, textAlign: 'left', cursor: 'pointer' },
   bmOn: { backgroundColor: { default: color.selected, ':hover': color.selected }, boxShadow: `inset 3px 0 0 ${color.accent}` },
   rank: { width: '28px', height: '28px', display: 'grid', placeItems: 'center', backgroundColor: color.raised2, color: color.text1, fontSize: size.sm, fontWeight: 600, flexShrink: 0 },
   rankTop: { backgroundColor: color.accent, color: color.onColour }, rankStart: { backgroundColor: color.done, color: color.onColour },
   // 13 Dec: the tick was a full height green block on every row. Now a small ring in the row's own colour; the 52px tap area stays.
   tick: { width: '52px', height: '52px', display: 'grid', placeItems: 'center', borderWidth: 0, backgroundColor: 'transparent', color: color.done, cursor: 'pointer', flexShrink: 0 },
-  tickDot: { width: '30px', height: '30px', borderRadius: '50%', transitionProperty: 'background-color, color', transitionDuration: '150ms', display: 'grid', placeItems: 'center', borderWidth: '1.5px', borderStyle: 'solid', borderColor: color.done, backgroundColor: { default: 'transparent', ':hover': color.done, ':active': color.done }, color: { default: 'inherit', ':hover': color.onColour, ':active': color.onColour } },
+  tickDot: { width: '30px', height: '30px', borderRadius: '50%', transition: 'background-color 150ms ease-out, color 150ms ease-out', display: 'grid', placeItems: 'center', borderWidth: '1.5px', borderStyle: 'solid', borderColor: color.done, backgroundColor: { default: 'transparent', ':hover': color.done, ':active': color.done }, color: { default: 'inherit', ':hover': color.onColour, ':active': color.onColour } },
   wh: { display: 'flex', alignItems: 'baseline', gap: space.s3, padding: space.s4, backgroundColor: color.surface, fontSize: size.xl, flexShrink: 0 },
   turn: { display: 'flex', alignItems: 'center', gap: space.s3, minHeight: '36px', paddingInline: space.s4, backgroundColor: color.surface, color: color.text2, fontSize: size.sm, flexShrink: 0 },
   stop: { display: 'flex', alignItems: 'center', gap: space.s3, height: '48px', paddingInline: space.s3, borderWidth: 0, backgroundColor: { default: color.raised, ':hover': color.raised2 }, color: color.text1, fontFamily: 'inherit', fontSize: size.md, textAlign: 'left', cursor: 'pointer', flexShrink: 0 },

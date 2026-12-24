@@ -3,6 +3,7 @@
 // first). A row opens the person with the deal at the top; a deal with nobody on it opens its own panel. On a wide screen
 // the first one opens beside the list on arrival, so the page is never empty.
 import { animateIn, animateOut, departing } from '../ui/leave';
+import { flow } from '../ui/motion';
 import { LeadTasks } from '../tasks/LeadTasks';
 import * as stylex from '@stylexjs/stylex';
 import { useState } from 'react';
@@ -54,11 +55,11 @@ export function PipelineList({ stage, store, pick, setPick }: { stage: 'appraisa
       <span {...stylex.props(p.who)}><b {...stylex.props(p.cell)}>{pName(x) || 'Owner unknown'}</b><span {...stylex.props(p.cell, p.dim, p.phoneOnly)}>{x.street_address || x.suburb || ''}</span></span><span {...stylex.props(p.cell, p.dim, p.wide)}>{[x.street_address, x.suburb].filter(Boolean).join(', ')}</span>
       {hasNote && <span {...stylex.props(p.cell, p.dim, p.wide)} data-tip={x.notes || ''}>{x.notes || ''}</span>}
       <span {...stylex.props(p.next)}>{stage === 'sold' ? <b>{since}</b> : <><b {...stylex.props(nc === 'od' && p.lateT, nc === 'td' && p.todayT)}>{nw}</b><i {...stylex.props(p.dim)}>{nx}</i></>}</span></button>; };
-  return <div>
+  return <div ref={flow}>
     <div {...stylex.props(p.head, cols)}>{[what, 'Address', ...(hasNote ? ['Note'] : []), stage === 'sold' ? 'Sold' : 'Next'].map(c => <span key={c}>{c}</span>)}</div>
     {stage === 'sold' ? list.slice().sort((a, b) => String(b.sold_at || '').localeCompare(String(a.sold_at || ''))).map(row)
       : GN.map(([g, edge, hot], i) => { const xs = list.filter(x => bucket(x) === i).sort((a, b) => +(dueOf(a) || 0) - +(dueOf(b) || 0)); if (!xs.length) return null;
-        const isShut = !!shut[stage + g]; return <div key={g}><GroupBar name={g} n={xs.length} edge={edge} hot={hot} shut={isShut} onToggle={() => setShut({ ...shut, [stage + g]: !isShut })} />{!isShut && xs.map(row)}</div>; })}
+        const isShut = !!shut[stage + g]; return <div key={g} ref={flow}><GroupBar name={g} n={xs.length} edge={edge} hot={hot} shut={isShut} onToggle={() => setShut({ ...shut, [stage + g]: !isShut })} />{!isShut && xs.map(row)}</div>; })}
   </div>;
 }
 
@@ -70,9 +71,9 @@ export function DealPanel({ x, store, onClose, onLead, page }: { x: Raw; store: 
   async function del() { const where = PLAB[x.stage] === 'Listing' ? 'Listings' : PLAB[x.stage] === 'Appraisal' ? 'Appraisals' : (PLAB[x.stage] || 'the pipeline');
     if (!(await ask(`Delete ${name} from ${where}?${x.lead_id ? ' Their lead and notes go too.' : ''} You can undo it straight after.`, 'Delete'))) return;
     const keys = [`deal-${x.property_id}`, x.lead_id && `lead-${x.lead_id}`];
-    if (isDemo()) { onClose(); await new Promise(r => setTimeout(r, 260)); await animateOut(keys); return toast(`${name} deleted`); }
+    if (isDemo()) { onClose(); await new Promise(r => setTimeout(r, 120)); await animateOut(keys); return toast(`${name} deleted`); }
     const req = send('delete_pipeline', { property_id: x.property_id, with_lead: true });   // 14 Dec: gone at once, back with a message if the server says no
-    onClose(); await new Promise(r => setTimeout(r, 260));
+    onClose(); await new Promise(r => setTimeout(r, 120));
     let r: Raw; try { r = await departing(keys, req); } catch (e) { return toast("Couldn't delete. " + (e as Error).message); }
     loadPipe(); store.refresh();
     toast(`${name} deleted`, { label: 'Undo', run: async () => { try { await send('restore_trash', { id: r.trash_id }); loadPipe(); store.refresh(); animateIn(keys); toast('Brought back'); } catch (e) { toast("Couldn't bring it back. " + (e as Error).message); } } }); }

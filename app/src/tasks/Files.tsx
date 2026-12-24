@@ -3,9 +3,10 @@
 // itself, the name, the size and day on the right, and the bin. Newest first. Up to 5 show in full; past that the first 4
 // show and one row opens the rest. Pick several at once or drop them anywhere on the section; each one shows as a busy
 // row until it is in. With no files the section is one row that adds one.
+import { flow } from '../ui/motion';
 import * as stylex from '@stylexjs/stylex';
 import { useRef, useState } from 'react';
-import { color, size, space, motion } from '../tokens.stylex';
+import { color, size, space } from '../tokens.stylex';
 import { Icon, Bin } from '../ui/parts';
 import { addFile, removeFile, openFile } from './store';
 import type { Flow, Step, WFile } from './logic';
@@ -25,7 +26,7 @@ export function StepFiles({ f, x }: { f: Flow; x: Step }) {
     for (const l of list) { try { await addFile(f, x.id, l); } finally { setBusy(b => { const i = b.indexOf(l.name); return i < 0 ? b : [...b.slice(0, i), ...b.slice(i + 1)]; }); } } };
   const shown = all || files.length <= SHOW ? files : files.slice(0, SHOW - 1), more = files.length - shown.length;
   const hasFiles = (e: React.DragEvent) => [...(e.dataTransfer?.types || [])].includes('Files');
-  return <div {...stylex.props(s.sec, over && s.over)} onDragOver={e => { if (hasFiles(e)) { e.preventDefault(); setOver(true); } }} onDragLeave={e => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setOver(false); }}
+  return <div ref={flow} {...stylex.props(s.sec, over && s.over)} onDragOver={e => { if (hasFiles(e)) { e.preventDefault(); setOver(true); } }} onDragLeave={e => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setOver(false); }}
     onDrop={e => { if (!hasFiles(e)) return; e.preventDefault(); setOver(false); add([...e.dataTransfer.files]); }}>
     <div {...stylex.props(s.head)}><span {...stylex.props(s.lab)}>Files</span>{n > 0 && <span {...stylex.props(s.count)}>{n}</span>}<span {...stylex.props(s.grow)} />
       {n > 0 && <button {...stylex.props(s.add)} aria-label="Add files" data-tip="Add files" onClick={() => pick.current?.click()}><Icon name="plus" px={14} /></button>}</div>
@@ -48,7 +49,7 @@ export function StepFiles({ f, x }: { f: Flow; x: Step }) {
 
 const pulse = stylex.keyframes({ '0%': { opacity: 0.4 }, '50%': { opacity: 1 }, '100%': { opacity: 0.4 } });
 const s = stylex.create({
-  sec: { display: 'flex', flexDirection: 'column', outline: '2px solid transparent', outlineOffset: '2px', transitionProperty: 'background-color', transitionDuration: motion.quick },
+  sec: { display: 'flex', flexDirection: 'column', outline: '2px solid transparent', outlineOffset: '2px', transition: 'background-color 150ms ease-out' },
   over: { backgroundColor: color.accentSoft, outlineColor: color.accent },
   head: { display: 'flex', alignItems: 'center', gap: space.s3, height: '28px' },
   lab: { fontSize: size.xs, color: color.text3, fontWeight: 600 },

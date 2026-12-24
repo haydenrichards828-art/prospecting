@@ -2,9 +2,10 @@
 // opens over the line). Top to bottom: where it sits, its circle and name, the person and date, what to do next,
 // what it waits for and what follows, its checklist, files, note and activity. Everything changes in place.
 // In a template only the parts a template has are shown, and edits wait for Save.
+import { flow } from '../ui/motion';
 import * as stylex from '@stylexjs/stylex';
 import { useState, type ReactNode } from 'react';
-import { color, size, space, motion } from '../tokens.stylex';
+import { color, size, space } from '../tokens.stylex';
 import { Icon } from '../ui/parts';
 import { Anchored } from '../ui/float';
 import { toast } from '../live';
@@ -42,7 +43,7 @@ export function StepPanel({ f, x, onClose, onOpenFlow, stuckNow, inline, focus, 
     <span {...stylex.props(u.grow)} />{onFull && <button {...stylex.props(u.x)} aria-label="Full screen" data-tip="Full screen" onClick={onFull}><Icon name="grow" px={15} /></button>}
     {/* HAY-115: the close sits beside full screen in the side column too, not only in the pop over */}
     <button {...stylex.props(u.x)} aria-label="Close" data-tip="Close" onClick={onClose}><Icon name="x" px={16} /></button></div>;
-  const body = <div {...stylex.props(s.body)}>
+  const body = <div ref={flow} data-scene={x.id} {...stylex.props(s.body)}>
     {focus && <FlowCard f={f} si={si} rs={rs} onOpenFlow={onOpenFlow} />}
     <div {...stylex.props(s.titleRow)}>{!ed.tpl && <CircleButton menu f={f} s={x} px={24} />}
       <textarea {...stylex.props(s.title)} rows={1} ref={el => { if (el) { el.style.height = "auto"; el.style.height = el.scrollHeight + "px"; } }} value={name} maxLength={120} aria-label="Step name" onChange={e => setName(e.target.value)} onBlur={() => { const n = name.trim(); if (n && n !== x.name) edit({ name: n }); else setName(x.name); }} onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); (e.target as HTMLTextAreaElement).blur(); } }} onInput={e => { const el = e.currentTarget; el.style.height = 'auto'; el.style.height = el.scrollHeight + 'px'; }} /></div>
@@ -57,12 +58,12 @@ export function StepPanel({ f, x, onClose, onOpenFlow, stuckNow, inline, focus, 
         crossed out, remove only shows strongly on hover, and the add row lines up with the items under a plus. */}
     <div {...stylex.props(s.sec)}>
       <div {...stylex.props(s.secHead)}><span {...stylex.props(u.lab)}>Checklist</span>
-        {checks.length > 0 && <span {...stylex.props(s.prog)}><span {...stylex.props(s.progBar)}><i {...stylex.props(s.progFill)} style={{ width: `${Math.round(100 * checks.filter(c => c.done).length / checks.length)}%` }} /></span>
+        {checks.length > 0 && <span {...stylex.props(s.prog)}><span {...stylex.props(s.progBar)}><i {...stylex.props(s.progFill)} style={{ transform: `scaleX(${checks.filter(c => c.done).length / checks.length})` }} /></span>
           <span {...stylex.props(s.progN, checks.every(c => c.done) && s.progAll)}>{checks.filter(c => c.done).length}/{checks.length}</span></span>}</div>
-      <div {...stylex.props(s.chkList)}>
-        {checks.map(c => <div key={c.id} {...stylex.props(s.chk)}>
+      <div ref={flow} {...stylex.props(s.chkList)}>
+        {checks.map(c => <div key={c.id} data-lit="" {...stylex.props(s.chk)}>
           <button {...stylex.props(s.tick, c.done && s.tickOn)} aria-label={c.done ? `Untick ${c.name}` : `Tick ${c.name}`} disabled={ed.tpl} onClick={() => { const nc = checks.map(y => y.id === c.id ? { ...y, done: !y.done || undefined } : y); setChecks(nc);
-            if (!ed.tpl && lk !== 'doing' && nc.some(y => y.done) && (lk === 'ready' || lk === 'needsfile')) stepAct(f, x.id, { state: 'doing' }); }}>{c.done && <Icon name="check" px={14} />}</button>
+            if (!ed.tpl && lk !== 'doing' && nc.some(y => y.done) && (lk === 'ready' || lk === 'needsfile')) stepAct(f, x.id, { state: 'doing' }); }}>{c.done && <span {...stylex.props(s.tk)}><Icon name="check" px={14} /></span>}</button>
           <span {...stylex.props(s.chkName, c.done && s.chkDone)}>{c.name}</span>
           <button {...stylex.props(s.relX, s.chkX)} aria-label={`Remove ${c.name}`} onClick={() => setChecks(checks.filter(y => y.id !== c.id))}><Icon name="x" px={14} /></button></div>)}
         <label {...stylex.props(s.chk, s.addRow)}><span {...stylex.props(s.addPlus)}><Icon name="plus" px={14} /></span>
@@ -103,7 +104,7 @@ function StepDetails({ x, tpl, edit, dateHere, onDelete }: { x: Step; tpl: boole
   const [open, setOpen] = useState(() => tpl || localStorage.getItem(DKEY) === '1');
   const flip = () => { const o = !open; setOpen(o); try { localStorage.setItem(DKEY, o ? '1' : '0'); } catch { /* private mode */ } };
   const set = [x.needs_doc && 'File', x.needs_date && 'Task date'].filter(Boolean).join('  ·  ');
-  return <div {...stylex.props(s.sec)}>
+  return <div ref={flow} {...stylex.props(s.sec)}>
     <button {...stylex.props(s.dHead)} aria-expanded={open} onClick={flip}><span {...stylex.props(u.lab)}>Details</span>
       {!open && set && <span {...stylex.props(s.dSum)}>{set}</span>}<span {...stylex.props(u.grow)} /><span {...stylex.props(s.chev, open && s.chevOpen)}><Icon name="down" px={14} /></span></button>
     {open && <>
@@ -114,7 +115,7 @@ function StepDetails({ x, tpl, edit, dateHere, onDelete }: { x: Step; tpl: boole
 }
 const Need = ({ on, icon, name, tone, onClick }: { on: boolean; icon: string; name: string; tone: stylex.StyleXStyles; onClick: () => void }) =>
   <button {...stylex.props(s.dRow, s.dBtn)} aria-pressed={on} onClick={onClick}><span {...stylex.props(s.dTile, tone)}><Icon name={icon} px={14} /></span>
-    <span {...stylex.props(s.dName)}>{name}</span><span {...stylex.props(s.box, on && s.boxOn)}>{on && <Icon name="check" px={14} />}</span></button>;
+    <span {...stylex.props(s.dName)}>{name}</span><span {...stylex.props(s.box, on && s.boxOn)}>{on && <span {...stylex.props(s.tk)}><Icon name="check" px={14} /></span>}</span></button>;
 
 const Sec = ({ title, add, children }: { title: string; add?: () => void; children: ReactNode }) =>
   <div {...stylex.props(s.sec)}><div {...stylex.props(s.secHead)}><span {...stylex.props(u.lab)}>{title}</span>{add && <button {...stylex.props(u.groupAdd)} aria-label={`Add to ${title}`} onClick={add}><Icon name="plus" px={14} /></button>}</div>{children}</div>;
@@ -132,7 +133,7 @@ const s = stylex.create({
   dHead: { display: 'flex', alignItems: 'center', gap: space.s3, height: '28px', padding: 0, borderWidth: 0, backgroundColor: 'transparent', color: color.text3, fontFamily: 'inherit', textAlign: 'left', cursor: 'pointer',
     outline: { default: 'none', ':focus-visible': `2px solid ${color.accent}` } },
   dSum: { fontSize: size.xs, color: color.text3, whiteSpace: 'pre', overflow: 'hidden', textOverflow: 'ellipsis', minWidth: 0 },
-  chev: { display: 'grid', placeItems: 'center', width: '28px', height: '28px', color: { default: color.text3, ':hover': color.text1 }, transform: 'rotate(-90deg)', transitionProperty: 'transform', transitionDuration: motion.quick },
+  chev: { display: 'grid', placeItems: 'center', width: '28px', height: '28px', color: { default: color.text3, ':hover': color.text1 }, transform: 'rotate(-90deg)', transition: { default: 'none', '@media (prefers-reduced-motion: no-preference)': 'transform 160ms cubic-bezier(0.23, 1, 0.32, 1)' } },
   chevOpen: { transform: 'none' },
   dRow: { display: 'flex', alignItems: 'center', gap: space.s3, minHeight: '40px', minWidth: 0, borderWidth: 0, borderBottomWidth: '1px', borderBottomStyle: 'solid', borderBottomColor: color.line, padding: 0, backgroundColor: 'transparent', color: color.text1, fontFamily: 'inherit', textAlign: 'left' },
   dBtn: { cursor: 'pointer', backgroundColor: { default: 'transparent', ':hover': color.hover, ':active': color.raised2 }, outline: { default: 'none', ':focus-visible': `2px solid ${color.accent}` }, outlineOffset: '-2px' },
@@ -140,7 +141,7 @@ const s = stylex.create({
   dTile: { width: '28px', height: '28px', flexShrink: 0, display: 'grid', placeItems: 'center', backgroundColor: color.raised },
   tFile: { color: color.warnText }, tDate: { color: color.accentText }, tDue: { color: color.text2 }, tDel: { color: color.badText },
   dName: { flexGrow: 1, minWidth: 0, fontSize: size.sm, fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' },
-  box: { width: '22px', height: '22px', marginRight: space.s2, flexShrink: 0, display: 'grid', placeItems: 'center', backgroundColor: color.raised2, color: color.onColour, transitionProperty: 'background-color', transitionDuration: motion.quick },
+  box: { width: '22px', height: '22px', marginRight: space.s2, flexShrink: 0, display: 'grid', placeItems: 'center', backgroundColor: color.raised2, color: color.onColour, transition: 'background-color 150ms ease-out' },
   boxOn: { backgroundColor: color.accent },
   step: { display: 'inline-flex', gap: '2px', flexShrink: 0, marginRight: space.s2 },
   stepB: { width: '28px', height: '28px', display: 'grid', placeItems: 'center', padding: 0, borderWidth: 0, backgroundColor: { default: color.raised, ':hover': color.raised2, ':active': color.hover, ':disabled': color.raised }, color: { default: color.text1, ':disabled': color.text4 },
@@ -174,11 +175,12 @@ const s = stylex.create({
   addLink: { height: '26px', paddingInline: space.s2, borderWidth: 0, backgroundColor: { default: 'transparent', ':hover': color.hover }, color: color.accentText, fontSize: size.sm, fontWeight: 600, fontFamily: 'inherit', cursor: 'pointer' },
   chkList: { display: 'flex', flexDirection: 'column', borderTopWidth: '1px', borderTopStyle: 'solid', borderTopColor: color.line },
   chk: { display: 'flex', alignItems: 'center', gap: space.s3, minHeight: '36px', paddingInline: space.s2, borderBottomWidth: '1px', borderBottomStyle: 'solid', borderBottomColor: color.line,
-    backgroundColor: { default: 'transparent', ':hover': color.hover }, transitionProperty: 'background-color', transitionDuration: '120ms' },
+    backgroundColor: { default: 'transparent', ':hover': color.hover } },
   tick: { width: '18px', height: '18px', flexShrink: 0, display: 'grid', placeItems: 'center', borderWidth: 0, borderRadius: 0, padding: 0, backgroundColor: { default: 'transparent', ':hover': color.raised2 },
-    boxShadow: `inset 0 0 0 1.5px ${color.text3}`, color: color.onColour, cursor: 'pointer', transitionProperty: 'background-color, box-shadow, transform', transitionDuration: '150ms', transform: { default: 'scale(1)', ':active': 'scale(0.88)' } },
+    boxShadow: `inset 0 0 0 1.5px ${color.text3}`, color: color.onColour, cursor: 'pointer', },
   tickOn: { backgroundColor: { default: color.done, ':hover': color.done }, boxShadow: `inset 0 0 0 1.5px ${color.done}` },
-  chkName: { flexGrow: 1, minWidth: 0, fontSize: size.sm, color: color.text1, overflowWrap: 'anywhere', transitionProperty: 'color', transitionDuration: '150ms' },
+  chkName: { flexGrow: 1, minWidth: 0, fontSize: size.sm, color: color.text1, overflowWrap: 'anywhere', transition: 'color 150ms ease-out' },
+  tk: { display: 'flex' },
   chkDone: { color: color.text3, textDecorationLine: 'line-through', textDecorationColor: color.text4 },
   chkX: { opacity: { default: 0.35, ':hover': 1, ':focus-visible': 1 } },
   addRow: { cursor: 'text', borderBottomWidth: 0 },
@@ -186,7 +188,7 @@ const s = stylex.create({
   addIn: { flexGrow: 1, minWidth: 0, height: '34px', padding: 0, borderWidth: 0, outline: 'none', backgroundColor: 'transparent', color: color.text1, fontSize: size.sm, fontFamily: 'inherit', '::placeholder': { color: color.text3 } },
   prog: { display: 'inline-flex', alignItems: 'center', gap: space.s2 },
   progBar: { width: '56px', height: '4px', borderRadius: '2px', backgroundColor: color.raised2, overflow: 'hidden' },
-  progFill: { display: 'block', height: '100%', backgroundColor: color.done, transitionProperty: 'width', transitionDuration: '300ms', transitionTimingFunction: 'cubic-bezier(0.23, 1, 0.32, 1)' },
+  progFill: { display: 'block', height: '100%', backgroundColor: color.done, transformOrigin: 'left', transition: { default: 'none', '@media (prefers-reduced-motion: no-preference)': 'transform 220ms cubic-bezier(0.32, 0.72, 0, 1)' } },
   progN: { fontSize: size.xs, fontWeight: 600, color: color.text3, fontVariantNumeric: 'tabular-nums' },
   progAll: { color: color.winText },
   sec: { display: 'flex', flexDirection: 'column', gap: space.s1 },
