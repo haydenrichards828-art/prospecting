@@ -17,6 +17,7 @@ import { DetailsForm, TYPES, type Det } from '../ui/details';
 import { NotesPanel } from '../ui/notes';
 import { HistFilter, callExtras, saleExtras, useHistKind } from '../ui/history';
 import { useHome, HistSlot } from './PersonPage';
+import { Home, roomsOf } from './Calls';
 import stockDemo from '../stock/demo.json';
 import { createPortal } from 'react-dom';
 import { Matches } from '../ui/matches';
@@ -33,7 +34,7 @@ import { openText, openRefer } from '../ui/textsheet';
 import { send } from '../live';
 import type { Note } from '../data';
 import { type Lead } from '../data';
-import { Icon, useAsk, usePanelSize, toggleFull, Known, SectionButton, Menu, TopChip, ToolButton, BuyStrip, GroupBar, LeadHead, LeadRow, Panel, PanelTop, Section, Facts, Empty, type LeadRowData } from '../ui/parts';
+import { Icon, useAsk, usePanelSize, toggleFull, Known, SectionButton, Menu, TopChip, ToolButton, BuyStrip, GroupBar, LeadHead, LeadRow, Panel, PanelTop, Section, Facts, Empty, useNarrow, type LeadRowData } from '../ui/parts';
 import { fmtPh } from '../phone';
 
 type G = Lead['group'];
@@ -63,7 +64,7 @@ export function LeadPanel({ l, store, onClose: close, ctx, onOpen, page }: { l: 
   useEffect(() => { setDupes([]); if (isDemo()) return; let gone = false; send('dupes', { id: l.id }, { fn: 'integrations' }).then(x => { if (!gone) setDupes(x.rows || []); }).catch(() => {}); return () => { gone = true; }; }, [l.id]);
   async function merge(b: Raw) { if (!(await ask(`Merge ${b.name || 'them'} into this person?`, 'Merge'))) return;
     try { const r = await send('merge', { a: l.id, b: b.id }, { fn: 'integrations' }); setDupes([]); store?.refresh(); if (r.id && r.id !== l.id) onOpen?.(r.id); toast('Merged'); } catch (e) { toast("Couldn't merge. " + (e as Error).message); } }
-  const full = usePanelSize().full;
+  const full = usePanelSize().full, narrow = useNarrow();
   const allTags = [...new Set((store?.data || []).flatMap(x => x.tags || []))].sort((a, b) => a.localeCompare(b));
   const [menu, setMenu] = useState<{ at: HTMLElement; kind: 'stage' | 'pass' | 'role' | 'fu' | 'tag' | 'appt' } | null>(null);
   const [editing, setEditing] = useState(false), [draft, setDraft] = useState<Det | null>(null);
@@ -229,7 +230,7 @@ export function LeadPanel({ l, store, onClose: close, ctx, onOpen, page }: { l: 
   // the person page shows Selling and Buying side by side, always (Hayden, 17 Dec)
   const buyer = l.role === 'Buyer', buying = !!page || buyer || l.role === 'Buying and selling' || l.role === 'Investor' || !!l.buy || fact === 'buy';
       const cell = (k: 'tf' | 'pr', ic: string, lab: string, v?: string) => <button key={k} type="button" data-tip={v ? `${lab}: ${v}` : `Add ${lab.toLowerCase()}`} aria-label={v ? `${lab}: ${v}. Change` : `Add ${lab.toLowerCase()}`} aria-expanded={fact === k}
-        {...stylex.props(bw.cell, !v && bw.cellAdd, fact === k && bw.addOn)} onClick={() => setFact(fact === k ? null : k)}><Icon name={ic} px={16} /><span {...stylex.props(bw.cellV)}>{v || <Icon name="plus" px={14} />}</span></button>;
+        {...stylex.props(bw.cell, !v && bw.cellAdd, fact === k && bw.addOn)} onClick={() => setFact(fact === k ? null : k)}><Icon name={ic} px={16} /><span {...stylex.props(bw.cellV, narrow && !v && bw.word)}>{v || (narrow ? lab.replace('Their price', 'Price') : <Icon name="plus" px={14} />)}</span></button>;
   const sellSec = <>
       {!buyer && <Section title="Selling">
         <div {...stylex.props(bw.strip2)}>{cell('tf', 'clock', 'Timeframe', l.timeframe)}{cell('pr', 'tag', 'Their price', l.theirPrice)}</div>
@@ -246,7 +247,7 @@ export function LeadPanel({ l, store, onClose: close, ctx, onOpen, page }: { l: 
         {fact === 'buy' ? <BuyEdit value={buyRaw} onCancel={() => setFact(null)} onSave={b => saveFact({ buy: b }, { wants: Object.keys(b).length ? 'Edited' : undefined })} />
           : l.buy ? <div {...stylex.props(bw.wrap0)} role="button" tabIndex={0} aria-label="Edit what they want to buy" onClick={() => setFact('buy')} onKeyDown={e => { if (e.key === 'Enter') setFact('buy'); }}><BuyStrip b={l.buy} /></div>
           : page ? <>{/* always open on the person page, the same shape as Selling (Hayden, 17 Dec) */}
-            <div {...stylex.props(bw.strip2)}>{([['tag', 'Budget'], ['bed', 'Rooms']] as const).map(([ic, lab]) => <button key={ic} type="button" aria-label={`Add ${lab.toLowerCase()}`} data-tip={`Add ${lab.toLowerCase()}`} {...stylex.props(bw.cell, bw.cellAdd)} onClick={() => setFact('buy')}><Icon name={ic} px={16} /><span {...stylex.props(bw.cellV)}><Icon name="plus" px={14} /></span></button>)}</div>
+            <div {...stylex.props(bw.strip2)}>{([['tag', 'Budget'], ['bed', 'Rooms']] as const).map(([ic, lab]) => <button key={ic} type="button" aria-label={`Add ${lab.toLowerCase()}`} data-tip={`Add ${lab.toLowerCase()}`} {...stylex.props(bw.cell, bw.cellAdd)} onClick={() => setFact('buy')}><Icon name={ic} px={16} /><span {...stylex.props(bw.cellV, narrow && bw.word)}>{narrow ? lab : <Icon name="plus" px={14} />}</span></button>)}</div>
             <button type="button" {...stylex.props(bw.long, bw.cellAdd)} onClick={() => setFact('buy')} aria-label="Add suburbs"><span {...stylex.props(bw.longI)}><Icon name="pin" px={16} /></span><span {...stylex.props(bw.longT)}>Suburbs</span></button></>
           : <button type="button" {...stylex.props(bw.long, bw.cellAdd)} onClick={() => setFact('buy')}><span {...stylex.props(bw.longI)}><Icon name="plus" px={16} /></span><span {...stylex.props(bw.longT)}>What they want</span></button>}
         {/* matching homes sit inside Buying, right under what they want (Hayden, 14 Dec) */}
@@ -270,22 +271,26 @@ export function LeadPanel({ l, store, onClose: close, ctx, onOpen, page }: { l: 
   const matchPage = (dm ? dm.length > 0 : hasCriteria(r1.buy)) && fact !== 'buy' && <Section title="Matching Dignam homes">
     <Matches grid list={dm || matches} fresh={fresh} loaded={!!dm || listings.length > 0} sms={r1.phone ? m => smsLink(r1.phone, pitch(r1, m.t)) : undefined} onNo={noToHome} /></Section>;
   // the person page's History: their calls and the office's notes from the home, with their notes (17 Dec)
-  const home = useHome(page ? (pid ?? (isDemo() ? 900 + l.id : null)) : null, { street_address: l.address, suburb: l.suburb }), [hk, setHk] = useHistKind(), histSlot = useContext(HistSlot);
+  const home = useHome(page || narrow ? (pid ?? (isDemo() ? 900 + l.id : null)) : null, { street_address: l.address, suburb: l.suburb }), [hk, setHk] = useHistKind(), histSlot = useContext(HistSlot);
+  const histSec = <Section title="History" aside={<HistFilter k={hk} set={setHk} />}>
+        <NotesPanel top notes={hk === 'all' || hk === 'notes' ? l.notes || [] : []} extra={[...(hk === 'all' || hk === 'calls' ? callExtras(home) : []), ...(hk === 'all' || hk === 'sales' ? saleExtras(home) : [])]} urls={urls} onAdd={addNote} onEdit={editNote} onDelete={deleteNote} onFiles={addFiles} onRemoveFile={removeFile} /></Section>;
   const body = <>
     <PanelTop noClose={page} name={l.name} role={l.role} status={stage[1]} statusColor={stage[2]} address={[l.address, l.suburb].filter(Boolean).join(", ")} spoke={l.spoke} phone={l.phone} followUp={fuLabel} tags={l.tags} onClose={onClose}
-      acts={{ extra: l.role !== 'Buyer' && (!deal || deal.stage === 'appraisal') && <TopChip icon="house" label="Appraisal" value={ap.t} onClick={apTap} />,   /* not on a listing or a sale (Hayden, 14 Dec) */ onStatus: at => setMenu({ at, kind: 'stage' }), onRole: at => setMenu({ at, kind: 'role' }), onFollowUp: at => setMenu({ at, kind: 'fu' }), onTag: at => setMenu({ at, kind: 'tag' }), onRemoveTag: removeTag }} tools={<>{!page && <ToolButton icon={full ? 'shrink' : 'grow'} label={full ? 'Make smaller' : 'Full screen'} menu={false} onClick={toggleFull} />}<ToolButton icon="pencil" label="Edit their details" menu={false} on={editing} onClick={() => setEditing(x => !x)} /><ToolButton icon="send" label="Hand over or refer" onClick={at => setMenu({ at, kind: 'pass' })} /></>} />
+      acts={{ extra: l.role !== 'Buyer' && (!deal || deal.stage === 'appraisal') && <TopChip icon="house" label="Appraisal" value={ap.t} onClick={apTap} />,   /* not on a listing or a sale (Hayden, 14 Dec) */ onStatus: at => setMenu({ at, kind: 'stage' }), onRole: at => setMenu({ at, kind: 'role' }), onFollowUp: at => setMenu({ at, kind: 'fu' }), onTag: at => setMenu({ at, kind: 'tag' }), onRemoveTag: removeTag }} tools={<>{!page && !narrow && <ToolButton icon={full ? 'shrink' : 'grow'} label={full ? 'Make smaller' : 'Full screen'} menu={false} onClick={toggleFull} />}<ToolButton icon="pencil" label="Edit their details" menu={false} on={editing} onClick={() => setEditing(x => !x)} /><ToolButton icon="send" label="Hand over or refer" onClick={at => setMenu({ at, kind: 'pass' })} /></>} />
     {editing && <Section title="Their details"><DetailsForm start={draft || det} onSave={saveDet} onCancel={() => { setEditing(false); setDraft(null); }} onDelete={del} /></Section>}
     {dupes.length > 0 && <div {...stylex.props(dp.box)}>{dupes.map(d => <div key={d.id} {...stylex.props(dp.row)}><span {...stylex.props(dp.t)}><i {...stylex.props(dp.why)}>{d.why}</i> {d.name}</span><button {...stylex.props(dp.btn)} onClick={() => merge(d)}>Merge</button></div>)}</div>}
     {askNode}
     {/* three blocks (Hayden, 14 Dec): their sale (Selling, then the appraisal or listing), their purchase (Buying, then matching homes), the work (Tasks, Notes) */}
     {page ? <><div {...stylex.props(bw.pair, buyer && bw.one)}>{sellSec}{buyPage}</div>{matchPage}</> : sellSec}
     {dealOn && deal && <DealBlock x={deal} p={r1} onBook={at => setMenu({ at, kind: 'appt' })} onTheirPrice={() => setFact('pr')} onPerson={pt => pt ? store?.patch(l.id, pt) : store?.refresh()} />}
-    <div {...stylex.props(bw.gap)} />
+    {!narrow && <div {...stylex.props(bw.gap)} />}
     {!page && buySec}
-    {!page && <div {...stylex.props(bw.gap)} />}
+    {!page && !narrow && <div {...stylex.props(bw.gap)} />}
+    {/* phones (24 Dec): the same one page as a computer (Hayden, 17 Dec: "the information about a lead is separated"): what was said and every call and sale together, then their tasks, then the house */}
+    {narrow && histSec}
     <LeadTasks address={[l.address, l.suburb].filter(Boolean).join(', ')} property_id={store?.raw(l.id)?.property_id ?? null} />
-    {page ? histSlot && createPortal(<Section title="History" aside={<HistFilter k={hk} set={setHk} />}>
-        <NotesPanel top notes={hk === 'all' || hk === 'notes' ? l.notes || [] : []} extra={[...(hk === 'all' || hk === 'calls' ? callExtras(home) : []), ...(hk === 'all' || hk === 'sales' ? saleExtras(home) : [])]} urls={urls} onAdd={addNote} onEdit={editNote} onDelete={deleteNote} onFiles={addFiles} onRemoveFile={removeFile} /></Section>, histSlot)
+    {narrow && home && <Section title="House"><Home r={home} rooms={roomsOf(home)} page phone /></Section>}
+    {page ? histSlot && createPortal(histSec, histSlot) : narrow ? null
       : <Section title="Notes"><NotesPanel notes={l.notes || []} urls={urls} onAdd={addNote} onEdit={editNote} onDelete={deleteNote} onFiles={addFiles} onRemoveFile={removeFile} /></Section>}
     {menu?.kind === 'fu' && <TimeWheel at={menu.at} title="Follow up" auto iso={fuDay && fuTime ? sydToISO(`${fuDay}T${fuTime.slice(0, 5)}`) : undefined} day={fuDay && !fuTime ? fuDay : undefined}
       onClose={() => setMenu(null)} onGo={v => setFollowUp(v.slice(0, 10), v.slice(11, 16))} />}
@@ -295,7 +300,7 @@ export function LeadPanel({ l, store, onClose: close, ctx, onOpen, page }: { l: 
     {menu && (menu.kind === 'stage' || menu.kind === 'pass') && <Menu at={menu.at} onClose={() => setMenu(null)} onPick={menu.kind === 'stage' ? pickStage : pass}
       items={menu.kind === 'stage' ? STAGES.map(([v, label, dot]) => ({ v, label, dot, on: v === (l.stage || 'Lead') })) : [{ v: 'send', label: 'Send info' }, { v: 'hand', label: 'Hand over to another team' }, { v: 'refer', label: 'Refer to an agent' }]} />}
   </>;
-  return page ? body : <Panel>{body}</Panel>;
+  return page ? body : <Panel onClose={onClose} label={l.name}>{body}</Panel>;
 }
 
 // the list in the order it shows, for the person page's 3 of 12 and J and K (17 Dec)
@@ -338,7 +343,9 @@ const LONG = 14;
 const bw = stylex.create({
   gap: { height: space.s4, flexShrink: 0 }, pair: { display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', alignItems: 'start' }, one: { gridTemplateColumns: 'minmax(0, 1fr)' }, matches: { marginTop: space.s3, display: 'flex', flexDirection: 'column', gap: space.s2 }, mLab: { fontSize: size.sm, fontWeight: 600, color: color.text2 }, alsoWrap: { paddingInline: space.s5, paddingTop: space.s2 },
   strip2: { display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '2px' }, wrap0: { cursor: 'pointer' },
-  also: { width: '100%', height: '36px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: space.s2, borderWidth: 0, backgroundColor: { default: color.surface, ':hover': color.hover }, color: color.accentText, fontFamily: 'inherit', fontSize: size.sm, fontWeight: 600, cursor: 'pointer' },   // a full row like Start a task
+  // a phone has no hover to say what an empty cell is for, so it says it in a word
+  word: { fontWeight: 500 },
+  also: { width: '100%', height: { default: '36px', '@media (max-width: 700px)': '44px' }, display: 'flex', alignItems: 'center', justifyContent: { default: 'center', '@media (max-width: 700px)': 'flex-start' }, paddingInline: { default: null, '@media (max-width: 700px)': 0 }, gap: space.s2, borderWidth: 0, backgroundColor: { default: color.surface, ':hover': color.hover, '@media (max-width: 700px)': 'transparent' }, color: color.accentText, fontFamily: 'inherit', fontSize: size.sm, fontWeight: 600, cursor: 'pointer' },   // a full row like Start a task
   long: { width: '100%', minHeight: '44px', display: 'flex', alignItems: 'center', gap: space.s3, marginTop: '2px', paddingInline: space.s4, paddingBlock: space.s3, borderWidth: 0, backgroundColor: { default: color.surface, ':hover': color.hover }, color: color.text1, fontFamily: 'inherit', fontSize: size.sm, lineHeight: 1.45, textAlign: 'left', cursor: 'pointer' },
   longI: { flexShrink: 0, display: 'flex', paddingTop: '2px' },
   longT: { minWidth: 0, display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' }, wrap: { marginTop: '2px', cursor: 'pointer' },

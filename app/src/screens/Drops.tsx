@@ -3,6 +3,8 @@
 // best first. The map shows them as pins, a heat map or streets coloured by how likely they are to sell; the side lists
 // the best streets or suburbs with a Dropped tick; Plan a walk draws a route. The list is a checklist to walk with.
 import { edge, flow, mo, out } from '../ui/motion';
+import { BottomSheet } from '../ui/phone';
+import { useNarrow } from '../ui/stack';
 import * as stylex from '@stylexjs/stylex';
 import { useEffect, useRef, useState } from 'react';
 import { color, size, space } from '../tokens.stylex';
@@ -49,8 +51,8 @@ function MapView({ ask, onAround }: { ask: (q: string, ok: string) => Promise<bo
   return <div {...stylex.props(s.split)}>
     <div {...stylex.props(s.map, full && s.full)}>
       <div ref={box} {...stylex.props(s.fill)}>{!GL.ok && <div {...stylex.props(s.empty)}><b>This browser can't draw the map</b></div>}</div>
-      <div {...stylex.props(s.ctl)}>{hl && <><button {...stylex.props(s.mb, s.ic2)} aria-label="Back" data-tip="Back" disabled={!canStep().back} onClick={stepBack}><Icon name="left" px={16} /></button><button {...stylex.props(s.mb, s.ic2)} aria-label="Forward" data-tip="Forward" disabled={!canStep().fwd} onClick={stepFwd}><Icon name="right" px={16} /></button></>}<button {...stylex.props(s.mb, hl && s.mbOn)} aria-pressed={hl} onClick={() => { HL.on = !hl; setHl(!hl); freeMap(); sync(); if (hl) clearHi(); else toast('Tap a street, or drag along it to mark houses dropped'); }}><Icon name="pin" px={16} />Highlight</button><button {...stylex.props(s.mb, filt && s.mbOn)} aria-expanded={filt} onClick={() => setFilt(!filt)}><Icon name="filter" px={16} />Filters{changed() && <i {...stylex.props(s.dot)} />}</button></div>
-      <button {...stylex.props(s.mb, s.fs)} aria-label={full ? 'Leave full screen' : 'Full screen map'} data-tip="Full screen" onClick={() => setFull(!full)}><Icon name={full ? 'shrink' : 'grow'} px={16} /></button>
+      <div {...stylex.props(s.ctl, full && s.ctlF)}>{hl && <><button {...stylex.props(s.mb, s.ic2)} aria-label="Back" data-tip="Back" disabled={!canStep().back} onClick={stepBack}><Icon name="left" px={16} /></button><button {...stylex.props(s.mb, s.ic2)} aria-label="Forward" data-tip="Forward" disabled={!canStep().fwd} onClick={stepFwd}><Icon name="right" px={16} /></button></>}<button {...stylex.props(s.mb, hl && s.mbOn)} aria-pressed={hl} onClick={() => { HL.on = !hl; setHl(!hl); freeMap(); sync(); if (hl) clearHi(); else toast('Tap a street, or drag along it to mark houses dropped'); }}><Icon name="pin" px={16} />Highlight</button><button {...stylex.props(s.mb, filt && s.mbOn)} aria-expanded={filt} onClick={() => setFilt(!filt)}><Icon name="filter" px={16} />Filters{changed() && <i {...stylex.props(s.dot)} />}</button></div>
+      <button {...stylex.props(s.mb, s.fs, full && s.ctlF)} aria-label={full ? 'Leave full screen' : 'Full screen map'} data-tip="Full screen" onClick={() => setFull(!full)}><Icon name={full ? 'shrink' : 'grow'} px={16} /></button>
       {filt && <Filters onClose={() => setFilt(false)} />}
     </div>
     <aside {...stylex.props(s.side)}>
@@ -71,16 +73,19 @@ function BestRow({ g, i, on, ask }: { g: Group; i: number; on: boolean; ask: (q:
   return <div data-lit="" {...stylex.props(s.br, on && s.bmOn)}><button {...stylex.props(s.bm)} onClick={() => zoomTo(g, i)} data-tip={`Show ${g.k} on the map`}><span {...stylex.props(s.min, s.grow)}><b {...stylex.props(s.ell, s.block)}>{st}</b><span {...stylex.props(s.dim, s.ell, s.block)}>{sub ? sub + ', ' : ''}{n} letterbox{n === 1 ? '' : 'es'}</span></span></button>
     <button {...stylex.props(s.tick)} aria-label={`Mark ${g.k} dropped`} data-tip="Dropped" onClick={() => toggleDrop(g.ids, false, ask)}><span data-fill="" {...stylex.props(s.tickDot)}><Icon name="check" px={16} /></span></button></div>; }
 
-function Filters({ onClose }: { onClose: () => void }) { useDrops(); const [, t] = useState(0); const c = extraCounts();
+function Filters({ onClose }: { onClose: () => void }) { useDrops(); const narrow = useNarrow(); const [, t] = useState(0); const c = extraCounts();
   const lay = (v: string) => { const L = new Set(V.lays); L.has(v) ? L.delete(v) : L.add(v); setV({ lays: L }); };
   const tier = (k: string) => { const T = new Set(V.tiers); T.has(k) ? T.delete(k) : T.add(k); setV({ tiers: T }); };
   const mx = (k: 'pipe' | 'sales', on: boolean) => { setV({ mx: { ...V.mx, [k]: on } }); extras(() => t(n => n + 1)); };
-  return <div ref={out.pop} {...stylex.props(s.fp, mo.pop)} role="dialog" aria-label="Map filters">
-    <div {...stylex.props(s.fh)}><b {...stylex.props(s.grow)}>Map</b><button {...stylex.props(s.sb)} onClick={() => { setV({ lays: new Set(['pins']), tiers: new Set(STREET_KEYS), mx: { sales: false, pipe: false } }); extras(); }}>Clear all</button><button {...stylex.props(s.sb, s.ic)} aria-label="Close" onClick={onClose}><Icon name="x" px={16} /></button></div>
+  const clear = () => { setV({ lays: new Set(['pins']), tiers: new Set(STREET_KEYS), mx: { sales: false, pipe: false } }); extras(); }, rows = <>
     <div {...stylex.props(s.seg)}>{([['pins', 'Pins'], ['heat', 'Heat'], ['streets', 'Streets']] as const).filter(([v]) => !(v === 'heat' && GL.light)).map(([v, l]) => <button key={v} aria-pressed={V.lays.has(v)} onClick={() => lay(v)} {...stylex.props(s.sb, s.grow, V.lays.has(v) && s.sbOn)}>{l}</button>)}</div>
     {V.lays.has('streets') && <div {...stylex.props(s.seg)}>{STREET_KEYS.map(k => <button key={k} aria-pressed={V.tiers.has(k)} onClick={() => tier(k)} {...stylex.props(s.sb, s.grow, s.tierB, !V.tiers.has(k) && s.tierOff)}><i {...stylex.props(s.sw)} style={{ backgroundColor: TIER_COL[k] }} />{STREET_LABELS[k]}</button>)}</div>}
     {([['pipe', 'Our appraisals and listings', c.pipe], ['sales', 'Sold in the last 3 months', c.sales]] as const).map(([k, l, n]) =>
-      <button key={k} aria-pressed={V.mx[k]} onClick={() => mx(k, !V.mx[k])} {...stylex.props(s.fr, V.mx[k] && s.frOn)}><span {...stylex.props(s.chk, V.mx[k] && s.chkOn)}>{V.mx[k] && <Icon name="check" px={14} />}</span><span {...stylex.props(s.grow)}>{l}</span>{n != null && V.mx[k] && <em {...stylex.props(s.dim)}>{n}</em>}</button>)}
+      <button key={k} aria-pressed={V.mx[k]} onClick={() => mx(k, !V.mx[k])} {...stylex.props(s.fr, V.mx[k] && s.frOn)}><span {...stylex.props(s.chk, V.mx[k] && s.chkOn)}>{V.mx[k] && <Icon name="check" px={14} />}</span><span {...stylex.props(s.grow)}>{l}</span>{n != null && V.mx[k] && <em {...stylex.props(s.dim)}>{n}</em>}</button>)}</>;
+  if (narrow) return <BottomSheet title="Map" onClose={onClose}>{rows}<button {...stylex.props(s.fr, s.clearN)} onClick={clear}>Clear all</button></BottomSheet>;
+  return <div ref={out.pop} {...stylex.props(s.fp, mo.pop)} role="dialog" aria-label="Map filters">
+    <div {...stylex.props(s.fh)}><b {...stylex.props(s.grow)}>Map</b><button {...stylex.props(s.sb)} onClick={clear}>Clear all</button><button {...stylex.props(s.sb, s.ic)} aria-label="Close" onClick={onClose}><Icon name="x" px={16} /></button></div>
+    {rows}
   </div>; }
 
 // ---- Plan a walk: around a home, or a suburb ----
@@ -164,7 +169,7 @@ function Checklist({ ask }: { ask: (q: string, ok: string) => Promise<boolean> }
           {!one && <button {...stylex.props(s.subH)} aria-expanded={!shut} onClick={() => big && setOpen(o => { const n = new Set(o); n.has(sb) ? n.delete(sb) : n.add(sb); return n; })}><b {...stylex.props(s.grow)}>{sb}</b><span {...stylex.props(s.nw)}>{left.toLocaleString('en-AU')}/{tot.toLocaleString('en-AU')}</span>{big && <Icon name={shut ? 'chev' : 'down'} px={14} />}</button>}
           {!shut && [...m.entries()].sort((a, b) => a[0].localeCompare(b[0])).map(([st, xs]) => { xs.sort((a, b) => (+isDropped(a) - +isDropped(b)) || num(a) - num(b) || unitN(a) - unitN(b)); const ids = xs.filter(x => !isDropped(x)).map(x => x.id);
             return <div key={st} {...stylex.props(s.street)}>
-              <div {...stylex.props(s.stH, one && s.stTop)}><b {...stylex.props(s.ell)}>{st}</b>{ids.length ? <span {...stylex.props(s.dim, s.nw)}>{ids.length}</span> : <span {...stylex.props(s.okIc)} aria-label="All dropped"><Icon name="check" px={14} /></span>}<span {...stylex.props(s.grow)} />{ids.length > 1 && <button {...stylex.props(s.sb, s.sbSm)} aria-label={`Tick all on ${st}`} onClick={() => toggleDrop(ids, false, ask)}><Icon name="check" px={14} />Tick all</button>}</div>
+              <div {...stylex.props(s.stH, one && s.stTop)}><b {...stylex.props(s.ell)}>{st}</b>{ids.length ? <span {...stylex.props(s.dim, s.nw)}>{ids.length}</span> : <span {...stylex.props(s.okIc)} aria-label="All dropped"><Icon name="check" px={14} /></span>}<span {...stylex.props(s.grow)} />{ids.length > 1 && <button data-hit="" {...stylex.props(s.sb, s.sbSm)} aria-label={`Tick all on ${st}`} onClick={() => toggleDrop(ids, false, ask)}><Icon name="check" px={14} />Tick all</button>}</div>
               {xs.map(x => { const d = isDropped(x), n = [x.unit && x.unit + '/', x.house_number].filter(Boolean).join('') || '?', hk = dropHook(x), t = tier(x);
                 return <button key={x.id} aria-pressed={d} onClick={() => toggleDrop([x.id], d)} aria-label={`${n} ${st}, ${hk.t}, ${['', 'worth a card', 'good', 'one of the best'][t]}${d ? ', dropped, tap to undo' : ', tap when dropped'}`} {...stylex.props(s.hr, d && s.hrOn)}>
                   <span {...stylex.props(s.circ, d && s.circOn)}>{d && <Icon name="check" px={14} />}</span>
@@ -183,38 +188,41 @@ const s = stylex.create({
   ell: { whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', minWidth: 0 }, strike: { textDecoration: 'line-through', color: color.text3 },
   bar: { display: 'flex', alignItems: 'center', gap: space.s3 },
   seg: { display: 'flex', gap: '2px', minWidth: 0 },
-  sb: { height: '32px', paddingInline: space.s3, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: space.s2, borderWidth: 0, backgroundColor: { default: color.raised, ':hover': color.raised2 }, color: color.text1, fontFamily: 'inherit', fontSize: size.sm, fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap', flexShrink: 0 },
+  sb: { height: { default: '32px', '@media (max-width: 700px)': '40px' }, paddingInline: space.s3, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: space.s2, borderWidth: 0, backgroundColor: { default: color.raised, ':hover': color.raised2 }, color: color.text1, fontFamily: 'inherit', fontSize: size.sm, fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap', flexShrink: 0 },
   ic: { width: '32px', paddingInline: 0 },
   sbOn: { backgroundColor: { default: color.accent, ':hover': color.accentHover }, color: color.onColour },
   sbMain: { backgroundColor: { default: color.accent, ':hover': color.accentHover }, color: color.onColour },
   sbBad: { backgroundColor: { default: color.bad, ':hover': color.bad }, color: color.onColour },
-  fbar: { display: 'flex', alignItems: 'center', gap: space.s4, paddingInline: space.s4, height: '56px', backgroundColor: color.surface, flexShrink: 0, boxShadow: `inset 3px 0 0 ${color.accent}` },
+  fbar: { display: 'flex', alignItems: 'center', gap: space.s4, paddingInline: { default: space.s4, '@media (max-width: 700px)': space.s5 }, height: '56px', backgroundColor: color.surface, flexShrink: 0, boxShadow: `inset 3px 0 0 ${color.accent}` },
   tile: { width: '36px', height: '36px', display: 'grid', placeItems: 'center', backgroundColor: color.accent, color: color.onColour, flexShrink: 0 },
   split: { flexGrow: 1, minHeight: 0, display: 'grid', gridTemplateColumns: { default: 'minmax(0,1fr) 340px', '@media (max-width: 899px)': '1fr' }, gridTemplateRows: { default: '1fr', '@media (max-width: 899px)': 'minmax(0,1.3fr) minmax(0,1fr)' }, gap: '2px' },
   map: { position: 'relative', minHeight: 0, minWidth: 0, overflow: 'hidden', backgroundColor: color.surface },
   full: { position: 'fixed', inset: 0, zIndex: 60 },
   fill: { position: 'absolute', inset: 0 },
-  ctl: { position: 'absolute', top: space.s4, left: space.s4, display: 'flex', gap: '2px', zIndex: 2 },
-  mb: { height: '36px', paddingInline: space.s4, display: 'inline-flex', alignItems: 'center', gap: space.s2, borderWidth: 0, backgroundColor: { default: color.raised, ':hover': color.raised2 }, color: color.text1, fontFamily: 'inherit', fontSize: size.sm, fontWeight: 600, cursor: 'pointer', position: 'relative' },
+  clearN: { justifyContent: 'center', marginTop: space.s3, fontWeight: 600 },
+  // full screen on a phone the map runs under the clock, so its buttons step down
+  ctlF: { top: 'calc(12px + env(safe-area-inset-top))' },
+  ctl: { position: 'absolute', top: space.s4, left: { default: space.s4, '@media (max-width: 700px)': space.s5 }, display: 'flex', gap: '2px', zIndex: 2 },
+  mb: { height: { default: '36px', '@media (max-width: 700px)': '44px' }, paddingInline: space.s4, display: 'inline-flex', alignItems: 'center', gap: space.s2, borderWidth: 0, backgroundColor: { default: color.raised, ':hover': color.raised2 }, color: color.text1, fontFamily: 'inherit', fontSize: size.sm, fontWeight: 600, cursor: 'pointer', position: 'relative' },
   mbGo: { backgroundColor: { default: color.done, ':hover': color.done }, color: color.onColour },
-  ic2: { order: 1, width: '36px', paddingInline: 0, justifyContent: 'center', ':disabled': { color: color.text4, cursor: 'default' } },
+  ic2: { order: 1, width: { default: '36px', '@media (max-width: 700px)': '44px' }, paddingInline: 0, justifyContent: 'center', ':disabled': { color: color.text4, cursor: 'default' } },
   mbOn: { backgroundColor: { default: color.accent, ':hover': color.accentHover }, color: color.onColour },
-  fs: { position: 'absolute', top: space.s4, right: space.s4, width: '36px', paddingInline: 0, justifyContent: 'center', zIndex: 2 },
+  fs: { position: 'absolute', top: space.s4, right: { default: space.s4, '@media (max-width: 700px)': space.s5 }, width: { default: '36px', '@media (max-width: 700px)': '44px' }, paddingInline: 0, justifyContent: 'center', zIndex: 2 },
   dot: { width: '8px', height: '8px', backgroundColor: color.late, marginLeft: space.s1 },
   fp: { position: 'absolute', top: '56px', left: space.s4, width: '320px', maxWidth: 'calc(100% - 24px)', display: 'flex', flexDirection: 'column', gap: '2px', backgroundColor: color.surface, padding: space.s3, zIndex: 3, boxShadow: `0 8px 24px ${color.shade}` },
   fh: { display: 'flex', alignItems: 'center', gap: '2px', paddingLeft: space.s2, height: '36px' },
   tierB: { paddingInline: space.s2, gap: space.s1 }, tierOff: { color: color.text4 },
   sw: { width: '10px', height: '10px', flexShrink: 0 },
-  fr: { display: 'flex', alignItems: 'center', gap: space.s3, height: '40px', paddingInline: space.s3, borderWidth: 0, backgroundColor: { default: color.raised, ':hover': color.raised2 }, color: color.text1, fontFamily: 'inherit', fontSize: size.sm, textAlign: 'left', cursor: 'pointer' },
+  fr: { display: 'flex', alignItems: 'center', gap: space.s3, height: { default: '40px', '@media (max-width: 700px)': '48px' }, flexShrink: 0, paddingInline: space.s3, borderWidth: 0, backgroundColor: { default: color.raised, ':hover': color.raised2 }, color: color.text1, fontFamily: 'inherit', fontSize: size.sm, textAlign: 'left', cursor: 'pointer' },
   frOn: { color: color.text1 },
   chk: { width: '20px', height: '20px', display: 'grid', placeItems: 'center', backgroundColor: color.raised2, color: color.onColour, flexShrink: 0 }, chkOn: { backgroundColor: color.accent },
   side: { display: 'flex', flexDirection: 'column', gap: '2px', minHeight: 0, backgroundColor: color.bg },
-  sh: { display: 'flex', alignItems: 'center', gap: space.s3, height: '48px', paddingInline: space.s3, backgroundColor: color.surface, flexShrink: 0 },
+  sh: { display: 'flex', alignItems: 'center', gap: space.s3, height: { default: '48px', '@media (max-width: 700px)': '56px' }, paddingInline: { default: space.s3, '@media (max-width: 700px)': space.s5 }, backgroundColor: color.surface, flexShrink: 0 },
   list: { '--eg': '2px', display: 'flex', flexDirection: 'column', gap: '2px', minHeight: 0, flexGrow: 1, overflowY: 'auto' },
-  none: { padding: space.s4, color: color.text3, fontSize: size.sm },
+  none: { paddingBlock: space.s4, paddingInline: { default: space.s4, '@media (max-width: 700px)': space.s5 }, color: color.text3, fontSize: size.sm },
   // 13 Dec: one hover for the whole row (name and tick together); only the circle itself fills green.
-  br: { display: 'flex', gap: 0, flexShrink: 0, backgroundColor: { default: color.surface, ':hover': color.hover } },
-  bm: { flexGrow: 1, minWidth: 0, display: 'flex', alignItems: 'center', gap: space.s3, height: '52px', paddingInline: space.s3, borderWidth: 0, backgroundColor: 'transparent', color: color.text1, fontFamily: 'inherit', fontSize: size.md, textAlign: 'left', cursor: 'pointer' },
+  br: { display: 'flex', alignItems: 'center', gap: 0, flexShrink: 0, backgroundColor: { default: color.surface, ':hover': color.hover } },
+  bm: { flexGrow: 1, minWidth: 0, display: 'flex', alignItems: 'center', gap: space.s3, height: { default: '52px', '@media (max-width: 700px)': '60px' }, paddingInline: { default: space.s3, '@media (max-width: 700px)': space.s5 }, borderWidth: 0, backgroundColor: 'transparent', color: color.text1, fontFamily: 'inherit', fontSize: size.md, textAlign: 'left', cursor: 'pointer' },
   bmOn: { backgroundColor: { default: color.selected, ':hover': color.selected }, boxShadow: `inset 3px 0 0 ${color.accent}` },
   rank: { width: '28px', height: '28px', display: 'grid', placeItems: 'center', backgroundColor: color.raised2, color: color.text1, fontSize: size.sm, fontWeight: 600, flexShrink: 0 },
   rankTop: { backgroundColor: color.accent, color: color.onColour }, rankStart: { backgroundColor: color.done, color: color.onColour },
@@ -224,26 +232,26 @@ const s = stylex.create({
   wh: { display: 'flex', alignItems: 'baseline', gap: space.s3, padding: space.s4, backgroundColor: color.surface, fontSize: size.xl, flexShrink: 0 },
   turn: { display: 'flex', alignItems: 'center', gap: space.s3, minHeight: '36px', paddingInline: space.s4, backgroundColor: color.surface, color: color.text2, fontSize: size.sm, flexShrink: 0 },
   stop: { display: 'flex', alignItems: 'center', gap: space.s3, height: '48px', paddingInline: space.s3, borderWidth: 0, backgroundColor: { default: color.raised, ':hover': color.raised2 }, color: color.text1, fontFamily: 'inherit', fontSize: size.md, textAlign: 'left', cursor: 'pointer', flexShrink: 0 },
-  search: { display: 'flex', alignItems: 'center', gap: space.s3, height: '40px', paddingInline: space.s3, backgroundColor: color.raised, color: color.text3, boxShadow: `inset 3px 0 0 ${color.accent}`, flexShrink: 0 },
+  search: { display: 'flex', alignItems: 'center', gap: space.s3, height: { default: '40px', '@media (max-width: 700px)': '44px' }, paddingInline: { default: space.s3, '@media (max-width: 700px)': space.s5 }, backgroundColor: color.raised, color: color.text3, boxShadow: `inset 3px 0 0 ${color.accent}`, flexShrink: 0 },
   si: { flexGrow: 1, minWidth: 0, height: '100%', borderWidth: 0, outline: 'none', backgroundColor: 'transparent', color: color.text1, fontFamily: 'inherit', fontSize: size.md },
-  gh: { padding: `${space.s4} ${space.s3} ${space.s2}`, color: color.text3, fontSize: size.xs, fontWeight: 600, flexShrink: 0 },
-  more: { height: '40px', borderWidth: 0, backgroundColor: 'transparent', color: color.accentText, fontFamily: 'inherit', fontSize: size.sm, fontWeight: 600, cursor: 'pointer', flexShrink: 0 },
+  gh: { paddingTop: space.s4, paddingBottom: space.s2, paddingInline: { default: space.s3, '@media (max-width: 700px)': space.s5 }, color: color.text3, fontSize: size.xs, fontWeight: 600, flexShrink: 0 },
+  more: { height: { default: '40px', '@media (max-width: 700px)': '48px' }, borderWidth: 0, backgroundColor: 'transparent', color: color.accentText, fontFamily: 'inherit', fontSize: size.sm, fontWeight: 600, cursor: 'pointer', flexShrink: 0 },
   am: { position: 'relative', height: '300px', backgroundColor: color.raised, flexShrink: 0 },
   ac: { display: 'flex', alignItems: 'baseline', gap: space.s3 }, big: { fontSize: size.xl },
   range: { width: '100%', accentColor: color.accent },
   go: { height: '44px', borderWidth: 0, backgroundColor: { default: color.accent, ':hover': color.accentHover, ':disabled': color.raised2 }, color: color.onColour, fontFamily: 'inherit', fontSize: size.md, fontWeight: 600, cursor: 'pointer' },
   cl: { flexGrow: 1, minHeight: 0, display: 'flex', flexDirection: 'column', gap: '2px', width: '100%', maxWidth: '1100px' },
-  noHit: { display: 'flex', alignItems: 'center', gap: space.s3, height: '44px', paddingInline: space.s3, color: color.text1 },
+  noHit: { display: 'flex', alignItems: 'center', gap: space.s3, height: '44px', paddingInline: { default: space.s3, '@media (max-width: 700px)': space.s5 }, color: color.text1 },
   cols: { flexGrow: 1, minHeight: 0, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '2px' },
   subS: { display: 'flex', flexDirection: 'column', gap: '2px' },
   // The suburb bar and the street bar stay at the top of the list while their houses scroll under them.
-  subH: { position: 'sticky', top: 0, zIndex: 2, width: '100%', display: 'flex', alignItems: 'center', gap: space.s3, height: '40px', paddingInline: space.s3, borderWidth: 0, backgroundColor: color.accentSoft, color: color.selectedText, fontFamily: 'inherit', fontSize: size.md, textAlign: 'left', cursor: 'pointer', flexShrink: 0 },
+  subH: { position: 'sticky', top: 0, zIndex: 2, width: '100%', display: 'flex', alignItems: 'center', gap: space.s3, height: '40px', paddingInline: { default: space.s3, '@media (max-width: 700px)': space.s5 }, borderWidth: 0, backgroundColor: { default: color.accentSoft, '@media (max-width: 700px)': color.selected }, color: color.selectedText, fontFamily: 'inherit', fontSize: size.md, textAlign: 'left', cursor: 'pointer', flexShrink: 0 },
   street: { display: 'flex', flexDirection: 'column', gap: '2px' },
-  stH: { position: 'sticky', top: '40px', zIndex: 1, display: 'flex', alignItems: 'center', gap: space.s3, height: '36px', paddingInline: space.s3, backgroundColor: color.raised, color: color.text1, fontSize: size.md },
+  stH: { position: 'sticky', top: '40px', zIndex: 1, display: 'flex', alignItems: 'center', gap: space.s3, height: { default: '36px', '@media (max-width: 700px)': '40px' }, paddingInline: { default: space.s3, '@media (max-width: 700px)': space.s5 }, backgroundColor: color.raised, color: color.text1, fontSize: size.md },
   stTop: { top: 0 },
-  sbSm: { height: '28px', backgroundColor: { default: color.raised2, ':hover': color.hover } },
+  sbSm: { height: { default: '28px', '@media (max-width: 700px)': '32px' }, backgroundColor: { default: color.raised2, ':hover': color.hover } },
   okIc: { display: 'grid', placeItems: 'center', color: color.done, flexShrink: 0 },
-  hr: { display: 'flex', alignItems: 'center', gap: space.s3, height: '40px', paddingInline: space.s3, borderWidth: 0, backgroundColor: { default: color.surface, ':hover': color.hover }, color: color.text1, fontFamily: 'inherit', fontSize: size.md, textAlign: 'left', cursor: 'pointer', width: '100%', flexShrink: 0 },
+  hr: { display: 'flex', alignItems: 'center', gap: { default: space.s3, '@media (max-width: 700px)': space.s4 }, height: { default: '40px', '@media (max-width: 700px)': '48px' }, paddingInline: { default: space.s3, '@media (max-width: 700px)': space.s5 }, borderWidth: 0, backgroundColor: { default: color.surface, ':hover': color.hover }, color: color.text1, fontFamily: 'inherit', fontSize: size.md, textAlign: 'left', cursor: 'pointer', width: '100%', flexShrink: 0 },
   hrOn: { opacity: 0.6 },
   hn: { width: '72px', flexShrink: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', fontVariantNumeric: 'tabular-nums' },
   circ: { width: '22px', height: '22px', display: 'grid', placeItems: 'center', backgroundColor: color.raised2, color: color.onColour, flexShrink: 0 }, circOn: { backgroundColor: color.done },

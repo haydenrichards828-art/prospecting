@@ -45,7 +45,9 @@ export const color = stylex.defineConsts({
   warnText: 'var(--p-warnText)',
 });
 // Type scale B (Hayden, 12 Dec): four sizes only. xl headings use weight 600 and -0.02em.
-export const size = stylex.defineConsts({ xs: '12px', sm: '13px', md: '14px', xl: '20px' });
+// 24 Dec: the numbers are in base.css, so a phone can have its own (names a step bigger, held at arm's length) without any
+// screen knowing. Computer: 12 13 14 20. Phone: 12 13 15 20.
+export const size = stylex.defineConsts({ xs: 'var(--t-xs)', sm: 'var(--t-sm)', md: 'var(--t-md)', xl: 'var(--t-xl)' });
 export const space = stylex.defineConsts({ s1: '2px', s2: '4px', s3: '8px', s4: '12px', s5: '16px', s6: '24px', s7: '32px' });
 // Sizes A Compact (Hayden, 12 Dec): rows 32, buttons and inputs 40, gaps between sections 12.
 export const box = stylex.defineConsts({ row: '32px', button: '40px', gap: '12px' });

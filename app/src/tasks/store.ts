@@ -10,7 +10,7 @@ export const B: { tpls: Tpl[]; flows: Flow[]; loaded: boolean; error: string } =
 const subs = new Set<() => void>(), tell = () => { if (!isDemo() && B.loaded && !B.error) keep('boards', { tpls: B.tpls, flows: B.flows }); subs.forEach(f => f()); };
 const fromDevice = () => { if (B.loaded || isDemo()) return; const c = snap<{ tpls: Tpl[]; flows: Flow[] }>('boards'); if (c) { B.tpls = c.tpls || []; B.flows = c.flows || []; B.loaded = true; } };
 // a workflow to open, or a start to show, when the Tasks screen next appears (from a lead or deal panel)
-export const PENDING: { open?: number; start?: { address?: string; property_id?: number | null } } = {};
+export const PENDING: { open?: number; step?: string; start?: { address?: string; property_id?: number | null } } = {};
 const now = () => new Date().toISOString(), ago = (d: number) => new Date(Date.now() - d * 864e5).toISOString();
 
 const T = (id: number, key: string, name: string, icon: string, sort: number, steps: Step[]): Tpl => ({ id, key, name, icon, sort, steps });

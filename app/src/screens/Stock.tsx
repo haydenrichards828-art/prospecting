@@ -7,7 +7,9 @@ import * as stylex from '@stylexjs/stylex';
 import { Fragment, useEffect, useState, type ReactNode } from 'react';
 import { color, size, space } from '../tokens.stylex';
 import { Pop } from '../ui/pickers';
-import { Icon, Back, Sheet, Empty, GroupBar, Tag } from '../ui/parts';
+import { Icon, Back, Sheet, Empty, GroupBar, Tag, HeadButton, useNarrow } from '../ui/parts';
+import { useLayer } from '../ui/stack';
+import { Dots, PGroup, PRow, PhonePage } from '../ui/phone';
 import { isDemo, send, toast, type Raw, type LeadStore } from '../live';
 import { matchLead, hasCriteria, ltype, priceShown, listingLine, pitch, smsLink, type Match } from '../matches';
 import demoData from '../stock/demo.json';
@@ -58,6 +60,7 @@ const count = (F: F) => F.type.length + (F.pmin || F.pmax ? 1 : 0) + (F.beds ? 1
 // the Filters button for the top bar; it drops the filters down under itself (HAY-112: not a pop up)
 let shown: Raw[] = [];   // the homes on the Stock screen, so the drop can count what's left
 export function StockFilterButton() { const s = useF(), n = count(s.f), [at, setAt] = useState<HTMLElement | null>(null);
+  if (useNarrow()) return <><HeadButton icon="filter" label="Filters" count={n} onClick={setAt} />{at && <FilterDrop at={at} onClose={() => setAt(null)} />}</>;
   return <div {...stylex.props(k.fb)}>{n > 0 && <button {...stylex.props(k.hbtn)} onClick={() => setF(blank())}>Clear</button>}
     <button {...stylex.props(k.hbtn, (n > 0 || at) && k.hbtnOn)} aria-expanded={!!at} onClick={e => setAt(at ? null : e.currentTarget)} aria-label="Filters"><Icon name="filter" px={14} />Filters{n > 0 && <span {...stylex.props(k.n)}>{n}</span>}</button>
     {at && <FilterDrop at={at} onClose={() => setAt(null)} />}</div>; }
@@ -75,17 +78,21 @@ export function StockScreen({ store, onLead }: { store: LeadStore; onLead: (id: 
     catch (e) { l.buy = prev; tick(n => n + 1); return toast("Couldn't save that. " + (e as Error).message); }
     toast(`${l.name || 'They'} removed from this home`, { label: 'Undo', run: () => { l.buy = prev; tick(n => n + 1); if (!isDemo()) send('save_lead', { id: l.id, lead: { buy: prev } }).catch(() => {}); } }); };
   const t = open != null ? listings.find(x => x.id === open) : null;
-  const body = t ? <Page t={t} by={buyersFor(t, leads)} dom={dom(t)} onBack={() => setOpen(null)} onLead={onLead} onReject={l => reject(l, t)} />
-    : !listings.length ? <Empty line="No properties yet" action="Add a property" onClick={() => setAdd(true)} />
+  const page = t && <Page t={t} by={buyersFor(t, leads)} dom={dom(t)} onBack={() => setOpen(null)} onLead={onLead} onReject={l => reject(l, t)} />, narrow = useNarrow();
+  const body = t && !narrow ? page : !listings.length ? <Empty line="No properties yet" action="Add a property" onClick={() => setAdd(true)} />
     : <List ts={listings.filter(x => keep(x, s.f))} grp={s.grp} leads={leads} dom={dom} onOpen={setOpen} onClear={() => setF(blank())} />;
-  return <>{body}{add && <ListingSheet onClose={() => setAdd(false)} onSaved={() => { setAdd(false); store.refresh(); }} />}</>;
+  return <>{body}{narrow && page}{add && <ListingSheet onClose={() => setAdd(false)} onSaved={() => { setAdd(false); store.refresh(); }} />}</>;
 }
 
 function List({ ts, grp, leads, dom, onOpen, onClear }: { ts: Raw[]; grp: string; leads: Raw[]; dom: (t: Raw) => string; onOpen: (id: number) => void; onClear: () => void }) {
+  const narrow = useNarrow();
   if (!ts.length) return <Empty line="No homes match" action="Clear filters" onClick={onClear} />;
   const row = (t: Raw, grouped: boolean) => { const by = buyersFor(t, leads), top = by.filter(x => x.m.tier === 1).length, w = who(t), ph = photos(t)[0];
     const meta = (grouped ? [dom(t)] : [w.a, w.s, dom(t)]).filter(Boolean).join(' · ');
     const pill = <Tag kind={top ? 'own' : 'plain'}>{top ? `${top} buyer${top > 1 ? 's' : ''} to call` : by.length ? `${by.length} nearby` : 'No buyers'}</Tag>;
+    if (narrow) { const line = listingLine(t), pr = priceShown(t);
+      return <PRow key={t.id} name={`${t.address}${t.suburb ? `, ${t.suburb}` : ''}`} photo={ph} right={pr} sub={line.startsWith(pr) ? line.slice(pr.length).replace(/^\s*·\s*/, '') : line} onClick={() => onOpen(t.id)}
+        end={<Dots items={[...(underOffer(t) ? [{ kind: 'seller' as const, label: 'Under offer' }] : []), { kind: top ? 'own' as const : 'plain' as const, label: top ? `${top} buyer${top > 1 ? 's' : ''}` : by.length ? `${by.length} nearby` : 'No buyers' }]} />} />; }
     return <button key={t.id} {...stylex.props(k.row)} onClick={() => onOpen(t.id)}>
       {ph && <img src={ph} alt="" loading="lazy" {...stylex.props(k.thumb)} onError={e => e.currentTarget.remove()} />}
       <span {...stylex.props(k.tx)}><span {...stylex.props(k.addr)}><b {...stylex.props(k.ell)}>{t.address}{t.suburb ? `, ${t.suburb}` : ''}</b>{underOffer(t) && <span {...stylex.props(k.deskOnly)}><Tag kind="seller">Under offer</Tag></span>}</span>
@@ -93,9 +100,10 @@ function List({ ts, grp, leads, dom, onOpen, onClear }: { ts: Raw[]; grp: string
         {/* 14 Dec, phones hide instead of squeeze: the pills drop to their own line under the facts, like the tags on Leads */}
         <span {...stylex.props(k.phoneTags)}>{pill}{underOffer(t) && <Tag kind="seller">Under offer</Tag>}</span></span>
       {/* 14 Dec: the same pill as the tags on Leads; a green dot when there are buyers to call */}<span {...stylex.props(k.deskOnly)}>{pill}</span><Icon name="chev" /></button>; };
-  if (grp !== 'agent') return <div {...edge(stylex.props(k.list))}>{[...ts].sort(newest).map(t => row(t, false))}</div>;
+  if (grp !== 'agent') return <div {...stylex.props(k.list, narrow && k.listN)}>{[...ts].sort(newest).map(t => row(t, false))}</div>;
   const m = new Map<string, { a: string; s: string; ts: Raw[] }>(); for (const t of ts) { const w = who(t), key = w.a + '\u0001' + w.s; if (!m.has(key)) m.set(key, { ...w, ts: [] }); m.get(key)!.ts.push(t); }
   const gs = [...m.values()].sort((x, y) => (+!x.a - +!y.a) || x.a.localeCompare(y.a) || (+!x.s - +!y.s) || x.s.localeCompare(y.s));
+  if (narrow) return <div {...stylex.props(k.list, k.listN)}>{gs.map(g => <div key={g.a + g.s}><PGroup name={g.a || 'No agent yet'} sub={g.s || (g.a ? 'No associate' : undefined)} />{g.ts.sort(newest).map(t => row(t, true))}</div>)}</div>;
   return <div {...edge(stylex.props(k.list))}>{gs.map(g => <div key={g.a + g.s} {...stylex.props(k.grp)}><div {...stylex.props(k.gh)}><b>{g.a || 'No agent yet'}</b>{g.s ? <span {...stylex.props(k.dim)}>{g.s}</span> : g.a ? <span {...stylex.props(k.dim3)}>No associate</span> : null}<span {...stylex.props(k.grow)} /><span {...stylex.props(k.dim)}>{g.ts.length}</span></div>
     {g.ts.sort(newest).map(t => row(t, true))}</div>)}</div>;
 }
@@ -108,8 +116,9 @@ const why = (l: Raw) => { const b = l.buy || {}, sub = (b.suburbs || []).slice(0
 
 function Page({ t, by, dom, onBack, onLead, onReject }: { t: Raw; by: Buyer[]; dom: string; onBack: () => void; onLead: (id: number) => void; onReject: (l: Raw) => void }) {
   const near = by.filter(x => x.m.tier === 1), far = by.filter(x => x.m.tier !== 1), [farOpen, setFarOpen] = useState<boolean | null>(null), [more, setMore] = useState(false), [view, setView] = useState<number | null>(null);
-  const showFar = farOpen ?? !near.length;
-  useEffect(() => { const f = (e: KeyboardEvent) => { if (e.key === 'Escape' && view == null && !document.querySelector('[role=dialog]')) onBack(); }; addEventListener('keydown', f); return () => removeEventListener('keydown', f); });
+  const showFar = farOpen ?? !near.length, narrow = useNarrow();
+  useLayer(narrow && view != null, () => setView(null));
+  useEffect(() => { const f = (e: KeyboardEvent) => { if (e.key === 'Escape' && !narrow && view == null && !document.querySelector('[role=dialog]')) onBack(); }; addEventListener('keydown', f); return () => removeEventListener('keydown', f); });
   const s = t.src || {}, ps = photos(t), op = opens(t);
   const ds = String(t.description || '').trim(), ln = ds.split(/\n+/), fh = String(s.heading || '').trim();
   const head = fh || (ln.length > 1 && ln[0].length <= 90 ? ln[0] : ''), body = !fh && head ? ln.slice(1).join('\n') : fh && ln[0].trim().toLowerCase() === fh.toLowerCase() ? ln.slice(1).join('\n') : ds;
@@ -119,24 +128,24 @@ function Page({ t, by, dom, onBack, onLead, onReject }: { t: Raw; by: Buyer[]; d
     ['clock', 'On the market', dom.replace(' on market', '')], ['cal', 'First listed', fsn ? new Date(fsn).toLocaleDateString('en-AU', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Australia/Sydney' }) : ''], ['users', 'Leads who match', String(by.length)]] as [string, string, string][]).filter(x => x[2]);
   const fact = (ic: string, v: unknown, l: string) => v == null || v === '' ? null : <span key={l} data-tip={l} {...stylex.props(k.fact)}><Icon name={ic} px={16} /><b>{String(v)}</b></span>;
   const img = (u: string, i: number, big?: boolean) => <button key={i} {...stylex.props(k.gi, big && k.giBig)} onClick={() => setView(i)} aria-label={`Photo ${i + 1} of ${ps.length}`}><img src={u} alt="" loading={i ? 'lazy' : undefined} {...stylex.props(k.img)} /></button>;
-  return <div {...stylex.props(k.page)}>
-    <div {...stylex.props(k.tb)}><h2 {...stylex.props(k.h1, k.min)}><Back onClick={onBack} label={'Back to stock: ' + t.address} sub={t.suburb}>{t.address}</Back></h2></div>
-    <div {...stylex.props(k.bd)}>
-      <div {...edge(stylex.props(k.left))}>
+  const gallery = <>
         {ps.length ? <div {...stylex.props(k.ga, ps.length < 3 && k.gaOne)}>{img(ps[0], 0, ps.length >= 3)}{ps.length >= 3 && img(ps[1], 1)}{ps.length >= 3 && img(ps[2], 2)}
           {ps.length > 1 && <button {...stylex.props(k.all)} onClick={() => setView(0)}><Icon name="eye" px={14} />All {ps.length} photos</button>}</div>
           : <div {...stylex.props(k.ga, k.gaOne)}><div {...stylex.props(k.gi, k.none)}><Icon name="house" px={36} /></div></div>}
+  </>, price = <>
         <div {...stylex.props(k.pr)}><span {...stylex.props(k.price)}>{priceShown(t)}</span><span {...stylex.props(k.facts)}>{fact('bed', t.beds, 'Bedrooms')}{fact('bath', t.baths, 'Bathrooms')}{fact('car', t.cars, 'Parking')}{fact('land', t.land ? Math.round(t.land) + ' m²' : null, 'Land')}</span>
           <span {...stylex.props(k.ty)}>{[ltype(t.ptype), dom].filter(Boolean).join(' · ')}</span>
           {underOffer(t) && <div {...stylex.props(k.strip, k.stripUo)}><Icon name="tag" /><b>Under offer</b></div>}
           {op.length > 0 && <div {...stylex.props(k.strip)}><Icon name="cal" /><b>Open home</b>{op.map((o: Raw) => <span key={o.txt}>{o.txt}</span>)}</div>}</div>
+  </>, words = <>
         {(head || body) && <div {...stylex.props(k.sec)}>{head && <h3 {...stylex.props(k.h3)}>{head}</h3>}{body && <p {...stylex.props(k.ds, body.length > 420 && !more && k.clamp)}>{body}</p>}
           {body.length > 420 && <button {...stylex.props(k.more)} onClick={() => setMore(!more)}>{more ? 'Read less' : 'Read more'}</button>}</div>}
+  </>, specs = <>
         {spec.length > 0 && <div {...stylex.props(k.sec)}><h4 {...stylex.props(k.h4)}>Specifications</h4><div {...stylex.props(k.spec)}>{spec.map(([ic, key, v]) => <div key={key} {...stylex.props(k.sp)}><span {...stylex.props(k.spT)}><Icon name={ic} /></span><span {...stylex.props(k.min)}><span {...stylex.props(k.dim3, k.block, k.ell)}>{key}</span><b {...stylex.props(k.block, k.ell)}>{v}</b></span></div>)}</div></div>}
+  </>, agents = <>
         {ags.length > 0 && <div {...stylex.props(k.sec)}><h4 {...stylex.props(k.h4)}>Agents</h4><div {...stylex.props(k.ags)}>{ags.map(a => <div key={a.name} {...stylex.props(k.ag)}><span {...stylex.props(k.agP)}>{ini(a.name)}{a.photo && <img src={a.photo} alt="" loading="lazy" {...stylex.props(k.agImg)} onError={e => e.currentTarget.remove()} />}</span><span><b {...stylex.props(k.block)}>{a.name}</b><span {...stylex.props(k.dim3)}>{a.role || a.position || ''}</span></span></div>)}</div></div>}
-      </div>
-      <div {...stylex.props(k.right)}>
-        <div {...stylex.props(k.mh)}><h3 {...stylex.props(k.h3)}>People who match</h3><span {...stylex.props(k.dim3)}>{by.length}</span></div>
+  </>, match = <>
+        <div {...stylex.props(k.mh)}><h3 {...stylex.props(k.h3)}>People who match</h3>{!narrow && <span {...stylex.props(k.dim3)}>{by.length}</span>}</div>
         {by.length ? <><div ref={flow} {...edge(stylex.props(k.ml))}>{[...near, ...(showFar ? far : [])].map(({ l, m }, i) => { const w = why(l), chk = m.unknown.length ? 'Check ' + m.unknown.join(', ') : '';
             return <Fragment key={l.id}>{far.length > 0 && i === near.length && <GroupBar name="Other areas" n={far.length} shut={false} onToggle={() => setFarOpen(false)} />}<div {...stylex.props(k.p)}><button {...stylex.props(k.pn)} onClick={() => onLead(l.id)}><span {...stylex.props(k.pi)}>{ini(l.name || '?')}</span><span {...stylex.props(k.pt)}><b {...stylex.props(k.ell, k.block)}>{l.name || 'No name'}</b><span {...stylex.props(k.dim, k.ell, k.block)}>{w || fmtPh(l.phone || '') || 'No phone'}</span>{chk && <span {...stylex.props(k.chk)}>{chk}</span>}</span></button>
               <span {...stylex.props(k.acts)}><button {...stylex.props(k.pa, k.x)} onClick={() => onReject(l)} aria-label={`Remove ${l.name} from this home`} data-tip="Not a match for them"><Icon name="x" px={16} /></button>
@@ -145,7 +154,15 @@ function Page({ t, by, dom, onBack, onLead, onReject }: { t: Raw; by: Buyer[]; d
           {far.length > 0 && !showFar && <GroupBar name="Other areas" n={far.length} shut onToggle={() => setFarOpen(true)} />}</div>
           <details {...stylex.props(k.txd)}><summary {...stylex.props(k.sum)}><Icon name="msg" px={14} />What the text says</summary><p {...stylex.props(k.txp)}>{pitch(by[0].l, t)}</p></details></>
           : <span {...stylex.props(k.dim3)}>Nobody matches this home yet</span>}
-      </div>
+  </>;
+  // phones: the photo, the price, then who to call about it, before the reading
+  if (narrow) return <><PhonePage label="Home for sale" title={[t.address, t.suburb].filter(Boolean).join(', ')} onBack={onBack}><div {...stylex.props(k.shotN)}>{gallery}</div><div {...stylex.props(k.pageN)}>{price}<div {...stylex.props(k.sec)}>{match}</div>{words}{specs}{agents}</div></PhonePage>
+    {view != null && <Viewer ps={ps} i={view} onClose={() => setView(null)} />}</>;
+  return <div {...stylex.props(k.page)}>
+    <div {...stylex.props(k.tb)}><h2 {...stylex.props(k.h1, k.min)}><Back onClick={onBack} label={'Back to stock: ' + t.address} sub={t.suburb}>{t.address}</Back></h2></div>
+    <div {...stylex.props(k.bd)}>
+      <div {...edge(stylex.props(k.left))}>{gallery}{price}{words}{specs}{agents}</div>
+      <div {...stylex.props(k.right)}>{match}</div>
     </div>
     {view != null && <Viewer ps={ps} i={view} onClose={() => setView(null)} />}
   </div>;
@@ -209,6 +226,7 @@ function ListingSheet({ onClose, onSaved }: { onClose: () => void; onSaved: () =
 
 const k = stylex.create({
   list: { '--eg': '2px', display: 'flex', flexDirection: 'column', gap: '2px', height: '100%', overflowY: 'auto' },
+  listN: { gap: 0 }, shotN: { flexShrink: 0 }, pageN: { display: 'flex', flexDirection: 'column', gap: space.s6, paddingInline: space.s5, paddingTop: space.s5, paddingBottom: 'calc(24px + env(safe-area-inset-bottom))', flexShrink: 0 },
   grp: { display: 'flex', flexDirection: 'column', gap: '2px' },
   gh: { display: 'flex', alignItems: 'center', gap: space.s3, height: '34px', paddingInline: space.s5, backgroundColor: color.raised, fontSize: size.sm, flexShrink: 0 },
   row: { display: 'flex', alignItems: 'center', gap: space.s4, minHeight: '64px', paddingInline: space.s5, paddingBlock: { default: 0, '@media (max-width: 599px)': space.s3 }, borderWidth: 0, backgroundColor: { default: color.surface, ':hover': color.hover }, color: color.text1, textAlign: 'left', cursor: 'pointer', fontFamily: 'inherit', flexShrink: 0 },
@@ -253,7 +271,7 @@ const k = stylex.create({
   ds: { margin: 0, fontSize: size.md, lineHeight: 1.6, color: color.text2, whiteSpace: 'pre-line', maxWidth: '75ch' },
   clamp: { display: '-webkit-box', WebkitLineClamp: 7, WebkitBoxOrient: 'vertical', overflow: 'hidden' },
   more: { alignSelf: 'flex-start', padding: 0, borderWidth: 0, backgroundColor: 'transparent', color: color.accentText, fontSize: size.sm, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' },
-  spec: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(190px, 1fr))', gap: '2px' },
+  spec: { display: 'grid', gridTemplateColumns: { default: 'repeat(auto-fill, minmax(190px, 1fr))', '@media (max-width: 700px)': 'repeat(2, minmax(0, 1fr))' }, gap: '2px' },
   sp: { display: 'flex', alignItems: 'center', gap: space.s3, padding: space.s3, backgroundColor: color.surface },
   spT: { width: '32px', height: '32px', display: 'grid', placeItems: 'center', backgroundColor: color.raised, color: color.accentText, flexShrink: 0 },
   ags: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: space.s3 },
@@ -261,23 +279,23 @@ const k = stylex.create({
   agP: { position: 'relative', width: '56px', height: '56px', display: 'grid', placeItems: 'center', overflow: 'hidden', backgroundColor: color.surface, color: color.accentText, fontWeight: 600, flexShrink: 0 },
   agImg: { position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center 15%' },
   mh: { display: 'flex', alignItems: 'baseline', gap: space.s3 },
-  ml: { flexGrow: 1, minHeight: 0, overflowY: 'auto', display: 'flex', flexDirection: 'column' },
+  ml: { flexGrow: 1, minHeight: 0, overflowY: { default: 'auto', '@media (max-width: 700px)': 'visible' }, display: 'flex', flexDirection: 'column' },
   // 13 Dec: flat rows with a hairline, an initials tile, and small icon tiles (not full height blocks). Not a match left, call right.
-  p: { display: 'flex', alignItems: 'center', gap: space.s3, minHeight: '60px', paddingBlock: space.s2, borderBottomWidth: '1px', borderBottomStyle: 'solid', borderBottomColor: color.line },
+  p: { display: 'flex', alignItems: 'center', gap: space.s3, minHeight: { default: '60px', '@media (max-width: 700px)': '68px' }, paddingBlock: space.s2, borderBottomWidth: '1px', borderBottomStyle: 'solid', borderBottomColor: color.line },
   pn: { flexGrow: 1, minWidth: 0, display: 'flex', alignItems: 'center', gap: space.s3, padding: 0, borderWidth: 0, backgroundColor: 'transparent', color: color.text1, textAlign: 'left', cursor: 'pointer', fontFamily: 'inherit', fontSize: size.md },
   pi: { width: '36px', height: '36px', display: 'grid', placeItems: 'center', backgroundColor: color.accentSoft, color: color.selectedText, fontSize: size.sm, fontWeight: 600, flexShrink: 0 },
   pt: { minWidth: 0, display: 'flex', flexDirection: 'column', gap: '1px' },
-  acts: { display: 'flex', gap: space.s2, flexShrink: 0 },
+  acts: { display: 'flex', gap: { default: space.s2, '@media (max-width: 700px)': '2px' }, flexShrink: 0 },
   chk: { fontSize: size.xs, fontWeight: 600, color: color.laterText },
-  pa: { width: '36px', height: '36px', display: 'grid', placeItems: 'center', borderWidth: 0, cursor: 'pointer', flexShrink: 0, textDecoration: 'none' },
+  pa: { width: { default: '36px', '@media (max-width: 700px)': '44px' }, height: { default: '36px', '@media (max-width: 700px)': '44px' }, display: 'grid', placeItems: 'center', borderWidth: 0, cursor: 'pointer', flexShrink: 0, textDecoration: 'none' },
   call: { backgroundColor: { default: color.raised, ':hover': color.done }, color: { default: color.winText, ':hover': color.onColour } }, text: { backgroundColor: { default: color.raised, ':hover': color.accent }, color: { default: color.accentText, ':hover': color.onColour } }, x: { backgroundColor: { default: color.raised, ':hover': color.bad }, color: { default: color.text3, ':hover': color.onColour } },
   txd: { fontSize: size.sm, color: color.text2 },
   sum: { display: 'flex', alignItems: 'center', gap: space.s2, cursor: 'pointer', fontWeight: 600, listStyle: 'none' },
   txp: { margin: 0, marginTop: space.s2, padding: space.s3, backgroundColor: color.bg, lineHeight: 1.5, boxShadow: `inset 3px 0 0 ${color.accent}` },
-  vw: { position: 'fixed', inset: 0, zIndex: 50, backgroundColor: color.bg, display: 'grid', gridTemplateColumns: '64px 1fr 64px', gridTemplateRows: '52px 1fr 84px', alignItems: 'center' },
+  vw: { position: 'fixed', inset: 0, zIndex: 50, backgroundColor: color.bg, paddingTop: 'env(safe-area-inset-top)', paddingBottom: 'env(safe-area-inset-bottom)', display: 'grid', gridTemplateColumns: { default: '64px 1fr 64px', '@media (max-width: 700px)': '0px 1fr 0px' }, gridTemplateRows: '52px 1fr 84px', alignItems: 'center' },
   vt: { gridColumn: '1 / -1', gridRow: 1, display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingInline: space.s5, color: color.text2, fontSize: size.sm },
-  vb: { borderWidth: 0, backgroundColor: 'transparent', color: color.text1, cursor: 'pointer', width: '40px', height: '40px', display: 'grid', placeItems: 'center', padding: 0 },
-  vp: { gridRow: 2, width: '48px', height: '48px', justifySelf: 'center', backgroundColor: { default: color.raised, ':hover': color.raised2 } },
+  vb: { borderWidth: 0, backgroundColor: 'transparent', color: color.text1, cursor: 'pointer', width: '44px', height: '44px', display: 'grid', placeItems: 'center', padding: 0 },
+  vp: { display: { default: 'grid', '@media (max-width: 700px)': 'none' }, gridRow: 2, width: '48px', height: '48px', justifySelf: 'center', backgroundColor: { default: color.raised, ':hover': color.raised2 } },
   vl: { gridColumn: 1 }, vr: { gridColumn: 3 },
   vimg: { gridColumn: 2, gridRow: 2, maxWidth: '100%', maxHeight: '100%', margin: 'auto', objectFit: 'contain', minHeight: 0 },
   vs: { gridColumn: '1 / -1', gridRow: 3, display: 'flex', gap: '4px', overflowX: 'auto', paddingInline: space.s5 },
@@ -289,10 +307,10 @@ const k = stylex.create({
   flex: { flex: '1 1 0' },
   // the filter drop (HAY-112): 36px rows, a dark icon tile in front, controls joined 2px apart
   dl: { display: 'flex', gap: '2px', alignItems: 'stretch' },
-  dt: { width: '36px', height: '36px', flexShrink: 0, display: 'grid', placeItems: 'center', backgroundColor: color.surface, color: color.accentText },
-  dsg: { height: '36px', minWidth: 0, paddingInline: space.s2, ':focus-visible': { outline: `2px solid ${color.accent}`, outlineOffset: '-2px' }, ':disabled': { opacity: 0.5, cursor: 'default' } },
+  dt: { width: '36px', height: { default: '36px', '@media (max-width: 700px)': '44px' }, flexShrink: 0, display: 'grid', placeItems: 'center', backgroundColor: color.surface, color: color.accentText },
+  dsg: { height: { default: '36px', '@media (max-width: 700px)': '44px' }, minWidth: 0, paddingInline: space.s2, ':focus-visible': { outline: `2px solid ${color.accent}`, outlineOffset: '-2px' }, ':disabled': { opacity: 0.5, cursor: 'default' } },
   nowrap: { flexWrap: 'nowrap' },
-  pk: { flex: '1 1 0', minWidth: 0, height: '36px', display: 'flex', alignItems: 'center', gap: space.s2, paddingLeft: space.s3, backgroundColor: { default: color.surface, ':hover': color.hover }, color: color.accentText, boxShadow: { default: 'none', ':focus-within': `inset 3px 0 0 ${color.accent}` }, cursor: 'pointer' },
+  pk: { flex: '1 1 0', minWidth: 0, height: { default: '36px', '@media (max-width: 700px)': '44px' }, display: 'flex', alignItems: 'center', gap: space.s2, paddingLeft: space.s3, backgroundColor: { default: color.surface, ':hover': color.hover }, color: color.accentText, boxShadow: { default: 'none', ':focus-within': `inset 3px 0 0 ${color.accent}` }, cursor: 'pointer' },
   ps: { flexGrow: 1, minWidth: 0, height: '100%', paddingInline: 0, paddingRight: space.s2, borderWidth: 0, outline: 'none', backgroundColor: 'transparent', color: color.text1, fontSize: size.sm, fontFamily: 'inherit', colorScheme: 'dark', cursor: 'pointer', appearance: 'none' },
   kwb: { flex: 'none', cursor: 'text' },
   sel: { flex: '1 1 0', minWidth: 0, height: '40px', paddingInline: space.s3, borderWidth: 0, outline: 'none', backgroundColor: color.surface, boxShadow: { default: 'none', ':focus': `inset 3px 0 0 ${color.accent}` }, color: color.text1, fontSize: size.sm, fontFamily: 'inherit', colorScheme: 'dark', boxSizing: 'border-box', width: '100%' },

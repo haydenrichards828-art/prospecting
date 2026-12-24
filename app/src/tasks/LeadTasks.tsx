@@ -35,7 +35,7 @@ export function LeadTasks({ address, property_id }: { address: string; property_
   </Section>;
 }
 const s = stylex.create({
-  row: { width: '100%', display: 'flex', alignItems: 'center', gap: space.s3, minHeight: '48px', paddingInline: space.s4, borderWidth: 0, textAlign: 'left', fontFamily: 'inherit', color: color.text1, cursor: 'pointer', backgroundColor: { default: color.surface, ':hover': color.hover } },
+  row: { width: '100%', display: 'flex', alignItems: 'center', gap: space.s3, minHeight: { default: '48px', '@media (max-width: 700px)': '56px' }, paddingInline: space.s4, borderWidth: 0, textAlign: 'left', fontFamily: 'inherit', color: color.text1, cursor: 'pointer', backgroundColor: { default: color.surface, ':hover': color.hover } },
   icon: { width: '24px', height: '24px', display: 'grid', placeItems: 'center', flexShrink: 0, borderRadius: 0, backgroundColor: color.accent, color: color.onColour },
   words: { display: 'flex', flexDirection: 'column', minWidth: 0, flexGrow: 1 },
   sub: { fontSize: size.xs, color: color.text3, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' },
@@ -45,6 +45,6 @@ const s = stylex.create({
   d_ok: { backgroundColor: color.done }, d_bad: { backgroundColor: color.late }, d_warn: { backgroundColor: color.warn }, d_done: { backgroundColor: color.text4 },
   prog: { display: 'inline-flex', alignItems: 'center', gap: space.s2, fontSize: size.xs, color: color.text3, width: '52px', justifyContent: 'flex-end', flexShrink: 0 },
   startWrap: { paddingInline: space.s5, paddingBlock: space.s2 },
-  startRow: { width: '100%', height: '36px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: space.s2, borderWidth: 0, backgroundColor: { default: color.surface, ':hover': color.hover }, color: color.accentText, fontFamily: 'inherit', fontSize: size.sm, fontWeight: 600, cursor: 'pointer' },
+  startRow: { width: '100%', height: { default: '36px', '@media (max-width: 700px)': '44px' }, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: space.s2, borderWidth: 0, backgroundColor: { default: color.surface, ':hover': color.hover }, color: color.accentText, fontFamily: 'inherit', fontSize: size.sm, fontWeight: 600, cursor: 'pointer' },
   none: { display: 'block', padding: space.s4, backgroundColor: color.surface, color: color.text3, fontSize: size.sm },
 });

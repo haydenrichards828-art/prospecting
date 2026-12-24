@@ -8,6 +8,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { color, size, space } from '../tokens.stylex';
 import { Icon } from './parts';
 import { Anchored } from './float';
+import { useNarrow } from './stack';
 import { sydInput, sydToISO } from '../pipe';
 
 const ROW = 36, DAYS = 120, MINS = [0, 15, 30, 45];
@@ -26,6 +27,7 @@ const s = stylex.create({
   day: { flex: '2.4' },
   hourWide: { flex: '1.5' }, off: { opacity: 0.25 },
   pad: { display: 'block', height: '72px' },
+  title: { display: 'flex', alignItems: 'center', height: '40px', fontSize: size.md, fontWeight: 600 },
   item: { height: '36px', lineHeight: '36px', textAlign: 'center', scrollSnapAlign: 'center', fontSize: '15px', color: color.text3, cursor: 'pointer', whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums', userSelect: 'none' },
   on: { color: color.text1, fontWeight: 600 },
   bar: { display: 'flex', gap: '2px', marginTop: space.s1 },
@@ -37,7 +39,7 @@ const s = stylex.create({
 type Col = { name: string; items: [string | number, string][] };
 export function TimeWheel({ at, title, iso, day, auto, fresh, past, allDay, label = 'Book', onGo, onSkip, onClose }: { at: HTMLElement; title: string; iso?: string; day?: string; auto?: boolean; fresh?: boolean; past?: boolean; allDay?: boolean; label?: string;
   onGo: (localSydney: string) => void; onSkip?: (day: string) => void; onClose: () => void }) {
-  const today = sydInput(new Date()).slice(0, 10);
+  const today = sydInput(new Date()).slice(0, 10), narrow = useNarrow();
   const start = (() => { let k = day, h = 10, mi = 0;
     if (!k && iso) { const v = sydInput(new Date(iso)); k = v.slice(0, 10); h = +v.slice(11, 13); mi = +v.slice(14, 16); mi = MINS.includes(mi) ? mi : Math.min(45, Math.round(mi / 15) * 15); }
     if (allDay && !iso) h = -1;   // a day with no time starts on All day
@@ -83,14 +85,15 @@ export function TimeWheel({ at, title, iso, day, auto, fresh, past, allDay, labe
   const [d, h, mi] = v as [string, number, number];
   return <Anchored at={at} onClose={onClose} onOutside={() => auto ? save() : onClose()} label={title} width={W} align="center" gap={6} xs={s.box}>
     <div ref={boxRef} {...stylex.props(s.inner)}>
+      {narrow && <div {...stylex.props(s.title)}>{title}</div>}
       <div {...stylex.props(s.wheels)}><i {...stylex.props(s.band)} />
         {cols.map((c, ci) => <div key={c.name} ref={el => { els.current[ci] = el; }} role="listbox" aria-label={c.name} tabIndex={0} {...stylex.props(s.col, ci === 0 && s.day, ci === 1 && allDay && s.hourWide, ci > 1 && +h < 0 && s.off)}
           onScroll={e => pick(ci, Math.round(e.currentTarget.scrollTop / ROW))}>
           <i {...stylex.props(s.pad)} />{c.items.map((x, i) => <div key={String(x[0])} role="option" aria-selected={v[ci] === x[0]} {...stylex.props(s.item, v[ci] === x[0] && s.on)} onClick={() => to(ci, i, true)}>{x[1]}</div>)}<i {...stylex.props(s.pad)} /></div>)}
       </div>
-      {!auto && <div {...stylex.props(s.bar)}>
+      {(!auto || narrow) && <div {...stylex.props(s.bar)}>
         {onSkip && <button {...stylex.props(s.btn, s.skip)} aria-label="Book it, no time yet" data-tip="Book it, add the time later" onClick={() => onSkip(d)}><Icon name="skip" px={16} />No time</button>}
-        <button {...stylex.props(s.btn, s.go)} onClick={save}><Icon name="check" px={16} />{label} {dayTxt(d)}, {hl(+h, +mi)}</button></div>}
+        <button {...stylex.props(s.btn, s.go)} onClick={() => auto && local() === first.current && !fresh ? onGo(local()) : save()}><Icon name="check" px={16} />{auto ? 'Set' : label} {dayTxt(d)}, {hl(+h, +mi)}</button></div>}
     </div></Anchored>;
 }
 export const toISO = sydToISO;

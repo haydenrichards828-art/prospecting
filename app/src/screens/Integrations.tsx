@@ -17,11 +17,11 @@ const copy = async (v: string, set?: (s: string) => void) => { try { await navig
 const run = async (f: () => Promise<unknown>, set: (b: boolean) => void) => { set(true); try { await f(); } catch (e) { toast((e as Error).message); } finally { set(false); } };
 
 function IntRow({ hue, icon, label, value, on, onFlip, onClick }: { hue: Hue; icon: string; label: string; value?: string; on?: boolean; onFlip?: () => void; onClick: () => void }) {
-  return <div {...stylex.props(s.pair)}><button {...stylex.props(sk.row, s.grow)} onClick={onClick}><span {...stylex.props(sk.tile, sk[hue])}><Icon name={icon} /></span><b {...stylex.props(sk.label)}>{label}</b><span {...stylex.props(sk.val)}>{value}<Icon name="chev" /></span></button>
+  return <div {...stylex.props(s.pair)}><button {...stylex.props(sk.row, s.grow, s.fit)} onClick={onClick}><span {...stylex.props(sk.tile, sk[hue])}><Icon name={icon} /></span><b {...stylex.props(sk.label)}>{label}</b><span {...stylex.props(sk.val)}>{value}<Icon name="chev" /></span></button>
     {onFlip && <button {...stylex.props(s.flip)} role="switch" aria-checked={!!on} aria-label={label} onClick={onFlip}><span {...stylex.props(sk.sw, on && sk.swOn)}><i {...stylex.props(sk.knob, on && sk.knobOn)} /></span></button>}</div>; }
 
 type Open = '' | 'calendar' | 'workmail' | 'leadform' | 'vcf' | 'slack' | 'zapier' | 'notion' | 'Xero' | 'MYOB' | 'Evernote';
-export function IntegrationsPage({ onBack, onPhone, onMac, leads }: { onBack: () => void; onPhone: () => void; onMac: () => void; leads: () => Raw[] }) {
+export function IntegrationsPage({ onBack, onPhone, onMac, leads, bare }: { bare?: boolean; onBack: () => void; onPhone: () => void; onMac: () => void; leads: () => Raw[] }) {
   const [, t] = useState(0), [open, setOpen] = useState<Open>('');
   useEffect(() => { const off = onInt(() => t(n => n + 1)); if (!INT.x || INT.x.error || Date.now() - INT.at > 60e3) intLoad(); return off; }, []);
   const x = INT.x || {}, cal = x.calendar || {}, lf = x.leadform || {}, wm = x.workmail || {}, srv = box.srv, ph = srv?.phone;
@@ -29,7 +29,7 @@ export function IntegrationsPage({ onBack, onPhone, onMac, leads }: { onBack: ()
     await intDo(on ? 'on' : 'off', { kind }); if (on) setOpen(kind as Open); else toast(kind === 'calendar' ? 'Calendar turned off' : 'Website enquiries turned off'); } catch (e) { toast((e as Error).message); } };
   const close = () => setOpen('');
   return <div {...stylex.props(sk.page)}>
-    <div {...stylex.props(s.head)}><b {...stylex.props(s.h)}><Back onClick={onBack} label="Back to Settings">Integrations</Back></b></div>
+    {!bare && <div {...stylex.props(s.head)}><b {...stylex.props(s.h)}><Back onClick={onBack} label="Back to Settings">Integrations</Back></b></div>}
     {x.error ? <div {...stylex.props(s.err)}><b>Couldn't load integrations</b><span {...stylex.props(sk.dim)}>{x.error}</span><button {...stylex.props(sk.btn, sk.btnBlue)} onClick={() => intLoad()}>Try again</button></div>
       : !INT.x ? <div {...stylex.props(s.err)}><span {...stylex.props(sk.dim)}>Loading</span></div> : <>
       <Sec title="Calendar and email">
@@ -180,8 +180,8 @@ function ViaSheet({ app, onClose, onZapier }: SheetP & { app: string; onZapier: 
   </Sheet>; }
 
 const s = stylex.create({
-  pair: { display: 'flex', gap: '2px' }, grow: { flexGrow: 1, minWidth: 0 },
-  flip: { width: '68px', display: 'grid', placeItems: 'center', borderWidth: 0, backgroundColor: { default: color.surface, ':hover': color.hover }, cursor: 'pointer', flexShrink: 0 },
+  pair: { display: 'flex', gap: { default: '2px', '@media (max-width: 700px)': 0 } }, grow: { flexGrow: 1, minWidth: 0 }, fit: { width: 'auto', flexShrink: 1, flexBasis: '0%' },
+  flip: { width: { default: '68px', '@media (max-width: 700px)': '76px' }, display: 'grid', placeItems: 'center', borderWidth: 0, backgroundColor: { default: color.surface, ':hover': color.hover, '@media (max-width: 700px)': { default: 'transparent', ':hover': color.hover } }, boxShadow: { default: 'none', '@media (max-width: 700px)': `inset 0 -1px 0 ${color.line}` }, cursor: 'pointer', flexShrink: 0 },
   head: { display: 'flex', alignItems: 'center', gap: space.s3, height: '48px', paddingInline: space.s5, flexShrink: 0 },   // HAY-108: the arrow lost its box, so the header keeps the page edge
   h: { fontSize: size.xl, fontWeight: 600, letterSpacing: '-0.02em' },
   err: { display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: space.s3, padding: space.s5, backgroundColor: color.surface },

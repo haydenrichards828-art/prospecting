@@ -6,7 +6,7 @@ import { flow } from './motion';
 import * as stylex from '@stylexjs/stylex';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { color, size, space } from '../tokens.stylex';
-import { Icon, Bin } from './parts';
+import { Icon, Bin, Menu, useNarrow } from './parts';
 import type { Note } from '../data';
 import type { NoteFile } from '../notefiles';
 
@@ -23,23 +23,23 @@ const s = stylex.create({
   img: { width: '64px', height: '64px', objectFit: 'cover', display: 'block' },
   chip: { position: 'relative', display: 'inline-flex', alignItems: 'center', gap: space.s2, height: '32px', paddingLeft: space.s3, paddingRight: '32px', backgroundColor: color.raised, color: color.text1, fontSize: size.sm, textDecoration: 'none', maxWidth: '100%' },
   chipName: { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
-  x: { position: 'absolute', top: 0, right: 0, width: '24px', height: '24px', display: 'grid', placeItems: 'center', borderWidth: 0, backgroundColor: { default: color.shade, ':hover': color.bad }, color: color.onColour, cursor: 'pointer', padding: 0 },
+  x: { position: 'absolute', top: 0, right: 0, width: { default: '24px', '@media (max-width: 700px)': '32px' }, height: { default: '24px', '@media (max-width: 700px)': '32px' }, display: 'grid', placeItems: 'center', borderWidth: 0, backgroundColor: { default: color.shade, ':hover': color.bad }, color: color.onColour, cursor: 'pointer', padding: 0 },
   link: { color: color.accentText, textDecoration: 'underline', textUnderlineOffset: '2px' },
   drop: { outlineWidth: '2px', outlineStyle: 'dashed', outlineColor: color.accent, outlineOffset: '-2px' },
   composeRow: { display: 'flex', alignItems: 'flex-end', backgroundColor: color.raised, boxShadow: `inset 3px 0 0 ${color.accent}`, paddingLeft: '3px' },
   boxPlain: { borderLeftWidth: 0, paddingLeft: '9px', backgroundColor: { default: 'transparent', ':focus': 'transparent' } },
-  send: { width: '40px', height: '40px', flexShrink: 0, display: 'grid', placeItems: 'center', borderWidth: 0, backgroundColor: { default: color.accent, ':hover': color.accentHover }, color: color.onColour, cursor: 'pointer' },
-  clip: { width: '40px', height: '40px', flexShrink: 0, display: 'grid', placeItems: 'center', borderWidth: 0, backgroundColor: { default: 'transparent', ':hover': color.raised2 }, color: color.text2, cursor: 'pointer' },
+  send: { width: { default: '40px', '@media (max-width: 700px)': '44px' }, height: { default: '40px', '@media (max-width: 700px)': '44px' }, flexShrink: 0, display: 'grid', placeItems: 'center', borderWidth: 0, backgroundColor: { default: color.accent, ':hover': color.accentHover }, color: color.onColour, cursor: 'pointer' },
+  clip: { width: { default: '40px', '@media (max-width: 700px)': '44px' }, height: { default: '40px', '@media (max-width: 700px)': '44px' }, flexShrink: 0, display: 'grid', placeItems: 'center', borderWidth: 0, backgroundColor: { default: 'transparent', ':hover': color.raised2 }, color: color.text2, cursor: 'pointer' },
   tool: { width: '28px', height: '24px', display: 'grid', placeItems: 'center', borderWidth: 0, backgroundColor: { default: 'transparent', ':hover': color.hover }, color: { default: color.text3, ':hover': color.text1 }, cursor: 'pointer' },
   body: { fontSize: size.md, color: color.text1, lineHeight: 1.45, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' },
   tel: { color: color.accentText, textDecoration: 'none', fontWeight: 600 },
-  more: { height: '32px', borderWidth: 0, backgroundColor: { default: color.surface, ':hover': color.hover }, color: color.accentText, fontSize: size.sm, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' },
+  more: { height: { default: '32px', '@media (max-width: 700px)': '44px' }, borderWidth: 0, backgroundColor: { default: color.surface, ':hover': color.hover }, color: color.accentText, fontSize: size.sm, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' },
   box: { width: '100%', boxSizing: 'border-box', minHeight: '40px', resize: 'none', overflow: 'hidden', paddingBlock: '10px', paddingInline: '9px', borderWidth: 0, borderLeftWidth: '3px',   // 3 + 9: words 12px in, like every block borderLeftStyle: 'solid',
     borderLeftColor: { default: color.lineStrong, ':hover': color.text3, ':focus': color.accent }, outline: 'none', backgroundColor: { default: color.bg, ':focus': color.side },
     color: color.text1, fontSize: size.md, fontFamily: 'inherit', lineHeight: 1.45 },
   compose: { display: 'flex', flexDirection: 'column', gap: space.s1, marginTop: space.s1 },
   bar: { display: 'flex', gap: space.s1, justifyContent: 'flex-end' },
-  btn: { height: '32px', paddingInline: space.s4, borderWidth: 0, fontSize: size.sm, fontWeight: 600, fontFamily: 'inherit', cursor: 'pointer' },
+  btn: { height: { default: '32px', '@media (max-width: 700px)': '44px' }, flexGrow: { default: null, '@media (max-width: 700px)': 1 }, paddingInline: space.s4, borderWidth: 0, fontSize: size.sm, fontWeight: 600, fontFamily: 'inherit', cursor: 'pointer' },
   grey: { backgroundColor: { default: color.raised, ':hover': color.raised2 }, color: color.text1 },
   blue: { backgroundColor: { default: color.accent, ':hover': color.accentHover }, color: color.onColour },
 });
@@ -76,7 +76,7 @@ function pick(go: (fs: FileList) => void) { const i = document.createElement('in
 export type Extra = { iso: string | null; key: string; node: ReactNode };
 export function NotesPanel({ notes, urls = {}, onAdd, onEdit, onDelete, onFiles, onRemoveFile, extra, top }: { notes: Note[]; urls?: Record<string, string>; onAdd: (body: string) => Promise<boolean>; onEdit: (n: Note, body: string) => Promise<boolean>; onDelete: (n: Note) => void;
   onFiles: (files: FileList | File[], typed: string, note?: Note) => Promise<boolean>; onRemoveFile: (n: Note, f: NoteFile) => void; extra?: Extra[]; top?: boolean }) {
-  const [over, setOver] = useState(false);
+  const [over, setOver] = useState(false), narrow = useNarrow(), [menu, setMenu] = useState<{ at: HTMLElement; n: Note; k: string } | null>(null);
   async function files(fs: FileList | File[], n?: Note) { const typed = n ? '' : draft.trim(); if (!n) setDraft(''); const ok = await onFiles(fs, typed, n); if (!ok && !n) setDraft(typed); }
   const [draft, setDraft] = useState(''), [edit, setEdit] = useState<{ key: string; body: string } | null>(null), [all, setAll] = useState(false), [busy, setBusy] = useState(false);
   const key = (n: Note, i: number) => String(n.id ?? 'x' + i);
@@ -101,7 +101,9 @@ export function NotesPanel({ notes, urls = {}, onAdd, onEdit, onDelete, onFiles,
     </div>;
   const renderNote = (n: Note, k: string, on: boolean) => <div key={k} {...stylex.props(s.item, !!extra && s.edge)}>
         <span {...stylex.props(s.meta)}>{extra ? <><b {...stylex.props(s.lab)}>Note</b><span {...stylex.props(s.when, s.whenH)}>{n.at}</span></> : <><i {...stylex.props(s.dot)} /><span {...stylex.props(s.when)}>{n.at}</span></>}
-          {n.id != null && !on && <><button {...stylex.props(s.tool)} aria-label="Add a photo or file to this note" data-tip="Add a photo or file" onClick={() => pick(fs => files(fs, n))}><Icon name="clip" px={14} /></button><button {...stylex.props(s.tool)} aria-label="Edit note" data-tip="Edit note" onClick={() => setEdit({ key: k, body: n.body })}><Icon name="pencil" px={14} /></button>
+          {/* phones: one button, the three choices in a sheet; side by side they were too small for a thumb */}
+          {n.id != null && !on && narrow && <button data-hit="" {...stylex.props(s.tool)} aria-label="Note options" onClick={e => setMenu({ at: e.currentTarget, n, k })}><Icon name="more" px={16} /></button>}
+          {n.id != null && !on && !narrow && <><button {...stylex.props(s.tool)} aria-label="Add a photo or file to this note" data-tip="Add a photo or file" onClick={() => pick(fs => files(fs, n))}><Icon name="clip" px={14} /></button><button {...stylex.props(s.tool)} aria-label="Edit note" data-tip="Edit note" onClick={() => setEdit({ key: k, body: n.body })}><Icon name="pencil" px={14} /></button>
             <Bin small onClick={() => onDelete(n)} label="Delete note" px={14} /></>}</span>
         {on ? <><Grow value={edit!.body} onChange={v => setEdit({ key: k, body: v })} label="Edit note" autoFocus onKey={saveKey(() => save(n), () => setEdit(null))} />
           <div {...stylex.props(s.bar)}><button {...stylex.props(s.btn, s.grey)} onClick={() => setEdit(null)}>Cancel</button><button {...stylex.props(s.btn, s.blue)} onClick={() => save(n)}>Save</button></div></>
@@ -118,5 +120,7 @@ export function NotesPanel({ notes, urls = {}, onAdd, onEdit, onDelete, onFiles,
       return [line, renderNote(n, k, on)]; })}
     {!all && merged.length > lim && <button {...stylex.props(s.more)} onClick={() => setAll(true)}>Show {merged.length - lim} earlier{extra ? '' : ' note' + (merged.length - lim > 1 ? 's' : '')}</button>}
     {!top && compose}
+    {menu && <Menu at={menu.at} onClose={() => setMenu(null)} items={[{ v: 'edit', label: 'Edit' }, { v: 'file', label: 'Add a photo or file' }, { v: 'del', label: 'Delete' }]}
+      onPick={v => { const { n, k } = menu; setMenu(null); if (v === 'edit') setEdit({ key: k, body: n.body }); else if (v === 'file') pick(fs => files(fs, n)); else onDelete(n); }} />}
   </div>;
 }

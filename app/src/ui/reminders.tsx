@@ -33,5 +33,5 @@ export function Reminders({ leads, callbacks, pipe, hide, onOpen }: { leads: Raw
   return <button ref={out.pill} {...stylex.props(s.btn, mo.ask)} aria-label={`${n} follow up${n === 1 ? '' : 's'} due, call them`} data-tip={`${n} follow up${n === 1 ? '' : 's'} due`} onClick={() => { setItems([]); onOpen(first ? first.lead! : null); }}><Icon name="phone" px={16} />{n}</button>;
 }
 const s = stylex.create({
-  btn: { position: 'fixed', right: space.s5, bottom: space.s5, zIndex: 30, height: '48px', paddingInline: space.s4, display: 'flex', alignItems: 'center', gap: space.s2, borderWidth: 0, backgroundColor: { default: color.later, ':hover': color.laterText }, color: color.onColour, fontSize: size.md, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' },
+  btn: { position: 'fixed', right: space.s5, bottom: { default: space.s5, '@media (max-width: 700px)': 'calc(66px + env(safe-area-inset-bottom))' }, zIndex: 30, height: '48px', paddingInline: space.s4, display: 'flex', alignItems: 'center', gap: space.s2, borderWidth: 0, backgroundColor: { default: color.later, ':hover': color.laterText }, color: color.onColour, fontSize: size.md, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' },
 });

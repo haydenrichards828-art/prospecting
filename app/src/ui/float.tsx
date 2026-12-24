@@ -7,6 +7,8 @@ import type { StyleXStyles } from '@stylexjs/stylex';
 import type { ReactNode } from 'react';
 import { Popover } from '@base-ui/react/popover';
 import { mo, out } from './motion';
+import { useNarrow } from './stack';
+import { BottomSheet } from './phone';
 
 export const LAYER = 80;   // above sheets (65), confirm boxes (70) and the Tasks side panel, so one opened inside them shows
 
@@ -17,9 +19,10 @@ const f = stylex.create({
 
 // stop: clicks and keys inside go no further up the page (for one opened from inside a clickable row).
 // onOutside: what a click outside does, when that isn't simply closing (the time wheel saves).
-export function Anchored({ at, onClose, onOutside, label, width, xs, align = 'start', gap = 4, role, stop, children }: {
-  at: HTMLElement; onClose: () => void; onOutside?: () => void; label: string; width: number; xs?: StyleXStyles; align?: 'start' | 'end' | 'center'; gap?: number; role?: string; stop?: boolean; children: ReactNode;
-}) {
+type Q = { title?: string; at: HTMLElement; onClose: () => void; onOutside?: () => void; label: string; width: number; xs?: StyleXStyles; align?: 'start' | 'end' | 'center'; gap?: number; role?: string; stop?: boolean; children: ReactNode };
+// on a phone the same thing comes up from the bottom, full width (24 Dec)
+export function Anchored(q: Q) { return useNarrow() ? <BottomSheet above title={q.title} label={q.label} role={q.role} onClose={q.onClose} onOutside={q.onOutside}>{q.children}</BottomSheet> : <Under {...q} />; }
+function Under({ at, onClose, onOutside, label, width, xs, align = 'start', gap = 4, role, stop, children }: Q) {
   return <Popover.Root open modal onOpenChange={(o, d) => { if (!o) (d.reason === 'outside-press' && onOutside ? onOutside : onClose)(); }}>
     <Popover.Portal><Popover.Positioner anchor={at} side="bottom" align={align} sideOffset={gap} collisionPadding={8} {...stylex.props(f.at)}>
       <Popover.Popup ref={out.pop} aria-label={label} {...(role ? { role } : {})} {...stylex.props(xs, mo.pop, f.pop)} style={{ width: Math.min(width, innerWidth - 16) }}

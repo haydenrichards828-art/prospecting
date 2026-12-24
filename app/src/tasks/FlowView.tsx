@@ -9,6 +9,8 @@ import { Icon, Back, useAsk } from '../ui/parts';
 import { toast } from '../live';
 import { setSteps, archiveFlow, addFile, removeFile, openFile, saveTpl } from './store';
 import { look, rows, overdue, lateFlow, dueText, dueAt, newId, ago, when, isReady, finished, stageName, type Flow, type Step, type Look, type WFile } from './logic';
+import { BarButton, PhonePage } from '../ui/phone';
+import { useNarrow } from '../ui/stack';
 import { Pop, StatusButton, StatusIcon, StatusCell, Avatar, Chip, NameChip, TaskWhen, u } from './ui';
 import { StepLine, ActLine } from './Line';
 import { EdCtx, type Ed } from './ed';
@@ -32,8 +34,8 @@ export function StageDots({ f, max }: { f: Flow; max?: number }) {
 }
 
 export function FlowView({ f, onBack, openStep, tpl, onSaveTpl, onFull }: { f: Flow; onBack: () => void; openStep?: string | null; tpl?: boolean; onSaveTpl?: (f: Flow) => Promise<boolean>; onFull?: (step: string) => void }) {
-  const big = useWide(), view: View = 'steps', [more, setMore] = useState<HTMLElement | null>(null);
-  const [open, setOpen] = useState<string | null>(openStep || (big ? firstStep(f) : null)), [stuckNow, setStuckNow] = useState(false), [askNode, ask] = useAsk();
+  const big = useWide(), narrow = useNarrow(), view: View = 'steps', [more, setMore] = useState<HTMLElement | null>(null);
+  const [open, setOpen] = useState<string | null>(narrow ? null : openStep || (big ? firstStep(f) : null)), [stuckNow, setStuckNow] = useState(false), [askNode, ask] = useAsk();
   // a template is edited here too; its changes stay on this page until Save
   const [draft, setDraft] = useState<Flow | null>(tpl ? f : null), F = draft || f, [title, setTitle] = useState(f.name), [busy, setBusy] = useState(false);
   const ed: Ed = tpl ? { tpl: true, save: (_f, steps, name) => setDraft(d => ({ ...(d || f), steps, name: name || (d || f).name })) } : { tpl: false, save: (ff, steps, name) => { setSteps(ff, steps, name); } };
@@ -51,6 +53,15 @@ export function FlowView({ f, onBack, openStep, tpl, onSaveTpl, onFull }: { f: F
     const up = () => { h.removeEventListener('pointermove', mv); h.removeEventListener('pointerup', up); h.removeEventListener('pointercancel', up); };
     h.addEventListener('pointermove', mv); h.addEventListener('pointerup', up); h.addEventListener('pointercancel', up); }
   const panel = step && <StepPanel key={step.id + (stuckNow ? 's' : '')} f={F} x={step} stuckNow={stuckNow} inline={big && view === 'steps'} onFull={!tpl && onFull ? () => onFull(step.id) : undefined} onClose={() => { setOpen(null); setStuckNow(false); }} />;
+  const menu = more && <Pop at={more} onClose={() => setMore(null)} onPick={v => v === 'tpl' ? asTpl() : remove()} items={[{ v: 'tpl', label: 'Save as a template', icon: <Icon name="copy" px={14} /> }, { v: 'rm', label: 'Remove this workflow', icon: <Icon name="bin" px={14} /> }]} />;
+  // phones: a page over the list. The home and the workflow's kind at the top, its date and how far along it is under them
+  if (narrow) return <EdCtx.Provider value={ed}><PhonePage label={F.address || F.name} onBack={onBack} line={!tpl}
+      title={tpl ? 'Template' : <h1 {...stylex.props(s.nTitle)}>{F.address || F.name}</h1>}
+      actions={tpl ? <button {...stylex.props(s.nSave)} disabled={busy} onClick={async () => { setBusy(true); const ok = await onSaveTpl?.(F); setBusy(false); if (ok) onBack(); }}>{busy ? 'Saving' : 'Save'}</button> : <BarButton icon="more" label="More" onClick={setMore} />}>
+      {tpl ? <input {...stylex.props(s.nName2)} value={title} maxLength={80} aria-label="Template name" onChange={e => { setTitle(e.target.value); setDraft(d => ({ ...(d || f), name: e.target.value })); }} />
+        : <div {...stylex.props(s.nHead)}><span {...stylex.props(s.nKind)}>{F.address ? F.name : F.status === 'done' ? 'Finished ' + ago(F.done_at) : ''}</span>{F.status !== 'done' && <TaskWhen f={F} />}</div>}
+      <StepLine f={F} openId={null} onOpen={id => { setStuckNow(false); if (onFull) onFull(id); else setOpen(id); }} />
+      {panel}{menu}</PhonePage>{askNode}</EdCtx.Provider>;
   return <EdCtx.Provider value={ed}><div {...stylex.props(s.wrap)}>
     <div {...stylex.props(s.top)}>
       <Back onClick={onBack} label={tpl ? 'Back to templates' : 'Back to all workflows'} px={14}>{tpl ? 'Templates' : 'Workflows'}</Back>
@@ -62,7 +73,7 @@ export function FlowView({ f, onBack, openStep, tpl, onSaveTpl, onFull }: { f: F
         </>}
       {tpl ? <><button {...stylex.props(u.btn)} onClick={onBack}>Cancel</button><button {...stylex.props(u.btn, u.btnAcc)} disabled={busy} onClick={async () => { setBusy(true); const ok = await onSaveTpl?.(F); setBusy(false); if (ok) onBack(); }}>{busy ? 'Saving' : 'Save'}</button></>
         : <button {...stylex.props(u.x)} aria-label="More" data-tip="More" onClick={e => setMore(e.currentTarget)}><Icon name="more" px={16} /></button>}
-      {more && <Pop at={more} onClose={() => setMore(null)} onPick={v => v === 'tpl' ? asTpl() : remove()} items={[{ v: 'tpl', label: 'Save as a template', icon: <Icon name="copy" px={14} /> }, { v: 'rm', label: 'Remove this workflow', icon: <Icon name="bin" px={14} /> }]} />}
+      {menu}
     </div>
     {view === 'steps' ? <div {...stylex.props(s.split)}>
         <div ref={colRef} {...edge(stylex.props(s.lineCol, big && s.lineColBig))} style={big && lineW ? { width: lineW } : undefined}><StepLine f={F} openId={open} onOpen={id => { setStuckNow(false); if (!big && onFull) onFull(id); else setOpen(id); }} /></div>
@@ -147,6 +158,11 @@ function Files({ f, files }: { f: Flow; files: { x: WFile; step: Step | null }[]
 }
 
 const s = stylex.create({
+  nTitle: { margin: 0, fontSize: size.md, fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' },
+  nHead: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: space.s4, minHeight: '52px', paddingInline: space.s5, flexShrink: 0 },
+  nKind: { minWidth: 0, color: color.text2, fontSize: size.md, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' },
+  nSave: { height: '44px', paddingInline: space.s4, borderWidth: 0, backgroundColor: 'transparent', color: color.accentText, fontFamily: 'inherit', fontSize: size.md, fontWeight: 600, cursor: 'pointer' },
+  nName2: { height: '52px', flexShrink: 0, paddingInline: space.s5, borderWidth: 0, outline: 'none', backgroundColor: 'transparent', color: color.text1, fontWeight: 600, fontFamily: 'inherit' },
   wrap: { display: 'flex', flexDirection: 'column', flexGrow: 1, minHeight: 0, minWidth: 0, height: '100%' },
   tabsRow: { display: 'flex', alignItems: 'center', gap: space.s3, paddingInline: space.s3, paddingBlock: space.s2, flexShrink: 0 },
   owners: { display: { default: 'flex', '@media (max-width: 900px)': 'none' }, gap: space.s1 },

@@ -8,7 +8,8 @@ import { LeadTasks } from '../tasks/LeadTasks';
 import * as stylex from '@stylexjs/stylex';
 import { useState } from 'react';
 import { color, size, space } from '../tokens.stylex';
-import { GroupBar, Panel, PanelTop, Empty, useAsk, ToolButton, Menu, toggleFull, usePanelSize } from '../ui/parts';
+import { GroupBar, Panel, PanelTop, Empty, useAsk, ToolButton, Menu, toggleFull, usePanelSize, useNarrow } from '../ui/parts';
+import { PRow } from '../ui/phone';
 import { DealBlock, PLAB } from '../ui/deal';
 import { TimeWheel } from '../ui/wheel';
 import { openAdd } from '../ui/addperson';
@@ -41,7 +42,7 @@ export function pipeOrder(all: Raw[], stage: string): Raw[] { const list = all.f
   if (stage === 'sold') return list.slice().sort((a, b) => String(b.sold_at || '').localeCompare(String(a.sold_at || '')));
   return GN.flatMap((_, i) => list.filter(x => bucket(x) === i).sort((a, b) => +(dueOf(a) || 0) - +(dueOf(b) || 0))); }
 export function PipelineList({ stage, store, pick, setPick }: { stage: 'appraisal' | 'listed' | 'sold'; store: LeadStore; pick: Pick; setPick: (p: Pick) => void }) {
-  const [shut, setShut] = useState<Record<string, boolean>>({});
+  const [shut, setShut] = useState<Record<string, boolean>>({}), narrow = useNarrow();
   const pipe = usePipe(), list = pipe.filter(x => ptab(x.stage) === stage);
   const open = (x: Raw) => { const all = store.all(), who = (x.lead_id && all.find(l => l.id === x.lead_id)) || all.find(l => l.property_id === x.property_id) || (x.lead_id && store.more.find(l => l.id === x.lead_id));
     setPick(who ? { lead: who.id, deal: x.property_id } : { deal: x.property_id }); };
@@ -51,6 +52,8 @@ export function PipelineList({ stage, store, pick, setPick }: { stage: 'appraisa
   const hasNote = list.some(x => x.notes), cols = hasNote ? undefined : p.noNote;
   const what = stage === 'appraisal' ? 'Appraisal' : stage === 'listed' ? 'Listing' : 'Sale';
   const row = (x: Raw) => { const [nx, nw, nc] = nextOf(x), b = bucket(x), on = pick.deal === x.property_id, since = day(x[PST[x.stage]?.[2]] || x.updated_at);
+    if (narrow) return <PRow key={x.property_id} row={`deal-${x.property_id}${x.lead_id ? ' lead-' + x.lead_id : ''}`} name={pName(x) || 'Owner unknown'} sub={[x.street_address, x.suburb].filter(Boolean).join(', ')} on={on} onClick={() => open(x)}
+      right={stage === 'sold' ? since : <span {...stylex.props(p.do)}>{nx}</span>} end={stage === 'sold' || b === 0 && nw === 'Overdue' ? undefined : <span {...stylex.props(p.when, nc === 'td' && p.todayT)}>{nw}</span>} />;
     return <button key={x.property_id} data-row={`deal-${x.property_id}${x.lead_id ? ' lead-' + x.lead_id : ''}`} {...stylex.props(p.row, cols, on && p.on, stage !== 'sold' && b === 0 && p.lateEdge, stage !== 'sold' && b === 1 && p.todayEdge)} onClick={() => open(x)}>
       <span {...stylex.props(p.who)}><b {...stylex.props(p.cell)}>{pName(x) || 'Owner unknown'}</b><span {...stylex.props(p.cell, p.dim, p.phoneOnly)}>{x.street_address || x.suburb || ''}</span></span><span {...stylex.props(p.cell, p.dim, p.wide)}>{[x.street_address, x.suburb].filter(Boolean).join(', ')}</span>
       {hasNote && <span {...stylex.props(p.cell, p.dim, p.wide)} data-tip={x.notes || ''}>{x.notes || ''}</span>}
@@ -65,7 +68,7 @@ export function PipelineList({ stage, store, pick, setPick }: { stage: 'appraisa
 
 // a deal with nobody on it (the current app's deal sheet): the deal, its value, make a lead, or delete it
 export function DealPanel({ x, store, onClose, onLead, page }: { x: Raw; store: LeadStore; onClose: () => void; onLead: (id: number) => void; page?: boolean }) {
-  const [wheel, setWheel] = useState<HTMLElement | null>(null), [askNode, ask] = useAsk(), [more, setMore] = useState<HTMLElement | null>(null), full = usePanelSize().full;
+  const [wheel, setWheel] = useState<HTMLElement | null>(null), [askNode, ask] = useAsk(), [more, setMore] = useState<HTMLElement | null>(null), full = usePanelSize().full, narrow = useNarrow();
   const name = pName(x) || 'Owner unknown', ph = x.lead_phone || x.phone;
   async function makeLead() { if (isDemo()) return toast('Made a lead'); try { const r = await send('make_lead', { property_id: x.property_id }); patchPipe(x.property_id, { lead_id: r.lead_id }); store.refresh(); onLead(r.lead_id); } catch (e) { toast((e as Error).message); } }
   async function del() { const where = PLAB[x.stage] === 'Listing' ? 'Listings' : PLAB[x.stage] === 'Appraisal' ? 'Appraisals' : (PLAB[x.stage] || 'the pipeline');
@@ -81,7 +84,7 @@ export function DealPanel({ x, store, onClose, onLead, page }: { x: Raw; store: 
     try { if (!isDemo()) await send('set_appt', { property_id: x.property_id, appt_at: v }); toast('Appraisal time saved'); } catch (e) { patchPipe(x.property_id, { appt_at: prev }); toast("Couldn't save that. " + (e as Error).message); } }
   const body = <>
     <PanelTop noClose={page} name={name} role="Seller" status={PLAB[x.stage] || x.stage} statusColor="var(--p-text3)" address={[x.street_address, x.suburb].filter(Boolean).join(', ')} spoke={x.value_est ? 'Worth ' + money2(+x.value_est) : ''} phone={ph ? fmtPh(ph) : ''} onClose={onClose}
-      tools={<>{!page && <ToolButton icon={full ? 'shrink' : 'grow'} label={full ? 'Make smaller' : 'Full screen'} menu={false} onClick={toggleFull} />}<ToolButton icon="more" label="More" onClick={setMore} /></>} />
+      tools={<>{!page && !narrow && <ToolButton icon={full ? 'shrink' : 'grow'} label={full ? 'Make smaller' : 'Full screen'} menu={false} onClick={toggleFull} />}<ToolButton icon="more" label="More" onClick={setMore} /></>} />
     <DealBlock x={x} onBook={setWheel} />
     <LeadTasks address={[x.street_address, x.suburb].filter(Boolean).join(', ')} property_id={x.property_id ?? null} />
     {/* the Person buttons moved into the ⋯ menu at the top, like a lead's panel (Hayden, 14 Dec) */}
@@ -91,7 +94,7 @@ export function DealPanel({ x, store, onClose, onLead, page }: { x: Raw; store: 
     {askNode}
   </>;
   void telOf; void sydInput; void apptTxt;
-  return page ? body : <Panel>{body}</Panel>;
+  return page ? body : <Panel onClose={onClose} label={name}>{body}</Panel>;
 }
 
 const p = stylex.create({
@@ -110,6 +113,7 @@ const p = stylex.create({
   who: { display: 'flex', flexDirection: 'column', gap: '2px', minWidth: 0 },
   phoneOnly: { display: { default: 'none', '@media (max-width: 599px)': 'block' }, fontSize: size.sm },
   lateT: { color: color.lateText }, todayT: { color: color.accentText },
+  do: { color: color.text1 }, when: { flexShrink: 0, color: color.text2, fontSize: size.sm, whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' },
   acts: { display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '2px' },
   grey: { height: '40px', borderWidth: 0, backgroundColor: { default: color.raised2, ':hover': color.raised3 }, color: color.text1, fontSize: size.sm, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' },
   blue: { height: '40px', borderWidth: 0, backgroundColor: { default: color.accent, ':hover': color.accentHover }, color: color.onColour, fontSize: size.sm, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' },

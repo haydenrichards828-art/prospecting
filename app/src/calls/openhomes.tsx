@@ -6,7 +6,9 @@ import { edge } from '../ui/motion';
 import * as stylex from '@stylexjs/stylex';
 import { useEffect, useRef, useState } from 'react';
 import { color, size, space } from '../tokens.stylex';
-import { Icon, Back, Sheet, SheetRow, useAsk } from '../ui/parts';
+import { Icon, Back, Sheet, SheetRow, useAsk, Results } from '../ui/parts';
+import { BarButton, Dial, GrowNote, InBar, InFoot, PhonePage, PRow } from '../ui/phone';
+import { useNarrow } from '../ui/stack';
 import { isDemo, send, toast, type Raw } from '../live';
 import { sydToISO, sydInput, later } from '../pipe';
 import { smsLink } from '../matches';
@@ -54,11 +56,20 @@ function useRows(id: number) { const [rows, setRows] = useState<Raw[] | null>(D.
 
 // the list, in the call list's main area
 export function ElistPane({ c, id, s0 }: { c: Calls; id: number; s0: Raw }) {
-  const rows = useRows(id), [more, setMore] = useState<number | null>(null), [opt, setOpt] = useState(false), l = c.el.find(x => x.id === id) || {};
+  const rows = useRows(id), narrow = useNarrow(), [more, setMore] = useState<number | null>(null), [opt, setOpt] = useState(false), l = c.el.find(x => x.id === id) || {};
   useEffect(() => { const k = (e: KeyboardEvent) => { if (e.key === 'Enter' && !/INPUT|TEXTAREA|SELECT|BUTTON/.test((document.activeElement as HTMLElement)?.tagName || '') && !document.querySelector('[role=dialog]')) { const q = queueOf(D.rows[id] || []); if (q.length) { e.preventDefault(); setNav({ ohd: q[0].id }); } } };
     addEventListener('keydown', k); return () => removeEventListener('keydown', k); });
   if (!rows) return <div {...stylex.props(s0.lm)}><span {...stylex.props(s.note)}>Loading</span></div>;
   const q = queueOf(rows);
+  // phones (24 Dec): this is inside the list's own page, so the settings go in its bar and Call in its foot
+  if (narrow) return <>
+    <InBar><BarButton icon="more" label="List settings" onClick={() => setOpt(true)} /></InBar>
+    <InFoot>{q.length > 0 && <div {...stylex.props(s0.goN)}><button {...stylex.props(s0.go, s0.goB)} onClick={() => setNav({ ohd: q[0].id })}><Icon name="phone" px={18} /><b>Call {q.length} {q.length === 1 ? 'person' : 'people'}</b></button></div>}</InFoot>
+    {rows.map(x => { const nm = eName(x), last = x.dnc ? ['Do not call', 'bad'] : EOUT[x.outcome];
+      return <PRow key={x.id} name={nm.name} done={!!x.outcome && x.outcome !== 'no_answer'} right={last ? <span {...stylex.props(s[(last[1] + 'T') as 'winT'])}>{last[0]}</span> : enq(x).replace('Enquired ', '')} sub={x.crm_note ? x.crm_note.split('\n')[0] : x.note || (x.phone ? fmtPh(x.phone) : 'No phone')} end={x.lead_id ? <span>Lead</span> : undefined} onClick={() => setNav({ ohd: x.id })} />; })}
+    {!rows.length && <p {...stylex.props(s.note)}>Nobody on this list</p>}
+    {nav.ohd != null && <OhDial c={c} />}
+    {opt && <ElSettings c={c} l={l} onClose={() => setOpt(false)} />}</>;
   return <div {...stylex.props(s0.lm)}>
     {/* the open home's time, more enquiries and finished moved here from the dial (HAY-136) */}
     <div {...stylex.props(s.goRow)}><button {...stylex.props(s0.go, s0.grow)} disabled={!q.length} onClick={() => setNav({ ohd: q[0].id })}><Icon name="phone" px={16} /><b {...stylex.props(s0.grow, s0.left0)}>{q.length ? 'Start calling' : 'Everyone has been called'}</b><span>{q.length} left</span></button>
@@ -77,7 +88,7 @@ export function ElistPane({ c, id, s0 }: { c: Calls; id: number; s0: Raw }) {
 
 // the dial mode, in place of the call screen
 export function OhDial({ c }: { c: Calls }) {
-  const id = nav.elist!, l = c.el.find(x => x.id === id) || {}, rows = useRows(id), [more, setMore] = useState(false), noteRef = useRef<HTMLTextAreaElement>(null);
+  const id = nav.elist!, narrow = useNarrow(), l = c.el.find(x => x.id === id) || {}, rows = useRows(id), [more, setMore] = useState(false), noteRef = useRef<HTMLTextAreaElement>(null);
   const x = rows?.find(r => r.id === nav.ohd);
   const q = rows ? queueOf(rows) : [], pos = x ? q.findIndex(r => r.id === x.id) : -1;
   const nextAfter = (cid: number) => { const qq = q.filter(r => r.id !== cid), all = rows || [], i = all.findIndex(r => r.id === cid); return (qq.find(r => all.indexOf(r) > i && !r.outcome) || qq.find(r => !r.outcome) || qq[0] || {}).id || null; };
@@ -92,6 +103,18 @@ export function OhDial({ c }: { c: Calls }) {
   useEffect(() => { if (rows && !x) setNav({ ohd: null }); });
   if (!rows || !x) return null;
   const nm = eName(x), o = EOUT[x.outcome], addr = elAddr(l) || 'Open home', txt = invite(l, x), can = x.phone && !x.dnc;
+  if (narrow) return <PhonePage label={nm.name} title={<span {...stylex.props(s.countN)}>{pos >= 0 ? `${pos + 1} of ${q.length}` : `${q.length} left`}</span>} onBack={exit} line={false} still>
+    <Dial k={x.id} dock={<>
+      <OhNote key={x.id} x={x} boxRef={noteRef} />
+      {can ? <a data-kb-hide="" data-dial {...stylex.props(s.numN)} href={'tel:' + telOf(x.phone)}><Icon name="phone" px={18} />{fmtPh(x.phone)}</a> : <div data-kb-hide="" {...stylex.props(s.numN, s.numOff)} aria-disabled="true">{x.dnc ? 'Do not call' : 'No phone'}</div>}
+      <Results alone tall items={RES.map(([k, label, tone, icon]) => ({ label, kind: tone as 'win', icon, on: () => act(k) }))} />
+      <div data-kb-hide="" {...stylex.props(s.tailN)}>{can && <a {...stylex.props(s.tailB)} href={smsLink(x.phone, txt)}>Text invite</a>}<button {...stylex.props(s.tailB)} onClick={skip}>Skip</button><button {...stylex.props(s.tailB, s.tailI)} aria-label="More" onClick={() => setMore(true)}><Icon name="more" px={18} /></button></div></>}>
+      <div {...stylex.props(s.topN)}><h1 {...stylex.props(s.nameN)}>{nm.name}</h1>
+        <p {...stylex.props(s.subN)}>{[nm.extra, enq(x), x.attempts ? x.attempts + (x.attempts === 1 ? ' call' : ' calls') : '', o ? o[0] : ''].filter(Boolean).join(' · ')}</p>
+        <div {...stylex.props(s.homeN)}><Icon name="house" px={18} /><span {...stylex.props(s.grow)}><b {...stylex.props(s.homeA)}>{addr}</b>{l.open_at && <span {...stylex.props(s.dim)}>Open {ohWhen(l.open_at)}</span>}</span></div>
+        {x.crm_note && <CrmNote t={x.crm_note} />}</div>
+    </Dial>
+    {more && <EMore c={c} listId={id} id={x.id} onClose={() => setMore(false)} />}</PhonePage>;
   return <div {...stylex.props(s.oh)}>
     <section {...stylex.props(s.l)}>
       <div {...stylex.props(s.t)}><Back onClick={exit} label="Back to the list">{pos >= 0 ? `${pos + 1} of ${q.length}` : `${q.length} left`}</Back></div>
@@ -112,6 +135,9 @@ export function OhDial({ c }: { c: Calls }) {
     {more && <EMore c={c} listId={id} id={x.id} onClose={() => setMore(false)} />}
   </div>;
 }
+
+function OhNote({ x, boxRef }: { x: Raw; boxRef: React.RefObject<HTMLTextAreaElement | null> }) { const [v, setV] = useState(x.note || '');
+  return <GrowNote boxRef={boxRef} value={v} onChange={t => { x.note = t; setV(t); }} onBlur={t => { if (!isDemo()) send('econtact', { id: x.id, outcome: x.outcome || null, note: t }).catch(() => {}); }} />; }
 
 // the CRM card, one line each (HAY-134): "Bought: 7/24 Cochrane Road" shows Bought on the left, the rest beside it.
 // Dated notes show the date on the left and who wrote it on the right; Wants is its own list, one row a requirement
@@ -262,6 +288,15 @@ export function ImportSheet({ c, listId, onClose }: { c: Calls; listId?: number;
 }
 
 const s = stylex.create({
+  // phones: ui/phone.tsx Dial
+  countN: { flexGrow: 1, color: color.text2, fontSize: size.sm, fontVariantNumeric: 'tabular-nums' },
+  topN: { display: 'flex', flexDirection: 'column', paddingInline: space.s5, paddingTop: space.s2, paddingBottom: space.s5, gap: space.s4 },
+  nameN: { margin: 0, fontSize: '22px', fontWeight: 600, letterSpacing: '-0.02em', lineHeight: 1.2, overflowWrap: 'anywhere' },
+  subN: { margin: 0, marginTop: '-8px', fontSize: size.md, color: color.text2 },
+  homeN: { display: 'flex', alignItems: 'center', gap: space.s4, minHeight: '52px', paddingInline: space.s4, backgroundColor: color.surface, color: color.text2 }, homeA: { display: 'block', color: color.text1, fontWeight: 600 },
+  numN: { height: '56px', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: space.s4, backgroundColor: color.accent, color: color.onColour, fontSize: size.xl, fontWeight: 600, fontVariantNumeric: 'tabular-nums', textDecoration: 'none' },
+  tailN: { display: 'flex', gap: '2px' },
+  tailB: { flex: '1 1 0', height: '44px', display: 'grid', placeItems: 'center', borderWidth: 0, backgroundColor: color.surface, color: color.text1, fontSize: size.sm, fontWeight: 600, fontFamily: 'inherit', textDecoration: 'none', cursor: 'pointer' }, tailI: { flex: '0 0 56px' },
   note: { color: color.text3, fontSize: size.sm, padding: space.s5 },
   ini: { display: 'grid', placeItems: 'center', fontWeight: 600, fontSize: size.sm, color: color.text2, backgroundColor: color.raised },
   tag: { marginLeft: space.s2, height: '18px', paddingInline: space.s2, display: 'inline-flex', alignItems: 'center', backgroundColor: color.lead, color: color.onColour, fontSize: size.xs, fontWeight: 600, verticalAlign: 'middle' },

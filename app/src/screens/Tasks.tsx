@@ -2,6 +2,8 @@
 // shows how far along it is (tap it to move on), Workflows as filled blocks with their stages as a line of dots, Team,
 // and Templates. Opening a workflow shows its steps on a line with the step you pick open beside it; opening a
 // template shows it on that same screen to edit.
+import { PhonePage } from '../ui/phone';
+import { isPhone, useNarrow } from '../ui/stack';
 import { edge, flow as glides } from '../ui/motion';
 import * as stylex from '@stylexjs/stylex';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -19,12 +21,16 @@ type Tab = 'mine' | 'flows';
 function useKept<T extends string>(k: string, d: T): [T, (v: T) => void] { const [v, set] = useState<T>(() => { try { return (localStorage.getItem(k) as T) || d; } catch { return d; } });
   return [v, (x: T) => { set(x); try { localStorage.setItem(k, x); } catch { /* */ } }]; }
 
-export function TasksScreen() {
+// 24 Dec: on a phone a task, and a workflow, are pages over the list, one on top of the other in the order they were opened
+type Pg = { k: number; id: number; step?: string; full?: boolean };
+let pgk = 0;
+export function TasksScreen() { const narrow = useNarrow(), [pages, setPages] = useState<Pg[]>([]);
+  const push = (id: number, step?: string, full?: boolean) => setPages(p => [...p, { k: ++pgk, id, step, full }]), pop = (k: number) => setPages(p => p.filter(x => x.k !== k));
   const B = useBoards(), [tab0, setTab] = useKept<Tab>('dp_ttab', 'mine'), tab: Tab = tab0 === 'flows' ? 'flows' : 'mine', [who, setWho] = useKept<string>('dp_twho', ''), [q, setQ] = useState(''), [finding, setFinding] = useState(false), [hand, setHand] = useState<HTMLElement | null>(null);
   const [open, setOpen] = useState<{ id: number; step?: string } | null>(null), [step, setStep] = useState<{ f: number; s: string } | null>(null);
   const [start, setStart] = useState<{ t?: Tpl | null; at?: { address?: string; property_id?: number | null } } | null>(null), [editTpl, setEditTpl] = useState<Tpl | null | undefined>(undefined);
   useEffect(() => { const f = () => setStart({}); addEventListener('v2startflow', f); return () => removeEventListener('v2startflow', f); }, []);
-  useEffect(() => { const take = () => { if (PENDING.open) { setOpen({ id: PENDING.open }); delete PENDING.open; } if (PENDING.start) { setStart({ at: PENDING.start }); delete PENDING.start; } };
+  useEffect(() => { const take = () => { if (PENDING.open) { if (isPhone()) setPages([{ k: ++pgk, id: PENDING.open, step: PENDING.step, full: !!PENDING.step }]); else setOpen({ id: PENDING.open }); delete PENDING.open; delete PENDING.step; } if (PENDING.start) { setStart({ at: PENDING.start }); delete PENDING.start; } };
     take(); addEventListener('v2taskspending', take); return () => removeEventListener('v2taskspending', take); }, []);
   const live = B.flows.filter(f => f.status !== 'archived'), run = live.filter(f => f.status === 'running');
   const all = useMemo(() => live.flatMap(f => f.steps.map(s => ({ f, s, lk: look(s, f.steps) }))), [live]);
@@ -39,8 +45,9 @@ export function TasksScreen() {
   const flowsShown = run.filter(f => (f.steps.length > 1 || f.address) && (!who || f.steps.some(x => ((x.who || '').trim() || 'Anyone') === who)) && (!ql || [f.address, f.name].some(v => (v || '').toLowerCase().includes(ql)) || f.steps.some(x => x.name.toLowerCase().includes(ql))));
   const flow = open ? live.find(f => f.id === open.id) || null : null, stepF = step ? live.find(f => f.id === step.f) : null, stepS = stepF?.steps.find(s => s.id === step!.s);
   if (!B.loaded) return <Skeleton rows={6} />;
-  if (editTpl !== undefined) { const t = editTpl, fake: Flow = { id: -(t?.id || 1), name: t?.name || 'New template', icon: t?.icon || 'check', steps: t?.steps.map(x => ({ ...x })) || [{ id: 'a', name: 'First step', who: '', waits: [] }], status: 'running', started_at: new Date().toISOString() };
-    return <FlowView key={'t' + (t?.id || 'new')} tpl f={fake} onBack={() => setEditTpl(undefined)} onSaveTpl={async d => !!await saveTpl({ id: t?.id, key: t?.key, name: d.name.trim() || 'New template', icon: d.icon, steps: d.steps })} />; }
+  const editing = () => { const t = editTpl, fake: Flow = { id: -(t?.id || 1), name: t?.name || 'New template', icon: t?.icon || 'check', steps: t?.steps.map(x => ({ ...x })) || [{ id: 'a', name: 'First step', who: '', waits: [] }], status: 'running', started_at: new Date().toISOString() };
+    return <FlowView key={'t' + (t?.id || 'new')} tpl f={fake} onBack={() => setEditTpl(undefined)} onSaveTpl={async d => !!await saveTpl({ id: t?.id, key: t?.key, name: d.name.trim() || 'New template', icon: d.icon, steps: d.steps })} />; };
+  if (editTpl !== undefined && !narrow) return editing();
   if (flow && !(stepF && stepS)) return <FlowView key={flow.id} f={flow} openStep={open?.step} onBack={() => setOpen(null)} onFull={id => setStep({ f: flow.id, s: id })} />;
   // one task open: it fills the screen; where it sits is one line at the top
   if (stepF && stepS) return <div {...stylex.props(s.wrap)}>
@@ -52,20 +59,24 @@ export function TasksScreen() {
       {(finding ? <label {...stylex.props(s.search)}><Icon name="search" px={14} /><input {...stylex.props(s.searchIn)} autoFocus value={q} onChange={e => setQ(e.target.value)} onBlur={() => { if (!q) setFinding(false); }} placeholder="Find a task, home or person" aria-label="Find a task" />
           <button {...stylex.props(u.x)} aria-label="Stop finding" onClick={() => { setQ(''); setFinding(false); }}><Icon name="x" px={14} /></button></label>
         : <><div {...stylex.props(s.people)} role="radiogroup" aria-label="Whose tasks">
-          <button role="radio" aria-checked={!who} {...stylex.props(s.pChip, !who && s.pOn)} onClick={() => setWho('')}>Everyone<span {...stylex.props(s.pN)}>{all.filter(todo).length}</span></button>
-          {ppl.map(([n, c]) => <button key={n} role="radio" aria-checked={who === n} {...stylex.props(s.pChip, who === n && s.pOn)} onClick={() => setWho(who === n ? '' : n)}>{n}<span {...stylex.props(s.pN)}>{c}</span></button>)}
-        </div>{who && who !== 'Anyone' && <button {...stylex.props(s.findBtn)} aria-label={`Hand ${who}'s tasks to someone else`} data-tip="Hand over" onClick={e => setHand(e.currentTarget)}><Icon name="users" px={16} /></button>}
-        <button {...stylex.props(s.findBtn)} aria-label="Find a task" data-tip="Find a task" onClick={() => setFinding(true)}><Icon name="search" px={16} /></button></>)}
+          <button data-hit="" role="radio" aria-checked={!who} {...stylex.props(s.pChip, !who && s.pOn)} onClick={() => setWho('')}>Everyone<span {...stylex.props(s.pN)}>{all.filter(todo).length}</span></button>
+          {ppl.map(([n, c]) => <button key={n} data-hit="" role="radio" aria-checked={who === n} {...stylex.props(s.pChip, who === n && s.pOn)} onClick={() => setWho(who === n ? '' : n)}>{n}<span {...stylex.props(s.pN)}>{c}</span></button>)}
+        </div>{who && who !== 'Anyone' && <button data-hit="" {...stylex.props(s.findBtn)} aria-label={`Hand ${who}'s tasks to someone else`} data-tip="Hand over" onClick={e => setHand(e.currentTarget)}><Icon name="users" px={16} /></button>}
+        {!narrow && <button data-hit="" {...stylex.props(s.findBtn)} aria-label="Find a task" data-tip="Find a task" onClick={() => setFinding(true)}><Icon name="search" px={16} /></button>}</>)}
     </div>
     {B.error && <div {...stylex.props(s.err)}><Icon name="warn" px={16} />{B.error}</div>}
     <div ref={glides} {...edge(stylex.props(s.body))}>
       <AddTask tpl={B.tpls.find(t => t.key === 'task')} names={[...new Set([...ppl.map(p => p[0]).filter(n => n !== 'Anyone'), 'Agent', 'Associate'])]} who={who} />
-      {!live.length ? <Empty line="Nothing to do yet" action="Start a workflow" onClick={() => setStart({})} /> : <MyTasks items={shown} one={!!who} onOpen={x => { if (x.f.steps.length > 1) setOpen({ id: x.f.id, step: x.s.id }); if (x.f.steps.length < 2 || !matchMedia('(min-width: 900px)').matches) setStep({ f: x.f.id, s: x.s.id }); }} searching={!!ql}
-        flows={flowsShown} onOpenFlow={f => setOpen({ id: f.id })} />}
+      {!live.length ? <Empty line="Nothing to do yet" action="Start a workflow" onClick={() => setStart({})} /> : <MyTasks items={shown} one={!!who} onOpen={x => { if (narrow) return push(x.f.id, x.s.id, true); if (x.f.steps.length > 1) setOpen({ id: x.f.id, step: x.s.id }); if (x.f.steps.length < 2 || !matchMedia('(min-width: 900px)').matches) setStep({ f: x.f.id, s: x.s.id }); }} searching={!!ql}
+        flows={flowsShown} onOpenFlow={f => narrow ? push(f.id) : setOpen({ id: f.id })} />}
     </div>
     {hand && <Pop at={hand} onClose={() => setHand(null)} onPick={async to => { const n = await reassignAll(who, to); toast(`${n} task${n === 1 ? '' : 's'} handed to ${to}`); setWho(to); }}
       items={[...new Set([...ppl.map(p => p[0]), 'Agent', 'Associate'])].filter(n => n !== who && n !== 'Anyone').map(n => ({ v: n, label: `Hand to ${n}`, icon: <Avatar name={n} px={18} /> }))} />}
-    {start && <StartSheet tpls={B.tpls} first={start.t} at={start.at} onEditTpl={t => { setStart(null); setEditTpl(t); }} onClose={() => setStart(null)} onStarted={f => { setStart(null); if (f && f.steps.length > 1) setOpen({ id: f.id }); }} />}
+    {start && <StartSheet tpls={B.tpls} first={start.t} at={start.at} onEditTpl={t => { setStart(null); setEditTpl(t); }} onClose={() => setStart(null)} onStarted={f => { setStart(null); if (f && f.steps.length > 1) { if (narrow) push(f.id); else setOpen({ id: f.id }); } }} />}
+    {narrow && pages.map(g => { const f = live.find(x => x.id === g.id), x = g.full ? f?.steps.find(y => y.id === g.step) : null; if (!f || (g.full && !x)) return null; const back = () => pop(g.k);
+      return x ? <PhonePage key={g.k} label={x.name} title="Task" onBack={back} line={false}><StepPanel focus f={f} x={x} onClose={back} onOpenFlow={f.steps.length > 1 ? () => push(f.id, x.id) : undefined} /></PhonePage>
+        : <FlowView key={g.k} f={f} openStep={g.step} onBack={back} onFull={id => push(f.id, id, true)} />; })}
+    {narrow && editTpl !== undefined && editing()}
   </div>;
 }
 
@@ -158,15 +169,16 @@ function FlowBlock({ f, onOpen }: { f: Flow; onOpen: () => void }) {
 
 const s = stylex.create({
   wrap: { display: 'flex', flexDirection: 'column', flexGrow: 1, minHeight: 0, minWidth: 0, height: '100%', backgroundColor: color.bg },
-  bar: { display: 'flex', alignItems: 'center', gap: space.s3, paddingInline: space.s3, paddingBlock: space.s2, flexShrink: 0, minWidth: 0 },
+  bar: { display: 'flex', alignItems: 'center', gap: space.s3, paddingLeft: { default: space.s3, '@media (max-width: 700px)': space.s5 }, paddingRight: { default: space.s3, '@media (max-width: 700px)': space.s5 }, paddingBlock: { default: space.s2, '@media (max-width: 700px)': space.s3 }, flexShrink: 0, minWidth: 0 },
   tabsBox: { display: 'flex', width: { default: '240px', '@media (max-width: 700px)': '96px' }, flexShrink: 0 },
-  findBtn: { width: '36px', height: '36px', flexShrink: 0, display: 'grid', placeItems: 'center', borderWidth: 0, backgroundColor: { default: color.surface, ':hover': color.hover }, color: color.text2, cursor: 'pointer' },
+  findBtn: { width: { default: '36px', '@media (max-width: 700px)': '44px' }, height: '36px', flexShrink: 0, display: 'grid', placeItems: 'center', borderWidth: 0, backgroundColor: { default: color.surface, ':hover': color.hover, '@media (max-width: 700px)': 'transparent' }, color: color.text2, cursor: 'pointer' },
   newBtn: { display: 'inline-flex', alignItems: 'center', gap: space.s2, height: '36px', paddingInline: { default: space.s4, '@media (max-width: 700px)': space.s3 }, borderWidth: 0, backgroundColor: { default: color.raised2, ':hover': color.raised3 }, color: color.text1, fontSize: size.sm, fontWeight: 600, fontFamily: 'inherit', cursor: 'pointer', flexShrink: 0 },
   newWord: { display: { default: 'inline', '@media (max-width: 700px)': 'none' } },
   find: { display: 'flex', flexDirection: 'column', gap: space.s2, paddingInline: space.s3, paddingBottom: space.s2, flexShrink: 0 },
   search: { flexGrow: 1, minWidth: 0, display: 'flex', alignItems: 'center', gap: space.s3, height: '36px', paddingInline: space.s3, backgroundColor: color.surface, color: color.text3, boxShadow: 'none' },
   searchIn: { flexGrow: 1, minWidth: 0, height: '100%', borderWidth: 0, outline: 'none', backgroundColor: 'transparent', color: color.text1, fontSize: size.md, fontFamily: 'inherit' },
-  people: { display: 'flex', gap: space.s1, overflowX: 'auto', scrollbarWidth: 'none', flexGrow: 1, minWidth: 0 },
+  // the padding is room for a thumb: a row that slides sideways cuts off anything outside it
+  people: { display: 'flex', paddingBlock: { default: 0, '@media (max-width: 700px)': '4px' }, marginBlock: { default: 0, '@media (max-width: 700px)': '-4px' }, gap: space.s1, overflowX: 'auto', scrollbarWidth: 'none', flexGrow: 1, minWidth: 0 },
   pChip: { display: 'inline-flex', alignItems: 'center', gap: space.s2, height: '36px', paddingInline: space.s3, flexShrink: 0, borderWidth: 0, backgroundColor: { default: color.surface, ':hover': color.hover }, color: color.text2, fontSize: size.sm, fontWeight: 600, fontFamily: 'inherit', cursor: 'pointer', whiteSpace: 'nowrap' },
   pOn: { backgroundColor: { default: color.raised2, ':hover': color.raised3 }, color: color.text1 },
   pN: { opacity: 0.7, fontWeight: 600 },
@@ -174,26 +186,26 @@ const s = stylex.create({
   who: { display: 'inline-flex', alignItems: 'center', gap: space.s2, height: '28px', paddingInline: space.s3, borderWidth: 0, backgroundColor: { default: color.surface, ':hover': color.hover }, color: color.text2, fontSize: size.sm, fontWeight: 600, fontFamily: 'inherit', cursor: 'pointer', whiteSpace: 'nowrap' },
   body: { flexGrow: 1, minHeight: 0, overflowY: 'auto' },
   err: { display: 'flex', alignItems: 'center', gap: space.s3, height: '40px', paddingInline: space.s4, backgroundColor: color.bad, color: color.onColour, fontSize: size.sm, fontWeight: 600, flexShrink: 0 },
-  list: { display: 'flex', flexDirection: 'column', gap: '2px', paddingInline: space.s3, paddingBottom: space.s5 },
-  add: { marginInline: space.s3, marginBottom: space.s2, backgroundColor: color.surface },
+  list: { display: 'flex', flexDirection: 'column', gap: { default: '2px', '@media (max-width: 700px)': 0 }, paddingInline: { default: space.s3, '@media (max-width: 700px)': 0 }, paddingBottom: space.s5 },
+  add: { marginInline: { default: space.s3, '@media (max-width: 700px)': space.s5 }, marginBottom: space.s2, backgroundColor: color.surface },
   addTop: { display: 'flex', alignItems: 'center', gap: space.s3, height: '44px', paddingInline: space.s3 },
   addPlus: { width: '28px', display: 'grid', placeItems: 'center', flexShrink: 0, color: color.text2 },
   addRing: { width: '20px', height: '20px', borderRadius: '50%', flexShrink: 0, boxShadow: `inset 0 0 0 1.5px ${color.text3}` },
   addIn: { flexGrow: 1, minWidth: 0, height: '100%', borderWidth: 0, outline: 'none', backgroundColor: 'transparent', color: color.text1, fontSize: size.md, fontFamily: 'inherit', '::placeholder': { color: color.text3 } },
   addBar: { display: 'flex', alignItems: 'center', gap: space.s2, paddingInline: space.s3, paddingBlock: space.s2, borderTopWidth: '1px', borderTopStyle: 'solid', borderTopColor: color.line, position: 'relative' },
-  addTool: { display: 'inline-flex', alignItems: 'center', gap: space.s2, height: '32px', paddingInline: space.s2, borderWidth: 0, backgroundColor: { default: 'transparent', ':hover': color.hover }, color: color.text2, fontSize: size.sm, fontWeight: 600, fontFamily: 'inherit', cursor: 'pointer' },
+  addTool: { display: 'inline-flex', alignItems: 'center', justifyContent: 'center', minWidth: { default: null, '@media (max-width: 700px)': '44px' }, gap: space.s2, height: { default: '32px', '@media (max-width: 700px)': '44px' }, paddingInline: space.s2, borderWidth: 0, backgroundColor: { default: 'transparent', ':hover': color.hover }, color: color.text2, fontSize: size.sm, fontWeight: 600, fontFamily: 'inherit', cursor: 'pointer' },
   addToolOn: { color: color.text1, backgroundColor: { default: color.raised, ':hover': color.raised2 } },
   rel: { position: 'relative' },
   over: { position: 'absolute', inset: 0, width: '100%', height: '100%', opacity: 0, cursor: 'pointer', borderWidth: 0, padding: 0 },
   hidden: { position: 'absolute', left: '40px', bottom: 0, opacity: 0, width: '1px', height: '1px', pointerEvents: 'none' },
-  fold: { display: 'flex', flexDirection: 'column', gap: '2px', marginTop: space.s3 },
-  task: { display: 'flex', alignItems: 'center', gap: space.s3, minHeight: '56px', paddingInline: space.s3, backgroundColor: { default: 'transparent', ':hover': color.hover }, boxShadow: `inset 0 -1px 0 ${color.line}`, cursor: 'pointer', outline: 'none', minWidth: 0 },
+  fold: { display: 'flex', flexDirection: 'column', gap: { default: '2px', '@media (max-width: 700px)': 0 }, marginTop: { default: space.s3, '@media (max-width: 700px)': 0 } },
+  task: { display: 'flex', alignItems: 'center', gap: { default: space.s3, '@media (max-width: 700px)': space.s4 }, minHeight: { default: '56px', '@media (max-width: 700px)': '60px' }, paddingBlock: { default: 0, '@media (max-width: 700px)': space.s3 }, paddingLeft: { default: space.s3, '@media (max-width: 700px)': space.s4 }, paddingRight: { default: space.s3, '@media (max-width: 700px)': space.s5 }, backgroundColor: { default: 'transparent', ':hover': color.hover }, boxShadow: `inset 0 -1px 0 ${color.line}`, cursor: 'pointer', outline: 'none', minWidth: 0 },
   taskBad: {},
   // ticked off: holds for a beat so the tick is seen, then the list (flow, ui/motion.ts) fades it out and the rest glide up
   leaving: { pointerEvents: 'none' },
   taskWords: { display: 'flex', flexDirection: 'column', gap: '2px', minWidth: 0, flexGrow: 1 },
   taskName: { fontSize: size.md, fontWeight: 600, color: color.text1, overflowWrap: 'anywhere' }, taskDone: { color: color.text2, fontWeight: 500 }, taskFaint: { color: color.text3, fontWeight: 500 },
-  taskSub: { fontSize: size.xs, color: color.text3, overflowWrap: 'anywhere' },
+  taskSub: { fontSize: { default: size.xs, '@media (max-width: 700px)': size.sm }, color: color.text3, overflowWrap: 'anywhere' },
   badT: { color: color.text3 },
   fb: { display: 'flex', flexDirection: 'column', gap: space.s2, paddingBlock: space.s3, paddingLeft: space.s4, paddingRight: space.s4, backgroundColor: { default: color.surface, ':hover': color.hover }, cursor: 'pointer', outline: 'none' },
   fb_ok: {}, fb_warn: {}, fb_bad: {}, fb_done: {},
@@ -203,5 +215,5 @@ const s = stylex.create({
   fbFaces: { display: { default: 'flex', '@media (max-width: 700px)': 'none' }, paddingLeft: '6px', justifyContent: 'flex-end', flexShrink: 0 }, fbFace: { marginLeft: '-6px', borderRadius: '50%', boxShadow: `0 0 0 2px ${color.surface}`, display: 'inline-flex' },
   fbCount: { width: { default: '44px', '@media (max-width: 640px)': '36px' }, textAlign: 'right', flexShrink: 0, fontSize: size.sm, color: color.text3, fontVariantNumeric: 'tabular-nums' },
   fbH: { fontSize: size.xs, whiteSpace: 'nowrap', color: color.text2, width: '64px', textAlign: 'right', flexShrink: 0 }, h_ok: { color: color.text3 }, h_warn: { color: color.text3 }, h_bad: { color: color.text3 }, h_done: { color: color.text3 },
-  fbNext: { fontSize: size.xs, color: color.text3, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', minHeight: '16px' },
+  fbNext: { fontSize: { default: size.xs, '@media (max-width: 700px)': size.sm }, color: color.text3, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', minHeight: '16px' },
 });

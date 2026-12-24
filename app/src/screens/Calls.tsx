@@ -7,6 +7,8 @@ import * as stylex from '@stylexjs/stylex';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { color, size, space, radius } from '../tokens.stylex';
 import { Icon, Results, Sheet, SheetRow, Empty, Skeleton, useAsk, useNarrow } from '../ui/parts';
+import { BarButton, Dial, GrowNote, PhonePage, PRow } from '../ui/phone';
+import { isPhone, useLayer } from '../ui/stack';
 import { TimeWheel } from '../ui/wheel';
 import { openAdd } from '../ui/addperson';
 import { EditContact } from '../calls/contact';
@@ -34,13 +36,15 @@ export function CallsScreen({ onLead }: { onLead: (id: number) => void }) {
   const c = useCalls();
   if (!c.loaded) return c.signedOut ? <Empty line="Signed out" action="Sign in" onClick={() => { try { localStorage.removeItem('dp_token'); } catch { /* private */ } location.reload(); }} /> : c.error ? <Empty line={c.error} action="Retry" onClick={() => refreshCalls(true)} /> : <Skeleton rows={8} />;
   demoElists(c);
-  if (nav.elist != null && nav.ohd != null) return <OhDial c={c} />;
+  if (nav.elist != null && nav.ohd != null && !isPhone()) return <OhDial c={c} />;   // a phone opens it as a page over the list (ElistPane)
   return nav.view === 'list' || nav.elist != null ? <CallList c={c} /> : <CallOne c={c} onLead={onLead} />;
 }
 // the header numbers: today's calls of the daily target, and appraisals (js/09 drawProg)
-export function CallProgress() { const c = useCalls(); if (!c.ov) return null; const tg = c.ov.settings?.daily_target || 100;
+export function CallProgress() { const c = useCalls(), narrow = useNarrow(); if (!c.ov) return null; const tg = c.ov.settings?.daily_target || 100;
+  if (narrow) return <div {...stylex.props(s.progS)} aria-label={`${c.ov.today_calls || 0} of ${tg} calls, ${c.ov.today_appraisals || 0} appraisals`}><span><b {...stylex.props(s.progB)}>{c.ov.today_calls || 0}</b>/{tg}</span><span {...stylex.props(s.progA)}><Icon name="appr" px={16} />{c.ov.today_appraisals || 0}</span></div>;
   return <div {...stylex.props(s.prog)}><span><b {...stylex.props(s.progN)}>{c.ov.today_calls || 0}</b> / {tg} calls</span><span><b {...stylex.props(s.progN, s.progWin)}>{c.ov.today_appraisals || 0}</b> appraisals</span></div>; }
 
+let fromCall = false;   // the list was reached by going back from a call, so it opens on those people
 type SheetKind = { kind: 'callback' | 'pick' | 'later' | 'more' | 'dnc' | 'wrong' | 'sol'; id: number } | null;
 async function buildNow() { toast('Building list'); try { const r = isDemo() ? { rows: 0 } : await send('regenerate', {}); toast(r.rows >= 0 ? `List rebuilt (${r.rows} new)` : 'Build failed, see Insights'); refreshCalls(); } catch (e) { toast((e as Error).message); } }
 function CallOne({ c, onLead }: { c: Calls; onLead: (id: number) => void }) {
@@ -73,8 +77,10 @@ function CallOne({ c, onLead }: { c: Calls; onLead: (id: number) => void }) {
       if (key === 't') openText({ name: people(r.owner_name)[0] || '', phone: r.owner_phone || r.phone || '', property_id: r.property_id, call: true }); else if (key === 's') skip(); else if (key === 'm') setSheet({ kind: 'more', id: r.property_id }); else if (key === 'n') noteRef.current?.focus(); else if (key === 'c') callRef.current?.click(); else if (key === 'a') copy(); else return; e.preventDefault(); };
     addEventListener('keydown', k); return () => removeEventListener('keydown', k); });
 
-  const narrow = useNarrow(), [pane, setPane] = useState<'call' | 'home'>('call');
-  useEffect(() => { setPane('call'); }, [r?.property_id]);
+  const narrow = useNarrow(), [house, setHouse] = useState(false), [hk, setHk] = useHistKind();
+  useEffect(() => { setHouse(false); }, [r?.property_id]);
+  useLayer(narrow, () => setNav({ view: 'list' }));   // the phone's own back goes to the list, not out of the app
+  useEffect(() => { if (narrow) fromCall = true; }, [narrow]);
   if (!c.rows.length && !callQ(c).length) return <Empty line="No list yet for today" action="Build it now" onClick={buildNow} />;
   if (!r) { const f = nav.lsub || nav.focus, all = queue(c.rows, c.callbacks, nav.focus);
     return <div {...stylex.props(s.done)}><b {...stylex.props(s.doneLine)}>{f && (f === nav.focus || all.some(x => grpOf(x) === f)) ? `That's everyone in ${f.replace(/^(around|near)\s+/i, '')}` : "That's everyone for today"}</b>
@@ -85,33 +91,8 @@ function CallOne({ c, onLead }: { c: Calls; onLead: (id: number) => void }) {
   const two = r.owner2_name && !ppl.map(x => x.toLowerCase()).includes(String(r.owner2_name).toLowerCase());
   const rooms = ([['bed', r.bedrooms, 'bed'], ['bath', r.baths, 'bath'], ['car', r.cars, 'car']] as [string, number, string][]).filter(x => x[1] > 0 || (x[0] === 'car' && x[1] === 0 && false));
   const why = whyRows(r).slice(0, 4), today = r.today_outcome ? (r.history || []).find((h: Raw) => h.id && h.outcome === r.today_outcome) : null;
-  // phones: the call and the house are two panes with a joined switch at the top (the current app's phone call screen)
-  const paneBar = narrow && <div {...stylex.props(s.paneBar)} role="tablist">{([['call', 'phone', 'Call'], ['home', 'house', 'House']] as const).map(([v, ic, l]) => <button key={v} role="tab" aria-selected={pane === v} onClick={() => setPane(v)} {...stylex.props(s.paneBtn, pane === v && s.paneOn)}><Icon name={ic} />{l}</button>)}</div>;
-  return <div key={r.property_id} {...stylex.props(s.page)}>
+  const pops = <>
     {(editC || id4) && <EditContact r={r} focusPhone={id4} onClose={() => { setEditC(false); setId4(false); }} />}
-    {(!narrow || pane === 'call') && <div {...edge(stylex.props(s.left))}>
-      {paneBar}
-      <div>
-        <h1 {...stylex.props(s.name)} data-tip="Tap to edit names and numbers" onClick={() => setEditC(true)}>{nm}{two && <span {...stylex.props(s.and)}> &amp; {firstName(r.owner2_name)}</span>}</h1>
-        {(ppl.length > 1 || two) && <div {...stylex.props(s.also)}>{[ppl.length > 1 ? 'Also on file: ' + ppl.slice(1).join(', ') : '', two ? 'Second owner: ' + r.owner2_name : ''].filter(Boolean).join(' · ')}</div>}
-        <button {...stylex.props(s.addr)} onClick={copy} data-tip="Copy address for RP Data"><span {...stylex.props(s.addrT)}>{[r.street_address, r.suburb].filter(Boolean).join(', ')}</span><span {...stylex.props(s.copy)} aria-label="Copy address"><Icon name="copy" px={14} /></span></button>
-      </div>
-      {r.today_outcome && <div {...stylex.props(s.today)}><Icon name="check" /><span {...stylex.props(s.grow)}>Called today: {LABEL[r.today_outcome] || r.today_outcome}</span>
-        {today && <button {...stylex.props(s.change)} onClick={() => undoToday(r.property_id, today.id)}>Change result</button>}</div>}
-      <div {...stylex.props(s.callRow)}>
-        {probate && !(r.solicitor && r.phone) ? <button {...stylex.props(s.call, s.callSol)} onClick={() => setSheet({ kind: 'sol', id: r.property_id })}><Icon name="plus" px={16} />Add solicitor's number</button>
-          : !r.phone ? <div {...stylex.props(s.call, s.callNone)}>No phone number yet</div>
-          : <a ref={callRef} {...stylex.props(s.call)} href={'tel:' + telOf(r.phone)} onClick={dial}><Icon name="phone" px={16} />{probate ? 'Solicitor ' : ''}{fmtPh(r.phone)}</a>}
-        {r.phone2 && !probate && <a {...stylex.props(s.call, s.call2)} href={'tel:' + telOf(r.phone2)} onClick={dial}><Icon name="phone" px={16} />{fmtPh(r.phone2)}</a>}
-        {!probate && <button {...stylex.props(s.id4)} data-tip="Copy the address, open iD4me, then copy the number there" aria-label="Find the number on iD4me" onClick={() => { openId4me([r.street_address, r.suburb].filter(Boolean).join(', ')); setId4(true); }}><Icon name="search" px={16} /><span>iD4me</span></button>}
-      </div>
-      {why.length > 0 && <Why why={why} />}
-      <textarea ref={noteRef} {...stylex.props(s.note)} placeholder="Notes" aria-label="Notes" value={note} onChange={e => { setNote(e.target.value); if (e.target.value.trim()) notes[r.property_id] = e.target.value; else delete notes[r.property_id]; }} />
-      <div {...stylex.props(s.spacer)} />
-      <div ref={apprRef}><Results alone tall items={OUT.map(o => ({ label: o.label, kind: o.kind, icon: o.icon, on: () => act(o.o) }))} /></div>
-      <div {...stylex.props(s.tail)}><button {...stylex.props(s.skip)} onClick={skip}>Skip</button><button {...stylex.props(s.more)} aria-label="More" data-tip="More" onClick={() => setSheet({ kind: 'more', id: r.property_id })}><Icon name="more" /></button></div>
-    </div>}
-    {(!narrow || pane === 'home') && (narrow ? <div {...stylex.props(s.paneN)}>{paneBar}<Home r={r} rooms={rooms} /></div> : <Home r={r} rooms={rooms} />)}
     {sheet?.kind === 'callback' && <Sheet title={`When to call ${people(r.owner_name)[0] || 'them'} back?`} onClose={() => setSheet(null)}>
       {callbackPicks(c.holidays).map(p => <SheetRow key={p.label} icon="clock" tone="later" title={p.label} sub={p.when} onClick={() => log('call_back', p.at)} />)}
       <SheetRow icon="cal" title="Pick a day and time" chev onClick={() => setSheet({ kind: 'pick', id: r.property_id })} />
@@ -131,6 +112,54 @@ function CallOne({ c, onLead }: { c: Calls; onLead: (id: number) => void }) {
     {sheet?.kind === 'wrong' && <WrongSheet id={r.property_id} onBack={() => setSheet({ kind: 'more', id: r.property_id })} onClose={() => setSheet(null)} />}
     {appt && <TimeWheel at={appt} title={`Appraisal with ${firstName(r.owner_name) || nm}`} onClose={() => setAppt(null)} onGo={v => { setAppt(null); log('appraisal', null, v); }} onSkip={() => { setAppt(null); log('appraisal', null, ''); }} />}
     {askNode}
+  </>;
+  const addr = [r.street_address, r.suburb].filter(Boolean).join(', '), note1 = (v: string) => { setNote(v); if (v.trim()) notes[r.property_id] = v; else delete notes[r.property_id]; };
+  const dialBtns = <>
+    {probate && !(r.solicitor && r.phone) ? <button {...stylex.props(s.call, s.callSol)} onClick={() => setSheet({ kind: 'sol', id: r.property_id })}><Icon name="plus" px={16} />Add solicitor's number</button>
+      : !r.phone ? <div {...stylex.props(s.call, s.callNone)}>No phone number yet</div>
+      : <a ref={callRef} {...stylex.props(s.call, narrow && !!r.phone2 && s.callHalf)} href={'tel:' + telOf(r.phone)} onClick={dial}><Icon name="phone" px={narrow ? 18 : 16} />{probate ? 'Solicitor ' : ''}{fmtPh(r.phone)}</a>}
+    {r.phone2 && !probate && <a {...stylex.props(s.call, s.call2, narrow && s.callHalf)} href={'tel:' + telOf(r.phone2)} onClick={dial}><Icon name="phone" px={16} />{fmtPh(r.phone2)}</a>}
+    {!probate && <button {...stylex.props(s.id4)} data-tip="Copy the address, open iD4me, then copy the number there" aria-label="Find the number on iD4me" onClick={() => { openId4me(addr); setId4(true); }}><Icon name="search" px={16} /><span>iD4me</span></button>}</>;
+  // phones (24 Dec): one screen, not two panes. Who they are and what was said at the top; the note, the call and the results
+  // at the bottom in the order you use them, so a whole call is one thumb. The house is a row that opens its own page.
+  if (narrow) { const th = aerialUrl(r, 240, 240), bought = r.last_sale_date ? `Bought ${String(r.last_sale_date).slice(0, 4)}${r.last_sale_price ? ' for ' + price2(r.last_sale_price) : ''}` : '';
+    const ex = [...(hk === 'sales' ? [] : callExtras(r)), ...(hk === 'calls' ? [] : saleExtras(r))];
+    return <><Dial k={r.property_id} dock={<>
+        <GrowNote boxRef={noteRef} value={note} onChange={note1} />
+        <div data-kb-hide="" {...stylex.props(s.callRow)}>{dialBtns}</div>
+        <div ref={apprRef}><Results alone tall items={OUT.map(o => ({ label: o.label, kind: o.kind, icon: o.icon, on: () => act(o.o) }))} /></div>
+        <div data-kb-hide="" {...stylex.props(s.tail)}><button {...stylex.props(s.skip)} onClick={skip}>Skip</button><button {...stylex.props(s.more)} aria-label="More" onClick={() => setSheet({ kind: 'more', id: r.property_id })}><Icon name="more" /></button></div></>}>
+      <div {...stylex.props(s.whoN)}><h1 {...stylex.props(s.nameN)}>{nm}{two && <span {...stylex.props(s.and)}> &amp; {firstName(r.owner2_name)}</span>}</h1><BarButton icon="pencil" label="Edit names and numbers" px={18} onClick={() => setEditC(true)} /></div>
+      <button {...stylex.props(s.addrN)} data-hit="" onClick={copy}><span {...stylex.props(s.addrT)}>{addr}</span><span {...stylex.props(s.copy)} aria-label="Copy address"><Icon name="copy" px={16} /></span></button>
+      {(ppl.length > 1 || two) && <div {...stylex.props(s.alsoN)}>{[ppl.length > 1 ? 'Also on file: ' + ppl.slice(1).join(', ') : '', two ? 'Second owner: ' + r.owner2_name : ''].filter(Boolean).join(' · ')}</div>}
+      {r.today_outcome && <div {...stylex.props(s.today, s.todayN)}><Icon name="check" /><span {...stylex.props(s.grow)}>Called today: {LABEL[r.today_outcome] || r.today_outcome}</span>
+        {today && <button {...stylex.props(s.change)} onClick={() => undoToday(r.property_id, today.id)}>Change result</button>}</div>}
+      <div {...stylex.props(s.whyN)}>{why.length > 0 && <Why why={why} />}
+        <button {...stylex.props(s.houseN)} aria-label="The house" onClick={() => setHouse(true)}><span {...stylex.props(s.thumbN)}><Icon name="house" px={18} />{th && <img src={th} alt="" {...stylex.props(s.photoImg, s.photoLayer)} onError={e => { (e.target as HTMLElement).style.display = 'none'; }} />}</span>
+          <span {...stylex.props(s.roomsN)}>{rooms.map(([i, n, l]) => <span key={i} {...stylex.props(s.cellLi)} aria-label={`${n} ${l}`}><Icon name={i} px={18} />{n}</span>)}{!rooms.length && <span>House</span>}</span>{bought && <span {...stylex.props(s.dim, s.ellip)}>{bought}</span>}<span {...stylex.props(s.chevN)}><Icon name="chev" px={16} /></span></button></div>
+      <div {...stylex.props(s.histH)}><span>History</span><HistFilter k={hk === 'notes' ? 'all' : hk} set={setHk} noNotes /></div>
+      <div {...stylex.props(s.histN)}>{r.callback && r.notes && hk !== 'sales' && <div {...stylex.props(s.ev)}><i {...stylex.props(s.evBar, s.later)} /><span {...stylex.props(s.evHead)}><b {...stylex.props(s.laterT)}>Call back note</b><span {...stylex.props(s.dim)}>{dayMon(r.callback_at)}</span></span><span {...stylex.props(s.evTextN)}>{r.notes}</span></div>}
+        {histNodes(ex)}{!ex.length && !(r.callback && r.notes) && <span {...stylex.props(s.dash)}>No calls yet</span>}</div>
+    </Dial>
+      {house && <PhonePage label="The house" title={addr} onBack={() => setHouse(false)}><Home r={r} rooms={rooms} phone /></PhonePage>}{pops}</>; }
+  return <div key={r.property_id} {...stylex.props(s.page)}>
+    <div {...edge(stylex.props(s.left))}>
+      <div>
+        <h1 {...stylex.props(s.name)} data-tip="Tap to edit names and numbers" onClick={() => setEditC(true)}>{nm}{two && <span {...stylex.props(s.and)}> &amp; {firstName(r.owner2_name)}</span>}</h1>
+        {(ppl.length > 1 || two) && <div {...stylex.props(s.also)}>{[ppl.length > 1 ? 'Also on file: ' + ppl.slice(1).join(', ') : '', two ? 'Second owner: ' + r.owner2_name : ''].filter(Boolean).join(' · ')}</div>}
+        <button {...stylex.props(s.addr)} onClick={copy} data-tip="Copy address for RP Data"><span {...stylex.props(s.addrT)}>{[r.street_address, r.suburb].filter(Boolean).join(', ')}</span><span {...stylex.props(s.copy)} aria-label="Copy address"><Icon name="copy" px={14} /></span></button>
+      </div>
+      {r.today_outcome && <div {...stylex.props(s.today)}><Icon name="check" /><span {...stylex.props(s.grow)}>Called today: {LABEL[r.today_outcome] || r.today_outcome}</span>
+        {today && <button {...stylex.props(s.change)} onClick={() => undoToday(r.property_id, today.id)}>Change result</button>}</div>}
+      <div {...stylex.props(s.callRow)}>{dialBtns}</div>
+      {why.length > 0 && <Why why={why} />}
+      <textarea ref={noteRef} {...stylex.props(s.note)} placeholder="Notes" aria-label="Notes" value={note} onChange={e => note1(e.target.value)} />
+      <div {...stylex.props(s.spacer)} />
+      <div ref={apprRef}><Results alone tall items={OUT.map(o => ({ label: o.label, kind: o.kind, icon: o.icon, on: () => act(o.o) }))} /></div>
+      <div {...stylex.props(s.tail)}><button {...stylex.props(s.skip)} onClick={skip}>Skip</button><button {...stylex.props(s.more)} aria-label="More" data-tip="More" onClick={() => setSheet({ kind: 'more', id: r.property_id })}><Icon name="more" /></button></div>
+    </div>
+    <Home r={r} rooms={rooms} />
+    {pops}
   </div>;
 }
 
@@ -164,8 +193,8 @@ function WrongSheet({ id, onBack, onClose }: { id: number; onBack: () => void; o
 const streetCache: Record<number, Raw[]> = {}, unitCache: Record<number, Raw[]> = {};
 // 17 Dec: the person page shows the same house side (Hayden: "the information about a lead is separated")
 export const roomsOf = (r: Raw) => ([['bed', r.bedrooms, 'bed'], ['bath', r.baths, 'bath'], ['car', r.cars, 'car']] as [string, number, string][]).filter(x => x[1] > 0);
-export function Home({ r, rooms, page }: { r: Raw; rooms: [string, number, string][]; page?: boolean }) {
-  const noHistory = page, [hk, setHk] = useHistKind();
+export function Home({ r, rooms, page, phone }: { r: Raw; rooms: [string, number, string][]; page?: boolean; phone?: boolean }) {
+  const noHistory = page || phone, [hk, setHk] = useHistKind();
   const ph = aerialUrl(r, 640, 440), ev = sales(r), tl = timeline(r), xs = extraFacts(r), id = r.property_id;
   const [street, setStreet] = useState<Raw[] | null>(streetCache[id] || null), [units, setUnits] = useState<Raw[] | null>(unitCache[id] || null), [photoOk, setPhotoOk] = useState(true), [big, setBig] = useState(false);
   // the street photo shows first when Google has one; Street | Aerial switches in place (HAY-58)
@@ -181,8 +210,8 @@ export function Home({ r, rooms, page }: { r: Raw; rooms: [string, number, strin
   // same address sold more than once reads as one line, lowest to highest (js/28 merge)
   const merged = (() => { const m = new Map<string, Raw[] & { a?: string }>(); (street || []).forEach(x => { const a = String(x.addr || '').replace(/,.*$/, ''), k = a.toLowerCase().replace(/\s+/g, ' ').trim(); if (!m.has(k)) { const g: Raw[] & { a?: string } = []; g.a = a; m.set(k, g); } m.get(k)!.push(x); }); return [...m.values()]; })();
   const s0 = (r.sales || [])[0], bd = s0 ? s0.d : r.last_sale_date, bp = s0 ? (s0.bulk ? 0 : s0.price) : r.last_sale_price;
-  return <div {...stylex.props(s.right, page && s.rightPage)}>
-    <div {...stylex.props(s.photo, page && s.photoPage)} role="button" tabIndex={0} aria-label={`Photo of ${r.street_address || 'the house'}`} onClick={e => { if (!(e.target as HTMLElement).closest('a') && ph) setBig(true); }} onKeyDown={e => { if (e.key === 'Enter' && ph) setBig(true); }}>
+  return <div {...stylex.props(s.right, page && s.rightPage, phone && s.rightPhone)}>
+    <div {...stylex.props(s.photo, page && s.photoPage, phone && s.photoPhone)} role="button" tabIndex={0} aria-label={`Photo of ${r.street_address || 'the house'}`} onClick={e => { if (!(e.target as HTMLElement).closest('a') && ph) setBig(true); }} onKeyDown={e => { if (e.key === 'Enter' && ph) setBig(true); }}>
       {/* 14 Dec: both photos stay loaded and stacked; Street | Aerial fades between them. One shared img made Aerial look broken while the slow aerial downloaded. */}
       {ph && photoOk ? <img src={ph} alt={`Aerial photo of ${r.street_address || 'the house'}`} {...stylex.props(s.photoImg, s.photoLayer, showSv && s.photoHide)} onError={() => setPhotoOk(false)} /> : !sv && <span {...stylex.props(s.photoNone)}><Icon name="house" px={32} /></span>}
       {sv && <img src={sv.url} alt={`Street photo of ${r.street_address || 'the house'}`} {...stylex.props(s.photoImg, s.photoLayer, !showSv && s.photoHide)} />}
@@ -251,7 +280,7 @@ function Sec({ icon, tone, title, children, aside }: { icon: string; tone: 'acce
 
 // ---- the list: pick who to call (js/02 drawList2, js/22 the rail as one list with dropdowns) ----
 const R22 = 'dp_r22';
-function Rail({ c }: { c: Calls }) {
+function Rail({ c, onPick }: { c: Calls; onPick?: () => void }) { const phone = !!onPick;
   const [newSheet, setNewSheet] = useState(false), [finOpen, setFinOpen] = useState(false);
   const [, tick] = useState(0), [q, setQ] = useState('');
   const sel = c.type === 'seller' ? c.rows : (c.byType.seller || []), lls = c.type === 'landlord' ? c.rows : c.byType.landlord;
@@ -267,15 +296,15 @@ function Rail({ c }: { c: Calls }) {
   const isOpen = (k: string) => k in open ? !!open[k] : actSec === k;
   const toggle = (k: string) => { open[k] = !isOpen(k); try { localStorage.setItem(R22, JSON.stringify(open)); } catch { /* private */ } tick(t => t + 1); };
   const has = (n: number | null, k: string) => n !== 0 || act === k || actSec === k;
-  const go = (k: string) => { nav.elist = null; nav.ohd = null; nav.nn = k === 'nn'; if (k === 'nn') return setNav({});
+  const go = (k: string) => { onPick?.(); nav.elist = null; nav.ohd = null; nav.nn = k === 'nn'; if (k === 'nn') return setNav({});
     if (k === 'cb') return setNav({ lsub: 'Call backs' });
     if (k === 'sol') { nav.focus = null; nav.lsub = SOL_GROUP; return c.type === 'seller' ? setNav({}) : setType('seller'); }
     if (k === 'll') { nav.focus = null; nav.lsub = LL; return c.type === 'landlord' ? setNav({}) : setType('landlord'); }
     setQ(''); nav.focus = null; nav.lsub = k.slice(2); return c.type === 'seller' ? setNav({}) : setType('seller'); };
   const Row = ({ k, label, n, icon, list }: { k: string; label: string; n: number | null; icon?: string; list?: boolean }) =>
-    <button {...stylex.props(s.railB, list && s.railList, act === k && s.railOn)} aria-current={act === k || undefined} data-tip={label} onClick={() => go(k)}>{icon && <Icon name={icon} px={14} />}<span {...stylex.props(s.grow)}>{label}</span>{n != null && <span {...stylex.props(s.railN)}>{n}</span>}</button>;
+    <button {...stylex.props(s.railB, list && !phone && s.railList, act === k && !phone && s.railOn)} aria-current={!phone && act === k || undefined} data-tip={label} onClick={() => go(k)}>{icon && <Icon name={icon} px={phone ? 18 : 14} />}<span {...stylex.props(s.grow)}>{label}</span>{n != null && <span {...stylex.props(s.railN)}>{n}</span>}</button>;
   const Sec = ({ k, label, n, children }: { k: string; label: string; n: number; children: React.ReactNode }) => <>
-    <button {...stylex.props(s.railB, s.railSec)} aria-expanded={isOpen(k)} onClick={() => toggle(k)}><span {...stylex.props(s.chev, isOpen(k) && s.chevOpen)}><Icon name="chev" px={14} /></span><span {...stylex.props(s.grow)}>{label}</span><span {...stylex.props(s.railN)}>{n}</span></button>
+    <button {...stylex.props(s.railB, s.railSec)} aria-expanded={isOpen(k)} onClick={() => toggle(k)}><span {...stylex.props(s.chev, isOpen(k) && s.chevOpen)}><Icon name="chev" px={phone ? 18 : 14} /></span><span {...stylex.props(s.grow)}>{label}</span><span {...stylex.props(s.railN)}>{n}</span></button>
     {isOpen(k) && children}</>;
   const campList = [...camps.entries()].filter(([k, n]) => has(n, 'g:' + k)), sum = (a: number[]) => a.reduce((t, x) => t + x, 0);
   const subTop = (() => { const ql = q.trim().toLowerCase(); if (ql) return subs.filter(([k]) => k.toLowerCase().includes(ql)); const top = subs.filter(([, x]) => x.n > 0).slice(0, 8), on = subs.find(([k]) => 'g:' + k === act); if (on && !top.includes(on)) top.push(on); return top; })();
@@ -284,7 +313,7 @@ function Rail({ c }: { c: Calls }) {
     {c.callbacks.some(x => !x.done) && <Row k="cb" label="Call backs" n={cbN} icon="clock" list />}
     <Booked c={c} />
     {has(sum(campList.map(x => x[1])), 'radius') && campList.length > 0 && <Sec k="radius" label="Radius lists" n={sum(campList.map(x => x[1]))}>{campList.map(([k, n]) => <Row key={k} k={'g:' + k} label={campName(k)} n={n} icon="pin" />)}</Sec>}
-    {(buyers.length > 0 || fin.length > 0) && <Sec k="buyers" label="Buyers" n={sum(buyers.map(bl))}>{[...buyers.filter(x => bl(x) > 0 || nav.elist === x.id), ...(finOpen ? fin : [])].map(x => <button key={x.id} {...stylex.props(s.railB, nav.elist === x.id && s.railOn)} aria-current={nav.elist === x.id || undefined} onClick={() => setNav({ elist: x.id, ohd: null })}><Icon name="house" px={14} /><span {...stylex.props(s.grow)}>{elAddr(x, false).replace(/,.*$/, '')}</span><span {...stylex.props(s.railN)}>{x.archived ? x.coming || 0 : bl(x)}</span></button>)}
+    {(buyers.length > 0 || fin.length > 0) && <Sec k="buyers" label="Buyers" n={sum(buyers.map(bl))}>{[...buyers.filter(x => bl(x) > 0 || nav.elist === x.id), ...(finOpen ? fin : [])].map(x => <button key={x.id} {...stylex.props(s.railB, nav.elist === x.id && !phone && s.railOn)} aria-current={!phone && nav.elist === x.id || undefined} onClick={() => { onPick?.(); setNav({ elist: x.id, ohd: null }); }}><Icon name="house" px={phone ? 18 : 14} /><span {...stylex.props(s.grow)}>{elAddr(x, false).replace(/,.*$/, '')}</span><span {...stylex.props(s.railN)}>{x.archived ? x.coming || 0 : bl(x)}</span></button>)}
       {fin.length > 0 && <button {...stylex.props(s.railB)} aria-expanded={finOpen} onClick={() => { setFinOpen(!finOpen); }}><Icon name={finOpen ? 'down' : 'chev'} px={14} /><span {...stylex.props(s.grow)}>Finished open homes</span><span {...stylex.props(s.railN)}>{fin.length}</span></button>}</Sec>}
     {newSheet && <NewSheet c={c} onClose={() => setNewSheet(false)} />}
     {has(sum(subs.map(x => x[1].n)), 'suburbs') && <Sec k="suburbs" label="Suburbs" n={sum(subs.map(x => x[1].n))}>
@@ -319,6 +348,7 @@ function Booked({ c }: { c: Calls }) {
     {askNode}</>;
 }
 function CallList({ c }: { c: Calls }) {
+  const narrow = useNarrow(), [back] = useState(() => { const v = fromCall; fromCall = false; return v; }), [openN, setOpenN] = useState(back || nav.elist != null && nav.ohd != null);   // phones: which list's people are showing
   const all = queue(c.rows, c.callbacks, nav.focus), cbs = all.filter(r => r.callback), rest = all.filter(r => !r.callback);
   const subs: string[] = []; rest.forEach(r => { const k = grp(r) || 'Suburb unknown'; if (!subs.includes(k)) subs.push(k); });
   const names = [...(cbs.length ? ['Call backs'] : []), ...subs];
@@ -334,6 +364,14 @@ function CallList({ c }: { c: Calls }) {
     const d = (r.crm_notes || []).filter((n: Raw) => n.on).sort((a: Raw, b: Raw) => String(b.on).localeCompare(String(a.on)))[0]; if (d) return ['Dignam', new Date(d.on).toLocaleDateString('en-AU', { month: 'long', year: 'numeric' }) + (d.by ? ' · ' + d.by : '')];
     return ['', '']; };
   if (!all.length && !c.el.length) return <Empty line="No list yet for today" action="Build it now" onClick={buildNow} />;
+  const thumbOf = (r: Raw) => aerialUrl(r, 240, 240), nameOf = (r: Raw) => /^probate/i.test(r.owner_name || '') ? 'Deceased estate' : (people(r.owner_name)[0] || 'Owner unknown');
+  if (narrow) return <div {...stylex.props(s.railN2)}><Rail c={c} onPick={() => setOpenN(true)} />
+    {openN && nav.elist != null ? <PhonePage quiet={back} label="Call list" title={elAddr(c.el.find(x => x.id === nav.elist) || {}, false) || 'Buyers'} onBack={() => setOpenN(false)}><ElistPane c={c} id={nav.elist} s0={s} /></PhonePage>
+      : openN && <PhonePage quiet={back} label="Call list" title={campName(nav.lsub || '')} onBack={() => setOpenN(false)} foot={left > 0 && <div {...stylex.props(s.goN)}><button {...stylex.props(s.go, s.goB)} onClick={start}><Icon name="phone" px={18} /><b>Call {left} {left === 1 ? 'person' : 'people'}</b></button></div>}>
+        {rows.map((r, ix) => { const ws = r.callback ? 'Call back ' + dayMon(r.callback_at) : (whyRows(r)[0]?.text || ''), [lt] = last(r);
+          return <div key={r.property_id}>{r.today_outcome && (ix === 0 || !rows[ix - 1].today_outcome) && <div {...stylex.props(s.divN)}>Called today</div>}
+            <PRow name={nameOf(r)} photo={thumbOf(r)} done={!!r.today_outcome} right={lt || (r.last_sale_date ? 'Bought ' + String(r.last_sale_date).slice(0, 4) : '')} sub={[r.street_address, nav.lsub === SOL_GROUP && r.suburb].filter(Boolean).join(', ')} end={<span {...stylex.props(s.wsN)}>{ws}</span>} onClick={() => open(r)} /></div>; })}
+        {!rows.length && <p {...stylex.props(s.dash, s.railPad)}>Nobody left here today</p>}</PhonePage>}</div>;
   return <div {...stylex.props(s.list)}>
     <Rail c={c} />
     {nav.elist != null ? <ElistPane c={c} id={nav.elist} s0={s} /> : <div {...stylex.props(s.lm)}>
@@ -366,10 +404,24 @@ function NewSheet({ c, onClose }: { c: Calls; onClose: () => void }) {
 
 const s = stylex.create({
   page: { display: 'grid', gridTemplateColumns: { default: 'minmax(0,1fr) minmax(0,1fr)', '@media (max-width: 700px)': 'minmax(0,1fr)' }, gap: '2px', height: '100%', minHeight: 0, backgroundColor: color.bg },
-  paneBar: { display: 'flex', gap: '2px', flexShrink: 0 },
-  paneBtn: { flex: '1 1 0', height: '36px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: space.s2, borderWidth: 0, backgroundColor: color.surface, color: color.text2, fontFamily: 'inherit', fontSize: size.sm, fontWeight: 600, cursor: 'pointer' },
-  paneOn: { backgroundColor: color.accent, color: color.onColour },
-  paneN: { display: 'flex', flexDirection: 'column', gap: '2px', minHeight: 0, backgroundColor: color.bg },
+  whoN: { display: 'flex', alignItems: 'center', paddingLeft: space.s5, paddingRight: '6px', paddingTop: space.s3, flexShrink: 0 },
+  nameN: { flexGrow: 1, minWidth: 0, margin: 0, fontSize: '22px', fontWeight: 600, letterSpacing: '-0.02em', lineHeight: 1.2, overflowWrap: 'anywhere' },
+  addrN: { display: 'flex', alignItems: 'center', gap: space.s3, alignSelf: 'flex-start', maxWidth: '100%', height: '28px', flexShrink: 0, paddingInline: space.s5, paddingBlock: 0, borderWidth: 0, backgroundColor: 'transparent', color: color.text2, fontSize: size.md, fontFamily: 'inherit', cursor: 'pointer' },
+  alsoN: { paddingInline: space.s5, marginTop: '2px', color: color.text3, fontSize: size.sm },
+  todayN: { marginInline: space.s5, marginTop: space.s4, flexShrink: 0 },
+  whyN: { display: 'flex', flexDirection: 'column', gap: '2px', paddingInline: space.s5, marginTop: space.s4, flexShrink: 0 },
+  houseN: { display: 'flex', alignItems: 'center', gap: space.s4, height: '52px', padding: 0, paddingRight: space.s3, borderWidth: 0, backgroundColor: color.surface, color: color.text1, fontFamily: 'inherit', fontSize: size.md, textAlign: 'left', cursor: 'pointer' },
+  thumbN: { position: 'relative', width: '52px', height: '52px', flexShrink: 0, display: 'grid', placeItems: 'center', overflow: 'hidden', backgroundColor: color.raised, color: color.text2 },
+  roomsN: { flexGrow: 1, display: 'flex', alignItems: 'center', gap: space.s4, fontWeight: 600, fontVariantNumeric: 'tabular-nums' }, chevN: { display: 'flex', color: color.text4, flexShrink: 0 },
+  histH: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingInline: space.s5, height: '44px', marginTop: space.s2, flexShrink: 0, fontSize: size.md, fontWeight: 600 },
+  histN: { display: 'flex', flexDirection: 'column', gap: '2px', marginInline: space.s5, paddingBottom: space.s4, flexShrink: 0 },
+  evTextN: { fontSize: size.md, lineHeight: 1.45, color: color.text1, overflowWrap: 'anywhere' },
+  callHalf: { flexGrow: 1, flexBasis: '0%', fontSize: size.md, gap: space.s3 },
+  progS: { display: 'flex', alignItems: 'center', gap: space.s4, marginRight: space.s2, fontSize: size.sm, color: color.text3, fontVariantNumeric: 'tabular-nums' }, progB: { color: color.text1, fontWeight: 600, fontSize: size.md }, progA: { display: 'inline-flex', alignItems: 'center', gap: '4px', color: color.winText, fontWeight: 600 },
+  // the lists on a phone: one full width column, then the people in the list you pick
+  railN2: { height: '100%', overflowY: 'auto', overscrollBehaviorY: 'contain' },
+  goN: { paddingInline: space.s5, paddingBlock: space.s3 }, goB: { width: '100%', justifyContent: 'center' },
+  divN: { position: 'sticky', top: 0, zIndex: 2, height: '36px', display: 'flex', alignItems: 'center', paddingInline: space.s5, backgroundColor: color.surface, fontSize: size.sm, fontWeight: 600, color: color.text2, flexShrink: 0 },
   left: { '--eg': space.s4, display: 'flex', flexDirection: 'column', gap: space.s4, padding: { default: space.s5, '@media (max-width: 700px)': space.s3 }, minHeight: 0, overflowY: 'auto', backgroundColor: color.bg },
   name: { fontSize: size.xl, fontWeight: 600, letterSpacing: '-0.02em', margin: 0, lineHeight: 1.2, cursor: 'pointer' },
   and: { color: color.text2 },
@@ -399,6 +451,7 @@ const s = stylex.create({
   tail: { display: 'grid', gridTemplateColumns: '1fr 56px', gap: '2px' },
   skip: { height: '44px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: space.s3, borderWidth: 0, borderRadius: 0, backgroundColor: { default: color.raised, ':hover': color.raised2 }, color: color.text1, fontSize: size.md, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' },
   more: { height: '44px', display: 'grid', placeItems: 'center', borderWidth: 0, borderRadius: radius.control, backgroundColor: { default: color.raised, ':hover': color.raised2 }, color: color.text1, cursor: 'pointer' },
+  rightPhone: { overflow: 'visible', flexGrow: 0 }, photoPhone: { height: '200px', flexBasis: '200px', flexGrow: 0, borderBottomWidth: 0 },
   rightPage: { borderLeftWidth: 0 }, photoPage: { flexBasis: 'auto', flexGrow: 1 },
   right: { overflow: 'hidden', minHeight: 0, flexGrow: 1, display: 'flex', flexDirection: 'column', backgroundColor: color.bg, borderLeftWidth: '1px', borderLeftStyle: 'solid', borderLeftColor: color.line },
   zoom: { position: 'fixed', inset: 0, zIndex: 70, backgroundColor: color.shade, display: 'grid', placeItems: 'center', cursor: 'zoom-out' },
@@ -456,17 +509,18 @@ const s = stylex.create({
   rail: { '--eg': '2px', display: 'flex', flexDirection: 'column', gap: '2px', overflowY: 'auto', minHeight: 0, backgroundColor: color.bg },
   bk: { display: 'grid', gridTemplateColumns: 'minmax(0,1fr) auto auto', alignItems: 'center', gap: '2px', minHeight: '56px', paddingLeft: space.s5, backgroundColor: color.surface },
   // 13 Dec: same 48px as Start calling and no space below, so the two columns line up with no gap.
-  railTop: { display: 'grid', gridTemplateColumns: '1fr 48px', gap: '2px', flexShrink: 0 },
+  railTop: { display: 'grid', gridTemplateColumns: '1fr 48px', gap: '2px', flexShrink: 0, paddingInline: { default: 0, '@media (max-width: 700px)': space.s5 }, paddingTop: { default: 0, '@media (max-width: 700px)': space.s4 }, paddingBottom: { default: 0, '@media (max-width: 700px)': space.s3 } },
   railNew: { display: 'flex', alignItems: 'center', justifyContent: 'center', gap: space.s3, height: '48px' },
   tileBtn: { height: '48px', display: 'grid', placeItems: 'center', borderWidth: 0, backgroundColor: { default: color.raised2, ':hover': color.raised3 }, color: color.text1, cursor: 'pointer' },
-  railSec: { color: color.text1, fontWeight: 600 },
+  railSec: { color: color.text1, fontWeight: { default: 600, '@media (max-width: 700px)': 500 } },
   chev: { display: 'flex', color: color.text3, transition: { default: 'none', '@media (prefers-reduced-motion: no-preference)': 'transform 160ms cubic-bezier(0.23, 1, 0.32, 1)' } }, chevOpen: { transform: 'rotate(90deg)' },
-  subQ: { height: '36px', paddingInline: space.s5, borderWidth: 0, outline: 'none', backgroundColor: color.surface, boxShadow: `inset 3px 0 0 ${color.accent}`, color: color.text1, fontSize: size.sm, fontFamily: 'inherit' },
+  subQ: { flexShrink: 0, height: { default: '36px', '@media (max-width: 700px)': '44px' }, paddingInline: space.s5, borderWidth: 0, outline: 'none', backgroundColor: color.surface, boxShadow: `inset 3px 0 0 ${color.accent}`, color: color.text1, fontSize: size.sm, fontFamily: 'inherit' },
   railPad: { paddingInline: space.s5 }, left0: { textAlign: 'left' },
   seg: { display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '2px', marginBottom: space.s3 },
   segB: { height: '36px', borderWidth: 0, backgroundColor: { default: color.surface, ':hover': color.hover }, color: color.text2, fontSize: size.xs, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', paddingInline: space.s2 },
   segOn: { backgroundColor: { default: color.accent, ':hover': color.accent }, color: color.onColour },
-  railB: { display: 'flex', alignItems: 'center', gap: space.s3, height: '36px', paddingInline: space.s5, borderWidth: 0, backgroundColor: { default: color.bg, ':hover': color.hover }, color: color.text2, fontSize: size.md, fontWeight: 500, textAlign: 'left', cursor: 'pointer', fontFamily: 'inherit' },
+  wsN: { flexShrink: 0, maxWidth: '62%', color: color.text3, fontSize: size.sm, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' },
+  railB: { flexShrink: 0, display: 'flex', alignItems: 'center', gap: { default: space.s3, '@media (max-width: 700px)': space.s4 }, height: { default: '36px', '@media (max-width: 700px)': '48px' }, paddingInline: space.s5, borderWidth: 0, backgroundColor: { default: color.bg, ':hover': color.hover }, color: { default: color.text2, '@media (max-width: 700px)': color.text1 }, fontSize: size.md, fontWeight: 500, textAlign: 'left', cursor: 'pointer', fontFamily: 'inherit' },
   railList: { color: color.accentText },
   railOn: { backgroundColor: { default: color.selected, ':hover': color.selected }, color: color.selectedText, fontWeight: 600 },
   railN: { fontSize: size.sm, color: color.text3, fontVariantNumeric: 'tabular-nums' },

@@ -9,6 +9,8 @@ import { Icon } from '../ui/parts';
 import { edge, mo, out, useBoth } from '../ui/motion';
 import { Box } from '../ui/box';
 import { Anchored } from '../ui/float';
+import { BottomSheet, PGroup, PhoneMenu, PhonePage } from '../ui/phone';
+import { useNarrow } from '../ui/stack';
 import { Menu as BMenu } from '@base-ui/react/menu';
 import { Dialog } from '@base-ui/react/dialog';
 import { addFile, stepAct, setSteps, B } from './store';
@@ -74,7 +76,7 @@ export function tick(f: Flow, s: Step) { const k = look(s, f.steps), to = tickOf
 export function CircleButton({ f, s, px = 20, menu }: { f: Flow; s: Step; px?: number; menu?: boolean }) {
   const k = look(s, f.steps), [at, setAt] = useState<HTMLElement | null>(null), hold = useRef<{ t: number; fired: boolean } | null>(null), to = tickOf(k);
   const stop = () => { if (hold.current) clearTimeout(hold.current.t); };
-  return <><button {...stylex.props(u.stBtn)} style={{ width: px + 8, height: px + 8 }} aria-label={menu ? `${s.name}: ${LOOK[k]}. Change status` : to === 'done' ? `Mark done: ${s.name}` : to === 'open' ? `Open again: ${s.name}` : `${s.name}: waiting`} aria-haspopup={menu ? 'menu' : undefined}
+  return <><button data-hit="" {...stylex.props(u.stBtn)} style={{ width: px + 8, height: px + 8 }} aria-label={menu ? `${s.name}: ${LOOK[k]}. Change status` : to === 'done' ? `Mark done: ${s.name}` : to === 'open' ? `Open again: ${s.name}` : `${s.name}: waiting`} aria-haspopup={menu ? 'menu' : undefined}
     data-tip={menu ? 'Change status' : to === 'done' ? 'Mark done' : to === 'open' ? 'Open again' : 'Waiting'}
     // a hold opens the menu when the finger lifts, and the click that follows is swallowed, so the row behind never opens
     onPointerDown={e => { if (menu || e.pointerType === 'mouse') return; hold.current = { fired: false, t: window.setTimeout(() => { hold.current!.fired = true; navigator.vibrate?.(8); }, 450) }; }}
@@ -107,7 +109,7 @@ function StatusMenu({ at, f, s, onClose }: { at: HTMLElement; f: Flow; s: Step; 
 // a person as a name chip with their initial (Hayden's pick, 13 Dec)
 export const NameChip = ({ name, onClick, short }: { name?: string; onClick?: (el: HTMLElement) => void; short?: boolean }) => {
   const inner = <><Avatar name={name} px={18} /><span {...stylex.props(u.ncName, !name && u.faint, short && u.ncShort)}>{name || 'Anyone'}</span></>;
-  return onClick ? <button {...stylex.props(u.nc, u.ncBtn)} aria-label={short ? name || 'Anyone' : undefined} onClick={e => { e.stopPropagation(); onClick(e.currentTarget); }}>{inner}</button> : <span {...stylex.props(u.nc)}>{inner}</span>; };
+  return onClick ? <button data-hit="" {...stylex.props(u.nc, u.ncBtn)} aria-label={short ? name || 'Anyone' : undefined} onClick={e => { e.stopPropagation(); onClick(e.currentTarget); }}>{inner}</button> : <span {...stylex.props(u.nc)}>{inner}</span>; };
 // a date as a small calendar tile: coloured month strip, big day. Red when late, green once booked and done.
 export function CalTile({ d, tone, label, onClick }: { d: number | Date | null; tone?: 'late' | 'done' | 'booked'; label?: string; onClick?: (el: HTMLElement) => void }) {
   const t = d == null ? null : new Date(d), mon = t ? t.toLocaleString('en-AU', { month: 'short' }).toUpperCase() : (label || 'DATE'), day = t ? t.getDate() : '+';
@@ -140,7 +142,7 @@ function StepWhenBtn({ f, s, onPick, short }: { f: Flow; s: Step; onPick?: (d: s
   const wk = t && near > 1 ? t.toLocaleDateString('en-AU', { weekday: 'short' }) + ' ' : '', rest = !t ? '' : near === 0 ? 'Today' + hm : near === 1 ? 'Tomorrow' + hm : t.toLocaleDateString('en-AU', { day: 'numeric', month: 'short' }) + hm, txt = wk + rest;
   const shown = s.date || (d ? new Date(d - 6e4).toLocaleDateString('en-CA') : undefined);
   return <WhenPick date={shown} title="Pick the date" onPick={v => onPick ? onPick(v) : setSteps(f, f.steps.map(y => y.id === s.id ? { ...y, date: v } : y))}>
-    {open => <button {...cx(stylex.props(u.when, !txt && u.whenNone, k === 'done' && u.whenDone, short && u.whenShort, short && !txt && u.whenShortNone), txt ? '' : 'hv')} aria-label={txt ? 'Date ' + txt : 'Add a date'} data-tip={txt ? 'Change the date' : f.steps.length > 1 ? 'Add a date for the whole task' : 'Add a date'} onClick={e => { e.stopPropagation(); open(e.currentTarget); }}>
+    {open => <button data-hit="" {...cx(stylex.props(u.when, !txt && u.whenNone, k === 'done' && u.whenDone, short && u.whenShort, short && !txt && u.whenShortNone), txt ? '' : 'hv')} aria-label={txt ? 'Date ' + txt : 'Add a date'} data-tip={txt ? 'Change the date' : f.steps.length > 1 ? 'Add a date for the whole task' : 'Add a date'} onClick={e => { e.stopPropagation(); open(e.currentTarget); }}>
       {short && txt ? <span {...stylex.props(u.wkShort)}><Icon name="cal" px={14} /></span> : <Icon name="cal" px={14} />}{txt ? <span {...stylex.props(u.whenVal, k === 'done' && u.whenDone, late && u.whenLateVal)}>{short ? <><span {...stylex.props(u.wkShort)}>{wk}</span>{rest}</> : txt}</span> : <span {...stylex.props(short && u.wkShort)}>Add a date</span>}</button>}</WhenPick>; }
 export const stepCal = (f: Flow, s: Step) => { const d = dueAt(s); if (!d) return null; const k = look(s, f.steps);
   return <CalTile d={s.date ? dateOf(s.date) : d} tone={k === 'done' ? 'done' : overdue(s, f.steps) ? 'late' : s.date ? 'booked' : undefined} />; };
@@ -196,7 +198,9 @@ export function Pills<T extends string>({ items, on, set }: { items: { v: T; lab
   return <div role="tablist" {...stylex.props(u.pills)}>{items.map(x => <button key={x.v} role="tab" aria-selected={x.v === on} {...stylex.props(u.pill, x.v === on && u.pillOn)} onClick={() => set(x.v)}>
     {x.label}{x.n != null && x.n > 0 && <span {...stylex.props(u.pillN)}>{x.n}</span>}</button>)}</div>;
 }
-export const Group = ({ k, label, n, open, onToggle, add, bad }: { k?: Look; label: string; n: number; open?: boolean; onToggle?: () => void; add?: () => void; bad?: boolean }) =>
+type GroupQ = { k?: Look; label: string; n: number; open?: boolean; onToggle?: () => void; add?: () => void; bad?: boolean };
+export const Group = (q: GroupQ) => useNarrow() && !q.add ? <PGroup name={q.label} n={q.n} edge={q.bad ? 'var(--p-late)' : undefined} shut={!q.open} onToggle={q.onToggle} /> : <GroupBar {...q} />;
+const GroupBar = ({ k, label, n, open, onToggle, add, bad }: GroupQ) =>
   <div {...stylex.props(u.group)}>
     <button {...stylex.props(u.groupBtn)} onClick={onToggle} aria-expanded={open}>
       {onToggle && <span {...stylex.props(u.caret, !open && u.caretShut)}><Icon name="down" px={14} /></span>}
@@ -205,9 +209,10 @@ export const Group = ({ k, label, n, open, onToggle, add, bad }: { k?: Look; lab
   </div>;
 // one word names get two letters (Ag, As), so Agent and Associate never look the same
 const ini = (n: string) => { const w = n.split(/\s+/).filter(Boolean); return w.length > 1 ? w.slice(0, 2).map(x => x[0]!.toUpperCase()).join('') : (w[0] || '?').slice(0, 2).replace(/^./, c => c.toUpperCase()); };
-export const Avatar = ({ name, px = 18 }: { name?: string; px?: number }) => { if (!name) return <span {...stylex.props(u.avEmpty)} style={{ width: px, height: px }} data-tip="Anyone"><Icon name="user" px={px - 6} /></span>;
+export const Avatar = ({ name, px: p0 = 18 }: { name?: string; px?: number }) => { const px = useNarrow() ? Math.max(24, p0) : p0;   // two letters in 18px can't be read on a phone
+  if (!name) return <span {...stylex.props(u.avEmpty)} style={{ width: px, height: px }} data-tip="Anyone"><Icon name="user" px={px - 6} /></span>;
   let h = 0; for (const c of name) h = (h * 31 + c.charCodeAt(0)) % 5;
-  return <span {...stylex.props(u.av, u[('av' + h) as 'av0'])} style={{ width: px, height: px, fontSize: px * 0.48 }} data-tip={name}>{ini(name)}</span>; };
+  return <span {...stylex.props(u.av, u[('av' + h) as 'av0'])} style={{ width: px, height: px, fontSize: Math.round(px * 0.48) }} data-tip={name}>{ini(name)}</span>; };
 export const Chip = ({ icon, children, tone }: { icon?: string; children: ReactNode; tone?: 'warn' | 'bad' }) =>
   <span {...stylex.props(u.chip, tone === 'warn' && u.chipWarn, tone === 'bad' && u.chipBad)}>{icon && <Icon name={icon} px={14} />}{children}</span>;
 
@@ -231,19 +236,25 @@ export function StepRow({ f, s, place, on, onOpen }: { f: Flow; s: Step; place?:
 // a side panel over the right of the page, like Linear's issue peek
 // 16 Dec: Side and Modal sit on Base UI's Dialog (focus kept inside and given back after, Escape closes the top one only)
 const keepFocus = (box: { current: HTMLElement | null }) => () => box.current?.contains(document.activeElement) ? false : box.current;
-export function Side({ children, onClose, label }: { children: ReactNode; onClose: () => void; label: string }) {
+export function Side(q: { children: ReactNode; onClose: () => void; label: string }) { return useNarrow() ? <PhonePage label={q.label} title="Task" onBack={q.onClose}>{q.children}</PhonePage> : <SideBox {...q} />; }
+function SideBox({ children, onClose, label }: { children: ReactNode; onClose: () => void; label: string }) {
   const box = useRef<HTMLDivElement>(null);
   return <Dialog.Root open modal onOpenChange={o => { if (!o) onClose(); }}><Dialog.Portal><Dialog.Backdrop ref={out.shade} data-sheet="shade" {...stylex.props(u.sideShade, mo.shade)} />
     <Dialog.Popup ref={useBoth(box, out.panel)} aria-label={label} initialFocus={keepFocus(box)} render={<aside />} {...stylex.props(u.side, u.noRing, mo.panel)}>{children}</Dialog.Popup></Dialog.Portal></Dialog.Root>;
 }
 // a centred box for starting a workflow and building templates
-export function Modal({ title, onClose, children, foot, wide }: { title: string; onClose: () => void; children: ReactNode; foot?: ReactNode; wide?: boolean }) {
+type ModalQ = { title: string; onClose: () => void; children: ReactNode; foot?: ReactNode; wide?: boolean };
+export function Modal(q: ModalQ) { return useNarrow() ? <BottomSheet title={q.title} onClose={q.onClose} foot={q.foot}>{q.children}</BottomSheet> : <ModalBox {...q} />; }
+function ModalBox({ title, onClose, children, foot, wide }: ModalQ) {
   return <Box label={title} onClose={onClose} xs={[u.modal, wide && u.modalWide]} body={u.mBody} layer={60} head={
     <div {...stylex.props(u.mHead)}><h2 {...stylex.props(u.mTitle)}>{title}</h2><button {...stylex.props(u.x)} aria-label="Close" onClick={onClose}><Icon name="x" px={16} /></button></div>} foot={foot && <div {...stylex.props(u.mFoot)}>{foot}</div>}>{children}</Box>;
 }
 
 // a small menu under the control that opened it (above the side panel), with ticks for things that are on
-export function Pop({ at, items, onPick, onClose, keep }: { at: HTMLElement; items: { v: string; label: string; icon?: ReactNode; on?: boolean }[]; onPick: (v: string) => void; onClose: () => void; keep?: boolean }) {
+type PopQ = { at: HTMLElement; items: { v: string; label: string; icon?: ReactNode; on?: boolean }[]; onPick: (v: string) => void; onClose: () => void; keep?: boolean };
+// (a tap inside it must not also count as a tap on the row it was opened from)
+export function Pop(q: PopQ) { return useNarrow() ? <span onClick={e => e.stopPropagation()}><PhoneMenu items={q.items} onClose={q.onClose} onPick={v => { q.onPick(v); if (!q.keep) q.onClose(); }} /></span> : <PopBox {...q} />; }
+function PopBox({ at, items, onPick, onClose, keep }: PopQ) {
   return <BMenu.Root open onOpenChange={o => { if (!o) onClose(); }}>
     <BMenu.Portal><BMenu.Positioner anchor={at} side="bottom" align="start" sideOffset={4} collisionPadding={8} {...stylex.props(u.popAt)}>
       <BMenu.Popup ref={out.pop} {...edge(stylex.props(u.pop, mo.pop, u.popPlaced))} style={{ width: Math.min(260, innerWidth - 16) }}>
@@ -268,20 +279,21 @@ export const u = stylex.create({
   ncBtn: { cursor: 'pointer', backgroundColor: { default: 'transparent', ':hover': color.hover } },
   ncName: { overflow: 'hidden', textOverflow: 'ellipsis' },
   // on a phone, inside the step line, a person is just their initial and the date only as wide as it is, so the step name gets the room (HAY-114)
-  ncShort: { display: { default: null, '@media (max-width: 640px)': 'none' } },
+  ncShort: { display: { default: null, '@media (max-width: 700px)': 'none' } },
   // a default of null would wipe the column width at every size (Hayden, 14 Dec: keep the columns even)
   // the step line (HAY-114): person and date keep the same width on every row, so they line up down the page whether or
   // not a step has a date; on a phone the person is their initial and the date drops the weekday
-  whoShort: { width: { default: '104px', '@media (max-width: 640px)': '26px' } },
-  whenShort: { width: { default: '124px', '@media (max-width: 640px)': '84px' }, paddingInline: { default: space.s3, '@media (max-width: 640px)': space.s2 }, gap: { default: space.s2, '@media (max-width: 640px)': '6px' } },
+  whoShort: { width: { default: '104px', '@media (max-width: 700px)': '26px' } },
+  // 24 Dec: on a phone the date is only its words at the end of the row, no box; a task with no date shows nothing (open it to add one)
+  whenShort: { width: { default: '124px', '@media (max-width: 700px)': 'auto' }, paddingInline: { default: space.s3, '@media (max-width: 700px)': 0 }, gap: { default: space.s2, '@media (max-width: 700px)': '6px' }, backgroundColor: { default: color.raised, ':hover': color.raised2, '@media (max-width: 700px)': 'transparent' } },
   // an empty date on a phone is just a faint calendar icon, no box (there's no room for the words)
-  whenShortNone: { backgroundColor: { default: color.raised, '@media (max-width: 640px)': 'transparent' }, color: { default: color.text3, '@media (max-width: 640px)': color.text4 } },
-  wkShort: { display: { default: null, '@media (max-width: 640px)': 'none' } },
+  whenShortNone: { display: { default: null, '@media (max-width: 700px)': 'none' }, color: color.text3 },
+  wkShort: { display: { default: null, '@media (max-width: 700px)': 'none' } },
   whoCol: { display: 'flex', width: '120px', flexShrink: 0 },
   when: { display: 'inline-flex', alignItems: 'center', gap: space.s3, height: '28px', width: '136px', paddingInline: space.s3, flexShrink: 0, borderWidth: 0, borderRadius: 0, backgroundColor: { default: color.raised, ':hover': color.raised2 }, color: color.text3, fontSize: size.sm, fontFamily: 'inherit', whiteSpace: 'nowrap', cursor: 'pointer', fontVariantNumeric: 'tabular-nums' },
   whenVal: { color: color.text1, fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis' },
   whenLateVal: { color: color.late },
-  whenGap: { backgroundColor: { default: 'transparent', ':hover': 'transparent' }, cursor: 'default', width: { default: '124px', '@media (max-width: 640px)': '0px' }, paddingInline: { default: space.s3, '@media (max-width: 640px)': '0px' } },
+  whenGap: { display: { default: null, '@media (max-width: 700px)': 'none' }, backgroundColor: { default: 'transparent', ':hover': 'transparent' }, cursor: 'default', width: { default: '124px', '@media (max-width: 700px)': '0px' }, paddingInline: { default: space.s3, '@media (max-width: 700px)': '0px' } },
   whenNone: { color: color.text3 }, whenDone: { color: color.text3 }, whenLate: { color: color.late, display: 'inline-flex' },
   cal: { width: '34px', flexShrink: 0, display: 'inline-flex', flexDirection: 'column', textAlign: 'center', backgroundColor: color.raised, borderWidth: 0, padding: 0, fontFamily: 'inherit', color: color.text1, overflow: 'hidden' },
   calBtn: { cursor: 'pointer', backgroundColor: { default: color.raised, ':hover': color.raised2 } },
@@ -298,7 +310,7 @@ export const u = stylex.create({
   c_done: { backgroundColor: color.done }, c_ready: { backgroundColor: color.accent }, c_needsfile: { backgroundColor: color.warn }, c_stuck: { backgroundColor: color.late }, c_late: { backgroundColor: color.late },
   c_waiting: { backgroundColor: color.raised2, color: color.text2, cursor: 'default' }, c_skipped: { backgroundColor: color.raised2, color: color.text3 },
   pop: { '--e': color.raised, position: 'fixed', zIndex: 71, maxHeight: '320px', overflowY: 'auto', paddingBlock: space.s2, backgroundColor: color.raised, borderWidth: '1px', borderStyle: 'solid', borderColor: color.lineStrong, borderRadius: 0, display: 'flex', flexDirection: 'column' },
-  popItem: { display: 'flex', alignItems: 'center', gap: space.s3, minHeight: '34px', paddingInline: space.s4, borderWidth: 0, backgroundColor: { default: 'transparent', ':hover': color.raised2 }, color: color.text1, fontSize: size.sm, fontFamily: 'inherit', textAlign: 'left', cursor: 'pointer' },
+  popItem: { display: 'flex', alignItems: 'center', gap: space.s3, minHeight: { default: '34px', '@media (max-width: 700px)': '48px' }, paddingInline: { default: space.s4, '@media (max-width: 700px)': 0 }, borderWidth: 0, backgroundColor: { default: 'transparent', ':hover': color.raised2 }, color: color.text1, fontSize: { default: size.sm, '@media (max-width: 700px)': size.md }, fontFamily: 'inherit', textAlign: 'left', cursor: 'pointer' },
   popLab: { flexGrow: 1, minWidth: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' },
   popNone: { padding: space.s4, color: color.text3, fontSize: size.sm },
   // pills, as Linear's view tabs
@@ -339,18 +351,18 @@ export const u = stylex.create({
   modalWide: { width: 'min(860px, calc(100vw - 24px))' },
   mHead: { display: 'flex', alignItems: 'center', gap: space.s3, height: '48px', paddingInline: space.s5, flexShrink: 0 },
   mTitle: { margin: 0, fontSize: size.sm, fontWeight: 600, flexGrow: 1, color: color.text2 },
-  x: { width: '28px', height: '28px', display: 'grid', placeItems: 'center', borderWidth: 0, borderRadius: 0, backgroundColor: { default: 'transparent', ':hover': color.hover }, color: color.text3, cursor: 'pointer' },
+  x: { width: { default: '28px', '@media (max-width: 700px)': '44px' }, height: { default: '28px', '@media (max-width: 700px)': '44px' }, flexShrink: 0, display: 'grid', placeItems: 'center', borderWidth: 0, borderRadius: 0, backgroundColor: { default: 'transparent', ':hover': color.hover }, color: color.text3, cursor: 'pointer' },
   mBody: { gap: space.s3, '--eg': space.s3, paddingInline: space.s5, paddingBottom: space.s4 },
   mFoot: { display: 'flex', justifyContent: 'flex-end', gap: space.s3, paddingInline: space.s5, paddingBlock: space.s4, borderTopWidth: '1px', borderTopStyle: 'solid', borderTopColor: color.line, flexShrink: 0 },
   // buttons and boxes, Linear sized
-  btn: { display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: space.s2, height: '32px', paddingInline: space.s4, borderWidth: '1px', borderStyle: 'solid', borderColor: color.line, borderRadius: 0, backgroundColor: { default: color.raised, ':hover': color.raised2 }, color: color.text1, fontSize: size.sm, fontWeight: 600, fontFamily: 'inherit', cursor: 'pointer', whiteSpace: 'nowrap' },
+  btn: { display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: space.s2, height: { default: '32px', '@media (max-width: 700px)': '44px' }, flexGrow: { default: null, '@media (max-width: 700px)': 1 }, paddingInline: space.s4, borderWidth: { default: '1px', '@media (max-width: 700px)': 0 }, borderStyle: 'solid', borderColor: color.line, borderRadius: 0, backgroundColor: { default: color.raised, ':hover': color.raised2 }, color: color.text1, fontSize: size.sm, fontWeight: 600, fontFamily: 'inherit', cursor: 'pointer', whiteSpace: 'nowrap' },
   btnAcc: { backgroundColor: { default: color.accent, ':hover': color.accentHover, ':disabled': color.raised2 }, borderColor: 'transparent', color: color.onColour },
   btnBad: { color: color.badText },
   btnBadFill: { backgroundColor: { default: color.late, ':hover': color.late }, borderColor: 'transparent', color: color.onColour },
   stuckBox: { display: 'flex', flexDirection: 'column', padding: space.s3, gap: space.s2 }, stuckRow: { display: 'flex', gap: space.s2 },
   stMenu: { maxHeight: 'none' }, stHead: { paddingInline: space.s4, paddingBlock: space.s3, fontSize: size.sm, color: color.text3, borderBottomWidth: '1px', borderBottomStyle: 'solid', borderBottomColor: color.line, marginBottom: space.s1 },
   stOn: { backgroundColor: { default: color.raised2, ':hover': color.raised3 } }, stKey: { color: color.text3, fontSize: size.sm, width: '14px', textAlign: 'right' },
-  in: { height: '36px', minWidth: 0, width: '100%', boxSizing: 'border-box', paddingInline: space.s3, borderWidth: '1px', borderStyle: 'solid', borderColor: { default: 'transparent', ':focus': color.accent }, borderRadius: 0, outline: 'none', backgroundColor: color.surface, boxShadow: `inset 3px 0 0 ${color.accent}`, color: color.text1, fontSize: size.sm, fontFamily: 'inherit' },
+  in: { height: { default: '36px', '@media (max-width: 700px)': '44px' }, flexShrink: 0, minWidth: 0, width: '100%', boxSizing: 'border-box', paddingInline: space.s3, borderWidth: { default: '1px', '@media (max-width: 700px)': 0 }, borderStyle: 'solid', borderColor: { default: 'transparent', ':focus': color.accent }, borderRadius: 0, outline: 'none', backgroundColor: color.surface, boxShadow: { default: `inset 3px 0 0 ${color.accent}`, '@media (max-width: 700px)': { default: 'none', ':focus': `inset 3px 0 0 ${color.accent}` } }, color: color.text1, fontSize: size.sm, fontFamily: 'inherit' },
   ghostIn: { height: '32px', minWidth: 0, width: '100%', boxSizing: 'border-box', paddingInline: space.s2, borderWidth: 0, borderRadius: 0, outline: 'none', backgroundColor: { default: 'transparent', ':hover': color.hover, ':focus': color.surface }, color: color.text1, fontSize: size.sm, fontFamily: 'inherit' },
   lab: { fontSize: size.xs, color: color.text3, fontWeight: 600 },
   empty: { padding: space.s7, color: color.text3, textAlign: 'center', fontSize: size.sm },

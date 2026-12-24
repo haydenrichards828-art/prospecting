@@ -46,7 +46,7 @@ export function StepPanel({ f, x, onClose, onOpenFlow, stuckNow, inline, focus, 
   const body = <div ref={flow} data-scene={x.id} {...edge(stylex.props(s.body))}>
     {focus && <FlowCard f={f} si={si} rs={rs} onOpenFlow={onOpenFlow} />}
     <div {...stylex.props(s.titleRow)}>{!ed.tpl && <CircleButton menu f={f} s={x} px={24} />}
-      <textarea {...stylex.props(s.title)} rows={1} ref={el => { if (el) { el.style.height = "auto"; el.style.height = el.scrollHeight + "px"; } }} value={name} maxLength={120} aria-label="Step name" onChange={e => setName(e.target.value)} onBlur={() => { const n = name.trim(); if (n && n !== x.name) edit({ name: n }); else setName(x.name); }} onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); (e.target as HTMLTextAreaElement).blur(); } }} onInput={e => { const el = e.currentTarget; el.style.height = 'auto'; el.style.height = el.scrollHeight + 'px'; }} /></div>
+      <textarea data-big="" {...stylex.props(s.title)} rows={1} ref={el => { if (el) { el.style.height = "auto"; el.style.height = el.scrollHeight + "px"; } }} value={name} maxLength={120} aria-label="Step name" onChange={e => setName(e.target.value)} onBlur={() => { const n = name.trim(); if (n && n !== x.name) edit({ name: n }); else setName(x.name); }} onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); (e.target as HTMLTextAreaElement).blur(); } }} onInput={e => { const el = e.currentTarget; el.style.height = 'auto'; el.style.height = el.scrollHeight + 'px'; }} /></div>
     <div {...stylex.props(s.chips)}>
       <NameChip name={x.who} onClick={el => setMenu({ at: el, kind: 'who' })} />
       {!ed.tpl && <StepWhen f={f} s={x} onPick={v => edit({ date: v })} />}
@@ -62,10 +62,10 @@ export function StepPanel({ f, x, onClose, onOpenFlow, stuckNow, inline, focus, 
           <span {...stylex.props(s.progN, checks.every(c => c.done) && s.progAll)}>{checks.filter(c => c.done).length}/{checks.length}</span></span>}</div>
       <div ref={flow} {...stylex.props(s.chkList)}>
         {checks.map(c => <div key={c.id} data-lit="" {...stylex.props(s.chk)}>
-          <button {...stylex.props(s.tick, c.done && s.tickOn)} aria-label={c.done ? `Untick ${c.name}` : `Tick ${c.name}`} disabled={ed.tpl} onClick={() => { const nc = checks.map(y => y.id === c.id ? { ...y, done: !y.done || undefined } : y); setChecks(nc);
+          <button data-hit="" {...stylex.props(s.tick, c.done && s.tickOn)} aria-label={c.done ? `Untick ${c.name}` : `Tick ${c.name}`} disabled={ed.tpl} onClick={() => { const nc = checks.map(y => y.id === c.id ? { ...y, done: !y.done || undefined } : y); setChecks(nc);
             if (!ed.tpl && lk !== 'doing' && nc.some(y => y.done) && (lk === 'ready' || lk === 'needsfile')) stepAct(f, x.id, { state: 'doing' }); }}>{c.done && <span {...stylex.props(s.tk)}><Icon name="check" px={14} /></span>}</button>
           <span {...stylex.props(s.chkName, c.done && s.chkDone)}>{c.name}</span>
-          <button {...stylex.props(s.relX, s.chkX)} aria-label={`Remove ${c.name}`} onClick={() => setChecks(checks.filter(y => y.id !== c.id))}><Icon name="x" px={14} /></button></div>)}
+          <button data-hit="" {...stylex.props(s.relX, s.chkX)} aria-label={`Remove ${c.name}`} onClick={() => setChecks(checks.filter(y => y.id !== c.id))}><Icon name="x" px={14} /></button></div>)}
         <label {...stylex.props(s.chk, s.addRow)}><span {...stylex.props(s.addPlus)}><Icon name="plus" px={14} /></span>
           <input {...stylex.props(s.addIn)} value={chk} maxLength={120} placeholder="Add an item" aria-label="Add a checklist item" onChange={e => setChk(e.target.value)}
             onKeyDown={e => { if (e.key === 'Enter' && chk.trim()) { setChecks([...checks, { id: 'c' + Date.now().toString(36), name: chk.trim() }]); setChk(''); } }} /></label>
@@ -130,12 +130,12 @@ function WhoPop({ at, names, cur, who, setWho, onPick, onClose }: { at: HTMLElem
 
 const s = stylex.create({
   focus: { width: '100%', maxWidth: '720px', marginInline: 'auto' },
-  dHead: { display: 'flex', alignItems: 'center', gap: space.s3, height: '28px', padding: 0, borderWidth: 0, backgroundColor: 'transparent', color: color.text3, fontFamily: 'inherit', textAlign: 'left', cursor: 'pointer',
+  dHead: { display: 'flex', alignItems: 'center', gap: space.s3, height: { default: '28px', '@media (max-width: 700px)': '44px' }, padding: 0, borderWidth: 0, backgroundColor: 'transparent', color: color.text3, fontFamily: 'inherit', textAlign: 'left', cursor: 'pointer',
     outline: { default: 'none', ':focus-visible': `2px solid ${color.accent}` } },
   dSum: { fontSize: size.xs, color: color.text3, whiteSpace: 'pre', overflow: 'hidden', textOverflow: 'ellipsis', minWidth: 0 },
   chev: { display: 'grid', placeItems: 'center', width: '28px', height: '28px', color: { default: color.text3, ':hover': color.text1 }, transform: 'rotate(-90deg)', transition: { default: 'none', '@media (prefers-reduced-motion: no-preference)': 'transform 160ms cubic-bezier(0.23, 1, 0.32, 1)' } },
   chevOpen: { transform: 'none' },
-  dRow: { display: 'flex', alignItems: 'center', gap: space.s3, minHeight: '40px', minWidth: 0, borderWidth: 0, borderBottomWidth: '1px', borderBottomStyle: 'solid', borderBottomColor: color.line, padding: 0, backgroundColor: 'transparent', color: color.text1, fontFamily: 'inherit', textAlign: 'left' },
+  dRow: { display: 'flex', alignItems: 'center', gap: space.s3, minHeight: { default: '40px', '@media (max-width: 700px)': '48px' }, minWidth: 0, borderWidth: 0, borderBottomWidth: '1px', borderBottomStyle: 'solid', borderBottomColor: color.line, padding: 0, backgroundColor: 'transparent', color: color.text1, fontFamily: 'inherit', textAlign: 'left' },
   dBtn: { cursor: 'pointer', backgroundColor: { default: 'transparent', ':hover': color.hover, ':active': color.raised2 }, outline: { default: 'none', ':focus-visible': `2px solid ${color.accent}` }, outlineOffset: '-2px' },
   dDel: { color: { default: color.badText, ':hover': color.badText }, borderBottomWidth: 0 },
   dTile: { width: '28px', height: '28px', flexShrink: 0, display: 'grid', placeItems: 'center', backgroundColor: color.raised },
@@ -156,9 +156,10 @@ const s = stylex.create({
   head: { display: 'flex', alignItems: 'center', gap: space.s2, minHeight: '40px', paddingInline: space.s5, paddingTop: space.s3, flexShrink: 0, minWidth: 0 },
   crumb: { display: 'inline-flex', alignItems: 'center', gap: space.s2, height: '28px', paddingInline: space.s2, borderWidth: 0, backgroundColor: { default: 'transparent', ':hover': color.hover }, color: color.text2, fontFamily: 'inherit', fontSize: size.sm, cursor: 'pointer', minWidth: 0 },
   crumbT: { whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', fontSize: size.sm }, sep: { color: color.text4 },
-  body: { '--eg': space.s4, flexGrow: 1, minHeight: 0, overflowY: 'auto', display: 'grid', alignContent: 'start', gridTemplateColumns: 'minmax(0, 1fr)', gap: space.s4, paddingInline: space.s5, paddingBottom: space.s5, paddingTop: space.s2 },
+  // phones: words in a task read at the same size as a lead's (the small size is for a computer), and the page scrolls, not this
+  body: { '--eg': space.s4, '--t-sm': { default: null, '@media (max-width: 700px)': 'var(--t-md)' }, '--t-xs': { default: null, '@media (max-width: 700px)': '13px' }, flexGrow: { default: 1, '@media (max-width: 700px)': 0 }, minHeight: 0, overflowY: { default: 'auto', '@media (max-width: 700px)': 'visible' }, display: 'grid', alignContent: 'start', gridTemplateColumns: 'minmax(0, 1fr)', gap: space.s4, paddingInline: space.s5, paddingBottom: space.s5, paddingTop: space.s2 },
   titleRow: { display: 'flex', alignItems: 'flex-start', gap: space.s2 },
-  title: { flexGrow: 1, minWidth: 0, borderWidth: 0, outline: 'none', backgroundColor: 'transparent', color: color.text1, fontSize: size.xl, fontWeight: 600, fontFamily: 'inherit', padding: 0, lineHeight: 1.25, resize: 'none', overflow: 'hidden', marginTop: '-1px' },
+  title: { flexGrow: 1, minWidth: 0, borderWidth: 0, outline: 'none', backgroundColor: 'transparent', color: color.text1, fontSize: size.xl, fontWeight: 600, fontFamily: 'inherit', padding: 0, paddingBlock: { default: 0, '@media (max-width: 700px)': '8px' }, lineHeight: 1.25, resize: 'none', overflow: 'hidden', marginTop: { default: '-1px', '@media (max-width: 700px)': '-7px' }, marginBottom: { default: 0, '@media (max-width: 700px)': '-8px' } },
   chips: { display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: space.s3, position: 'relative' },
   dateWrap: { position: 'relative', display: 'inline-flex', cursor: 'pointer' },
   dateOver: { position: 'absolute', inset: 0, width: '100%', height: '100%', opacity: 0, cursor: 'pointer', borderWidth: 0, padding: 0 },
@@ -171,12 +172,12 @@ const s = stylex.create({
   row2: { display: 'flex', gap: space.s2 },
   banner: { display: 'flex', alignItems: 'center', gap: space.s3, padding: space.s3, backgroundColor: color.surface, color: color.text2, fontSize: size.sm },
   rel: { display: 'inline-flex', alignItems: 'center', gap: space.s1, minHeight: '26px', paddingInline: space.s2, backgroundColor: color.raised, fontSize: size.sm, maxWidth: '100%' },
-  relX: { width: '20px', height: '20px', display: 'grid', placeItems: 'center', borderWidth: 0, backgroundColor: { default: 'transparent', ':hover': color.raised2 }, color: color.text3, cursor: 'pointer', flexShrink: 0 },
+  relX: { width: { default: '20px', '@media (max-width: 700px)': '32px' }, height: { default: '20px', '@media (max-width: 700px)': '44px' }, display: 'grid', placeItems: 'center', borderWidth: 0, backgroundColor: { default: 'transparent', ':hover': color.raised2 }, color: color.text3, cursor: 'pointer', flexShrink: 0 },
   addLink: { height: '26px', paddingInline: space.s2, borderWidth: 0, backgroundColor: { default: 'transparent', ':hover': color.hover }, color: color.accentText, fontSize: size.sm, fontWeight: 600, fontFamily: 'inherit', cursor: 'pointer' },
   chkList: { display: 'flex', flexDirection: 'column', borderTopWidth: '1px', borderTopStyle: 'solid', borderTopColor: color.line },
-  chk: { display: 'flex', alignItems: 'center', gap: space.s3, minHeight: '36px', paddingInline: space.s2, borderBottomWidth: '1px', borderBottomStyle: 'solid', borderBottomColor: color.line,
+  chk: { display: 'flex', alignItems: 'center', gap: { default: space.s3, '@media (max-width: 700px)': space.s4 }, minHeight: { default: '36px', '@media (max-width: 700px)': '48px' }, paddingInline: { default: space.s2, '@media (max-width: 700px)': 0 }, borderBottomWidth: '1px', borderBottomStyle: 'solid', borderBottomColor: color.line,
     backgroundColor: { default: 'transparent', ':hover': color.hover } },
-  tick: { width: '18px', height: '18px', flexShrink: 0, display: 'grid', placeItems: 'center', borderWidth: 0, borderRadius: 0, padding: 0, backgroundColor: { default: 'transparent', ':hover': color.raised2 },
+  tick: { width: { default: '18px', '@media (max-width: 700px)': '22px' }, height: { default: '18px', '@media (max-width: 700px)': '22px' }, flexShrink: 0, display: 'grid', placeItems: 'center', borderWidth: 0, borderRadius: 0, padding: 0, backgroundColor: { default: 'transparent', ':hover': color.raised2 },
     boxShadow: `inset 0 0 0 1.5px ${color.text3}`, color: color.onColour, cursor: 'pointer', },
   tickOn: { backgroundColor: { default: color.done, ':hover': color.done }, boxShadow: `inset 0 0 0 1.5px ${color.done}` },
   chkName: { flexGrow: 1, minWidth: 0, fontSize: size.sm, color: color.text1, overflowWrap: 'anywhere', transition: 'color 150ms ease-out' },
@@ -184,8 +185,8 @@ const s = stylex.create({
   chkDone: { color: color.text3, textDecorationLine: 'line-through', textDecorationColor: color.text4 },
   chkX: { opacity: { default: 0.35, ':hover': 1, ':focus-visible': 1 } },
   addRow: { cursor: 'text', borderBottomWidth: 0 },
-  addPlus: { width: '18px', height: '18px', flexShrink: 0, display: 'grid', placeItems: 'center', borderRadius: 0, boxShadow: `inset 0 0 0 1.5px ${color.line}`, color: color.text3 },
-  addIn: { flexGrow: 1, minWidth: 0, height: '34px', padding: 0, borderWidth: 0, outline: 'none', backgroundColor: 'transparent', color: color.text1, fontSize: size.sm, fontFamily: 'inherit', '::placeholder': { color: color.text3 } },
+  addPlus: { width: { default: '18px', '@media (max-width: 700px)': '22px' }, height: { default: '18px', '@media (max-width: 700px)': '22px' }, flexShrink: 0, display: 'grid', placeItems: 'center', borderRadius: 0, boxShadow: `inset 0 0 0 1.5px ${color.line}`, color: color.text3 },
+  addIn: { flexGrow: 1, minWidth: 0, height: { default: '34px', '@media (max-width: 700px)': '46px' }, padding: 0, borderWidth: 0, outline: 'none', backgroundColor: 'transparent', color: color.text1, fontSize: size.sm, fontFamily: 'inherit', '::placeholder': { color: color.text3 } },
   prog: { display: 'inline-flex', alignItems: 'center', gap: space.s2 },
   progBar: { width: '56px', height: '4px', borderRadius: '2px', backgroundColor: color.raised2, overflow: 'hidden' },
   progFill: { display: 'block', height: '100%', backgroundColor: color.done, transformOrigin: 'left', transition: { default: 'none', '@media (prefers-reduced-motion: no-preference)': 'transform 600ms ease' } },
@@ -193,7 +194,7 @@ const s = stylex.create({
   progAll: { color: color.winText },
   sec: { display: 'flex', flexDirection: 'column', gap: space.s1 },
   secHead: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', height: '26px' },
-  note: { minHeight: '36px', borderWidth: 0, borderTopWidth: '1px', borderBottomWidth: '1px', borderStyle: 'solid', borderColor: color.line, outline: 'none', backgroundColor: { default: 'transparent', ':hover': color.hover, ':focus': color.hover }, color: color.text1, fontSize: size.sm, fontFamily: 'inherit', paddingBlock: '9px', paddingInline: space.s2, resize: 'none', lineHeight: 1.5, '::placeholder': { color: color.text3 } },
+  note: { minHeight: { default: '36px', '@media (max-width: 700px)': '46px' }, borderWidth: 0, borderTopWidth: '1px', borderBottomWidth: '1px', borderStyle: 'solid', borderColor: color.line, outline: 'none', backgroundColor: { default: 'transparent', ':hover': color.hover, ':focus': color.hover }, color: color.text1, fontSize: size.sm, fontFamily: 'inherit', paddingBlock: '9px', paddingInline: { default: space.s2, '@media (max-width: 700px)': 0 }, resize: 'none', lineHeight: 1.5, '::placeholder': { color: color.text3 } },
   del: { alignSelf: 'flex-start', display: 'inline-flex', alignItems: 'center', gap: space.s2, height: '28px', paddingInline: space.s2, borderWidth: 0, backgroundColor: { default: 'transparent', ':hover': color.hover }, color: color.badText, fontSize: size.sm, fontFamily: 'inherit', cursor: 'pointer' },
   dim: { color: color.text3 },
   whoIn: { padding: space.s2 },

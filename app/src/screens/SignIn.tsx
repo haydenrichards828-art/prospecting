@@ -23,12 +23,12 @@ export function SignIn() {
     <button type="button" {...stylex.props(s.link)} onClick={demo}>Preview with sample data</button></form></div>;
 }
 const s = stylex.create({
-  wrap: { position: 'fixed', inset: 0, display: 'grid', placeItems: 'center', backgroundColor: color.bg, padding: space.s5 },
-  box: { width: '100%', maxWidth: '380px', display: 'flex', flexDirection: 'column', gap: '2px', padding: space.s6, backgroundColor: color.side },
+  wrap: { position: 'fixed', top: 0, left: 0, right: 0, height: { default: '100%', '@media (max-width: 700px)': 'var(--app, 100dvh)' }, display: 'grid', placeItems: 'center', backgroundColor: color.bg, padding: space.s5 },
+  box: { width: '100%', maxWidth: '380px', display: 'flex', flexDirection: 'column', gap: '2px', padding: { default: space.s6, '@media (max-width: 700px)': 0 }, backgroundColor: { default: color.side, '@media (max-width: 700px)': 'transparent' } },
   brand: { display: 'flex', alignItems: 'center', gap: space.s3, fontSize: size.xl, fontWeight: 600, marginBottom: space.s5, color: color.text1 },
   logo: { width: '32px', height: '32px', display: 'grid', placeItems: 'center', backgroundColor: color.accent, color: color.onColour },
   in: { height: '48px', paddingInline: space.s4, borderWidth: 0, outline: 'none', backgroundColor: color.surface, boxShadow: { default: 'none', ':focus': `inset 3px 0 0 ${color.accent}` }, color: color.text1, fontSize: size.md, fontFamily: 'inherit', WebkitTextSecurity: 'disc' },
   err: { display: 'flex', alignItems: 'center', gap: space.s3, minHeight: '40px', paddingInline: space.s4, backgroundColor: color.bad, color: color.onColour, fontSize: size.sm, fontWeight: 600 },
   btn: { height: '48px', borderWidth: 0, backgroundColor: { default: color.accent, ':hover': color.accentHover }, color: color.onColour, fontSize: size.md, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' },
-  link: { marginTop: space.s4, alignSelf: 'center', padding: 0, borderWidth: 0, backgroundColor: 'transparent', color: color.text3, fontSize: size.sm, cursor: 'pointer', fontFamily: 'inherit' },
+  link: { marginTop: space.s4, alignSelf: 'center', paddingInline: 0, height: { default: null, '@media (max-width: 700px)': '44px' }, borderWidth: 0, backgroundColor: 'transparent', color: color.text3, fontSize: size.sm, cursor: 'pointer', fontFamily: 'inherit' },
 });

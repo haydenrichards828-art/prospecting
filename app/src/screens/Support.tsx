@@ -2,6 +2,8 @@
 // Hayden (the support function, which files it in Linear), Quick fixes and call screen keys, Reference (a real screen
 // with numbered boxes and what each colour and word means), and What's new. Content is the current app's, as data.
 import { edge } from '../ui/motion';
+import { PhonePage, PRow, Tabs } from '../ui/phone';
+import { useNarrow } from '../ui/stack';
 import * as stylex from '@stylexjs/stylex';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { color, size, space } from '../tokens.stylex';
@@ -36,9 +38,12 @@ let keep: Raw = { tab: 'how' };   // where she was, kept while the app is open
 export function SupportScreen({ from, onGo }: { from: string; onGo: (tab: string) => void }) {
   const [tab, setTab0] = useState<string>(keep.tab), setTab = (t: string) => { keep.tab = t; setTab0(t); };
   useEffect(() => { try { localStorage.setItem('dp_news43', D.news[0].date); } catch { /* private */ } }, []);
+  const narrow = useNarrow(), view = tab === 'how' ? <How onAsk={() => setTab('report')} /> : tab === 'report' ? <Report from={from} /> : tab === 'fix' ? <Fixes onGo={onGo} /> : tab === 'ref' ? <Reference /> : <News onGo={onGo} />;
+  // phones: the tabs stay, everything under them is one scroll, and a guide or a topic opens as its own page
+  if (narrow) return <div {...stylex.props(s.pageN)}><div {...stylex.props(s.tabsN)}><Tabs label="Support" at={tab} onPick={setTab} items={TABS.map(([v, , l]) => ({ v, label: ({ report: 'Report', fix: 'Fixes', news: 'New' } as Record<string, string>)[v] || l }))} /></div><div key={tab} {...stylex.props(s.bodyN)}>{view}</div></div>;
   return <div {...stylex.props(s.page)}>
     <div role="tablist" aria-label="Support" {...stylex.props(s.tabs)}>{TABS.map(([v, ic, l]) => <button key={v} role="tab" aria-selected={tab === v} {...stylex.props(s.tab, tab === v && s.tabOn)} onClick={() => setTab(v)}><Icon name={ic} />{l}</button>)}</div>
-    <div {...stylex.props(s.body)}>{tab === 'how' ? <How onAsk={() => setTab('report')} /> : tab === 'report' ? <Report from={from} /> : tab === 'fix' ? <Fixes onGo={onGo} /> : tab === 'ref' ? <Reference /> : <News onGo={onGo} />}</div>
+    <div {...stylex.props(s.body)}>{view}</div>
   </div>;
 }
 
@@ -49,9 +54,17 @@ function hits(q: string): Guide[] { q = q.toLowerCase().trim();
   const f = q ? (D.fix as string[][]).map((x, i) => ({ x, i })).filter(({ x }) => (x[1] + ' ' + x[2]).toLowerCase().includes(q)).map(({ x, i }) => ({ t: x[1], steps: [x[2]], ic: x[3], tone: FT[i] })) : [];
   return [...g, ...f]; }
 function How({ onAsk }: { onAsk: () => void }) {
-  const [q, setQ] = useState(keep.q || ''), [gt, setGt] = useState<string | null>(keep.gt || null), l = hits(q), x = l.find(y => y.t === gt) || l[0];
+  const narrow = useNarrow(), [q, setQ] = useState(keep.q || ''), [gt, setGt] = useState<string | null>(narrow ? null : keep.gt || null), l = hits(q), x = l.find(y => y.t === gt) || (narrow ? undefined : l[0]);
   useEffect(() => { keep.q = q; keep.gt = gt; });
   const stuck = <button {...stylex.props(s.row, s.stuck)} onClick={onAsk}><Tile icon="send" tone="bad" /><b>Still stuck? Report it</b></button>;
+  if (narrow) return <>
+    <label {...stylex.props(s.search, s.searchN)}><Icon name="search" px={16} /><input type="search" placeholder="Search guides" aria-label="Search the guides" value={q} onChange={e => setQ(e.target.value)} {...stylex.props(s.sin)} autoComplete="off" /></label>
+    {l.map(y => <button key={y.t} {...stylex.props(s.rowN)} onClick={() => setGt(y.t)}><Tile icon={y.ic} tone={y.tone} /><span {...stylex.props(s.grow, s.min)}>{y.t}</span><Icon name="chev" px={16} /></button>)}
+    {!l.length && <div {...stylex.props(s.col, s.padN)}><span {...stylex.props(s.note)}>No guide for that</span>{stuck}</div>}
+    {x && <PhonePage label={x.t} title={x.t} onBack={() => setGt(null)}><div {...stylex.props(s.col, s.padN, s.guideN)}>
+      {x.v && <video key={x.v} {...stylex.props(s.video)} src={`../media/howto/${x.v}.mp4`} controls controlsList="nodownload noplaybackrate noremoteplayback" disablePictureInPicture muted playsInline loop preload="metadata" aria-label={'Video: ' + x.t} />}
+      <div {...stylex.props(s.steps)}>{x.steps.map((y, i) => <div key={i} {...stylex.props(s.step)}><span {...stylex.props(s.num, s[(x.tone + 'T') as 'accentT'])}>{i + 1}</span><span>{y}</span></div>)}</div>{stuck}</div></PhonePage>}
+  </>;
   return <div {...stylex.props(s.two, s.howTwo)}>
     <div {...edge(stylex.props(s.col, s.left))}><label {...stylex.props(s.search)}><Icon name="search" px={14} /><input type="search" placeholder="Search guides" aria-label="Search the guides" value={q} onChange={e => setQ(e.target.value)} {...stylex.props(s.sin)} autoComplete="off" /></label>
       <div {...stylex.props(s.list)}>{l.length ? l.map(y => <button key={y.t} {...stylex.props(s.row, y === x && s.rowOn)} onClick={() => setGt(y.t)} aria-current={y === x || undefined}><Tile icon={y.ic} tone={y.tone} /><span {...stylex.props(s.grow)}><b {...stylex.props(s.block)}>{y.t}</b></span></button>)
@@ -73,7 +86,7 @@ const seenSet = () => { try { return new Set<string>(JSON.parse(localStorage.get
 const when = (t: string) => t ? new Date(t).toLocaleString('en-AU', { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', timeZone: 'Australia/Sydney' }) : '';
 const short = (t: string, n = 44) => { t = String(t || '').replace(/\s+/g, ' ').trim(); return t.length > n ? t.slice(0, n - 1).trimEnd() + '…' : t; };
 function Report({ from }: { from: string }) {
-  const [f, setF] = useState<Raw>(() => keep.rep || { kind: undefined, urg: 'normal', screen: WHERE.includes(from) ? from : '', title: '', what: '', shot: null }), [rows, setRows] = useState<Raw[]>([]), [open, setOpen] = useState<number | null>(null);
+  const narrow = useNarrow(), [f, setF] = useState<Raw>(() => keep.rep || { kind: undefined, urg: 'normal', screen: WHERE.includes(from) ? from : '', title: '', what: '', shot: null }), [rows, setRows] = useState<Raw[]>([]), [open, setOpen] = useState<number | null>(null);
   const [menu, setMenu] = useState<{ key: string; at: HTMLElement } | null>(null), [busy, setBusy] = useState(false), [sent, setSent] = useState(false), [, tick] = useState(0), file = useRef<HTMLInputElement>(null);
   useEffect(() => { keep.rep = f; });
   const load = () => sup('list').then(r => setRows(r.rows || [])).catch(() => {});
@@ -85,33 +98,36 @@ function Report({ from }: { from: string }) {
   useEffect(() => { const p = (e: ClipboardEvent) => { const fl = [...(e.clipboardData?.files || [])].find(x => /^image\//.test(x.type)); if (fl) { e.preventDefault(); take(fl); } }; addEventListener('paste', p); return () => removeEventListener('paste', p); }, []);
   const send = async () => { const text = [f.title.trim(), f.what.trim()].filter(Boolean).join('\n\n');
     if (text.length < 3) return toast(f.kind === 'problem' ? 'Write a line about what happened first' : 'Write a line first');
-    setBusy(true); try { await sup('report', { kind: f.kind, how_bad: f.urg || 'normal', screen: f.screen || from, what: text, shot: f.shot || undefined, device: `Computer, ${innerWidth}x${innerHeight}, ${navigator.userAgent.slice(0, 120)}`, app_version: 'v2 ' + ver() }); }
+    setBusy(true); try { await sup('report', { kind: f.kind, how_bad: f.urg || 'normal', screen: f.screen || from, what: text, shot: f.shot || undefined, device: `${narrow ? 'Phone' : 'Computer'}, ${innerWidth}x${innerHeight}, ${navigator.userAgent.slice(0, 120)}`, app_version: 'v2 ' + ver() }); }
     catch (e) { setBusy(false); return toast((e as Error).message + '. Your words are kept, try again.'); }
     setBusy(false); setF({ kind: 'problem', urg: 'normal', screen: '', title: '', what: '', shot: null }); setSent(true); setTimeout(() => setSent(false), 2500); load(); };
   const seen = seenSet(), unread = (r: Raw) => r.reply && !seen.has(seenKey(r)), cur = rows.find(r => r.id === open);
   useEffect(() => { if (cur?.reply) { try { const st = seenSet(); st.add(seenKey(cur)); localStorage.setItem('dp_sup_seen', JSON.stringify([...st].slice(-200))); } catch { /* private */ } tick(n => n + 1); } }, [open]);   // eslint-disable-line react-hooks/exhaustive-deps
   const chip = (key: string) => { const v = f[key], lab = key === 'kind' ? (KIND.find(k => k[0] === v) || [])[1] : key === 'urg' ? (URG.find(k => k[0] === v) || [])[1] : v;
-    return <button key={key} {...stylex.props(s.chip, !v && s.chipNil)} aria-haspopup="menu" aria-label={`${key === 'kind' ? 'What is it' : key === 'urg' ? 'How urgent' : 'Where'}: ${lab || 'not set'}`} onClick={e => setMenu({ key, at: e.currentTarget })}>{key === 'kind' && v && <Icon name={(KIND.find(k => k[0] === v) || [])[2] || 'warn'} />}{lab || 'Where'}</button>; };
+    return <button key={key} {...stylex.props(s.chip, !v && s.chipNil)} aria-haspopup="menu" aria-label={`${key === 'kind' ? 'What is it' : key === 'urg' ? 'How urgent' : 'Where'}: ${lab || 'not set'}`} onClick={e => setMenu({ key, at: e.currentTarget })}>{key === 'kind' && v && <Icon name={(KIND.find(k => k[0] === v) || [])[2] || 'warn'} />}{lab || (key === 'kind' ? 'Type' : 'Where')}</button>; };
   const kb = (n: number) => n > 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB';
-  return <div {...stylex.props(s.two)}>
+  return <div {...stylex.props(!narrow && s.two)}>
     <div {...stylex.props(s.col, s.form)} onDragOver={e => e.preventDefault()} onDrop={e => { e.preventDefault(); take(e.dataTransfer.files[0]); }}>
       <input {...stylex.props(s.title)} placeholder={f.kind === 'idea' ? 'Your idea in a few words' : f.kind === 'question' ? 'Your question' : 'What went wrong?'} aria-label="Title" autoComplete="off" value={f.title} onChange={e => setF({ ...f, title: e.target.value })} onKeyDown={e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) send(); }} />
       <textarea {...stylex.props(s.what)} placeholder="Add more detail…" aria-label="More detail" value={f.what} onChange={e => setF({ ...f, what: e.target.value })} onKeyDown={e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); send(); } }} />
       {f.shot ? <div {...stylex.props(s.att)}><img src={f.shot} alt="" {...stylex.props(s.attImg)} /><span {...stylex.props(s.grow)}><b {...stylex.props(s.block)}>{f.shotName || 'Screenshot'}</b><span {...stylex.props(s.dim)}>{kb(f.shotSize || f.shot.length * 0.75)}</span></span><Bin onClick={() => setF({ ...f, shot: null })} label="Remove the screenshot" /></div>
-        : <button {...stylex.props(s.drop)} onClick={() => file.current?.click()}><Icon name="image" />Drop a screenshot, paste it, or browse</button>}
+        : <button {...stylex.props(s.drop)} onClick={() => file.current?.click()}><Icon name="image" />{narrow ? 'Add a screenshot' : 'Drop a screenshot, paste it, or browse'}</button>}
       <div {...stylex.props(s.bar)}>{chip('kind')}{chip('screen')}{chip('urg')}<span {...stylex.props(s.grow)} /><button {...stylex.props(s.send, sent && s.sent)} disabled={busy} onClick={send} aria-label="Send to Hayden" data-tip="Send (Ctrl Enter)"><Icon name={sent ? 'check' : 'up'} px={16} /></button></div>
       <input ref={file} type="file" accept="image/*" hidden onChange={e => { take(e.target.files?.[0]); e.target.value = ''; }} />
       {menu && <Menu at={menu.at} items={(menu.key === 'kind' ? KIND.map(k => ({ v: k[0], label: k[1] })) : menu.key === 'urg' ? URG.map(([v, l]) => ({ v, label: l })) : WHERE.map(w => ({ v: w, label: w }))).map(i => ({ ...i, on: f[menu.key] === i.v }))}
         onPick={v => { setF({ ...f, [menu.key]: v }); setMenu(null); }} onClose={() => setMenu(null)} />}
     </div>
-    <aside {...edge(stylex.props(s.col, s.side))} aria-live="polite">
+    {narrow ? <div {...stylex.props(s.repN)}>
+      {rows.map(r => <PRow key={r.id} edge={unread(r) ? 'var(--p-accent)' : undefined} name={short(String(r.what || '').split('\n')[0], 64)} right={(STAT[r.status] || STAT.new)[0]} sub={unread(r) ? 'New reply from Hayden' : r.reply ? 'Hayden: ' + r.reply : r.screen || ''} onClick={() => setOpen(r.id)} />)}
+      {cur && <PhonePage label="Your report" title="Your report" onBack={() => setOpen(null)}><div {...stylex.props(s.padN, s.threadN)}><Thread r={cur} /></div></PhonePage>}</div>
+    : <aside {...edge(stylex.props(s.col, s.side))} aria-live="polite">
       {cur ? <><h2 {...stylex.props(s.h2)}><Back onClick={() => setOpen(null)} label="All reports">Your reports</Back></h2><Thread r={cur} /></>
         : rows.length ? <><h2 {...stylex.props(s.h2)}>Your reports <span {...stylex.props(s.dim)}>{rows.length}</span></h2>
           {GROUPS.map(([k, l]) => { const g = rows.filter(r => (STAT[r.status] ? r.status : 'new') === k); return g.length ? <div key={k} {...stylex.props(s.grpBox)}><div {...stylex.props(s.gr)}><b>{l}</b><span {...stylex.props(s.dim)}>{g.length}</span></div>
             {g.map(r => <button key={r.id} {...stylex.props(s.row, unread(r) && s.rowNew)} onClick={() => setOpen(r.id)}><span {...stylex.props(s.dot, s[(STAT[r.status] || STAT.new)[1] + 'B' as 'accentB'])} /><span {...stylex.props(s.grow, s.min)}><b {...stylex.props(s.block, s.ell)}>{short(String(r.what || '').split('\n')[0], 64)}</b>
               {unread(r) ? <span {...stylex.props(s.newR)}>New reply from Hayden</span> : r.reply ? <span {...stylex.props(s.dim, s.block, s.ell)}>Hayden: {short(r.reply, 48)}</span> : null}</span>{r.screen && <span {...stylex.props(s.dim)}>{r.screen}</span>}</button>)}</div> : null; })}</>
         : <FixList />}
-    </aside>
+    </aside>}
   </div>;
 }
 function Thread({ r }: { r: Raw }) { const [kl] = KIND.find(k => k[0] === r.kind)?.slice(1) || ['Problem'], [sw, st] = STAT[r.status] || STAT.new;
@@ -122,7 +138,7 @@ const FixList = () => <><h2 {...stylex.props(s.h2)}>Quick fixes</h2>{(D.fix as s
 
 // ---- Quick fixes ----
 function Fixes({ onGo }: { onGo: (tab: string) => void }) {
-  const [live, setLive] = useState<string | null>(null), [net, setNet] = useState<string>(navigator.onLine ? 'Online' : 'Offline'), [done, setDone] = useState<Record<string, string>>({}), mine = ver();
+  const narrow = useNarrow(), [live, setLive] = useState<string | null>(null), [net, setNet] = useState<string>(navigator.onLine ? 'Online' : 'Offline'), [done, setDone] = useState<Record<string, string>>({}), mine = ver();
   useEffect(() => { if (isDemo()) { setLive(mine); return; } fetch('./index.html?vc=' + Date.now(), { cache: 'no-store' }).then(r => r.text()).then(t => setLive(build(t))).catch(() => setLive('')); }, []);   // eslint-disable-line react-hooks/exhaustive-deps
   const flash = (k: string, w: string) => { setDone(d => ({ ...d, [k]: w })); setTimeout(() => setDone(d => { const n = { ...d }; delete n[k]; return n; }), 3000); };
   const run = async (k: string) => { if (k === 'upd') return location.reload(); if (k === 'id4') return onGo('calls'); if (k === 'msg') return onGo('messages');
@@ -135,9 +151,9 @@ function Fixes({ onGo }: { onGo: (tab: string) => void }) {
       {cell('wifi', 'later', 'Connection', net, net === 'Online')}{cell('star', 'none', 'Build', mine || 'Preview')}</div>
     <div {...stylex.props(s.list)}>{(D.fix as string[][]).map((x, i) => <div key={x[0]} {...stylex.props(s.row, s.static)}><Tile icon={x[3]} tone={FT[i]} /><span {...stylex.props(s.grow)}><b {...stylex.props(s.block)}>{x[1]}</b><span {...stylex.props(s.dim)}>{x[2]}</span></span>
       <button {...stylex.props(s.fb)} onClick={() => run(x[0])}><Icon name={done[x[0]] ? 'check' : x[5]} />{done[x[0]] || x[6]}</button></div>)}</div>
-    <h3 {...stylex.props(s.h3)}>Call screen keys</h3>
+    {!narrow && <><h3 {...stylex.props(s.h3)}>Call screen keys</h3>
     <div {...stylex.props(s.keys)}>{[['Log the result', OUT.map(o => [o.key, o.label, o.kind])], ...D.keys].map(([h, ks]) => <section key={h as string} {...stylex.props(s.kg)}><h4 {...stylex.props(s.h4)}>{h as string}</h4>
-      {(ks as string[][]).map(([k, w, kind]) => <div key={k} {...stylex.props(s.kr)}><kbd {...stylex.props(s.kbd, kind ? s[(kind + 'K') as 'laterK'] : null)}>{k}</kbd><span>{w}</span></div>)}</section>)}</div>
+      {(ks as string[][]).map(([k, w, kind]) => <div key={k} {...stylex.props(s.kr)}><kbd {...stylex.props(s.kbd, kind ? s[(kind + 'K') as 'laterK'] : null)}>{k}</kbd><span>{w}</span></div>)}</section>)}</div></>}
   </div>;
 }
 
@@ -163,28 +179,34 @@ function topics(): [string, string, string, Tone, [string, RRow[]][]][] { return
   ['open', 'Open home calls', 'cal', 'later', [['Results', [['win', 'Coming', 'Booked to come'], ['later', 'Maybe', 'Call again closer'], ['nothing', 'No answer', 'Try again'], ['none', "Can't make it", 'Ask about the next one'], ['none', 'Not looking', 'Off this list'], ['none', 'Bought', 'Found a home']]]]],
   ['keys', 'Keyboard', 'key', 'none', [['', [['none', 'Call results', '', kbs('1', '2', '3', '4', '5')], ['none', 'Call', '', kbs('C')], ['none', 'Text', '', kbs('T')], ['none', 'Note', '', kbs('N')], ['none', 'Skip', '', kbs('S')], ['none', 'Copy address', '', kbs('A')], ['none', 'More', '', kbs('M')], ['none', 'Start calling', '', kbs('Enter')], ['none', 'Close', '', kbs('Esc')]]]]]]; }
 function Reference() {
-  const TOPICS = topics();
+  const narrow = useNarrow(), TOPICS = topics().filter(x => !narrow || x[0] !== 'keys'), [openN, setOpenN] = useState(false);
   const [t0, setT] = useState<string>(keep.rt || 'calls'), [q, setQ] = useState(''), [hl, setHl] = useState(-1), [hov, setHov] = useState(-1), [vid, setVid] = useState(false);
   useEffect(() => { keep.rt = t0; });
   const t = TOPICS.find(x => x[0] === t0) || TOPICS[0], P = PICS[t[0]], on = hov >= 0 ? hov : hl;
   const row = ([tone, a, b, mk]: RRow, i: number) => <div key={i} {...stylex.props(s.rw, s[(tone + 'E') as 'accentE'])}>{mk}{a && <b>{a}</b>}{b && <span {...stylex.props(s.dim)}>{b}</span>}</div>;
   const groups = (gs: [string, RRow[]][]) => gs.map(([h, rs]) => <div key={h} {...stylex.props(s.grpBox)}>{h && <div {...stylex.props(s.gr)}><b>{h}</b></div>}{rs.map(row)}</div>);
   const qq = q.toLowerCase().trim();
-  return <div {...stylex.props(s.two)}>
-    <div {...edge(stylex.props(s.col, s.left))}><label {...stylex.props(s.search)}><Icon name="search" px={14} /><input type="search" placeholder="Search words" aria-label="Search the reference" value={q} onChange={e => setQ(e.target.value)} {...stylex.props(s.sin)} autoComplete="off" /></label>
-      <div {...stylex.props(s.list)}>{TOPICS.map(x => <button key={x[0]} aria-pressed={!qq && x[0] === t[0]} {...stylex.props(s.row, !qq && x[0] === t[0] && s.rowOn)} onClick={() => { setT(x[0]); setQ(''); setHl(-1); setVid(false); }}><Tile icon={x[2]} tone={x[3]} /><b>{x[1]}</b></button>)}</div></div>
-    <div {...edge(stylex.props(s.col, s.detail))}>
-      {qq ? (() => { const out = TOPICS.map(x => { const rs: RRow[] = []; (PICS[x[0]]?.[2] || []).forEach(p => { if (p[0].toLowerCase().includes(qq)) rs.push(['later', p[0], '']); });
+  const found = !qq ? null : (() => { const out = TOPICS.map(x => { const rs: RRow[] = []; (PICS[x[0]]?.[2] || []).forEach(p => { if (p[0].toLowerCase().includes(qq)) rs.push(['later', p[0], '']); });
           x[4].forEach(([h, r]) => r.forEach(y => { if ((h + ' ' + y[1] + ' ' + y[2]).toLowerCase().includes(qq)) rs.push(y); })); return rs.length ? <div key={x[0]}>{groups([[x[1], rs]])}</div> : null; }).filter(Boolean);
-        return out.length ? out : <span {...stylex.props(s.note)}>Nothing called that</span>; })()
-      : <><div {...stylex.props(s.gh)}><Tile icon={t[2]} tone={t[3]} big /><h2 {...stylex.props(s.h2)}>{t[1]}</h2></div>
+        return out.length ? out : <span {...stylex.props(s.note)}>Nothing called that</span>; })();
+  const topic = <>
         {P && <div {...stylex.props(s.pic, P[0] > 1 && s.picWide)}>
           {vid ? <video {...stylex.props(s.video)} src={`../media/howto/${P[1]}.mp4`} autoPlay controls muted playsInline loop aria-label="Video" />
             : <div {...stylex.props(s.im)} style={{ aspectRatio: String(P[0]) }}><img src={`../media/ref/${t[0]}.webp?v=1`} alt="" decoding="async" {...stylex.props(s.imImg)} />
               {P[2].map((b, i) => <span key={i} {...stylex.props(s.bx, on >= 0 && s.bxDim, on === i && s.bxOn)} style={{ left: b[1] + '%', top: b[2] + '%', width: b[3] + '%', height: b[4] + '%' }}><i {...stylex.props(s.bxN)}>{i + 1}</i></span>)}</div>}
           <div {...stylex.props(s.sl)}>{P[2].map((b, i) => <button key={i} {...stylex.props(s.row, hl === i && s.rowOn)} onClick={() => setHl(hl === i ? -1 : i)} onMouseEnter={() => setHov(i)} onMouseLeave={() => setHov(-1)}><span {...stylex.props(s.mk, s.accentB)}>{i + 1}</span><b>{b[0]}</b></button>)}
             <button {...stylex.props(s.row)} aria-pressed={vid} onClick={() => setVid(!vid)}><Tile icon={vid ? 'x' : 'play'} tone="win" /><b>{vid ? 'Close video' : 'Watch it'}</b></button></div></div>}
-        {groups(t[4])}</>}
+        {groups(t[4])}</>;
+  if (narrow) return <>
+    <label {...stylex.props(s.search, s.searchN)}><Icon name="search" px={16} /><input type="search" placeholder="Search words" aria-label="Search the reference" value={q} onChange={e => setQ(e.target.value)} {...stylex.props(s.sin)} autoComplete="off" /></label>
+    {found ? <div {...stylex.props(s.padN)}>{found}</div> : TOPICS.map(x => <button key={x[0]} {...stylex.props(s.rowN)} onClick={() => { setT(x[0]); setHl(-1); setVid(false); setOpenN(true); }}><Tile icon={x[2]} tone={x[3]} /><span {...stylex.props(s.grow)}>{x[1]}</span><Icon name="chev" px={16} /></button>)}
+    {openN && <PhonePage label={t[1]} title={t[1]} onBack={() => setOpenN(false)}><div {...stylex.props(s.col, s.padN, s.guideN)}>{topic}</div></PhonePage>}
+  </>;
+  return <div {...stylex.props(s.two)}>
+    <div {...edge(stylex.props(s.col, s.left))}><label {...stylex.props(s.search)}><Icon name="search" px={14} /><input type="search" placeholder="Search words" aria-label="Search the reference" value={q} onChange={e => setQ(e.target.value)} {...stylex.props(s.sin)} autoComplete="off" /></label>
+      <div {...stylex.props(s.list)}>{TOPICS.map(x => <button key={x[0]} aria-pressed={!qq && x[0] === t[0]} {...stylex.props(s.row, !qq && x[0] === t[0] && s.rowOn)} onClick={() => { setT(x[0]); setQ(''); setHl(-1); setVid(false); }}><Tile icon={x[2]} tone={x[3]} /><b>{x[1]}</b></button>)}</div></div>
+    <div {...edge(stylex.props(s.col, s.detail))}>
+      {found || <><div {...stylex.props(s.gh)}><Tile icon={t[2]} tone={t[3]} big /><h2 {...stylex.props(s.h2)}>{t[1]}</h2></div>{topic}</>}
     </div>
   </div>;
 }
@@ -205,6 +227,12 @@ function News({ onGo }: { onGo: (tab: string) => void }) {
 }
 
 const s = stylex.create({
+  // phones
+  pageN: { display: 'flex', flexDirection: 'column', height: '100%' }, tabsN: { flexShrink: 0, paddingTop: space.s4, borderBottomWidth: '1px', borderBottomStyle: 'solid', borderBottomColor: color.line },
+  bodyN: { flexGrow: 1, minHeight: 0, overflowY: 'auto', overscrollBehaviorY: 'contain', display: 'flex', flexDirection: 'column', paddingBottom: space.s6 },
+  padN: { paddingInline: space.s5 }, guideN: { gap: space.s3, paddingBlock: space.s4 }, threadN: { paddingBlock: space.s5 }, repN: { marginTop: space.s5 },
+  searchN: { margin: space.s5, marginBottom: space.s3, height: '44px' },
+  rowN: { display: 'flex', alignItems: 'center', gap: space.s4, minHeight: '52px', flexShrink: 0, paddingInline: space.s5, borderWidth: 0, backgroundColor: { default: 'transparent', ':hover': color.hover }, boxShadow: `inset 0 -1px 0 ${color.line}`, color: color.text1, fontFamily: 'inherit', fontSize: size.md, fontWeight: 500, textAlign: 'left', cursor: 'pointer' },
   page: { display: 'flex', flexDirection: 'column', height: '100%', minHeight: 0, gap: space.s3, padding: space.s4, boxSizing: 'border-box' },
   tabs: { display: 'flex', gap: '2px', flexShrink: 0, overflowX: 'auto', scrollbarWidth: 'none' },   // phone: the tabs slide sideways, never wrap
   tab: { height: '40px', paddingInline: space.s4, flexShrink: 0, whiteSpace: 'nowrap', display: 'flex', alignItems: 'center', gap: space.s2, borderWidth: 0, backgroundColor: { default: color.surface, ':hover': color.hover }, color: color.text2, fontSize: size.md, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' },
@@ -214,7 +242,7 @@ const s = stylex.create({
   // How to: the guide list only as wide as its longest name, the video gets the rest (HAY-143)
   howTwo: { gridTemplateColumns: { default: '248px 1fr', '@media (max-width: 700px)': 'minmax(0,1fr)' } },
   col: { display: 'flex', flexDirection: 'column', gap: '2px', minHeight: 0, minWidth: 0 },
-  left: { '--eg': '2px', overflowY: 'auto' }, detail: { '--eg': space.s3, overflowY: 'auto', gap: space.s3 }, form: { gap: '2px' }, side: { '--eg': space.s3, overflowY: 'auto', gap: space.s3, padding: space.s4, backgroundColor: color.bg },
+  left: { '--eg': '2px', overflowY: 'auto' }, detail: { '--eg': space.s3, overflowY: 'auto', gap: space.s3 }, form: { gap: '2px', padding: { default: 0, '@media (max-width: 700px)': space.s5 } }, side: { '--eg': space.s3, overflowY: 'auto', gap: space.s3, padding: space.s4, backgroundColor: color.bg },
   search: { display: 'flex', alignItems: 'center', gap: space.s3, height: '40px', paddingInline: space.s4, backgroundColor: color.surface, color: color.text3, flexShrink: 0 },
   sin: { flexGrow: 1, minWidth: 0, height: '100%', borderWidth: 0, outline: 'none', backgroundColor: 'transparent', color: color.text1, fontSize: size.md, fontFamily: 'inherit' },
   list: { display: 'flex', flexDirection: 'column', gap: '2px' },
@@ -223,7 +251,7 @@ const s = stylex.create({
   rowNew: { boxShadow: `inset 3px 0 0 ${color.accent}` },
   static: { cursor: 'default', backgroundColor: { default: color.surface, ':hover': color.surface }, paddingBlock: space.s3 },
   stuck: { marginTop: space.s2 },
-  tile: { width: '32px', height: '32px', display: 'grid', placeItems: 'center', flexShrink: 0, backgroundColor: color.raised },
+  tile: { width: { default: '32px', '@media (max-width: 700px)': '24px' }, height: '32px', display: 'grid', placeItems: 'center', flexShrink: 0, backgroundColor: { default: color.raised, '@media (max-width: 700px)': 'transparent' } },
   tileBig: { width: '44px', height: '44px' },
   accentT: { color: color.accentText }, laterT: { color: color.laterText }, leadT: { color: color.leadText }, winT: { color: color.winText }, doneT: { color: color.doneText }, badT: { color: color.badText }, nothingT: { color: color.nothingText }, warnT: { color: color.warnText }, noneT: { color: color.text2 },
   accentB: { backgroundColor: color.accent }, laterB: { backgroundColor: color.later }, leadB: { backgroundColor: color.lead }, winB: { backgroundColor: color.win }, doneB: { backgroundColor: color.done }, badB: { backgroundColor: color.bad }, nothingB: { backgroundColor: color.nothing }, warnB: { backgroundColor: color.warn }, noneB: { backgroundColor: color.raised2 },
@@ -238,14 +266,14 @@ const s = stylex.create({
   step: { display: 'flex', alignItems: 'flex-start', gap: space.s3, padding: space.s3, backgroundColor: color.surface, fontSize: size.md, lineHeight: 1.5 },
   num: { width: '24px', height: '24px', display: 'grid', placeItems: 'center', backgroundColor: color.raised, fontSize: size.sm, fontWeight: 600, flexShrink: 0 },
   title: { height: '48px', paddingInline: space.s4, borderWidth: 0, outline: 'none', backgroundColor: color.surface, boxShadow: { default: 'none', ':focus': `inset 3px 0 0 ${color.accent}` }, color: color.text1, fontSize: size.md, fontWeight: 600, fontFamily: 'inherit' },
-  what: { flexGrow: 1, minHeight: '120px', padding: space.s4, borderWidth: 0, outline: 'none', resize: 'none', backgroundColor: color.surface, boxShadow: { default: 'none', ':focus': `inset 3px 0 0 ${color.accent}` }, color: color.text1, fontSize: size.md, fontFamily: 'inherit', lineHeight: 1.5 },
+  what: { flexGrow: { default: 1, '@media (max-width: 700px)': 0 }, minHeight: '120px', padding: space.s4, borderWidth: 0, outline: 'none', resize: 'none', backgroundColor: color.surface, boxShadow: { default: 'none', ':focus': `inset 3px 0 0 ${color.accent}` }, color: color.text1, fontSize: size.md, fontFamily: 'inherit', lineHeight: 1.5 },
   drop: { height: '44px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: space.s3, borderWidth: 0, backgroundColor: { default: color.surface, ':hover': color.hover }, color: color.text3, fontSize: size.sm, cursor: 'pointer', fontFamily: 'inherit' },
   att: { display: 'flex', alignItems: 'center', gap: space.s3, padding: space.s3, backgroundColor: color.surface },
   attImg: { width: '48px', height: '48px', objectFit: 'cover' },
-  bar: { display: 'flex', alignItems: 'center', gap: '2px', padding: space.s3, backgroundColor: color.surface },
-  chip: { height: '32px', paddingInline: space.s3, display: 'inline-flex', alignItems: 'center', gap: space.s2, borderWidth: 0, backgroundColor: { default: color.raised2, ':hover': color.raised3 }, color: color.text1, fontSize: size.sm, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' },
+  bar: { display: 'flex', alignItems: 'center', gap: '2px', padding: { default: space.s3, '@media (max-width: 700px)': space.s2 }, backgroundColor: color.surface },
+  chip: { height: { default: '32px', '@media (max-width: 700px)': '44px' }, paddingInline: space.s3, display: 'inline-flex', alignItems: 'center', gap: space.s2, borderWidth: 0, backgroundColor: { default: color.raised2, ':hover': color.raised3 }, color: color.text1, fontSize: size.sm, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' },
   chipNil: { color: color.text3 },
-  send: { width: '40px', height: '40px', borderRadius: '50%', display: 'grid', placeItems: 'center', borderWidth: 0, backgroundColor: { default: color.accent, ':hover': color.accentHover }, color: color.onColour, cursor: 'pointer' },
+  send: { width: { default: '40px', '@media (max-width: 700px)': '44px' }, height: { default: '40px', '@media (max-width: 700px)': '44px' }, borderRadius: '50%', display: 'grid', placeItems: 'center', borderWidth: 0, backgroundColor: { default: color.accent, ':hover': color.accentHover }, color: color.onColour, cursor: 'pointer' },
   sent: { backgroundColor: { default: color.win, ':hover': color.win } },
   grpBox: { display: 'flex', flexDirection: 'column', gap: '2px' },
   gr: { display: 'flex', alignItems: 'center', gap: space.s3, height: '28px', fontSize: size.sm },
@@ -257,16 +285,16 @@ const s = stylex.create({
   bub: { alignSelf: 'flex-start', maxWidth: '85%', padding: space.s3, backgroundColor: color.raised },
   bubMe: { alignSelf: 'flex-end', backgroundColor: color.accent, color: color.onColour },
   p: { margin: 0, whiteSpace: 'pre-wrap', lineHeight: 1.5 }, small: { display: 'block', marginTop: space.s1, fontSize: size.xs, opacity: 0.75 },
-  fx: { '--eg': space.s3, display: 'flex', flexDirection: 'column', gap: space.s3, maxWidth: '980px', height: '100%', overflowY: 'auto' },
-  cells: { display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '2px' },
+  fx: { '--eg': space.s3, display: 'flex', flexDirection: 'column', gap: space.s3, maxWidth: '980px', height: { default: '100%', '@media (max-width: 700px)': 'auto' }, overflowY: { default: 'auto', '@media (max-width: 700px)': 'visible' }, padding: { default: 0, '@media (max-width: 700px)': space.s5 } },
+  cells: { display: 'grid', gridTemplateColumns: { default: 'repeat(3, 1fr)', '@media (max-width: 700px)': 'minmax(0,1fr)' }, gap: '2px' },
   cell: { display: 'flex', alignItems: 'center', gap: space.s3, padding: space.s3, borderWidth: 0, backgroundColor: color.surface, color: color.text1, textAlign: 'left', fontFamily: 'inherit', fontSize: size.md, cursor: { default: 'pointer', ':disabled': 'default' } },
-  fb: { height: '36px', paddingInline: space.s3, display: 'inline-flex', alignItems: 'center', gap: space.s2, borderWidth: 0, backgroundColor: { default: color.raised2, ':hover': color.raised3 }, color: color.text1, fontSize: size.sm, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit', flexShrink: 0 },
+  fb: { height: { default: '36px', '@media (max-width: 700px)': '44px' }, paddingInline: space.s3, display: 'inline-flex', alignItems: 'center', gap: space.s2, borderWidth: 0, backgroundColor: { default: color.raised2, ':hover': color.raised3 }, color: color.text1, fontSize: size.sm, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit', flexShrink: 0 },
   keys: { display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: space.s4 },
   kg: { display: 'flex', flexDirection: 'column', gap: '2px' },
   kr: { display: 'flex', alignItems: 'center', gap: space.s3, padding: space.s2, backgroundColor: color.surface, fontSize: size.sm },
   kbd: { minWidth: '28px', height: '26px', paddingInline: space.s2, display: 'inline-grid', placeItems: 'center', backgroundColor: color.raised2, color: color.text1, fontSize: size.sm, fontWeight: 600, fontFamily: 'inherit' },
   kbs: { display: 'inline-flex', gap: '2px', width: '150px', flexShrink: 0 },
-  rw: { display: 'flex', alignItems: 'center', gap: space.s3, minHeight: '40px', paddingInline: space.s4, backgroundColor: color.surface, fontSize: size.md },
+  rw: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', columnGap: space.s3, minHeight: { default: '40px', '@media (max-width: 700px)': '48px' }, paddingBlock: { default: 0, '@media (max-width: 700px)': space.s2 }, paddingInline: space.s4, backgroundColor: color.surface, fontSize: size.md },
   mk: { width: '28px', height: '28px', display: 'grid', placeItems: 'center', color: color.onColour, fontWeight: 600, fontSize: size.sm, flexShrink: 0 },
   cps: { display: 'flex', flexWrap: 'wrap', gap: '2px', paddingBlock: space.s2 }, cp: { fontStyle: 'normal', height: '24px', paddingInline: space.s2, display: 'inline-flex', alignItems: 'center', backgroundColor: color.raised2, fontSize: size.sm },
   pic: { display: 'grid', gridTemplateColumns: { default: 'minmax(0, 360px) 1fr', '@media (max-width: 700px)': 'minmax(0,1fr)' }, gap: space.s4, alignItems: 'start' },
@@ -277,17 +305,17 @@ const s = stylex.create({
   bxDim: { opacity: 0.25 }, bxOn: { opacity: 1, boxShadow: `0 0 0 3px ${color.accent}` },
   bxN: { position: 'absolute', top: '-10px', left: '-10px', width: '20px', height: '20px', display: 'grid', placeItems: 'center', backgroundColor: color.accent, color: color.onColour, fontSize: size.xs, fontWeight: 600, fontStyle: 'normal' },
   sl: { display: 'flex', flexDirection: 'column', gap: '2px' },
-  news: { '--eg': space.s6, height: '100%', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: space.s6 },
+  news: { '--eg': space.s6, height: { default: '100%', '@media (max-width: 700px)': 'auto' }, overflowY: { default: 'auto', '@media (max-width: 700px)': 'visible' }, padding: { default: 0, '@media (max-width: 700px)': space.s5 }, display: 'flex', flexDirection: 'column', gap: space.s6 },
   nw: { display: 'grid', gridTemplateColumns: { default: '160px minmax(0, 760px)', '@media (max-width: 700px)': 'minmax(0,1fr)' }, gap: space.s5 },
   nd: { fontSize: size.sm, paddingTop: space.s1 }, ndOn: { color: color.accentText, fontWeight: 600 },
   nb: { display: 'flex', flexDirection: 'column', gap: space.s3 },
-  stage: { display: 'grid', gap: '2px', backgroundColor: color.surface },
+  stage: { display: 'grid', gap: { default: '2px', '@media (max-width: 700px)': space.s3 }, alignItems: { default: null, '@media (max-width: 700px)': 'start' }, backgroundColor: { default: color.surface, '@media (max-width: 700px)': 'transparent' } },
   stImg: { width: '100%', display: 'block' },
   np: { margin: 0, fontSize: size.md, lineHeight: 1.6, color: color.text2 },
   ul: { margin: 0, paddingLeft: space.s5, display: 'flex', flexDirection: 'column', gap: space.s2, fontSize: size.md, lineHeight: 1.5, color: color.text2 },
   art: { display: 'flex', flexDirection: 'column', gap: space.s3, marginTop: space.s3 },
   link: { marginLeft: space.s2, padding: 0, borderWidth: 0, backgroundColor: 'transparent', color: color.accentText, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit', fontSize: size.sm },
   det: { backgroundColor: color.surface, padding: space.s3 },
-  sum: { cursor: 'pointer', fontWeight: 600 },
+  sum: { cursor: 'pointer', fontWeight: 600, paddingBlock: { default: 0, '@media (max-width: 700px)': space.s3 } },
   area: { display: 'inline-block', minWidth: '90px', marginRight: space.s3, fontSize: size.sm, fontWeight: 600 },
 });

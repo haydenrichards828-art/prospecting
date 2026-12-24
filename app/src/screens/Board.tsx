@@ -8,7 +8,7 @@ import { carry, edge, flow, EASE, type Carry } from '../ui/motion';
 import * as stylex from '@stylexjs/stylex';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { color, size, space, radius } from '../tokens.stylex';
-import { Icon, Menu, TagRow, useAsk, type TagKind } from '../ui/parts';
+import { Icon, Menu, TagRow, useAsk, type TagKind, useNarrow } from '../ui/parts';
 import { aerial, dayK3, dueIn, isDemo, money, send, toast, todayKey, type LeadStore, type Raw } from '../live';
 import { loadPipe, setStage, usePipe } from '../pipe';
 import type { Lead } from '../data';
@@ -233,13 +233,13 @@ const b = stylex.create({
   col: { display: 'flex', flexDirection: 'column', minHeight: 0, minWidth: 0, borderLeftWidth: { default: 0, ':not(:first-child)': '1px' }, borderLeftStyle: 'solid', borderLeftColor: color.line,   // thin lines between columns, one board (Hayden, 14 Dec)
     scrollSnapAlign: 'start', transition: 'background-color 150ms ease-out' },
   over: { backgroundColor: color.accentSoft },
-  head: { display: 'flex', alignItems: 'center', gap: '2px', height: '40px', paddingLeft: space.s5, paddingRight: '2px', backgroundColor: color.surface, flexShrink: 0 },
+  head: { display: 'flex', alignItems: 'center', gap: { default: '2px', '@media (max-width: 700px)': 0 }, height: { default: '40px', '@media (max-width: 700px)': '44px' }, paddingLeft: space.s5, paddingRight: { default: '2px', '@media (max-width: 700px)': '6px' }, backgroundColor: color.surface, flexShrink: 0 },
   hTile: { width: '24px', height: '24px', display: 'grid', placeItems: 'center', color: color.onColour, flexShrink: 0 },
   hLead: { backgroundColor: color.lead }, hWin: { backgroundColor: color.win }, hLater: { backgroundColor: color.later },
   title: { display: 'inline-flex', alignItems: 'center', gap: space.s3, height: '40px', flexShrink: 0, whiteSpace: 'nowrap', padding: 0, borderWidth: 0, backgroundColor: 'transparent', color: { default: color.text1, ':hover': color.accentText }, fontSize: size.md, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' },
   grow: { flexGrow: 1 },
-  tile: { width: '36px', height: '36px', display: 'grid', placeItems: 'center', borderWidth: 0, borderRadius: radius.control, backgroundColor: { default: color.raised2, ':hover': color.raised3 }, color: color.text1, cursor: 'pointer', flexShrink: 0 },
-  tileOn: { backgroundColor: { default: color.accent, ':hover': color.accentHover }, color: color.onColour },
+  tile: { width: { default: '36px', '@media (max-width: 700px)': '44px' }, height: { default: '36px', '@media (max-width: 700px)': '44px' }, display: 'grid', placeItems: 'center', borderWidth: 0, borderRadius: radius.control, backgroundColor: { default: color.raised2, ':hover': color.raised3, '@media (max-width: 700px)': 'transparent' }, color: color.text1, cursor: 'pointer', flexShrink: 0 },
+  tileOn: { backgroundColor: { default: color.accent, ':hover': color.accentHover, '@media (max-width: 700px)': 'transparent' }, color: { default: color.onColour, '@media (max-width: 700px)': color.accentText } },
   add: {},   // + is grey like Find and Sort: one blue button on the screen, the + at the top (Hayden, 14 Dec)
   narrowHide: { display: { default: 'grid', '@media (max-width: 700px)': 'none' } },
   find: { display: 'flex', alignItems: 'center', gap: space.s3, flexGrow: 1, minWidth: 0, height: '36px', marginLeft: space.s3, paddingLeft: space.s4, backgroundColor: color.surface, boxShadow: `inset 3px 0 0 ${color.accent}`, color: color.accentText, cursor: 'text' },
@@ -247,7 +247,7 @@ const b = stylex.create({
   input: { flexGrow: 1, minWidth: 0, height: '100%', borderWidth: 0, outline: 'none', backgroundColor: 'transparent', color: color.text1, fontSize: size.md, fontFamily: 'inherit' },
   list: { flexGrow: 1, minHeight: 0, overflowY: 'auto', display: 'flex', flexDirection: 'column', overscrollBehavior: 'contain' },
   card: { position: 'relative', display: 'flex', alignItems: 'center', gap: space.s4, minHeight: '52px', height: 'var(--card-h, auto)', boxSizing: 'border-box', overflow: 'hidden', paddingBlock: space.s2, flexShrink: 0, paddingInline: space.s5,
-    borderBottomWidth: '1px', borderBottomStyle: 'solid', borderBottomColor: color.line, backgroundColor: { default: 'transparent', ':hover': color.hover, ':active': color.raised }, cursor: 'pointer', touchAction: 'pan-y', outlineOffset: '-2px' },
+    borderBottomWidth: '1px', borderBottomStyle: 'solid', borderBottomColor: color.line, backgroundColor: { default: 'transparent', ':hover': color.hover, ':active': color.raised }, cursor: 'pointer', touchAction: { default: 'pan-y', '@media (max-width: 700px)': 'auto' }, outlineOffset: '-2px' },
   withPic: { paddingRight: '64px' },   // room for the photo flush on the right (52 wide plus the 12 gap)
   late: { boxShadow: `inset 3px 0 0 ${color.late}` },
   today: { boxShadow: `inset 3px 0 0 ${color.accent}` },

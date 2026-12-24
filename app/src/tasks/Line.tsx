@@ -5,7 +5,7 @@ import { flow } from '../ui/motion';
 import * as stylex from '@stylexjs/stylex';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { color, size, space } from '../tokens.stylex';
-import { Icon } from '../ui/parts';
+import { Icon, useNarrow } from '../ui/parts';
 import { look, rows, overdue, finished, newId, stageName, fill, when, stagesOf, fromStages, ACT, type Act, type Flow, type Step } from './logic';
 import { NameChip, StepWho, StepWhen, stepCal, CircleButton, u, cx } from './ui';
 import { useEd } from './ed';
@@ -32,7 +32,7 @@ function Rail({ p, n, g, was, dot }: { p: number; n: number; g: number; was: num
 type Drag = { kind: 'step'; id: string } | { kind: 'stage'; i: number };
 type Over = { st: number; pos: number } | null;
 export function StepLine({ f, onOpen, openId }: { f: Flow; onOpen: (id: string) => void; openId: string | null }) {
-  const ed = useEd(), rs = rows(f.steps), [adding, setAdding] = useState<number | null>(null), [n, setN] = useState(''), [naming, setNaming] = useState<{ i: number; v: string } | null>(null);
+  const ed = useEd(), narrow = useNarrow(), rs = rows(f.steps), [adding, setAdding] = useState<number | null>(null), [n, setN] = useState(''), [naming, setNaming] = useState<{ i: number; v: string } | null>(null);
   const [drag, setDrag] = useState<Drag | null>(null), [over, setOver] = useState<Over>(null), overRef = useRef<Over>(null);
   const add = (i: number) => { const name = n.trim(); if (!name) return; const gs = stagesOf(f.steps), id = newId(f.steps), x: Step = { id, name, who: '', waits: [] };
     if (gs[i]) gs[i].steps.push(x); else gs.push({ steps: [x] }); ed.save(f, fromStages(gs)); setN(''); setAdding(null); onOpen(id); };
@@ -52,7 +52,8 @@ export function StepLine({ f, onOpen, openId }: { f: Flow; onOpen: (id: string) 
       ed.save(f, fromStages(gs)); };
     addEventListener('pointermove', move); addEventListener('pointerup', up, { once: true });
     return () => { removeEventListener('pointermove', move); removeEventListener('pointerup', up); }; }, [drag, f, ed]);
-  const grip = (d: Drag, label: string) => <span role="button" tabIndex={-1} aria-label={label} data-tip="Drag to move" {...cx(stylex.props(l.grip), "hv")} onPointerDown={e => { e.preventDefault(); e.stopPropagation(); setDrag(d); }} onClick={e => e.stopPropagation()}><Icon name="menu" px={14} /></span>;
+  // phones: the handles only show while a template is being built; on a live workflow they were a second column of noise
+  const grip = (d: Drag, label: string) => (!narrow || ed.tpl) && <span role="button" tabIndex={-1} aria-label={label} data-tip="Drag to move" {...cx(stylex.props(l.grip), "hv")} onPointerDown={e => { e.preventDefault(); e.stopPropagation(); setDrag(d); }} onClick={e => e.stopPropagation()}><Icon name="menu" px={14} /></span>;
   const lineAt = (st: number, pos: number) => drag?.kind === 'step' && over?.st === st && over.pos === pos && <i {...stylex.props(l.drop)} />;
   const stageLine = (st: number) => drag?.kind === 'stage' && over?.st === st && <i {...stylex.props(l.drop)} />;
   // every place on the line in order, so the green can be one run from the top
@@ -69,10 +70,10 @@ export function StepLine({ f, onOpen, openId }: { f: Flow; onOpen: (id: string) 
         {rail('g' + i, null)}   {/* stages are headings on the line, not circles (Hayden, 14 Dec) */}
         <div {...cx(stylex.props(l.stage), "hvp")}>
           {naming?.i === i ? <input {...stylex.props(l.stageIn)} autoFocus value={naming.v} maxLength={40} aria-label="Stage name" onChange={e => setNaming({ i, v: e.target.value })} onBlur={() => rename(i, naming.v)} onKeyDown={e => { if (e.key === 'Enter') rename(i, naming.v); if (e.key === 'Escape') setNaming(null); }} />
-            : <button {...stylex.props(l.stageName)} data-tip="Rename this stage" onClick={() => r.length && setNaming({ i, v: r.find(x => x.stage)?.stage || '' })}>{r.length ? stageName(r, i) : 'New stage'}</button>}
+            : <button data-hit="" {...stylex.props(l.stageName)} data-tip="Rename this stage" onClick={() => r.length && setNaming({ i, v: r.find(x => x.stage)?.stage || '' })}>{r.length ? stageName(r, i) : 'New stage'}</button>}
           {r.length > 0 && !ed.tpl && (() => { const d = r.filter(finished).length; return <span {...stylex.props(l.count, d === r.length && l.countDone)} aria-label={`${d} of ${r.length} done`}>{d}/{r.length}</span>; })()}
           <span {...stylex.props(u.grow)} />
-          <button {...cx(stylex.props(l.plus), "hv")} aria-label={`Add a step to ${stageName(r, i)}`} data-tip="Add a step" onClick={() => setAdding(i)}><Icon name="plus" px={14} /></button>
+          <button data-hit="" {...cx(stylex.props(l.plus), "hv")} aria-label={`Add a step to ${stageName(r, i)}`} data-tip="Add a step" onClick={() => setAdding(i)}><Icon name="plus" px={14} /></button>
           {r.length > 0 && rs.length > 1 && grip({ kind: 'stage', i }, `Move ${stageName(r, i)}`)}</div></div>;
       const steps = r.map((x, j) => { const t = tone(f, x);
         return <div key={x.id} data-st={i} data-sp={j} {...stylex.props(l.row, l.rel, drag?.kind === 'step' && drag.id === x.id && l.lifted)}>{lineAt(i, j)}
@@ -123,7 +124,7 @@ const l = stylex.create({
   dropLow: { top: 'auto', bottom: '1px' },
   // on a touch screen there's no hover to hide the grip, so it's narrow and faint there; still there to hold and drag
   grip: { width: { default: '28px', '@media (hover: none)': '20px' }, height: '32px', flexShrink: 0, display: 'grid', placeItems: 'center', color: color.text4, opacity: { default: null, '@media (hover: none)': 0.45 }, cursor: 'grab', touchAction: 'none' },
-  wrap: { display: 'flex', flexDirection: 'column', paddingInline: space.s3, paddingBottom: space.s5 },
+  wrap: { display: 'flex', flexDirection: 'column', paddingLeft: { default: space.s3, '@media (max-width: 700px)': space.s4 }, paddingRight: { default: space.s3, '@media (max-width: 700px)': space.s5 }, paddingBottom: space.s5 },
   row: { display: 'grid', gridTemplateColumns: '28px minmax(0, 1fr)', columnGap: space.s3 },
   rail: { position: 'relative', minHeight: '100%' },
   seg: { position: 'absolute', left: '13px', width: '2px', backgroundColor: color.lineStrong, display: 'block', overflow: 'hidden' },
@@ -142,23 +143,23 @@ const l = stylex.create({
   d_wait: { backgroundColor: color.bg, boxShadow: `inset 0 0 0 2px ${color.text4}` }, d_grey: { backgroundColor: color.text3 },
   node: { width: '20px', height: '20px', borderRadius: '50%', display: 'block', backgroundColor: color.bg, boxShadow: `inset 0 0 0 3px ${color.text3}` },
   nodeDone: { boxShadow: `inset 0 0 0 3px ${color.done}` }, nodeNow: { boxShadow: `inset 0 0 0 3px ${color.text1}` },
-  stage: { display: 'flex', alignItems: 'center', gap: space.s2, minHeight: '40px', paddingTop: space.s3, paddingLeft: space.s3, paddingRight: space.s2, minWidth: 0, boxShadow: `inset 0 -1px 0 ${color.line}` },
+  stage: { display: 'flex', alignItems: 'center', gap: space.s2, minHeight: { default: '40px', '@media (max-width: 700px)': '46px' }, paddingTop: { default: space.s3, '@media (max-width: 700px)': 0 }, paddingLeft: space.s3, paddingRight: space.s2, minWidth: 0, boxShadow: `inset 0 -1px 0 ${color.line}` },
   count: { color: color.text3, fontSize: size.xs, fontWeight: 600, fontVariantNumeric: 'tabular-nums' },
   countDone: { color: color.done },
   stageName: { userSelect: 'none', borderWidth: 0, padding: 0, backgroundColor: 'transparent', color: color.text2, fontSize: size.sm, fontWeight: 600, fontFamily: 'inherit', cursor: 'text', whiteSpace: 'nowrap' },
   stageIn: { height: '28px', width: '180px', paddingInline: space.s2, borderWidth: 0, outline: 'none', backgroundColor: color.surface, color: color.text1, fontSize: size.md, fontWeight: 600, fontFamily: 'inherit', boxShadow: `inset 0 -2px 0 ${color.accent}` },
   dim: { color: color.text3, fontSize: size.xs, whiteSpace: 'nowrap' },
-  plus: { width: '26px', height: '26px', display: 'grid', placeItems: 'center', borderWidth: 0, backgroundColor: { default: 'transparent', ':hover': color.hover }, color: color.text3, cursor: 'pointer' },
+  plus: { width: { default: '26px', '@media (max-width: 700px)': '44px' }, height: { default: '26px', '@media (max-width: 700px)': '36px' }, display: 'grid', placeItems: 'center', borderWidth: 0, backgroundColor: { default: 'transparent', ':hover': color.hover }, color: color.text3, cursor: 'pointer' },
   // rows sit flat on the page with a thin line under each, like Settings (HAY-114: the filled boxes looked unfinished at rest)
-  block: { display: 'flex', alignItems: 'center', gap: space.s3, minHeight: '52px', paddingBlock: space.s2, paddingLeft: space.s3, paddingRight: space.s2, backgroundColor: { default: 'transparent', ':hover': color.hover }, boxShadow: `inset 0 -1px 0 ${color.line}`, cursor: 'pointer', outline: 'none', minWidth: 0 },
+  block: { display: 'flex', alignItems: 'center', gap: { default: space.s3, '@media (max-width: 700px)': space.s4 }, minHeight: { default: '52px', '@media (max-width: 700px)': '56px' }, paddingBlock: space.s2, paddingLeft: space.s3, paddingRight: space.s2, backgroundColor: { default: 'transparent', ':hover': color.hover }, boxShadow: `inset 0 -1px 0 ${color.line}`, cursor: 'pointer', outline: 'none', minWidth: 0 },
   blockOn: { backgroundColor: { default: color.selected, ':hover': color.selected } },
   words: { display: 'flex', flexDirection: 'column', gap: '2px', minWidth: 0, flexGrow: 1 },
   name: { fontSize: size.md, fontWeight: 600, color: color.text1, lineHeight: 1.3, overflowWrap: 'anywhere', transition: 'color 220ms ease-out' },
   faint: { color: color.text3, fontWeight: 500 }, doneName: { color: color.text2, fontWeight: 500 },
-  sub: { display: 'flex', alignItems: 'center', gap: space.s1, fontSize: size.xs, color: color.text3, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', minHeight: '16px' },
+  sub: { display: 'flex', alignItems: 'center', gap: space.s1, fontSize: { default: size.xs, '@media (max-width: 700px)': size.sm }, color: color.text3, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', minHeight: '16px' },
   clip: { display: 'inline-flex', alignItems: 'center', gap: '2px', marginLeft: space.s2 },
   bad: { color: color.text3 }, warn: { color: color.text3 },
-  addStage: { display: 'flex', alignItems: 'center', gap: space.s2, height: '40px', marginTop: space.s2, marginLeft: '40px', paddingInline: space.s2, borderWidth: 0, backgroundColor: { default: 'transparent', ':hover': color.hover }, color: color.text3, fontSize: size.sm, fontFamily: 'inherit', cursor: 'pointer', alignSelf: 'flex-start' },
+  addStage: { display: 'flex', alignItems: 'center', gap: space.s2, height: { default: '40px', '@media (max-width: 700px)': '44px' }, marginTop: space.s2, marginLeft: '40px', paddingInline: space.s2, borderWidth: 0, backgroundColor: { default: 'transparent', ':hover': color.hover }, color: color.text3, fontSize: size.sm, fontFamily: 'inherit', cursor: 'pointer', alignSelf: 'flex-start' },
   thin: { width: '2px', left: '13px', backgroundColor: color.line },
   aboveA: { top: 0, height: '16px' }, belowA: { top: '16px', bottom: 0 }, dotAtA: { position: 'absolute', top: '16px', left: '14px', transform: 'translate(-50%, -50%)' },
   small: { width: '8px', height: '8px', borderRadius: '50%', display: 'block' },

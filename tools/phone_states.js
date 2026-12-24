@@ -1,0 +1,22 @@
+// Every screen, page, sheet and menu the phone version has, and how to get to it (24 Dec). Used by tools/v2_phone.js.
+// [name, tab, steps]; a step is a function on the page. Add a line here when you add a screen or a sheet.
+const T = (sel, i = 0) => async p => { const l = p.locator(sel); const n = await l.count(); if (n <= i) throw new Error('none: ' + sel); await l.nth(i).click({ timeout: 2500 }); await p.waitForTimeout(550); };
+const X = (t, i = 0) => async p => { const l = p.getByText(t, { exact: true }); if (await l.count() <= i) throw new Error('no text: ' + t); await l.nth(i).click({ timeout: 2500 }); await p.waitForTimeout(550); };
+const A = (t, i = 0) => T(`[aria-label="${t}"]`, i);
+const row0 = T('main button:has(b)');
+module.exports = [
+ ['calls', 'calls', []], ['calls-house', 'calls', [A('The house')]], ['calls-people', 'calls', [A('Back: Calls')]], ['calls-list', 'calls', [A('Back: Calls'), A('Back')]], ['calls-callback', 'calls', [X('Call back')]], ['calls-more', 'calls', [A('More', 0)]], ['calls-appt', 'calls', [X('Appraisal')]], ['calls-edit', 'calls', [A('Edit names and numbers')]],
+ ['buyers', 'calls', [A('Back: Calls'), A('Back'), T('nav[aria-label=Lists] button:has-text("Buyers")'), T('nav[aria-label=Lists] button:has-text("Hill View")')]], ['buyers-dial', 'calls', [A('Back: Calls'), A('Back'), T('nav[aria-label=Lists] button:has-text("Buyers")'), T('nav[aria-label=Lists] button:has-text("Hill View")'), X('Priya Shah')]],
+ ['calls-newsheet', 'calls', [A('Back: Calls'), A('Back'), X('New call sheet')]],
+ ['board', 'board', []], ['board-person', 'board', [X('Grace Holloway')]],
+ ['leads', 'leads', []], ['leads-filter', 'leads', [A('Filter')]], ['leads-person', 'leads', [X('Grace Holloway')]], ['leads-person-follow', 'leads', [X('Grace Holloway'), T('[data-page] button[aria-label^="Follow up"]')]], ['leads-person-tag', 'leads', [X('Grace Holloway'), A('Add a tag')]], ['leads-person-stage', 'leads', [X('Grace Holloway'), T('[data-page] button[aria-label^="Stage"]')]],
+ ['leads-person-sam', 'leads', [X('Sam Carter')]],
+ ['appraisal', 'appraisal', []], ['appraisal-person', 'appraisal', [X('Helen Marsh')]], ['listed', 'listed', []], ['listed-person', 'listed', [X('Ken Adams')]], ['sold', 'sold', []],
+ ['stock', 'stock', []], ['stock-open', 'stock', [T('main button:has-text("41 Shore St")')]], ['stock-filter', 'stock', [A('Filters')]],
+ ['messages', 'messages', []], ['messages-chat', 'messages', [T('main button:has-text("Tom Reid")')]], ['messages-group', 'messages', [T('main button:has-text("Dignam sales team")')]],
+ ['drops', 'drops', []], ['drops-list', 'drops', [T('header ~ div button:has-text("List")')]], ['drops-filters', 'drops', [T('main button:has-text("Filter")')]], ['drops-walk', 'drops', [X('Plan a walk')]],
+ ['tasks', 'tasks', []], ['tasks-open', 'tasks', [T('main [role=button]', 1)]], ['tasks-flow', 'tasks', [T('main [role=button]:has-text("/")', 2)]], ['tasks-new', 'tasks', [A('New workflow')]],
+ ['stats', 'stats', []], ['stats-low', 'stats', [async p => { await p.evaluate(() => { const e = document.querySelector('main [style], main'); [...document.querySelectorAll('main div')].filter(x => x.scrollHeight > x.clientHeight + 40).forEach(x => x.scrollTop = 9999); }); await p.waitForTimeout(300); }]], ['settings', 'settings', []], ['integrations', 'settings', [T('main button:has-text("Integrations")')]], ['settings-target', 'settings', [X('Daily target')]], ['settings-list', 'settings', [X('List size')]], ['settings-health', 'settings', [X('List health')]],
+ ['support', 'support', []], ['support-guide', 'support', [T('main button:has-text("call")')]], ['support-report', 'support', [T('[role=tab]:has-text("Report")')]], ['support-fix', 'support', [T('[role=tab]:has-text("Fixes")')]], ['support-ref', 'support', [T('[role=tab]:has-text("Reference")')]], ['support-refone', 'support', [T('[role=tab]:has-text("Reference")'), T('main button:has-text("Pipeline")')]], ['support-news', 'support', [T('[role=tab]:has-text("New")')]],
+ ['more', 'calls', [T('nav[aria-label=Pages] button:has-text("More")')]], ['search', 'calls', [A('Search everything'), async p => { await p.keyboard.type('demo'); await p.waitForTimeout(900); }]], ['search-home', 'calls', [A('Search everything'), async p => { await p.keyboard.type('demo'); await p.waitForTimeout(900); }, T('main button:has-text("Demo")', 1)]], ['colours', 'calls', [T('nav[aria-label=Pages] button:has-text("More")'), X('Colours')]], ['add', 'leads', [A('Add a person')]], ['add-call', 'calls', [A('Add a person')]],
+];

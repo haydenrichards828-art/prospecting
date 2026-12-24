@@ -1,4 +1,5 @@
 @font-face{font-family:Inter;src:url(/inter.woff2) format("woff2");font-weight:100 900;font-display:swap}
+:root{--t-xs:12px;--t-sm:13px;--t-md:14px;--t-xl:20px}
 html,body,#root{height:100%;margin:0}
 body{font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;font-feature-settings:"cv11","ss01";background:var(--p-bg)}
 *{box-sizing:border-box}
@@ -118,3 +119,28 @@ svg[data-ic="copy"].ic-done .ic-ok { opacity: 1; }
   .edge::after { animation-direction: reverse; animation-range: calc(100% - 24px) 100%; }
 }
 @keyframes edge { from { opacity: 0; } to { opacity: 1; } }
+
+/* ---- phones (24 Dec; docs/design/phone.md) ---- */
+@media (max-width: 700px) {
+  :root { --t-md: 15px; --s-1: var(--p-raised); --s-2: var(--p-raised2); --s-3: var(--p-raised3); }
+  /* a sheet sits a step up from the page, so everything on it does too: a box to type in stays a box you can see */
+  [data-sheet-body] { --p-surface: var(--s-1); --p-raised: var(--s-2); --p-raised2: var(--s-3); }
+  /* the app is the page: nothing behind it to pull, bounce or refresh by accident, and it stops at what you can see */
+  html, body { overflow: hidden; overscroll-behavior: none; -webkit-text-size-adjust: 100%; }
+  #root { height: var(--app, 100dvh); }
+  /* an iPhone zooms the whole page in when a box you type in is under 16px, and never zooms back out */
+  input:not([type="checkbox"], [type="radio"], [type="range"], [data-big]), textarea:not([data-big]), select { font-size: 16px !important; }
+  /* no wait for a second tap, and holding a button doesn't select its words */
+  button, a, [role="button"], [role="tab"], [role="option"], [role="menuitem"], [role="menuitemradio"], label, summary { touch-action: manipulation; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  /* a sheet taller than the screen scrolls; the things on it never get squashed to fit */
+  [data-sheet-body] > * { flex-shrink: 0; }
+  /* a control drawn small still takes a full thumb: 44px, or up to its neighbour (data-hit) */
+  [data-hit] { position: relative; }
+  [data-hit]::after { content: ''; position: absolute; inset: 50% auto auto 50%; width: max(100%, 44px); height: max(100%, 44px); transform: translate(-50%, -50%); }
+  /* the tabs and pinned bars step aside while you type, so the words and the keyboard have the screen */
+  html[data-kb] [data-kb-hide] { display: none !important; }
+  *::-webkit-scrollbar { display: none; }
+  * { scrollbar-width: none; }
+  /* a phone's bars and group names have their own line, so its lists don't fade at the edge as well */
+  .edge::before, .edge::after { display: none; }
+}

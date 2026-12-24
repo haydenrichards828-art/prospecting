@@ -4,8 +4,18 @@
 <!-- Which sites the app may load code from and send data to (13 Dec). Anything else is refused, so a stray script cannot send the sign in token away. Adding a new outside service means adding its address here. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://unpkg.com https://cdn.jsdelivr.net https://cdn.sheetjs.com; worker-src 'self' blob:; child-src 'self' blob:; style-src 'self' 'unsafe-inline' https://unpkg.com https://cdn.jsdelivr.net; font-src 'self' data: https://unpkg.com https://cdn.jsdelivr.net https://tiles.openfreemap.org; img-src 'self' data: blob: https://propertyimages.stepps.net https://cdn.dignam.com.au https://www.dignam.com.au https://hywtghpfhhvbygunokca.supabase.co https://maps.six.nsw.gov.au https://tile.openstreetmap.org https://server.arcgisonline.com https://tiles.openfreemap.org https://mapprod3.environment.nsw.gov.au https://portal.spatial.nsw.gov.au; connect-src 'self' https://hywtghpfhhvbygunokca.supabase.co wss://hywtghpfhhvbygunokca.supabase.co https://maps.six.nsw.gov.au https://tiles.openfreemap.org https://tile.openstreetmap.org https://server.arcgisonline.com https://routing.openstreetmap.de https://mapprod3.environment.nsw.gov.au https://portal.spatial.nsw.gov.au https://www.dignam.com.au https://unpkg.com https://cdn.jsdelivr.net https://cdn.sheetjs.com; media-src 'self' blob: data: https://hywtghpfhhvbygunokca.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- resizes-content: Android makes the page shorter when the keyboard opens, so what you type in stays in view (iPhones are done in ui/stack.ts) -->
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>Prospect</title>
+<!-- on a home screen it opens full screen with its own icon, and the page runs under the clock (docs/design/phone.md) -->
+<meta name="theme-color" content="#0c0c0c">
+<link rel="manifest" href="../manifest.webmanifest" vite-ignore>
+<link rel="icon" href="../icon-192.png" vite-ignore>
+<link rel="apple-touch-icon" href="../icon-192.png" vite-ignore>
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Prospect">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>html,body{margin:0;background:#0c0c0c}#boot{position:fixed;inset:0;display:flex}#boot i{width:216px;background:#151515}@media (max-width:700px){#boot i{display:none}}</style>
 </head>
 <body><div id="root"><div id="boot"><i></i></div></div><script type="module" src="./src/main.tsx"></script></body>

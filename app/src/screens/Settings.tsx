@@ -5,6 +5,8 @@
 import { cachedRead, readNow } from '../reads';
 import { wipe } from '../sync';
 import { edge } from '../ui/motion';
+import { PhonePage } from '../ui/phone';
+import { useNarrow } from '../ui/stack';
 import * as stylex from '@stylexjs/stylex';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { color, size, space } from '../tokens.stylex';
@@ -39,7 +41,7 @@ export const Sec = ({ title, children }: { title: string; children: ReactNode })
 
 type Open = '' | 'import' | 'targets' | 'return' | 'health' | 'removed' | 'tpl' | 'sheets' | 'pw' | 'phone' | 'mac' | 'when' | 'groups' | 'id4me' | 'calls';
 export function SettingsScreen({ onGo }: { onGo: (to: 'booked' | 'scheduled') => void }) {
-  const ch = useCallHistory(), c = useCalls(), [open, setOpen] = useState<Open>(''), [ad, setAd] = useState(autodial()), [askNode, ask] = useAsk();
+  const narrow = useNarrow(), ch = useCallHistory(), c = useCalls(), [open, setOpen] = useState<Open>(''), [ad, setAd] = useState(autodial()), [askNode, ask] = useAsk();
   const [pg, setPg] = useState(''), [ov, setOv] = useState<Raw | null>(() => readNow<Raw>('overview') || null), [tpl, setTpl] = useState<Raw[] | null>(() => readNow<Raw>('templates')?.rows || null), [srv, setSrv] = useState<Raw | null>(box.srv), [int, setInt] = useState<Raw | null>(INT.x);
   const loadTpl = () => (isDemo() ? Promise.resolve({ rows: DEMO_TPL }) : cachedRead<Raw>('templates', () => send('templates', {}))).then(t => setTpl(t.rows || [])).catch(() => setTpl(x => x || []));
   useEffect(() => { refreshCalls(); loadTpl();
@@ -64,7 +66,7 @@ export function SettingsScreen({ onGo }: { onGo: (to: 'booked' | 'scheduled') =>
   const sheets = <>
     {open === 'phone' && <PhoneSetup onClose={() => { close(); if (!isDemo()) ib('load').then(d => { box.srv = d; setSrv(d); }).catch(() => {}); }} />}
     {open === 'mac' && <MacSetup onClose={close} />}</>;
-  if (pg === 'int') return <><IntegrationsPage onBack={() => setPg('')} onPhone={() => setOpen('phone')} onMac={() => setOpen('mac')} leads={INT.leads} />{sheets}</>;
+  if (pg === 'int' && !narrow) return <><IntegrationsPage onBack={() => setPg('')} onPhone={() => setOpen('phone')} onMac={() => setOpen('mac')} leads={INT.leads} />{sheets}</>;
   return <div {...edge(stylex.props(k.page))}>
     {pend && <div {...stylex.props(k.ver)}><span {...stylex.props(k.tile, k.accent)}><Icon name="trend" /></span><span {...stylex.props(k.grow)}><b>A better call order is ready</b><span {...stylex.props(k.dim, k.block)}>{weightsPlain(pend)}</span></span>
       <button {...stylex.props(k.btn)} onClick={() => vote(false)}>Not now</button><button {...stylex.props(k.btn, k.btnBlue)} onClick={() => vote(true)}>Use it</button></div>}
@@ -115,6 +117,7 @@ export function SettingsScreen({ onGo }: { onGo: (to: 'booked' | 'scheduled') =>
     {open === 'id4me' && <Id4meSheet onClose={close} />}
     {open === 'calls' && <CallHistorySheet onClose={close} />}
     {open === 'pw' && <PasswordSheet onClose={close} />}
+    {pg === 'int' && <PhonePage title="Integrations" label="Integrations" onBack={() => setPg('')}><IntegrationsPage bare onBack={() => setPg('')} onPhone={() => setOpen('phone')} onMac={() => setOpen('mac')} leads={INT.leads} /></PhonePage>}
     {sheets}
     {open === 'when' && <WhenSheet onClose={close} />}
     {open === 'groups' && <GroupsSheet onClose={close} />}
@@ -255,15 +258,18 @@ function PasswordSheet({ onClose }: { onClose: () => void }) {
 }
 
 export const k = stylex.create({
-  page: { '--eg': space.s4, display: 'flex', flexDirection: 'column', gap: space.s4, height: '100%', minHeight: 0, overflowY: 'auto', paddingBottom: space.s5 },
-  cols: { display: 'flex', flexDirection: 'column', gap: space.s4 },
-  col: { display: 'flex', flexDirection: 'column', gap: space.s4 },
-  sec: { display: 'flex', flexDirection: 'column', gap: '2px' },
-  sh: { margin: 0, height: '28px', display: 'flex', alignItems: 'center', paddingInline: space.s4, fontSize: size.xs, fontWeight: 600, color: color.text3 },
-  row: { display: 'flex', alignItems: 'center', gap: space.s4, width: '100%', minHeight: '52px', paddingInline: space.s4, borderWidth: 0, backgroundColor: { default: color.surface, ':hover': color.hover }, color: color.text1, textAlign: 'left', cursor: 'pointer', fontFamily: 'inherit', fontSize: size.md },
-  tile: { width: '32px', height: '32px', display: 'grid', placeItems: 'center', flexShrink: 0, backgroundColor: color.raised },
+  page: { '--eg': space.s4, display: 'flex', flexDirection: 'column', gap: { default: space.s4, '@media (max-width: 700px)': 0 }, height: '100%', minHeight: 0, overflowY: 'auto', paddingBottom: space.s5 },
+  cols: { display: 'flex', flexDirection: 'column', gap: { default: space.s4, '@media (max-width: 700px)': 0 } },
+  col: { display: 'flex', flexDirection: 'column', gap: { default: space.s4, '@media (max-width: 700px)': 0 } },
+  sec: { display: 'flex', flexDirection: 'column', gap: { default: '2px', '@media (max-width: 700px)': 0 } },
+  sh: { margin: 0, height: { default: '28px', '@media (max-width: 700px)': '36px' }, position: { default: null, '@media (max-width: 700px)': 'sticky' }, top: 0, zIndex: { default: null, '@media (max-width: 700px)': 2 }, backgroundColor: { default: null, '@media (max-width: 700px)': color.surface }, display: 'flex', alignItems: 'center', paddingInline: { default: space.s4, '@media (max-width: 700px)': space.s5 }, fontSize: { default: size.xs, '@media (max-width: 700px)': size.sm }, fontWeight: 600, color: { default: color.text3, '@media (max-width: 700px)': color.text1 } },
+  // phones: flat rows with a line between them, the icon on its own (docs/design/phone.md)
+  row: { display: 'flex', alignItems: 'center', gap: space.s4, flexShrink: 0, minHeight: '52px', borderWidth: 0, color: color.text1, textAlign: 'left', cursor: 'pointer', fontFamily: 'inherit', fontSize: size.md,
+    width: { default: '100%', '@media (max-width: 700px)': 'calc(100% + 2 * var(--sheet-pad, 0px))' }, marginInline: { default: 0, '@media (max-width: 700px)': 'calc(-1 * var(--sheet-pad, 0px))' }, paddingInline: { default: space.s4, '@media (max-width: 700px)': space.s5 },
+    backgroundColor: { default: color.surface, ':hover': color.hover, '@media (max-width: 700px)': { default: 'transparent', ':hover': color.hover } }, boxShadow: { default: 'none', '@media (max-width: 700px)': `inset 0 -1px 0 ${color.line}` } },
+  tile: { width: { default: '32px', '@media (max-width: 700px)': '24px' }, height: '32px', display: 'grid', placeItems: 'center', flexShrink: 0, backgroundColor: { default: color.raised, '@media (max-width: 700px)': 'transparent' } },
   later: { color: color.laterText }, bad: { color: color.badText }, win: { color: color.winText }, accent: { color: color.accentText }, lead: { color: color.leadText }, done: { color: color.doneText }, grey: { color: color.text2 }, warn: { color: color.warnText }, none: { color: color.text3 },
-  label: { flexGrow: 1, minWidth: 0, fontWeight: 600 },
+  label: { flexGrow: 1, minWidth: 0, fontWeight: { default: 600, '@media (max-width: 700px)': 500 } },
   val: { display: 'flex', alignItems: 'center', gap: space.s2, color: color.text2, fontSize: size.sm, flexShrink: 0 },
   sw: { position: 'relative', width: '44px', height: '26px', borderRadius: '13px', backgroundColor: color.raised2, flexShrink: 0, transition: 'background-color 150ms ease-out' },
   swOn: { backgroundColor: color.accent },
@@ -272,7 +278,7 @@ export const k = stylex.create({
   ver: { display: 'flex', alignItems: 'center', gap: space.s4, padding: space.s4, backgroundColor: color.surface, boxShadow: `inset 3px 0 0 ${color.accent}` },
   grow: { flexGrow: 1 }, min: { minWidth: 0 }, block: { display: 'block' }, ell: { whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' },
   dim: { color: color.text2, fontSize: size.sm }, xs: { fontSize: size.xs, opacity: 0.8 },
-  btn: { height: '40px', paddingInline: space.s4, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: space.s2, borderWidth: 0, backgroundColor: { default: color.raised2, ':hover': color.raised3 }, color: color.text1, fontSize: size.sm, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit', flexShrink: 0 },
+  btn: { height: { default: '40px', '@media (max-width: 700px)': '44px' }, paddingInline: space.s4, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: space.s2, borderWidth: 0, backgroundColor: { default: color.raised2, ':hover': color.raised3 }, color: color.text1, fontSize: size.sm, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit', flexShrink: 0 },
   btnBlue: { backgroundColor: { default: color.accent, ':hover': color.accentHover }, color: color.onColour },
   btnRed: { backgroundColor: { default: color.bad, ':hover': color.bad }, color: color.onColour },
   flex: { flex: '1 1 0' },
@@ -284,8 +290,8 @@ export const k = stylex.create({
   days: { width: '84px', textAlign: 'right' },
   dayRow: { display: 'flex', alignItems: 'center', gap: space.s3, minHeight: '44px', paddingLeft: space.s4, paddingRight: space.s4, backgroundColor: color.surface, fontSize: size.md },
   fills: { display: 'flex', flexWrap: 'wrap', gap: '2px' },
-  chip: { height: '32px', paddingInline: space.s3, display: 'inline-flex', alignItems: 'center', gap: space.s1, borderWidth: 0, backgroundColor: { default: color.raised2, ':hover': color.raised3 }, color: color.text1, fontSize: size.sm, cursor: 'pointer', fontFamily: 'inherit' },
-  list: { '--eg': '2px', display: 'flex', flexDirection: 'column', gap: '2px', maxHeight: '60vh', overflowY: 'auto' },
+  chip: { height: { default: '32px', '@media (max-width: 700px)': '40px' }, paddingInline: space.s3, display: 'inline-flex', alignItems: 'center', gap: space.s1, borderWidth: 0, backgroundColor: { default: color.raised2, ':hover': color.raised3 }, color: color.text1, fontSize: size.sm, cursor: 'pointer', fontFamily: 'inherit' },
+  list: { '--eg': '2px', display: 'flex', flexDirection: 'column', gap: '2px', maxHeight: { default: '60vh', '@media (max-width: 700px)': 'none' }, overflowY: { default: 'auto', '@media (max-width: 700px)': 'visible' } },
   item: { display: 'flex', alignItems: 'center', gap: space.s3, padding: space.s3, paddingLeft: space.s4, backgroundColor: color.surface },
   hs: { display: 'flex', alignItems: 'center', gap: space.s4, padding: space.s4, color: color.onColour, fontSize: size.sm },
   hsOk: { backgroundColor: color.win }, hsFix: { backgroundColor: color.later }, hsStop: { backgroundColor: color.bad },

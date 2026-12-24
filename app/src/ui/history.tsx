@@ -14,7 +14,7 @@ export function useHistKind() {
 }
 export const HistFilter = ({ k, set, noNotes }: { k: HistKind; set: (v: HistKind) => void; noNotes?: boolean }) =>
   <span {...stylex.props(h.seg)} role="group" aria-label="Show">{([['all', 'All'], ['calls', 'Calls'], ...(noNotes ? [] : [['notes', 'Notes']]), ['sales', 'Sales']] as [HistKind, string][]).map(([v, l]) =>
-    <button key={v} type="button" {...stylex.props(h.b, k === v && h.on)} aria-pressed={k === v} onClick={() => set(v)}>{l}</button>)}</span>;
+    <button key={v} type="button" data-hit="" {...stylex.props(h.b, k === v && h.on)} aria-pressed={k === v} onClick={() => set(v)}>{l}</button>)}</span>;
 
 const T: Record<string, [string, string]> = { nothing: [color.nothing, color.nothingText], bad: [color.bad, color.badText], later: [color.later, color.laterText], lead: [color.lead, color.leadText], win: [color.win, color.winText] };
 export function callExtras(r: Raw | null | undefined): Extra[] {
@@ -48,7 +48,7 @@ const h = stylex.create({
   val: { marginLeft: 'auto', fontSize: size.md, color: color.text1 },
   sub: { fontSize: size.sm, color: color.text2 }, up: { color: color.winText }, down: { color: color.badText },
   seg: { display: 'inline-flex', gap: '2px' },
-  b: { height: '24px', paddingInline: space.s3, borderWidth: 0, backgroundColor: { default: color.raised, ':hover': color.raised2 }, color: color.text2, fontSize: size.xs, fontWeight: 600, fontFamily: 'inherit', cursor: 'pointer' },
+  b: { minWidth: { default: null, '@media (max-width: 700px)': '44px' }, height: { default: '24px', '@media (max-width: 700px)': '30px' }, paddingInline: { default: space.s3, '@media (max-width: 700px)': '10px' }, borderWidth: 0, backgroundColor: { default: color.raised, ':hover': color.raised2 }, color: color.text2, fontSize: size.xs, fontWeight: 600, fontFamily: 'inherit', cursor: 'pointer' },
   on: { backgroundColor: { default: color.accent, ':hover': color.accent }, color: color.onColour },
   ev: { display: 'flex', flexDirection: 'column', gap: space.s1, paddingBlock: space.s3, paddingInline: space.s4, paddingRight: space.s5, backgroundColor: color.surface },
   edge: (c: string) => ({ boxShadow: `inset 3px 0 0 ${c}` }),

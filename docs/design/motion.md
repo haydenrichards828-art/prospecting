@@ -20,6 +20,7 @@ information.) Something done a hundred times a day needs a better reason than so
 | Menu, picker closes | Draws back towards its button while still solid, then dissolves. Opened again halfway, it turns round | spring 2500, 100 |
 | Menu gets shorter or longer as you type in it | Its box glides to the new height; the rows are already right | spring 20000, 500 |
 | Pop up in the middle | 98% to 100% with a fade, and back | 200ms |
+| A page on a phone | Slides in from the right and follows your finger back out | 280ms in, 220ms out |
 | Pop up on a phone | Comes up from the bottom edge, follows your finger, closes when pulled down | 200ms |
 | Sidebar folds or opens | Icons stay exactly still, words fade, everything moves on one spring | spring 420, 38 |
 | Panel beside the page (a person from Stock) | The page moves over with it, as one piece | spring 1000, 40, mass .1 |
@@ -40,7 +41,7 @@ The springs are Linear's own numbers, read out of Linear. How close we are is sc
 
 ## What never moves
 
-Opening or changing page. Opening a person, or stepping to the next. Logging a call. Numbers going up. A new sort. Icons
+On a computer: opening or changing page (a phone slides them, because the slide shows that a swipe goes back: docs/design/phone.md). Everywhere: Opening a person, or stepping to the next. Logging a call. Numbers going up. A new sort. Icons
 under the pointer. Details that load a moment after a page opens: they are simply there.
 
 `tools/micro_check.js` (step 17c of `tools/check.sh`) opens every screen and fails if any of these move.

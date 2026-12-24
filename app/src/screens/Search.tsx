@@ -1,10 +1,13 @@
 // Search results (index.html runSearch, openSearchProp, searchMakeLead; js/09 addMissing7). One list, the exact home
 // first, each home once: leads, people on the call list, every home in the address book, Dignam listings.
 import { edge } from '../ui/motion';
+import { PRow } from '../ui/phone';
+import { useNarrow } from '../ui/stack';
 import * as stylex from '@stylexjs/stylex';
 import { useEffect, useRef, useState } from 'react';
 import { color, size, space } from '../tokens.stylex';
 import { Icon, Sheet } from '../ui/parts';
+import { useBoards } from '../tasks/store';
 import { isDemo, send, toast, type Raw, type LeadStore } from '../live';
 import { useCalls, tell } from '../calls/store';
 import { LABEL, fmtPh, telTyped } from '../calls/logic';
@@ -25,10 +28,10 @@ export function SearchBox({ q, setQ }: { q: string; setQ: (v: string) => void })
     onFocus={() => checkBook()} onChange={e => setQ(e.target.value)} onKeyDown={e => { if (e.key === 'Escape') { setQ(''); (e.target as HTMLInputElement).blur(); } }} {...stylex.props(s.in)} /></label>;
 }
 
-export function SearchResults({ q, store, onLead, onListing }: { q: string; store: LeadStore; onLead: (id: number) => void; onListing: (id: number) => void }) {
+export function SearchResults({ q, store, onLead, onListing, onTask }: { q: string; store: LeadStore; onLead: (id: number) => void; onListing: (id: number) => void; onTask: (flow: number, step: string) => void }) {
   const c = useCalls(), [res, setRes] = useState<Res | null>(null), [sheet, setSheet] = useState<Raw | null>(null), [err, setErr] = useState('');
   const leads: Raw[] = isDemo() ? (store.data || []).map(l => ({ id: l.id, name: l.name, phone: l.phone, address: l.address, suburb: l.suburb, status: l.stage })) : store.all();
-  const listings: Raw[] = store.listings;
+  const listings: Raw[] = store.listings, narrow = useNarrow(), boards = useBoards();
   useEffect(() => { const qq = q.trim(); if (!qq) return; if (isDemo()) demoBook(c.rows); setErr('');
     const key = qq.toLowerCase(); let pre = cache.get(key); if (!pre) pre = localRes(qq, leads, listings); setRes(pre);
     if (isDemo() || cache.has(key)) return;
@@ -58,7 +61,16 @@ export function SearchResults({ q, store, onLead, onListing }: { q: string; stor
   calls.forEach(r => { if (once(r.property_id, r.street_address, r.suburb)) out.push(callRow(r)); });
   r2.props.filter(p => !calls.some(x => x.property_id === p.id)).forEach(p => { if (once(p.id, p.street_address, p.suburb)) out.push(propRow(p)); });
   r2.listings.forEach(t => out.push({ k: 't' + t.id, title: t.address, sub: [t.suburb, t.price_text].filter(Boolean).join(' · '), tag: 'Listing', go: () => onListing(t.id) }));
+  // phones: Tasks has no search of its own there, so its tasks are found here too
+  if (narrow) boards.flows.filter(f => f.status === 'running').forEach(f => f.steps.forEach(x => { if (x.state !== 'done' && x.state !== 'skipped' && sHit(words, sHay(x.name, f.address, f.name))) out.push({ k: 'w' + f.id + x.id, title: x.name, sub: f.address || (f.steps.length > 1 ? f.name : ''), tag: 'Task', go: () => onTask(f.id, x.id) }); }));
   const miss = AR && !AR.exact ? AR : null;
+  if (narrow) return <div {...stylex.props(s.listN)}>
+    {miss && <PRow edge="var(--p-accent)" name={miss.label + (miss.suburb ? ', ' + miss.suburb : '')} sub="Not on file. Add them" chev onClick={() => openAdd({ kind: 'lead', fill: { addr: miss.label, suburb: miss.suburb } })} />}
+    {!out.length && !miss && <div {...stylex.props(s.note)}>Nothing found</div>}
+    {out.map(x => <PRow key={x.k} name={x.title} sub={x.sub} right={x.tag} onClick={x.go} />)}
+    {res.props.length >= 30 && <div {...stylex.props(s.note)}>Type more to narrow it down</div>}
+    {sheet && <PropSheet x={sheet} onClose={() => setSheet(null)} onLead={id => { setSheet(null); store.refresh(); onLead(id); }} />}
+  </div>;
   return <div {...edge(stylex.props(s.list))}>
     {miss && <button {...stylex.props(s.row, s.miss)} onClick={() => openAdd({ kind: 'lead', fill: { addr: miss.label, suburb: miss.suburb } })}><span {...stylex.props(s.tile)}><Icon name="plus" /></span><span {...stylex.props(s.tx)}><b>{miss.label}{miss.suburb ? ', ' + miss.suburb : ''}</b><span {...stylex.props(s.dim)}>Not on file. Add them</span></span></button>}
     {!out.length && !miss && <div {...stylex.props(s.note)}>Nothing found</div>}
@@ -112,7 +124,8 @@ function PropSheet({ x, onClose, onLead }: { x: Raw; onClose: () => void; onLead
 }
 
 const s = stylex.create({
-  box: { display: 'flex', alignItems: 'center', gap: space.s3, height: '32px', width: '220px', paddingInline: space.s4, backgroundColor: color.surface, color: color.text3 },
+  listN: { height: '100%', overflowY: 'auto', overscrollBehaviorY: 'contain' },
+  box: { display: 'flex', alignItems: 'center', gap: space.s3, height: { default: '32px', '@media (max-width: 700px)': '44px' }, width: { default: '220px', '@media (max-width: 700px)': '100%' }, flexGrow: { default: null, '@media (max-width: 700px)': 1 }, paddingInline: space.s4, backgroundColor: color.surface, color: color.text3 },
   in: { flexGrow: 1, minWidth: 0, height: '100%', borderWidth: 0, outline: 'none', backgroundColor: 'transparent', color: color.text1, fontSize: size.sm, fontFamily: 'inherit' },
   list: { '--eg': '2px', display: 'flex', flexDirection: 'column', gap: '2px', height: '100%', overflowY: 'auto' },
   row: { display: 'flex', alignItems: 'center', gap: space.s4, minHeight: '56px', paddingInline: space.s5, borderWidth: 0, backgroundColor: { default: color.surface, ':hover': color.hover }, color: color.text1, textAlign: 'left', cursor: 'pointer', fontFamily: 'inherit', flexShrink: 0 },

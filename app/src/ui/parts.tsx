@@ -9,6 +9,10 @@ import { color, size, space, radius, box } from '../tokens.stylex';
 import { ICONS } from './icons';
 import { fmtPh } from '../phone';
 import { Menu as BMenu } from '@base-ui/react/menu';
+import { useLayer, useNarrow } from './stack';
+import { flushSync } from 'react-dom';
+import { BottomSheet, BarButton, Dots, InBar, InFoot, PGroup, PhoneMenu, PhonePage, PRow, useNameInBar } from './phone';
+export { useNarrow } from './stack';
 // stylex reads these from this file (it can't follow plain constants imported from elsewhere); same values as ui/motion.ts
 const MOVE = '@media (prefers-reduced-motion: no-preference)', EASE = 'cubic-bezier(0.23, 1, 0.32, 1)', FOLD_SIDE = 'linear(0, .005 1.6%, .022 3.4%, .049 5.3%, .09 7.5%, .174 11.3%, .377 19.4%, .467 23.1%, .556 27.2%, .63 30.9%, .689 34.4%, .741 37.8%, .79 41.6%, .831 45.3%, .872 50%, .907 55%, .935 60.3%, .957 66.3%, .973 72.5%, .985 79.7%, 1)';   // FOLD_SIDE is Linear's sidebar spring (420, 38)
 
@@ -91,39 +95,51 @@ const f = stylex.create({
   search: { display: 'flex', alignItems: 'center', gap: space.s3, height: '32px', width: '220px', paddingInline: space.s4, borderRadius: radius.control, backgroundColor: color.surface, color: color.text3, fontSize: size.sm },
   addBtn: { width: '32px', height: '32px', display: 'grid', placeItems: 'center', borderRadius: radius.control, borderWidth: 0, backgroundColor: { default: color.accent, ':hover': color.accentHover }, color: color.onColour, cursor: 'pointer' },
   body: { flexGrow: 1, overflow: 'auto', minHeight: 0 },
+  // phones: a 52px bar (title 16px in, its buttons as plain icons), the screen, then the tabs. docs/design/phone.md
   appN: { display: 'flex', flexDirection: 'column', height: '100%', backgroundColor: color.bg, color: color.text1, fontSize: size.md },
   mainN: { flexGrow: 1 },
-  headN: { paddingInline: space.s3, gap: space.s2, height: '52px' },
-  titleN: { fontSize: size.xl, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', minWidth: 0 },
-  iconBtn: { width: '40px', height: '40px', display: 'grid', placeItems: 'center', flexShrink: 0, borderWidth: 0, backgroundColor: { default: color.surface, ':hover': color.hover }, color: color.text1, cursor: 'pointer' },
-  addN: { width: '40px', height: '40px', flexShrink: 0 },
-  cancel: { height: '40px', paddingInline: space.s3, borderWidth: 0, backgroundColor: 'transparent', color: color.accentText, fontFamily: 'inherit', fontSize: size.md, fontWeight: 600, cursor: 'pointer', flexShrink: 0 },
-  tabs: { display: 'flex', gap: '2px', flexShrink: 0, backgroundColor: color.side, paddingBottom: 'env(safe-area-inset-bottom)' },
-  tab: { flex: '1 1 0', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: space.s1, height: '58px', borderWidth: 0, backgroundColor: color.side, color: color.text3, fontFamily: 'inherit', fontSize: size.xs, fontWeight: 600, cursor: 'pointer' },
-  tabOn: { color: color.onColour, backgroundColor: color.accent },
+  headN: { display: 'flex', alignItems: 'center', flexShrink: 0, height: '52px', boxSizing: 'content-box', paddingTop: 'env(safe-area-inset-top)', paddingLeft: space.s5, paddingRight: '6px', backgroundColor: color.bg },
+  headBack: { paddingLeft: '4px' },
+  headLine: { borderBottomWidth: '1px', borderBottomStyle: 'solid', borderBottomColor: color.line },
+  titleN: { flexGrow: 1, margin: 0, fontSize: size.xl, fontWeight: 600, letterSpacing: '-0.02em', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', minWidth: 0 },
+  backN: { width: '44px', height: '44px', display: 'grid', placeItems: 'center', flexShrink: 0, padding: 0, borderWidth: 0, backgroundColor: 'transparent', color: color.text1, cursor: 'pointer' },
+  subN: { flexShrink: 0, borderBottomWidth: '1px', borderBottomStyle: 'solid', borderBottomColor: color.line },
+  findN: { flexGrow: 1, minWidth: 0, display: 'flex' },
+  cancel: { height: '44px', paddingInline: space.s4, borderWidth: 0, backgroundColor: 'transparent', color: color.accentText, fontFamily: 'inherit', fontSize: size.md, fontWeight: 600, cursor: 'pointer', flexShrink: 0 },
+  tabs: { display: 'flex', flexShrink: 0, backgroundColor: color.side, borderTopWidth: '1px', borderTopStyle: 'solid', borderTopColor: color.line, paddingBottom: 'env(safe-area-inset-bottom)', paddingInline: space.s2 },
+  tab: { flex: '1 1 0', minWidth: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '3px', height: '54px', padding: 0, borderWidth: 0, backgroundColor: 'transparent', color: color.text3, fontFamily: 'inherit', fontSize: size.xs, fontWeight: 500, cursor: 'pointer' },
+  tabOn: { color: color.text1, fontWeight: 600 },
+  tabIc: { position: 'relative', width: '48px', height: '26px', display: 'grid', placeItems: 'center' },
+  tabIcOn: { backgroundColor: color.accent, color: color.onColour },
+  tabN: { position: 'absolute', top: '-3px', left: 'calc(50% + 6px)', minWidth: '17px', height: '17px', paddingInline: '4px', boxSizing: 'border-box', borderRadius: '8px', display: 'grid', placeItems: 'center', backgroundColor: color.late, color: color.onColour, fontSize: '11px', fontWeight: 600, lineHeight: 1 },
   more: { display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0,1fr))', gap: '2px' },
-  mt: { display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: space.s2, height: '84px', borderWidth: 0, backgroundColor: { default: color.surface, ':hover': color.hover }, color: color.text1, fontFamily: 'inherit', fontSize: size.sm, fontWeight: 600, cursor: 'pointer', textAlign: 'center' },
+  mrow: { display: 'flex', alignItems: 'center', gap: space.s4, height: '48px', flexShrink: 0, paddingInline: space.s5, borderWidth: 0, backgroundColor: 'transparent', color: color.text2, fontFamily: 'inherit', fontSize: size.sm, fontWeight: 600, textAlign: 'left', cursor: 'pointer' },
+  mtOn: { backgroundColor: color.selected, color: color.selectedText },
+  mtIc: { display: 'flex', color: color.accentText }, mtIcOn: { color: color.selectedText },
+  mt: { display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: space.s3, height: '88px', borderWidth: 0, backgroundColor: { default: color.raised, ':hover': color.raised2 }, color: color.text1, fontFamily: 'inherit', fontSize: size.sm, fontWeight: 600, cursor: 'pointer', textAlign: 'center' },
 });
 
-// phones and narrow windows: the side bar becomes tabs along the bottom (as the current app), the person opens full screen
-const NARROW = '(max-width: 700px)';
-export function useNarrow() { const [n, set] = useState(() => matchMedia(NARROW).matches);
-  useEffect(() => { const m = matchMedia(NARROW), f = () => set(m.matches); m.addEventListener('change', f); return () => m.removeEventListener('change', f); }, []); return n; }
-export function Frame({ side, title, children, panel, actions, onBack, onAdd, addLabel = 'Add a person', search, bottom, searching, lead }: { side: ReactNode; title: string; children: ReactNode; panel?: ReactNode; actions?: ReactNode; lead?: ReactNode; onBack?: () => void; onAdd?: () => void; addLabel?: string; search?: ReactNode; bottom?: ReactNode; searching?: boolean }) {
+export function Frame({ side, title, children, panel, actions, sub, onBack, onAdd, addLabel = 'Add a person', search, bottom, searching, lead }: { side: ReactNode; title: string; children: ReactNode; panel?: ReactNode; actions?: ReactNode; sub?: ReactNode; lead?: ReactNode; onBack?: () => void; onAdd?: () => void; addLabel?: string; search?: ReactNode; bottom?: ReactNode; searching?: boolean }) {
   const narrow = useNarrow(), [find, setFind] = useState(false), open = find || !!searching, was = useRef(title);
   if (was.current !== title) { was.current = title; pageChanged(); }   // a panel that comes or goes with the page doesn't slide
   const [mini, setMiniS] = useState(() => { try { return localStorage.getItem('dp_mini') === '1'; } catch { return false; } });
-  const head = <header {...stylex.props(f.head, narrow && f.headN)}>
-    {narrow && open ? <><div {...stylex.props(f.grow)}>{search}</div><button {...stylex.props(f.cancel)} onClick={() => { setFind(false); (document.activeElement as HTMLElement)?.blur(); dispatchEvent(new Event('v2clearsearch')); }}>Cancel</button></>
-      : <>{lead}{onBack ? <h1 {...stylex.props(f.title, narrow && f.titleN)}><Back onClick={onBack} label={'Back: ' + title}>{title}</Back></h1> : <h1 {...stylex.props(f.title, narrow && f.titleN)}>{title}</h1>}
-      {actions}
-      {narrow ? <button {...stylex.props(f.iconBtn)} aria-label="Search everything" onClick={() => { setFind(true); setTimeout(() => (document.querySelector('input[aria-label="Search everything"]') as HTMLInputElement | null)?.focus(), 30); }}><Icon name="search" px={16} /></button>
-        : search || <div {...stylex.props(f.search)}><Icon name="search" px={14} />Search everything</div>}
-      <button {...stylex.props(f.addBtn, narrow && f.addN)} aria-label={addLabel} data-tip={addLabel} onClick={onAdd}><Icon name="plus" /></button></>}
-  </header>;
-  if (narrow) return <div {...stylex.props(f.appN)}>
-    <main {...stylex.props(f.main, f.mainN)}>{head}<div {...edge(stylex.props(f.body))}>{children}</div></main>
-    {bottom}{panel}</div>;
+  const shut = () => { setFind(false); (document.activeElement as HTMLElement)?.blur(); dispatchEvent(new Event('v2clearsearch')); };
+  useLayer(narrow && open, shut);   // the phone's back leaves the search
+  // focused in the same tap (flushSync), or an iPhone won't bring the keyboard up
+  if (narrow) { return <div {...stylex.props(f.appN)}>
+      <main {...stylex.props(f.main, f.mainN)}>
+        <header {...stylex.props(f.headN, !!onBack && !open && f.headBack, (!sub || open) && f.headLine)}>
+          {open ? <><div {...stylex.props(f.findN)}>{search}</div><button {...stylex.props(f.cancel)} onClick={shut}>Cancel</button></>
+            : <>{onBack && <button {...stylex.props(f.backN)} aria-label={'Back: ' + title} onClick={onBack}><Icon name="back" px={22} /></button>}<h1 {...stylex.props(f.titleN)}>{title}</h1>{actions}
+              <BarButton icon="search" label="Search everything" onClick={() => { flushSync(() => setFind(true)); (document.querySelector('input[aria-label="Search everything"]') as HTMLInputElement | null)?.focus(); }} />
+              <BarButton icon="plus" px={22} label={addLabel} onClick={() => onAdd?.()} /></>}
+        </header>
+        {sub && !open && <div {...stylex.props(f.subN)}>{sub}</div>}
+        <div {...stylex.props(f.body)}>{children}</div></main>
+      {bottom}{panel}</div>; }
+  const head = <header {...stylex.props(f.head)}>{lead}{onBack ? <h1 {...stylex.props(f.title)}><Back onClick={onBack} label={'Back: ' + title}>{title}</Back></h1> : <h1 {...stylex.props(f.title)}>{title}</h1>}
+      {actions}{search || <div {...stylex.props(f.search)}><Icon name="search" px={14} />Search everything</div>}
+      <button {...stylex.props(f.addBtn)} aria-label={addLabel} data-tip={addLabel} onClick={onAdd}><Icon name="plus" /></button></header>;
   return <div {...stylex.props(f.app)}>
     <nav ref={flow} data-to={mini ? 48 : 216} {...stylex.props(f.side, mini && f.sideMini)}><Mini.Provider value={{ mini, setMini: (v: boolean) => { dispatchEvent(new CustomEvent('v2fold', { detail: v ? 168 : 0 })); setMiniS(v); try { localStorage.setItem('dp_mini', v ? '1' : ''); } catch { /* */ } } }}>{side}</Mini.Provider></nav>
     <main {...stylex.props(f.main)}>{head}<div {...edge(stylex.props(f.body))}>{children}</div></main>
@@ -131,10 +147,12 @@ export function Frame({ side, title, children, panel, actions, onBack, onAdd, ad
   </div>;
 }
 // the tabs along the bottom on a phone, and More with everything else as a grid of tiles
-export const BottomTabs = ({ items }: { items: { icon: string; label: string; on?: boolean; onClick: () => void }[] }) =>
-  <nav {...stylex.props(f.tabs)} aria-label="Pages">{items.map(x => <button key={x.label} {...stylex.props(f.tab, x.on && f.tabOn)} aria-current={x.on ? 'page' : undefined} onClick={x.onClick}><Icon name={x.icon} px={16} /><span>{x.label}</span></button>)}</nav>;
+export const BottomTabs = ({ items }: { items: { icon: string; label: string; on?: boolean; count?: number; onClick: () => void }[] }) =>
+  <nav {...stylex.props(f.tabs)} data-kb-hide="" aria-label="Pages">{items.map(x => <button key={x.label} {...stylex.props(f.tab, x.on && f.tabOn)} aria-current={x.on ? 'page' : undefined} onClick={x.onClick}><span {...stylex.props(f.tabIc, x.on && f.tabIcOn)}><Icon name={x.icon} px={20} />{!!x.count && <span {...stylex.props(f.tabN)} aria-label={`${x.count} need you`}>{x.count}</span>}</span><span>{x.label}</span></button>)}</nav>;
 export function MoreSheet({ items, onClose }: { items: { icon: string; label: string; on?: boolean; onClick: () => void }[]; onClose: () => void }) {
-  return <Sheet title="More" onClose={onClose}><div {...stylex.props(f.more)}>{items.map(x => <button key={x.label} {...stylex.props(f.mt, x.on && f.tabOn)} onClick={() => { onClose(); x.onClick(); }}><Icon name={x.icon} px={16} /><span>{x.label}</span></button>)}</div></Sheet>; }
+  const big = items.slice(0, 6), rest = items.slice(6);
+  return <Sheet title="More" onClose={onClose}><div {...stylex.props(f.more)}>{big.map(x => <button key={x.label} {...stylex.props(f.mt, x.on && f.mtOn)} onClick={() => { onClose(); x.onClick(); }}><span {...stylex.props(f.mtIc, x.on && f.mtIcOn)}><Icon name={x.icon} px={22} /></span><span>{x.label}</span></button>)}</div>
+    {rest.map(x => <button key={x.label} {...stylex.props(f.mrow)} onClick={() => { onClose(); x.onClick(); }}><Icon name={x.icon} px={18} />{x.label}</button>)}</Sheet>; }
 // the sidebar can fold to icons only (Hayden, 13 Dec); the button by the name folds and unfolds it
 const Mini = createContext<{ mini: boolean; setMini: (v: boolean) => void }>({ mini: false, setMini: () => {} });
 export const Brand = () => { const { mini } = useContext(Mini);
@@ -195,7 +213,7 @@ const l = stylex.create({
   late: { color: color.lateText },
 });
 export const ColHead = ({ cols }: { cols: string[] }) => <div {...stylex.props(l.cols, l.colHead)}>{cols.map(c => <span key={c}>{c}</span>)}</div>;
-export const GroupBar = ({ name, n, edge, hot, shut, onToggle }: { name: string; n: number; edge?: string; hot?: boolean; shut?: boolean; onToggle?: () => void }) =>
+export const GroupBar = ({ name, n, edge, hot, shut, onToggle }: { name: string; n: number; edge?: string; hot?: boolean; shut?: boolean; onToggle?: () => void }) => useNarrow() ? <PGroup name={name} n={n} edge={edge} shut={shut} onToggle={onToggle} /> :
   <button {...stylex.props(l.group, edge ? l.edge(edge) : null)} onClick={onToggle} aria-expanded={!shut}>{name}<span {...stylex.props(l.count, hot && l.countHot)}>{n}</span>
     {onToggle && <span {...stylex.props(l.chev, shut && l.chevShut)}><Icon name="down" /></span>}</button>;
 export const Row = ({ name, place, next, when, late, on, onClick }: { name: string; place: string; next: string; when?: string; late?: boolean; on?: boolean; onClick: () => void }) =>
@@ -209,7 +227,6 @@ const p = stylex.create({
   panel: { '--eg': '2px', position: 'relative', width: '460px', backgroundColor: color.bg, borderLeftWidth: '1px', borderLeftStyle: 'solid', borderLeftColor: color.line, overflow: 'auto', display: 'flex', flexDirection: 'column', gap: '2px' },
   popShade: { position: 'fixed', inset: 0, zIndex: 38, backgroundColor: color.shade },
   popBox: { position: 'fixed', zIndex: 39, top: 'var(--pop-t, 8vh)', left: 'var(--pop-l, 30vw)', right: 'var(--pop-r, 8vw)', bottom: 'var(--pop-b, 8vh)', width: 'auto', maxHeight: 'none', borderLeftWidth: 0 },
-  panelN: { position: 'fixed', inset: 0, width: '100%', zIndex: 40, backgroundColor: color.bg },
   edge: { position: 'absolute', left: 0, top: 0, bottom: 0, width: '6px', cursor: 'col-resize', zIndex: 5, backgroundColor: { default: 'transparent', ':hover': color.accent } },
   top: { paddingBlock: space.s5, paddingInline: space.s5, display: 'flex', flexDirection: 'column', gap: space.s2, backgroundColor: color.bg },
   nameRow: { display: 'flex', alignItems: 'center', gap: space.s3 },
@@ -232,12 +249,23 @@ const p = stylex.create({
   chip: { display: 'inline-flex', alignItems: 'center', gap: space.s3, height: '28px', paddingInline: space.s4, borderWidth: 0, borderRadius: radius.control, backgroundColor: { default: color.raised, ':hover': color.raised2 }, color: color.text2, fontSize: size.sm, cursor: 'pointer' },
   chipVal: { color: color.text1, fontWeight: 500 },
   callRow: { display: 'grid', gridTemplateColumns: '1fr 44px', gap: space.s1, marginTop: space.s4 },
+  topN: { display: 'flex', flexDirection: 'column', paddingInline: space.s5, paddingTop: '2px', paddingBottom: space.s3, flexShrink: 0 },
+  nameN: { margin: 0, fontSize: '22px', fontWeight: 600, letterSpacing: '-0.02em', lineHeight: 1.2, overflowWrap: 'anywhere' },
+  whereN: { display: 'flex', flexDirection: 'column', gap: '2px', marginTop: '6px', color: color.text2, fontSize: size.md },
+  tagsN: { display: 'flex', flexWrap: 'wrap', columnGap: '6px', rowGap: '12px', marginTop: space.s4 },
+  tagN: { display: 'inline-flex', alignItems: 'center', gap: '7px', height: '30px', paddingInline: '10px', borderWidth: 0, backgroundColor: color.raised, color: color.text1, fontFamily: 'inherit', fontSize: size.sm, fontWeight: 500, whiteSpace: 'nowrap', cursor: 'pointer' },
+  tagAddN: { width: '30px', paddingInline: 0, justifyContent: 'center', color: color.text2 }, dotN: { width: '6px', height: '6px' },
+  chipsN: { display: 'grid', gridAutoFlow: 'column', gridAutoColumns: 'minmax(0,1fr)', gap: '2px', marginTop: space.s4 },
+  chipN: { display: 'flex', alignItems: 'center', gap: space.s4, minWidth: 0, height: '52px', paddingInline: space.s4, borderWidth: 0, backgroundColor: color.surface, color: color.text1, fontFamily: 'inherit', textAlign: 'left', cursor: 'pointer' },
+  chipIc: { display: 'flex', flexShrink: 0, color: color.text3 }, chipW: { minWidth: 0, display: 'flex', flexDirection: 'column', gap: '1px' }, chipL: { fontSize: size.xs, color: color.text3 }, chipV: { fontSize: size.sm, fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' },
+  footN: { display: 'grid', gridTemplateColumns: 'minmax(0,1fr) 56px', gap: '2px', paddingInline: space.s5, paddingBlock: space.s3 },
+  callN: { height: '48px', fontSize: '16px' },
   call: { height: '44px', display: 'flex', alignItems: 'center', justifyContent: 'center', textDecoration: 'none', gap: space.s3, borderWidth: 0, borderRadius: 0, backgroundColor: { default: color.accent, ':hover': color.accentHover }, color: color.onColour, fontSize: size.md, fontWeight: 650, fontVariantNumeric: 'tabular-nums', cursor: 'pointer' },
   msg: { height: '44px', display: 'grid', placeItems: 'center', textDecoration: 'none', borderWidth: 0, borderRadius: radius.control, backgroundColor: { default: color.raised, ':hover': color.raised2 }, color: color.text1, cursor: 'pointer' },
   secTitleOn: { display: 'inline-flex', alignItems: 'center', gap: space.s3, color: color.text1, fontWeight: 600 },
   secTile: { width: '24px', height: '24px', display: 'grid', placeItems: 'center', color: color.onColour, flexShrink: 0 },
   st_lead: { backgroundColor: color.lead }, st_win: { backgroundColor: color.win }, st_later: { backgroundColor: color.later }, st_accent: { backgroundColor: color.accent }, st_nothing: { backgroundColor: color.nothing },
-  section: { paddingInline: space.s5, paddingBlock: space.s5, backgroundColor: color.bg, display: 'flex', flexDirection: 'column', gap: space.s3 },
+  section: { flexShrink: 0, paddingInline: space.s5, paddingBlock: { default: space.s5, '@media (max-width: 700px)': space.s4 }, backgroundColor: color.bg, display: 'flex', flexDirection: 'column', gap: space.s3 },
   secHead: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', height: '20px' },
   secTitle: { fontSize: size.sm, fontWeight: 600, color: color.text2 },
   secAside: { fontSize: size.xs, color: color.text3, display: 'flex', alignItems: 'center', gap: space.s2 },
@@ -246,12 +274,28 @@ const p = stylex.create({
   pipOn: { backgroundColor: color.winText },
   secBtn: { height: '24px', paddingInline: space.s3, borderWidth: 0, backgroundColor: { default: color.surface, ':hover': color.hover }, color: color.accentText, fontSize: size.xs, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' },
 });
+// on a phone the person's top bar steps through the list they were opened from; the app says where they are in it
+export const StepCtx = createContext<{ i: number; n: number; onGo: (k: number) => void } | null>(null);
 // a chip in the panel's top row (Follow up, Appraisal): label then value
-export const TopChip = ({ icon, label, value, onClick }: { icon: string; label: string; value: string; onClick: (el: HTMLElement) => void }) =>
+export const TopChip = ({ icon, label, value, onClick }: { icon: string; label: string; value: string; onClick: (el: HTMLElement) => void }) => useNarrow() ? <button {...stylex.props(p.chipN)} onClick={e => onClick(e.currentTarget)} aria-haspopup="dialog" aria-label={`${label}: ${value}`}><span {...stylex.props(p.chipIc)}><Icon name={icon} px={18} /></span><span {...stylex.props(p.chipW)}><span {...stylex.props(p.chipL)}>{label}</span><span {...stylex.props(p.chipV)}>{value}</span></span></button> :
   <button {...stylex.props(p.chip)} onClick={e => onClick(e.currentTarget)} aria-haspopup="dialog" aria-label={`${label}: ${value}`}>{label} <span {...stylex.props(p.chipVal)}>{value}</span></button>;
 export type TopActs = { onStatus?: (el: HTMLElement) => void; onRole?: (el: HTMLElement) => void; onFollowUp?: (el: HTMLElement) => void; onTag?: (el: HTMLElement) => void; onRemoveTag?: (t: string) => void; extra?: ReactNode };
 export function PanelTop({ name, role, status, statusColor, address, spoke, phone, followUp, tags, onClose, tools, acts = {}, noClose }: { name: string; role: string; status: string; statusColor: string; address: string; spoke: string; phone: string; followUp?: string; tags?: string[]; onClose: () => void; tools?: ReactNode; acts?: TopActs; noClose?: boolean }) {
-  const tel = phone.split(/\s*[,/;]\s*/)[0].replace(/[^\d+]/g, '');
+  const tel = phone.split(/\s*[,/;]\s*/)[0].replace(/[^\d+]/g, ''), narrow = useNarrow(), step = useContext(StepCtx), topRef = useRef<HTMLDivElement>(null), nameRef = useNameInBar(name);
+  useEffect(() => { topRef.current?.closest('[data-page-body]')?.scrollTo(0, 0); }, [step?.i]);
+  if (narrow) { const kind = role === 'Seller' ? 'seller' : role === 'Buyer' ? 'buyer' : role === 'Buying and selling' ? 'both' : 'plain';
+    return <div ref={topRef} {...stylex.props(p.topN)}>
+      <InBar>{step && step.n > 1 && step.i >= 0 && <><BarButton icon="upc" label="Previous person" disabled={step.i <= 0} onClick={() => step.onGo(step.i - 1)} /><BarButton icon="down" label="Next person" disabled={step.i >= step.n - 1} onClick={() => step.onGo(step.i + 1)} /></>}{tools}</InBar>
+      <h2 ref={nameRef} {...stylex.props(p.nameN)}>{name}</h2>
+      <div {...stylex.props(p.whereN)}>{address && <span>{address}</span>}{spoke && <span {...stylex.props(p.faint)}>{spoke}</span>}</div>
+      <div ref={flow} {...stylex.props(p.tagsN)}>
+        <button data-hit="" {...stylex.props(p.tagN)} onClick={e => acts.onStatus?.(e.currentTarget)} aria-haspopup="menu" aria-label={`Stage: ${status}. Change`}><i {...stylex.props(p.dot(statusColor))} />{status}</button>
+        <button data-hit="" {...stylex.props(p.tagN)} onClick={e => acts.onRole?.(e.currentTarget)} aria-haspopup="menu" aria-label={`Role: ${role}. Change`}><i {...stylex.props(g.dot, g[kind], p.dotN)} />{role}</button>
+        {(tags || []).map(t => <button key={t} data-hit="" {...stylex.props(p.tagN)} aria-label={`Tag ${t}. Change tags`} onClick={e => acts.onTag?.(e.currentTarget)}><i {...stylex.props(g.dot, g.own, p.dotN)} />{t}</button>)}
+        {acts.onTag && <button data-hit="" {...stylex.props(p.tagN, p.tagAddN)} onClick={e => acts.onTag?.(e.currentTarget)} aria-haspopup="dialog" aria-label="Add a tag"><Icon name="plus" px={14} /></button>}</div>
+      {(acts.onFollowUp || acts.extra) && <div {...stylex.props(p.chipsN)}>{acts.onFollowUp && <TopChip icon="clock" label="Follow up" value={followUp || 'Set a date'} onClick={acts.onFollowUp} />}{acts.extra}</div>}
+      <InFoot><div data-kb-hide="" {...stylex.props(p.footN)}><a {...stylex.props(p.call, p.callN)} href={tel ? `tel:${tel}` : undefined}><Icon name="phone" px={18} />{fmtPh(phone) || phone || 'No number'}</a><a {...stylex.props(p.msg, p.callN)} href={tel ? `sms:${tel}` : undefined} aria-label="Text them"><Icon name="msg" px={20} /></a></div></InFoot>
+    </div>; }
   return <div {...stylex.props(p.top)}>
     <div {...stylex.props(p.nameRow)}><h2 {...stylex.props(p.name)}>{name}</h2>{tools}{!noClose && <button {...stylex.props(p.close)} aria-label="Close" onClick={onClose}><Icon name="x" /></button>}</div>
     <div ref={flow} {...stylex.props(p.tags)}>
@@ -270,7 +314,7 @@ export function PanelTop({ name, role, status, statusColor, address, spoke, phon
 }
 // section headings like the dial screen's: a small solid colour tile with an icon, then a bold white title (Hayden, 14 Dec)
 const SEC_ICON: Record<string, [string, 'lead' | 'win' | 'later' | 'accent' | 'nothing']> = { Appraisal: ['house', 'win'], Listing: ['star', 'later'], Sale: ['tag', 'win'], 'What we know': ['user', 'lead'], Selling: ['tag', 'later'], Buying: ['house', 'win'],
-  Tasks: ['check', 'accent'], Notes: ['msg', 'nothing'], History: ['phone', 'accent'], 'Matching Dignam homes': ['house', 'later'], 'Their details': ['pencil', 'accent'] };
+  House: ['house', 'lead'], Tasks: ['check', 'accent'], Notes: ['msg', 'nothing'], History: ['phone', 'accent'], 'Matching Dignam homes': ['house', 'later'], 'Their details': ['pencil', 'accent'] };
 export const Section = ({ title, aside, children }: { title: string; aside?: ReactNode; children: ReactNode }) => { const ic = SEC_ICON[title];
   return <section ref={flow} {...stylex.props(p.section)}><div {...stylex.props(p.secHead)}><span {...stylex.props(p.secTitle, !!ic && p.secTitleOn)}>{ic && <i {...stylex.props(p.secTile, p['st_' + ic[1] as 'st_lead'])}><Icon name={ic[0]} px={14} /></i>}{title}</span>{aside && <span {...stylex.props(p.secAside)}>{aside}</span>}</div>{children}</section>; };
 // how many of the four facts are known: a row of small blocks filling in, then the count (Hayden's taste: progress as blocks)
@@ -288,7 +332,9 @@ export const toggleFull = () => { const m = innerWidth - SIDE; setSize({ full: !
 // On the Pipeline board a person opens in a centred box over the board, not a side panel (Hayden, 14 Dec: the side
 // panel takes too much room there). The board sets this; tapping outside or Escape closes it.
 export const PanelPop = createContext<null | (() => void)>(null);
-export function Panel({ children }: { children: ReactNode }) {
+// onClose, label: on a phone it is a page of its own (ui/phone.tsx), with back on the left
+export function Panel(q: { children: ReactNode; onClose: () => void; label: string }) { return useNarrow() ? <PhonePage label={q.label} onBack={q.onClose} line={false}>{q.children}</PhonePage> : <SidePanel>{q.children}</SidePanel>; }
+function SidePanel({ children }: { children: ReactNode }) {
   const pop = useContext(PanelPop);
   useEffect(() => { if (!pop) return; const k = (e: KeyboardEvent) => { if (e.key === 'Escape' && !(e.target as HTMLElement).closest?.('input,textarea,[role=dialog]')) pop(); }; addEventListener('keydown', k); return () => removeEventListener('keydown', k); }, [pop]);
   const sz = usePanelSize(), m = innerWidth - SIDE, part = Math.max(MIN, Math.min(sz.w, m - ROOM)), last = useRef(0);
@@ -298,7 +344,6 @@ export function Panel({ children }: { children: ReactNode }) {
     const mv = (ev: PointerEvent) => { const x = innerWidth - ev.clientX; setSize(x > m - ROOM ? { ...psz, full: true } : { w: Math.max(MIN, Math.round(x)), full: false }); };
     const up = () => { h.removeEventListener('pointermove', mv); h.removeEventListener('pointerup', up); h.removeEventListener('pointercancel', up); };
     h.addEventListener('pointermove', mv); h.addEventListener('pointerup', up); h.addEventListener('pointercancel', up); }
-  if (matchMedia('(max-width: 700px)').matches) return <aside ref={out.panel} {...edge(stylex.props(p.panel, p.panelN, mo.panel))}>{children}</aside>;
   if (pop) return <aside ref={out.panel} {...edge(stylex.props(p.panel, p.popBox, mo.panel))}>{children}</aside>;   // board: fills the room beside the tapped column (Hayden, 14 Dec, option C)
   return <aside ref={push} {...edge(stylex.props(p.panel))} style={{ width: sz.full ? m : part }}>
     <div {...stylex.props(p.edge)} role="separator" aria-orientation="vertical" aria-label="Resize lead panel" onPointerDown={drag} />{children}</aside>;
@@ -337,7 +382,7 @@ const r = stylex.create({
   bar: { display: 'flex', flexWrap: 'wrap', containerType: 'inline-size', gap: '2px', marginTop: '2px', borderBottomLeftRadius: radius.box, borderBottomRightRadius: radius.box, overflow: 'hidden' },
   alone: { marginTop: 0, borderRadius: radius.box },
   btn: { flex: { default: '1 1 auto', '@container (max-width: 420px)': '1 1 calc(50% - 1px)' }, minWidth: 0, height: '40px', paddingInline: space.s2, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: space.s2, borderWidth: 0, color: color.onColour, fontSize: size.sm, fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap', filter: { default: null, ':hover': 'brightness(1.15)' } },
-  tall: { flex: '1 1 0', height: '64px', flexDirection: 'column', gap: space.s2, fontSize: size.md, whiteSpace: 'normal', textAlign: 'center', lineHeight: 1.15, paddingInline: space.s2 },
+  tall: { flex: '1 1 0', height: '64px', flexDirection: 'column', gap: space.s2, fontSize: { default: size.md, '@media (max-width: 700px)': 'clamp(12px, 3.35vw, 13px)' }, whiteSpace: 'normal', textAlign: 'center', lineHeight: 1.15, paddingInline: space.s2 },
   nothing: { backgroundColor: color.nothing, '--ic': color.nothingText }, bad: { backgroundColor: color.bad, '--ic': color.badText }, later: { backgroundColor: color.later, '--ic': color.laterText },
   lead: { backgroundColor: color.lead, '--ic': color.leadText }, win: { backgroundColor: color.win, '--ic': color.winText }, none: { backgroundColor: color.none, '--ic': color.noneText },
   ic: { color: 'var(--ic)', display: 'flex' },
@@ -391,8 +436,9 @@ const hb = stylex.create({
   btn: { display: 'inline-flex', alignItems: 'center', gap: space.s3, height: '32px', paddingInline: space.s4, borderWidth: 0, borderRadius: radius.control, backgroundColor: { default: color.raised, ':hover': color.raised2 }, color: color.text1, fontSize: size.sm, fontWeight: 600, cursor: 'pointer', fontVariantNumeric: 'tabular-nums' },
   main: { backgroundColor: { default: color.accent, ':hover': color.accentHover }, color: color.onColour },
   n: { minWidth: '18px', height: '18px', display: 'grid', placeItems: 'center', backgroundColor: color.accent, color: color.onColour, fontSize: size.xs, fontWeight: 600 },
+  wrap: { position: 'relative', display: 'flex' }, on: { position: 'absolute', top: '10px', right: '9px', width: '7px', height: '7px', borderRadius: '50%', backgroundColor: color.accentText },
 });
-export const HeadButton = ({ icon, label, main, count, onClick }: { icon: string; label: string; main?: boolean; count?: number; onClick?: (el: HTMLElement) => void }) =>
+export const HeadButton = ({ icon, label, main, count, onClick }: { icon: string; label: string; main?: boolean; count?: number; onClick?: (el: HTMLElement) => void }) => useNarrow() ? <span {...stylex.props(hb.wrap)}><BarButton icon={icon} label={count ? `${label}, ${count} on` : label} on={!!count} onClick={el => onClick?.(el)} />{count ? <i {...stylex.props(hb.on)} /> : null}</span> :
   <button {...stylex.props(hb.btn, main && hb.main)} onClick={onClick ? e => onClick(e.currentTarget) : undefined}><Icon name={icon} px={14} />{label}{count ? <span {...stylex.props(hb.n)}>{count}</span> : null}</button>;
 
 // ---- a lead row: everything the current app shows (Hayden, 12 Dec: one line rows dropped the notes, tags and photo) ----
@@ -412,18 +458,21 @@ const lr = stylex.create({
   two: { display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden', lineHeight: 1.4 },
   meta: { color: color.text3, fontSize: size.xs, fontVariantNumeric: 'tabular-nums' },
   when: { color: color.text3, fontSize: size.xs, fontWeight: 600, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap', marginRight: space.s3 },
-  late: { color: color.lateText }, today: { color: color.accentText },
+  late: { color: color.lateText }, today: { color: color.accentText }, do: { color: color.text1 },
 });
 export type LeadRowData = { name: string; tag: TagKind; tagLabel: string; tags?: string[]; status?: string; send?: number; place: string; photo?: string; about?: string; meta: string;
   next: string; when?: string; tone?: 'late' | 'today'; noteAt?: string; note?: string };
-export const LeadHead = ({ wide }: { wide: boolean }) =>
+const leadDots = (d: LeadRowData): { kind: TagDot; label: string }[] => [{ kind: d.tag, label: d.tagLabel }, ...(d.status ? [{ kind: 'plain' as const, label: d.status }] : []), ...(d.send ? [{ kind: 'buyer' as const, label: d.send === 1 ? '1 home to send' : `${d.send} homes to send` }] : []), ...(d.tags || []).map(t => ({ kind: 'own' as const, label: t }))];
+export const LeadHead = ({ wide }: { wide: boolean }) => useNarrow() ? null :
   <div {...stylex.props(lr.cols, wide ? lr.four : lr.three, l.colHead)}><span>Lead</span>{wide && <span {...stylex.props(lr.hideN)}>About them</span>}<span>Next</span><span {...stylex.props(lr.hideN)}>Last note</span></div>;
-export const LeadRow = ({ d, edge, on, wide, onClick, row }: { d: LeadRowData; edge?: string; on?: boolean; wide: boolean; onClick: () => void; row?: string }) =>
+export const LeadRow = ({ d, edge, on, wide, onClick, row }: { d: LeadRowData; edge?: string; on?: boolean; wide: boolean; onClick: () => void; row?: string }) => useNarrow()
+  ? <PRow row={row} name={d.name} on={on} photo={d.photo} onClick={onClick} right={<>{d.when && <>{d.when} </>}<span {...stylex.props(lr.do)}>{d.next}</span></>} tone={d.tone === 'today' ? 'today' : undefined} sub={d.place}
+      end={<Dots items={leadDots(d)} />} /> :
   <button data-row={row} {...stylex.props(lr.cols, wide ? lr.four : lr.three, lr.row, edge ? l.edge(edge) : null, on && lr.on)} onClick={onClick}>
     <span {...stylex.props(lr.who)}>{d.photo && <img {...stylex.props(lr.photo)} src={d.photo} alt="" />}
       <span {...stylex.props(lr.stack)}><span {...stylex.props(lr.name)}>{d.name}</span>
         <span {...stylex.props(lr.dim)}>{d.place}</span>
-        <TagRow items={[{ kind: d.tag, label: d.tagLabel }, ...(d.status ? [{ kind: 'plain' as const, label: d.status }] : []), ...(d.send ? [{ kind: 'buyer' as const, label: d.send === 1 ? '1 home to send' : `${d.send} homes to send` }] : []), ...(d.tags || []).map(t => ({ kind: 'own' as const, label: t }))]} /></span></span>
+        <TagRow items={leadDots(d)} /></span></span>
     {wide && <span {...stylex.props(lr.stack, lr.hideN)}>{d.about && <span {...stylex.props(lr.two)}>{d.about}</span>}<span {...stylex.props(lr.meta)}>{d.meta}</span></span>}
     <span {...stylex.props(lr.stack)}><b>{d.next}</b>{d.when && <span {...stylex.props(lr.meta, d.tone === 'late' && lr.late, d.tone === 'today' && lr.today)}>{d.when}</span>}</span>
     <span {...stylex.props(lr.two, lr.hideN)}>{d.noteAt && <span {...stylex.props(lr.when)}>{d.noteAt}</span>}{d.note || ''}</span>
@@ -444,8 +493,8 @@ export const Empty = ({ line, action, onClick }: { line: string; action: string;
 //      with a coloured edge (Hayden's pick A, 12 Dec; no pills). Only what's filled in shows. ----
 const lb = stylex.create({
   price: { fontSize: size.xl, fontWeight: 600, letterSpacing: '-0.02em', fontVariantNumeric: 'tabular-nums' },
-  strip: { display: 'flex', gap: '2px' },
-  cellWide: { flexGrow: 0, flexShrink: 0, flexBasis: 'auto', paddingInline: space.s4 }, cellMid: { flexGrow: 0, flexShrink: 0, flexBasis: 'auto', paddingInline: space.s4 }, ic: { flexShrink: 0, display: 'flex', color: color.text2 },
+  strip: { display: 'flex', gap: '2px', flexWrap: { default: null, '@media (max-width: 700px)': 'wrap' } },
+  cellWide: { flexGrow: { default: 0, '@media (max-width: 700px)': 1 }, flexShrink: 0, flexBasis: { default: 'auto', '@media (max-width: 700px)': '100%' }, paddingInline: space.s4 }, cellMid: { flexGrow: { default: 0, '@media (max-width: 700px)': 1 }, flexShrink: 0, flexBasis: 'auto', paddingInline: space.s4 }, ic: { flexShrink: 0, display: 'flex', color: color.text2 },
   cell: { flexGrow: 1, flexBasis: 0, minWidth: 0, height: '48px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: space.s3, paddingInline: space.s3, backgroundColor: color.surface, color: color.text1, fontSize: size.sm },   // icon beside the value, like Selling's boxes (Hayden, 14 Dec: cohesive)
   val: { minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', color: color.text1, fontWeight: 600, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' },
   row: { display: 'flex', alignItems: 'center', gap: space.s3, minHeight: '44px', paddingInline: space.s4, marginTop: '2px', backgroundColor: color.surface, fontSize: size.sm },
@@ -471,18 +520,21 @@ const mn = stylex.create({
   item: { display: 'flex', alignItems: 'center', gap: space.s4, height: '36px', paddingInline: space.s4, borderWidth: 0, backgroundColor: { default: 'transparent', ':hover': color.raised2 }, color: color.text1, fontSize: size.md, textAlign: 'left', cursor: 'pointer', fontFamily: 'inherit' },
   on: { fontWeight: 600 },
   dot: (c: string) => ({ width: '8px', height: '8px', borderRadius: '4px', backgroundColor: c, flexShrink: 0 }),
+  toastT: { overflow: 'hidden', textOverflow: 'ellipsis', minWidth: 0 },
+  toast: { maxWidth: 'calc(100vw - 32px)', whiteSpace: 'nowrap', position: 'fixed', left: '50%', bottom: { default: '24px', '@media (max-width: 700px)': 'calc(env(safe-area-inset-bottom) + 68px)' }, transform: 'translateX(-50%)', zIndex: 60, paddingInline: space.s5, height: '40px', display: 'flex', alignItems: 'center', backgroundColor: color.raised2, color: color.text1, fontSize: size.sm, fontWeight: 600 },
 });
 export type MenuItem = { v: string; label: string; dot?: string; on?: boolean };
 // 16 Dec: built on Base UI's Menu (arrow keys, typing a letter to jump, Escape, focus back to the button, flipping above
 // when there's no room below, never cut off at the screen edge), in Prospect's own look
 export function Menu({ at, items, onPick, onClose }: { at: HTMLElement; items: MenuItem[]; onPick: (v: string) => void; onClose: () => void }) {
+  if (useNarrow()) return <PhoneMenu items={items} onPick={onPick} onClose={onClose} label={at.getAttribute('aria-label')?.replace(/[:.].*$/, '') || undefined} />;
   return <BMenu.Root open onOpenChange={o => { if (!o) onClose(); }}>
     <BMenu.Portal><BMenu.Positioner anchor={at} side="bottom" align="start" sideOffset={4} collisionPadding={8} {...stylex.props(mn.at)}>
       <BMenu.Popup ref={out.pop} {...stylex.props(mn.menu, mo.pop)}>
         {items.map(x => <BMenu.Item key={x.v} closeOnClick={false} {...stylex.props(mn.item, x.on && mn.on)} onClick={() => onPick(x.v)}>{x.dot && <i {...stylex.props(mn.dot(x.dot))} />}{x.label}</BMenu.Item>)}
       </BMenu.Popup></BMenu.Positioner></BMenu.Portal></BMenu.Root>;
 }
-export const ToolButton = ({ icon, label, onClick, on, menu = true }: { icon: string; label: string; onClick: (el: HTMLElement) => void; on?: boolean; menu?: boolean }) =>
+export const ToolButton = ({ icon, label, onClick, on, menu = true }: { icon: string; label: string; onClick: (el: HTMLElement) => void; on?: boolean; menu?: boolean }) => useNarrow() ? <BarButton icon={icon} label={label} on={on} onClick={onClick} /> :
   <button {...stylex.props(p.tool, on && p.toolOn)} aria-label={label} data-tip={label} aria-haspopup={menu ? 'menu' : undefined} aria-expanded={menu ? undefined : !!on} onClick={e => onClick(e.currentTarget)}><Icon name={icon} /></button>;
 
 // ---- a question before a change that matters (Hayden: pop ups are a centred box; negative on the left, positive on the right) ----
@@ -491,7 +543,7 @@ const ak = stylex.create({
   box: { width: 'min(360px, calc(100vw - 32px))', backgroundColor: color.raised, display: 'flex', flexDirection: 'column' },
   q: { padding: space.s5, fontSize: size.md, fontWeight: 600, color: color.text1, lineHeight: 1.4 },
   row: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: space.s1 },
-  btn: { height: '40px', borderWidth: 0, borderRadius: radius.control, fontSize: size.sm, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' },
+  btn: { height: { default: '40px', '@media (max-width: 700px)': '48px' }, borderWidth: 0, borderRadius: radius.control, fontSize: size.sm, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' },
   no: { backgroundColor: { default: color.raised2, ':hover': color.raised3 }, color: color.text1 },
   yes: { backgroundColor: { default: color.accent, ':hover': color.accentHover }, color: color.onColour },
 });
@@ -512,7 +564,10 @@ const sh = stylex.create({
   head: { display: 'flex', alignItems: 'center', gap: space.s3, height: '48px', paddingLeft: space.s5, paddingRight: space.s1, backgroundColor: color.raised, flexShrink: 0 },
   title: { flexGrow: 1, fontSize: size.md, fontWeight: 600, margin: 0, color: color.text1, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' },
   x: { width: '44px', height: '44px', display: 'grid', placeItems: 'center', borderWidth: 0, borderRadius: radius.control, backgroundColor: { default: 'transparent', ':hover': color.raised2 }, color: color.text2, cursor: 'pointer', flexShrink: 0 },
-  row: { display: 'flex', alignItems: 'center', gap: space.s4, minHeight: '56px', paddingInline: space.s5, borderWidth: 0, backgroundColor: { default: color.surface, ':hover': color.hover }, color: color.text1, textAlign: 'left', cursor: 'pointer', fontFamily: 'inherit', width: '100%' },
+  body: { display: 'flex', flexDirection: 'column', gap: space.s1 },
+  // in a sheet on a phone a row is flat on the sheet and runs edge to edge
+  row: { flexShrink: 0, display: 'flex', alignItems: 'center', gap: space.s4, minHeight: '56px', paddingInline: space.s5, borderWidth: 0, backgroundColor: { default: color.surface, ':hover': color.hover, '@media (max-width: 700px)': { default: 'transparent', ':hover': color.hover } }, color: color.text1, textAlign: 'left', cursor: 'pointer', fontFamily: 'inherit',
+    width: { default: '100%', '@media (max-width: 700px)': 'calc(100% + 2 * var(--sheet-pad, 0px))' }, marginInline: { default: 0, '@media (max-width: 700px)': 'calc(-1 * var(--sheet-pad, 0px))' } },
   tile: { width: '28px', height: '28px', display: 'grid', placeItems: 'center', flexShrink: 0, color: color.onColour },
   words: { display: 'flex', flexDirection: 'column', gap: space.s1, minWidth: 0, flexGrow: 1 },
   t: { fontSize: size.md, fontWeight: 600 },
@@ -520,8 +575,10 @@ const sh = stylex.create({
   chev: { color: color.text3, display: 'flex' },
   nothing: { backgroundColor: color.nothing }, bad: { backgroundColor: color.bad }, later: { backgroundColor: color.later }, lead: { backgroundColor: color.lead }, win: { backgroundColor: color.win }, none: { backgroundColor: color.none }, plain: { backgroundColor: color.raised2 }, accent: { backgroundColor: color.accent },
 });
-// The box itself, its phone version and how it moves are ui/box.tsx. Escape goes back a step when there is one.
-export function Sheet({ title, onClose, onBack, children }: { title: string; onClose: () => void; onBack?: () => void; children: ReactNode }) {
+// 16 Dec: built on Base UI's Dialog (focus stays inside, Tab can't wander behind it, Escape goes back a step when there
+// is one, focus returns to whatever opened it, a menu or picker inside closes first on Escape), in Prospect's own look
+export function Sheet(q: { title: string; onClose: () => void; onBack?: () => void; children: ReactNode }) { return useNarrow() ? <BottomSheet {...q} /> : <Middle {...q} />; }
+function Middle({ title, onClose, onBack, children }: { title: string; onClose: () => void; onBack?: () => void; children: ReactNode }) {
   return <Box label={title} onClose={onClose} onEsc={onBack} head={
     <div {...stylex.props(sh.head)}><h2 {...stylex.props(sh.title)}>{onBack ? <Back onClick={onBack} label={'Back: ' + title} px={16}>{title}</Back> : title}</h2><button {...stylex.props(sh.x)} aria-label="Close" onClick={onClose}><Icon name="x" /></button></div>}>{children}</Box>;
 }

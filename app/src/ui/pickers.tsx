@@ -6,6 +6,7 @@ import { Icon } from './parts';
 import { useEffect, useRef, useState } from 'react';
 import { color, size, space } from '../tokens.stylex';
 import { Anchored } from './float';
+import { isPhone } from './stack';
 
 const s = stylex.create({
   pop: { width: '300px', padding: space.s3, backgroundColor: color.raised, display: 'flex', flexDirection: 'column', gap: space.s2 },
@@ -14,7 +15,7 @@ const s = stylex.create({
   q: { height: '36px', borderWidth: 0, backgroundColor: { default: color.surface, ':hover': color.hover }, color: color.text1, fontSize: size.sm, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' },
   qOn: { backgroundColor: { default: color.accent, ':hover': color.accentHover }, color: color.onColour },
   row: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: space.s1 },
-  box: { height: '36px', paddingInline: '9px', borderWidth: 0, borderLeftWidth: '3px', borderLeftStyle: 'solid', borderLeftColor: { default: color.lineStrong, ':focus': color.accent }, outline: 'none',
+  box: { height: { default: '36px', '@media (max-width: 700px)': '44px' }, paddingInline: '9px', borderWidth: 0, borderLeftWidth: '3px', borderLeftStyle: 'solid', borderLeftColor: { default: color.lineStrong, ':focus': color.accent }, outline: 'none',
     backgroundColor: color.bg, color: color.text1, fontSize: size.md, fontFamily: 'inherit', colorScheme: 'dark', minWidth: 0, width: '100%', boxSizing: 'border-box' },
   bar: { display: 'flex', gap: space.s1, marginTop: space.s1 },
   sp: { flexGrow: 1 },
@@ -22,22 +23,22 @@ const s = stylex.create({
   grey: { backgroundColor: { default: color.surface, ':hover': color.hover }, color: color.text1 },
   blue: { backgroundColor: { default: color.accent, ':hover': color.accentHover }, color: color.onColour },
   sugg: { display: 'flex', flexWrap: 'wrap', gap: space.s1 },
-  tl: { '--e': color.raised, display: 'flex', flexDirection: 'column', maxHeight: '280px', overflowY: 'auto' },
-  tr: { display: 'flex', alignItems: 'center', gap: space.s3, height: '34px', paddingInline: space.s3, borderWidth: 0, backgroundColor: 'transparent', color: color.text1, fontFamily: 'inherit', fontSize: size.sm, textAlign: 'left', cursor: 'pointer', flexShrink: 0 },
-  trOn: { backgroundColor: color.hover },
+  tl: { '--e': color.raised, display: 'flex', flexDirection: 'column', maxHeight: { default: '280px', '@media (max-width: 700px)': 'none' }, overflowY: { default: 'auto', '@media (max-width: 700px)': 'visible' } },
+  tr: { display: 'flex', alignItems: 'center', gap: { default: space.s3, '@media (max-width: 700px)': space.s4 }, height: { default: '34px', '@media (max-width: 700px)': '46px' }, paddingInline: { default: space.s3, '@media (max-width: 700px)': 0 }, borderWidth: 0, backgroundColor: 'transparent', color: color.text1, fontFamily: 'inherit', fontSize: { default: size.sm, '@media (max-width: 700px)': size.md }, textAlign: 'left', cursor: 'pointer', flexShrink: 0 },
+  trOn: { backgroundColor: { default: color.hover, '@media (max-width: 700px)': 'transparent' } },
   trOff: { color: color.text4, cursor: 'default' },
-  ck: { width: '16px', height: '16px', display: 'grid', placeItems: 'center', borderRadius: '3px', boxShadow: `inset 0 0 0 1.5px ${color.text3}`, color: color.onColour, flexShrink: 0 },
+  ck: { width: { default: '16px', '@media (max-width: 700px)': '20px' }, height: { default: '16px', '@media (max-width: 700px)': '20px' }, display: 'grid', placeItems: 'center', borderRadius: '3px', boxShadow: `inset 0 0 0 1.5px ${color.text3}`, color: color.onColour, flexShrink: 0 },
   ckOn: { backgroundColor: color.accent, boxShadow: 'none' },
   tdot: { width: '8px', height: '8px', borderRadius: '50%', backgroundColor: color.winText, flexShrink: 0 },
   tn: { flexGrow: 1, minWidth: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' },
-  ft: { paddingTop: space.s3, paddingBottom: space.s1, paddingInline: space.s3 },
+  ft: { paddingTop: { default: space.s3, '@media (max-width: 700px)': space.s5 }, paddingBottom: space.s1, paddingInline: { default: space.s3, '@media (max-width: 700px)': 0 } },
   none: { padding: space.s3, color: color.text3, fontSize: size.sm },
   s1: { height: '28px', paddingInline: space.s3, borderWidth: 0, backgroundColor: { default: color.surface, ':hover': color.hover }, color: color.text1, fontSize: size.xs, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' },
 });
 
 // w: a wider drop (Stock filters); it lines up with the button's right edge and never runs off a phone screen
 export const Pop = ({ at, onClose, children, label, w }: { at: HTMLElement; onClose: () => void; children: React.ReactNode; label: string; w?: number }) =>
-  <Anchored at={at} onClose={onClose} label={label} width={w || 300} align={w ? 'end' : 'start'} xs={s.pop}>{children}</Anchored>;
+  <Anchored at={at} onClose={onClose} title={label} label={label} width={w || 300} align={w ? 'end' : 'start'} xs={s.pop}>{children}</Anchored>;
 
 const TZ = 'Australia/Sydney';
 export const dayKey = (n: number) => { const d = new Date(Date.now() + n * 864e5); return d.toLocaleDateString('en-CA', { timeZone: TZ }); };
@@ -49,7 +50,7 @@ export function TagPicker({ at, have, all, onSet, onClose }: { at: HTMLElement; 
   // 15 Dec (Linear's label picker): the order is fixed while it is open, so ticking or unticking never moves a tag from
   // under the pointer; the ticked ones sit together at the top the next time it opens
   const [first] = useState(have), [all0] = useState(all), known = new Set([...first, ...all0].map(x => x.toLowerCase()));
-  useEffect(() => { i.current?.focus(); }, []);
+  useEffect(() => { if (!isPhone()) i.current?.focus(); }, []);   // a phone shows the list first, not its keyboard
   const q = v.trim().toLowerCase(), has = (t: string) => sel.some(x => x.toLowerCase() === t.toLowerCase());
   const seen = new Set<string>(), list = [...first, ...sel.filter(x => !known.has(x.toLowerCase())), ...all0].filter(t => { const k = t.toLowerCase(); if (seen.has(k)) return false; seen.add(k); return !q || k.includes(q); });
   const clean = v.trim().replace(/\s+/g, ' ').slice(0, 30), canAdd = !!clean && !seen.has(clean.toLowerCase());
@@ -70,7 +71,7 @@ export function TagPicker({ at, have, all, onSet, onClose }: { at: HTMLElement; 
 
 // the Leads filter: one search box, then Type, Suburb and Tag lists with a tick each; ticking filters straight away
 export function FilterPop({ at, groups, onClose, onClear }: { at: HTMLElement; groups: { title: string; all: string[]; have: string[]; onSet: (v: string[]) => void }[]; onClose: () => void; onClear: () => void }) {
-  const [v, setV] = useState(''), i = useRef<HTMLInputElement>(null); useEffect(() => { i.current?.focus(); }, []);
+  const [v, setV] = useState(''), i = useRef<HTMLInputElement>(null); useEffect(() => { if (!isPhone()) i.current?.focus(); }, []);   // a phone shows the list first, not its keyboard
   const q = v.trim().toLowerCase(), any = groups.some(g => g.have.length), [had] = useState(any);   // Clear stays put once shown, so the list never jumps
   return <Pop at={at} onClose={onClose} label="Filter">
     <input ref={i} {...stylex.props(s.box)} value={v} placeholder="Find a type, suburb or tag" aria-label="Find a filter" onChange={e => setV(e.target.value)} />
