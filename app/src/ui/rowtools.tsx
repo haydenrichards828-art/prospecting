@@ -32,7 +32,7 @@ const first = (l: Lead) => l.name.split(/\s*(?:&| and )\s*/)[0].split(' ')[0];
 export function RowTools({ store, scene }: { store: LeadStore; scene: string }) {
   const narrow = useNarrow(), pipe = usePipe(), picked = usePicked();
   const [act, setAct] = useState<{ row: HTMLElement; who: Who; ls: Lead[]; what: What } | null>(null), dot = useRef<HTMLSpanElement>(null);
-  const [peek, setPeek] = useState<{ row: HTMLElement; who: Who; x: number } | null>(null), open = useRef(false); open.current = !!peek;
+  const [peek, setPeek] = useState<{ row: HTMLElement; who: Who } | null>(null), open = useRef(false); open.current = !!peek;
   const find = (row: HTMLElement): Who | null => { const ks = (row.dataset.row || '').split(' '), id = +(ks.find(k => k.startsWith('lead-')) || '').slice(5), pid = +(ks.find(k => k.startsWith('deal-')) || '').slice(5);
     const x = pid ? pipe.find(d => d.property_id === pid) : undefined, all = [...(store.data || []), ...store.more], l = all.find(p => p.id === id) || (x && all.find(p => p.id === x.lead_id || (store.raw(p.id)?.property_id ?? -1) === pid));
     return l || x ? { l, x } : null; };
@@ -47,13 +47,13 @@ export function RowTools({ store, scene }: { store: LeadStore; scene: string }) 
     const menu = (e: MouseEvent) => { const row = rowAt(e.target); if (!row || e.shiftKey || (e.target as Element).closest('input,textarea')) return; const w = now.current(row); if (!w || (!w.l && !telOf(w.x?.lead_phone || w.x?.phone))) return;
       e.preventDefault(); setPeek(null); const r = row.getBoundingClientRect(), key = !e.clientX && !e.clientY || e.detail === 0 && e.button !== 2, d = dot.current!; d.style.left = (key ? r.left + 24 : e.clientX) + 'px'; d.style.top = (key ? r.bottom - 8 : e.clientY) + 'px';
       const many = !!w.l && sel.current.has(w.l.id) && sel.current.size > 1; setAct({ row, who: w, ls: many ? (store.data || []).filter(p => sel.current.has(p.id)) : w.l ? [w.l] : [], what: 'menu' }); };
-    const move = (e: PointerEvent) => { x = e.clientX; y = e.clientY; if (e.pointerType !== 'mouse') return; const row = rowAt(e.target); if (row === over) return; over = row; if (open.current && row) { const w = now.current(row); if (w) setPeek({ row, who: w, x }); } };
+    const move = (e: PointerEvent) => { x = e.clientX; y = e.clientY; if (e.pointerType !== 'mouse') return; const row = rowAt(e.target); if (row === over) return; over = row; if (open.current && row) { const w = now.current(row); if (w) setPeek({ row, who: w }); } };
     const down = (e: KeyboardEvent) => { if (e.key === 'Escape' && open.current) { e.stopPropagation(); setPeek(null); return; }
       if (e.key !== ' ' || e.metaKey || e.ctrlKey || e.altKey || typing() || blocked()) return;
       // the row the keyboard is on wins; otherwise the one under the pointer. A button the keyboard is on keeps Space for itself
       const f = document.activeElement as HTMLElement | null, by = f?.matches(':focus-visible') ? rowAt(f) : null; if (!by && f?.matches(':focus-visible') && f.matches('button,a,[role=button],[tabindex]') && !rowAt(f)) return;
       const u = by || rowAt(document.elementFromPoint(x, y)); if (!open.current && !u) return; e.preventDefault(); e.stopPropagation(); ate = true; if (e.repeat) return;
-      if (open.current) return setPeek(null); const w = now.current(u!); if (w) setPeek({ row: u!, who: w, x: by ? u!.getBoundingClientRect().left + 24 : x }); };
+      if (open.current) return setPeek(null); const w = now.current(u!); if (w) setPeek({ row: u!, who: w }); };
     const up = (e: KeyboardEvent) => { if (e.key === ' ' && ate) { ate = false; e.preventDefault(); } }, shut = () => { if (open.current) setPeek(null); };
     document.addEventListener('contextmenu', menu); document.addEventListener('pointermove', move, { passive: true }); document.addEventListener('keydown', down, true); document.addEventListener('keyup', up, true);
     document.addEventListener('pointerdown', shut, true); document.addEventListener('wheel', shut, { passive: true });
@@ -70,7 +70,7 @@ export function RowTools({ store, scene }: { store: LeadStore; scene: string }) 
   return <><span ref={dot} aria-hidden="true" {...stylex.props(s.dot)} />
     {act && at && act.what === 'menu' && <Menu key="menu" at={at} items={items} onPick={go} onClose={end} />}
     {act && at && l && act.what !== 'menu' && <Acts what={act.what} at={at} ls={act.ls} store={store} onClose={end} />}
-    {peek && peek.row.isConnected && <Peek w={peek.who} row={peek.row} x={peek.x} store={store} />}</>;
+    {peek && peek.row.isConnected && <Peek w={peek.who} row={peek.row} store={store} />}</>;
 }
 
 // the picker for one thing, for one person or several: from a right click or the bar
@@ -88,7 +88,7 @@ export function PickedBar({ ls, store }: { ls: Lead[]; store: LeadStore }) {
   const [open, setOpen] = useState<{ what: What; at: HTMLElement } | null>(null);
   useEffect(() => { const k = (e: KeyboardEvent) => { if (e.key === 'Escape' && !typing() && !blocked()) unpick(); }; addEventListener('keydown', k); return () => removeEventListener('keydown', k); }, []);
   const b = (what: What, icon: string, label: string) => <button {...stylex.props(s.b)} aria-haspopup="dialog" onClick={e => setOpen({ what, at: e.currentTarget })}><Icon name={icon} px={16} />{label}</button>;
-  return <div ref={out.bar} data-picked="" role="toolbar" aria-label="People picked" {...stylex.props(s.bar)}>
+  return <div ref={out.bar} data-picked="" role="toolbar" aria-label="People picked" {...stylex.props(s.bar, mo.bar)}>
     <span {...stylex.props(s.n)} aria-live="polite"><Count n={ls.length} still xs={s.num} />picked</span><span {...stylex.props(s.grow)} />
     <button {...stylex.props(s.b)} onClick={() => { const x = ls; unpick(); removeMany(store, x); }}><Icon name="bin" px={16} />Delete</button>
     {b('stage', 'board', 'Move to')}{b('tag', 'tag', 'Tag')}{b('fu', 'clock', 'Follow up')}
@@ -97,14 +97,15 @@ export function PickedBar({ ls, store }: { ls: Lead[]; store: LeadStore }) {
   </div>;
 }
 
-function Peek({ w, row, x, store }: { w: Who; row: HTMLElement; x: number; store: LeadStore }) {
-  const box = useRef<HTMLDivElement>(null), both = useBoth(box, out.pop), [pos, setPos] = useState<CSSProperties>({ visibility: 'hidden' }), { l, x: d } = w, r = l ? store.raw(l.id) : undefined;
-  // under the row, or over it when there's no room, so the row itself is never covered
-  useLayoutEffect(() => { const b = box.current!, q = row.getBoundingClientRect(), h = b.offsetHeight, wide = b.offsetWidth, left = Math.max(8, Math.min(x - 24, innerWidth - wide - 8)), up = q.bottom + 6 + h > innerHeight - 8 && q.top - 6 - h > 8;
-    setPos({ left, top: up ? q.top - 6 - h : Math.min(q.bottom + 6, innerHeight - h - 8), transformOrigin: `${Math.round(x - left)}px ${up ? '100%' : '0'}` }); }, [row, x, w]);
+function Peek({ w, row, store }: { w: Who; row: HTMLElement; store: LeadStore }) {
+  const box = useRef<HTMLDivElement>(null), both = useBoth(box, out.look), [pos, setPos] = useState<CSSProperties>({ visibility: 'hidden' }), { l, x: d } = w, r = l ? store.raw(l.id) : undefined;
+  // always the same place, on the right, so you can run down the list and only the words in it change. On the
+  // board it sits beside the card's column, so it's still next to the card and never over it.
+  useLayoutEffect(() => { const wide = box.current!.offsetWidth, m = row.closest('main')!.getBoundingClientRect(), q = row.getBoundingClientRect(), card = q.width < m.width / 2, right = m.right - wide - 16;
+    setPos({ left: !card ? right : q.right + 8 <= right + 8 ? q.right + 8 : Math.max(8, q.left - wide - 8), top: m.top + 88 }); }, [row]);
   const phone = l ? r?.phone || l.phone : d?.lead_phone || d?.phone, addr = l ? [l.address, l.suburb].filter(Boolean).join(', ') : [d?.street_address, d?.suburb].filter(Boolean).join(', '), note = l?.notes?.find(n => n.body.trim()), kind = l?.role === 'Seller' ? 'seller' : l?.role === 'Buyer' ? 'buyer' : l?.role === 'Buying and selling' ? 'both' : 'plain';
   const line = (ic: string, v?: React.ReactNode) => v ? <div {...stylex.props(s.line)}><span {...stylex.props(s.ic)}><Icon name={ic} px={14} /></span><span {...stylex.props(s.v)}>{v}</span></div> : null;
-  return <div ref={both} data-peek="" role="region" aria-live="polite" aria-label={'A look at ' + (l?.name || pName(d!) || 'this home')} style={pos} {...stylex.props(s.peek, mo.pop)}>
+  return <div ref={both} data-peek="" role="region" aria-live="polite" aria-label={'A look at ' + (l?.name || pName(d!) || 'this home')} style={pos} {...stylex.props(s.peek, mo.look)}>
     <b {...stylex.props(s.name)}>{l?.name || pName(d!) || 'Owner unknown'}</b>{addr && <span {...stylex.props(s.dim)}>{addr}</span>}
     {l && <div {...stylex.props(s.tags)}><Tag kind={kind}>{l.role}</Tag>{(l.tags || []).slice(0, 3).map(t => <Tag key={t} kind="own">{t}</Tag>)}</div>}
     {line('phone', phone && (fmtPh(phone) || phone))}{l && line('msg', <Spoke txt={l.spoke} at={l.spokeAt} />)}{line('clock', [l?.timeframe, l?.followUp && 'Follow up ' + l.followUp].filter(Boolean).join(' · '))}{line('tag', l?.theirPrice || l?.wants)}{line('flag', l?.motivation || (l?.wants ? undefined : l?.about))}
@@ -114,7 +115,7 @@ function Peek({ w, row, x, store }: { w: Who; row: HTMLElement; x: number; store
 
 const s = stylex.create({
   dot: { position: 'fixed', width: '1px', height: '1px', pointerEvents: 'none' },
-  bar: { position: 'sticky', bottom: 0, zIndex: 5, flexShrink: 0, display: 'flex', alignItems: 'center', height: '44px', backgroundColor: color.accent, color: color.onColour, fontSize: size.sm, fontWeight: 600, animationName: { default: null, '@media (prefers-reduced-motion: no-preference)': stylex.keyframes({ from: { transform: 'translateY(100%)' } }) }, animationDuration: '240ms', animationTimingFunction: 'cubic-bezier(0.23, 1, 0.32, 1)' },
+  bar: { position: 'sticky', bottom: 0, zIndex: 5, flexShrink: 0, display: 'flex', alignItems: 'center', height: '44px', backgroundColor: color.accent, color: color.onColour, fontSize: size.sm, fontWeight: 600, boxShadow: `0 8px 0 ${color.accent}` },
   n: { display: 'inline-flex', alignItems: 'center', gap: space.s2, paddingInline: space.s5, fontVariantNumeric: 'tabular-nums' }, num: { display: 'inline-grid', position: 'relative' }, grow: { flexGrow: 1 },
   b: { display: 'inline-flex', alignItems: 'center', gap: space.s3, height: '100%', paddingInline: space.s4, borderWidth: 0, backgroundColor: { default: 'transparent', ':hover': color.accentHover }, color: color.onColour, fontFamily: 'inherit', fontSize: size.sm, fontWeight: 600, cursor: 'pointer', outline: { default: 'none', ':focus-visible': `2px solid ${color.onColour}` }, outlineOffset: '-3px' },
   x: { width: '44px', justifyContent: 'center', padding: 0 },

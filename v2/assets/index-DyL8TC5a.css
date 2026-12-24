@@ -135,9 +135,21 @@
   }
 }
 
+@keyframes xdqcof5-B {
+  from {
+    transform: translateX(30px);
+  }
+}
+
 @keyframes x5q0om7-B {
   from {
     transform: translateY(100%);
+  }
+}
+
+@keyframes xo9yrw2-B {
+  from {
+    transform: translateY(15px);
   }
 }
 
@@ -1075,6 +1087,10 @@
   animation-duration: .12s;
 }
 
+.x773k2o:not(#\#):not(#\#):not(#\#) {
+  animation-duration: .14s;
+}
+
 .xtsvl71:not(#\#):not(#\#):not(#\#) {
   animation-duration: .15s;
 }
@@ -1085,10 +1101,6 @@
 
 .xllfotl:not(#\#):not(#\#):not(#\#) {
   animation-duration: .18s;
-}
-
-.x1a78uxe:not(#\#):not(#\#):not(#\#) {
-  animation-duration: .24s;
 }
 
 .x1g18oiy:not(#\#):not(#\#):not(#\#) {
@@ -1153,6 +1165,10 @@
 
 .xksujbm:not(#\#):not(#\#):not(#\#) {
   animation-timing-function: cubic-bezier(.32, .72, 0, 1);
+}
+
+.x10kkb3:not(#\#):not(#\#):not(#\#) {
+  animation-timing-function: cubic-bezier(.35, .2, .6, 1);
 }
 
 .xa3vuyk:not(#\#):not(#\#):not(#\#) {
@@ -1365,6 +1381,10 @@
 
 .xirbuex:not(#\#):not(#\#):not(#\#) {
   box-shadow: 0 4px 14px var(--p-shade);
+}
+
+.x1gnc3ma:not(#\#):not(#\#):not(#\#) {
+  box-shadow: 0 8px 0 var(--p-accent);
 }
 
 .x1nmv43s:not(#\#):not(#\#):not(#\#) {
@@ -2783,6 +2803,10 @@
     animation-duration: 60ms, .36s;
   }
 
+  .x1hvd18t.x1hvd18t:not(#\#):not(#\#):not(#\#) {
+    animation-duration: .14s, .41s;
+  }
+
   .x6o3i4w.x6o3i4w:not(#\#):not(#\#):not(#\#) {
     animation-duration: .28s;
   }
@@ -2817,16 +2841,20 @@
     animation-name: x57696j-B;
   }
 
-  .xjuwyww.xjuwyww:not(#\#):not(#\#):not(#\#) {
-    animation-name: x5q0om7-B;
-  }
-
   .x1okagd5.x1okagd5:not(#\#):not(#\#):not(#\#) {
     animation-name: xw2c1lr-B, x1v34z9d-B;
   }
 
   .x1vji6w4.x1vji6w4:not(#\#):not(#\#):not(#\#) {
     animation-name: xw2c1lr-B, xauqjk2-B;
+  }
+
+  .x15p99tn.x15p99tn:not(#\#):not(#\#):not(#\#) {
+    animation-name: xw2c1lr-B, xdqcof5-B;
+  }
+
+  .x15txmiz.x15txmiz:not(#\#):not(#\#):not(#\#) {
+    animation-name: xw2c1lr-B, xo9yrw2-B;
   }
 }
 
@@ -2839,6 +2867,10 @@
 @media (prefers-reduced-motion: no-preference) {
   .x19rjqwm.x19rjqwm:not(#\#):not(#\#):not(#\#) {
     animation-name: xyqc85x-B;
+  }
+
+  .xga2of8.xga2of8:not(#\#):not(#\#):not(#\#) {
+    animation-timing-function: cubic-bezier(.35,.2,.6,1),linear(0,.007 1.2%,.03 2.7%,.066 4.1%,.113 5.6%,.168 7.1%,.228 8.5%,.486 14.4%,.598 17.1%,.708 20%,.795 22.7%,.867 25.4%,.926 28%,.971 30.7%,1.007 33.7%,1.027 36.1%,1.042 38.8%,1.051 41.7%,1.053 44.9%,1.048 49.8%,1.016 64.4%,1.003 73.4%,.997 85.6%,1);
   }
 
   .x1p10lgg.x1p10lgg:not(#\#):not(#\#):not(#\#) {

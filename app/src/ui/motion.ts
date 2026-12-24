@@ -27,13 +27,15 @@ const FOLD = 'linear(0, .004 0.8%, .021 2%, .039 2.8%, .072 4%, .14 6%, .335 11.
 const GROW = 'linear(0, .009 0.7%, .029 1.3%, .057 2%, .287 6.7%, .401 9.3%, .498 12%, .578 14.7%, .661 18%, .703 20%, .74 22%, .8 26%, .846 30%, .887 34.7%, .92 40%, .946 46%, .967 53.3%, .98 61.3%, .989 70.7%, 1)';   // 20000, 500: a menu changing height as you type
 const PUSH = 'linear(0, .004 0.4%, .016 0.8%, .05 1.7%, .24 5.4%, .298 6.7%, .37 8.3%, .477 11.3%, .567 14.2%, .65 17.5%, .725 21.3%, .79 25.4%, .844 30%, .887 35%, .92 40.4%, .945 46.3%, .965 53.3%, .979 61.3%, .988 70.4%, 1)';   // 1000, 40, mass .1: a panel that moves the page over
 const SIDE = 'linear(0, .005 1.6%, .022 3.4%, .049 5.3%, .09 7.5%, .174 11.3%, .377 19.4%, .467 23.1%, .556 27.2%, .63 30.9%, .689 34.4%, .741 37.8%, .79 41.6%, .831 45.3%, .872 50%, .907 55%, .935 60.3%, .957 66.3%, .973 72.5%, .985 79.7%, 1)';   // 420, 38: the sidebar, the same as its width in parts.tsx
+const SETTLE = 'linear(0, .007 1.2%, .03 2.7%, .066 4.1%, .113 5.6%, .168 7.1%, .228 8.5%, .486 14.4%, .598 17.1%, .708 20%, .795 22.7%, .867 25.4%, .926 28%, .971 30.7%, 1.007 33.7%, 1.027 36.1%, 1.042 38.8%, 1.051 41.7%, 1.053 44.9%, 1.048 49.8%, 1.016 64.4%, 1.003 73.4%, .997 85.6%, 1)';   // 550, 32: the peek and the picked bar. They go a touch too far, then settle (filmed in Linear, 25 Dec)
 export const EASE = 'cubic-bezier(0.23, 1, 0.32, 1)';        // small things of our own: quick, then settles
 export const POP_OUT = 'cubic-bezier(0.34, 1.4, 0.64, 1)';   // a small round thing arriving: just past its size, then settles
+const CLEAR = 'cubic-bezier(0.35, 0.2, 0.6, 1)';             // the fade that goes with SETTLE
 const SOFT = 'cubic-bezier(0.25, 0.46, 0.45, 0.94)';         // pop ups in the middle, a card let go
 const ROOM = 'cubic-bezier(0.28, 0.48, 0.04, 1)';            // a long list making room for a row that turned up by itself
 const GLIDE = 'cubic-bezier(0.32, 0.72, 0, 1)';               // a page on a phone, the curve an iPhone uses (docs/design/phone.md)
 export const MOVE = '@media (prefers-reduced-motion: no-preference)';
-export const MS = { out: 150, soft: 200, fold: 250, grow: 150, push: 240, leave: 220, panel: 440, side: 320, room: 300 } as const;
+export const MS = { out: 150, soft: 200, fold: 250, grow: 150, push: 240, leave: 220, panel: 440, side: 320, room: 300, settle: 410, clear: 140 } as const;
 export const calm = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 // browsers older than 2024 don't know linear(), and element.animate() would throw: they get the nearest plain curve
 const exact = typeof CSS !== 'undefined' && !!CSS.supports?.('transition-timing-function', 'linear(0, 1)');
@@ -52,10 +54,14 @@ const panelIn = stylex.keyframes({ from: { opacity: 0, transform: 'translateX(20
 const rowIn = stylex.keyframes({ from: { opacity: 0, transform: 'translateY(-6px)' }, to: { opacity: 1, transform: 'none' } });
 const pushIn = stylex.keyframes({ from: { transform: 'translateX(100%)' } });   // a phone's page, from the side a finger pushes it back to
 const peekIn = stylex.keyframes({ from: { transform: 'translateX(-10px)' } });
+const lookIn = stylex.keyframes({ from: { transform: 'translateX(30px)' } });
+const barIn = stylex.keyframes({ from: { transform: 'translateY(15px)' } });
 const WIDE = '@media (min-width: 701px) and (prefers-reduced-motion: no-preference)', PHONE = '@media (max-width: 700px) and (prefers-reduced-motion: no-preference)';
 export const mo = stylex.create({
   pop: { animationName: { default: fade, [MOVE]: `${fade}, ${grow}` }, animationDuration: { default: '60ms', [MOVE]: '60ms, 360ms' }, animationTimingFunction: { default: POP_FADE, [MOVE]: `${POP_FADE}, ${POP}` }, transformOrigin: 'var(--transform-origin, top left)' },   // Base UI sets --transform-origin to the side touching the button
   peek: { animationName: { default: fade, [MOVE]: `${fade}, ${peekIn}` }, animationDuration: { default: '60ms', [MOVE]: '60ms, 360ms' }, animationTimingFunction: { default: POP_FADE, [MOVE]: `${POP_FADE}, ${POP}` } },
+  look: { animationName: { default: fade, [MOVE]: `${fade}, ${lookIn}` }, animationDuration: { default: '140ms', [MOVE]: '140ms, 410ms' }, animationTimingFunction: { default: CLEAR, [MOVE]: `${CLEAR}, ${SETTLE}` } },
+  bar: { animationName: { default: fade, [MOVE]: `${fade}, ${barIn}` }, animationDuration: { default: '140ms', [MOVE]: '140ms, 410ms' }, animationTimingFunction: { default: CLEAR, [MOVE]: `${CLEAR}, ${SETTLE}` } },
   sheet: { animationName: { default: fade, [WIDE]: boxIn, [PHONE]: riseIn }, animationDuration: '200ms', animationTimingFunction: SOFT },   // on a phone it comes up from the bottom edge
   ask: { animationName: { default: fade, [MOVE]: boxIn }, animationDuration: '200ms', animationTimingFunction: SOFT },   // always in the middle, on a phone too
   shade: { animationName: fade, animationDuration: '200ms', animationTimingFunction: SOFT },
@@ -83,8 +89,8 @@ export function place(r: DOMRect, w: number, h: number, o: { right?: boolean; ce
 // makes it wait: the piece React just let go of is put in a layer over the page that can't be clicked, and fades there.
 // It is the same element, not a copy, so there's nothing to draw twice.
 type Gone = { r: DOMRect; from: number; size: number; origin?: string; css: string; clip: DOMRect | null; scroll: [Element, number, number][] };
-type Leave = 'pop' | 'box' | 'ask' | 'panel' | 'push' | 'over';   // over: a phone's page, off to the right. The rest: a menu, a pop up in the middle (down off the screen on a phone), a question with its own shade, a panel over the page, a panel beside it
-type Way = { how?: Leave; ms?: number; dy?: number; z?: number; edge?: { side: 'bottom' | 'right'; from: number; to: number }; side?: { from: number; to: number } };
+type Leave = 'pop' | 'box' | 'ask' | 'panel' | 'push' | 'over' | 'settle';   // over: a phone's page, off to the right. The rest: a menu, a pop up in the middle (down off the screen on a phone), a question with its own shade, a panel over the page, a panel beside it
+type Way = { how?: Leave; ms?: number; dx?: number; dy?: number; z?: number; edge?: { side: 'bottom' | 'right'; from: number; to: number }; side?: { from: number; to: number } };
 function scrollerOf(el: Element | null): DOMRect | null { for (let e = el; e && e !== document.body; e = e.parentElement) if (/auto|scroll|hidden|clip/.test(getComputedStyle(e).overflowY)) return e.getBoundingClientRect(); return null; }
 const scaleOf = (el: HTMLElement) => { const m = getComputedStyle(el).transform; return m && m !== 'none' ? new DOMMatrix(m).a : 1; };
 function look(el: HTMLElement, clip = false): Gone | null {
@@ -117,6 +123,7 @@ function fadeAway(el: HTMLElement, g: Gone, w: Way = {}) {
     if (innerWidth <= 700) a = el.animate([{ translate: '0 0' }, { translate: `0 ${Math.max(0, innerHeight - g.r.top)}px` }], { duration: MS.soft, easing: SOFT, ...all });   // down the way it came, from wherever a finger left it
     else a = el.animate([{ opacity: o, scale: String(g.size) }, { opacity: 0, scale: '0.98' }], { duration: MS.soft, easing: SOFT, ...all });
   } else if (w.how === 'panel' && !still) a = el.animate([{ opacity: o, translate: '0 0' }, { opacity: 0, translate: '20px 0' }], { duration: MS.panel, easing: ease(PANEL), ...all });
+  else if (w.how === 'settle' && !still) { el.animate([{ translate: '0 0' }, { translate: `${w.dx ?? 0}px ${w.dy ?? 0}px` }], { duration: MS.settle, easing: ease(SETTLE), ...all }); a = el.animate([{ opacity: o }, { opacity: 0 }], { duration: MS.clear, easing: CLEAR, ...all }); }
   else if (w.how === 'over' && !still) a = el.animate([{ translate: '0 0' }, { translate: `${innerWidth - g.r.left}px 0` }], { duration: MS.leave, easing: GLIDE, ...all });
   else if (w.how === 'push' && !still) a = el.animate([{ left: g.r.left + 'px' }, { left: innerWidth + 'px' }], { duration: MS.push, easing: ease(PUSH), ...all });   // left, not translate, so it keeps step with the page beside it
   else a = el.animate([{ opacity: o, translate: '0 0' }, { opacity: 0, translate: still || !w.dy ? '0 0' : `0 ${w.dy}px` }], { duration: w.edge && !w.side ? MS.fold : w.ms ?? MS.out, easing: w.edge && !w.side ? ease(FOLD) : 'ease-out', ...all });
@@ -165,7 +172,7 @@ const leaver = (w: Way, kind?: Kind) => (el: HTMLElement | null) => {
 export const out = {
   pop: leaver({ z: 90, how: 'pop' }),
   shade: leaver({ z: 64, ms: MS.soft }, 'shade'), sheet: leaver({ z: 66, how: 'box' }, 'sheet'), ask: leaver({ z: 72, how: 'ask', ms: MS.soft }),
-  pill: leaver({ z: 60, dy: 6 }), bar: leaver({ z: 60, dy: 40 }), push: leaver({ z: 41, how: 'over' }), dim: leaver({ z: 40, ms: MS.leave }), panel: leaver({ z: 41, how: 'panel' }), page: leaver({ z: 41 }), item: leaver({ z: 20 }),
+  pill: leaver({ z: 60, dy: 6 }), bar: leaver({ z: 60, how: 'settle', dy: 15 }), look: leaver({ z: 70, how: 'settle', dx: 20 }), push: leaver({ z: 41, how: 'over' }), dim: leaver({ z: 40, ms: MS.leave }), panel: leaver({ z: 41, how: 'panel' }), page: leaver({ z: 41 }), item: leaver({ z: 20 }),
 };
 
 // ---- a panel beside the page: the page moves over with it, as one piece ----

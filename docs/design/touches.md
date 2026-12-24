@@ -28,6 +28,13 @@ changelog and code that Prospect didn't have, and picked 22. **Skipped: an unrea
 | A button stays lit while its menu is open | Every menu | `ui/motion.ts` useLit |
 | Number keys pick from a menu | Every menu | `ui/parts.tsx` byNumber |
 
+## Checked against Linear itself (25 Dec, filmed frame by frame in Hayden's own Linear)
+
+- Peek: stays in one spot on the right while you move down the list, and only the words change. In from 30px to the right,
+  out 20px. Picked bar: rises 15px. Both fade over 140ms and use one spring (550, 32): 5% too far, then settle (`mo.look`, `mo.bar`).
+- Menus and folding groups: already the same. The row under the mouse lights at once.
+- Couldn't be filmed there: how the picked bar leaves (ours goes back the way it came), and the sidebar at the edge.
+
 ## Rules that keep them safe
 
 - Ctrl Z only ever undoes the last thing, within a minute. If that can't be undone it says so; it never skips to something
