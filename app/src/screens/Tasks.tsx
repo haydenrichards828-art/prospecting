@@ -71,7 +71,7 @@ export function TasksScreen() { const narrow = useNarrow(), [pages, setPages] = 
         {!narrow && <button data-hit="" {...stylex.props(s.findBtn)} aria-label="Find a task" data-tip="Find a task" onClick={() => setFinding(true)}><Icon name="search" px={16} /></button>}</>)}
     </div>
     {B.error && <div {...stylex.props(s.err)}><Icon name="warn" px={16} />{B.error}</div>}
-    <div ref={body} {...edge(stylex.props(s.body))}>
+    <div ref={body} {...edge(stylex.props(s.body), 'foot')}>
       <AddTask tpl={B.tpls.find(t => t.key === 'task')} names={[...new Set([...ppl.map(p => p[0]).filter(n => n !== 'Anyone'), 'Agent', 'Associate'])]} who={who} />
       {!live.length ? <Empty line="Nothing to do yet" action="Start a workflow" onClick={() => setStart({})} /> : <MyTasks items={shown} one={!!who} q={q} onOpen={x => { from(`task-${x.f.id}-${x.s.id}`); if (narrow) return push(x.f.id, x.s.id, true); if (x.f.steps.length > 1) setOpen({ id: x.f.id, step: x.s.id }); if (x.f.steps.length < 2 || !matchMedia('(min-width: 900px)').matches) setStep({ f: x.f.id, s: x.s.id }); }} searching={!!ql}
         flows={flowsShown} onOpenFlow={f => { from(`flow-${f.id}`); if (narrow) push(f.id); else setOpen({ id: f.id }); }} />}

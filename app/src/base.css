@@ -130,7 +130,7 @@ body:has([data-picked]) .toasts { bottom: 68px; }   /* above the bar that acts o
 .edge::before, .edge::after { content: ''; display: block; flex: none; position: sticky; z-index: 3; height: 24px; pointer-events: none; opacity: 0; }
 .edge::before { top: 0; margin-bottom: calc(-24px - var(--eg, 0px)); background: linear-gradient(var(--e, var(--p-bg)), transparent); }
 .edge::after { bottom: 0; margin-top: calc(-24px - var(--eg, 0px)); background: linear-gradient(transparent, var(--e, var(--p-bg))); }
-.edge-foot::before { display: none; }
+.edge-foot::before, .edge:not([data-up])::before { display: none; }   /* data-up: really scrolled (ui/motion.ts). Without it the fade painted over the board's column bars when nothing scrolled (Hayden, 26 Dec: "the shading here is distracting") */
 @supports (animation-timeline: scroll()) {
   .edge::before, .edge::after { animation: edge linear both; animation-timeline: scroll(); }
   .edge::before { animation-range: 0 24px; }
