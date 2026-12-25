@@ -17,6 +17,7 @@ import { flushSync } from 'react-dom';
 import { BottomSheet, BarButton, Dots, InBar, InFoot, PGroup, PhoneMenu, PhonePage, PRow, useNameInBar } from './phone';
 export { useNarrow } from './stack';
 // stylex reads these from this file (it can't follow plain constants imported from elsewhere); same values as ui/motion.ts
+const WIDE = 160, THIN = 48;   // the menu open and folded to icons. 160 fits its longest name with room to spare; 216 was a third empty (Hayden, 26 Dec: thinner)
 const MOVE = '@media (prefers-reduced-motion: no-preference)', EASE = 'cubic-bezier(0.23, 1, 0.32, 1)', FOLD_SIDE = 'linear(0, .005 1.6%, .022 3.4%, .049 5.3%, .09 7.5%, .174 11.3%, .377 19.4%, .467 23.1%, .556 27.2%, .63 30.9%, .689 34.4%, .741 37.8%, .79 41.6%, .831 45.3%, .872 50%, .907 55%, .935 60.3%, .957 66.3%, .973 72.5%, .985 79.7%, 1)';   // FOLD_SIDE is Linear's sidebar spring (420, 38)
 const PEEK = 'linear(0, .004 1%, .019 2.4%, .044 3.8%, .084 5.5%, .163 8.3%, .359 14.5%, .452 17.6%, .546 21%, .628 24.5%, .698 27.9%, .757 31.4%, .81 35.2%, .852 39%, .891 43.4%, .924 48.6%, .949 54.1%, .967 60.3%, .98 67.2%, .989 75.2%, 1)';   // 900, 60: the folded menu at the left edge (node tools/spring.js 900 60)
 
@@ -66,8 +67,8 @@ const f = stylex.create({
   // 24 Dec (Hayden's recording: "this could be improved"): folding slides. The icons don't move at all, their words fade and
   // the board's left edge glides over while its right edge stays put. This is the one place a width animates: it has to,
   // or what's on the right of the board would jump. Computers only, a phone has tabs along the bottom instead.
-  side: { width: '216px', overflow: 'visible', backgroundColor: color.side, display: 'flex', flexDirection: 'column', padding: space.s3, gap: space.s1, minHeight: 0, transition: { default: 'none', [MOVE]: `width 320ms ${FOLD_SIDE}` } },
-  sideMini: { width: '48px' },
+  side: { width: `${WIDE}px`, overflow: 'visible', backgroundColor: color.side, display: 'flex', flexDirection: 'column', padding: space.s3, gap: space.s1, minHeight: 0, transition: { default: 'none', [MOVE]: `width 320ms ${FOLD_SIDE}` } },
+  sideMini: { width: `${THIN}px` },
   // folded, and the pointer is at the left edge: the whole menu slides out over the icons and the page, one solid piece, laid
   // out in full before it moves. Measured in Linear (25 Dec, Hayden's recording: "the animation is not good enough, a bit slow"):
   // theirs is a separate panel that only ever slides. Ours used to widen the icons strip, so its words faded in over each other
@@ -140,14 +141,14 @@ export function Frame({ side, title, children, panel, actions, sub, onBack, onAd
   useEffect(() => { if (!mini || narrow) { setOver(false); return; } setKeep(false);
     // resting at the very edge, not passing over it on the way out of the window
     const mv = (e: PointerEvent) => { if (e.pointerType !== 'mouse' || e.buttons) return; if (e.clientX <= 3) { clearTimeout(gone.current); if (!wait.current) wait.current = window.setTimeout(() => setOver(true), 50); } else if (wait.current) { clearTimeout(wait.current); wait.current = 0; }
-      if (e.clientX > 240) { clearTimeout(gone.current); setOver(false); } };   // clearly gone back to the page: it leaves at once, like Linear's
+      if (e.clientX > WIDE + 24) { clearTimeout(gone.current); setOver(false); } };   // clearly gone back to the page: it leaves at once, like Linear's
     const off = () => { clearTimeout(wait.current); wait.current = 0; }, key = (e: KeyboardEvent) => { if (e.key === 'Escape') setOver(false); };
     document.addEventListener('pointermove', mv, { passive: true }); document.documentElement.addEventListener('pointerleave', off); document.addEventListener('keydown', key);
     return () => { off(); document.removeEventListener('pointermove', mv); document.documentElement.removeEventListener('pointerleave', off); document.removeEventListener('keydown', key); }; }, [mini, narrow]);
   const leave = () => { clearTimeout(gone.current); gone.current = window.setTimeout(() => setOver(false), 100); }, stay = () => clearTimeout(gone.current);   // just slipped off its edge: a moment to come back
   // Keep it open: the menu stays exactly where it is while the page moves over beside it, then the sidebar underneath takes over
   useEffect(() => { if (!keep) return; const t = window.setTimeout(() => setKeep(false), 340); return () => clearTimeout(t); }, [keep]);
-  const setMini = (v: boolean) => { if (!v && over) setKeep(true); dispatchEvent(new CustomEvent('v2fold', { detail: v ? 168 : 0 })); setMiniS(v); try { localStorage.setItem('dp_mini', v ? '1' : ''); } catch { /* */ } };
+  const setMini = (v: boolean) => { if (!v && over) setKeep(true); dispatchEvent(new CustomEvent('v2fold', { detail: v ? WIDE - THIN : 0 })); setMiniS(v); try { localStorage.setItem('dp_mini', v ? '1' : ''); } catch { /* */ } };
   const shut = () => { setFind(false); (document.activeElement as HTMLElement)?.blur(); dispatchEvent(new Event('v2clearsearch')); };
   useLayer(narrow && open, shut);   // the phone's back leaves the search
   // focused in the same tap (flushSync), or an iPhone won't bring the keyboard up
@@ -166,7 +167,7 @@ export function Frame({ side, title, children, panel, actions, sub, onBack, onAd
       {actions}{search || <div {...stylex.props(f.search)}><Icon name="search" px={14} />Search everything</div>}
       <button {...stylex.props(f.addBtn)} aria-label={addLabel} data-tip={addLabel} onClick={onAdd}><Icon name="plus" /></button></header>;
   return <div {...stylex.props(f.app)}>
-    <nav ref={flow} data-to={mini ? 48 : 216} {...stylex.props(f.side, mini && f.sideMini)}><Mini.Provider value={{ mini, real: mini, setMini }}>{side}</Mini.Provider></nav>
+    <nav ref={flow} data-to={mini ? THIN : WIDE} {...stylex.props(f.side, mini && f.sideMini)}><Mini.Provider value={{ mini, real: mini, setMini }}>{side}</Mini.Provider></nav>
     {(mini || keep) && <div ref={flow} data-peek={over || keep ? 'on' : 'off'} role="navigation" aria-label="Menu" onPointerLeave={leave} onPointerEnter={stay} {...stylex.props(f.side, f.peek, (over || keep) && f.peekOn)}><Mini.Provider value={{ mini: false, real: true, setMini }}>{side}</Mini.Provider></div>}
     <main {...stylex.props(f.main)}>{head}<div ref={kept} {...edge(stylex.props(f.body))}>{children}</div></main>
     {panel}
@@ -353,12 +354,12 @@ export const SectionButton = ({ label, onClick }: { label: string; onClick: () =
 // The lead panel's size (the current app's js/74-lead-size.js): drag the left edge wider or narrower; dragged far enough
 // that the list would be squashed, it fills everything right of the side bar. Double click the edge for the normal 460px.
 // Full screen (the button beside X) does the same in one tap. Kept on this device.
-const K = 'dp_lw73', MIN = 380, ROOM = 360, STD = 460, SIDE = 216;
+const K = 'dp_lw73', MIN = 380, ROOM = 360, STD = 460;
 let psz = { w: +(localStorage.getItem(K) || STD) || STD, full: localStorage.getItem(K + 'f') === '1' };
 const subs = new Set<() => void>();
 const setSize = (n: typeof psz) => { psz = n; try { localStorage.setItem(K, String(Math.round(n.w))); localStorage.setItem(K + 'f', n.full ? '1' : ''); } catch { /* private mode */ } subs.forEach(f => f()); };
 export function usePanelSize() { const [, tick] = useState(0); useEffect(() => { const f = () => tick(t => t + 1); subs.add(f); addEventListener('resize', f); return () => { subs.delete(f); removeEventListener('resize', f); }; }, []); return psz; }
-export const toggleFull = () => { const m = innerWidth - SIDE; setSize({ full: !psz.full, w: !psz.full || psz.w <= m - ROOM ? psz.w : STD }); };
+export const toggleFull = () => { const m = innerWidth - WIDE; setSize({ full: !psz.full, w: !psz.full || psz.w <= m - ROOM ? psz.w : STD }); };
 // On the Pipeline board a person opens in a centred box over the board, not a side panel (Hayden, 14 Dec: the side
 // panel takes too much room there). The board sets this; tapping outside or Escape closes it.
 export const PanelPop = createContext<null | (() => void)>(null);
@@ -367,7 +368,7 @@ export function Panel(q: { children: ReactNode; onClose: () => void; label: stri
 function SidePanel({ children }: { children: ReactNode }) {
   const pop = useContext(PanelPop);
   useEffect(() => { if (!pop) return; const k = (e: KeyboardEvent) => { if (e.key === 'Escape' && !(e.target as HTMLElement).closest?.('input,textarea,[role=dialog]')) pop(); }; addEventListener('keydown', k); return () => removeEventListener('keydown', k); }, [pop]);
-  const sz = usePanelSize(), m = innerWidth - SIDE, part = Math.max(MIN, Math.min(sz.w, m - ROOM)), last = useRef(0);
+  const sz = usePanelSize(), m = innerWidth - WIDE, part = Math.max(MIN, Math.min(sz.w, m - ROOM)), last = useRef(0);
   function drag(e: RPointerEvent<HTMLDivElement>) { if (e.button) return; e.preventDefault();
     const now = Date.now(); if (now - last.current < 400) { last.current = 0; setSize({ w: STD, full: false }); return; } last.current = now;
     const h = e.currentTarget; h.setPointerCapture(e.pointerId);

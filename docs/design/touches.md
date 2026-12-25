@@ -23,7 +23,7 @@ changelog and code that Prospect didn't have, and picked 22. **Skipped: an unrea
 | Photos show straight away | Notes on a person | `notefiles.ts`, `ui/notes.tsx` |
 | Miss a box and the cursor goes there | Every form | `ui/missed.ts` |
 | Tips go when you type | Everywhere | `ui/tips.ts` |
-| Folded sidebar slides out at the left edge | Computers | `ui/parts.tsx` Frame |
+| Folded sidebar slides out at the left edge (160px wide open, 48px folded; 26 Dec: 216 was too wide) | Computers | `ui/parts.tsx` Frame |
 | A new lead glows where it lands | Leads, board | `ui/leave.ts` arrived |
 | A button stays lit while its menu is open | Every menu | `ui/motion.ts` useLit |
 | Number keys pick from a menu | Every menu | `ui/parts.tsx` byNumber |
