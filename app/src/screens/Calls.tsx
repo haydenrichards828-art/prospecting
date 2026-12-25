@@ -2,7 +2,7 @@
 // it carries over and where each came from). The call screen keeps Hayden's layout: left is the person (name, address,
 // number, why they are on the list, notes, results), right is the home (photo, facts, history, sales, their street).
 import { cachedRead, readNow } from '../reads';
-import { edge, flow, mo, out } from '../ui/motion';
+import { edge, flow, mo } from '../ui/motion';
 import { useKept } from '../ui/keep';
 import { cameBack } from '../ui/leave';
 import * as stylex from '@stylexjs/stylex';
@@ -18,6 +18,7 @@ import { ElistPane, OhDial, ImportSheet, demoElists, elAddr } from '../calls/ope
 import { AreaSheet } from '../calls/area';
 import { openId4me } from '../calls/id4me';
 import { svGet, svDate } from '../calls/streetview';
+import { BlockView, LotLines } from '../ui/block';
 import { HistFilter, callExtras, saleExtras, histNodes, useHistKind } from '../ui/history';
 import { openText } from '../ui/textsheet';
 import { openLater } from '../ui/later';
@@ -224,13 +225,16 @@ export function Home({ r, rooms, page, phone }: { r: Raw; rooms: [string, number
     <div {...stylex.props(s.photo, page && s.photoPage, phone && s.photoPhone)} role="button" tabIndex={0} aria-label={`Photo of ${r.street_address || 'the house'}`} onClick={e => { if (!(e.target as HTMLElement).closest('a') && ph) setBig(true); }} onKeyDown={e => { if (e.key === 'Enter' && ph) setBig(true); }}>
       {/* 14 Dec: both photos stay loaded and stacked; Street | Aerial fades between them. One shared img made Aerial look broken while the slow aerial downloaded. */}
       {ph && photoOk ? <img src={ph} alt={`Aerial photo of ${r.street_address || 'the house'}`} {...stylex.props(s.photoImg, s.photoLayer, showSv && s.photoHide)} onError={() => setPhotoOk(false)} /> : !sv && <span {...stylex.props(s.photoNone)}><Icon name="house" px={32} /></span>}
+      {/* HAY-149: lot lines on every aerial photo, their own block outlined */}
+      {ph && photoOk && <LotLines r={r} hide={showSv} />}
       {sv && <img src={sv.url} alt={`Street photo of ${r.street_address || 'the house'}`} {...stylex.props(s.photoImg, s.photoLayer, !showSv && s.photoHide)} />}
       {showSv ? <span {...stylex.props(s.credit)}>Google{sv!.date ? ' · ' + svDate(sv!.date) : ''}</span> : ph && photoOk && <span {...stylex.props(s.credit)}>Imagery © NSW Spatial Services</span>}
       {sv && ph && photoOk && <span {...stylex.props(s.svSeg)} role="group" aria-label="Photo" onClick={e => e.stopPropagation()}>
         <button {...stylex.props(s.svB, mode === 'st' && s.svOn)} aria-pressed={mode === 'st'} onClick={() => setMode('st')}>Street</button>
         <button {...stylex.props(s.svB, mode === 'ae' && s.svOn)} aria-pressed={mode === 'ae'} onClick={() => setMode('ae')}>Aerial</button></span>}
       <a {...stylex.props(s.maps)} href={mapsUrl(r)} target="_blank" rel="noopener" aria-label="Open in Google Maps" data-tip="Google Maps"><Icon name="ext" px={16} /></a></div>
-    {big && <div ref={out.ask} {...stylex.props(s.zoom, mo.shade)} onClick={() => setBig(false)} role="dialog" aria-label={`Photo of ${r.street_address || 'the house'}`} onKeyDown={e => { if (e.key === 'Escape') setBig(false); }}><img src={showSv ? sv!.url : aerialUrl(r, 1280, 880)} alt="" {...stylex.props(s.zoomImg)} /></div>}
+    {/* HAY-149: opened big, the photo keeps Street | Aerial and the aerial becomes the block: lot lines, land size, zoning, split */}
+    {big && <BlockView r={r} sv={sv} mode={mode} setMode={setMode} onClose={() => setBig(false)} />}
     {/* the house in one joined strip (Hayden, 14 Dec): rooms, value and sale side by side in equal cells, split by thin lines */}
     <div {...stylex.props(s.cells)}>
       {/* rooms keep a box each (Hayden, 14 Dec) */}
@@ -476,8 +480,6 @@ const s = stylex.create({
   rightPhone: { overflow: 'visible', flexGrow: 0 }, photoPhone: { height: '200px', flexBasis: '200px', flexGrow: 0, borderBottomWidth: 0 },
   rightPage: { borderLeftWidth: 0 }, photoPage: { flexBasis: 'auto', flexGrow: 1 },
   right: { overflow: 'hidden', minHeight: 0, flexGrow: 1, display: 'flex', flexDirection: 'column', backgroundColor: color.bg, borderLeftWidth: '1px', borderLeftStyle: 'solid', borderLeftColor: color.line },
-  zoom: { position: 'fixed', inset: 0, zIndex: 70, backgroundColor: color.shade, display: 'grid', placeItems: 'center', cursor: 'zoom-out' },
-  zoomImg: { maxWidth: 'calc(100vw - 64px)', maxHeight: 'calc(100vh - 64px)' },
   photo: { cursor: 'zoom-in', position: 'relative', flexBasis: '36%', flexGrow: 0, minHeight: '140px', backgroundColor: color.bg, borderBottomWidth: '1px', borderBottomStyle: 'solid', borderBottomColor: color.line, flexShrink: 0, overflow: 'hidden' },
   photoImg: { width: '100%', height: '100%', objectFit: 'cover', display: 'block' },
   photoLayer: { position: 'absolute', inset: 0, opacity: 1, transition: 'opacity 150ms ease-out' },

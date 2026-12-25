@@ -1,50 +1,74 @@
 {
-  "_index-M7_SmAhC.css": {
-    "file": "assets/index-M7_SmAhC.css",
-    "src": "_index-M7_SmAhC.css"
+  "_index-D5-tEdD6.css": {
+    "file": "assets/index-D5-tEdD6.css",
+    "src": "_index-D5-tEdD6.css"
+  },
+  "_maplibre-gl-DWB7Tz-3.js": {
+    "file": "assets/maplibre-gl-DWB7Tz-3.js",
+    "name": "maplibre-gl",
+    "imports": [
+      "index.html"
+    ],
+    "css": [
+      "assets/maplibre-gl-w0GmEUh1.css"
+    ]
+  },
+  "_maplibre-gl-w0GmEUh1.css": {
+    "file": "assets/maplibre-gl-w0GmEUh1.css",
+    "src": "_maplibre-gl-w0GmEUh1.css"
   },
   "index.html": {
-    "file": "assets/index-CFqT1EcL.js",
+    "file": "assets/index-D8_4k35R.js",
     "name": "index",
     "src": "index.html",
     "isEntry": true,
     "dynamicImports": [
+      "src/ui/blockmap.ts",
       "src/screens/Tasks.tsx",
       "src/screens/Drops.tsx",
       "src/drops/map.ts"
     ],
     "css": [
-      "assets/index-M7_SmAhC.css"
+      "assets/index-D5-tEdD6.css"
     ]
   },
   "src/drops/map.ts": {
-    "file": "assets/map-m9HI_yYj.js",
+    "file": "assets/map-04fUj9Rx.js",
     "name": "map",
     "src": "src/drops/map.ts",
     "isDynamicEntry": true,
     "imports": [
+      "_maplibre-gl-DWB7Tz-3.js",
       "index.html"
-    ],
-    "css": [
-      "assets/map-w0GmEUh1.css"
     ]
   },
   "src/screens/Drops.tsx": {
-    "file": "assets/Drops-CPMIl1Ou.js",
+    "file": "assets/Drops-DFJHxcxM.js",
     "name": "Drops",
     "src": "src/screens/Drops.tsx",
     "isDynamicEntry": true,
     "imports": [
       "index.html",
+      "_maplibre-gl-DWB7Tz-3.js",
       "src/drops/map.ts"
     ]
   },
   "src/screens/Tasks.tsx": {
-    "file": "assets/Tasks-BN2XWckT.js",
+    "file": "assets/Tasks-DNLlfwXZ.js",
     "name": "Tasks",
     "src": "src/screens/Tasks.tsx",
     "isDynamicEntry": true,
     "imports": [
+      "index.html"
+    ]
+  },
+  "src/ui/blockmap.ts": {
+    "file": "assets/blockmap-BDh1qEW_.js",
+    "name": "blockmap",
+    "src": "src/ui/blockmap.ts",
+    "isDynamicEntry": true,
+    "imports": [
+      "_maplibre-gl-DWB7Tz-3.js",
       "index.html"
     ]
   }
