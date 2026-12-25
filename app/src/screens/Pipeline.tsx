@@ -1,4 +1,4 @@
-// Appraisals, Listings and Sold (js/07 pipeTable3, js/93-pipe-list.js): one line rows lined up in columns (name, address,
+// Appraisals and Listings; Sold is Sold.tsx since 25 Dec (js/07 pipeTable3, js/93-pipe-list.js): one line rows lined up in columns (name, address,
 // their note, what is next), grouped by when they are due (Overdue, Today, Next 7 days, Later, No date; Sold is newest
 // first). A row opens the person with the deal at the top; a deal with nobody on it opens its own panel. On a wide screen
 // the first one opens beside the list on arrival, so the page is never empty.
@@ -18,6 +18,7 @@ import { openText } from '../ui/textsheet';
 import { isDemo, send, toast, type LeadStore, type Raw } from '../live';
 import { usePipe, loadPipe, patchPipe, apptTxt, pName, ptab, apprCard, apprNoResult, sydInput, money2, PST } from '../pipe';
 import { fmtPh, telOf } from '../calls/logic';
+import { byDay } from '../sold';
 import type { Pick } from './Board';
 
 const TZ = 'Australia/Sydney', syd = (d: string | number | Date) => new Date(d).toLocaleDateString('en-CA', { timeZone: TZ });
@@ -40,29 +41,28 @@ function nextOf(x: Raw): [string, string, '' | 'od' | 'td' | 'q'] { const b = bu
 // the list in the order it shows, for the person page's 3 of 12 and J and K (17 Dec)
 export const pipeGroup = (x: Raw) => x.stage === 'sold' ? undefined : GN[bucket(x)][0];
 export function pipeOrder(all: Raw[], stage: string): Raw[] { const list = all.filter(x => ptab(x.stage) === stage);
-  if (stage === 'sold') return list.slice().sort((a, b) => String(b.sold_at || '').localeCompare(String(a.sold_at || '')));
+  if (stage === 'sold') return list.slice().sort(byDay);
   return GN.flatMap((_, i) => list.filter(x => bucket(x) === i).sort((a, b) => +(dueOf(a) || 0) - +(dueOf(b) || 0))); }
-export function PipelineList({ stage, store, pick, setPick }: { stage: 'appraisal' | 'listed' | 'sold'; store: LeadStore; pick: Pick; setPick: (p: Pick) => void }) {
+export function PipelineList({ stage, store, pick, setPick }: { stage: 'appraisal' | 'listed'; store: LeadStore; pick: Pick; setPick: (p: Pick) => void }) {
   const [shut, setShut] = useStay<Record<string, boolean>>('pipe:shut', {}), narrow = useNarrow();
   const pipe = usePipe(), list = pipe.filter(x => ptab(x.stage) === stage);
   const open = (x: Raw) => { const all = store.all(), who = (x.lead_id && all.find(l => l.id === x.lead_id)) || all.find(l => l.property_id === x.property_id) || (x.lead_id && store.more.find(l => l.id === x.lead_id));
     setPick(who ? { lead: who.id, deal: x.property_id } : { deal: x.property_id }); };
   // 17 Dec: nobody opens by themselves any more; on a computer a person fills the screen (PersonPage), so the list shows first
   if (!list.length) return stage === 'appraisal' ? <Empty line="No appraisals yet" action="Start calling" onClick={() => window.dispatchEvent(new CustomEvent('v2tab', { detail: 'calls' }))} />
-    : <Empty line={stage === 'sold' ? 'Nothing sold yet' : 'No listings yet'} action="Add" onClick={() => openAdd({ kind: stage })} />;
+    : <Empty line="No listings yet" action="Add" onClick={() => openAdd({ kind: stage })} />;
   const hasNote = list.some(x => x.notes), cols = hasNote ? undefined : p.noNote;
-  const what = stage === 'appraisal' ? 'Appraisal' : stage === 'listed' ? 'Listing' : 'Sale';
-  const row = (x: Raw) => { const [nx, nw, nc] = nextOf(x), b = bucket(x), on = pick.deal === x.property_id, since = day(x[PST[x.stage]?.[2]] || x.updated_at);
+  const what = stage === 'appraisal' ? 'Appraisal' : 'Listing';
+  const row = (x: Raw) => { const [nx, nw, nc] = nextOf(x), b = bucket(x), on = pick.deal === x.property_id;
     if (narrow) return <PRow key={x.property_id} row={`deal-${x.property_id}${x.lead_id ? ' lead-' + x.lead_id : ''}`} name={pName(x) || 'Owner unknown'} sub={[x.street_address, x.suburb].filter(Boolean).join(', ')} on={on} onClick={() => open(x)}
-      right={stage === 'sold' ? since : <span {...stylex.props(p.do)}>{nx}</span>} end={stage === 'sold' || b === 0 && nw === 'Overdue' ? undefined : <span {...stylex.props(p.when, nc === 'td' && p.todayT)}>{nw}</span>} />;
-    return <button key={x.property_id} data-row={`deal-${x.property_id}${x.lead_id ? ' lead-' + x.lead_id : ''}`} {...stylex.props(p.row, cols, on && p.on, stage !== 'sold' && b === 0 && p.lateEdge, stage !== 'sold' && b === 1 && p.todayEdge)} onClick={() => open(x)}>
+      right={<span {...stylex.props(p.do)}>{nx}</span>} end={b === 0 && nw === 'Overdue' ? undefined : <span {...stylex.props(p.when, nc === 'td' && p.todayT)}>{nw}</span>} />;
+    return <button key={x.property_id} data-row={`deal-${x.property_id}${x.lead_id ? ' lead-' + x.lead_id : ''}`} {...stylex.props(p.row, cols, on && p.on, b === 0 && p.lateEdge, b === 1 && p.todayEdge)} onClick={() => open(x)}>
       <span {...stylex.props(p.who)}><b {...stylex.props(p.cell)}>{pName(x) || 'Owner unknown'}</b><span {...stylex.props(p.cell, p.dim, p.phoneOnly)}>{x.street_address || x.suburb || ''}</span></span><span {...stylex.props(p.cell, p.dim, p.wide)}>{[x.street_address, x.suburb].filter(Boolean).join(', ')}</span>
       {hasNote && <span {...stylex.props(p.cell, p.dim, p.wide)} data-tip={x.notes || ''}>{x.notes || ''}</span>}
-      <span {...stylex.props(p.next)}>{stage === 'sold' ? <b>{since}</b> : <><b {...stylex.props(nc === 'od' && p.lateT, nc === 'td' && p.todayT)}>{nw}</b><i {...stylex.props(p.dim)}>{nx}</i></>}</span></button>; };
+      <span {...stylex.props(p.next)}><b {...stylex.props(nc === 'od' && p.lateT, nc === 'td' && p.todayT)}>{nw}</b><i {...stylex.props(p.dim)}>{nx}</i></span></button>; };
   return <div ref={flow}>
-    <div {...stylex.props(p.head, cols)}>{[what, 'Address', ...(hasNote ? ['Note'] : []), stage === 'sold' ? 'Sold' : 'Next'].map(c => <span key={c}>{c}</span>)}</div>
-    {stage === 'sold' ? list.slice().sort((a, b) => String(b.sold_at || '').localeCompare(String(a.sold_at || ''))).map(row)
-      : GN.map(([g, edge, hot], i) => { const xs = list.filter(x => bucket(x) === i).sort((a, b) => +(dueOf(a) || 0) - +(dueOf(b) || 0)); if (!xs.length) return null;
+    <div {...stylex.props(p.head, cols)}>{[what, 'Address', ...(hasNote ? ['Note'] : []), 'Next'].map(c => <span key={c}>{c}</span>)}</div>
+    {GN.map(([g, edge, hot], i) => { const xs = list.filter(x => bucket(x) === i).sort((a, b) => +(dueOf(a) || 0) - +(dueOf(b) || 0)); if (!xs.length) return null;
         const isShut = !!shut[stage + g]; return <div key={g} ref={flow}><GroupBar name={g} n={xs.length} edge={edge} hot={hot} shut={isShut} onToggle={() => setShut({ ...shut, [stage + g]: !isShut })} />{!isShut && xs.map(row)}</div>; })}
   </div>;
 }

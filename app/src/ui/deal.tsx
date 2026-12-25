@@ -6,10 +6,12 @@ import * as stylex from '@stylexjs/stylex';
 import { DateField } from './datefield';
 import { useEffect, useState } from 'react';
 import { color, size, space } from '../tokens.stylex';
-import { Section, Facts, Results, Menu, Sheet, useAsk, type Fact, type Meaning } from './parts';
+import { Icon, Section, Facts, Results, Menu, Sheet, useAsk, type Fact, type Meaning } from './parts';
 import { readMoney, showMoney } from './factedit';
 import { isDemo, send, toast, type Raw } from '../live';
 import { setStage, loadPipe, patchPipe, putBack, apptTxt, sydInput, money2, rangeOf, apprNoResult, AGENTS, PNEXT, SOURCES, pipeCache } from '../pipe';
+import { soldOf, useSales, noon, exact } from '../sold';
+import { AreaSheet } from '../calls/area';
 
 const TZ = 'Australia/Sydney';
 const todayK = () => new Date().toLocaleDateString('en-CA', { timeZone: TZ });
@@ -28,7 +30,7 @@ export const ON_DEAL = ['Appraisal Booked', 'Appraisal', 'Listed', 'Sold', 'List
 // p: the person's raw row (may be missing for a deal with nobody on it); onPerson: their row changed
 export function DealBlock({ x, p, onBook, onTheirPrice, onPerson }: { x: Raw; p?: Raw; onBook: (el: HTMLElement) => void; onTheirPrice?: () => void; onPerson?: (patch: Raw | null) => void }) {
   const [menu, setMenu] = useState<HTMLElement | null>(null), [form, setForm] = useState(false), [est, setEst] = useState(false), [askNode, ask] = useAsk();
-  const pid = x.property_id, s = x.stage, t: Fact[] = [];
+  const pid = x.property_id, s = x.stage, t: Fact[] = [], sales = useSales(s === 'sold'), [area, setArea] = useState(false);
   const price = rangeOf(x), apForm = () => setForm(true);
   // the Appraisal chip at the top opens the same form, so a done appraisal can still be changed (Hayden, 14 Dec)
   useEffect(() => { const f = (e: Event) => { if ((e as CustomEvent).detail === pid) setForm(true); }; addEventListener('v2apprform', f); return () => removeEventListener('v2apprform', f); }, [pid]);
@@ -46,10 +48,13 @@ export function DealBlock({ x, p, onBook, onTheirPrice, onPerson }: { x: Raw; p?
     t.push({ icon: 'star', label: 'On market', value: n == null ? 'Not known' : days(n) });
     t.push({ icon: 'phone', label: only ? 'Last called' : 'Last spoke', value: last ? ago(last) : 'Not yet', tone: q == null || q >= 7 ? 'bad' : undefined });
     if (price) t.push({ icon: 'chart', label: 'Our price', value: price, onClick: apForm });
-  } else { const at = x[({ sold: 'sold_at', withdrawn: 'withdrawn_at', listed_other: 'listed_other_at', lost: 'lost_at', no_decision: 'no_decision_at' } as Record<string, string>)[s]];
-    t.push({ icon: s === 'sold' ? 'tag' : 'x', label: PLAB[s] || s, value: dayOf(at) || 'Date not set' });
-    if (s === 'sold' && x.listed_at) t.push({ icon: 'star', label: 'On market', value: at ? days(Math.max(0, Math.round((Date.parse(at) - Date.parse(x.listed_at)) / 864e5))) : dayOf(x.listed_at) });
-    else if (price) t.push({ icon: 'chart', label: 'Our price', value: price }); }
+  } else if (s === 'sold') { const so = soldOf(x), d0 = so.d;   // when the house sold, not the day it was moved here (25 Dec)
+    t.push({ icon: 'tag', label: so.sure ? 'Sold' : 'Moved here', value: d0 ? dayOf(d0 + 'T12:00:00') : sales === undefined ? '' : 'Date not set' });
+    t.push({ icon: 'chart', label: 'Price', value: so.price ? exact(so.price) : sales === undefined ? '' : 'Not public' });
+    const n = d0 && x.listed_at ? Math.round((noon(d0) - Date.parse(x.listed_at)) / 864e5) : -1; if (n >= 0) t.push({ icon: 'star', label: 'On market', value: days(n) });
+  } else { const at = x[({ withdrawn: 'withdrawn_at', listed_other: 'listed_other_at', lost: 'lost_at', no_decision: 'no_decision_at' } as Record<string, string>)[s]];
+    t.push({ icon: 'x', label: PLAB[s] || s, value: dayOf(at) || 'Date not set' });
+    if (price) t.push({ icon: 'chart', label: 'Our price', value: price }); }
   const acts = (PNEXT[s] || []).map(([s2, lb]) => ({ label: lb, kind: RES[s2] || 'win', icon: RIC[s2], on: () => move(s2) }));
   async function move(s2: string) {
     if (s2 !== 'no_decision') return setStage(pid, s2, ask, () => onPerson?.(null));
@@ -69,13 +74,13 @@ export function DealBlock({ x, p, onBook, onTheirPrice, onPerson }: { x: Raw; p?
     if (v && (v < 50000 || v > 1e8)) return toast('That value looks wrong. Type it like 1.25m');
     patchPipe(pid, { value_est: v, value_at: v ? new Date().toISOString() : null });
     try { if (!isDemo()) await send('set_value', { property_id: pid, value: v || null }); toast(v ? `Value saved: ${money2(v)}` : 'Value cleared'); } catch (e) { patchPipe(pid, was); toast("Couldn't save the value. " + (e as Error).message); } }
-  return <Section title={PLAB[s] || 'Deal'} >
+  return <Section title={s === 'sold' ? 'Sale' : PLAB[s] || 'Deal'} >
     <div><Facts items={t} joined={acts.length > 0} />
-      {acts.length > 0 && <Results items={acts} />}   {/* one thin bar, icon beside the word (Hayden, 14 Dec: the appraisal block was too heavy) */}</div>
+      {acts.length > 0 && <Results items={acts} />}{s === 'sold' && <button {...stylex.props(d.near)} onClick={() => setArea(true)}><Icon name="phone" px={15} />Call the neighbours</button>}   {/* one thin bar, icon beside the word (Hayden, 14 Dec: the appraisal block was too heavy) */}</div>
     {est && <Sheet title="Our estimate" onClose={() => setEst(false)}><EstEdit value={x.value_est} onSave={saveEst} /></Sheet>}
     {form && <ApprForm x={x} p={p} onClose={() => setForm(false)} onSaved={hope => onPerson?.({ expect_price: hope })} />}
     {menu && <Menu at={menu} items={Object.entries(SOURCES).map(([v, label]) => ({ v, label, on: (x.source || 'calls') === v }))} onPick={source} onClose={() => setMenu(null)} />}
-    {askNode}
+    {askNode}{area && <AreaSheet pid={pid} onClose={() => setArea(false)} />}
   </Section>;
 }
 function EstEdit({ value, onSave }: { value?: number | null; onSave: (v: number | null) => void }) {
@@ -117,6 +122,7 @@ function ApprForm({ x, p, onClose, onSaved }: { x: Raw; p?: Raw; onClose: () => 
 }
 
 const d = stylex.create({
+  near: { width: '100%', height: { default: '40px', '@media (max-width: 700px)': '48px' }, marginTop: { default: '2px', '@media (max-width: 700px)': '1px' }, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: space.s3, borderWidth: 0, backgroundColor: { default: color.surface, ':hover': color.hover }, color: { default: color.accentText, '@media (max-width: 700px)': color.text1 }, fontFamily: 'inherit', fontSize: size.sm, fontWeight: 600, cursor: 'pointer' },
   src: { height: '28px', paddingInline: space.s3, borderWidth: 0, backgroundColor: { default: color.raised, ':hover': color.raised2 }, color: color.text2, fontSize: size.xs, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' },
   input: { height: '44px', paddingInline: space.s4, borderWidth: 0, outline: 'none', backgroundColor: color.surface, boxShadow: { default: 'none', ':focus': `inset 3px 0 0 ${color.accent}` }, color: color.text1, fontSize: size.md, fontFamily: 'inherit', colorScheme: 'dark', width: '100%', minWidth: 0 },
   bad: { boxShadow: `inset 3px 0 0 ${color.bad}` },

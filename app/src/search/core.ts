@@ -8,7 +8,7 @@ export const sWords = (q: string) => q.toLowerCase().replace(/[,/]/g, ' ').split
 export const sHay = (...xs: unknown[]) => xs.map(x => String(x ?? '')).join(' ').toLowerCase() + ' ' + xs.map(x => String(x ?? '').replace(/\D/g, '')).join(' ');
 export const sHit = (words: string[], hay: string) => words.every(w => hay.includes(w));
 const ABR: Record<string, string> = { rd: 'road', st: 'street', ave: 'avenue', av: 'avenue', dr: 'drive', cl: 'close', cr: 'crescent', cres: 'crescent', pde: 'parade', pl: 'place', hwy: 'highway', tce: 'terrace', ct: 'court', ln: 'lane', gr: 'grove', cct: 'circuit', bvd: 'boulevard', blvd: 'boulevard', esp: 'esplanade', wy: 'way', sq: 'square', mt: 'mount' };
-const nw = (s: string) => String(s || '').toLowerCase().replace(/[^a-z0-9/ ]/g, ' ').split(/\s+/).filter(Boolean).map(w => ABR[w] || w);
+export const nw = (s: string) => String(s || '').toLowerCase().replace(/[^a-z0-9/ ]/g, ' ').split(/\s+/).filter(Boolean).map(w => ABR[w] || w);
 export type AddrQ = { unit: string; no: string; words: string[] };
 export function addrQ(q: string): AddrQ | null { const m = String(q).trim().toLowerCase().match(/^(?:(?:unit|u|apt|flat)\s*)?(?:([0-9]+[a-z]?)\s*\/\s*)?([0-9]+[a-z]?)\s+([a-z].*)$/); if (!m) return null; const words = nw(m[3]); return words.length ? { unit: m[1] || '', no: m[2], words } : null; }
 const addrSplit = (a: string) => { const m = String(a || '').trim().toLowerCase().match(/^(?:([0-9a-z]+)\s*\/\s*)?([0-9]+[a-z]?)\s+(.*)$/); return m ? { unit: m[1] || '', no: m[2], street: m[3] } : null; };

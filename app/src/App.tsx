@@ -10,6 +10,8 @@ import type { Lead } from './data';
 import { Empty, Skeleton } from './ui/parts';
 import { Toaster } from './ui/toaster';
 import { PipelineList, DealPanel, pipeOrder, pipeGroup } from './screens/Pipeline';
+import { SoldList } from './screens/Sold';
+import { useSales } from './sold';
 import { Board, type Pick } from './screens/Board';
 import { AddHost, openAdd } from './ui/addperson';
 import { TextHost } from './ui/textsheet';
@@ -83,6 +85,7 @@ export default function App() {
   const lead = tab === 'calls' || tab === 'messages' || tab === 'settings' || tab === 'stats' || tab === 'support' || tab === 'drops' || tab === 'tasks' ? undefined : who(pick.lead), dealRow = !lead && pick.deal ? pipe.find(x => x.property_id === pick.deal) : undefined;
   const close = () => setPick({});
   // 17 Dec (board A): on a computer a person opened from Leads, Appraisals, Listings or Sold fills the screen, the house beside them
+  useSales(tab === 'sold');   // the arrows go through Sold in the order it really sold
   const narrow = useNarrow(), paged = !narrow && !searching && (lead || dealRow) && ['leads', 'appraisal', 'listed', 'sold'].includes(tab);
   // 24 Dec: a phone opens them as a page over the list, and its arrows step through the same order
   const inList = !searching && !!(lead || dealRow) && ['leads', 'appraisal', 'listed', 'sold'].includes(tab), stepping = paged || (narrow && inList);
@@ -161,6 +164,7 @@ export default function App() {
           {lead ? <LeadPanel page l={lead} store={leads} ctx={pick.deal} onClose={close} onOpen={id => setPick({ lead: id })} /> : dealRow ? <DealPanel page x={dealRow} store={leads} onClose={close} onLead={toLead} /> : null}</PersonPage></div>
       : tab === 'board' ? leadsGate(<Board store={leads} pick={pick} setPick={setPick} onGo={go} />)
       : tab === 'leads' ? leadsGate(<LeadsList store={leads} leads={leads.data || []} open={pick.lead ?? null} setOpen={id => setPick(id == null ? {} : { lead: id })} />)
+      : tab === 'sold' ? leadsGate(<SoldList store={leads} pick={pick} setPick={setPick} />)
       : leadsGate(<PipelineList stage={tab} store={leads} pick={pick} setPick={setPick} />)}
   </Frame></StepCtx.Provider>;
 }

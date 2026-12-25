@@ -231,8 +231,8 @@ const l = stylex.create({
   late: { color: color.lateText },
 });
 export const ColHead = ({ cols }: { cols: string[] }) => <div {...stylex.props(l.cols, l.colHead)}>{cols.map(c => <span key={c}>{c}</span>)}</div>;
-export const GroupBar = ({ name, n, edge, hot, shut, onToggle }: { name: string; n: number; edge?: string; hot?: boolean; shut?: boolean; onToggle?: () => void }) => useNarrow() ? <PGroup name={name} n={n} edge={edge} shut={shut} onToggle={onToggle} /> :
-  <button {...stylex.props(l.group, edge ? l.edge(edge) : null)} onClick={onToggle} aria-expanded={!shut}>{name}<span {...stylex.props(l.count, hot && l.countHot)}>{n}</span>
+export const GroupBar = ({ name, n, edge, hot, shut, onToggle }: { name: string; n?: number; edge?: string; hot?: boolean; shut?: boolean; onToggle?: () => void }) => useNarrow() ? <PGroup name={name} n={n} edge={edge} shut={shut} onToggle={onToggle} /> :
+  <button {...stylex.props(l.group, edge ? l.edge(edge) : null)} onClick={onToggle} aria-expanded={!shut}>{name}{n != null && <span {...stylex.props(l.count, hot && l.countHot)}>{n}</span>}
     {onToggle && <span {...stylex.props(l.chev, shut && l.chevShut)}><Icon name="down" /></span>}</button>;
 export const Row = ({ name, place, next, when, late, on, onClick }: { name: string; place: string; next: string; when?: string; late?: boolean; on?: boolean; onClick: () => void }) =>
   <button {...stylex.props(l.cols, l.row, on && l.rowOn)} onClick={onClick}>

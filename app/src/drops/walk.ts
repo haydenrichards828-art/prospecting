@@ -2,6 +2,7 @@
 // circle around a home, each walked end to end, in the order that keeps the gaps shortest (nearest first, then 2-opt),
 // with the route along real footpaths from OpenStreetMap's walking router.
 import { isDemo, toast, type Raw } from '../live';
+import { loadSales, noon } from '../sold';
 import { D, V, dist, dropGroups, walkSubs, focusSub, setV } from './data';
 import { drawWalk, walkOff } from './map';
 
@@ -49,22 +50,10 @@ export function walkSuburb(sub: string) { if (V.focus) setV({ focus: null }); wa
 
 // ---- homes to walk around: just sold (Dignam's site) and open homes (our listings) ----
 export type Home = { id?: number; addr: string; suburb: string; lat?: number; lng?: number; d?: Date; kind: 'sold' | 'open' | 'address'; price?: number | null };
-let soldCache: { at: number; rows: Home[] } | null = null;
-export async function soldHomes(): Promise<Home[]> { if (soldCache && Date.now() - soldCache.at < 30 * 6e4) return soldCache.rows;
-  if (isDemo()) { const t = Date.now(), xs = D.drops.filter(x => x.lat != null), pick = (i: number) => xs.length ? xs[Math.floor(i * xs.length / 7)] : { lat: -34.3439, lng: 150.9124 };
-    const rows = ([['12 Ocean Street', 'Woonona', 1250000, 3], ['7 Moore Street', 'Austinmer', 1680000, 5], ['2/41 Station Street', 'Thirroul', 865000, 8], ['19 Park Road', 'Bulli', 1420000, 11], ['5 Raymond Road', 'Thirroul', 1395000, 16], ['33 Railway Street', 'Corrimal', null, 22]] as [string, string, number | null, number][])
-      .map(([addr, suburb, price, ago], i) => { const p = pick(i); return { addr, suburb, lat: p.lat, lng: p.lng, price, d: new Date(t - ago * 864e5), kind: 'sold' as const }; });
-    soldCache = { at: t, rows }; return rows; }
-  const rows: Home[] = [];
-  for (let page = 1; page <= 2; page++) { const r = await fetch(`https://www.dignam.com.au/wp-json/api/listings/all?status=sold&type=property&paged=${page}&limit=50`, { signal: AbortSignal.timeout(20000) });
-    if (!r.ok) throw new Error(`Dignam's sold list answered ${r.status}`); const j = await r.json(), list: Raw[] = Array.isArray(j.results) ? j.results : []; let old = false;
-    for (const x of list) { const p = x.price || {}, sd = String(p.soldDate || '').match(/^(\d{4})(\d{2})(\d{2})$/);
-      const c = (x.address || {}).coordinates || (typeof x.coordinates === 'string' ? (([lat, lng]: string[]) => ({ lat, lng }))(x.coordinates.split(',')) : x.coordinates) || {};
-      const d = sd ? new Date(+sd[1], +sd[2] - 1, +sd[3]) : null, lat = Number(c.lat), lng = Number(c.lng); if (!d) continue; if (Date.now() - +d > 90 * 864e5) { old = true; continue; } if (!lat || !lng) continue;
-      const a = x.address || {}, price = Number(String(p.value || '').replace(/[^\d]/g, '')) || null;
-      rows.push({ addr: [a.unit ? a.unit + '/' : '', a.streetAddress || x.title || ''].join('').trim(), suburb: a.suburb || '', lat, lng, price: price && price > 50000 ? price : null, d, kind: 'sold' }); }
-    if (old || list.length < 50) break; }
-  rows.sort((a, b) => +b.d! - +a.d!); soldCache = { at: Date.now(), rows }; return rows; }
+// one list for the whole app (sold.ts); the walks want the last 3 months, with a place on the map
+export async function soldHomes(): Promise<Home[]> { const rows = await loadSales(), xs = isDemo() ? D.drops.filter(x => x.lat != null) : [];
+  return rows.filter(z => Date.now() - noon(z.d) < 90 * 864e5).map((z, i) => { const p = isDemo() ? xs[Math.floor(i * xs.length / rows.length)] || { lat: -34.3439, lng: 150.9124 } : { lat: z.la, lng: z.ln };
+    return { addr: z.a, suburb: z.s, lat: p.lat, lng: p.lng, price: z.p, d: new Date(noon(z.d)), kind: 'sold' as const }; }).filter(h => h.lat && h.lng); }
 export function openHomes(listings: Raw[]): Home[] {
   if (isDemo()) { const xs = D.drops.filter(x => x.lat != null), t = new Date(); t.setMinutes(0, 0, 0);
     return ([['10 William Street', 'Towradgi', 1, 11], ['12 Arunta Drive', 'Thirroul', 1, 17], ['16b Robertson Road', 'Woonona', 3, 10], ['42 Aldridge Avenue', 'East Corrimal', 4, 13]] as [string, string, number, number][])

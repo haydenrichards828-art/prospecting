@@ -20,8 +20,8 @@ function demoPreview() { const lat = -34.3375, lng = 150.9196, pts: Raw[] = []; 
   for (let i = 0; i < 620; i++) { const a = rnd() * 6.283, d = Math.sqrt(rnd()) * 1000; pts.push([lat + d * Math.cos(a) / 111320, lng + d * Math.sin(a) / (111320 * Math.cos(lat * Math.PI / 180)), Math.round(d)]); }
   pts.sort((x, y) => x[2] - y[2]); pts.forEach((p, i) => { p[3] = ['R2', 'R2', 'R2', 'R3', 'R1', 'R2', 'MU1', 'R3'][i % 8]; }); return { lat, lng, addr: '6/12 Waterloo Street, Bulli', pts }; }
 
-export function AreaSheet({ pid: pid0, onClose, onBack }: { pid?: number; onClose: () => void; onBack?: () => void }) {
-  const [pid, setPid] = useState<number | null>(pid0 ?? null), [q, setQ] = useState(''), [hits, setHits] = useState<Raw[] | null>(null);
+export function AreaSheet({ pid: pid0, q0 = '', onClose, onBack }: { q0?: string; pid?: number; onClose: () => void; onBack?: () => void }) {
+  const [pid, setPid] = useState<number | null>(pid0 ?? null), [q, setQ] = useState(q0), [hits, setHits] = useState<Raw[] | null>(null);
   useEffect(() => { if (pid != null || q.trim().length < 3) { setHits(null); return; } const t = window.setTimeout(async () => { try { const r = isDemo() ? { props: [{ id: 1, street_address: '6/12 Waterloo St', suburb: 'Bulli' }] } : await send('search', { q }); setHits((r.props || []).filter((p: Raw) => p.id).slice(0, 8)); } catch (e) { toast((e as Error).message); } }, 250); return () => clearTimeout(t); }, [q, pid]);
   if (pid == null) return <Sheet title="Around an address" onClose={onClose} onBack={onBack}>
     <label {...stylex.props(s.search)}><Icon name="search" px={14} /><input autoFocus type="search" placeholder="Type an address" aria-label="Type an address" autoComplete="off" value={q} onChange={e => setQ(e.target.value)} {...stylex.props(s.sin)} /></label>
