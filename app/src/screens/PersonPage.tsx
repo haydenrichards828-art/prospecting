@@ -61,16 +61,18 @@ export function RailToggle() {
     onClick={flipRail}><Icon name="panel" px={18} /></button>;
 }
 
-// "3 of 12" with up and down in the top bar; J and K do the same (Linear's keys)
+// "3 of 12" with up and down in the top bar; J and K do the same (Linear's keys). Down names who's next (HAY-148)
 export function Stepper({ i, n, onGo, items }: { i: number; n: number; onGo: (to: number) => void; items?: StepItem[] }) {
   useEffect(() => { const k = (e: KeyboardEvent) => { const t = e.target as HTMLElement; if (e.metaKey || e.ctrlKey || e.altKey || t.closest?.('input,textarea,select,[contenteditable=true],[role=dialog]')) return;
       if (e.key === 'j' && i < n - 1) { e.preventDefault(); onGo(i + 1); } else if (e.key === 'k' && i > 0) { e.preventDefault(); onGo(i - 1); } else if (e.key === 'l' && items) { e.preventDefault(); flipRail(); } };
     addEventListener('keydown', k); return () => removeEventListener('keydown', k); }, [i, n, onGo, items]);
   if (i < 0 || n < 2) return null;
+  // HAY-148: who's next is on the down button, so you know where it takes you without opening the list
+  const nx = items && i < n - 1 ? items[i + 1] : undefined;
   return <div {...stylex.props(s.step)}>
     <span {...stylex.props(s.of)}>{i + 1} of {n}</span>
     <button {...stylex.props(s.arrow)} disabled={i <= 0} aria-label="Previous person" data-tip="Previous (K)" onClick={() => onGo(i - 1)}><Icon name="upc" px={16} /></button>
-    <button {...stylex.props(s.arrow)} disabled={i >= n - 1} aria-label="Next person" data-tip="Next (J)" onClick={() => onGo(i + 1)}><Icon name="down" px={16} /></button></div>;
+    <button {...stylex.props(s.arrow, !!nx && s.next)} disabled={i >= n - 1} aria-label={nx ? `Next person, ${nx.name}` : 'Next person'} data-tip="Next (J)" onClick={() => onGo(i + 1)}>{nx && <span {...stylex.props(s.nextName)}>{nx.name}</span>}<Icon name="down" px={16} /></button></div>;
 }
 function Rail({ items, at, onGo, over }: { items: StepItem[]; at: number; onGo: (k: number) => void; over?: boolean }) {
   const box = useRef<HTMLElement>(null), both = useBoth(box, over ? out.pop : nothing);
@@ -102,5 +104,7 @@ const s = stylex.create({
   rlate: { boxShadow: `inset 3px 0 0 ${color.late}` },
   ron: { backgroundColor: { default: color.selected, ':hover': color.selected }, color: color.selectedText, boxShadow: 'inset 2px 0 0 var(--p-selectedText)' },
   of: { fontSize: size.sm, color: color.text1, fontVariantNumeric: 'tabular-nums', paddingInline: space.s3, whiteSpace: 'nowrap' },
+  next: { width: 'auto', maxWidth: '200px', gap: space.s2, paddingLeft: space.s3, paddingRight: space.s2, display: 'flex', justifyContent: 'flex-end', fontFamily: 'inherit', fontSize: size.sm, fontWeight: 600 },
+  nextName: { minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
   arrow: { width: '32px', height: '32px', display: 'grid', placeItems: 'center', borderWidth: 0, backgroundColor: { default: color.raised, ':hover': color.raised2, ':disabled': color.raised }, color: { default: color.text1, ':disabled': color.text3 }, cursor: { default: 'pointer', ':disabled': 'default' } },
 });

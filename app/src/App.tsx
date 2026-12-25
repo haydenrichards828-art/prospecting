@@ -4,7 +4,7 @@ import { Tabs } from './ui/phone';
 import { LeadsList, LeadPanel, LeadFilterButton, leadOrder, showAdded } from './screens/Leads';
 import { RowTools } from './ui/rowtools';
 import { arrived, cameBack } from './ui/leave';
-import { PersonPage, Stepper, RailToggle, loadHome } from './screens/PersonPage';
+import { PersonPage, Stepper, RailToggle, loadHome, type StepItem } from './screens/PersonPage';
 import { useLeads, whenDrained, isDemo, type Raw } from './live';
 import type { Lead } from './data';
 import { Empty, Skeleton } from './ui/parts';
@@ -86,12 +86,22 @@ export default function App() {
   const narrow = useNarrow(), paged = !narrow && !searching && (lead || dealRow) && ['leads', 'appraisal', 'listed', 'sold'].includes(tab);
   // 24 Dec: a phone opens them as a page over the list, and its arrows step through the same order
   const inList = !searching && !!(lead || dealRow) && ['leads', 'appraisal', 'listed', 'sold'].includes(tab), stepping = paged || (narrow && inList);
-  const order: Pick[] = !stepping ? [] : tab === 'leads' ? leadOrder(leads.data || []).map(l => ({ lead: l.id }))
-    : pipeOrder(pipe, tab).map(x => { const all = leads.all(), w = (x.lead_id && all.find(l => l.id === x.lead_id)) || all.find(l => l.property_id === x.property_id) || (x.lead_id && leads.more.find(l => l.id === x.lead_id)); return w ? { lead: w.id, deal: x.property_id } : { deal: x.property_id }; });
+  const live: [Pick, StepItem][] = !stepping ? [] : tab === 'leads' ? leadOrder(leads.data || []).map(l => [{ lead: l.id }, { name: l.name, sub: [l.address, l.suburb].filter(Boolean).join(', '), group: l.group, late: l.group === 'Overdue' }])
+    : pipeOrder(pipe, tab).map(x => { const all = leads.all(), w = (x.lead_id && all.find(l => l.id === x.lead_id)) || all.find(l => l.property_id === x.property_id) || (x.lead_id && leads.more.find(l => l.id === x.lead_id)), g = pipeGroup(x);
+      return [w ? { lead: w.id, deal: x.property_id } : { deal: x.property_id }, { name: pName(x) || 'Owner unknown', sub: [x.street_address, x.suburb].filter(Boolean).join(', '), group: g, late: g === 'Overdue' }]; });
+  // HAY-148 (Hayden, 25 Dec: "how do we make it easier to move through leads"): the order is held from the moment you open someone
+  // until you go back to the list. Setting a follow up used to move them to another group mid step, so Next jumped to a
+  // different part of the list. Anyone added meanwhile shows on the list once you're back; anyone deleted is skipped.
+  const keyOf = (o: Pick) => tab === 'leads' ? 'l' + o.lead : 'd' + o.deal, curKey = keyOf(pick), held = useRef<{ tab: Tab; keys: string[] } | null>(null);
+  if (!stepping) held.current = null; else if (!held.current || held.current.tab !== tab || (!held.current.keys.includes(curKey) && live.some(([o]) => keyOf(o) === curKey))) held.current = { tab, keys: live.map(([o]) => keyOf(o)) };
+  const byKey = new Map(live.map(x => [keyOf(x[0]), x] as const)), was = useRef(new Map<string, [Pick, StepItem]>());
+  for (const [k, v] of byKey) was.current.set(k, v);
+  const still = (k: string) => byKey.has(k) || k === curKey || (k[0] === 'l' ? !!who(+k.slice(1)) : pipe.some(x => 'd' + x.property_id === k));
+  const steps = (held.current?.keys || []).filter(still).map(k => byKey.get(k) || was.current.get(k)!).filter(Boolean);
+  const order: Pick[] = steps.map(x => x[0]);
   // names for the jump list, with the group they're in (Overdue, Today...)
-  const stepItems = !paged ? undefined : tab === 'leads' ? leadOrder(leads.data || []).map(l => ({ name: l.name, sub: [l.address, l.suburb].filter(Boolean).join(', '), group: l.group, late: l.group === 'Overdue' }))
-    : pipeOrder(pipe, tab).map(x => { const g = pipeGroup(x); return { name: pName(x) || 'Owner unknown', sub: [x.street_address, x.suburb].filter(Boolean).join(', '), group: g, late: g === 'Overdue' }; });
-  const at = order.findIndex(o => tab === 'leads' ? o.lead === pick.lead : o.deal === pick.deal);
+  const stepItems: StepItem[] | undefined = !paged ? undefined : steps.map(x => x[1]);
+  const at = order.findIndex(o => keyOf(o) === curKey);
   const pagePid: number | null = dealRow?.property_id ?? (lead ? (leads.raw(lead.id)?.property_id ?? (pick.deal || null)) : null);
   useEffect(() => { if (!paged || at < 0) return; for (const o of [order[at + 1], order[at - 1]]) { const pid = o?.deal ?? (o?.lead ? leads.raw(o.lead)?.property_id : null); if (pid && !isDemo()) loadHome(pid); } }, [paged, at]);   // eslint-disable-line react-hooks/exhaustive-deps
   if (q.get('view') === 'buttons') return <Buttons />;
