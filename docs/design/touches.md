@@ -33,7 +33,11 @@ changelog and code that Prospect didn't have, and picked 22. **Skipped: an unrea
 - Peek: stays in one spot on the right while you move down the list, and only the words change. In from 30px to the right,
   out 20px. Picked bar: rises 15px. Both fade over 140ms and use one spring (550, 32): 5% too far, then settle (`mo.look`, `mo.bar`).
 - Menus and folding groups: already the same. The row under the mouse lights at once.
-- Couldn't be filmed there: how the picked bar leaves (ours goes back the way it came), and the sidebar at the edge.
+- Couldn't be filmed there: how the picked bar leaves (ours goes back the way it came).
+- The menu at the left edge, measured in his Linear on 25 Dec after his recording ("not good enough, a bit slow"). Theirs is a separate
+  panel, solid throughout, that only slides: 0.25s wait at the edge, 90% out 0.19s later, and it starts leaving the moment the mouse does.
+  Ours is now the same shape but quicker: 0.05s wait, 90% out 0.13s later (spring 900, 60). Before, the icons strip itself got wider, so
+  words faded in on top of each other, and on the way out its background went first. Never animate the strip for this.
 
 ## Rules that keep them safe
 

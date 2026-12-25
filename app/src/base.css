@@ -62,10 +62,11 @@ nav, header, button, [role="button"], [role="menu"] { -webkit-user-select: none;
 @media (hover: hover) { .hvp .hv { opacity: 0; transition: opacity .15s ease, background-color .15s ease, color .15s ease; } .hvp:hover .hv, .hvp:focus-within .hv, .hv:focus-visible { opacity: 1; transition-duration: 0s; } }
 
 /* icons only sidebar: a parent's pages show beside it on hover or keyboard focus (parts.tsx NavItem fly) */
-.fly { display: none; } .flyp:hover .fly, .flyp:has(:focus-visible) .fly, .flyp[data-kb] .fly { display: flex; }
+.fly { display: none; } .flyp:not([data-shut]):hover .fly, .flyp:has(:focus-visible) .fly, .flyp[data-kb] .fly { display: flex; }
 /* 15 Dec (Linear): the safe triangle. From where the pointer last was over the parent to the top and bottom of the
    sub pages, so moving diagonally down to Sold keeps them open instead of landing on the next page in the sidebar.
    --tx and --ty are set on pointer move (NavItem); before the first move it is the old plain 10px bridge. */
+.flyp[data-shut] .fly { pointer-events: none; }   /* a page was picked: it leaves now, and opens again next time you come back */
 .flyp .fly::before { content: ''; position: absolute; left: -80px; top: 0; bottom: 0; width: 81px;
   clip-path: polygon(var(--tx, 70px) var(--ty, 0), 100% 0, 100% 100%, var(--tx, 70px) calc(var(--ty, 100%) + 1px)); }
 /* it grows out of the parent, from the corner beside it; reduced motion keeps a plain fade */
@@ -75,10 +76,10 @@ nav, header, button, [role="button"], [role="menu"] { -webkit-user-select: none;
    button, and draws back into it while still solid before it dissolves. allow-discrete goes inside the shorthand: the build moved
    a separate transition-behavior in front of it, which reset it, so until 24 Dec this vanished in one frame (Firefox: it just goes). */
 .fly { opacity: 0; transform-origin: 0 16px; transition: opacity 190ms linear(0, 0 17.4%, .014 17.9%, .104 19.5%, .188 21.1%, .266 22.6%, .361 24.7%, .425 26.3%, .484 27.9%, .587 31.1%, .631 32.6%, .683 34.7%, .758 38.4%, .824 42.6%, .873 46.8%, .908 51.1%, .934 55.3%, .955 60%, .971 65.3%, .99 77.9%, 1), display 190ms allow-discrete; }
-.flyp:hover .fly, .flyp:has(:focus-visible) .fly, .flyp[data-kb] .fly { opacity: 1; transition-duration: 0s; animation: flyFade 60ms linear; }
+.flyp:not([data-shut]):hover .fly, .flyp:has(:focus-visible) .fly, .flyp[data-kb] .fly { opacity: 1; transition-duration: 0s; animation: flyFade 60ms linear; }
 @media (prefers-reduced-motion: no-preference) {
   .fly { scale: 0.98; transition: opacity 190ms linear(0, 0 17.4%, .014 17.9%, .104 19.5%, .188 21.1%, .266 22.6%, .361 24.7%, .425 26.3%, .484 27.9%, .587 31.1%, .631 32.6%, .683 34.7%, .758 38.4%, .824 42.6%, .873 46.8%, .908 51.1%, .934 55.3%, .955 60%, .971 65.3%, .99 77.9%, 1), scale 190ms linear(0, .005 1.2%, .018 2.4%, .037 3.5%, .075 5.3%, .156 8.2%, .355 14.7%, .459 18.2%, .552 21.8%, .633 25.3%, .702 28.8%, .76 32.4%, .808 35.9%, .847 39.4%, .888 44.1%, .919 48.8%, .944 54.1%, .964 60.6%, .978 67.1%, .988 75.3%, 1), display 190ms allow-discrete; }
-  .flyp:hover .fly, .flyp:has(:focus-visible) .fly, .flyp[data-kb] .fly { scale: 1; animation: flyFade 60ms linear(0, .006 3.3%, .032 8.3%, .074 13.3%, .128 18.3%, .19 23.3%, .257 28.3%, .563 50%, .721 61.7%, .866 73.3%, .998 85%, 1), flyIn 360ms linear(0, .003 0.6%, .016 1.4%, .055 2.8%, .117 4.4%, .305 8.9%, .413 11.7%, .508 14.4%, .596 17.5%, .675 20.8%, .744 24.4%, .802 28.3%, .85 32.5%, .89 37.2%, .922 42.5%, .947 48.3%, .966 55%, .979 62.5%, .989 71.4%, 1); } }
+  .flyp:not([data-shut]):hover .fly, .flyp:has(:focus-visible) .fly, .flyp[data-kb] .fly { scale: 1; animation: flyFade 60ms linear(0, .006 3.3%, .032 8.3%, .074 13.3%, .128 18.3%, .19 23.3%, .257 28.3%, .563 50%, .721 61.7%, .866 73.3%, .998 85%, 1), flyIn 360ms linear(0, .003 0.6%, .016 1.4%, .055 2.8%, .117 4.4%, .305 8.9%, .413 11.7%, .508 14.4%, .596 17.5%, .675 20.8%, .744 24.4%, .802 28.3%, .85 32.5%, .89 37.2%, .922 42.5%, .947 48.3%, .966 55%, .979 62.5%, .989 71.4%, 1); } }
 
 /* Copy turns into a green tick for a moment, the one icon that moves: nothing else on screen says the copy worked
    (ui/motion.ts startIconMotion). 24 Dec: the bin's lid, Send and the plus used to wiggle on hover; the highlight already

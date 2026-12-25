@@ -22,6 +22,7 @@ information.) Something done a hundred times a day needs a better reason than so
 | Pop up in the middle | 98% to 100% with a fade, and back | 200ms |
 | A page on a phone | Slides in from the right and follows your finger back out | 280ms in, 220ms out |
 | Pop up on a phone | Comes up from the bottom edge, follows your finger, closes when pulled down | 200ms |
+| Folded, the mouse touches the left edge | The whole menu slides over the icons and the page as one solid piece. Leaves the moment the mouse does | spring 900, 60 |
 | Sidebar folds or opens | Icons stay exactly still, words fade, everything moves on one spring | spring 420, 38 |
 | Panel beside the page (a person from Stock) | The page moves over with it, as one piece | spring 1000, 40, mass .1 |
 | Panel over the page | 20px in with a fade, and back | spring 10000, 600, mass 20 |

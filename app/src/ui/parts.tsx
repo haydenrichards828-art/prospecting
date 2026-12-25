@@ -18,6 +18,7 @@ import { BottomSheet, BarButton, Dots, InBar, InFoot, PGroup, PhoneMenu, PhonePa
 export { useNarrow } from './stack';
 // stylex reads these from this file (it can't follow plain constants imported from elsewhere); same values as ui/motion.ts
 const MOVE = '@media (prefers-reduced-motion: no-preference)', EASE = 'cubic-bezier(0.23, 1, 0.32, 1)', FOLD_SIDE = 'linear(0, .005 1.6%, .022 3.4%, .049 5.3%, .09 7.5%, .174 11.3%, .377 19.4%, .467 23.1%, .556 27.2%, .63 30.9%, .689 34.4%, .741 37.8%, .79 41.6%, .831 45.3%, .872 50%, .907 55%, .935 60.3%, .957 66.3%, .973 72.5%, .985 79.7%, 1)';   // FOLD_SIDE is Linear's sidebar spring (420, 38)
+const PEEK = 'linear(0, .004 1%, .019 2.4%, .044 3.8%, .084 5.5%, .163 8.3%, .359 14.5%, .452 17.6%, .546 21%, .628 24.5%, .698 27.9%, .757 31.4%, .81 35.2%, .852 39%, .891 43.4%, .924 48.6%, .949 54.1%, .967 60.3%, .98 67.2%, .989 75.2%, 1)';   // 900, 60: the folded menu at the left edge (node tools/spring.js 900 60)
 
 // Copy is drawn in two parts so it can turn into a tick once it has copied (base.css). No other icon moves (24 Dec).
 const PARTS: Record<string, [string, string][]> = {
@@ -67,10 +68,13 @@ const f = stylex.create({
   // or what's on the right of the board would jump. Computers only, a phone has tabs along the bottom instead.
   side: { width: '216px', overflow: 'visible', backgroundColor: color.side, display: 'flex', flexDirection: 'column', padding: space.s3, gap: space.s1, minHeight: 0, transition: { default: 'none', [MOVE]: `width 320ms ${FOLD_SIDE}` } },
   sideMini: { width: '48px' },
-  // folded, and the pointer is at the left edge: the whole sidebar slides out over the page, which doesn't move (its margin
-  // gives back what its width takes)
-  sideOver: { width: '216px', marginRight: '-168px', position: 'relative', zIndex: 60, boxShadow: `12px 0 32px ${color.shade}` },
-  sideCan: { transition: { default: 'none', [MOVE]: `width 320ms ${FOLD_SIDE}, margin-right 320ms ${FOLD_SIDE}, box-shadow 200ms ease-out` } },
+  // folded, and the pointer is at the left edge: the whole menu slides out over the icons and the page, one solid piece, laid
+  // out in full before it moves. Measured in Linear (25 Dec, Hayden's recording: "the animation is not good enough, a bit slow"):
+  // theirs is a separate panel that only ever slides. Ours used to widen the icons strip, so its words faded in over each other
+  // and, on the way out, its background went first and left them lying on the list. Its spring is 900, 60, a third quicker than Linear's.
+  peek: { position: 'fixed', left: 0, top: 0, bottom: 0, zIndex: 70, borderRightWidth: '1px', borderRightStyle: 'solid', borderRightColor: color.line, boxShadow: `4px 0 16px ${color.shade}`, boxSizing: 'border-box', visibility: 'hidden', willChange: 'transform',
+    opacity: { default: 0, [MOVE]: 1 }, transform: { default: 'none', [MOVE]: 'translateX(calc(-100% - 20px))' }, transition: { default: 'opacity 100ms ease-out, visibility 0s 100ms', [MOVE]: `transform 290ms ${PEEK}, visibility 0s 290ms` } },
+  peekOn: { visibility: 'visible', opacity: 1, transform: { default: 'none', [MOVE]: 'translateX(0)' }, transition: { default: 'opacity 100ms ease-out', [MOVE]: `transform 290ms ${PEEK}` } },
   brand: { display: 'flex', alignItems: 'center', gap: '9px', height: '40px', paddingLeft: '5px', fontSize: size.md, fontWeight: 600, marginBottom: space.s3 },   // the logo's middle sits over the icons' middle, the name over their words
   logo: { width: '20px', height: '20px', borderRadius: radius.control, backgroundColor: color.accent, display: 'grid', placeItems: 'center', color: color.onColour },
   nav: { display: 'flex', alignItems: 'center', gap: space.s4, height: '32px', paddingInline: space.s3, borderRadius: radius.control, borderWidth: 0, backgroundColor: { default: 'transparent', ':hover': color.hover }, color: color.text2, fontSize: size.md, fontWeight: 500, cursor: 'pointer', textAlign: 'left', width: '100%', position: 'relative' },
@@ -132,14 +136,18 @@ export function Frame({ side, title, children, panel, actions, sub, onBack, onAd
   const [mini, setMiniS] = useState(() => { try { return localStorage.getItem('dp_mini') === '1'; } catch { return false; } });
   // which screen is showing, so its list is where you left it when you come back ('' starts at the top)
   const kept = useKept(scene);
-  const [over, setOver] = useState(false), wait = useRef(0);
-  useEffect(() => { if (!mini || narrow) { setOver(false); return; }
+  const [over, setOver] = useState(false), [keep, setKeep] = useState(false), wait = useRef(0), gone = useRef(0);
+  useEffect(() => { if (!mini || narrow) { setOver(false); return; } setKeep(false);
     // resting at the very edge, not passing over it on the way out of the window
-    const mv = (e: PointerEvent) => { if (e.pointerType !== 'mouse' || e.buttons) return; if (e.clientX <= 3) { if (!wait.current) wait.current = window.setTimeout(() => setOver(true), 90); } else if (wait.current) { clearTimeout(wait.current); wait.current = 0; } };
+    const mv = (e: PointerEvent) => { if (e.pointerType !== 'mouse' || e.buttons) return; if (e.clientX <= 3) { clearTimeout(gone.current); if (!wait.current) wait.current = window.setTimeout(() => setOver(true), 50); } else if (wait.current) { clearTimeout(wait.current); wait.current = 0; }
+      if (e.clientX > 240) { clearTimeout(gone.current); setOver(false); } };   // clearly gone back to the page: it leaves at once, like Linear's
     const off = () => { clearTimeout(wait.current); wait.current = 0; }, key = (e: KeyboardEvent) => { if (e.key === 'Escape') setOver(false); };
     document.addEventListener('pointermove', mv, { passive: true }); document.documentElement.addEventListener('pointerleave', off); document.addEventListener('keydown', key);
     return () => { off(); document.removeEventListener('pointermove', mv); document.documentElement.removeEventListener('pointerleave', off); document.removeEventListener('keydown', key); }; }, [mini, narrow]);
-  const gone = useRef(0), leave = () => { clearTimeout(gone.current); gone.current = window.setTimeout(() => setOver(false), 160); }, stay = () => clearTimeout(gone.current), folded = mini && !over;
+  const leave = () => { clearTimeout(gone.current); gone.current = window.setTimeout(() => setOver(false), 100); }, stay = () => clearTimeout(gone.current);   // just slipped off its edge: a moment to come back
+  // Keep it open: the menu stays exactly where it is while the page moves over beside it, then the sidebar underneath takes over
+  useEffect(() => { if (!keep) return; const t = window.setTimeout(() => setKeep(false), 340); return () => clearTimeout(t); }, [keep]);
+  const setMini = (v: boolean) => { if (!v && over) setKeep(true); dispatchEvent(new CustomEvent('v2fold', { detail: v ? 168 : 0 })); setMiniS(v); try { localStorage.setItem('dp_mini', v ? '1' : ''); } catch { /* */ } };
   const shut = () => { setFind(false); (document.activeElement as HTMLElement)?.blur(); dispatchEvent(new Event('v2clearsearch')); };
   useLayer(narrow && open, shut);   // the phone's back leaves the search
   // focused in the same tap (flushSync), or an iPhone won't bring the keyboard up
@@ -158,7 +166,8 @@ export function Frame({ side, title, children, panel, actions, sub, onBack, onAd
       {actions}{search || <div {...stylex.props(f.search)}><Icon name="search" px={14} />Search everything</div>}
       <button {...stylex.props(f.addBtn)} aria-label={addLabel} data-tip={addLabel} onClick={onAdd}><Icon name="plus" /></button></header>;
   return <div {...stylex.props(f.app)}>
-    <nav ref={flow} data-to={folded ? 48 : 216} onPointerLeave={over ? leave : undefined} onPointerEnter={over ? stay : undefined} {...stylex.props(f.side, mini && f.sideCan, folded && f.sideMini, mini && over && f.sideOver)}><Mini.Provider value={{ mini: folded, real: mini, setMini: (v: boolean) => { dispatchEvent(new CustomEvent('v2fold', { detail: v ? 168 : 0 })); setMiniS(v); try { localStorage.setItem('dp_mini', v ? '1' : ''); } catch { /* */ } } }}>{side}</Mini.Provider></nav>
+    <nav ref={flow} data-to={mini ? 48 : 216} {...stylex.props(f.side, mini && f.sideMini)}><Mini.Provider value={{ mini, real: mini, setMini }}>{side}</Mini.Provider></nav>
+    {(mini || keep) && <div ref={flow} data-peek={over || keep ? 'on' : 'off'} role="navigation" aria-label="Menu" onPointerLeave={leave} onPointerEnter={stay} {...stylex.props(f.side, f.peek, (over || keep) && f.peekOn)}><Mini.Provider value={{ mini: false, real: true, setMini }}>{side}</Mini.Provider></div>}
     <main {...stylex.props(f.main)}>{head}<div ref={kept} {...edge(stylex.props(f.body))}>{children}</div></main>
     {panel}
   </div>;
@@ -200,9 +209,9 @@ export const NavItem = ({ icon, label, on, sub, onClick, shut, onToggle, count, 
   const into = (e: React.KeyboardEvent<HTMLDivElement>) => { if (!mini || e.target !== e.currentTarget.firstElementChild || !((e.key === 'Tab' && !e.shiftKey) || e.key === 'ArrowRight')) return;
     const first = e.currentTarget.querySelector<HTMLElement>('[role="menuitem"]'); if (first) { e.preventDefault(); e.currentTarget.setAttribute('data-kb', ''); first.focus(); } };
   const left = (e: React.FocusEvent<HTMLDivElement>) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) e.currentTarget.removeAttribute('data-kb'); };
-  return <div {...withClass(stylex.props(f.flyWrap), "flyp")} onPointerMove={aim} onKeyDown={into} onBlur={left}>{btn}{mini && <div role="menu" aria-label={label} {...withClass(stylex.props(f.fly), "fly")}>
+  return <div {...withClass(stylex.props(f.flyWrap), "flyp")} onPointerMove={aim} onKeyDown={into} onBlur={left} onPointerLeave={e => e.currentTarget.removeAttribute('data-shut')}>{btn}{mini && <div role="menu" aria-label={label} {...withClass(stylex.props(f.fly), "fly")}>
     <div {...stylex.props(f.flyHead)}>{label}</div>
-    {fly.map(x => <button key={x.label} role="menuitem" aria-current={x.on ? 'page' : undefined} {...stylex.props(f.flyItem, x.on && f.flyOn)} onClick={e => { e.currentTarget.blur(); x.onClick(); }}>{x.icon && <i {...stylex.props(f.flyIc, x.on && f.flyIcOn)}><Icon name={x.icon} /></i>}<span {...stylex.props(f.navLab)}>{x.label}</span></button>)}</div>}</div>; };
+    {fly.map(x => <button key={x.label} role="menuitem" aria-current={x.on ? 'page' : undefined} {...stylex.props(f.flyItem, x.on && f.flyOn)} onClick={e => { e.currentTarget.blur(); e.currentTarget.closest('.flyp')?.setAttribute('data-shut', ''); x.onClick(); }}>{x.icon && <i {...stylex.props(f.flyIc, x.on && f.flyIcOn)}><Icon name={x.icon} /></i>}<span {...stylex.props(f.navLab)}>{x.label}</span></button>)}</div>}</div>; };
 const withClass = (p: { className?: string }, c: string) => ({ ...p, className: ((p.className || '') + ' ' + c).trim() });   // stylex's className would replace a plain one
 const NavBtn = ({ icon, label, on, sub, onClick, shut, onToggle, count, mini, tip = true }: { icon?: string; label: string; on?: boolean; sub?: boolean; onClick?: () => void; shut?: boolean; onToggle?: () => void; count?: number; mini: boolean; tip?: boolean }) => {
   return <button {...stylex.props(f.nav, sub && f.navSub, on && f.navOn)} onClick={onClick} aria-current={on ? 'page' : undefined} aria-label={mini ? label : undefined} data-tip={mini && tip ? label : undefined} data-tip-side="right" data-tip-slow="">
