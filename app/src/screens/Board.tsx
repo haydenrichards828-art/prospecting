@@ -186,22 +186,23 @@ export function Board({ store, pick, setPick, onGo }: { store: LeadStore; pick: 
   </div>;
 }
 
-// HAY-147 (Hayden: make this cleaner; then "see everything, nothing squashed or half showing, still nice and clean"):
-// rows flat on the page with a line under each, like Settings. Nothing is cut short: the name and what's next share the
-// first line, the address has the second, and every tag sits whole on the third under it (wrapping if there are many),
-// so everything lines up down the column. The house photo is flush to the right edge.
+// HAY-147 (Hayden: make this cleaner; "see everything, nothing squashed or half showing"; then "plan this methodically"):
+// one layout for every card in every column, so the eye reads the board as a grid. Three lines, all on one left edge and
+// top aligned, so names line up across the columns: the name, the whole address, then what's next (coloured when late or
+// today), the price gap and every tag. Nothing sits on the right of the words any more, so a card with a photo reads the
+// same as one without. The house photo is a square the full height of the card, flush to the right edge.
 function CardView({ c, q, on, lifted, ghost, onOpen, onDown }: { c: Card; q?: string; on?: boolean; lifted?: boolean; ghost?: boolean; onOpen?: () => void; onDown?: (e: React.PointerEvent) => void }) {
   const tags = [...(c.role ? [{ kind: tagOf(c.role), label: c.role }] : []), ...(c.lead?.tags || []).map(t => ({ kind: 'own' as const, label: t }))];
   const [pic, setPic] = useState(!!c.photo);
   return <div data-row={c.k === 'ld' ? `lead-${c.id}` : `deal-${c.id}${c.r?.id ? ' lead-' + c.r.id : ''}`} role="button" tabIndex={0} aria-label={`${c.name}, ${c.addr}${c.role ? ', ' + c.role : ''}`} {...stylex.props(b.card, c.tone === 'od' && b.late, c.tone === 'td' && b.today, on && b.on, lifted && b.src, ghost && b.ghost, pic && b.withPic)}
     onClick={onOpen} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onOpen?.(); } }} onPointerDown={onDown}>
     <span {...stylex.props(b.stack)}>
-      <span {...stylex.props(b.top)}><span {...stylex.props(b.name)}><Marked t={c.name} q={q} /></span>
-        {c.key && <b {...stylex.props(b.key, c.tone === 'od' && b.keyLate, c.tone === 'td' && b.keyToday)}>{c.key}</b>}</span>
-      {c.addr && <span {...stylex.props(b.addr)}><Marked t={c.addr} q={q} /></span>}
-      {(c.sub || tags.length > 0) && <span {...stylex.props(b.meta)}>
+      <span {...stylex.props(b.name)}><Marked t={c.name} q={q} /></span>
+      <span {...stylex.props(b.addr)}>{c.addr ? <Marked t={c.addr} q={q} /> : '\u00a0'}</span>
+      <span {...stylex.props(b.meta)}>
+        {c.key && <b {...stylex.props(b.key, c.tone === 'od' && b.keyLate, c.tone === 'td' && b.keyToday)}>{c.key}</b>}
         {c.sub && <span {...stylex.props(b.sub)}>{c.sub}</span>}
-        {tags.length > 0 && <TagRow items={tags} flat wrap />}</span>}
+        {tags.length > 0 && <TagRow items={tags} flat wrap />}</span>
     </span>
     {pic && <img {...stylex.props(b.photo)} src={c.photo} alt="" loading="lazy" decoding="async" draggable={false} onError={() => setPic(false)} />}
   </div>;
@@ -259,22 +260,21 @@ const b = stylex.create({
   shut: { width: '36px', height: '36px', display: 'grid', placeItems: 'center', padding: 0, borderWidth: 0, backgroundColor: { default: 'transparent', ':hover': color.hover }, color: { default: color.text3, ':hover': color.text1 }, cursor: 'pointer', flexShrink: 0 },
   input: { flexGrow: 1, minWidth: 0, height: '100%', borderWidth: 0, outline: 'none', backgroundColor: 'transparent', color: color.text1, fontSize: size.md, fontFamily: 'inherit' },
   list: { flexGrow: 1, minHeight: 0, overflowY: 'auto', display: 'flex', flexDirection: 'column', overscrollBehavior: 'contain' },
-  card: { position: 'relative', display: 'flex', alignItems: 'center', gap: space.s4, minHeight: 'var(--card-h, 52px)', boxSizing: 'border-box', overflow: 'hidden', paddingBlock: space.s3, flexShrink: 0, paddingInline: space.s5,
+  card: { position: 'relative', display: 'flex', alignItems: 'flex-start', gap: space.s4, minHeight: 'var(--card-h, 52px)', boxSizing: 'border-box', overflow: 'hidden', paddingBlock: space.s3, flexShrink: 0, paddingInline: space.s5,
     borderBottomWidth: '1px', borderBottomStyle: 'solid', borderBottomColor: color.line, backgroundColor: { default: 'transparent', ':hover': color.hover, ':active': color.raised }, cursor: 'pointer', touchAction: { default: 'pan-y', '@media (max-width: 700px)': 'auto' }, outlineOffset: '-2px' },
-  withPic: { paddingRight: '76px' },   // room for the photo flush on the right (64 wide plus the 12 gap)
+  withPic: { paddingRight: 'calc(var(--card-h, 76px) + 12px)' },   // room for the square photo flush on the right, plus the 12 gap
   late: { boxShadow: `inset 3px 0 0 ${color.late}` },
   today: { boxShadow: `inset 3px 0 0 ${color.accent}` },
   on: { backgroundColor: { default: color.selected, ':hover': color.selected } },
   src: { opacity: 0.35 },
   ghost: { backgroundColor: { default: color.raised2, ':hover': color.raised3 }, transform: 'scale(1.02)', boxShadow: `0 10px 28px ${color.shade}`, cursor: 'grabbing' },
   float: { position: 'fixed', zIndex: 80, pointerEvents: 'none', willChange: 'transform' },
-  photo: { position: 'absolute', top: 0, right: 0, bottom: 0, width: '64px', height: '100%', objectFit: 'cover', backgroundColor: color.raised },
+  photo: { position: 'absolute', top: 0, right: 0, bottom: 0, width: 'auto', height: '100%', aspectRatio: '1 / 1', objectFit: 'cover', backgroundColor: color.raised },
   stack: { display: 'flex', flexDirection: 'column', minWidth: 0, flexGrow: 1 },
-  top: { display: 'flex', alignItems: 'baseline', gap: space.s3, minWidth: 0 },
-  name: { minWidth: 0, flexGrow: 1, fontSize: size.md, fontWeight: 600, lineHeight: '20px', overflowWrap: 'anywhere', color: color.text1 },
+  name: { minWidth: 0, fontSize: size.md, fontWeight: 600, lineHeight: '20px', overflowWrap: 'anywhere', color: color.text1 },
   addr: { fontSize: size.sm, lineHeight: '18px', color: color.text2, overflowWrap: 'anywhere' },
-  meta: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', columnGap: space.s4, minWidth: 0, marginTop: '2px' },
-  key: { flexShrink: 0, fontSize: size.sm, fontWeight: 600, color: color.text1, whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' },
+  meta: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', columnGap: space.s4, minWidth: 0, minHeight: '18px', marginTop: '2px' },
+  key: { flexShrink: 0, fontSize: size.sm, lineHeight: '18px', fontWeight: 600, color: color.text1, whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' },
   keyLate: { color: color.lateText }, keyToday: { color: color.accentText },
   sub: { fontSize: size.sm, lineHeight: '18px', fontWeight: 500, color: color.text2 },
   none: { margin: 0, padding: space.s5, color: color.text3, fontSize: size.sm },
