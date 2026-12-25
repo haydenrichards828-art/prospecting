@@ -185,7 +185,7 @@ const s = stylex.create({
   searchIn: { flexGrow: 1, minWidth: 0, height: '100%', borderWidth: 0, outline: 'none', backgroundColor: 'transparent', color: color.text1, fontSize: size.md, fontFamily: 'inherit' },
   // the padding is room for a thumb: a row that slides sideways cuts off anything outside it
   people: { display: 'flex', paddingBlock: { default: 0, '@media (max-width: 700px)': '4px' }, marginBlock: { default: 0, '@media (max-width: 700px)': '-4px' }, gap: space.s1, overflowX: 'auto', scrollbarWidth: 'none', flexGrow: 1, minWidth: 0 },
-  pChip: { display: 'inline-flex', alignItems: 'center', gap: space.s2, height: '36px', paddingInline: space.s3, flexShrink: 0, borderWidth: 0, backgroundColor: { default: color.surface, ':hover': color.hover }, color: color.text2, fontSize: size.sm, fontWeight: 600, fontFamily: 'inherit', cursor: 'pointer', whiteSpace: 'nowrap' },
+  pChip: { display: 'inline-flex', alignItems: 'center', justifyContent: 'center', minWidth: { default: null, '@media (max-width: 700px)': '60px' }, gap: space.s2, height: '36px', paddingInline: space.s3, flexShrink: 0, borderWidth: 0, backgroundColor: { default: color.surface, ':hover': color.hover }, color: color.text2, fontSize: size.sm, fontWeight: 600, fontFamily: 'inherit', cursor: 'pointer', whiteSpace: 'nowrap' },
   pOn: { backgroundColor: { default: color.raised2, ':hover': color.raised3 }, color: color.text1 },
   pN: { opacity: 0.7, fontWeight: 600 },
   pageTop: { display: 'flex', alignItems: 'center', height: '44px', paddingInline: space.s4, flexShrink: 0 },

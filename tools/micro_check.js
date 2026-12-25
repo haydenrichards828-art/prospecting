@@ -65,7 +65,7 @@ const box = async (p, sel) => p.locator(sel).first().boundingBox();
     ok(await p.$$eval('[title]', x => x.filter(e => !e.closest('svg')).length) === 0, 'no browser hover text anywhere on the screen');
     const unnamed = await p.$$eval('button', bs => bs.filter(b => b.offsetParent && !(b.getAttribute('aria-label') || b.textContent.trim() || b.getAttribute('aria-labelledby'))).length);
     ok(unnamed === 0, `every button has a name a screen reader can read (${unnamed} without)`);
-    const a = await box(p, 'button[aria-label="Previous person"]'), b2 = await box(p, 'button[aria-label="Next person"]');
+    const a = await box(p, 'button[aria-label^="Previous person"]'), b2 = await box(p, 'button[aria-label^="Next person"]');
     await p.mouse.move(5, 300); await p.waitForTimeout(800);
     await p.mouse.move(a.x + a.width / 2, a.y + a.height / 2); await p.waitForTimeout(150);
     const t0 = await tip(p); await p.waitForTimeout(450); const t1 = await tip(p);
@@ -75,7 +75,7 @@ const box = async (p, sel) => p.locator(sel).first().boundingBox();
     ok(t2.on && t2.text === 'Next (J)', 'moving to the next button shows its tooltip at once');
     await p.mouse.down(); await p.mouse.up(); await p.waitForTimeout(80); const t3 = await tip(p);
     ok(!t3.on, 'a click hides it'); await c.close(); }
-  { const { c, p } = await open(b); await panel(p); const a = await box(p, 'button[aria-label="Previous person"]');
+  { const { c, p } = await open(b); await panel(p); const a = await box(p, 'button[aria-label^="Previous person"]');
     await p.mouse.move(5, 300); await p.waitForTimeout(800);
     await p.mouse.move(a.x + a.width / 2, a.y + a.height / 2); await p.waitForTimeout(700); ok((await tip(p)).on, 'hover again later: shows again');
     await p.keyboard.press('Escape'); await p.waitForTimeout(60); ok(!(await tip(p)).on, 'Escape hides it');

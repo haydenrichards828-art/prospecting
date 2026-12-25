@@ -96,6 +96,10 @@ export function OhDial({ c }: { c: Calls }) {
   const act = (o: string) => { if (!x) return; const nx = nextAfter(x.id); eSet(c, id, x.id, o, noteRef.current?.value); setNav({ ohd: nx }); if (!nx) setTimeout(() => toast('That was the last one on the list'), 300); };
   const skip = () => { if (!x) return; setNav({ ohd: nextAfter(x.id) || x.id }); };
   const exit = () => setNav({ ohd: null });
+  // rang someone and moved on without a result: the same message as the call screen (store.ts unlogged)
+  const rang = useRef<number | null>(null);
+  useEffect(() => { const f = (e: MouseEvent) => { if ((e.target as Element).closest?.('a[data-dial]')) rang.current = nav.ohd; }; document.addEventListener('click', f, true); return () => document.removeEventListener('click', f, true); }, []);
+  useEffect(() => { const id0 = rang.current; if (id0 == null || id0 === nav.ohd) return; rang.current = null; const was = rows?.find(r => r.id === id0); if (was && !was.outcome) toast(`No result for ${eName(was).name}`, { label: 'Log it', run: () => setNav({ elist: id, ohd: id0 }) }); }, [nav.ohd]);
   useEffect(() => { const k = (e: KeyboardEvent) => { if (document.querySelector('[role=dialog]')) return; const t = e.target as HTMLElement; if (t && /^(TEXTAREA|INPUT|SELECT)$/.test(t.tagName)) { if (e.key === 'Escape') t.blur(); return; }
       if (e.metaKey || e.ctrlKey || e.altKey) return; const key = e.key.toLowerCase(), i = '12345'.indexOf(key);
       if (i >= 0) { e.preventDefault(); return act(RES[i][0]); } if (key === 's') { e.preventDefault(); return skip(); } if (key === 'm') { e.preventDefault(); return setMore(true); }
@@ -117,7 +121,7 @@ export function OhDial({ c }: { c: Calls }) {
         <div data-kb-hide="" {...stylex.props(s.homeN)}><i {...stylex.props(s.labT, s.accentB, s.homeI)}><Icon name="house" px={14} /></i><span {...stylex.props(s.grow)}><b {...stylex.props(s.homeA)}>{addr}</b>{l.open_at && <span {...stylex.props(s.dim)}>Open {ohWhen(l.open_at)}</span>}</span></div>
         <textarea ref={noteRef} {...stylex.props(s.noteP)} placeholder="Notes" aria-label="Notes" defaultValue={x.note || ''} onChange={e => { x.note = e.target.value; }} onBlur={e => { if (!isDemo()) send('econtact', { id: x.id, outcome: x.outcome || null, note: e.target.value }).catch(() => {}); }} />
         <Results alone tall items={RES.map(([k, label, tone, icon]) => ({ label, kind: tone as 'win', icon, on: () => act(k) }))} />
-        <div data-kb-hide="" {...stylex.props(s.tailN)}><button {...stylex.props(s.tailB)} onClick={skip}>Skip</button><button {...stylex.props(s.tailB, s.tailI)} aria-label="More" onClick={() => setMore(true)}><Icon name="more" px={18} /></button></div></div>
+        <div data-kb-hide="" data-callfoot="" {...stylex.props(s.tailN)}><button {...stylex.props(s.tailB)} onClick={skip}>Skip</button><button {...stylex.props(s.tailB, s.tailI)} aria-label="More" onClick={() => setMore(true)}><Icon name="more" px={18} /></button></div></div>
         : <div {...stylex.props(s.paneN)}>{at === 'notes' ? <CrmNote t={x.crm_note} /> : <div {...stylex.props(s.card)}><p {...stylex.props(s.tx)}>{txt}</p>
           <div {...stylex.props(s.pair)}><button {...stylex.props(s.btn, s.btnP)} onClick={() => navigator.clipboard?.writeText(txt).then(() => toast('Invite copied'), () => toast("Couldn't copy"))}>Copy</button>{can && <a {...stylex.props(s.btn, s.blue, s.btnP)} href={smsLink(x.phone, txt)}><Icon name="send" />Text it</a>}</div></div>}</div>}
     </div>

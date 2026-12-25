@@ -61,6 +61,7 @@ const s = stylex.create({
   words: { flexGrow: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: '3px' },
   l1: { display: 'flex', alignItems: 'baseline', gap: space.s4, minWidth: 0 },
   l2: { display: 'flex', alignItems: 'center', gap: space.s4, minWidth: 0, fontSize: size.sm, color: color.text2 },
+  l2W: { flexWrap: 'wrap', rowGap: '3px' }, subW: { minWidth: 0, maxWidth: '100%' },   // the address always shows in full: tags that don't fit beside it go under it
   name: { flexGrow: 1, flexShrink: 1, minWidth: '35%', fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' },
   sub: { flexGrow: 1, flexShrink: 1, minWidth: '35%', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' },
   right: { flexShrink: 1, minWidth: 0, fontSize: size.sm, color: color.text2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', fontVariantNumeric: 'tabular-nums' },
@@ -147,11 +148,11 @@ export type DotKind = 'seller' | 'buyer' | 'both' | 'plain' | 'own';
 const DOT: Record<DotKind, string> = { seller: 'var(--p-laterText)', buyer: 'var(--p-leadText)', both: 'var(--p-nothingText)', plain: 'var(--p-text3)', own: 'var(--p-winText)' };
 export function Dots({ items, show = 2 }: { items: { kind: DotKind; label: string }[]; show?: number }) { if (!items.length) return null; const full = items.slice(0, items.length <= show ? show : show - 1), more = items.length - full.length;
   return <span {...stylex.props(s.dots)}>{full.map((x, i) => <span key={x.label + i} {...stylex.props(s.dotL)}><i {...stylex.props(s.dotS(DOT[x.kind]))} />{x.label}</span>)}{more > 0 && <span>+{more}</span>}</span>; }
-export const PRow = ({ name, right, tone, sub, end, edge, on, done, photo, chev, row, label, onClick }: { name: ReactNode; right?: ReactNode; tone?: 'late' | 'today'; sub?: ReactNode; end?: ReactNode; edge?: string; on?: boolean; done?: boolean; photo?: string; chev?: boolean; row?: string; label?: string; onClick: () => void }) =>
+export const PRow = ({ name, right, tone, sub, end, edge, on, done, photo, chev, row, label, whole, onClick }: { whole?: boolean; name: ReactNode; right?: ReactNode; tone?: 'late' | 'today'; sub?: ReactNode; end?: ReactNode; edge?: string; on?: boolean; done?: boolean; photo?: string; chev?: boolean; row?: string; label?: string; onClick: () => void }) =>
   <button data-row={row} aria-label={label} {...stylex.props(s.row, !!edge && s.edge(edge), on && s.rowOn, done && s.rowDone)} onClick={onClick}>
     {photo && <img src={photo} alt="" loading="lazy" {...stylex.props(s.thumb)} />}
     <span {...stylex.props(s.words)}><span {...stylex.props(s.l1)}><b {...stylex.props(s.name)}>{name}</b>{right && <span {...stylex.props(s.right, tone === 'late' && s.hot, tone === 'today' && s.now)}>{right}</span>}</span>
-      {(sub || end) && <span {...stylex.props(s.l2)}><span {...stylex.props(s.sub)}>{sub}</span>{end}</span>}</span>
+      {(sub || end) && <span {...stylex.props(s.l2, whole && s.l2W)}><span {...stylex.props(s.sub, whole && s.subW)}>{sub}</span>{end}</span>}</span>
     {chev && <span {...stylex.props(s.chev)}><Icon name="chev" px={16} /></span>}</button>;
 // a group's name stays at the top while its people scroll under it. Its number only shows when it's folded, when you can't
 // see what's in it (Hayden: never a number beside a title)

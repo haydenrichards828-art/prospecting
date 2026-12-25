@@ -271,7 +271,7 @@ export function LeadPanel({ l, store, onClose: close, ctx, onOpen, page }: { l: 
     {/* three blocks (Hayden, 14 Dec): their sale (Selling, then the appraisal or listing), their purchase (Buying, then matching homes), the work (Tasks, Notes) */}
     {page ? <><div {...stylex.props(bw.pair, buyer && bw.one)}>{sellSec}{buyPage}</div>{matchPage}</> : narrow ? <>{sellSec}{buyPage}</> : sellSec}</>}
     {narrow && at === 'match' && matchPage}
-    {dealOn && deal && (!narrow || at === 'deal') && <DealBlock x={deal} p={r1} onBook={at => setMenu({ at, kind: 'appt' })} onTheirPrice={() => setFact('pr')} onPerson={pt => pt ? store?.patch(l.id, pt) : store?.refresh()} />}
+    {dealOn && deal && (!narrow || at === 'deal') && <DealBlock x={deal} p={r1.last_contact || !l.spokeAt ? r1 : { ...r1, last_contact: l.spokeAt }} onBook={at => setMenu({ at, kind: 'appt' })} onTheirPrice={() => setFact('pr')} onPerson={pt => pt ? store?.patch(l.id, pt) : store?.refresh()} />}
     {!narrow && <div {...stylex.props(bw.gap)} />}
     {!page && !narrow && buySec}
     {!page && !narrow && <div {...stylex.props(bw.gap)} />}

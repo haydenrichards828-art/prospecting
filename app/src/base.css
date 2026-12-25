@@ -116,6 +116,7 @@ svg[data-ic="copy"].ic-done .ic-ok { opacity: 1; }
 @media (prefers-reduced-motion: reduce) { .toast { transition-property: opacity; } }
 body:has([data-picked]) .toasts { bottom: 68px; }   /* above the bar that acts on the people you've picked */
 @media (max-width: 700px) { .toasts { bottom: calc(70px + env(safe-area-inset-bottom)); }
+  body:has([data-callfoot]) .toasts { bottom: calc(204px + env(safe-area-inset-bottom)); }   /* over the notes, so the results and Skip are always free to press */
   body:has([data-sheet="sheet"]) .toasts { --s: 1; top: calc(8px + env(safe-area-inset-top)); bottom: auto; } body:has([data-sheet="sheet"]) .toast { top: 0; bottom: auto; } }
 
 /* a pop up on a phone follows the finger exactly (ui/box.tsx) */
