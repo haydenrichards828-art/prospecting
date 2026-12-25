@@ -33,9 +33,11 @@ export function useSales(on = true): Sale[] | undefined { const [, tick] = useSt
   useEffect(() => { if (!on) return; const f = () => tick(n => n + 1); subs.add(f); loadSales().catch(() => { bad = true; }).finally(() => subs.forEach(g => g())); return () => { subs.delete(f); }; }, [on]);
   return now() || (isDemo() && on ? (loadSales(), cache!) : bad ? [] : undefined); }
 
-// the same home: number and street alike, in the same suburb or within 600 m (90 Morrison Ave is Coledale here and Wombarra there)
+// the same home: number and street alike, in the same suburb or within 1.5 km (90 Morrison Ave is
+// Coledale here, pinned to the middle of it, and Wombarra there, 1 km on)
 const key = (a: string) => { const m = String(a || '').trim().toLowerCase().match(/^(?:(?:unit|u)?\s*([0-9a-z]+)\s*\/\s*)?([0-9]+[a-z]?(?:\s*-\s*[0-9]+[a-z]?)?)\s+(.+)$/); return m ? `${m[1] || ''}|${m[2].replace(/\s/g, '')}|${nw(m[3]).join(' ')}` : ''; };
-const near = (x: Raw, z: Sale) => { if (nw(x.suburb || '').join(' ') === nw(z.s).join(' ')) return true; if (!x.lat || !x.lng || !z.la || !z.ln) return false; const dy = (+x.lat - z.la) * 111320, dx = (+x.lng - z.ln) * 111320 * Math.cos(z.la * Math.PI / 180); return Math.hypot(dx, dy) < 600; };
+export const inSuburb = (x: Raw, z: Sale) => nw(x.suburb || '').join(' ') === nw(z.s).join(' ');
+const near = (x: Raw, z: Sale) => { if (inSuburb(x, z)) return true; if (!x.lat || !x.lng || !z.la || !z.ln) return false; const dy = (+x.lat - z.la) * 111320, dx = (+x.lng - z.ln) * 111320 * Math.cos(z.la * Math.PI / 180); return Math.hypot(dx, dy) < 1500; };
 export const sameHome = (x: Raw, z: Sale) => { const k = key(x.street_address); return !!k && k === key(z.a) && near(x, z); };
 const about = (x: Raw) => (now() || []).filter(z => sameHome(x, z));
 

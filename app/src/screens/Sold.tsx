@@ -16,7 +16,7 @@ import { openAdd } from '../ui/addperson';
 import { aerial, isDemo, send, toast, type LeadStore, type Raw } from '../live';
 import { usePipe, setStage, pName } from '../pipe';
 import { pipeOrder } from './Pipeline';
-import { useSales, soldOf, soldAlready, sameHome, noon, exact, type Sale } from '../sold';
+import { useSales, soldOf, soldAlready, sameHome, inSuburb, noon, exact, type Sale } from '../sold';
 import type { Pick } from './Board';
 
 const TZ = 'Australia/Sydney', today = () => new Date().toLocaleDateString('en-CA', { timeZone: TZ });
@@ -32,7 +32,7 @@ export function SoldList({ store, pick, setPick }: { store: LeadStore; pick: Pic
   const open = (x: Raw) => { const w = who(x); setPick(w ? { lead: w.id, deal: x.property_id } : { deal: x.property_id }); };
   // the neighbours of a home we only know by its address: find it first, so the sheet opens on the map
   async function around(z: Sale) { if (isDemo()) return setArea({ pid: 1 });
-    try { const r = await send('search', { q: z.a }), hit = (r.props || []).filter((p: Raw) => p.id && sameHome(p, z)); setArea(hit.length === 1 ? { pid: hit[0].id } : { q: z.a }); } catch (e) { toast((e as Error).message); } }
+    try { const r = await send('search', { q: z.a }), same = (r.props || []).filter((p: Raw) => p.id && sameHome(p, z)), exactly = same.filter((p: Raw) => inSuburb(p, z)), hit = exactly.length ? exactly : same; setArea(hit.length === 1 ? { pid: hit[0].id } : { q: z.a }); } catch (e) { toast((e as Error).message); } }
 
   if (!known.length && sales === undefined) return <Skeleton rows={6} />;
   if (!known.length && !office.length) return <Empty line="Nothing sold yet" action="Add" onClick={() => openAdd({ kind: 'sold' })} />;
