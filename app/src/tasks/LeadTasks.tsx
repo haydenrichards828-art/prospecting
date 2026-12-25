@@ -45,6 +45,6 @@ const s = stylex.create({
   d_ok: { backgroundColor: color.done }, d_bad: { backgroundColor: color.late }, d_warn: { backgroundColor: color.warn }, d_done: { backgroundColor: color.text4 },
   prog: { display: 'inline-flex', alignItems: 'center', gap: space.s2, fontSize: size.xs, color: color.text3, width: '52px', justifyContent: 'flex-end', flexShrink: 0 },
   startWrap: { paddingInline: space.s5, paddingBlock: space.s2 },
-  startRow: { width: '100%', height: { default: '36px', '@media (max-width: 700px)': '44px' }, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: space.s2, borderWidth: 0, backgroundColor: { default: color.surface, ':hover': color.hover }, color: color.accentText, fontFamily: 'inherit', fontSize: size.sm, fontWeight: 600, cursor: 'pointer' },
+  startRow: { width: '100%', height: { default: '36px', '@media (max-width: 700px)': '48px' }, display: 'flex', alignItems: 'center', justifyContent: { default: 'center', '@media (max-width: 700px)': 'flex-start' }, gap: { default: space.s2, '@media (max-width: 700px)': space.s3 }, paddingInline: { default: null, '@media (max-width: 700px)': space.s4 }, borderWidth: 0, backgroundColor: { default: color.surface, ':hover': color.hover }, color: { default: color.accentText, '@media (max-width: 700px)': color.text3 }, fontFamily: 'inherit', fontSize: size.sm, fontWeight: { default: 600, '@media (max-width: 700px)': 400 }, cursor: 'pointer' },
   none: { display: 'block', padding: space.s4, backgroundColor: color.surface, color: color.text3, fontSize: size.sm },
 });

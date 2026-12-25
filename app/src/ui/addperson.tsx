@@ -137,7 +137,7 @@ export function AddPerson({ kind: k0, side: s0 = 'seller', fill, allTags = [], o
 const a = stylex.create({
   kinds: { display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: '2px' },
   kind: { height: '56px', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: space.s1, borderWidth: 0, backgroundColor: { default: color.surface, ':hover': color.hover }, color: color.text2, fontSize: size.xs, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' },
-  kindOn: { backgroundColor: { default: color.accent, ':hover': color.accent }, color: color.onColour },
+  kindOn: { backgroundColor: { default: color.accent, ':hover': color.accent, '@media (max-width: 700px)': color.accentSoft }, color: { default: color.onColour, '@media (max-width: 700px)': color.selectedText } },
   body: { display: 'flex', flexDirection: 'column', gap: '2px' },
   field: { display: 'flex', flexDirection: 'column', gap: '2px' },
   input: { height: '44px', paddingInline: space.s4, borderWidth: 0, outline: 'none', backgroundColor: color.surface, boxShadow: { default: 'none', ':focus': `inset 3px 0 0 ${color.accent}` }, color: color.text1, fontSize: size.md, fontFamily: 'inherit', colorScheme: 'dark', width: '100%' },
@@ -149,7 +149,7 @@ const a = stylex.create({
   labT: { fontSize: size.xs, color: color.text3, paddingInline: space.s4, paddingTop: space.s3 },
   chips: { display: 'flex', gap: '2px' }, wrap: { flexWrap: 'wrap' },
   chip: { flex: '1 1 0', height: '40px', borderWidth: 0, backgroundColor: { default: color.surface, ':hover': color.hover }, color: color.text1, fontSize: size.sm, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit', whiteSpace: 'nowrap', paddingInline: space.s2 },
-  chipOn: { backgroundColor: { default: color.accent, ':hover': color.accent }, color: color.onColour },
+  chipOn: { backgroundColor: { default: color.accent, ':hover': color.accent, '@media (max-width: 700px)': color.accentSoft }, color: { default: color.onColour, '@media (max-width: 700px)': color.selectedText } },
   tagX: { padding: 0, borderWidth: 0, backgroundColor: 'transparent', cursor: 'pointer' },
   hit: { display: 'flex', alignItems: 'center', gap: space.s3, minHeight: '40px', paddingInline: space.s4, borderWidth: 0, backgroundColor: { default: color.raised, ':hover': color.raised2 }, color: color.text1, fontSize: size.sm, textAlign: 'left', cursor: 'pointer', fontFamily: 'inherit', width: '100%' },
   hitOn: { backgroundColor: color.selected }, warn: { color: color.warnText },

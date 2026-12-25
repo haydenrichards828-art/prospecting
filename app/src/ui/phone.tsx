@@ -53,7 +53,7 @@ const s = stylex.create({
   dot: (c: string) => ({ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: c, flexShrink: 0 }),
   tick: { display: 'flex', color: color.accentText },
   // rows: two lines, always the same height, so a list reads as columns and more of it fits
-  row: { position: 'relative', display: 'flex', alignItems: 'center', gap: space.s4, width: '100%', minHeight: '60px', flexShrink: 0, paddingInline: space.s5, paddingBlock: space.s3, borderWidth: 0, backgroundColor: { default: color.bg, ':hover': color.hover }, color: color.text1, textAlign: 'left', cursor: 'pointer', fontFamily: 'inherit', fontSize: size.md,
+  row: { position: 'relative', display: 'flex', alignItems: 'center', gap: space.s4, width: '100%', minHeight: '64px', flexShrink: 0, paddingInline: space.s5, paddingBlock: space.s4, borderWidth: 0, backgroundColor: { default: color.bg, ':hover': color.hover }, color: color.text1, textAlign: 'left', cursor: 'pointer', fontFamily: 'inherit', fontSize: size.md,
     '::after': { content: '""', position: 'absolute', left: space.s5, right: 0, bottom: 0, height: '1px', backgroundColor: color.line } },
   rowOn: { backgroundColor: { default: color.selected, ':hover': color.selected } },
   rowDone: { opacity: 0.55 },
@@ -61,7 +61,7 @@ const s = stylex.create({
   words: { flexGrow: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: '3px' },
   l1: { display: 'flex', alignItems: 'baseline', gap: space.s4, minWidth: 0 },
   l2: { display: 'flex', alignItems: 'center', gap: space.s4, minWidth: 0, fontSize: size.sm, color: color.text2 },
-  name: { flexGrow: 1, flexShrink: 1, minWidth: '35%', fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' },
+  name: { flexGrow: 1, flexShrink: 1, minWidth: '35%', fontWeight: 500, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' },
   sub: { flexGrow: 1, flexShrink: 1, minWidth: '35%', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' },
   right: { flexShrink: 1, minWidth: 0, fontSize: size.sm, color: color.text2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', fontVariantNumeric: 'tabular-nums' },
   hot: { color: color.lateText }, now: { color: color.accentText },
@@ -70,14 +70,16 @@ const s = stylex.create({
   dots: { display: 'inline-flex', alignItems: 'center', gap: space.s3, flexShrink: 0, maxWidth: '64%', overflow: 'hidden', fontSize: size.xs, color: color.text2 },
   dotS: (c: string) => ({ width: '6px', height: '6px', borderRadius: '50%', backgroundColor: c, flexShrink: 0 }),
   dotL: { display: 'inline-flex', alignItems: 'center', gap: '5px', whiteSpace: 'nowrap' },
-  grp: { position: 'sticky', top: 0, zIndex: 3, display: 'flex', alignItems: 'center', gap: space.s3, width: '100%', height: '36px', flexShrink: 0, paddingInline: space.s5, borderWidth: 0, backgroundColor: color.surface, color: color.text1, fontSize: size.sm, fontWeight: 600, fontFamily: 'inherit', textAlign: 'left', cursor: 'pointer' },
+  grp: { position: 'sticky', top: 0, zIndex: 3, display: 'flex', alignItems: 'center', gap: space.s3, width: '100%', height: '44px', paddingTop: '8px', boxSizing: 'border-box', flexShrink: 0, paddingInline: space.s5, borderWidth: 0, backgroundColor: color.bg, color: color.text2, fontSize: size.sm, fontWeight: 600, fontFamily: 'inherit', textAlign: 'left', cursor: 'pointer' },
+  grpDot: (c: string) => ({ width: '8px', height: '8px', borderRadius: '50%', flexShrink: 0, backgroundColor: c }),
   grpSub: { fontWeight: 400, color: color.text3 },
   grpEnd: { marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: space.s3, color: color.text3, fontWeight: 500, fontVariantNumeric: 'tabular-nums' },
   turn: { display: 'flex', transition: { default: 'none', '@media (prefers-reduced-motion: no-preference)': 'transform 160ms cubic-bezier(0.23, 1, 0.32, 1)' } }, shut: { transform: 'rotate(-90deg)' },
   // tabs
-  tabs: { display: 'flex', gap: '2px', flexShrink: 0, paddingInline: space.s5, paddingTop: '4px', marginTop: '-4px', paddingBottom: space.s3, overflowX: 'auto' },
-  tab: { flex: '1 0 auto', height: '36px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: space.s3, paddingInline: space.s3, borderWidth: 0, backgroundColor: color.surface, color: color.text2, fontFamily: 'inherit', fontSize: size.sm, fontWeight: 600, whiteSpace: 'nowrap', cursor: 'pointer' },
-  tabOn: { backgroundColor: color.accent, color: color.onColour },
+  iconLast: { order: 9 },
+  tabs: { display: 'flex', gap: '2px', flexShrink: 0, paddingInline: space.s5, paddingTop: '6px', marginTop: '-6px', paddingBottom: space.s4, overflowX: 'auto' },
+  tab: { flex: '0 0 auto', height: '32px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: space.s3, paddingInline: '11px', borderWidth: 0, backgroundColor: 'transparent', color: color.text3, fontFamily: 'inherit', fontSize: size.sm, fontWeight: 500, whiteSpace: 'nowrap', cursor: 'pointer' },
+  tabOn: { backgroundColor: color.raised, color: color.text1 },
   // a dial screen: who they are at the top (it scrolls if there's a lot), everything you press at the bottom under a thumb
   dial: { display: 'flex', flexDirection: 'column', height: '100%', minHeight: 0 },
   dialTop: { flexGrow: 1, minHeight: 0, overflowY: 'auto', overscrollBehaviorY: 'contain', display: 'flex', flexDirection: 'column' },
@@ -116,8 +118,8 @@ export function PhonePage({ title, label, onBack, actions, foot, children, line 
     </section></>, document.body);
 }
 // a button in a top bar: just the icon, in a full size space to tap
-export const BarButton = ({ icon, label, onClick, on, disabled, px = 20 }: { icon: string; label: string; onClick: (el: HTMLElement) => void; on?: boolean; disabled?: boolean; px?: number }) =>
-  <button {...stylex.props(s.icon, on && s.iconOn)} aria-label={label} disabled={disabled} onClick={e => onClick(e.currentTarget)}><Icon name={icon} px={px} /></button>;
+export const BarButton = ({ icon, label, onClick, on, disabled, px = 20, last }: { last?: boolean; icon: string; label: string; onClick: (el: HTMLElement) => void; on?: boolean; disabled?: boolean; px?: number }) =>
+  <button {...stylex.props(s.icon, on && s.iconOn, last && s.iconLast)} aria-label={label} disabled={disabled} onClick={e => onClick(e.currentTarget)}><Icon name={icon} px={px} /></button>;
 
 export function BottomSheet({ title, label, onClose, onBack, onOutside, above, pad = true, role, foot, children }: { foot?: ReactNode; title?: string; label?: string; onClose: () => void; onBack?: () => void; onOutside?: () => void; above?: boolean; pad?: boolean; role?: string; children: ReactNode }) {
   const box = useRef<HTMLDivElement>(null), both = useBoth(box, out.sheet);
@@ -139,7 +141,7 @@ export const PhoneMenu = ({ items, onPick, onClose, label = 'Choose' }: { items:
 export function Tabs<T extends string>({ items, at, onPick, label }: { items: readonly { v: T; label: string; icon?: string }[]; at: T; onPick: (v: T) => void; label: string }) {
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => { const e = box.current?.querySelector<HTMLElement>('[aria-selected="true"]'), b = box.current; if (e && b && b.scrollWidth > b.clientWidth) b.scrollTo({ left: e.offsetLeft - (b.clientWidth - e.offsetWidth) / 2 }); }, [at]);
-  return <div ref={box} {...stylex.props(s.tabs)} role="tablist" aria-label={label}>{items.map(x => <button key={x.v} role="tab" aria-selected={x.v === at} data-hit="" {...stylex.props(s.tab, x.v === at && s.tabOn)} onClick={() => onPick(x.v)}>{x.icon && <Icon name={x.icon} px={16} />}{x.label}</button>)}</div>;
+  return <div ref={box} {...stylex.props(s.tabs)} role="tablist" aria-label={label}>{items.map(x => <button key={x.v} role="tab" data-hit="" aria-selected={x.v === at} {...stylex.props(s.tab, x.v === at && s.tabOn)} onClick={() => onPick(x.v)}>{x.icon && <Icon name={x.icon} px={16} />}{x.label}</button>)}</div>;
 }
 
 // one person, home or task in a list. The name and what's next on the first line, where and what kind on the second.
@@ -155,8 +157,8 @@ export const PRow = ({ name, right, tone, sub, end, edge, on, done, photo, chev,
     {chev && <span {...stylex.props(s.chev)}><Icon name="chev" px={16} /></span>}</button>;
 // a group's name stays at the top while its people scroll under it. Its number only shows when it's folded, when you can't
 // see what's in it (Hayden: never a number beside a title)
-export const PGroup = ({ name, sub, n, edge, shut, onToggle }: { name: string; sub?: string; n?: number; edge?: string; shut?: boolean; onToggle?: () => void }) => { const body = <>{name}{sub && <span {...stylex.props(s.grpSub)}>{sub}</span>}{onToggle && <span {...stylex.props(s.grpEnd)}>{shut && n}<span {...stylex.props(s.turn, shut && s.shut)}><Icon name="down" px={16} /></span></span>}</>;
-  return onToggle ? <button {...stylex.props(s.grp, !!edge && s.edge(edge))} data-hit="" aria-expanded={!shut} onClick={onToggle}>{body}</button> : <div {...stylex.props(s.grp, !!edge && s.edge(edge))}>{body}</div>; };
+export const PGroup = ({ name, sub, n, edge, shut, onToggle }: { name: string; sub?: string; n?: number; edge?: string; shut?: boolean; onToggle?: () => void }) => { const body = <>{edge && <i {...stylex.props(s.grpDot(edge))} />}{name}{sub && <span {...stylex.props(s.grpSub)}>{sub}</span>}{onToggle && <span {...stylex.props(s.grpEnd)}>{shut && n}<span {...stylex.props(s.turn, shut && s.shut)}><Icon name="down" px={16} /></span></span>}</>;
+  return onToggle ? <button {...stylex.props(s.grp)} data-hit="" aria-expanded={!shut} onClick={onToggle}>{body}</button> : <div {...stylex.props(s.grp)}>{body}</div>; };
 
 export const Dial = ({ children, dock, k }: { children: ReactNode; dock: ReactNode; k?: string | number }) => <div {...stylex.props(s.dial)}><div key={k} {...stylex.props(s.dialTop)}>{children}</div><div {...stylex.props(s.dock)}>{dock}</div></div>;
 // a notes box one line tall that grows with what's typed, up to five lines

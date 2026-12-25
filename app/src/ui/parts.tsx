@@ -117,7 +117,7 @@ const f = stylex.create({
   tab: { flex: '1 1 0', minWidth: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '3px', height: '54px', padding: 0, borderWidth: 0, backgroundColor: 'transparent', color: color.text3, fontFamily: 'inherit', fontSize: size.xs, fontWeight: 500, cursor: 'pointer' },
   tabOn: { color: color.text1, fontWeight: 600 },
   tabIc: { position: 'relative', width: '48px', height: '26px', display: 'grid', placeItems: 'center' },
-  tabIcOn: { backgroundColor: color.accent, color: color.onColour },
+  tabIcOn: { color: color.text1 },
   tabN: { position: 'absolute', top: '-3px', left: 'calc(50% + 6px)', minWidth: '17px', height: '17px', paddingInline: '4px', boxSizing: 'border-box', borderRadius: '8px', display: 'grid', placeItems: 'center', backgroundColor: color.late, color: color.onColour, fontSize: '11px', fontWeight: 600, lineHeight: 1 },
   more: { display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0,1fr))', gap: '2px' },
   mrow: { display: 'flex', alignItems: 'center', gap: space.s4, height: '48px', flexShrink: 0, paddingInline: space.s5, borderWidth: 0, backgroundColor: 'transparent', color: color.text2, fontFamily: 'inherit', fontSize: size.sm, fontWeight: 600, textAlign: 'left', cursor: 'pointer' },
@@ -269,13 +269,13 @@ const p = stylex.create({
   callRow: { display: 'grid', gridTemplateColumns: '1fr 44px', gap: space.s1, marginTop: space.s4 },
   topN: { display: 'flex', flexDirection: 'column', paddingInline: space.s5, paddingTop: '2px', paddingBottom: space.s3, flexShrink: 0 },
   headP: { display: 'flex', alignItems: 'flex-start', gap: space.s4 }, whoP: { flexGrow: 1, minWidth: 0 },
-  nameN: { margin: 0, fontSize: '22px', fontWeight: 600, letterSpacing: '-0.02em', lineHeight: 1.2, overflowWrap: 'anywhere' },
+  nameN: { margin: 0, fontSize: '24px', fontWeight: 600, letterSpacing: '-0.02em', lineHeight: 1.2, overflowWrap: 'anywhere' },
   whereN: { display: 'flex', flexDirection: 'column', gap: '2px', marginTop: '6px', color: color.text2, fontSize: size.md },
-  tagsN: { display: 'flex', flexWrap: 'wrap', columnGap: '6px', rowGap: '12px', marginTop: space.s4 },
+  tagsN: { display: 'flex', flexWrap: 'wrap', columnGap: '6px', rowGap: '12px', marginTop: space.s5 },
   tagN: { display: 'inline-flex', alignItems: 'center', gap: '7px', height: '30px', paddingInline: '10px', borderWidth: 0, backgroundColor: color.raised, color: color.text1, fontFamily: 'inherit', fontSize: size.sm, fontWeight: 500, whiteSpace: 'nowrap', cursor: 'pointer' },
   tagAddN: { width: '30px', paddingInline: 0, justifyContent: 'center', color: color.text2 }, dotN: { width: '6px', height: '6px' },
-  midN: { marginInline: '-16px', marginTop: space.s4, marginBottom: '-8px' },
-  chipsN: { display: 'grid', gridAutoFlow: 'column', gridAutoColumns: 'minmax(0,1fr)', gap: '2px', marginTop: space.s4 },
+  midN: { marginInline: '-16px', marginTop: space.s5, marginBottom: '-12px' },
+  chipsN: { display: 'grid', gridAutoFlow: 'column', gridAutoColumns: 'minmax(0,1fr)', gap: '1px', marginTop: space.s4, backgroundColor: color.line },
   chipN: { display: 'flex', alignItems: 'center', gap: space.s4, minWidth: 0, height: '52px', paddingInline: space.s4, borderWidth: 0, backgroundColor: color.surface, color: color.text1, fontFamily: 'inherit', textAlign: 'left', cursor: 'pointer' },
   chipIc: { display: 'flex', flexShrink: 0, color: color.text3 }, chipW: { minWidth: 0, display: 'flex', flexDirection: 'column', gap: '1px' }, chipL: { fontSize: size.xs, color: color.text3 }, chipV: { fontSize: size.sm, fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' },
   footN: { display: 'grid', gridTemplateColumns: 'minmax(0,1fr) 56px', gap: '2px', paddingInline: space.s5, paddingBlock: space.s3 },
@@ -283,10 +283,10 @@ const p = stylex.create({
   call: { height: '44px', display: 'flex', alignItems: 'center', justifyContent: 'center', textDecoration: 'none', gap: space.s3, borderWidth: 0, borderRadius: 0, backgroundColor: { default: color.accent, ':hover': color.accentHover }, color: color.onColour, fontSize: size.md, fontWeight: 650, fontVariantNumeric: 'tabular-nums', cursor: 'pointer' },
   msg: { height: '44px', display: 'grid', placeItems: 'center', textDecoration: 'none', borderWidth: 0, borderRadius: radius.control, backgroundColor: { default: color.raised, ':hover': color.raised2 }, color: color.text1, cursor: 'pointer' },
   secTitleOn: { display: 'inline-flex', alignItems: 'center', gap: space.s3, color: color.text1, fontWeight: 600 },
-  secTile: { width: '24px', height: '24px', display: 'grid', placeItems: 'center', color: color.onColour, flexShrink: 0 },
-  st_lead: { backgroundColor: color.lead }, st_win: { backgroundColor: color.win }, st_later: { backgroundColor: color.later }, st_accent: { backgroundColor: color.accent }, st_nothing: { backgroundColor: color.nothing },
-  section: { flexShrink: 0, paddingInline: space.s5, paddingBlock: { default: space.s5, '@media (max-width: 700px)': space.s4 }, backgroundColor: color.bg, display: 'flex', flexDirection: 'column', gap: space.s3 },
-  secHead: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', height: '20px' },
+  secTile: { width: { default: '24px', '@media (max-width: 700px)': '16px' }, height: '24px', display: 'grid', placeItems: 'center', color: { default: color.onColour, '@media (max-width: 700px)': 'var(--sc)' }, flexShrink: 0 },
+  st_lead: { backgroundColor: { default: color.lead, '@media (max-width: 700px)': 'transparent' }, '--sc': color.leadText }, st_win: { backgroundColor: { default: color.win, '@media (max-width: 700px)': 'transparent' }, '--sc': color.winText }, st_later: { backgroundColor: { default: color.later, '@media (max-width: 700px)': 'transparent' }, '--sc': color.laterText }, st_accent: { backgroundColor: { default: color.accent, '@media (max-width: 700px)': 'transparent' }, '--sc': color.accentText }, st_nothing: { backgroundColor: { default: color.nothing, '@media (max-width: 700px)': 'transparent' }, '--sc': color.nothingText },
+  section: { flexShrink: 0, paddingInline: space.s5, paddingBlock: { default: space.s5, '@media (max-width: 700px)': '10px' }, backgroundColor: color.bg, display: 'flex', flexDirection: 'column', gap: space.s3 },
+  secHead: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', height: { default: '20px', '@media (max-width: 700px)': '24px' } },
   secTitle: { fontSize: size.sm, fontWeight: 600, color: color.text2 },
   secAside: { fontSize: size.xs, color: color.text3, display: 'flex', alignItems: 'center', gap: space.s2 },
   pips: { display: 'flex', gap: '2px' },
@@ -404,8 +404,8 @@ const r = stylex.create({
   alone: { marginTop: 0, borderRadius: radius.box },
   btn: { flex: { default: '1 1 auto', '@container (max-width: 420px)': '1 1 calc(50% - 1px)' }, minWidth: 0, height: '40px', paddingInline: space.s2, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: space.s2, borderWidth: 0, color: color.onColour, fontSize: size.sm, fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap', filter: { default: null, ':hover': 'brightness(1.15)' } },
   tall: { flex: '1 1 0', height: '64px', flexDirection: 'column', gap: space.s2, fontSize: { default: size.md, '@media (max-width: 700px)': 'clamp(12px, 3.35vw, 13px)' }, whiteSpace: 'normal', textAlign: 'center', lineHeight: 1.15, paddingInline: space.s2 },
-  nothing: { backgroundColor: color.nothing, '--ic': color.nothingText }, bad: { backgroundColor: color.bad, '--ic': color.badText }, later: { backgroundColor: color.later, '--ic': color.laterText },
-  lead: { backgroundColor: color.lead, '--ic': color.leadText }, win: { backgroundColor: color.win, '--ic': color.winText }, none: { backgroundColor: color.none, '--ic': color.noneText },
+  nothing: { backgroundColor: { default: color.nothing, '@media (max-width: 700px)': color.surface }, '--ic': color.nothingText }, bad: { backgroundColor: { default: color.bad, '@media (max-width: 700px)': color.surface }, '--ic': color.badText }, later: { backgroundColor: { default: color.later, '@media (max-width: 700px)': color.surface }, '--ic': color.laterText },
+  lead: { backgroundColor: { default: color.lead, '@media (max-width: 700px)': color.surface }, '--ic': color.leadText }, win: { backgroundColor: { default: color.win, '@media (max-width: 700px)': color.surface }, '--ic': color.winText }, none: { backgroundColor: { default: color.none, '@media (max-width: 700px)': color.surface }, '--ic': color.noneText },
   ic: { color: 'var(--ic)', display: 'flex' },
 });
 export type Result = { label: string; kind: Meaning; icon?: string; on?: () => void };
@@ -493,7 +493,7 @@ export const LeadHead = ({ wide }: { wide: boolean }) => useNarrow() ? null :
 export const Spoke = ({ txt, at }: { txt?: string; at?: string }) => { if (!txt) return null; const a = ageOf(at); return <span data-tip={onDay(at) || undefined} data-age={a} {...stylex.props(a === 'warm' && lr.warm, a === 'old' && lr.old)}>{txt}</span>; };
 export const LeadRow = ({ d, edge, on, wide, onClick, row }: { d: LeadRowData; edge?: string; on?: boolean; wide: boolean; onClick: (e?: React.MouseEvent) => void; row?: string }) => useNarrow()
   ? <PRow row={row} name={d.name} on={on} photo={d.photo} onClick={onClick} right={<>{d.when && <>{d.when} </>}<span {...stylex.props(lr.do)}>{d.next}</span></>} tone={d.tone === 'today' ? 'today' : undefined} sub={d.place}
-      end={<Dots items={leadDots(d)} />} /> :
+      end={<Dots items={leadDots(d).filter(x => x.label !== 'Seller')} />} /> :
   <button data-row={row} {...stylex.props(lr.cols, wide ? lr.four : lr.three, lr.row, edge ? l.edge(edge) : null, on && lr.on)} onClick={onClick}>
     <span {...stylex.props(lr.who)}>{d.photo && <img {...stylex.props(lr.photo)} src={d.photo} alt="" />}
       <span {...stylex.props(lr.stack)}><span {...stylex.props(lr.name)}>{d.name}</span>
@@ -600,12 +600,13 @@ const sh = stylex.create({
   // in a sheet on a phone a row is flat on the sheet and runs edge to edge
   row: { flexShrink: 0, display: 'flex', alignItems: 'center', gap: space.s4, minHeight: '56px', paddingInline: space.s5, borderWidth: 0, backgroundColor: { default: color.surface, ':hover': color.hover, '@media (max-width: 700px)': { default: 'transparent', ':hover': color.hover } }, color: color.text1, textAlign: 'left', cursor: 'pointer', fontFamily: 'inherit',
     width: { default: '100%', '@media (max-width: 700px)': 'calc(100% + 2 * var(--sheet-pad, 0px))' }, marginInline: { default: 0, '@media (max-width: 700px)': 'calc(-1 * var(--sheet-pad, 0px))' } },
-  tile: { width: '28px', height: '28px', display: 'grid', placeItems: 'center', flexShrink: 0, color: color.onColour },
+  tile: { width: { default: '28px', '@media (max-width: 700px)': '20px' }, height: '28px', display: 'grid', placeItems: 'center', flexShrink: 0, color: color.onColour },
   words: { display: 'flex', flexDirection: 'column', gap: space.s1, minWidth: 0, flexGrow: 1 },
-  t: { fontSize: size.md, fontWeight: 600 },
+  t: { fontSize: size.md, fontWeight: { default: 600, '@media (max-width: 700px)': 500 } },
   sub: { fontSize: size.sm, color: color.text2 },
   chev: { color: color.text3, display: 'flex' },
-  nothing: { backgroundColor: color.nothing }, bad: { backgroundColor: color.bad }, later: { backgroundColor: color.later }, lead: { backgroundColor: color.lead }, win: { backgroundColor: color.win }, none: { backgroundColor: color.none }, plain: { backgroundColor: color.raised2 }, accent: { backgroundColor: color.accent },
+  // phones: the icon keeps its colour and loses its solid tile (25 Dec)
+  nothing: { backgroundColor: { default: color.nothing, '@media (max-width: 700px)': 'transparent' }, color: { default: color.onColour, '@media (max-width: 700px)': color.nothingText } }, bad: { backgroundColor: { default: color.bad, '@media (max-width: 700px)': 'transparent' }, color: { default: color.onColour, '@media (max-width: 700px)': color.badText } }, later: { backgroundColor: { default: color.later, '@media (max-width: 700px)': 'transparent' }, color: { default: color.onColour, '@media (max-width: 700px)': color.laterText } }, lead: { backgroundColor: { default: color.lead, '@media (max-width: 700px)': 'transparent' }, color: { default: color.onColour, '@media (max-width: 700px)': color.leadText } }, win: { backgroundColor: { default: color.win, '@media (max-width: 700px)': 'transparent' }, color: { default: color.onColour, '@media (max-width: 700px)': color.winText } }, none: { backgroundColor: { default: color.none, '@media (max-width: 700px)': 'transparent' }, color: { default: color.onColour, '@media (max-width: 700px)': color.noneText } }, plain: { backgroundColor: { default: color.raised2, '@media (max-width: 700px)': 'transparent' }, color: { default: color.onColour, '@media (max-width: 700px)': color.text2 } }, accent: { backgroundColor: { default: color.accent, '@media (max-width: 700px)': 'transparent' }, color: { default: color.onColour, '@media (max-width: 700px)': color.accentText } },
 });
 // 16 Dec: built on Base UI's Dialog (focus stays inside, Tab can't wander behind it, Escape goes back a step when there
 // is one, focus returns to whatever opened it, a menu or picker inside closes first on Escape), in Prospect's own look

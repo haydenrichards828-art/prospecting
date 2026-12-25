@@ -107,17 +107,18 @@ export function OhDial({ c }: { c: Calls }) {
   const nm = eName(x), o = EOUT[x.outcome], addr = elAddr(l) || 'Open home', txt = invite(l, x), can = x.phone && !x.dnc;
   // phones (25 Dec): the computer's panels one at a time, the same bar as a call
   if (narrow) { const at = pane === 'notes' && !x.crm_note ? 'call' : pane;
-    return <PhonePage label={nm.name} title={<span {...stylex.props(s.countN)}>{pos >= 0 ? `${pos + 1} of ${q.length}` : `${q.length} left`}</span>} onBack={exit} line={false} still>
+    return <PhonePage label={nm.name} title={<span {...stylex.props(s.countN)}>{pos >= 0 ? `${pos + 1} of ${q.length}` : `${q.length} left`}</span>} onBack={exit} line={false} still actions={<BarButton icon="more" label="More" onClick={() => setMore(true)} />}>
     <div key={x.id} {...stylex.props(s.phN)}>
       <div data-kb-hide="" {...stylex.props(s.topN)}><h1 {...stylex.props(s.nameN)}>{nm.name}</h1>
         <p {...stylex.props(s.subN)}>{[nm.extra, enq(x), x.attempts ? x.attempts + (x.attempts === 1 ? ' call' : ' calls') : '', o ? o[0] : ''].filter(Boolean).join(' · ')}</p></div>
       <div data-kb-hide=""><Tabs label="This person" at={at} onPick={setPane} items={[{ v: 'call', label: 'Call' }, ...(x.crm_note ? [{ v: 'notes', label: 'Notes' }] : []), { v: 'text', label: 'Invite text' }] as { v: 'call' | 'notes' | 'text'; label: string }[]} /></div>
       {at === 'call' ? <div {...stylex.props(s.paneN)}>
-        {can ? <a data-kb-hide="" data-dial {...stylex.props(s.numN)} href={'tel:' + telOf(x.phone)}><Icon name="phone" px={18} />{fmtPh(x.phone)}</a> : <div data-kb-hide="" {...stylex.props(s.numN, s.numOff)} aria-disabled="true">{x.dnc ? 'Do not call' : 'No phone'}</div>}
-        <div data-kb-hide="" {...stylex.props(s.homeN)}><i {...stylex.props(s.labT, s.accentB, s.homeI)}><Icon name="house" px={14} /></i><span {...stylex.props(s.grow)}><b {...stylex.props(s.homeA)}>{addr}</b>{l.open_at && <span {...stylex.props(s.dim)}>Open {ohWhen(l.open_at)}</span>}</span></div>
+        <div data-kb-hide="" {...stylex.props(s.homeN)}><i {...stylex.props(s.homeI)}><Icon name="house" px={16} /></i><span {...stylex.props(s.grow)}><b {...stylex.props(s.homeA)}>{addr}</b>{l.open_at && <span {...stylex.props(s.dim)}>Open {ohWhen(l.open_at)}</span>}</span></div>
         <textarea ref={noteRef} {...stylex.props(s.noteP)} placeholder="Notes" aria-label="Notes" defaultValue={x.note || ''} onChange={e => { x.note = e.target.value; }} onBlur={e => { if (!isDemo()) send('econtact', { id: x.id, outcome: x.outcome || null, note: e.target.value }).catch(() => {}); }} />
-        <Results alone tall items={RES.map(([k, label, tone, icon]) => ({ label, kind: tone as 'win', icon, on: () => act(k) }))} />
-        <div data-kb-hide="" {...stylex.props(s.tailN)}><button {...stylex.props(s.tailB)} onClick={skip}>Skip</button><button {...stylex.props(s.tailB, s.tailI)} aria-label="More" onClick={() => setMore(true)}><Icon name="more" px={18} /></button></div></div>
+        <Results alone tall items={RES.map(([k, label, tone, icon]) => ({ label, kind: tone === 'away' ? 'none' : tone as 'win', icon, on: () => act(k) }))} />
+        <div data-kb-hide="" {...stylex.props(s.tailN)}>{can && <a {...stylex.props(s.sideN)} href={smsLink(x.phone, txt)} aria-label="Text them the invite"><Icon name="msg" px={18} /><span>Text</span></a>}
+          {can ? <a data-dial {...stylex.props(s.numN)} href={'tel:' + telOf(x.phone)}><Icon name="phone" px={18} />{fmtPh(x.phone)}</a> : <div {...stylex.props(s.numN, s.numOff)} aria-disabled="true">{x.dnc ? 'Do not call' : 'No phone'}</div>}
+          <button {...stylex.props(s.sideN)} aria-label="Skip" onClick={skip}><Icon name="skip" px={18} /><span>Skip</span></button></div></div>
         : <div {...stylex.props(s.paneN)}>{at === 'notes' ? <CrmNote t={x.crm_note} /> : <div {...stylex.props(s.card)}><p {...stylex.props(s.tx)}>{txt}</p>
           <div {...stylex.props(s.pair)}><button {...stylex.props(s.btn, s.btnP)} onClick={() => navigator.clipboard?.writeText(txt).then(() => toast('Invite copied'), () => toast("Couldn't copy"))}>Copy</button>{can && <a {...stylex.props(s.btn, s.blue, s.btnP)} href={smsLink(x.phone, txt)}><Icon name="send" />Text it</a>}</div></div>}</div>}
     </div>
@@ -177,8 +178,8 @@ function CrmNote({ t, bare }: { t: string; bare?: boolean }) {
   const n = readCrmNote(t);
   if (bare) return <><NoteRows n={n} />{n.wants.length > 0 && <WantRows n={n} />}</>;
   return <>
-    {n.lines.length > 0 && <div {...stylex.props(s.card)}><span {...stylex.props(s.lab)}><i {...stylex.props(s.labT, s.laterB)}><Icon name="tag" px={14} /></i>Notes</span><NoteRows n={n} /></div>}
-    {n.wants.length > 0 && <div {...stylex.props(s.card)}><span {...stylex.props(s.lab)}><i {...stylex.props(s.labT, s.leadB)}><Icon name="search" px={14} /></i>Wants</span><WantRows n={n} /></div>}
+    {n.lines.length > 0 && <div {...stylex.props(s.card)}><span {...stylex.props(s.lab)}><i {...stylex.props(s.labT, s.laterB, s.labLater)}><Icon name="tag" px={14} /></i>Notes</span><NoteRows n={n} /></div>}
+    {n.wants.length > 0 && <div {...stylex.props(s.card)}><span {...stylex.props(s.lab)}><i {...stylex.props(s.labT, s.leadB, s.labLead)}><Icon name="search" px={14} /></i>Wants</span><WantRows n={n} /></div>}
   </>;
 }
 
@@ -295,15 +296,15 @@ const s = stylex.create({
   // phones: ui/phone.tsx Dial
   countN: { flexGrow: 1, color: color.text2, fontSize: size.sm, fontVariantNumeric: 'tabular-nums' },
   phN: { display: 'flex', flexDirection: 'column', height: '100%', minHeight: 0 },
-  paneN: { flexGrow: 1, minHeight: 0, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: space.s4, paddingInline: space.s5, paddingTop: space.s1, paddingBottom: space.s5 },
-  noteP: { minHeight: '72px', flexGrow: 1, resize: 'none', width: '100%', borderWidth: 0, borderRadius: 0, backgroundColor: 'transparent', boxShadow: `inset 3px 0 0 ${color.accent}, inset 0 0 0 1px ${color.line}`, color: color.text1, padding: space.s4, fontSize: size.md, fontFamily: 'inherit', lineHeight: 1.45, outline: 'none', flexShrink: 0 },
-  homeI: { flexShrink: 0 }, btnP: { height: '48px', flexGrow: 1, flexBasis: 0, justifyContent: 'center' },
+  paneN: { flexGrow: 1, minHeight: 0, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: space.s5, paddingInline: space.s5, paddingTop: space.s1, paddingBottom: space.s5 },
+  noteP: { minHeight: '72px', flexGrow: 1, resize: 'none', width: '100%', borderWidth: 0, borderRadius: 0, backgroundColor: color.surface, boxShadow: { default: 'none', ':focus': `inset 2px 0 0 ${color.accent}` }, color: color.text1, padding: space.s4, fontSize: size.md, fontFamily: 'inherit', lineHeight: 1.45, outline: 'none', flexShrink: 0 },
+  homeI: { flexShrink: 0, display: 'grid', color: color.accentText }, btnP: { height: '48px', flexGrow: 1, flexBasis: 0, justifyContent: 'center' },
   topN: { display: 'flex', flexDirection: 'column', paddingInline: space.s5, paddingTop: space.s1, paddingBottom: space.s5, gap: '2px', flexShrink: 0 },
-  nameN: { margin: 0, fontSize: '22px', fontWeight: 600, letterSpacing: '-0.02em', lineHeight: 1.2, overflowWrap: 'anywhere' },
+  nameN: { margin: 0, fontSize: '24px', fontWeight: 600, letterSpacing: '-0.02em', lineHeight: 1.2, overflowWrap: 'anywhere' },
   subN: { margin: 0, fontSize: size.md, color: color.text2 },
-  homeN: { display: 'flex', alignItems: 'center', gap: space.s4, minHeight: '52px', paddingInline: space.s4, backgroundColor: color.surface, color: color.text2 }, homeA: { display: 'block', color: color.text1, fontWeight: 600 },
-  numN: { height: '56px', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: space.s4, backgroundColor: color.accent, color: color.onColour, fontSize: size.xl, fontWeight: 600, fontVariantNumeric: 'tabular-nums', textDecoration: 'none' },
-  tailN: { display: 'flex', gap: '2px' },
+  homeN: { display: 'flex', alignItems: 'center', gap: space.s4, minHeight: '52px', paddingInline: space.s4, backgroundColor: color.surface, color: color.text2 }, homeA: { display: 'block', color: color.text1, fontWeight: 500 },
+  numN: { height: '56px', flexGrow: 1, minWidth: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: space.s4, backgroundColor: color.accent, color: color.onColour, fontSize: size.xl, fontWeight: 600, fontVariantNumeric: 'tabular-nums', textDecoration: 'none' },
+  tailN: { display: 'flex', gap: space.s3, flexShrink: 0 }, sideN: { width: '56px', flexShrink: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '2px', padding: 0, borderWidth: 0, backgroundColor: color.surface, color: color.text2, fontSize: size.xs, fontWeight: 500, fontFamily: 'inherit', textDecoration: 'none', cursor: 'pointer' },
   tailB: { flex: '1 1 0', height: '44px', display: 'grid', placeItems: 'center', borderWidth: 0, backgroundColor: color.surface, color: color.text1, fontSize: size.sm, fontWeight: 600, fontFamily: 'inherit', textDecoration: 'none', cursor: 'pointer' }, tailI: { flex: '0 0 56px' },
   note: { color: color.text3, fontSize: size.sm, padding: space.s5 },
   ini: { display: 'grid', placeItems: 'center', fontWeight: 600, fontSize: size.sm, color: color.text2, backgroundColor: color.raised },
@@ -350,6 +351,7 @@ const s = stylex.create({
   nfE: { display: { default: null, '@media (max-width: 760px)': 'none' } },
   nf: { display: 'inline-flex', alignItems: 'center', gap: '3px', fontSize: size.sm, color: color.text2, whiteSpace: 'nowrap' },
   leadB: { backgroundColor: color.lead },
+  labLater: { width: { default: '24px', '@media (max-width: 700px)': '16px' }, backgroundColor: { default: color.later, '@media (max-width: 700px)': 'transparent' }, color: { default: color.onColour, '@media (max-width: 700px)': color.laterText } }, labLead: { width: { default: '24px', '@media (max-width: 700px)': '16px' }, backgroundColor: { default: color.lead, '@media (max-width: 700px)': 'transparent' }, color: { default: color.onColour, '@media (max-width: 700px)': color.leadText } },
   btn: { flex: '1 1 0', height: '44px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: space.s2, borderWidth: 0, backgroundColor: { default: color.raised2, ':hover': color.raised3 }, color: color.text1, fontSize: size.sm, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit', textDecoration: 'none' },
   blue: { backgroundColor: { default: color.accent, ':hover': color.accentHover }, color: color.onColour },
   hint: { padding: space.s3, backgroundColor: color.surface, fontSize: size.sm, color: color.text2 },

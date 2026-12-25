@@ -152,7 +152,7 @@ function TargetsSheet({ s, onClose }: { s: Raw; onClose: () => void }) {
   return <Sheet title="List and targets" onClose={onClose}>
     <div {...stylex.props(k.grid)}>{f('daily_target', 'Calls per day')}{f('target_rate', 'Appraisals per 100 calls', 'number', '0.5')}{f('seller_list_size', 'Sellers on the list')}{f('landlord_list_size', 'Landlords on the list')}
       {f('quiet_start', 'Texts from', 'time')}{f('quiet_end', 'Texts until', 'time')}{f('control_pct', 'Test group %')}
-      <Field label="DNCR washed only"><div {...stylex.props(k.pair)}>{([[false, 'No'], [true, 'Yes']] as const).map(([b, l]) => <button key={l} type="button" aria-pressed={v.require_dncr_wash === b} {...stylex.props(k.btn, k.flex, v.require_dncr_wash === b && k.btnBlue)} onClick={() => setV(x => ({ ...x, require_dncr_wash: b }))}>{l}</button>)}</div></Field></div>
+      <Field label="DNCR washed only"><div {...stylex.props(k.pair)}>{([[false, 'No'], [true, 'Yes']] as const).map(([b, l]) => <button key={l} type="button" aria-pressed={v.require_dncr_wash === b} {...stylex.props(k.btn, k.flex, v.require_dncr_wash === b && k.btnOn)} onClick={() => setV(x => ({ ...x, require_dncr_wash: b }))}>{l}</button>)}</div></Field></div>
     <Buttons left="Cancel" right="Save" onLeft={onClose} onRight={save} /></Sheet>;
 }
 function ReturnSheet({ s, onClose }: { s: Raw; onClose: () => void }) {
@@ -262,7 +262,7 @@ export const k = stylex.create({
   cols: { display: 'flex', flexDirection: 'column', gap: { default: space.s4, '@media (max-width: 700px)': 0 } },
   col: { display: 'flex', flexDirection: 'column', gap: { default: space.s4, '@media (max-width: 700px)': 0 } },
   sec: { display: 'flex', flexDirection: 'column', gap: { default: '2px', '@media (max-width: 700px)': 0 } },
-  sh: { margin: 0, height: { default: '28px', '@media (max-width: 700px)': '36px' }, position: { default: null, '@media (max-width: 700px)': 'sticky' }, top: 0, zIndex: { default: null, '@media (max-width: 700px)': 2 }, backgroundColor: { default: null, '@media (max-width: 700px)': color.surface }, display: 'flex', alignItems: 'center', paddingInline: { default: space.s4, '@media (max-width: 700px)': space.s5 }, fontSize: { default: size.xs, '@media (max-width: 700px)': size.sm }, fontWeight: 600, color: { default: color.text3, '@media (max-width: 700px)': color.text1 } },
+  sh: { margin: 0, height: { default: '28px', '@media (max-width: 700px)': '44px' }, paddingTop: { default: null, '@media (max-width: 700px)': space.s3 }, position: { default: null, '@media (max-width: 700px)': 'sticky' }, top: 0, zIndex: { default: null, '@media (max-width: 700px)': 2 }, backgroundColor: { default: null, '@media (max-width: 700px)': color.bg }, display: 'flex', alignItems: 'center', paddingInline: { default: space.s4, '@media (max-width: 700px)': space.s5 }, fontSize: { default: size.xs, '@media (max-width: 700px)': size.sm }, fontWeight: { default: 600, '@media (max-width: 700px)': 500 }, color: color.text3 },
   // phones: flat rows with a line between them, the icon on its own (docs/design/phone.md)
   row: { display: 'flex', alignItems: 'center', gap: space.s4, flexShrink: 0, minHeight: '52px', borderWidth: 0, color: color.text1, textAlign: 'left', cursor: 'pointer', fontFamily: 'inherit', fontSize: size.md,
     width: { default: '100%', '@media (max-width: 700px)': 'calc(100% + 2 * var(--sheet-pad, 0px))' }, marginInline: { default: 0, '@media (max-width: 700px)': 'calc(-1 * var(--sheet-pad, 0px))' }, paddingInline: { default: space.s4, '@media (max-width: 700px)': space.s5 },
@@ -279,6 +279,7 @@ export const k = stylex.create({
   grow: { flexGrow: 1 }, min: { minWidth: 0 }, block: { display: 'block' }, ell: { whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' },
   dim: { color: color.text2, fontSize: size.sm }, xs: { fontSize: size.xs, opacity: 0.8 },
   btn: { height: { default: '40px', '@media (max-width: 700px)': '44px' }, paddingInline: space.s4, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: space.s2, borderWidth: 0, backgroundColor: { default: color.raised2, ':hover': color.raised3 }, color: color.text1, fontSize: size.sm, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit', flexShrink: 0 },
+  btnOn: { backgroundColor: { default: color.accent, ':hover': color.accentHover, '@media (max-width: 700px)': color.accentSoft }, color: { default: color.onColour, '@media (max-width: 700px)': color.selectedText } },
   btnBlue: { backgroundColor: { default: color.accent, ':hover': color.accentHover }, color: color.onColour },
   btnRed: { backgroundColor: { default: color.bad, ':hover': color.bad }, color: color.onColour },
   flex: { flex: '1 1 0' },

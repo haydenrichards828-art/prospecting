@@ -123,7 +123,7 @@ const d = stylex.create({
   lab: { fontSize: size.xs, color: color.text3, paddingInline: space.s4, paddingTop: space.s3 },
   chips: { display: 'flex', gap: '2px', flexWrap: 'wrap' },
   chip: { flex: '1 1 auto', height: '40px', paddingInline: space.s3, borderWidth: 0, backgroundColor: { default: color.surface, ':hover': color.hover }, color: color.text1, fontSize: size.sm, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit', whiteSpace: 'nowrap' },
-  chipOn: { backgroundColor: { default: color.accent, ':hover': color.accent }, color: color.onColour },
+  chipOn: { backgroundColor: { default: color.accent, ':hover': color.accent, '@media (max-width: 700px)': color.accentSoft }, color: { default: color.onColour, '@media (max-width: 700px)': color.selectedText } },
   date: { flex: '1 1 140px', width: 'auto' },
   pair: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '2px', marginTop: space.s2 },
   grey: { height: '44px', borderWidth: 0, backgroundColor: { default: color.raised2, ':hover': color.raised3 }, color: color.text1, fontSize: size.sm, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' },

@@ -205,7 +205,8 @@ export function LeadPanel({ l, store, onClose: close, ctx, onOpen, page }: { l: 
   const stage = STAGES.find(x => x[0] === (l.stage || 'Lead')) || STAGES[0];
   const pickStage = (v: string) => { setMenu(null); if (v !== (l.stage || 'Lead')) moveTo(store, [l], v, true); };
   function pass(v: string) { setMenu(null);
-    if (v === 'hand') { const r = store?.raw(l.id); if (r) handOver(r); else toast('Hand over works with real leads'); }
+    if (v === 'edit') { setEditing(true); setPane('me'); }
+    else if (v === 'hand') { const r = store?.raw(l.id); if (r) handOver(r); else toast('Hand over works with real leads'); }
     else { const r = store?.raw(l.id) || {}, who = { name: l.name, phone: r.phone || l.phone, email: r.email, lead_id: l.id, property_id: r.property_id || null, lead: r };
       if (v === 'send') openText(who); else openRefer(who); } }
   // What we know is two sections (Hayden, 14 Dec, option A): Selling, and Buying only when they're buying
@@ -263,7 +264,7 @@ export function LeadPanel({ l, store, onClose: close, ctx, onOpen, page }: { l: 
   const at0 = pane || (deadl && ctx === deal!.property_id ? 'deal' : 'me'), at = panes.some(x => x.v === at0) ? at0 : 'me';
   const body = <>
     <PanelTop noClose={page} name={l.name} role={l.role} status={stage[1]} statusColor={stage[2]} address={[l.address, l.suburb].filter(Boolean).join(", ")} spoke={l.spoke} spokeAt={l.spokeAt} phone={l.phone} followUp={fuLabel} tags={l.tags} onClose={onClose} shot={narrow && home ? <HouseShot r={home} onClick={() => setPane('house')} /> : undefined} mid={narrow ? <Tabs label="This person" at={at} onPick={setPane} items={panes} /> : undefined} facts={!narrow || at === 'me'}
-      acts={{ extra: l.role !== 'Buyer' && (!deal || deal.stage === 'appraisal') && <TopChip icon="house" label="Appraisal" value={ap.t} onClick={apTap} />,   /* not on a listing or a sale (Hayden, 14 Dec) */ onStatus: at => setMenu({ at, kind: 'stage' }), onRole: at => setMenu({ at, kind: 'role' }), onFollowUp: at => setMenu({ at, kind: 'fu' }), onTag: at => setMenu({ at, kind: 'tag' }), onRemoveTag: removeTag }} tools={<>{!page && !narrow && <ToolButton icon={full ? 'shrink' : 'grow'} label={full ? 'Make smaller' : 'Full screen'} menu={false} onClick={toggleFull} />}<ToolButton icon="pencil" label="Edit their details" menu={false} on={editing} onClick={() => { setEditing(x => !x); setPane('me'); }} /><ToolButton icon="send" label="Hand over or refer" onClick={at => setMenu({ at, kind: 'pass' })} /></>} />
+      acts={{ extra: l.role !== 'Buyer' && (!deal || deal.stage === 'appraisal') && <TopChip icon="house" label="Appraisal" value={ap.t} onClick={apTap} />,   /* not on a listing or a sale (Hayden, 14 Dec) */ onStatus: at => setMenu({ at, kind: 'stage' }), onRole: at => setMenu({ at, kind: 'role' }), onFollowUp: at => setMenu({ at, kind: 'fu' }), onTag: at => setMenu({ at, kind: 'tag' }), onRemoveTag: removeTag }} tools={<>{!page && !narrow && <ToolButton icon={full ? 'shrink' : 'grow'} label={full ? 'Make smaller' : 'Full screen'} menu={false} onClick={toggleFull} />}{narrow ? <ToolButton icon="more" label="Edit, send or hand over" onClick={at => setMenu({ at, kind: 'pass' })} /> : <><ToolButton icon="pencil" label="Edit their details" menu={false} on={editing} onClick={() => { setEditing(x => !x); setPane('me'); }} /><ToolButton icon="send" label="Hand over or refer" onClick={at => setMenu({ at, kind: 'pass' })} /></>}</>} />
     {(!narrow || at === 'me') && <>
     {editing && <Section title="Their details"><DetailsForm start={draft || det} onSave={saveDet} onCancel={() => { setEditing(false); setDraft(null); }} onDelete={del} /></Section>}
     {dupes.length > 0 && <div {...stylex.props(dp.box)}>{dupes.map(d => <div key={d.id} {...stylex.props(dp.row)}><span {...stylex.props(dp.t)}><i {...stylex.props(dp.why)}>{d.why}</i> {d.name}</span><button {...stylex.props(dp.btn)} onClick={() => merge(d)}>Merge</button></div>)}</div>}
@@ -287,7 +288,7 @@ export function LeadPanel({ l, store, onClose: close, ctx, onOpen, page }: { l: 
     {menu?.kind === 'tag' && <TagPicker at={menu.at} have={tagsNow()} all={allTags} onClose={() => setMenu(null)} onSet={tags => { saveTags(tags); }} />}
     {menu?.kind === 'role' && <Menu at={menu.at} onClose={() => setMenu(null)} onPick={setRole} items={TYPES.map(([v, label]) => ({ v, label, on: label === l.role }))} />}
     {menu && (menu.kind === 'stage' || menu.kind === 'pass') && <Menu at={menu.at} onClose={() => setMenu(null)} onPick={menu.kind === 'stage' ? pickStage : pass}
-      items={menu.kind === 'stage' ? STAGES.map(([v, label, dot]) => ({ v, label, dot, on: v === (l.stage || 'Lead') })) : [{ v: 'send', label: 'Send info' }, { v: 'hand', label: 'Hand over to another team' }, { v: 'refer', label: 'Refer to an agent' }]} />}
+      items={menu.kind === 'stage' ? STAGES.map(([v, label, dot]) => ({ v, label, dot, on: v === (l.stage || 'Lead') })) : [...(narrow ? [{ v: 'edit', label: 'Edit their details' }] : []), { v: 'send', label: 'Send info' }, { v: 'hand', label: 'Hand over to another team' }, { v: 'refer', label: 'Refer to an agent' }]} />}
   </>;
   return page ? body : <Panel onClose={onClose} label={l.name}>{body}</Panel>;
 }
@@ -339,16 +340,16 @@ export function LeadFilterButton({ leads }: { leads: Lead[] }) { useLF(); const 
 const LONG = 14;
 const bw = stylex.create({
   gap: { height: space.s4, flexShrink: 0 }, pair: { display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', alignItems: 'start' }, one: { gridTemplateColumns: 'minmax(0, 1fr)' }, matches: { marginTop: space.s3, display: 'flex', flexDirection: 'column', gap: space.s2 }, mLab: { fontSize: size.sm, fontWeight: 600, color: color.text2 }, alsoWrap: { paddingInline: space.s5, paddingTop: space.s2 },
-  strip2: { display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '2px' }, wrap0: { cursor: 'pointer' },
+  strip2: { display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: { default: '2px', '@media (max-width: 700px)': '1px' }, backgroundColor: { default: null, '@media (max-width: 700px)': color.line } }, one1: { display: 'flex', flexDirection: 'column', gap: '1px', backgroundColor: color.line }, wrap0: { cursor: 'pointer' },
   // a phone has no hover to say what an empty cell is for, so it says it in a word
-  word: { fontWeight: 500 },
+  word: { fontWeight: 400 },
   also: { width: '100%', height: { default: '36px', '@media (max-width: 700px)': '44px' }, display: 'flex', alignItems: 'center', justifyContent: { default: 'center', '@media (max-width: 700px)': 'flex-start' }, paddingInline: { default: null, '@media (max-width: 700px)': 0 }, gap: space.s2, borderWidth: 0, backgroundColor: { default: color.surface, ':hover': color.hover, '@media (max-width: 700px)': 'transparent' }, color: color.accentText, fontFamily: 'inherit', fontSize: size.sm, fontWeight: 600, cursor: 'pointer' },   // a full row like Start a task
-  long: { width: '100%', minHeight: '44px', display: 'flex', alignItems: 'center', gap: space.s3, marginTop: '2px', paddingInline: space.s4, paddingBlock: space.s3, borderWidth: 0, backgroundColor: { default: color.surface, ':hover': color.hover }, color: color.text1, fontFamily: 'inherit', fontSize: size.sm, lineHeight: 1.45, textAlign: 'left', cursor: 'pointer' },
+  long: { width: '100%', display: 'flex', alignItems: 'center', gap: space.s3, marginTop: { default: '2px', '@media (max-width: 700px)': '-7px' }, minHeight: { default: '44px', '@media (max-width: 700px)': '48px' }, paddingInline: space.s4, paddingBlock: space.s3, borderWidth: 0, backgroundColor: { default: color.surface, ':hover': color.hover }, color: color.text1, fontFamily: 'inherit', fontSize: size.sm, lineHeight: 1.45, textAlign: 'left', cursor: 'pointer' },
   longI: { flexShrink: 0, display: 'flex', paddingTop: '2px' },
   longT: { minWidth: 0, display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' }, wrap: { marginTop: '2px', cursor: 'pointer' },
   strip: { display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: '2px' },
-  cell: { height: '48px', justifyContent: 'center', minWidth: 0, display: 'flex', alignItems: 'center', gap: space.s3, paddingInline: space.s4, borderWidth: 0, backgroundColor: { default: color.surface, ':hover': color.hover }, color: color.text1, fontFamily: 'inherit', fontSize: size.sm, fontWeight: 600, cursor: 'pointer', textAlign: 'left' },
-  cellAdd: { color: color.accentText },
+  cell: { height: '48px', justifyContent: { default: 'center', '@media (max-width: 700px)': 'flex-start' }, minWidth: 0, display: 'flex', alignItems: 'center', gap: space.s3, paddingInline: space.s4, borderWidth: 0, backgroundColor: { default: color.surface, ':hover': color.hover }, color: color.text1, fontFamily: 'inherit', fontSize: size.sm, fontWeight: { default: 600, '@media (max-width: 700px)': 500 }, cursor: 'pointer', textAlign: 'left' },
+  cellAdd: { color: { default: color.accentText, '@media (max-width: 700px)': color.text3 } },
   cellV: { minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', display: 'flex', alignItems: 'center' },
   adds: { display: 'flex', gap: '2px' }, addsGap: { marginTop: '2px' },
   add: { flex: '1 1 0', minWidth: 0, height: '36px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: space.s2, paddingInline: space.s2, borderWidth: 0, backgroundColor: { default: color.surface, ':hover': color.hover }, color: color.accentText, fontFamily: 'inherit', fontSize: size.sm, fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap' },

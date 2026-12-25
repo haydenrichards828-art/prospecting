@@ -57,7 +57,7 @@ function MapView({ ask, onAround }: { ask: (q: string, ok: string) => Promise<bo
     </div>
     <aside {...stylex.props(s.side)}>
       <div {...stylex.props(s.sh)}>
-        {panel === 'best' && !wk ? <div {...stylex.props(s.seg, s.grow)}>{(['street', 'suburb'] as const).map(g => <button key={g} aria-pressed={V.dgroup === g} onClick={() => { clearHi(); setV({ dgroup: g }); }} {...stylex.props(s.sb, s.grow, V.dgroup === g && s.sbOn)}>{g === 'street' ? 'Streets' : 'Suburbs'}</button>)}</div>
+        {panel === 'best' && !wk ? <div {...stylex.props(s.seg, s.grow)}>{(['street', 'suburb'] as const).map(g => <button key={g} aria-pressed={V.dgroup === g} onClick={() => { clearHi(); setV({ dgroup: g }); }} {...stylex.props(s.sb, s.grow, V.dgroup === g && s.segOn)}>{g === 'street' ? 'Streets' : 'Suburbs'}</button>)}</div>
           : <b {...stylex.props(s.grow, s.ell)}>{wk ? `Walk in ${wk.sub}` : 'Plan a walk'}</b>}
         {wk ? <button {...stylex.props(s.sb, s.sbBad)} onClick={clearWalk}><Icon name="x" px={16} />Clear walk</button>
           : panel === 'best' ? <button {...stylex.props(s.sb, s.sbMain)} onClick={() => setP(V.focus ? 'best' : 'home')} disabled={W.busy}><Icon name="pin" px={16} />Plan a walk</button>
@@ -78,7 +78,7 @@ function Filters({ onClose }: { onClose: () => void }) { useDrops(); const narro
   const tier = (k: string) => { const T = new Set(V.tiers); T.has(k) ? T.delete(k) : T.add(k); setV({ tiers: T }); };
   const mx = (k: 'pipe' | 'sales', on: boolean) => { setV({ mx: { ...V.mx, [k]: on } }); extras(() => t(n => n + 1)); };
   const clear = () => { setV({ lays: new Set(['pins']), tiers: new Set(STREET_KEYS), mx: { sales: false, pipe: false } }); extras(); }, rows = <>
-    <div {...stylex.props(s.seg)}>{([['pins', 'Pins'], ['heat', 'Heat'], ['streets', 'Streets']] as const).filter(([v]) => !(v === 'heat' && GL.light)).map(([v, l]) => <button key={v} aria-pressed={V.lays.has(v)} onClick={() => lay(v)} {...stylex.props(s.sb, s.grow, V.lays.has(v) && s.sbOn)}>{l}</button>)}</div>
+    <div {...stylex.props(s.seg)}>{([['pins', 'Pins'], ['heat', 'Heat'], ['streets', 'Streets']] as const).filter(([v]) => !(v === 'heat' && GL.light)).map(([v, l]) => <button key={v} aria-pressed={V.lays.has(v)} onClick={() => lay(v)} {...stylex.props(s.sb, s.grow, V.lays.has(v) && s.segOn)}>{l}</button>)}</div>
     {V.lays.has('streets') && <div {...stylex.props(s.seg)}>{STREET_KEYS.map(k => <button key={k} aria-pressed={V.tiers.has(k)} onClick={() => tier(k)} {...stylex.props(s.sb, s.grow, s.tierB, !V.tiers.has(k) && s.tierOff)}><i {...stylex.props(s.sw)} style={{ backgroundColor: TIER_COL[k] }} />{STREET_LABELS[k]}</button>)}</div>}
     {([['pipe', 'Our appraisals and listings', c.pipe], ['sales', 'Sold in the last 3 months', c.sales]] as const).map(([k, l, n]) =>
       <button key={k} aria-pressed={V.mx[k]} onClick={() => mx(k, !V.mx[k])} {...stylex.props(s.fr, V.mx[k] && s.frOn)}><span {...stylex.props(s.chk, V.mx[k] && s.chkOn)}>{V.mx[k] && <Icon name="check" px={14} />}</span><span {...stylex.props(s.grow)}>{l}</span>{n != null && V.mx[k] && <em {...stylex.props(s.dim)}>{n}</em>}</button>)}</>;
@@ -97,7 +97,7 @@ function WalkPick({ mode, setMode, onPick }: { mode: 'home' | 'suburb' | 'best';
   const opens = openHomes(known.listings), gs = dropGroups('street');
   const row = (h: Home, k: string) => <SheetRow key={k} icon={h.kind === 'sold' ? 'house' : h.kind === 'open' ? 'clock' : 'pin'} tone={h.kind === 'sold' ? 'win' : h.kind === 'open' ? 'lead' : 'plain'} title={h.addr} sub={h.suburb} chev onClick={() => onPick(h)} />;
   return <div {...edge(stylex.props(s.list))}>
-    <div {...stylex.props(s.seg)}>{([['home', 'Around a home'], ['suburb', 'A suburb']] as const).map(([v, l]) => <button key={v} aria-pressed={mode === v} onClick={() => setMode(v)} {...stylex.props(s.sb, s.grow, mode === v && s.sbOn)}>{l}</button>)}</div>
+    <div {...stylex.props(s.seg)}>{([['home', 'Around a home'], ['suburb', 'A suburb']] as const).map(([v, l]) => <button key={v} aria-pressed={mode === v} onClick={() => setMode(v)} {...stylex.props(s.sb, s.grow, mode === v && s.segOn)}>{l}</button>)}</div>
     {mode === 'suburb' ? walkSubs().slice(0, 12).map(o => { const n = Math.min(8, o.n), lb = gs.filter(g => g.k.split(', ').pop() === o.sub && g.pts.length).slice(0, 8).reduce((t, g) => t + g.pts.length, 0);
         return <SheetRow key={o.sub} icon="pin" tone="accent" title={o.sub} sub={`${n} streets${lb ? `, ${lb} letterboxes` : ''}`} chev onClick={() => { setPanel('best'); walkSuburb(o.sub); }} />; })
       : <>
@@ -190,6 +190,7 @@ const s = stylex.create({
   seg: { display: 'flex', gap: '2px', minWidth: 0 },
   sb: { height: { default: '32px', '@media (max-width: 700px)': '40px' }, paddingInline: space.s3, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: space.s2, borderWidth: 0, backgroundColor: { default: color.raised, ':hover': color.raised2 }, color: color.text1, fontFamily: 'inherit', fontSize: size.sm, fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap', flexShrink: 0 },
   ic: { width: '32px', paddingInline: 0 },
+  segOn: { backgroundColor: { default: color.accent, ':hover': color.accentHover, '@media (max-width: 700px)': color.accentSoft }, color: { default: color.onColour, '@media (max-width: 700px)': color.selectedText } },
   sbOn: { backgroundColor: { default: color.accent, ':hover': color.accentHover }, color: color.onColour },
   sbMain: { backgroundColor: { default: color.accent, ':hover': color.accentHover }, color: color.onColour },
   sbBad: { backgroundColor: { default: color.bad, ':hover': color.bad }, color: color.onColour },
@@ -221,14 +222,14 @@ const s = stylex.create({
   list: { '--eg': '2px', display: 'flex', flexDirection: 'column', gap: '2px', minHeight: 0, flexGrow: 1, overflowY: 'auto' },
   none: { paddingBlock: space.s4, paddingInline: { default: space.s4, '@media (max-width: 700px)': space.s5 }, color: color.text3, fontSize: size.sm },
   // 13 Dec: one hover for the whole row (name and tick together); only the circle itself fills green.
-  br: { display: 'flex', alignItems: 'center', gap: 0, flexShrink: 0, backgroundColor: { default: color.surface, ':hover': color.hover } },
+  br: { display: 'flex', alignItems: 'center', gap: 0, flexShrink: 0, borderBottomWidth: { default: 0, '@media (max-width: 700px)': '1px' }, borderBottomStyle: 'solid', borderBottomColor: color.line, backgroundColor: { default: color.surface, ':hover': color.hover, '@media (max-width: 700px)': color.bg } },
   bm: { flexGrow: 1, minWidth: 0, display: 'flex', alignItems: 'center', gap: space.s3, height: { default: '52px', '@media (max-width: 700px)': '60px' }, paddingInline: { default: space.s3, '@media (max-width: 700px)': space.s5 }, borderWidth: 0, backgroundColor: 'transparent', color: color.text1, fontFamily: 'inherit', fontSize: size.md, textAlign: 'left', cursor: 'pointer' },
   bmOn: { backgroundColor: { default: color.selected, ':hover': color.selected }, boxShadow: `inset 3px 0 0 ${color.accent}` },
   rank: { width: '28px', height: '28px', display: 'grid', placeItems: 'center', backgroundColor: color.raised2, color: color.text1, fontSize: size.sm, fontWeight: 600, flexShrink: 0 },
   rankTop: { backgroundColor: color.accent, color: color.onColour }, rankStart: { backgroundColor: color.done, color: color.onColour },
   // 13 Dec: the tick was a full height green block on every row. Now a small ring in the row's own colour; the 52px tap area stays.
   tick: { width: '52px', height: '52px', display: 'grid', placeItems: 'center', borderWidth: 0, backgroundColor: 'transparent', color: color.done, cursor: 'pointer', flexShrink: 0 },
-  tickDot: { width: '30px', height: '30px', borderRadius: '50%', transition: 'background-color 150ms ease-out, color 150ms ease-out', display: 'grid', placeItems: 'center', borderWidth: '1.5px', borderStyle: 'solid', borderColor: color.done, backgroundColor: { default: 'transparent', ':hover': color.done, ':active': color.done }, color: { default: 'inherit', ':hover': color.onColour, ':active': color.onColour } },
+  tickDot: { width: '30px', height: '30px', borderRadius: '50%', transition: 'background-color 150ms ease-out, color 150ms ease-out', display: 'grid', placeItems: 'center', borderWidth: '1.5px', borderStyle: 'solid', borderColor: { default: color.done, '@media (max-width: 700px)': color.line }, backgroundColor: { default: 'transparent', ':hover': color.done, ':active': color.done }, color: { default: 'inherit', ':hover': color.onColour, ':active': color.onColour } },
   wh: { display: 'flex', alignItems: 'baseline', gap: space.s3, padding: space.s4, backgroundColor: color.surface, fontSize: size.xl, flexShrink: 0 },
   turn: { display: 'flex', alignItems: 'center', gap: space.s3, minHeight: '36px', paddingInline: space.s4, backgroundColor: color.surface, color: color.text2, fontSize: size.sm, flexShrink: 0 },
   stop: { display: 'flex', alignItems: 'center', gap: space.s3, height: '48px', paddingInline: space.s3, borderWidth: 0, backgroundColor: { default: color.raised, ':hover': color.raised2 }, color: color.text1, fontFamily: 'inherit', fontSize: size.md, textAlign: 'left', cursor: 'pointer', flexShrink: 0 },
@@ -242,16 +243,16 @@ const s = stylex.create({
   go: { height: '44px', borderWidth: 0, backgroundColor: { default: color.accent, ':hover': color.accentHover, ':disabled': color.raised2 }, color: color.onColour, fontFamily: 'inherit', fontSize: size.md, fontWeight: 600, cursor: 'pointer' },
   cl: { flexGrow: 1, minHeight: 0, display: 'flex', flexDirection: 'column', gap: '2px', width: '100%', maxWidth: '1100px' },
   noHit: { display: 'flex', alignItems: 'center', gap: space.s3, height: '44px', paddingInline: { default: space.s3, '@media (max-width: 700px)': space.s5 }, color: color.text1 },
-  cols: { flexGrow: 1, minHeight: 0, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '2px' },
+  cols: { flexGrow: 1, minHeight: 0, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: { default: '2px', '@media (max-width: 700px)': 0 } },
   subS: { display: 'flex', flexDirection: 'column', gap: '2px' },
   // The suburb bar and the street bar stay at the top of the list while their houses scroll under them.
-  subH: { position: 'sticky', top: 0, zIndex: 2, width: '100%', display: 'flex', alignItems: 'center', gap: space.s3, height: '40px', paddingInline: { default: space.s3, '@media (max-width: 700px)': space.s5 }, borderWidth: 0, backgroundColor: { default: color.accentSoft, '@media (max-width: 700px)': color.selected }, color: color.selectedText, fontFamily: 'inherit', fontSize: size.md, textAlign: 'left', cursor: 'pointer', flexShrink: 0 },
-  street: { display: 'flex', flexDirection: 'column', gap: '2px' },
-  stH: { position: 'sticky', top: '40px', zIndex: 1, display: 'flex', alignItems: 'center', gap: space.s3, height: { default: '36px', '@media (max-width: 700px)': '40px' }, paddingInline: { default: space.s3, '@media (max-width: 700px)': space.s5 }, backgroundColor: color.raised, color: color.text1, fontSize: size.md },
+  subH: { position: 'sticky', top: 0, zIndex: 2, width: '100%', display: 'flex', alignItems: 'center', gap: space.s3, height: '40px', paddingInline: { default: space.s3, '@media (max-width: 700px)': space.s5 }, borderWidth: 0, backgroundColor: { default: color.accentSoft, '@media (max-width: 700px)': color.bg }, color: { default: color.selectedText, '@media (max-width: 700px)': color.text1 }, fontFamily: 'inherit', fontSize: size.md, textAlign: 'left', cursor: 'pointer', flexShrink: 0 },
+  street: { display: 'flex', flexDirection: 'column', gap: { default: '2px', '@media (max-width: 700px)': 0 } },
+  stH: { position: 'sticky', top: '40px', zIndex: 1, display: 'flex', alignItems: 'center', gap: space.s3, height: { default: '36px', '@media (max-width: 700px)': '40px' }, paddingInline: { default: space.s3, '@media (max-width: 700px)': space.s5 }, backgroundColor: { default: color.raised, '@media (max-width: 700px)': color.surface }, color: color.text1, fontSize: { default: size.md, '@media (max-width: 700px)': size.sm } },
   stTop: { top: 0 },
   sbSm: { height: { default: '28px', '@media (max-width: 700px)': '32px' }, backgroundColor: { default: color.raised2, ':hover': color.hover } },
   okIc: { display: 'grid', placeItems: 'center', color: color.done, flexShrink: 0 },
-  hr: { display: 'flex', alignItems: 'center', gap: { default: space.s3, '@media (max-width: 700px)': space.s4 }, height: { default: '40px', '@media (max-width: 700px)': '48px' }, paddingInline: { default: space.s3, '@media (max-width: 700px)': space.s5 }, borderWidth: 0, backgroundColor: { default: color.surface, ':hover': color.hover }, color: color.text1, fontFamily: 'inherit', fontSize: size.md, textAlign: 'left', cursor: 'pointer', width: '100%', flexShrink: 0 },
+  hr: { display: 'flex', alignItems: 'center', gap: { default: space.s3, '@media (max-width: 700px)': space.s4 }, height: { default: '40px', '@media (max-width: 700px)': '48px' }, paddingInline: { default: space.s3, '@media (max-width: 700px)': space.s5 }, borderWidth: 0, borderBottomWidth: { default: 0, '@media (max-width: 700px)': '1px' }, borderBottomStyle: 'solid', borderBottomColor: color.line, backgroundColor: { default: color.surface, ':hover': color.hover, '@media (max-width: 700px)': color.bg }, color: color.text1, fontFamily: 'inherit', fontSize: size.md, textAlign: 'left', cursor: 'pointer', width: '100%', flexShrink: 0 },
   hrOn: { opacity: 0.6 },
   hn: { width: '72px', flexShrink: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', fontVariantNumeric: 'tabular-nums' },
   circ: { width: '22px', height: '22px', display: 'grid', placeItems: 'center', backgroundColor: color.raised2, color: color.onColour, flexShrink: 0 }, circOn: { backgroundColor: color.done },
@@ -259,4 +260,4 @@ const s = stylex.create({
   hi: { width: '18px', height: '18px', display: 'grid', placeItems: 'center', flexShrink: 0, color: color.onColour },
   str: { display: 'flex', gap: '2px', flexShrink: 0 }, blk: { width: '6px', height: '14px', backgroundColor: color.raised2 }, blkOn: { backgroundColor: color.accentText },
 });
-const HT = stylex.create({ bad: { backgroundColor: color.late }, nothing: { backgroundColor: color.nothing }, win: { backgroundColor: color.done }, accent: { backgroundColor: color.accent }, later: { backgroundColor: color.warn }, none: { backgroundColor: color.raised2 } });
+const HT = stylex.create({ bad: { backgroundColor: { default: color.late, '@media (max-width: 700px)': 'transparent' }, color: { default: color.onColour, '@media (max-width: 700px)': color.badText } }, nothing: { backgroundColor: { default: color.nothing, '@media (max-width: 700px)': 'transparent' }, color: { default: color.onColour, '@media (max-width: 700px)': color.nothingText } }, win: { backgroundColor: { default: color.done, '@media (max-width: 700px)': 'transparent' }, color: { default: color.onColour, '@media (max-width: 700px)': color.winText } }, accent: { backgroundColor: { default: color.accent, '@media (max-width: 700px)': 'transparent' }, color: { default: color.onColour, '@media (max-width: 700px)': color.accentText } }, later: { backgroundColor: { default: color.warn, '@media (max-width: 700px)': 'transparent' }, color: { default: color.onColour, '@media (max-width: 700px)': color.laterText } }, none: { backgroundColor: { default: color.raised2, '@media (max-width: 700px)': 'transparent' }, color: { default: color.onColour, '@media (max-width: 700px)': color.text2 } } });

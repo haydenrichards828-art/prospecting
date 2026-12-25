@@ -44,7 +44,7 @@ export function CallsScreen({ onLead }: { onLead: (id: number) => void }) {
 }
 // the header numbers: today's calls of the daily target, and appraisals (js/09 drawProg)
 export function CallProgress() { const c = useCalls(), narrow = useNarrow(); if (!c.ov) return null; const tg = c.ov.settings?.daily_target || 100;
-  if (narrow) return <div {...stylex.props(s.progS)} aria-label={`${c.ov.today_calls || 0} of ${tg} calls, ${c.ov.today_appraisals || 0} appraisals`}><span><b {...stylex.props(s.progB)}>{c.ov.today_calls || 0}</b>/{tg}</span><span {...stylex.props(s.progA)}><Icon name="appr" px={16} />{c.ov.today_appraisals || 0}</span></div>;
+  if (narrow) return <div {...stylex.props(s.progS)} aria-label={`${c.ov.today_calls || 0} of ${tg} calls, ${c.ov.today_appraisals || 0} appraisals`}><span><b {...stylex.props(s.progB)}>{c.ov.today_calls || 0}</b>/{tg}</span>{nav.view !== 'call' && <span {...stylex.props(s.progA)}><Icon name="appr" px={16} />{c.ov.today_appraisals || 0}</span>}</div>;
   return <div {...stylex.props(s.prog)}><span><b {...stylex.props(s.progN)}>{c.ov.today_calls || 0}</b> / {tg} calls</span><span><b {...stylex.props(s.progN, s.progWin)}>{c.ov.today_appraisals || 0}</b> appraisals</span></div>; }
 
 let lastRow: number | null = null;   // who was open, so their row is lit when you come back to the list
@@ -83,6 +83,7 @@ function CallOne({ c, onLead }: { c: Calls; onLead: (id: number) => void }) {
 
   const narrow = useNarrow(), [pane, setPane] = useState<'call' | 'house' | 'hist'>('call'), [hk, setHk] = useHistKind();
   useEffect(() => { setPane('call'); }, [r?.property_id]);
+  useEffect(() => { if (!narrow || !r) return; const f = () => setSheet({ kind: 'more', id: r.property_id }); addEventListener('v2callmore', f); return () => removeEventListener('v2callmore', f); }, [narrow, r?.property_id]);   // the dots are in the bar at the top
   useLayer(narrow, () => setNav({ view: 'list' }));   // the phone's own back goes to the list, not out of the app
   useEffect(() => { if (narrow) fromCall = true; }, [narrow]);
   if (!c.rows.length && !callQ(c).length) return <Empty line="No list yet for today" action="Build it now" onClick={buildNow} />;
@@ -118,35 +119,38 @@ function CallOne({ c, onLead }: { c: Calls; onLead: (id: number) => void }) {
     {askNode}
   </>;
   const addr = [r.street_address, r.suburb].filter(Boolean).join(', '), note1 = (v: string) => { setNote(v); if (v.trim()) notes[r.property_id] = v; else delete notes[r.property_id]; };
-  const dialBtns = <>
+  const callOnly = <>
     {probate && !(r.solicitor && r.phone) ? <button {...stylex.props(s.call, s.callSol)} onClick={() => setSheet({ kind: 'sol', id: r.property_id })}><Icon name="plus" px={16} />Add solicitor's number</button>
       : !r.phone ? <div {...stylex.props(s.call, s.callNone)}>No phone number yet</div>
       : <a ref={callRef} {...stylex.props(s.call, narrow && !!r.phone2 && s.callHalf)} href={'tel:' + telOf(r.phone)} onClick={dial}><Icon name="phone" px={narrow ? 18 : 16} />{probate ? 'Solicitor ' : ''}{fmtPh(r.phone)}</a>}
     {r.phone2 && !probate && <a {...stylex.props(s.call, s.call2, narrow && s.callHalf)} href={'tel:' + telOf(r.phone2)} onClick={dial}><Icon name="phone" px={16} />{fmtPh(r.phone2)}</a>}
+  </>, dialBtns = <>{callOnly}
     {!probate && <button {...stylex.props(s.id4)} data-tip="Copy the address, open iD4me, then copy the number there" aria-label="Find the number on iD4me" onClick={() => { openId4me(addr); setId4(true); }}><Icon name="search" px={16} /><span>iD4me</span></button>}</>;
   const ex = [...(hk === 'sales' ? [] : callExtras(r)), ...(hk === 'calls' ? [] : saleExtras(r))];
   // phones (25 Dec, Hayden: "it has to look like the desktop version but there's too much stuff in a small space"): the computer's
   // panels one at a time behind a joined bar. Call is its left panel as it is, in the same order; House and History are its right one.
   const last = callExtras(r).slice(0, 1), said = r.callback && r.notes ? <span {...stylex.props(s.ev)}><i {...stylex.props(s.evBar, s.later)} /><span {...stylex.props(s.evHead)}><b {...stylex.props(s.laterT)}>Call back note</b><span {...stylex.props(s.dim)}>{dayMon(r.callback_at)}</span></span><span {...stylex.props(s.evTextN, s.clampP)}>{r.notes}</span></span> : last.length ? histNodes(last) : null;
+  // phones (25 Dec, Hayden: "still too busy, look at Linear in terms of spacing and visual cohesion"): one blue button on the screen,
+  // Call, always in the same place; everything else is one shade with its colour in the icon. 24 between groups, 1 inside them.
   if (narrow) return <><div key={r.property_id} {...stylex.props(s.phN)}>
       <div data-kb-hide="" {...stylex.props(s.headP)}><div {...stylex.props(s.whoP)}><h1 {...stylex.props(s.nameP)} role="button" tabIndex={0} aria-label={`${nm}. Edit names and numbers`} onClick={() => setEditC(true)}>{nm}{two && <span {...stylex.props(s.and)}> &amp; {firstName(r.owner2_name)}</span>}</h1>
         <button {...stylex.props(s.addrP)} onClick={copy}><span {...stylex.props(s.addrT)}>{addr}</span><span {...stylex.props(s.copy)} aria-label="Copy address"><Icon name="copy" px={16} /></span></button>
-        {(ppl.length > 1 || two) && <div {...stylex.props(s.alsoP)}>{[ppl.length > 1 ? 'Also on file: ' + ppl.slice(1).join(', ') : '', two ? 'Second owner: ' + r.owner2_name : ''].filter(Boolean).join(' · ')}</div>}
-        {rooms.length > 0 && <div {...stylex.props(s.roomsP)}>{rooms.map(([i, n, l]) => <span key={i} {...stylex.props(s.roomP)} aria-label={`${n} ${l}`}><Icon name={i} px={18} />{n}</span>)}</div>}</div><HouseShot r={r} onClick={() => setPane('house')} /></div>
+        {(ppl.length > 1 || two) && <div {...stylex.props(s.alsoP)}>{[ppl.length > 1 ? 'Also on file: ' + ppl.slice(1).join(', ') : '', two ? 'Second owner: ' + r.owner2_name : ''].filter(Boolean).join(' · ')}</div>}</div><HouseShot r={r} onClick={() => setPane('house')} /></div>
       <div data-kb-hide=""><Tabs label="This person" at={pane} onPick={setPane} items={[{ v: 'call', label: 'Call' }, { v: 'house', label: 'House' }, { v: 'hist', label: 'History' }]} /></div>
       {pane === 'call' ? <div {...stylex.props(s.paneN)}>
-        {r.today_outcome && <div {...stylex.props(s.today)}><Icon name="check" /><span {...stylex.props(s.grow)}>Called today: {LABEL[r.today_outcome] || r.today_outcome}</span>
-          {today && <button {...stylex.props(s.change)} onClick={() => undoToday(r.property_id, today.id)}>Change result</button>}</div>}
-        <div data-kb-hide="" {...stylex.props(s.callRow)}>{dialBtns}</div>
-        {why.length > 0 && <div data-kb-hide=""><Why why={why} /></div>}
-        {said && <button data-kb-hide="" {...stylex.props(s.saidP)} aria-label="What was said last. Open the history" onClick={() => setPane('hist')}>{said}</button>}
-        <textarea ref={noteRef} {...stylex.props(s.note)} placeholder="Notes" aria-label="Notes" value={note} onChange={e => note1(e.target.value)} />
+        {(why.length > 0 || said || r.today_outcome) && <div data-kb-hide="" {...stylex.props(s.boardP)}>
+          {r.today_outcome && <div {...stylex.props(s.today)}><Icon name="check" /><span {...stylex.props(s.grow)}>Called today: {LABEL[r.today_outcome] || r.today_outcome}</span>
+            {today && <button {...stylex.props(s.change)} onClick={() => undoToday(r.property_id, today.id)}>Change result</button>}</div>}
+          {why.length > 0 && <Why why={why} />}
+          {said && <button {...stylex.props(s.saidP)} aria-label="What was said last. Open the history" onClick={() => setPane('hist')}>{said}</button>}</div>}
+        <textarea ref={noteRef} {...stylex.props(s.noteP)} placeholder="Notes" aria-label="Notes" value={note} onChange={e => note1(e.target.value)} />
         <div ref={apprRef}><Results alone tall items={OUT.map(o => ({ label: o.label, kind: o.kind, icon: o.icon, on: () => act(o.o) }))} /></div>
-        <div data-kb-hide="" {...stylex.props(s.tail)}><button {...stylex.props(s.skip)} onClick={skip}>Skip</button><button {...stylex.props(s.more)} aria-label="More" onClick={() => setSheet({ kind: 'more', id: r.property_id })}><Icon name="more" /></button></div></div>
+        <div data-kb-hide="" {...stylex.props(s.callRow)}>{!probate && <button {...stylex.props(s.id4)} aria-label="Find the number on iD4me" onClick={() => { openId4me(addr); setId4(true); }}><Icon name="search" px={18} /><span>iD4me</span></button>}{callOnly}
+          <button {...stylex.props(s.id4)} aria-label="Skip" onClick={skip}><Icon name="skip" px={18} /><span>Skip</span></button></div></div>
         : <div {...stylex.props(s.scrN)}>{pane === 'house' ? <Home r={r} rooms={rooms} phone /> : <div {...stylex.props(s.histP)}>
           <Section title="History" aside={<HistFilter k={hk === 'notes' ? 'all' : hk} set={setHk} noNotes />}>
-            {r.callback && r.notes && hk !== 'sales' && <div {...stylex.props(s.ev)}><i {...stylex.props(s.evBar, s.later)} /><span {...stylex.props(s.evHead)}><b {...stylex.props(s.laterT)}>Call back note</b><span {...stylex.props(s.dim)}>{dayMon(r.callback_at)}</span></span><span {...stylex.props(s.evTextN)}>{r.notes}</span></div>}
-            {histNodes(ex)}{!ex.length && !(r.callback && r.notes) && <span {...stylex.props(s.dash)}>No calls yet</span>}</Section></div>}</div>}
+            <div {...stylex.props(s.boardP)}>{r.callback && r.notes && hk !== 'sales' && <div {...stylex.props(s.ev)}><i {...stylex.props(s.evBar, s.later)} /><span {...stylex.props(s.evHead)}><b {...stylex.props(s.laterT)}>Call back note</b><span {...stylex.props(s.dim)}>{dayMon(r.callback_at)}</span></span><span {...stylex.props(s.evTextN)}>{r.notes}</span></div>}
+            {histNodes(ex)}</div>{!ex.length && !(r.callback && r.notes) && <span {...stylex.props(s.dash)}>No calls yet</span>}</Section></div>}</div>}
     </div>{pops}</>;
   return <div key={r.property_id} {...stylex.props(s.page)}>
     <div {...edge(stylex.props(s.left))}>
@@ -290,7 +294,7 @@ function fitRows(el: HTMLElement) { const lim = el.getBoundingClientRect().botto
 function Sec({ icon, tone, title, children, aside }: { icon: string; tone: 'accent' | 'win' | 'later' | 'lead'; title: string; n?: number; children: React.ReactNode; aside?: React.ReactNode }) {
   const ref = useRef<HTMLElement>(null);
   useLayoutEffect(() => { const el = ref.current; if (!el) return; fitRows(el); const ro = new ResizeObserver(() => fitRows(el)); ro.observe(el); return () => ro.disconnect(); });
-  return <section ref={ref} {...stylex.props(s.sec)}><span {...stylex.props(s.secHead)}><i {...stylex.props(s.secTile, s[tone])}><Icon name={icon} px={14} /></i>{title}{aside && <span {...stylex.props(s.secAside)}>{aside}</span>}</span>{children}</section>; }
+  return <section ref={ref} {...stylex.props(s.sec)}><span {...stylex.props(s.secHead)}><i {...stylex.props(s.secTile, s[`t_${tone}`])}><Icon name={icon} px={14} /></i>{title}{aside && <span {...stylex.props(s.secAside)}>{aside}</span>}</span>{children}</section>; }
 
 // ---- the list: pick who to call (js/02 drawList2, js/22 the rail as one list with dropdowns) ----
 const R22 = 'dp_r22';
@@ -420,15 +424,17 @@ function NewSheet({ c, onClose }: { c: Calls; onClose: () => void }) {
 const s = stylex.create({
   page: { display: 'grid', gridTemplateColumns: { default: 'minmax(0,1fr) minmax(0,1fr)', '@media (max-width: 700px)': 'minmax(0,1fr)' }, gap: '2px', height: '100%', minHeight: 0, backgroundColor: color.bg },
   phN: { display: 'flex', flexDirection: 'column', height: '100%', minHeight: 0 },
-  headP: { display: 'flex', alignItems: 'flex-start', gap: space.s4, paddingInline: space.s5, paddingTop: space.s4, paddingBottom: space.s5, flexShrink: 0 },
+  headP: { display: 'flex', alignItems: 'flex-start', gap: space.s4, paddingInline: space.s5, paddingTop: space.s4, paddingBottom: '20px', flexShrink: 0 },
   whoP: { display: 'flex', flexDirection: 'column', alignItems: 'flex-start', flexGrow: 1, minWidth: 0 },
   roomsP: { display: 'flex', gap: space.s5, height: '24px', alignItems: 'center' }, roomP: { display: 'inline-flex', alignItems: 'center', gap: space.s2, color: color.text1, fontSize: size.md, fontWeight: 600 },
-  shotP: { position: 'relative', width: '84px', height: '74px', display: 'grid', placeItems: 'center', flexShrink: 0, overflow: 'hidden', padding: 0, borderWidth: 0, backgroundColor: color.surface, color: color.text3, cursor: 'pointer' },
+  shotP: { position: 'relative', width: '56px', height: '56px', display: 'grid', placeItems: 'center', flexShrink: 0, overflow: 'hidden', padding: 0, borderWidth: 0, backgroundColor: color.surface, color: color.text3, cursor: 'pointer' },
   saidP: { display: 'block', width: '100%', flexShrink: 0, padding: 0, borderWidth: 0, backgroundColor: 'transparent', color: color.text1, fontFamily: 'inherit', fontSize: size.md, textAlign: 'left', cursor: 'pointer' }, clampP: { display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' },
-  nameP: { position: 'relative', zIndex: 1, margin: 0, marginTop: '-12px', paddingTop: '12px', maxWidth: '100%', fontSize: '22px', fontWeight: 600, letterSpacing: '-0.02em', lineHeight: 1.25, overflowWrap: 'anywhere', cursor: 'pointer' },
-  addrP: { position: 'relative', display: 'flex', alignItems: 'center', gap: space.s3, maxWidth: '100%', height: '42px', marginBottom: '-14px', paddingBlock: 0, paddingInline: 0, paddingBottom: '14px', boxSizing: 'border-box', borderWidth: 0, backgroundColor: 'transparent', color: color.text2, fontSize: size.md, fontFamily: 'inherit', cursor: 'pointer' },
+  nameP: { position: 'relative', zIndex: 1, margin: 0, marginTop: '-12px', paddingTop: '12px', maxWidth: '100%', fontSize: '24px', fontWeight: 600, letterSpacing: '-0.02em', lineHeight: 1.25, overflowWrap: 'anywhere', cursor: 'pointer' },
+  addrP: { position: 'relative', display: 'flex', alignItems: 'center', gap: space.s3, maxWidth: '100%', height: '46px', marginBottom: '-18px', paddingBlock: 0, paddingInline: 0, paddingBottom: '18px', boxSizing: 'border-box', borderWidth: 0, backgroundColor: 'transparent', color: color.text2, fontSize: size.md, fontFamily: 'inherit', cursor: 'pointer' },
   alsoP: { color: color.text3, fontSize: size.sm },
-  paneN: { flexGrow: 1, minHeight: 0, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: space.s4, paddingInline: space.s5, paddingTop: space.s1, paddingBottom: space.s5 },
+  paneN: { flexGrow: 1, minHeight: 0, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: space.s5, paddingInline: space.s5, paddingTop: space.s1, paddingBottom: space.s5 },
+  boardP: { display: 'flex', flexDirection: 'column', gap: '1px', flexShrink: 0, backgroundColor: color.line },
+  noteP: { minHeight: '72px', flexGrow: 1, flexShrink: 0, resize: 'none', width: '100%', borderWidth: 0, borderRadius: 0, outline: 'none', padding: space.s4, backgroundColor: color.surface, boxShadow: { default: 'none', ':focus': `inset 2px 0 0 ${color.accent}` }, color: color.text1, fontSize: size.md, fontFamily: 'inherit', lineHeight: 1.45 },
   scrN: { flexGrow: 1, minHeight: 0, overflowY: 'auto', overscrollBehaviorY: 'contain', display: 'flex', flexDirection: 'column' }, histP: { display: 'flex', flexDirection: 'column' },
   whoN: { display: 'flex', alignItems: 'center', paddingLeft: space.s5, paddingRight: '6px', paddingTop: space.s3, flexShrink: 0 },
   nameN: { flexGrow: 1, minWidth: 0, margin: 0, fontSize: '22px', fontWeight: 600, letterSpacing: '-0.02em', lineHeight: 1.2, overflowWrap: 'anywhere' },
@@ -457,17 +463,17 @@ const s = stylex.create({
   copy: { width: '20px', height: '28px', display: 'grid', placeItems: 'center', color: 'inherit', flexShrink: 0 },   // HAY-119: the icon floats, no box
   today: { display: 'flex', alignItems: 'center', gap: space.s3, minHeight: '44px', paddingInline: space.s4, backgroundColor: color.surface, boxShadow: `inset 3px 0 0 ${color.win}`, color: color.winText, fontWeight: 600 },
   change: { height: '32px', paddingInline: space.s4, borderWidth: 0, backgroundColor: { default: color.raised2, ':hover': color.raised3 }, color: color.text1, fontSize: size.sm, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' },
-  callRow: { display: 'flex', gap: '2px' },
-  id4: { width: '72px', flexShrink: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '2px', borderWidth: 0, backgroundColor: { default: color.raised, ':hover': color.raised2 }, color: color.text1, fontSize: size.xs, fontWeight: 600, fontFamily: 'inherit', cursor: 'pointer' },
+  callRow: { display: 'flex', gap: { default: '2px', '@media (max-width: 700px)': space.s3 } },
+  id4: { width: { default: '72px', '@media (max-width: 700px)': '56px' }, flexShrink: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '2px', borderWidth: 0, backgroundColor: { default: color.raised, ':hover': color.raised2, '@media (max-width: 700px)': color.surface }, color: { default: color.text1, '@media (max-width: 700px)': color.text2 }, fontSize: size.xs, fontWeight: { default: 600, '@media (max-width: 700px)': 500 }, fontFamily: 'inherit', cursor: 'pointer' },
   call: { flexGrow: 1, height: '56px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: space.s4, borderWidth: 0, borderRadius: 0, backgroundColor: { default: color.accent, ':hover': color.accentHover }, color: color.onColour, fontSize: size.xl, fontWeight: 600, fontVariantNumeric: 'tabular-nums', cursor: 'pointer', textDecoration: 'none', fontFamily: 'inherit' },
   call2: { flexGrow: 0, flexBasis: '40%', fontSize: size.md },
   callSol: { backgroundColor: { default: color.later, ':hover': color.later }, fontSize: size.md },
   callNone: { backgroundColor: { default: color.surface, ':hover': color.surface }, color: color.text3, fontSize: size.md, cursor: 'default' },
-  strip: { display: 'grid', gap: '2px' },
+  strip: { display: 'grid', gap: { default: '2px', '@media (max-width: 700px)': '1px' } },
   whyBtn: { width: '100%', borderWidth: 0, color: color.text1, fontFamily: 'inherit', textAlign: 'left', cursor: 'pointer', height: '36px', gap: space.s3, backgroundColor: { default: color.surface, ':hover': color.hover } }, whyMore: { color: color.text2, fontSize: size.sm, fontWeight: 600, fontVariantNumeric: 'tabular-nums' },
   whyTop: { height: '44px', minWidth: 0, gap: space.s4 }, whyUp: { display: 'grid', placeItems: 'center', transform: 'rotate(180deg)' }, whyGap: { width: '16px', flexShrink: 0 },
-  reason: { display: 'flex', alignItems: 'center', gap: space.s4, height: '44px', paddingInline: space.s4, backgroundColor: color.surface, fontSize: size.md, fontWeight: 600 },
-  tile: { width: '24px', height: '24px', borderRadius: radius.control, display: 'grid', placeItems: 'center', backgroundColor: color.later, color: color.onColour, flexShrink: 0 },   /* solid tile like History and Their street */
+  reason: { display: 'flex', alignItems: 'center', gap: space.s4, height: { default: '44px', '@media (max-width: 700px)': '48px' }, paddingInline: space.s4, backgroundColor: color.surface, fontSize: size.md, fontWeight: { default: 600, '@media (max-width: 700px)': 500 } },
+  tile: { width: { default: '24px', '@media (max-width: 700px)': '18px' }, height: '24px', borderRadius: radius.control, display: 'grid', placeItems: 'center', backgroundColor: { default: color.later, '@media (max-width: 700px)': 'transparent' }, color: { default: color.onColour, '@media (max-width: 700px)': color.laterText }, flexShrink: 0 },   /* solid tile like History and Their street */
   grow: { flexGrow: 1, minWidth: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' },
   blocks: { display: 'flex', gap: '2px' },
   block: { width: '10px', height: '6px', borderRadius: '1px', backgroundColor: color.raised2 },
@@ -505,12 +511,13 @@ const s = stylex.create({
   sec: { marginTop: '2px', backgroundColor: color.surface, display: 'flex', flexDirection: 'column', gap: 0, flexGrow: 1, flexShrink: 1, flexBasis: 'auto', minHeight: '72px', overflow: 'hidden', boxShadow: `0 2px 0 ${color.bg} inset` },   // edge to edge like the strip above, so nothing floats (Hayden, 14 Dec)
   secAside: { marginLeft: 'auto', display: 'flex' },
   secHead: { fontSize: size.sm, fontWeight: 600, color: color.text1, height: '34px', flexShrink: 0, paddingInline: space.s5, backgroundColor: color.surface, display: 'flex', alignItems: 'center', gap: space.s3 },
-  secTile: { width: '20px', height: '20px', display: 'grid', placeItems: 'center', color: color.onColour },
-  accent: { backgroundColor: color.accent }, win: { backgroundColor: color.win }, later: { backgroundColor: color.later }, lead: { backgroundColor: color.lead },
+  secTile: { width: { default: '20px', '@media (max-width: 700px)': '16px' }, height: '20px', display: 'grid', placeItems: 'center', color: { default: color.onColour, '@media (max-width: 700px)': 'var(--sc)' } },
+  t_accent: { backgroundColor: { default: color.accent, '@media (max-width: 700px)': 'transparent' }, '--sc': color.accentText }, t_win: { backgroundColor: { default: color.win, '@media (max-width: 700px)': 'transparent' }, '--sc': color.winText }, t_later: { backgroundColor: { default: color.later, '@media (max-width: 700px)': 'transparent' }, '--sc': color.laterText }, t_lead: { backgroundColor: { default: color.lead, '@media (max-width: 700px)': 'transparent' }, '--sc': color.leadText },
+  accent: { backgroundColor: color.accent }, win: { backgroundColor: color.win }, later: { backgroundColor: { default: color.later, '@media (max-width: 700px)': color.laterText } }, lead: { backgroundColor: color.lead },
   nothing: { backgroundColor: color.nothing }, bad: { backgroundColor: color.bad }, office: { backgroundColor: color.doneText },
-  nothingT: { color: color.nothingText }, badT: { color: color.badText }, laterT: { color: color.laterText }, leadT: { color: color.leadText }, winT: { color: color.winText }, officeT: { color: color.doneText },
-  ev: { position: 'relative', flexShrink: 0, display: 'flex', flexDirection: 'column', gap: '2px', paddingBlock: space.s2, paddingLeft: space.s5, paddingRight: space.s5, backgroundColor: color.surface },
-  evBar: { position: 'absolute', left: 0, top: 0, bottom: 0, width: '3px' },
+  nothingT: { color: color.nothingText }, badT: { color: color.badText }, laterT: { color: { default: color.laterText, '@media (max-width: 700px)': color.text1 }, fontWeight: { default: null, '@media (max-width: 700px)': 500 } }, leadT: { color: color.leadText }, winT: { color: color.winText }, officeT: { color: color.doneText },
+  ev: { position: 'relative', flexShrink: 0, display: 'flex', flexDirection: 'column', gap: '2px', paddingBlock: { default: space.s2, '@media (max-width: 700px)': space.s4 }, paddingLeft: { default: space.s5, '@media (max-width: 700px)': '42px' }, paddingRight: space.s5, backgroundColor: color.surface },
+  evBar: { position: 'absolute', left: { default: 0, '@media (max-width: 700px)': '17px' }, top: { default: 0, '@media (max-width: 700px)': '17px' }, bottom: { default: 0, '@media (max-width: 700px)': 'auto' }, width: { default: '3px', '@media (max-width: 700px)': '8px' }, height: { default: null, '@media (max-width: 700px)': '8px' }, borderRadius: { default: null, '@media (max-width: 700px)': '50%' } },
   evHead: { display: 'flex', alignItems: 'baseline', gap: space.s3, fontSize: size.sm },
   evText: { fontSize: size.sm, lineHeight: 1.4, color: color.text1, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' },   // two lines at most so a call always fits (Hayden, 14 Dec: denser)
   line: { display: 'grid', gridTemplateColumns: 'minmax(0,1fr) auto auto auto', columnGap: space.s4, alignItems: 'center', minHeight: '32px', flexShrink: 0, paddingInline: space.s5, backgroundColor: color.surface, fontSize: size.sm },

@@ -194,8 +194,8 @@ function FilterDrop({ at, onClose }: { at: HTMLElement; onClose: () => void }) {
     [['0', 'Any'], ...NUMS.map(v => ['m' + v, v + '+'] as [string, string]), ...NUMS.map(v => ['x' + v, v + ' only'] as [string, string])], v => setF({ [key]: +v.slice(1) || 0, ['x' + key]: v[0] === 'x' } as Partial<F>));
   const prices = (none: string) => [['0', none], ...PRICES.map(v => [String(v), money(v)] as [string, string])] as [string, string][];
   return <Pop at={at} onClose={onClose} label="Filters" w={380}>
-    {line('sort', 'Sort', <div {...stylex.props(k.seg, k.grow)}>{[['agent', 'Agent'], ['new', 'Newest']].map(([v, l]) => <button key={v} aria-pressed={s.grp === v} {...stylex.props(k.sg, k.dsg, k.flex, s.grp === v && k.sgOn)} onClick={() => setGrp(v)}>{l}</button>)}</div>)}
-    {line('house', 'Type', <div {...stylex.props(k.seg, k.grow, k.nowrap)}>{TYPES.map(([v]) => <button key={v} aria-pressed={F.type.includes(v)} {...stylex.props(k.sg, k.dsg, k.flex, F.type.includes(v) && k.sgOn)} onClick={() => { const a = F.type.includes(v) ? F.type.filter(x => x !== v) : [...F.type, v]; setF({ type: a.length === TYPES.length ? [] : a }); }}>{v}</button>)}</div>)}
+    {line('sort', 'Sort', <div {...stylex.props(k.seg, k.grow)}>{[['agent', 'Agent'], ['new', 'Newest']].map(([v, l]) => <button key={v} aria-pressed={s.grp === v} {...stylex.props(k.sg, k.dsg, k.flex, s.grp === v && k.sgPick)} onClick={() => setGrp(v)}>{l}</button>)}</div>)}
+    {line('house', 'Type', <div {...stylex.props(k.seg, k.grow, k.nowrap)}>{TYPES.map(([v]) => <button key={v} aria-pressed={F.type.includes(v)} {...stylex.props(k.sg, k.dsg, k.flex, F.type.includes(v) && k.sgPick)} onClick={() => { const a = F.type.includes(v) ? F.type.filter(x => x !== v) : [...F.type, v]; setF({ type: a.length === TYPES.length ? [] : a }); }}>{v}</button>)}</div>)}
     {line('trend', 'Price', <div {...stylex.props(k.seg, k.grow, k.nowrap)}>
       {pick('down', 'Min price', String(F.pmin), prices('Min'), v => setF({ pmin: +v, pmax: F.pmax && +v > F.pmax ? 0 : F.pmax }))}
       {pick('up', 'Max price', String(F.pmax), prices('Max'), v => setF({ pmax: +v, pmin: F.pmin && +v && +v < F.pmin ? 0 : F.pmin }))}</div>)}
@@ -287,12 +287,12 @@ const k = stylex.create({
   // 13 Dec: flat rows with a hairline, an initials tile, and small icon tiles (not full height blocks). Not a match left, call right.
   p: { display: 'flex', alignItems: 'center', gap: space.s3, minHeight: { default: '60px', '@media (max-width: 700px)': '68px' }, paddingBlock: space.s2, borderBottomWidth: '1px', borderBottomStyle: 'solid', borderBottomColor: color.line },
   pn: { flexGrow: 1, minWidth: 0, display: 'flex', alignItems: 'center', gap: space.s3, padding: 0, borderWidth: 0, backgroundColor: 'transparent', color: color.text1, textAlign: 'left', cursor: 'pointer', fontFamily: 'inherit', fontSize: size.md },
-  pi: { width: '36px', height: '36px', display: 'grid', placeItems: 'center', backgroundColor: color.accentSoft, color: color.selectedText, fontSize: size.sm, fontWeight: 600, flexShrink: 0 },
+  pi: { width: '36px', height: '36px', display: 'grid', placeItems: 'center', backgroundColor: { default: color.accentSoft, '@media (max-width: 700px)': color.surface }, color: { default: color.selectedText, '@media (max-width: 700px)': color.text2 }, fontSize: size.sm, fontWeight: { default: 600, '@media (max-width: 700px)': 500 }, flexShrink: 0 },
   pt: { minWidth: 0, display: 'flex', flexDirection: 'column', gap: '1px' },
   acts: { display: 'flex', gap: { default: space.s2, '@media (max-width: 700px)': '2px' }, flexShrink: 0 },
   chk: { fontSize: size.xs, fontWeight: 600, color: color.laterText },
   pa: { width: { default: '36px', '@media (max-width: 700px)': '44px' }, height: { default: '36px', '@media (max-width: 700px)': '44px' }, display: 'grid', placeItems: 'center', borderWidth: 0, cursor: 'pointer', flexShrink: 0, textDecoration: 'none' },
-  call: { backgroundColor: { default: color.raised, ':hover': color.done }, color: { default: color.winText, ':hover': color.onColour } }, text: { backgroundColor: { default: color.raised, ':hover': color.accent }, color: { default: color.accentText, ':hover': color.onColour } }, x: { backgroundColor: { default: color.raised, ':hover': color.bad }, color: { default: color.text3, ':hover': color.onColour } },
+  call: { backgroundColor: { default: color.raised, '@media (max-width: 700px)': 'transparent', ':hover': color.done }, color: { default: color.winText, ':hover': color.onColour } }, text: { backgroundColor: { default: color.raised, '@media (max-width: 700px)': 'transparent', ':hover': color.accent }, color: { default: color.accentText, ':hover': color.onColour } }, x: { backgroundColor: { default: color.raised, '@media (max-width: 700px)': 'transparent', ':hover': color.bad }, color: { default: color.text3, ':hover': color.onColour } },
   txd: { fontSize: size.sm, color: color.text2 },
   sum: { display: 'flex', alignItems: 'center', gap: space.s2, cursor: 'pointer', fontWeight: 600, listStyle: 'none' },
   txp: { margin: 0, marginTop: space.s2, padding: space.s3, backgroundColor: color.bg, lineHeight: 1.5, boxShadow: `inset 3px 0 0 ${color.accent}` },
@@ -307,6 +307,7 @@ const k = stylex.create({
   vsOn: { opacity: 1, outline: `2px solid ${color.accent}`, outlineOffset: '-2px' },
   seg: { display: 'flex', gap: '2px', flexWrap: 'wrap' },
   sg: { height: '40px', paddingInline: space.s3, borderWidth: 0, backgroundColor: { default: color.raised2, ':hover': color.raised3 }, color: color.text1, fontSize: size.sm, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' },
+  sgPick: { backgroundColor: { default: color.accent, ':hover': color.accentHover, '@media (max-width: 700px)': color.accentSoft }, color: { default: color.onColour, '@media (max-width: 700px)': color.selectedText } },
   sgOn: { backgroundColor: { default: color.accent, ':hover': color.accentHover }, color: color.onColour },
   flex: { flex: '1 1 0' },
   // the filter drop (HAY-112): 36px rows, a dark icon tile in front, controls joined 2px apart

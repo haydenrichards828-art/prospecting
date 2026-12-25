@@ -43,6 +43,35 @@ page follows the web one, with the panels as tabs. Google's layout guide says th
 
 **Never simplify the phone by dropping the look.** If a screen is crammed, split it by panel.
 
+## 25 Dec, afternoon: calm like Linear's phone app
+
+Hayden on the panels: "still too busy, look at linear in terms of spacing and visual cohesion". Linear was measured on his own
+workspace at phone size and on its App Store screens: colour covers 0.3% of a screen, only in small icons, and there isn't one
+solid coloured block. A call here had 14.5% and five blocks. Nothing was taken out; these rules decide how it looks on a phone:
+
+1. **One bright button.** Blue is the main thing you'd press (the number, Call 6 people, Save), at the bottom, always in the same place.
+2. **Icons keep their colour and lose their solid tile.** Results, headings, sheets, workflows, reasons on card drops.
+3. **What's chosen:** a page or filter word gets a quiet grey block (`raised`), the others have none. In a form or filter sheet,
+   where you must see what's picked, it's the dark blue (`accentSoft`). Never the bright blue.
+4. **Facts that belong together are one block** with 1px lines inside. What isn't known is grey, never blue.
+5. **Entries (notes, calls, sales) have an 8px dot**, not a coloured edge. The edge stays on the board and Stats.
+6. **Group words** (Overdue, Urgent, Calling) are plain grey words, 44px, no bar behind them.
+7. **Spacing:** 16 from the edge, 16 between blocks, 24 between groups, 8 from a heading to its block, rows 48 or 64.
+8. **At most three icons along the top.** The rest is behind the dots: a call has Text them, Listed with us, Something is wrong,
+   Do not call; a person has Edit, Send info, Hand over, Refer.
+9. A buyer's call is laid out like any call: Text, the number, Skip along the bottom.
+
+| Colour on the screen | Before | Now |
+|---|---|---|
+| A call | 14.5%, 5 blocks | 4.2%, 1 block |
+| A buyer's call | 13.9%, 5 | 2.7%, 1 |
+| A person | 6.8%, 5 | 4.8%, 1 |
+| An appraisal | 15.2%, 4 | 4.7%, 1 |
+| Messages | 9.6%, 7 | 0.7%, 0 |
+| Leads | 1.3%, 2 | 0.1%, 0 |
+
+What's left is the one blue button. The computer version doesn't change: every one of these is inside the phone's media query.
+
 ## The rules
 
 1. **One thing at a time.** A phone never shows two panes. Something you open is a page over the one you were on
