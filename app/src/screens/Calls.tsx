@@ -65,7 +65,7 @@ function CallOne({ c, onLead }: { c: Calls; onLead: (id: number) => void }) {
     if (o === 'call_back') return setSheet({ kind: 'callback', id: r.property_id });
     if (o === 'appraisal') { const b = apprRef.current?.querySelectorAll('button')[4] as HTMLElement | undefined; return setAppt(b || apprRef.current); }
     if (autodial() && (o === 'no_answer' || o === 'not_interested')) { const nx = callQ(c).find(x => !x.today_outcome && x.property_id !== r.property_id && !nav.skipped.has(x.property_id) && x.phone && (!(x.signals || []).includes('probate') || x.solicitor));
-      if (tm.pid === r.property_id) { /* the timing goes with this call */ } if (nx) location.href = 'tel:' + telOf(nx.phone); }
+      if (tm.pid === r.property_id) { /* the timing goes with this call */ } if (nx) { location.href = 'tel:' + telOf(nx.phone); log(o, null); markDial(nx.property_id); return; } }
     log(o, null); };
   const skip = () => { if (!r) return; const ms = tm.pid === r.property_id && tm.shown ? Date.now() - tm.shown : 0;
     if (!isDemo()) send('work_event', { kind: 'skip', property_id: r.property_id, ms }).catch(() => {});
@@ -145,7 +145,7 @@ function CallOne({ c, onLead }: { c: Calls; onLead: (id: number) => void }) {
           {said && <button {...stylex.props(s.saidP)} aria-label="What was said last. Open the history" onClick={() => setPane('hist')}>{said}</button>}</div>}
         <textarea ref={noteRef} {...stylex.props(s.noteP)} placeholder="Notes" aria-label="Notes" value={note} onChange={e => note1(e.target.value)} />
         <div ref={apprRef}><Results alone tall items={OUT.map(o => ({ label: o.label, kind: o.kind, icon: o.icon, on: () => act(o.o) }))} /></div>
-        <div data-kb-hide="" {...stylex.props(s.callRow)}>{!probate && <button {...stylex.props(s.id4)} aria-label="Find the number on iD4me" onClick={() => { openId4me(addr); setId4(true); }}><Icon name="search" px={18} /><span>iD4me</span></button>}{callOnly}
+        <div data-kb-hide="" data-callfoot="" {...stylex.props(s.callRow)}>{!probate && <button {...stylex.props(s.id4)} aria-label="Find the number on iD4me" onClick={() => { openId4me(addr); setId4(true); }}><Icon name="search" px={18} /><span>iD4me</span></button>}{callOnly}
           <button {...stylex.props(s.id4)} aria-label="Skip" onClick={skip}><Icon name="skip" px={18} /><span>Skip</span></button></div></div>
         : <div {...stylex.props(s.scrN)}>{pane === 'house' ? <Home r={r} rooms={rooms} phone /> : <div {...stylex.props(s.histP)}>
           <Section title="History" aside={<HistFilter k={hk === 'notes' ? 'all' : hk} set={setHk} noNotes />}>
@@ -194,7 +194,7 @@ const WRONG: [string, string, string][] = [['sold', 'Already sold', 'Off the lis
   ['rented', 'Rented out', 'Off the seller list for good, moves to the landlord list'], ['rented_dignam', 'Rented through Dignam', 'Never called again, on either list'], ['recent_buyer', 'Just bought', 'Off the list for 2 years'],
   ['wrong_names', 'Wrong names', 'Off the list for 3 months while the names get fixed'], ['wrong_reason', "Reason doesn't fit", 'Skipped today, back tomorrow'], ['other', 'Something else', 'Skipped today, back tomorrow']];
 function WrongSheet({ id, onBack, onClose }: { id: number; onBack: () => void; onClose: () => void }) {
-  const go = (k: string, label: string, rule: string) => { onClose(); if (nav.pick === id) nav.pick = null; nav.skipped.add(id); setNav({}); toast(`${label}. ${rule}`);
+  const go = (k: string, label: string, rule: string) => { onClose(); if (tm.pid === id) tm.dial = undefined; if (nav.pick === id) nav.pick = null; nav.skipped.add(id); setNav({}); toast(`${label}. ${rule}`);
     if (!isDemo()) send('report_issue', { property_id: id, kind: k, note: notes[id] || null }).catch(e => { nav.skipped.delete(id); setNav({}); toast("Couldn't save that. " + e.message); }); };
   return <Sheet title="Something is wrong" onClose={onClose} onBack={onBack}>{WRONG.map(([k, l, rule]) => <SheetRow key={k} icon="warn" title={l} sub={rule} onClick={() => go(k, l, rule)} />)}</Sheet>;
 }
@@ -430,7 +430,7 @@ const s = stylex.create({
   shotP: { position: 'relative', width: '56px', height: '56px', display: 'grid', placeItems: 'center', flexShrink: 0, overflow: 'hidden', padding: 0, borderWidth: 0, backgroundColor: color.surface, color: color.text3, cursor: 'pointer' },
   saidP: { display: 'block', width: '100%', flexShrink: 0, padding: 0, borderWidth: 0, backgroundColor: 'transparent', color: color.text1, fontFamily: 'inherit', fontSize: size.md, textAlign: 'left', cursor: 'pointer' }, clampP: { display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' },
   nameP: { position: 'relative', zIndex: 1, margin: 0, marginTop: '-12px', paddingTop: '12px', maxWidth: '100%', fontSize: '24px', fontWeight: 600, letterSpacing: '-0.02em', lineHeight: 1.25, overflowWrap: 'anywhere', cursor: 'pointer' },
-  addrP: { position: 'relative', display: 'flex', alignItems: 'center', gap: space.s3, maxWidth: '100%', height: '46px', marginBottom: '-18px', paddingBlock: 0, paddingInline: 0, paddingBottom: '18px', boxSizing: 'border-box', borderWidth: 0, backgroundColor: 'transparent', color: color.text2, fontSize: size.md, fontFamily: 'inherit', cursor: 'pointer' },
+  addrP: { position: 'relative', display: 'flex', alignItems: 'center', gap: space.s3, maxWidth: '100%', minHeight: '46px', marginBottom: '-18px', paddingBlock: 0, paddingInline: 0, paddingBottom: '18px', boxSizing: 'border-box', borderWidth: 0, backgroundColor: 'transparent', color: color.text2, fontSize: size.md, fontFamily: 'inherit', cursor: 'pointer' },
   alsoP: { color: color.text3, fontSize: size.sm },
   paneN: { flexGrow: 1, minHeight: 0, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: space.s5, paddingInline: space.s5, paddingTop: space.s1, paddingBottom: space.s5 },
   boardP: { display: 'flex', flexDirection: 'column', gap: '1px', flexShrink: 0, backgroundColor: color.line },
@@ -459,7 +459,7 @@ const s = stylex.create({
   and: { color: color.text2 },
   also: { color: color.text3, fontSize: size.sm, marginTop: space.s1 },
   addr: { display: 'flex', alignItems: 'center', gap: space.s3, marginTop: space.s2, padding: 0, borderWidth: 0, backgroundColor: 'transparent', color: { default: color.text2, ':hover': color.text1 }, fontSize: size.md, fontFamily: 'inherit', cursor: 'pointer', maxWidth: '100%' },
-  addrT: { whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' },
+  addrT: { minWidth: 0, textAlign: 'left', overflowWrap: 'anywhere', lineHeight: 1.3 },
   copy: { width: '20px', height: '28px', display: 'grid', placeItems: 'center', color: 'inherit', flexShrink: 0 },   // HAY-119: the icon floats, no box
   today: { display: 'flex', alignItems: 'center', gap: space.s3, minHeight: '44px', paddingInline: space.s4, backgroundColor: color.surface, boxShadow: `inset 3px 0 0 ${color.win}`, color: color.winText, fontWeight: 600 },
   change: { height: '32px', paddingInline: space.s4, borderWidth: 0, backgroundColor: { default: color.raised2, ':hover': color.raised3 }, color: color.text1, fontSize: size.sm, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' },

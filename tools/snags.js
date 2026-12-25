@@ -1,0 +1,20 @@
+// Snags found by doing the everyday jobs (25 Dec): each one is used here so it can't come back.
+// node tools/with_server.js node tools/snags.js
+const { chromium } = require('playwright'); const U = 'http://localhost:8765/v2/index.html?demo=1&tab='; let bad = 0;
+const ok = (c, t) => { console.log((c ? '  ok   ' : '  FAIL ') + t); if (!c) bad++; };
+(async () => { const b = await chromium.launch();
+  for (const ph of [false, true]) { console.log(ph ? 'Phone' : 'Computer');
+    const c = await b.newContext(ph ? { viewport: { width: 393, height: 852 }, isMobile: true, hasTouch: true } : { viewport: { width: 1366, height: 768 } }); await c.route(u => !/localhost/.test(u.hostname), r => r.abort());
+    const open = async t => { const p = await c.newPage(); p.setDefaultTimeout(4000); await p.clock.install({ time: new Date('2026-12-22T00:30:00Z') }); await p.addInitScript(() => document.addEventListener('click', e => { if (e.target.closest?.('a[href^="tel:"]')) e.preventDefault(); })); await p.goto(U + t); await p.clock.runFor(1500); await p.waitForTimeout(400); return p; };
+    const step = async (p, ms = 500) => { await p.clock.runFor(ms); await p.waitForTimeout(150); }, msg = p => p.getByText(/^No result for /), name = p => p.locator('main h1, main h2').first().innerText();
+    let p = await open('calls'); const skip = () => p.getByRole('button', { name: /^Skip/ }).first(), dial = () => p.locator('main a[href^="tel:"]').first();
+    await skip().click(); await step(p); ok(await msg(p).count() === 0, 'skipping someone you never rang says nothing');
+    const num = await dial().innerText(); await dial().click(); await step(p); await skip().click(); await step(p); ok(await msg(p).count() === 1, 'rang, then skipped: it says there is no result');
+    if (ph) { await step(p, 600); await p.waitForTimeout(500); const m = await p.locator('.toast').first().boundingBox(), hit = await p.evaluate(([a, z]) => [...document.querySelectorAll('main button')].filter(e => /^(Skip|No|Not|Call back|Lead|Appraisal)/.test(e.innerText.trim())).some(e => { const r = e.getBoundingClientRect(); return r.top < z && r.bottom > a; }), [m.y, m.y + m.height]); ok(!hit, 'and the message covers no button'); const cut = await p.evaluate(() => { const e = [...document.querySelectorAll('main button span')].find(x => /Hargrave/.test(x.textContent)); return e ? e.scrollWidth > e.clientWidth + 1 : false; }); ok(!cut, 'a long address shows in full'); }
+    await p.getByRole('button', { name: 'Log it' }).click(); await step(p); ok(await dial().innerText() === num, 'Log it goes back to them');
+    await p.getByRole('button', { name: /^No answer/ }).first().click(); await p.mouse.move(5, 300); await step(p, 7000); await step(p, 1000); await dial().click(); await step(p); await p.getByRole('button', { name: /^No answer/ }).first().click(); await step(p); ok(await msg(p).count() === 0, 'rang and logged: nothing extra'); await p.close();
+    p = await open('listed'); await p.getByText('Ken Adams').first().click(); await step(p); const t = await p.locator('body').innerText(), top = (t.match(/Spoke ([^\n]+)/) || [])[1]; ok(!!top && !/Last spoke\s*\n?\s*Not yet/i.test(t), `a listing agrees with itself (${top})`); await p.close();
+    if (ph) { p = await open('leads'); const cut = await p.evaluate(() => [...document.querySelectorAll('main [data-row] span')].filter(e => !e.children.length && e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).textOverflow === 'ellipsis').map(e => e.textContent)); ok(cut.length === 0, 'no address in Leads is cut off' + (cut.length ? ': ' + cut.join(' | ') : '')); await p.close();
+      p = await open('tasks'); const w = await p.evaluate(() => Math.min(...[...document.querySelectorAll('main [role=radio]')].map(e => e.getBoundingClientRect().width))); ok(w >= 44, `every name on Tasks is wide enough for a thumb (${Math.round(w)})`); await p.close(); }
+    await c.close(); }
+  await b.close(); console.log(bad ? bad + ' wrong' : 'All snags stay fixed'); process.exit(bad ? 1 : 0); })();

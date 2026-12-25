@@ -2,6 +2,7 @@
 // js/16 the map, js/24 every house, js/27 the suburb finder, js/62 a walk around a home). Houses with no phone number,
 // best first. The map shows them as pins, a heat map or streets coloured by how likely they are to sell; the side lists
 // the best streets or suburbs with a Dropped tick; Plan a walk draws a route. The list is a checklist to walk with.
+import { isPhone } from '../ui/stack';
 import { edge, flow, mo, out } from '../ui/motion';
 import { BottomSheet } from '../ui/phone';
 import { useNarrow } from '../ui/stack';
@@ -168,7 +169,7 @@ function Checklist({ ask }: { ask: (q: string, ok: string) => Promise<boolean> }
         return <section key={sb} {...stylex.props(s.subS)}>
           {!one && <button {...stylex.props(s.subH)} aria-expanded={!shut} onClick={() => big && setOpen(o => { const n = new Set(o); n.has(sb) ? n.delete(sb) : n.add(sb); return n; })}><b {...stylex.props(s.grow)}>{sb}</b><span {...stylex.props(s.nw)}>{left.toLocaleString('en-AU')}/{tot.toLocaleString('en-AU')}</span>{big && <Icon name={shut ? 'chev' : 'down'} px={14} />}</button>}
           {!shut && [...m.entries()].sort((a, b) => a[0].localeCompare(b[0])).map(([st, xs]) => { xs.sort((a, b) => (+isDropped(a) - +isDropped(b)) || num(a) - num(b) || unitN(a) - unitN(b)); const ids = xs.filter(x => !isDropped(x)).map(x => x.id);
-            return <div key={st} {...stylex.props(s.street)}>
+            return <div key={st} {...stylex.props(s.street)} style={{ containIntrinsicSize: `auto ${(isPhone() ? 40 : 36) + xs.length * (isPhone() ? 50 : 42)}px` }}>
               <div {...stylex.props(s.stH, one && s.stTop)}><b {...stylex.props(s.ell)}>{st}</b>{ids.length ? <span {...stylex.props(s.dim, s.nw)}>{ids.length}</span> : <span {...stylex.props(s.okIc)} aria-label="All dropped"><Icon name="check" px={14} /></span>}<span {...stylex.props(s.grow)} />{ids.length > 1 && <button data-hit="" {...stylex.props(s.sb, s.sbSm)} aria-label={`Tick all on ${st}`} onClick={() => toggleDrop(ids, false, ask)}><Icon name="check" px={14} />Tick all</button>}</div>
               {xs.map(x => { const d = isDropped(x), n = [x.unit && x.unit + '/', x.house_number].filter(Boolean).join('') || '?', hk = dropHook(x), t = tier(x);
                 return <button key={x.id} aria-pressed={d} onClick={() => toggleDrop([x.id], d)} aria-label={`${n} ${st}, ${hk.t}, ${['', 'worth a card', 'good', 'one of the best'][t]}${d ? ', dropped, tap to undo' : ', tap when dropped'}`} {...stylex.props(s.hr, d && s.hrOn)}>
@@ -247,7 +248,7 @@ const s = stylex.create({
   subS: { display: 'flex', flexDirection: 'column', gap: '2px' },
   // The suburb bar and the street bar stay at the top of the list while their houses scroll under them.
   subH: { position: 'sticky', top: 0, zIndex: 2, width: '100%', display: 'flex', alignItems: 'center', gap: space.s3, height: '40px', paddingInline: { default: space.s3, '@media (max-width: 700px)': space.s5 }, borderWidth: 0, backgroundColor: { default: color.accentSoft, '@media (max-width: 700px)': color.bg }, color: { default: color.selectedText, '@media (max-width: 700px)': color.text1 }, fontFamily: 'inherit', fontSize: size.md, textAlign: 'left', cursor: 'pointer', flexShrink: 0 },
-  street: { display: 'flex', flexDirection: 'column', gap: { default: '2px', '@media (max-width: 700px)': 0 } },
+  street: { display: 'flex', flexDirection: 'column', gap: { default: '2px', '@media (max-width: 700px)': 0 }, flexShrink: 0, contentVisibility: 'auto' },   // only the streets on screen are drawn: 1,000 letterboxes at once made List slow to open (25 Dec)
   stH: { position: 'sticky', top: '40px', zIndex: 1, display: 'flex', alignItems: 'center', gap: space.s3, height: { default: '36px', '@media (max-width: 700px)': '40px' }, paddingInline: { default: space.s3, '@media (max-width: 700px)': space.s5 }, backgroundColor: { default: color.raised, '@media (max-width: 700px)': color.surface }, color: color.text1, fontSize: { default: size.md, '@media (max-width: 700px)': size.sm } },
   stTop: { top: 0 },
   sbSm: { height: { default: '28px', '@media (max-width: 700px)': '32px' }, backgroundColor: { default: color.raised2, ':hover': color.hover } },

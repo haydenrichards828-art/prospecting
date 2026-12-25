@@ -41,9 +41,10 @@ export function DealBlock({ x, p, onBook, onTheirPrice, onPerson }: { x: Raw; p?
     const hope = +(p?.expect_price || x.expect_price) || 0, top = +(x.appr_high || x.appr_low) || 0, over = hope && top && hope > top ? Math.round((hope - top) / top * 100) : 0;
     t.push({ icon: 'chart', label: 'Our price', value: price || 'Add', tone: price ? undefined : 'add', onClick: apForm });
   } else if (s === 'listed') { const n = x.listed_at ? Math.max(0, Math.round((Date.now() - Date.parse(x.listed_at)) / 864e5)) : null;
-    const last = [p?.last_contact, x.last_call && sydInput(new Date(x.last_call)).slice(0, 10)].filter(Boolean).sort().pop() as string | undefined, q = last ? Math.round((Date.now() - Date.parse(last + 'T12:00:00')) / 864e5) : null;
+    const spoke = p?.last_contact as string | undefined, rang = x.last_call ? sydInput(new Date(x.last_call)).slice(0, 10) : undefined, only = !!rang && (!spoke || rang > spoke), last = only ? rang : spoke,   // a call nobody answered isn't speaking to them, so it says called
+      q = last ? Math.round((Date.now() - Date.parse(last + 'T12:00:00')) / 864e5) : null;
     t.push({ icon: 'star', label: 'On market', value: n == null ? 'Not known' : days(n) });
-    t.push({ icon: 'phone', label: 'Last spoke', value: last ? ago(last) : 'Not yet', tone: q == null || q >= 7 ? 'bad' : undefined });
+    t.push({ icon: 'phone', label: only ? 'Last called' : 'Last spoke', value: last ? ago(last) : 'Not yet', tone: q == null || q >= 7 ? 'bad' : undefined });
     if (price) t.push({ icon: 'chart', label: 'Our price', value: price, onClick: apForm });
   } else { const at = x[({ sold: 'sold_at', withdrawn: 'withdrawn_at', listed_other: 'listed_other_at', lost: 'lost_at', no_decision: 'no_decision_at' } as Record<string, string>)[s]];
     t.push({ icon: s === 'sold' ? 'tag' : 'x', label: PLAB[s] || s, value: dayOf(at) || 'Date not set' });

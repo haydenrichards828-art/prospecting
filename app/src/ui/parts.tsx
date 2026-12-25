@@ -492,7 +492,7 @@ export const LeadHead = ({ wide }: { wide: boolean }) => useNarrow() ? null :
 // how long since you spoke, with the day it was when you point at it; the words warm up the longer it's been (Hayden, 25 Dec, from Linear's list)
 export const Spoke = ({ txt, at }: { txt?: string; at?: string }) => { if (!txt) return null; const a = ageOf(at); return <span data-tip={onDay(at) || undefined} data-age={a} {...stylex.props(a === 'warm' && lr.warm, a === 'old' && lr.old)}>{txt}</span>; };
 export const LeadRow = ({ d, edge, on, wide, onClick, row }: { d: LeadRowData; edge?: string; on?: boolean; wide: boolean; onClick: (e?: React.MouseEvent) => void; row?: string }) => useNarrow()
-  ? <PRow row={row} name={d.name} on={on} photo={d.photo} onClick={onClick} right={<>{d.when && <>{d.when} </>}<span {...stylex.props(lr.do)}>{d.next}</span></>} tone={d.tone === 'today' ? 'today' : undefined} sub={d.place}
+  ? <PRow whole row={row} name={d.name} on={on} photo={d.photo} onClick={onClick} right={<>{d.when && <>{d.when} </>}<span {...stylex.props(lr.do)}>{d.next}</span></>} tone={d.tone === 'today' ? 'today' : undefined} sub={d.place}
       end={<Dots items={leadDots(d).filter(x => x.label !== 'Seller')} />} /> :
   <button data-row={row} {...stylex.props(lr.cols, wide ? lr.four : lr.three, lr.row, edge ? l.edge(edge) : null, on && lr.on)} onClick={onClick}>
     <span {...stylex.props(lr.who)}>{d.photo && <img {...stylex.props(lr.photo)} src={d.photo} alt="" />}

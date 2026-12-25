@@ -55,8 +55,11 @@ const pace = (f: (a: number[]) => void) => { try { const a = JSON.parse(localSto
 
 // work timing: when the card came up, when call was tapped, when they came back to the app (sent with the outcome)
 export const tm: { pid?: number; shown?: number | null; dial?: number; back?: number | null } = {};
-export const markShown = (pid: number) => { if (tm.pid !== pid) { tm.pid = pid; tm.shown = Date.now(); tm.dial = undefined; tm.back = undefined; } };
-export const markDial = (pid: number) => { if (tm.pid !== pid) { tm.pid = pid; tm.shown = null; } tm.dial = Date.now(); tm.back = null; };
+// rang someone and moved on without a result: it says so once, with the way back (22 calls were lost like this in 5 weeks)
+const unlogged = (next: number) => { const id = tm.pid; if (!id || id === next || !tm.dial) return; const r = [...st.rows, ...st.callbacks].find(x => x.property_id === id); if (!r || r.today_outcome) return;
+  toast(`No result for ${String(r.owner_name || '').trim() || r.street_address || 'your last call'}`, { label: 'Log it', run: () => { nav.skipped.delete(id); setNav({ view: 'call', pick: id }); } }); };
+export const markShown = (pid: number) => { if (tm.pid !== pid) { unlogged(pid); tm.pid = pid; tm.shown = Date.now(); tm.dial = undefined; tm.back = undefined; } };
+export const markDial = (pid: number) => { if (tm.pid !== pid) { unlogged(pid); tm.pid = pid; tm.shown = null; } tm.dial = Date.now(); tm.back = null; };
 let hiddenAt = 0;
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') { hiddenAt = Date.now(); return; }
   if (tm.dial && !tm.back && hiddenAt >= tm.dial - 2000) tm.back = Date.now();
