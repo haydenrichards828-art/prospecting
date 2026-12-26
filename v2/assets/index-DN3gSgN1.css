@@ -2467,8 +2467,16 @@
   scroll-snap-align: start;
 }
 
+.x185mbhu:not(#\#):not(#\#):not(#\#) {
+  scrollbar-gutter: stable;
+}
+
 .x1rohswg:not(#\#):not(#\#):not(#\#) {
   scrollbar-width: none;
+}
+
+.x1597r2g:not(#\#):not(#\#):not(#\#) {
+  scrollbar-width: thin;
 }
 
 .x1f6yumg:not(#\#):not(#\#):not(#\#) {
@@ -3785,6 +3793,10 @@
   margin-right: 8px;
 }
 
+.xi4dnus:not(#\#):not(#\#):not(#\#):not(#\#) {
+  margin-right: -16px;
+}
+
 .x7wgvq7:not(#\#):not(#\#):not(#\#):not(#\#) {
   margin-top: -12px;
 }
@@ -4345,6 +4357,10 @@
   padding-top: 16px;
 }
 
+.xd6ift0:not(#\#):not(#\#):not(#\#):not(#\#) {
+  padding-top: 24px;
+}
+
 .x1nn3v0j:not(#\#):not(#\#):not(#\#):not(#\#), .x1yq1kv4:not(#\#):not(#\#):not(#\#):not(#\#) {
   padding-top: 2px;
 }
@@ -4844,6 +4860,10 @@
     margin-bottom: 12px;
   }
 
+  .x1o0afc2.x1o0afc2:not(#\#):not(#\#):not(#\#):not(#\#) {
+    margin-right: 0;
+  }
+
   .xr39bg6.xr39bg6:not(#\#):not(#\#):not(#\#):not(#\#) {
     margin-top: -7px;
   }
@@ -4956,6 +4976,10 @@
 
   .x1aj6vai.x1aj6vai:not(#\#):not(#\#):not(#\#):not(#\#) {
     padding-left: 42px;
+  }
+
+  .x1fksuyt.x1fksuyt:not(#\#):not(#\#):not(#\#):not(#\#) {
+    padding-right: 0;
   }
 
   .xhw7xim.xhw7xim:not(#\#):not(#\#):not(#\#):not(#\#) {

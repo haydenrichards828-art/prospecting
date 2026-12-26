@@ -10,7 +10,7 @@ import * as stylex from '@stylexjs/stylex';
 import { Fragment, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { color, size, space } from '../tokens.stylex';
 import { Pop } from '../ui/pickers';
-import { Icon, Back, Sheet, Empty, GroupBar, Tag, HeadButton, useNarrow } from '../ui/parts';
+import { Icon, Back, Sheet, Empty, Tag, HeadButton, useNarrow } from '../ui/parts';
 import { useLayer } from '../ui/stack';
 import { Dots, PGroup, PRow, PhonePage, Tabs } from '../ui/phone';
 import { isDemo, send, toast, type Raw, type LeadStore } from '../live';
@@ -148,14 +148,16 @@ function Page({ t, by, dom, onBack, onLead, onReject }: { t: Raw; by: Buyer[]; d
         {spec.length > 0 && <div {...stylex.props(k.sec)}><h4 {...stylex.props(k.h4)}>Specifications</h4><div {...stylex.props(k.spec)}>{spec.map(([ic, key, v]) => <div key={key} {...stylex.props(k.sp)}><span {...stylex.props(k.spT)}><Icon name={ic} /></span><span {...stylex.props(k.min)}><span {...stylex.props(k.dim3, k.block, k.ell)}>{key}</span><b {...stylex.props(k.block, k.ell)}>{v}</b></span></div>)}</div></div>}
   </>, agents = <>
         {ags.length > 0 && <div {...stylex.props(k.sec)}><h4 {...stylex.props(k.h4)}>Agents</h4><div {...stylex.props(k.ags)}>{ags.map(a => <div key={a.name} {...stylex.props(k.ag)}><span {...stylex.props(k.agP)}>{ini(a.name)}{a.photo && <img src={a.photo} alt="" loading="lazy" {...stylex.props(k.agImg)} onError={e => e.currentTarget.remove()} />}</span><span><b {...stylex.props(k.block)}>{a.name}</b><span {...stylex.props(k.dim3)}>{a.role || a.position || ''}</span></span></div>)}</div></div>}
-  </>, match = <>
+  </>, farBar = (shut: boolean) => // 26 Dec (HAY-153): a heading like People who match, not a grey band that the list squeezed thinner when open
+    <button {...stylex.props(k.fh)} aria-expanded={!shut} onClick={() => setFarOpen(shut)}><h3 {...stylex.props(k.h3)}>Other areas</h3><span {...stylex.props(k.dim3)}>{far.length}</span><span {...stylex.props(k.fhc, shut && k.fhcShut)}><Icon name="down" px={16} /></span></button>,
+  match = <>
         <div {...stylex.props(k.mh)}><h3 {...stylex.props(k.h3)}>People who match</h3>{!narrow && <span {...stylex.props(k.dim3)}>{by.length}</span>}</div>
         {by.length ? <><div ref={flow} {...stylex.props(k.ml)}>{[...near, ...(showFar ? far : [])].map(({ l, m }, i) => { const w = why(l), chk = m.unknown.length ? 'Check ' + m.unknown.join(', ') : '';
-            return <Fragment key={l.id}>{far.length > 0 && i === near.length && <GroupBar name="Other areas" n={far.length} shut={false} onToggle={() => setFarOpen(false)} />}<div {...stylex.props(k.p)}><button {...stylex.props(k.pn)} onClick={() => onLead(l.id)}><span {...stylex.props(k.pi)}>{ini(l.name || '?')}</span><span {...stylex.props(k.pt)}><b {...stylex.props(k.ell, k.block)}>{l.name || 'No name'}</b><span {...stylex.props(k.dim, k.ell, k.block)}>{w || fmtPh(l.phone || '') || 'No phone'}</span>{chk && <span {...stylex.props(k.chk)}>{chk}</span>}</span></button>
+            return <Fragment key={l.id}>{far.length > 0 && i === near.length && farBar(false)}<div {...stylex.props(k.p)}><button {...stylex.props(k.pn)} onClick={() => onLead(l.id)}><span {...stylex.props(k.pi)}>{ini(l.name || '?')}</span><span {...stylex.props(k.pt)}><b {...stylex.props(k.ell, k.block)}>{l.name || 'No name'}</b><span {...stylex.props(k.dim, k.ell, k.block)}>{w || fmtPh(l.phone || '') || 'No phone'}</span>{chk && <span {...stylex.props(k.chk)}>{chk}</span>}</span></button>
               <span {...stylex.props(k.acts)}><button {...stylex.props(k.pa, k.x)} onClick={() => onReject(l)} aria-label={`Remove ${l.name} from this home`} data-tip="Not a match for them"><Icon name="x" px={16} /></button>
               {l.phone && <a {...stylex.props(k.pa, k.text)} href={smsLink(l.phone, pitch(l, t))} aria-label={'Text ' + l.name} data-tip="Text them this home"><Icon name="msg" px={16} /></a>}
               {l.phone && <a {...stylex.props(k.pa, k.call)} href={'tel:' + telOf(l.phone)} aria-label={'Call ' + l.name} data-tip="Call"><Icon name="phone" px={16} /></a>}</span></div></Fragment>; })}
-          {far.length > 0 && !showFar && <GroupBar name="Other areas" n={far.length} shut onToggle={() => setFarOpen(true)} />}</div>
+          {far.length > 0 && !showFar && farBar(true)}</div>
           <details {...stylex.props(k.txd)}><summary {...stylex.props(k.sum)}><Icon name="msg" px={14} />What the text says</summary><p {...stylex.props(k.txp)}>{pitch(by[0].l, t)}</p></details></>
           : <span {...stylex.props(k.dim3)}>Nobody matches this home yet</span>}
   </>;
@@ -284,9 +286,12 @@ const k = stylex.create({
   agP: { position: 'relative', width: '56px', height: '56px', display: 'grid', placeItems: 'center', overflow: 'hidden', backgroundColor: color.surface, color: color.accentText, fontWeight: 600, flexShrink: 0 },
   agImg: { position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center 15%' },
   mh: { display: 'flex', alignItems: 'baseline', gap: space.s3 },
-  ml: { flexGrow: 1, minHeight: 0, overflowY: { default: 'auto', '@media (max-width: 700px)': 'visible' }, display: 'flex', flexDirection: 'column' },
+  // the scroll bar runs down the panel's edge, in the gap right of the call buttons, never over them (HAY-153)
+  ml: { flexGrow: 1, minHeight: 0, overflowY: { default: 'auto', '@media (max-width: 700px)': 'visible' }, display: 'flex', flexDirection: 'column', marginRight: { default: `calc(-1 * ${space.s5})`, '@media (max-width: 700px)': 0 }, paddingRight: { default: space.s5, '@media (max-width: 700px)': 0 }, scrollbarGutter: 'stable', scrollbarWidth: 'thin' },
+  fh: { display: 'flex', alignItems: 'baseline', gap: space.s3, flexShrink: 0, width: '100%', minHeight: '44px', paddingTop: space.s6, paddingBottom: space.s3, paddingInline: 0, borderWidth: 0, backgroundColor: 'transparent', color: color.text1, fontFamily: 'inherit', textAlign: 'left', cursor: 'pointer' },
+  fhc: { marginLeft: 'auto', alignSelf: 'center', display: 'flex', color: { default: color.text3, ':hover': color.text1 } }, fhcShut: { transform: 'rotate(-90deg)' },
   // 13 Dec: flat rows with a hairline, an initials tile, and small icon tiles (not full height blocks). Not a match left, call right.
-  p: { display: 'flex', alignItems: 'center', gap: space.s3, minHeight: { default: '60px', '@media (max-width: 700px)': '68px' }, paddingBlock: space.s2, borderBottomWidth: '1px', borderBottomStyle: 'solid', borderBottomColor: color.line },
+  p: { display: 'flex', alignItems: 'center', flexShrink: 0, gap: space.s3, minHeight: { default: '60px', '@media (max-width: 700px)': '68px' }, paddingBlock: space.s2, borderBottomWidth: '1px', borderBottomStyle: 'solid', borderBottomColor: color.line },
   pn: { flexGrow: 1, minWidth: 0, display: 'flex', alignItems: 'center', gap: space.s3, padding: 0, borderWidth: 0, backgroundColor: 'transparent', color: color.text1, textAlign: 'left', cursor: 'pointer', fontFamily: 'inherit', fontSize: size.md },
   pi: { width: '36px', height: '36px', display: 'grid', placeItems: 'center', backgroundColor: { default: color.accentSoft, '@media (max-width: 700px)': color.surface }, color: { default: color.selectedText, '@media (max-width: 700px)': color.text2 }, fontSize: size.sm, fontWeight: { default: 600, '@media (max-width: 700px)': 500 }, flexShrink: 0 },
   pt: { minWidth: 0, display: 'flex', flexDirection: 'column', gap: '1px' },

@@ -226,7 +226,7 @@ export const Grow = () => <div {...stylex.props(f.grow)} />;
 const l = stylex.create({
   cols: { display: 'grid', gridTemplateColumns: 'minmax(180px,1.1fr) minmax(160px,1fr) 220px', alignItems: 'center', columnGap: space.s5, paddingInline: space.s5 },
   colHead: { height: '28px', fontSize: size.xs, color: color.text3, fontWeight: 500 },
-  group: { display: 'flex', alignItems: 'center', gap: space.s3, width: '100%', height: '32px', marginTop: '2px', paddingInline: space.s5, borderWidth: 0, backgroundColor: { default: color.raised, ':hover': color.raised2 }, color: color.text1, fontSize: size.sm, fontWeight: 600, cursor: 'pointer', textAlign: 'left' },
+  group: { display: 'flex', alignItems: 'center', gap: space.s3, width: '100%', height: '32px', flexShrink: 0, marginTop: '2px', paddingInline: space.s5, borderWidth: 0, backgroundColor: { default: color.raised, ':hover': color.raised2 }, color: color.text1, fontSize: size.sm, fontWeight: 600, cursor: 'pointer', textAlign: 'left' },
   chev: { marginLeft: 'auto', display: 'flex', color: color.text3, transition: { default: 'none', [MOVE]: `transform 160ms ${EASE}` } },
   chevShut: { transform: 'rotate(-90deg)' },
   edge: (c: string) => ({ boxShadow: `inset 3px 0 0 ${c}` }),
