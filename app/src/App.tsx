@@ -51,6 +51,9 @@ export default function App() {
   const q = new URLSearchParams(location.search);
   // a reload stays on the screen you were on (Hayden, 14 Dec): the tab lives in the address and in this browser
   const [tab, setTab] = useState<Tab>(() => { let t = q.get('tab'); if (!t) try { t = localStorage.getItem('dp_tab'); } catch { /* */ } return (t as Tab) || 'calls'; });
+  // the phone's back steps through history and brings back that entry's address, so the tab is written in again after it
+  const tabNow = useRef(tab); tabNow.current = tab;
+  useEffect(() => { const f = () => { try { const u = new URL(location.href); if (u.searchParams.get('tab') !== tabNow.current) { u.searchParams.set('tab', tabNow.current); history.replaceState(history.state, '', u); } } catch { /* */ } }; addEventListener('popstate', f); return () => removeEventListener('popstate', f); }, []);
   useEffect(() => { try { localStorage.setItem('dp_tab', tab); const u = new URL(location.href); if (u.searchParams.get('tab') !== tab) { u.searchParams.set('tab', tab); history.replaceState(history.state, '', u); } } catch { /* */ } }, [tab]);
   useEffect(() => { applyColours(); }, []);
   useEffect(() => { const f = () => setEdit(true); addEventListener('v2colours', f); return () => removeEventListener('v2colours', f); }, []);
@@ -63,7 +66,9 @@ export default function App() {
   const lastPick = useRef<{ p: Pick; tab: Tab }>({ p: {}, tab });
   useLayoutEffect(() => { const w = lastPick.current; lastPick.current = { p: pick, tab }; if (w.tab !== tab || pick.lead || pick.deal || !(w.p.lead || w.p.deal) || !['leads', 'appraisal', 'listed', 'sold'].includes(tab)) return;
     cameBack(tab === 'leads' ? [`lead-${w.p.lead}`] : [!!w.p.deal && `deal-${w.p.deal}`, !!w.p.lead && `lead-${w.p.lead}`]); }, [pick, tab]);
-  const go = (t: Tab) => { if (t === 'support') prevTab.current = tab; tabFocus(t); setTab(t); setPick({}); setSq(''); };
+  // HAY-147 (Hayden, 25 Dec): someone opened from the board goes back to the board, not to the Leads list it opened in
+  const backTo = useRef<Tab | null>(null);
+  const go = (t: Tab) => { backTo.current = null; if (t === 'support') prevTab.current = tab; tabFocus(t); setTab(t); setPick({}); setSq(''); };
   useEffect(() => { const f = (e: Event) => go((e as CustomEvent).detail); addEventListener('v2tab', f); return () => removeEventListener('v2tab', f); }, []);
   useEffect(() => { const f = () => setSq(''); addEventListener('v2clearsearch', f); return () => removeEventListener('v2clearsearch', f); }, []);
   const [pShut, setPShut] = useState(() => { try { return localStorage.getItem('dp_pshut') === '1'; } catch { return false; } });
@@ -80,14 +85,17 @@ export default function App() {
   const lref = useRef(leads); lref.current = leads;
   useEffect(() => { if (leads.data) preloadAll(() => ({ leads: [...(lref.current.data || []), ...lref.current.more] as unknown as Raw[], rows: cnavCalls.rows || [] })); }, [!!leads.data]);   // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { const f = (e: Event) => toLead((e as CustomEvent).detail); addEventListener('v2lead', f); return () => removeEventListener('v2lead', f); });
-  const toLead = (id: number) => { leads.refresh(); setSq(''); setTab('leads'); setPick({ lead: id }); };
+  const toLead = (id: number) => { backTo.current = null; leads.refresh(); setSq(''); setTab('leads'); setPick({ lead: id }); };
   const who = (id?: number | null) => id == null ? undefined : (leads.data || []).find(x => x.id === id) || leads.more.find(x => x.id === id);
   const lead = tab === 'calls' || tab === 'messages' || tab === 'settings' || tab === 'stats' || tab === 'support' || tab === 'drops' || tab === 'tasks' ? undefined : who(pick.lead), dealRow = !lead && pick.deal ? pipe.find(x => x.property_id === pick.deal) : undefined;
-  const close = () => setPick({});
+  const close = () => { const b = backTo.current; backTo.current = null; setPick({}); if (b) { tabFocus(b); setTab(b); } };
   // 17 Dec (board A): on a computer a person opened from Leads, Appraisals, Listings or Sold fills the screen, the house beside them
   useSales(tab === 'sold');   // the arrows go through Sold in the order it really sold
   const narrow = useNarrow(), paged = !narrow && !searching && (lead || dealRow) && ['leads', 'appraisal', 'listed', 'sold'].includes(tab);
   // 24 Dec: a phone opens them as a page over the list, and its arrows step through the same order
+  // a person open full screen on a computer: Backspace or Escape goes back to where you came from (HAY-147)
+  useEffect(() => { if (!paged) return; const k = (e: KeyboardEvent) => { if ((e.key === 'Backspace' || e.key === 'Escape') && !e.metaKey && !e.ctrlKey && !e.altKey && !(e.target as HTMLElement).closest?.('input,textarea,select,[contenteditable=true],[contenteditable=""],[role=dialog],[role=menu]')) { e.preventDefault(); close(); } };
+    addEventListener('keydown', k); return () => removeEventListener('keydown', k); });
   const inList = !searching && !!(lead || dealRow) && ['leads', 'appraisal', 'listed', 'sold'].includes(tab), stepping = paged || (narrow && inList);
   const live: [Pick, StepItem][] = !stepping ? [] : tab === 'leads' ? leadOrder(leads.data || []).map(l => [{ lead: l.id }, { name: l.name, sub: [l.address, l.suburb].filter(Boolean).join(', '), group: l.group, late: l.group === 'Overdue' }])
     : pipeOrder(pipe, tab).map(x => { const all = leads.all(), w = (x.lead_id && all.find(l => l.id === x.lead_id)) || all.find(l => l.property_id === x.property_id) || (x.lead_id && leads.more.find(l => l.id === x.lead_id)), g = pipeGroup(x);
@@ -123,7 +131,7 @@ export default function App() {
     .concat([{ icon: 'eye', label: 'Colours', on: false, onClick: () => setEdit(true) }, { icon: 'back', label: 'Old version', on: false, onClick: () => { location.href = '../index.html?old=1' + (new URLSearchParams(location.search).get('demo') ? '#demo' : ''); } }]);
   // the pipeline's five views, one tap apart on a phone (they were behind More)
   const sub = !narrow ? undefined : pipeTabs.includes(tab) ? <Tabs label="Pipeline" at={tab} onPick={t => go(t)} items={[{ v: 'board', label: 'Board' }, { v: 'leads', label: 'Leads' }, { v: 'appraisal', label: 'Appraisals' }, { v: 'listed', label: 'Listings' }, { v: 'sold', label: 'Sold' }] as { v: Tab; label: string }[]} /> : tab === 'drops' ? <DropsBar /> : undefined;
-  return <StepCtx.Provider value={narrow && inList && at >= 0 ? { i: at, n: order.length, onGo: k => setPick(order[k]) } : null}><Frame scene={searching || paged ? '' : tab} sub={sub} title={searching ? 'Search' : narrow && pipeTabs.includes(tab) ? 'Pipeline' : TITLE[tab]} bottom={bottom} searching={searching} search={<SearchBox q={sq} setQ={setSq} />} addLabel={tab === 'tasks' ? 'New workflow' : tab === 'stock' ? 'Add a listing' : undefined} onAdd={narrow && tab === 'calls' && cnav.view === 'call' ? undefined : () => tab === 'stock' ? dispatchEvent(new Event('v2addlisting')) : tab === 'tasks' ? dispatchEvent(new Event('v2startflow')) : openAdd(tab === 'calls' ? { kind: 'callback' } : tab === 'appraisal' ? { kind: 'appraisal' } : tab === 'listed' ? { kind: 'listed' } : tab === 'sold' ? { kind: 'sold' } : { kind: 'lead', side: 'seller' })} lead={paged && (stepItems?.length || 0) > 1 ? <RailToggle /> : undefined} onBack={paged ? close : !searching && tab === 'calls' && cnav.view === 'call' ? () => setNav({ view: 'list' }) : undefined}
+  return <StepCtx.Provider value={narrow && inList && at >= 0 ? { i: at, n: order.length, onGo: k => setPick(order[k]) } : null}><Frame scene={searching || paged ? '' : tab} sub={sub} title={searching ? 'Search' : narrow && pipeTabs.includes(tab) ? 'Pipeline' : paged && backTo.current ? TITLE[backTo.current] : TITLE[tab]} bottom={bottom} searching={searching} search={<SearchBox q={sq} setQ={setSq} />} addLabel={tab === 'tasks' ? 'New workflow' : tab === 'stock' ? 'Add a listing' : undefined} onAdd={narrow && tab === 'calls' && cnav.view === 'call' ? undefined : () => tab === 'stock' ? dispatchEvent(new Event('v2addlisting')) : tab === 'tasks' ? dispatchEvent(new Event('v2startflow')) : openAdd(tab === 'calls' ? { kind: 'callback' } : tab === 'appraisal' ? { kind: 'appraisal' } : tab === 'listed' ? { kind: 'listed' } : tab === 'sold' ? { kind: 'sold' } : { kind: 'lead', side: 'seller' })} lead={paged && (stepItems?.length || 0) > 1 ? <RailToggle /> : undefined} onBack={paged ? close : !searching && tab === 'calls' && cnav.view === 'call' ? () => setNav({ view: 'list' }) : undefined}
     actions={searching ? null : paged ? <Stepper i={at} n={order.length} items={stepItems} onGo={k => setPick(order[k])} /> : tab === 'stock' ? <StockFilterButton /> : tab === 'drops' ? (narrow ? null : <DropsBar />) : tab === 'leads' ? <LeadFilterButton leads={leads.data || []} /> : tab === 'calls' ? <><CallProgress />{narrow && cnav.view === 'call' && <BarButton last icon="more" px={22} label="More" onClick={() => dispatchEvent(new Event('v2callmore'))} />}</> : null}
     side={<><Brand />
       <NavItem icon="phone" label="Calls" on={tab === 'calls'} onClick={() => go('calls')} />
@@ -162,7 +170,7 @@ export default function App() {
       : tab === 'messages' ? <MessagesScreen leads={[...(leads.data || []), ...leads.more]} onLead={toLead} />
       : paged ? <div data-person="" style={{ height: '100%' }}><PersonPage list={stepItems} at={at} onGo={k => setPick(order[k])} pid={pagePid ?? (isDemo() && lead ? 900 + lead.id : null)} where={dealRow || (lead ? { street_address: lead.address, suburb: lead.suburb } : undefined)}>
           {lead ? <LeadPanel page l={lead} store={leads} ctx={pick.deal} onClose={close} onOpen={id => setPick({ lead: id })} /> : dealRow ? <DealPanel page x={dealRow} store={leads} onClose={close} onLead={toLead} /> : null}</PersonPage></div>
-      : tab === 'board' ? leadsGate(<Board store={leads} pick={pick} setPick={setPick} onGo={go} />)
+      : tab === 'board' ? leadsGate(<Board store={leads} pick={pick} setPick={setPick} onGo={t => { go(t); backTo.current = 'board'; }} />)
       : tab === 'leads' ? leadsGate(<LeadsList store={leads} leads={leads.data || []} open={pick.lead ?? null} setOpen={id => setPick(id == null ? {} : { lead: id })} />)
       : tab === 'sold' ? leadsGate(<SoldList store={leads} pick={pick} setPick={setPick} />)
       : leadsGate(<PipelineList stage={tab} store={leads} pick={pick} setPick={setPick} />)}

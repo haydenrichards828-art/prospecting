@@ -190,7 +190,7 @@ export function Board({ store, pick, setPick, onGo }: { store: LeadStore; pick: 
 // one layout for every card in every column, so the eye reads the board as a grid. Three lines, all on one left edge and
 // top aligned, so names line up across the columns: the name, the whole address, then what's next (coloured when late or
 // today), the price gap and every tag. Nothing sits on the right of the words any more, so a card with a photo reads the
-// same as one without. The house photo is a square the full height of the card, flush to the right edge.
+// same as one without. The house photo is a square the full height of the card, flush to the left edge (25 Dec).
 function CardView({ c, q, on, lifted, ghost, onOpen, onDown }: { c: Card; q?: string; on?: boolean; lifted?: boolean; ghost?: boolean; onOpen?: () => void; onDown?: (e: React.PointerEvent) => void }) {
   const tags = [...(c.role ? [{ kind: tagOf(c.role), label: c.role }] : []), ...(c.lead?.tags || []).map(t => ({ kind: 'own' as const, label: t }))];
   const [pic, setPic] = useState(!!c.photo);
@@ -204,7 +204,7 @@ function CardView({ c, q, on, lifted, ghost, onOpen, onDown }: { c: Card; q?: st
         {c.sub && <span {...stylex.props(b.sub)}>{c.sub}</span>}
         {tags.length > 0 && <TagRow items={tags} flat wrap />}</span>
     </span>
-    {pic && <img {...stylex.props(b.photo)} src={c.photo} alt="" loading="lazy" decoding="async" draggable={false} onError={() => setPic(false)} />}
+    {pic && <img {...stylex.props(b.photo, c.tone === 'od' && b.photoLate, c.tone === 'td' && b.photoToday)} src={c.photo} alt="" loading="lazy" decoding="async" draggable={false} onError={() => setPic(false)} />}
   </div>;
 }
 
@@ -262,14 +262,15 @@ const b = stylex.create({
   list: { flexGrow: 1, minHeight: 0, overflowY: 'auto', display: 'flex', flexDirection: 'column', overscrollBehavior: 'contain' },
   card: { position: 'relative', display: 'flex', alignItems: 'flex-start', gap: space.s4, minHeight: 'var(--card-h, 52px)', boxSizing: 'border-box', overflow: 'hidden', paddingBlock: space.s3, flexShrink: 0, paddingInline: space.s5,
     borderBottomWidth: '1px', borderBottomStyle: 'solid', borderBottomColor: color.line, backgroundColor: { default: 'transparent', ':hover': color.hover, ':active': color.raised }, cursor: 'pointer', touchAction: { default: 'pan-y', '@media (max-width: 700px)': 'auto' }, outlineOffset: '-2px' },
-  withPic: { paddingRight: 'calc(var(--card-h, 76px) + 12px)' },   // room for the square photo flush on the right, plus the 12 gap
+  withPic: { paddingLeft: 'calc(var(--card-h, 76px) + 12px)' },   // room for the square photo flush on the left, plus the 12 gap (Hayden, 25 Dec: photos on the left)
   late: { boxShadow: `inset 3px 0 0 ${color.late}` },
+  photoLate: { borderLeftWidth: '3px', borderLeftStyle: 'solid', borderLeftColor: color.late }, photoToday: { borderLeftWidth: '3px', borderLeftStyle: 'solid', borderLeftColor: color.accent },   // the status edge stays on the photo's left side
   today: { boxShadow: `inset 3px 0 0 ${color.accent}` },
   on: { backgroundColor: { default: color.selected, ':hover': color.selected } },
   src: { opacity: 0.35 },
   ghost: { backgroundColor: { default: color.raised2, ':hover': color.raised3 }, transform: 'scale(1.02)', boxShadow: `0 10px 28px ${color.shade}`, cursor: 'grabbing' },
   float: { position: 'fixed', zIndex: 80, pointerEvents: 'none', willChange: 'transform' },
-  photo: { position: 'absolute', top: 0, right: 0, bottom: 0, width: 'auto', height: '100%', aspectRatio: '1 / 1', objectFit: 'cover', backgroundColor: color.raised },
+  photo: { position: 'absolute', top: 0, left: 0, bottom: 0, boxSizing: 'border-box', width: 'auto', height: '100%', aspectRatio: '1 / 1', objectFit: 'cover', backgroundColor: color.raised },
   stack: { display: 'flex', flexDirection: 'column', minWidth: 0, flexGrow: 1 },
   name: { minWidth: 0, fontSize: size.md, fontWeight: 600, lineHeight: '20px', overflowWrap: 'anywhere', color: color.text1 },
   addr: { fontSize: size.sm, lineHeight: '18px', color: color.text2, overflowWrap: 'anywhere' },
