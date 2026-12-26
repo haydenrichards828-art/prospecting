@@ -251,7 +251,8 @@ const k = stylex.create({
   hbtn: { height: '32px', paddingInline: space.s3, display: 'inline-flex', alignItems: 'center', gap: space.s2, borderWidth: 0, backgroundColor: { default: color.surface, ':hover': color.hover }, color: color.text1, fontSize: size.sm, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' },
   hbtnOn: { backgroundColor: { default: color.selected, ':hover': color.selected }, color: color.selectedText },
   n: { minWidth: '18px', height: '18px', display: 'grid', placeItems: 'center', backgroundColor: color.accent, color: color.onColour, fontSize: size.xs, fontWeight: 600 },
-  page: { display: 'flex', flexDirection: 'column', height: '100%', minHeight: 0 },
+  // HAY-152: a 2px seam of page colour under the top bar, the same seam as between the photo side and People who match
+  page: { display: 'flex', flexDirection: 'column', gap: '2px', height: '100%', minHeight: 0 },
   tb: { display: 'flex', alignItems: 'center', gap: space.s4, height: '56px', paddingInline: space.s5, flexShrink: 0, backgroundColor: color.surface },
   h1: { margin: 0, fontSize: size.xl, fontWeight: 600 },
   bd: { flexGrow: 1, minHeight: 0, overflowY: { default: null, '@media (max-width: 700px)': 'auto' }, display: 'grid', gridTemplateColumns: { default: 'minmax(0,1.5fr) minmax(330px,1fr)', '@media (max-width: 700px)': 'minmax(0,1fr)' }, gap: '2px' },
