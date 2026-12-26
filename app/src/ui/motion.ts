@@ -189,10 +189,6 @@ export function push(el: HTMLElement | null) {
 // one element that needs its own ref and a way out
 export const useBoth = <T extends HTMLElement>(box: RefObject<T | null>, way: (el: HTMLElement | null) => void | (() => void)) => useCallback((el: T | null) => { box.current = el; const end = way(el); return () => { end?.(); box.current = null; }; }, [box, way]);
 
-// something that scrolls fades out at the edge where there's more (base.css .edge): {...edge(stylex.props(...))}. foot: only at the bottom, for a list whose heading sticks to the top
-export const edge = <T extends { className?: string }>(p: T, foot?: 'foot'): T => ({ ...p, className: (p.className || '') + (foot ? ' edge edge-foot' : ' edge') });
-// the top fade only exists once something has really been scrolled
-addEventListener('scroll', e => { const t = e.target; if (t instanceof HTMLElement && t.classList.contains('edge')) t.toggleAttribute('data-up', t.scrollTop > 0); }, { capture: true, passive: true });
 
 // ---- lists: what's added fades in, what's removed fades out, everything else glides to its new place ----
 type P = { x: number; y: number; w: number; h: number };

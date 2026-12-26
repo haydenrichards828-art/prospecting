@@ -2,7 +2,7 @@
 // offer, js/03 rejectMatch, index.html openListing and saveListing). Dignam homes for sale, grouped by listing agent and
 // associate, each with how many buyers suit it. Tapping a home opens its page: photos, price, facts, description,
 // specifications and agents on the left; the buyers who match on the right with call, text and not a match.
-import { edge, flow, mo, out } from '../ui/motion';
+import { flow, mo, out } from '../ui/motion';
 import { toBox } from '../ui/missed';
 import { useKept } from '../ui/keep';
 import { cameBack } from '../ui/leave';
@@ -108,7 +108,7 @@ function List({ ts, grp, leads, dom, onOpen, onClear }: { ts: Raw[]; grp: string
   const m = new Map<string, { a: string; s: string; ts: Raw[] }>(); for (const t of ts) { const w = who(t), key = w.a + '\u0001' + w.s; if (!m.has(key)) m.set(key, { ...w, ts: [] }); m.get(key)!.ts.push(t); }
   const gs = [...m.values()].sort((x, y) => (+!x.a - +!y.a) || x.a.localeCompare(y.a) || (+!x.s - +!y.s) || x.s.localeCompare(y.s));
   if (narrow) return <div ref={kept} {...stylex.props(k.list, k.listN)}>{gs.map(g => <div key={g.a + g.s}><PGroup name={g.a || 'No agent yet'} sub={g.s || (g.a ? 'No associate' : undefined)} />{g.ts.sort(newest).map(t => row(t, true))}</div>)}</div>;
-  return <div ref={kept} {...edge(stylex.props(k.list))}>{gs.map(g => <div key={g.a + g.s} {...stylex.props(k.grp)}><div {...stylex.props(k.gh)}><b>{g.a || 'No agent yet'}</b>{g.s ? <span {...stylex.props(k.dim)}>{g.s}</span> : g.a ? <span {...stylex.props(k.dim3)}>No associate</span> : null}<span {...stylex.props(k.grow)} /><span {...stylex.props(k.dim)}>{g.ts.length}</span></div>
+  return <div ref={kept} {...stylex.props(k.list)}>{gs.map(g => <div key={g.a + g.s} {...stylex.props(k.grp)}><div {...stylex.props(k.gh)}><b>{g.a || 'No agent yet'}</b>{g.s ? <span {...stylex.props(k.dim)}>{g.s}</span> : g.a ? <span {...stylex.props(k.dim3)}>No associate</span> : null}<span {...stylex.props(k.grow)} /><span {...stylex.props(k.dim)}>{g.ts.length}</span></div>
     {g.ts.sort(newest).map(t => row(t, true))}</div>)}</div>;
 }
 
@@ -150,7 +150,7 @@ function Page({ t, by, dom, onBack, onLead, onReject }: { t: Raw; by: Buyer[]; d
         {ags.length > 0 && <div {...stylex.props(k.sec)}><h4 {...stylex.props(k.h4)}>Agents</h4><div {...stylex.props(k.ags)}>{ags.map(a => <div key={a.name} {...stylex.props(k.ag)}><span {...stylex.props(k.agP)}>{ini(a.name)}{a.photo && <img src={a.photo} alt="" loading="lazy" {...stylex.props(k.agImg)} onError={e => e.currentTarget.remove()} />}</span><span><b {...stylex.props(k.block)}>{a.name}</b><span {...stylex.props(k.dim3)}>{a.role || a.position || ''}</span></span></div>)}</div></div>}
   </>, match = <>
         <div {...stylex.props(k.mh)}><h3 {...stylex.props(k.h3)}>People who match</h3>{!narrow && <span {...stylex.props(k.dim3)}>{by.length}</span>}</div>
-        {by.length ? <><div ref={flow} {...edge(stylex.props(k.ml))}>{[...near, ...(showFar ? far : [])].map(({ l, m }, i) => { const w = why(l), chk = m.unknown.length ? 'Check ' + m.unknown.join(', ') : '';
+        {by.length ? <><div ref={flow} {...stylex.props(k.ml)}>{[...near, ...(showFar ? far : [])].map(({ l, m }, i) => { const w = why(l), chk = m.unknown.length ? 'Check ' + m.unknown.join(', ') : '';
             return <Fragment key={l.id}>{far.length > 0 && i === near.length && <GroupBar name="Other areas" n={far.length} shut={false} onToggle={() => setFarOpen(false)} />}<div {...stylex.props(k.p)}><button {...stylex.props(k.pn)} onClick={() => onLead(l.id)}><span {...stylex.props(k.pi)}>{ini(l.name || '?')}</span><span {...stylex.props(k.pt)}><b {...stylex.props(k.ell, k.block)}>{l.name || 'No name'}</b><span {...stylex.props(k.dim, k.ell, k.block)}>{w || fmtPh(l.phone || '') || 'No phone'}</span>{chk && <span {...stylex.props(k.chk)}>{chk}</span>}</span></button>
               <span {...stylex.props(k.acts)}><button {...stylex.props(k.pa, k.x)} onClick={() => onReject(l)} aria-label={`Remove ${l.name} from this home`} data-tip="Not a match for them"><Icon name="x" px={16} /></button>
               {l.phone && <a {...stylex.props(k.pa, k.text)} href={smsLink(l.phone, pitch(l, t))} aria-label={'Text ' + l.name} data-tip="Text them this home"><Icon name="msg" px={16} /></a>}
@@ -165,7 +165,7 @@ function Page({ t, by, dom, onBack, onLead, onReject }: { t: Raw; by: Buyer[]; d
   return <div {...stylex.props(k.page)}>
     <div {...stylex.props(k.tb)}><h2 {...stylex.props(k.h1, k.min)}><Back onClick={onBack} label={'Back to stock: ' + t.address} sub={t.suburb}>{t.address}</Back></h2></div>
     <div {...stylex.props(k.bd)}>
-      <div {...edge(stylex.props(k.left))}>{gallery}{price}{words}{specs}{agents}</div>
+      <div {...stylex.props(k.left)}>{gallery}{price}{words}{specs}{agents}</div>
       <div {...stylex.props(k.right)}>{match}</div>
     </div>
     {view != null && <Viewer ps={ps} i={view} onClose={() => setView(null)} />}
@@ -229,7 +229,7 @@ function ListingSheet({ onClose, onSaved }: { onClose: () => void; onSaved: () =
 }
 
 const k = stylex.create({
-  list: { '--eg': '2px', display: 'flex', flexDirection: 'column', gap: '2px', height: '100%', overflowY: 'auto' },
+  list: { display: 'flex', flexDirection: 'column', gap: '2px', height: '100%', overflowY: 'auto' },
   listN: { gap: 0 }, shotN: { flexShrink: 0 }, tabsN: { marginInline: '-16px' }, pageN: { display: 'flex', flexDirection: 'column', gap: space.s6, paddingInline: space.s5, paddingTop: space.s5, paddingBottom: 'calc(24px + env(safe-area-inset-bottom))', flexShrink: 0 },
   grp: { display: 'flex', flexDirection: 'column', gap: '2px' },
   gh: { display: 'flex', alignItems: 'center', gap: space.s3, height: '34px', paddingInline: space.s5, backgroundColor: color.raised, fontSize: size.sm, flexShrink: 0 },
@@ -255,7 +255,7 @@ const k = stylex.create({
   tb: { display: 'flex', alignItems: 'center', gap: space.s4, height: '56px', paddingInline: space.s5, flexShrink: 0, backgroundColor: color.surface },
   h1: { margin: 0, fontSize: size.xl, fontWeight: 600 },
   bd: { flexGrow: 1, minHeight: 0, overflowY: { default: null, '@media (max-width: 700px)': 'auto' }, display: 'grid', gridTemplateColumns: { default: 'minmax(0,1.5fr) minmax(330px,1fr)', '@media (max-width: 700px)': 'minmax(0,1fr)' }, gap: '2px' },
-  left: { '--eg': space.s5, display: 'flex', flexDirection: 'column', gap: space.s5, padding: space.s5, overflowY: 'auto', minWidth: 0 },
+  left: { display: 'flex', flexDirection: 'column', gap: space.s5, padding: space.s5, overflowY: 'auto', minWidth: 0 },
   right: { display: 'flex', flexDirection: 'column', gap: space.s3, padding: space.s5, backgroundColor: color.surface, minWidth: 0, minHeight: 0 },
   ga: { position: 'relative', flexShrink: 0, display: 'grid', gridTemplateColumns: '2fr 1fr', gridTemplateRows: '1fr 1fr', gap: '2px', aspectRatio: '16 / 8', maxHeight: '460px' },
   gaOne: { gridTemplateColumns: '1fr', gridTemplateRows: '1fr', aspectRatio: '16 / 9' },

@@ -30,7 +30,7 @@ information.) Something done a hundred times a day needs a better reason than so
 | Someone turns up in a list by themselves | The rows part, then the new one is uncovered. Only once your hands have been still for 300ms | 300ms |
 | Board card dropped | Flies to its slot, or home, even if the slot is still settling | 200ms |
 | Message at the bottom | Slides up its own height; up to three stack, wait while you point at them, and can be pushed away | 400ms |
-| A list that goes on | Fades at the edge where there's more, sharp where it ends; the scrolling itself drives it | none |
+| A list that goes on | Nothing at its edges: no fade, no shade over what's under it (Hayden, 25 Dec, HAY-151: "what is the line for, it doesn't look good") | none |
 | Checklist bar | Fills | 600ms |
 | Person or deal deleted | Turns red and leaves, then the gap closes (Hayden, 14 Dec) | 300ms, then the spring |
 | Undo | The gap opens and the row glows green | 800ms glow |
@@ -75,7 +75,6 @@ Everything is in `app/src/ui/motion.ts`; no part sets its own timings.
 
 - `ref={out.pop}` (or `sheet`, `shade`, `ask`, `pill`, `panel`, `page`): fades when React removes it. A form or question: use `Sheet` (`ui/box.tsx`), which
   is also the phone version. A message: `toast('words', { label: 'Undo', run })`, and say what it's about, because they stack.
-- `{...edge(stylex.props(...))}` on anything that scrolls. `--eg` is the gap between its rows, `--e` what it sits on.
 - `ref={flow}` on a list or a stack of sections: things added, removed or moved, as above. Give rows stable keys (use
   `flatMap`, not nested arrays, or React rebuilds every row and nothing can be followed). `data-scene="..."` on a parent
   says when it's showing a different person, so nothing glides between two people.

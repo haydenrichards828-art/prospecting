@@ -17,7 +17,7 @@ export function holdScroll(el: HTMLElement, key: string) {
   return () => { seen?.disconnect(); el.removeEventListener('scroll', save); el.removeEventListener('wheel', mine); el.removeEventListener('touchstart', mine); };
 }
 type Ref = (el: HTMLElement | null) => void | (() => void);
-// also: anything else that needs the same element (flow, edge)
+// also: anything else that needs the same element (flow)
 export function useKept(key: string, also?: Ref) { return useCallback((el: HTMLElement | null) => { if (!el) return; const a = also?.(el), b = key ? holdScroll(el, key) : undefined; return () => { a?.(); b?.(); }; }, [key, also]); }
 
 const kept = new Map<string, unknown>();

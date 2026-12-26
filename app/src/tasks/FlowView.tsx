@@ -1,7 +1,7 @@
 // One workflow (Hayden's picks, 13 Dec): the stages as a line of dots in the top bar, a joined tab bar, then the steps
 // on a line down the left with the step you pick open on the right. Table, Chart, Files and Activity are the other
 // tabs. A template opens on this same screen to be edited, with Save in place of the workflow's buttons.
-import { edge } from '../ui/motion';
+
 import * as stylex from '@stylexjs/stylex';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { color, size, space } from '../tokens.stylex';
@@ -76,10 +76,10 @@ export function FlowView({ f, onBack, openStep, tpl, onSaveTpl, onFull }: { f: F
       {menu}
     </div>
     {view === 'steps' ? <div {...stylex.props(s.split)}>
-        <div ref={colRef} {...edge(stylex.props(s.lineCol, big && s.lineColBig))} style={big && lineW ? { width: lineW } : undefined}><StepLine f={F} openId={open} onOpen={id => { setStuckNow(false); if (!big && onFull) onFull(id); else setOpen(id); }} /></div>
+        <div ref={colRef} {...stylex.props(s.lineCol, big && s.lineColBig)} style={big && lineW ? { width: lineW } : undefined}><StepLine f={F} openId={open} onOpen={id => { setStuckNow(false); if (!big && onFull) onFull(id); else setOpen(id); }} /></div>
         {big && <div {...stylex.props(s.grab)} role="separator" aria-orientation="vertical" aria-label="Drag to resize" data-tip="Drag to resize. Double click to reset" onPointerDown={dragSplit} onDoubleClick={() => setLineW(0)} />}
         {big && <div {...stylex.props(s.detail)}>{panel || <div {...stylex.props(u.empty)}>Pick a step</div>}</div>}</div>
-      : <div {...edge(stylex.props(s.main))}>
+      : <div {...stylex.props(s.main)}>
         {view === 'table' && <TableView f={F} onOpen={id => { setStuckNow(false); setOpen(id); }} onStuck={id => { setStuckNow(true); setOpen(id); }} openId={open} />}
         {view === 'chart' && <Chart f={F} onOpen={setOpen} />}
         {view === 'files' && <Files f={F} files={files} />}

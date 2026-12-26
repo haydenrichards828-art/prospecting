@@ -6,7 +6,7 @@ import * as stylex from '@stylexjs/stylex';
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { color, size, space } from '../tokens.stylex';
 import { Icon, byNumber } from '../ui/parts';
-import { edge, mo, out, useBoth, useLit } from '../ui/motion';
+import { mo, out, useBoth, useLit } from '../ui/motion';
 import { Box } from '../ui/box';
 import { Anchored } from '../ui/float';
 import { BottomSheet, PGroup, PhoneMenu, PhonePage } from '../ui/phone';
@@ -258,7 +258,7 @@ function PopBox({ at, items, onPick, onClose, keep }: PopQ) {
   useLit(at);
   return <BMenu.Root open onOpenChange={o => { if (!o) onClose(); }}>
     <BMenu.Portal><BMenu.Positioner anchor={at} side="bottom" align="start" sideOffset={4} collisionPadding={8} {...stylex.props(u.popAt)}>
-      <BMenu.Popup ref={out.pop} onKeyDownCapture={byNumber(items.map(x => x.label), i => { onPick(items[i].v); if (!keep) onClose(); })} {...edge(stylex.props(u.pop, mo.pop, u.popPlaced))} style={{ width: Math.min(260, innerWidth - 16) }}>
+      <BMenu.Popup ref={out.pop} onKeyDownCapture={byNumber(items.map(x => x.label), i => { onPick(items[i].v); if (!keep) onClose(); })} {...stylex.props(u.pop, mo.pop, u.popPlaced)} style={{ width: Math.min(260, innerWidth - 16) }}>
         {items.map(x => keep
           ? <BMenu.CheckboxItem key={x.v} checked={!!x.on} closeOnClick={false} {...stylex.props(u.popItem)} onClick={() => onPick(x.v)}>{x.icon}<span {...stylex.props(u.popLab)}>{x.label}</span>{x.on && <Icon name="check" px={14} />}</BMenu.CheckboxItem>
           : <BMenu.Item key={x.v} closeOnClick={false} {...stylex.props(u.popItem)} onClick={() => { onPick(x.v); onClose(); }}>{x.icon}<span {...stylex.props(u.popLab)}>{x.label}</span>{x.on && <Icon name="check" px={14} />}</BMenu.Item>)}
@@ -310,7 +310,7 @@ export const u = stylex.create({
   cell: { width: '100%', height: '100%', minHeight: '36px', display: 'grid', placeItems: 'center', borderWidth: 0, color: color.onColour, fontSize: size.xs, fontWeight: 600, fontFamily: 'inherit', cursor: 'pointer', whiteSpace: 'nowrap', paddingInline: space.s2 },
   c_done: { backgroundColor: color.done }, c_ready: { backgroundColor: color.accent }, c_needsfile: { backgroundColor: color.warn }, c_stuck: { backgroundColor: color.late }, c_late: { backgroundColor: color.late },
   c_waiting: { backgroundColor: color.raised2, color: color.text2, cursor: 'default' }, c_skipped: { backgroundColor: color.raised2, color: color.text3 },
-  pop: { '--e': color.raised, position: 'fixed', zIndex: 71, maxHeight: '320px', overflowY: 'auto', paddingBlock: space.s2, backgroundColor: color.raised, borderWidth: '1px', borderStyle: 'solid', borderColor: color.lineStrong, borderRadius: 0, display: 'flex', flexDirection: 'column' },
+  pop: { position: 'fixed', zIndex: 71, maxHeight: '320px', overflowY: 'auto', paddingBlock: space.s2, backgroundColor: color.raised, borderWidth: '1px', borderStyle: 'solid', borderColor: color.lineStrong, borderRadius: 0, display: 'flex', flexDirection: 'column' },
   popItem: { display: 'flex', alignItems: 'center', gap: space.s3, minHeight: { default: '34px', '@media (max-width: 700px)': '48px' }, paddingInline: { default: space.s4, '@media (max-width: 700px)': 0 }, borderWidth: 0, backgroundColor: { default: 'transparent', ':hover': color.raised2 }, color: color.text1, fontSize: { default: size.sm, '@media (max-width: 700px)': size.md }, fontFamily: 'inherit', textAlign: 'left', cursor: 'pointer' },
   popLab: { flexGrow: 1, minWidth: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' },
   popNone: { padding: space.s4, color: color.text3, fontSize: size.sm },
@@ -353,7 +353,7 @@ export const u = stylex.create({
   mHead: { display: 'flex', alignItems: 'center', gap: space.s3, height: '48px', paddingInline: space.s5, flexShrink: 0 },
   mTitle: { margin: 0, fontSize: size.sm, fontWeight: 600, flexGrow: 1, color: color.text2 },
   x: { width: { default: '28px', '@media (max-width: 700px)': '44px' }, height: { default: '28px', '@media (max-width: 700px)': '44px' }, flexShrink: 0, display: 'grid', placeItems: 'center', borderWidth: 0, borderRadius: 0, backgroundColor: { default: 'transparent', ':hover': color.hover }, color: color.text3, cursor: 'pointer' },
-  mBody: { gap: space.s3, '--eg': space.s3, paddingInline: space.s5, paddingBottom: space.s4 },
+  mBody: { gap: space.s3, paddingInline: space.s5, paddingBottom: space.s4 },
   mFoot: { display: 'flex', justifyContent: 'flex-end', gap: space.s3, paddingInline: space.s5, paddingBlock: space.s4, borderTopWidth: '1px', borderTopStyle: 'solid', borderTopColor: color.line, flexShrink: 0 },
   // buttons and boxes, Linear sized
   btn: { display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: space.s2, height: { default: '32px', '@media (max-width: 700px)': '44px' }, flexGrow: { default: null, '@media (max-width: 700px)': 1 }, paddingInline: space.s4, borderWidth: { default: '1px', '@media (max-width: 700px)': 0 }, borderStyle: 'solid', borderColor: color.line, borderRadius: 0, backgroundColor: { default: color.raised, ':hover': color.raised2 }, color: color.text1, fontSize: size.sm, fontWeight: 600, fontFamily: 'inherit', cursor: 'pointer', whiteSpace: 'nowrap' },

@@ -4,7 +4,7 @@
 // (screens/Integrations.tsx) and Import a file its sheet (import/ImportFile.tsx).
 import { cachedRead, readNow } from '../reads';
 import { wipe } from '../sync';
-import { edge } from '../ui/motion';
+
 import { PhonePage } from '../ui/phone';
 import { useNarrow } from '../ui/stack';
 import * as stylex from '@stylexjs/stylex';
@@ -67,7 +67,7 @@ export function SettingsScreen({ onGo }: { onGo: (to: 'booked' | 'scheduled') =>
     {open === 'phone' && <PhoneSetup onClose={() => { close(); if (!isDemo()) ib('load').then(d => { box.srv = d; setSrv(d); }).catch(() => {}); }} />}
     {open === 'mac' && <MacSetup onClose={close} />}</>;
   if (pg === 'int' && !narrow) return <><IntegrationsPage onBack={() => setPg('')} onPhone={() => setOpen('phone')} onMac={() => setOpen('mac')} leads={INT.leads} />{sheets}</>;
-  return <div {...edge(stylex.props(k.page))}>
+  return <div {...stylex.props(k.page)}>
     {pend && <div {...stylex.props(k.ver)}><span {...stylex.props(k.tile, k.accent)}><Icon name="trend" /></span><span {...stylex.props(k.grow)}><b>A better call order is ready</b><span {...stylex.props(k.dim, k.block)}>{weightsPlain(pend)}</span></span>
       <button {...stylex.props(k.btn)} onClick={() => vote(false)}>Not now</button><button {...stylex.props(k.btn, k.btnBlue)} onClick={() => vote(true)}>Use it</button></div>}
     <div {...stylex.props(k.cols)}>
@@ -207,7 +207,7 @@ function RemovedSheet({ onClose }: { onClose: () => void }) {
   const back = async (x: Raw) => { try { await send('restore_removed', { ref: x.ref }); } catch (e) { return toast((e as Error).message); } toast('Back on the list from tomorrow'); load(); };
   return <Sheet title="Taken off the list" onClose={onClose}>
     {rows === null ? <span {...stylex.props(k.dim)}>Loading</span> : !rows.length ? <span {...stylex.props(k.dim)}>Nobody taken off yet</span>
-      : <div {...edge(stylex.props(k.list))}>{rows.map(x => <div key={x.ref} {...stylex.props(k.item)}><span {...stylex.props(k.grow, k.min)}><b {...stylex.props(k.block, k.ell)}>{people(x.owner_name)[0] || x.street_address || 'Owner unknown'}</b>
+      : <div {...stylex.props(k.list)}>{rows.map(x => <div key={x.ref} {...stylex.props(k.item)}><span {...stylex.props(k.grow, k.min)}><b {...stylex.props(k.block, k.ell)}>{people(x.owner_name)[0] || x.street_address || 'Owner unknown'}</b>
         <span {...stylex.props(k.dim, k.block, k.ell)}>{why(x.reason)} · {x.street_address || ''}, {x.suburb || ''} · {x.until ? 'back ' + dayMon(x.until) : 'for good'}</span></span>
         <button {...stylex.props(k.btn)} onClick={() => back(x)}>Bring back</button></div>)}</div>}</Sheet>;
 }
@@ -232,7 +232,7 @@ function TemplatesSheet({ rows, reload, onClose }: { rows: Raw[]; reload: () => 
     <div {...stylex.props(k.pair)}>{ed.id ? <button type="button" {...stylex.props(k.btn, k.btnRed, k.flex)} onClick={del}>Delete</button> : null}<button type="button" {...stylex.props(k.btn, k.flex)} onClick={() => setEd(null)}>Back</button><button type="button" {...stylex.props(k.btn, k.btnBlue, k.flex)} onClick={save}>{ed.id ? 'Save' : 'Add template'}</button></div>
     {askNode}</Sheet>;
   return <Sheet title="Message templates" onClose={onClose}>
-    <div {...edge(stylex.props(k.list))}>{rows.map(t => <button key={t.id} {...stylex.props(k.row)} onClick={() => setEd({ ...t })}><span {...stylex.props(k.grow, k.min)}><b {...stylex.props(k.block, k.ell)}>{t.name || 'Untitled'}</b><span {...stylex.props(k.dim, k.block, k.ell)}>{nice(t.body) || 'No message yet'}</span></span>
+    <div {...stylex.props(k.list)}>{rows.map(t => <button key={t.id} {...stylex.props(k.row)} onClick={() => setEd({ ...t })}><span {...stylex.props(k.grow, k.min)}><b {...stylex.props(k.block, k.ell)}>{t.name || 'Untitled'}</b><span {...stylex.props(k.dim, k.block, k.ell)}>{nice(t.body) || 'No message yet'}</span></span>
       <span {...stylex.props(k.val)}>{when(t.default_delay)}<Icon name="chev" /></span></button>)}</div>
     <button {...stylex.props(k.btn, k.btnBlue)} onClick={() => setEd({ id: 0, name: '', body: '', default_delay: 'now' })}><Icon name="plus" />New template</button></Sheet>;
 }
@@ -258,7 +258,7 @@ function PasswordSheet({ onClose }: { onClose: () => void }) {
 }
 
 export const k = stylex.create({
-  page: { '--eg': space.s4, display: 'flex', flexDirection: 'column', gap: { default: space.s4, '@media (max-width: 700px)': 0 }, height: '100%', minHeight: 0, overflowY: 'auto', paddingBottom: space.s5 },
+  page: { display: 'flex', flexDirection: 'column', gap: { default: space.s4, '@media (max-width: 700px)': 0 }, height: '100%', minHeight: 0, overflowY: 'auto', paddingBottom: space.s5 },
   cols: { display: 'flex', flexDirection: 'column', gap: { default: space.s4, '@media (max-width: 700px)': 0 } },
   col: { display: 'flex', flexDirection: 'column', gap: { default: space.s4, '@media (max-width: 700px)': 0 } },
   sec: { display: 'flex', flexDirection: 'column', gap: { default: '2px', '@media (max-width: 700px)': 0 } },
@@ -292,7 +292,7 @@ export const k = stylex.create({
   dayRow: { display: 'flex', alignItems: 'center', gap: space.s3, minHeight: '44px', paddingLeft: space.s4, paddingRight: space.s4, backgroundColor: color.surface, fontSize: size.md },
   fills: { display: 'flex', flexWrap: 'wrap', gap: '2px' },
   chip: { height: { default: '32px', '@media (max-width: 700px)': '40px' }, paddingInline: space.s3, display: 'inline-flex', alignItems: 'center', gap: space.s1, borderWidth: 0, backgroundColor: { default: color.raised2, ':hover': color.raised3 }, color: color.text1, fontSize: size.sm, cursor: 'pointer', fontFamily: 'inherit' },
-  list: { '--eg': '2px', display: 'flex', flexDirection: 'column', gap: '2px', maxHeight: { default: '60vh', '@media (max-width: 700px)': 'none' }, overflowY: { default: 'auto', '@media (max-width: 700px)': 'visible' } },
+  list: { display: 'flex', flexDirection: 'column', gap: '2px', maxHeight: { default: '60vh', '@media (max-width: 700px)': 'none' }, overflowY: { default: 'auto', '@media (max-width: 700px)': 'visible' } },
   item: { display: 'flex', alignItems: 'center', gap: space.s3, padding: space.s3, paddingLeft: space.s4, backgroundColor: color.surface },
   hs: { display: 'flex', alignItems: 'center', gap: space.s4, padding: space.s4, color: color.onColour, fontSize: size.sm },
   hsOk: { backgroundColor: color.win }, hsFix: { backgroundColor: color.later }, hsStop: { backgroundColor: color.bad },

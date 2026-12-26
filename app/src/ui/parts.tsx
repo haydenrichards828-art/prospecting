@@ -1,6 +1,6 @@
 // The parts every screen is built from. Each part owns its look; screens pass data, never styles (Linear's lesson:
 // styling from outside a part is how a design drifts). Colours, sizes and spacing come only from tokens.stylex.ts.
-import { edge, mo, out, flow, push, pageChanged, useLit } from './motion';
+import { mo, out, flow, push, pageChanged, useLit } from './motion';
 import { useKept } from './keep';
 import { Count } from './count';
 import { ageOf, onDay } from '../live';
@@ -169,7 +169,7 @@ export function Frame({ side, title, children, panel, actions, sub, onBack, onAd
   return <div {...stylex.props(f.app)}>
     <nav ref={flow} data-to={mini ? THIN : WIDE} {...stylex.props(f.side, mini && f.sideMini)}><Mini.Provider value={{ mini, real: mini, setMini }}>{side}</Mini.Provider></nav>
     {(mini || keep) && <div ref={flow} data-peek={over || keep ? 'on' : 'off'} role="navigation" aria-label="Menu" onPointerLeave={leave} onPointerEnter={stay} {...stylex.props(f.side, f.peek, (over || keep) && f.peekOn)}><Mini.Provider value={{ mini: false, real: true, setMini }}>{side}</Mini.Provider></div>}
-    <main {...stylex.props(f.main)}>{head}<div ref={kept} {...edge(stylex.props(f.body))}>{children}</div></main>
+    <main {...stylex.props(f.main)}>{head}<div ref={kept} {...stylex.props(f.body)}>{children}</div></main>
     {panel}
   </div>;
 }
@@ -252,7 +252,7 @@ export const Row = ({ name, place, next, when, late, on, onClick }: { name: stri
 
 // ---- the person panel ----
 const p = stylex.create({
-  panel: { '--eg': '2px', position: 'relative', width: '460px', backgroundColor: color.bg, borderLeftWidth: '1px', borderLeftStyle: 'solid', borderLeftColor: color.line, overflow: 'auto', display: 'flex', flexDirection: 'column', gap: '2px' },
+  panel: { position: 'relative', width: '460px', backgroundColor: color.bg, borderLeftWidth: '1px', borderLeftStyle: 'solid', borderLeftColor: color.line, overflow: 'auto', display: 'flex', flexDirection: 'column', gap: '2px' },
   popShade: { position: 'fixed', inset: 0, zIndex: 38, backgroundColor: color.shade },
   popBox: { position: 'fixed', zIndex: 39, top: 'var(--pop-t, 8vh)', left: 'var(--pop-l, 30vw)', right: 'var(--pop-r, 8vw)', bottom: 'var(--pop-b, 8vh)', width: 'auto', maxHeight: 'none', borderLeftWidth: 0 },
   edge: { position: 'absolute', left: 0, top: 0, bottom: 0, width: '6px', cursor: 'col-resize', zIndex: 5, backgroundColor: { default: 'transparent', ':hover': color.accent } },
@@ -375,8 +375,8 @@ function SidePanel({ children }: { children: ReactNode }) {
     const mv = (ev: PointerEvent) => { const x = innerWidth - ev.clientX; setSize(x > m - ROOM ? { ...psz, full: true } : { w: Math.max(MIN, Math.round(x)), full: false }); };
     const up = () => { h.removeEventListener('pointermove', mv); h.removeEventListener('pointerup', up); h.removeEventListener('pointercancel', up); };
     h.addEventListener('pointermove', mv); h.addEventListener('pointerup', up); h.addEventListener('pointercancel', up); }
-  if (pop) return <aside ref={out.panel} {...edge(stylex.props(p.panel, p.popBox, mo.panel))}>{children}</aside>;   // board: fills the room beside the tapped column (Hayden, 14 Dec, option C)
-  return <aside ref={push} {...edge(stylex.props(p.panel))} style={{ width: sz.full ? m : part }}>
+  if (pop) return <aside ref={out.panel} {...stylex.props(p.panel, p.popBox, mo.panel)}>{children}</aside>;   // board: fills the room beside the tapped column (Hayden, 14 Dec, option C)
+  return <aside ref={push} {...stylex.props(p.panel)} style={{ width: sz.full ? m : part }}>
     <div {...stylex.props(p.edge)} role="separator" aria-orientation="vertical" aria-label="Resize lead panel" onPointerDown={drag} />{children}</aside>;
 }
 

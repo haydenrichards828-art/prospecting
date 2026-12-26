@@ -6,7 +6,7 @@ import * as stylex from '@stylexjs/stylex';
 import { createContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { color, size, space } from '../tokens.stylex';
 import { Icon } from '../ui/parts';
-import { edge, flow, mo, out, useBoth } from '../ui/motion';
+import { flow, mo, out, useBoth } from '../ui/motion';
 const nothing = () => {};
 import { isDemo, send, type Raw } from '../live';
 import { Home, roomsOf } from './Calls';
@@ -32,10 +32,10 @@ export function PersonPage({ pid, where, children, list, at = -1, onGo }: { pid?
   const row = useHome(pid, where), [slot, setSlot] = useState<HTMLElement | null>(null), can = !!list && list.length > 1 && !!onGo, rs = useRail(), rail = rs.on && can;
   return <HistSlot.Provider value={slot}><div ref={flow} data-scene={`${pid ?? ''}:${at}`} {...stylex.props(s.page, rail && s.pageRail)}>
     {rail ? <Rail items={list!} at={at} onGo={onGo!} /> : can && rs.peek && <Rail over items={list!} at={at} onGo={k => { setPeek(false); onGo!(k); }} />}
-    <div ref={flow} {...edge(stylex.props(s.left))}>{children}</div>
+    <div ref={flow} {...stylex.props(s.left)}>{children}</div>
     <div {...stylex.props(s.right)}>
       <div {...stylex.props(s.house)}>{row ? <Home r={row} rooms={roomsOf(row)} page /> : row === null ? <div {...stylex.props(s.none)}><Icon name="house" px={32} /><span>No house linked</span></div> : <div {...stylex.props(s.wait)} />}</div>
-      <div ref={setSlot} {...edge(stylex.props(s.hist))} />
+      <div ref={setSlot} {...stylex.props(s.hist)} />
     </div>
   </div></HistSlot.Provider>;
 }
@@ -77,7 +77,7 @@ export function Stepper({ i, n, onGo, items }: { i: number; n: number; onGo: (to
 function Rail({ items, at, onGo, over }: { items: StepItem[]; at: number; onGo: (k: number) => void; over?: boolean }) {
   const box = useRef<HTMLElement>(null), both = useBoth(box, over ? out.pop : nothing);
   useEffect(() => { box.current?.querySelector('[aria-current]')?.scrollIntoView({ block: 'nearest' }); }, [at]);
-  return <nav ref={both} data-rail="" aria-label="People" {...edge(stylex.props(s.rail, over && s.railOver, over && mo.peek))}
+  return <nav ref={both} data-rail="" aria-label="People" {...stylex.props(s.rail, over && s.railOver, over && mo.peek)}
     onMouseEnter={() => clearTimeout(peekT)} onMouseLeave={() => { if (over) peekT = window.setTimeout(() => setPeek(false), 250); }}>
     {items.map((x, k) => <div key={k}>
     {x.group && (k === 0 || items[k - 1].group !== x.group) && <div {...stylex.props(s.rg)}>{x.group}</div>}
@@ -86,7 +86,7 @@ function Rail({ items, at, onGo, over }: { items: StepItem[]; at: number; onGo: 
 
 const s = stylex.create({
   page: { position: 'relative', display: 'grid', gridTemplateColumns: 'minmax(0,1fr) clamp(340px, 34%, 440px)', height: '100%', minHeight: 0 },
-  left: { '--eg': '2px', minWidth: 0, minHeight: 0, overflow: 'auto', display: 'flex', flexDirection: 'column', gap: '2px' },
+  left: { minWidth: 0, minHeight: 0, overflow: 'auto', display: 'flex', flexDirection: 'column', gap: '2px' },
   right: { minWidth: 0, minHeight: 0, display: 'flex', flexDirection: 'column', borderLeftWidth: '1px', borderLeftStyle: 'solid', borderLeftColor: color.line },
   house: { flexShrink: 0, height: '40%', minHeight: '220px', display: 'flex', flexDirection: 'column' },
   hist: { flexGrow: 1, minHeight: 0, overflow: 'auto' },   // the history list scrolls inside, like chat
@@ -98,7 +98,7 @@ const s = stylex.create({
   toggleOn: { color: color.text1 },
   railOver: { position: 'absolute', top: 0, left: 0, bottom: 0, width: '220px', zIndex: 40, backgroundColor: color.bg, boxShadow: `8px 0 24px ${color.shade}` },
   railOn: { backgroundColor: { default: color.selected, ':hover': color.selected }, color: color.selectedText },
-  rail: { '--eg': '2px', minHeight: 0, overflow: 'auto', display: 'flex', flexDirection: 'column', gap: '2px', paddingBlock: '2px', borderRightWidth: '1px', borderRightStyle: 'solid', borderRightColor: color.line },
+  rail: { minHeight: 0, overflow: 'auto', display: 'flex', flexDirection: 'column', gap: '2px', paddingBlock: '2px', borderRightWidth: '1px', borderRightStyle: 'solid', borderRightColor: color.line },
   rg: { fontSize: size.xs, fontWeight: 600, color: color.text3, paddingInline: space.s4, paddingTop: space.s3, paddingBottom: space.s1 },
   rr: { width: '100%', height: '34px', flexShrink: 0, paddingInline: space.s4, borderWidth: 0, backgroundColor: { default: color.surface, ':hover': color.hover }, color: color.text1, fontSize: size.sm, fontWeight: 600, fontFamily: 'inherit', textAlign: 'left', cursor: 'pointer', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', display: 'block' },
   rlate: { boxShadow: `inset 3px 0 0 ${color.late}` },

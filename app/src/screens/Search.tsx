@@ -1,6 +1,6 @@
 // Search results (index.html runSearch, openSearchProp, searchMakeLead; js/09 addMissing7). One list, the exact home
 // first, each home once: leads, people on the call list, every home in the address book, Dignam listings.
-import { edge } from '../ui/motion';
+
 import { PRow } from '../ui/phone';
 import { useNarrow } from '../ui/stack';
 import * as stylex from '@stylexjs/stylex';
@@ -73,7 +73,7 @@ export function SearchResults({ q, store, onLead, onListing, onTask }: { q: stri
     {res.props.length >= 30 && <div {...stylex.props(s.note)}>Type more to narrow it down</div>}
     {sheet && <PropSheet x={sheet} onClose={() => setSheet(null)} onLead={id => { setSheet(null); store.refresh(); onLead(id); }} />}
   </div>;
-  return <div {...edge(stylex.props(s.list))}>
+  return <div {...stylex.props(s.list)}>
     {miss && <button {...stylex.props(s.row, s.miss)} onClick={() => openAdd({ kind: 'lead', fill: { addr: miss.label, suburb: miss.suburb } })}><span {...stylex.props(s.tile)}><Icon name="plus" /></span><span {...stylex.props(s.tx)}><b>{miss.label}{miss.suburb ? ', ' + miss.suburb : ''}</b><span {...stylex.props(s.dim)}>Not on file. Add them</span></span></button>}
     {!out.length && !miss && <div {...stylex.props(s.note)}>Nothing found</div>}
     {out.map(x => <button key={x.k} {...stylex.props(s.row)} onClick={x.go}><span {...stylex.props(s.tx)}><span {...stylex.props(s.t)}><b {...stylex.props(s.ell)}><Marked t={x.title} q={qq} /></b>{x.tag && <span {...stylex.props(s.tag)}>{x.tag}</span>}</span><span {...stylex.props(s.dim, s.ell)}><Marked t={x.sub} q={qq} /></span></span><Icon name="chev" /></button>)}
@@ -129,7 +129,7 @@ const s = stylex.create({
   listN: { height: '100%', overflowY: 'auto', overscrollBehaviorY: 'contain' },
   box: { display: 'flex', alignItems: 'center', gap: space.s3, height: { default: '32px', '@media (max-width: 700px)': '44px' }, width: { default: '220px', '@media (max-width: 700px)': '100%' }, flexGrow: { default: null, '@media (max-width: 700px)': 1 }, paddingInline: space.s4, backgroundColor: color.surface, color: color.text3 },
   in: { flexGrow: 1, minWidth: 0, height: '100%', borderWidth: 0, outline: 'none', backgroundColor: 'transparent', color: color.text1, fontSize: size.sm, fontFamily: 'inherit' },
-  list: { '--eg': '2px', display: 'flex', flexDirection: 'column', gap: '2px', height: '100%', overflowY: 'auto' },
+  list: { display: 'flex', flexDirection: 'column', gap: '2px', height: '100%', overflowY: 'auto' },
   row: { display: 'flex', alignItems: 'center', gap: space.s4, minHeight: '56px', paddingInline: space.s5, borderWidth: 0, backgroundColor: { default: color.surface, ':hover': color.hover }, color: color.text1, textAlign: 'left', cursor: 'pointer', fontFamily: 'inherit', flexShrink: 0 },
   miss: { boxShadow: `inset 3px 0 0 ${color.accent}` },
   tile: { width: '32px', height: '32px', display: 'grid', placeItems: 'center', backgroundColor: color.accent, color: color.onColour, flexShrink: 0 },

@@ -123,21 +123,6 @@ body:has([data-picked]) .toasts { bottom: 68px; }   /* above the bar that acts o
 /* a pop up on a phone follows the finger exactly (ui/box.tsx) */
 [data-sheet][data-swiping] { transition-duration: 0s !important; }
 
-/* ---- the edge of something that scrolls: it fades out where there's more, and is sharp where it ends (Linear) ----
-   The scrolling itself drives it, so there's nothing to keep in step. Drawn over the rows in the page's own colour, not as a
-   mask, so words stay as crisp as before. --e is what it sits on, --eg the gap between its rows. Older browsers: no fade. */
-.edge { min-height: 24px !important; }   /* or the fade itself would be taller than a one line list and make it scroll */
-.edge::before, .edge::after { content: ''; display: block; flex: none; position: sticky; z-index: 3; height: 24px; pointer-events: none; opacity: 0; }
-.edge::before { top: 0; margin-bottom: calc(-24px - var(--eg, 0px)); background: linear-gradient(var(--e, var(--p-bg)), transparent); }
-.edge::after { bottom: 0; margin-top: calc(-24px - var(--eg, 0px)); background: linear-gradient(transparent, var(--e, var(--p-bg))); }
-.edge-foot::before, .edge:not([data-up])::before { display: none; }   /* data-up: really scrolled (ui/motion.ts). Without it the fade painted over the board's column bars when nothing scrolled (Hayden, 26 Dec: "the shading here is distracting") */
-@supports (animation-timeline: scroll()) {
-  .edge::before, .edge::after { animation: edge linear both; animation-timeline: scroll(); }
-  .edge::before { animation-range: 0 24px; }
-  .edge::after { animation-direction: reverse; animation-range: calc(100% - 24px) 100%; }
-}
-@keyframes edge { from { opacity: 0; } to { opacity: 1; } }
-
 /* ---- phones (24 Dec; docs/design/phone.md) ---- */
 @media (max-width: 700px) {
   :root { --t-md: 15px; --s-1: var(--p-raised); --s-2: var(--p-raised2); --s-3: var(--p-raised3); }
@@ -159,6 +144,4 @@ body:has([data-picked]) .toasts { bottom: 68px; }   /* above the bar that acts o
   html[data-kb] [data-kb-hide] { display: none !important; }
   *::-webkit-scrollbar { display: none; }
   * { scrollbar-width: none; }
-  /* a phone's bars and group names have their own line, so its lists don't fade at the edge as well */
-  .edge::before, .edge::after { display: none; }
 }

@@ -137,9 +137,10 @@ const box = async (p, sel) => p.locator(sel).first().boundingBox();
   { const { c, p } = await open(b); await p.goto(URL.replace('tab=leads', 'tab=tasks')); await p.waitForTimeout(1500); await p.locator('button[aria-label^="Mark done"]').nth(0).click(); await p.waitForTimeout(700); await p.locator('button[aria-label^="Mark done"]').nth(1).click(); await p.waitForTimeout(700);
     const m = await p.locator('[data-sheet="toast"]').evaluateAll(e => e.map(x => ({ t: x.innerText.split('\n')[0], y: x.getBoundingClientRect().top, h: x.offsetHeight }))); ok(m.length === 2 && near(Math.abs(m[0].y - m[1].y), m[0].h + 8) && m[0].t !== m[1].t, `two messages stack, each saying what it's about (${m.map(x => x.t).join(' / ')})`);
     await p.locator('[data-sheet="toast"]').last().hover(); await p.waitForTimeout(6500); ok(await p.locator('[data-sheet="toast"]').count() === 2, 'they wait while you point at them'); await p.mouse.move(5, 5); await p.waitForTimeout(7000); ok(await p.locator('[data-sheet="toast"]').count() === 0, 'and go once you leave'); await c.close(); }
-  { const { c, p } = await open(b); await p.goto(URL.replace('tab=leads', 'tab=board')); await p.waitForTimeout(1500); const col = p.locator('[data-fit]').first(), end = w => col.evaluate((e, w) => +getComputedStyle(e, w).opacity, w);
-    const a = [await end('::before'), await end('::after')]; await col.evaluate(e => e.scrollTo(0, 60)); await p.waitForTimeout(120); const m = [await end('::before'), await end('::after')]; await col.evaluate(e => e.scrollTo(0, 1e5)); await p.waitForTimeout(120); const z = [await end('::before'), await end('::after')];
-    ok(a[0] === 0 && a[1] === 1 && m[0] === 1 && m[1] === 1 && z[0] === 1 && z[1] === 0, `a list fades at the edge where there's more, and only there (${[a, m, z].map(x => x.map(n => +n.toFixed(2)).join('/')).join(', ')})`); await c.close(); }
+  // 25 Dec (HAY-151): a list that scrolls has nothing drawn over its edges. The fade read as a dark band across the top of the photos.
+  { const { c, p } = await open(b); await p.goto(URL.replace('tab=leads', 'tab=board')); await p.waitForTimeout(1500); const col = p.locator('[data-fit]').first();
+    await col.evaluate(e => e.scrollTo(0, 60)); await p.waitForTimeout(120); const g = await col.evaluate(e => ['::before', '::after'].map(w => getComputedStyle(e, w).backgroundImage));
+    ok(g.every(x => x === 'none'), `nothing fades or shades over a list's edge (${g.join(', ')})`); await c.close(); }
 
   await b.close();
   console.log(bad ? `   ${bad} problem${bad > 1 ? 's' : ''}` : '   every small thing behaves'); process.exit(bad ? 1 : 0);

@@ -3,7 +3,7 @@
 // best first. The map shows them as pins, a heat map or streets coloured by how likely they are to sell; the side lists
 // the best streets or suburbs with a Dropped tick; Plan a walk draws a route. The list is a checklist to walk with.
 import { isPhone } from '../ui/stack';
-import { edge, flow, mo, out } from '../ui/motion';
+import { flow, mo, out } from '../ui/motion';
 import { BottomSheet } from '../ui/phone';
 import { useNarrow } from '../ui/stack';
 import * as stylex from '@stylexjs/stylex';
@@ -64,7 +64,7 @@ function MapView({ ask, onAround }: { ask: (q: string, ok: string) => Promise<bo
           : panel === 'best' ? <button {...stylex.props(s.sb, s.sbMain)} onClick={() => setP(V.focus ? 'best' : 'home')} disabled={W.busy}><Icon name="pin" px={16} />Plan a walk</button>
           : <button {...stylex.props(s.sb)} onClick={() => setP('best')}>Cancel</button>}
       </div>
-      {wk ? <WalkSteps /> : panel === 'best' ? <div ref={flow} {...edge(stylex.props(s.list))}>
+      {wk ? <WalkSteps /> : panel === 'best' ? <div ref={flow} {...stylex.props(s.list)}>
         {gs.length ? gs.map((g, i) => <BestRow key={g.k} g={g} i={i} on={hi === i} ask={ask} />) : <div {...stylex.props(s.none)}>Everything has been dropped in the last {DROP_DAYS} days.</div>}
       </div> : <WalkPick mode={panel} setMode={setP} onPick={h => onAround(h)} />}
     </aside>
@@ -97,7 +97,7 @@ function WalkPick({ mode, setMode, onPick }: { mode: 'home' | 'suburb' | 'best';
     setFound((r.props || []).filter((p: Raw) => p.id).slice(0, 6).map((p: Raw) => ({ id: p.id, addr: p.street_address || '', suburb: p.suburb || '', kind: 'address' as const }))); } catch (e) { toast((e as Error).message); } }, 250); return () => clearTimeout(t); }, [q]);
   const opens = openHomes(known.listings), gs = dropGroups('street');
   const row = (h: Home, k: string) => <SheetRow key={k} icon={h.kind === 'sold' ? 'house' : h.kind === 'open' ? 'clock' : 'pin'} tone={h.kind === 'sold' ? 'win' : h.kind === 'open' ? 'lead' : 'plain'} title={h.addr} sub={h.suburb} chev onClick={() => onPick(h)} />;
-  return <div {...edge(stylex.props(s.list))}>
+  return <div {...stylex.props(s.list)}>
     <div {...stylex.props(s.seg)}>{([['home', 'Around a home'], ['suburb', 'A suburb']] as const).map(([v, l]) => <button key={v} aria-pressed={mode === v} onClick={() => setMode(v)} {...stylex.props(s.sb, s.grow, mode === v && s.segOn)}>{l}</button>)}</div>
     {mode === 'suburb' ? walkSubs().slice(0, 12).map(o => { const n = Math.min(8, o.n), lb = gs.filter(g => g.k.split(', ').pop() === o.sub && g.pts.length).slice(0, 8).reduce((t, g) => t + g.pts.length, 0);
         return <SheetRow key={o.sub} icon="pin" tone="accent" title={o.sub} sub={`${n} streets${lb ? `, ${lb} letterboxes` : ''}`} chev onClick={() => { setPanel('best'); walkSuburb(o.sub); }} />; })
@@ -112,7 +112,7 @@ function WalkPick({ mode, setMode, onPick }: { mode: 'home' | 'suburb' | 'best';
   </div>; }
 
 function WalkSteps() { const w = W.walk!;
-  return <div {...edge(stylex.props(s.list))}>
+  return <div {...stylex.props(s.list)}>
     <div {...stylex.props(s.wh)}><b>{w.km.toFixed(1)} km</b><span {...stylex.props(s.dim)}>about {w.mins} min</span></div>
     {w.steps.map((st, j) => st.kind === 'turn' ? <div key={j} {...stylex.props(s.turn)}><Icon name="chev" px={14} /><span {...stylex.props(s.grow)}>{st.text}</span><em {...stylex.props(s.dim)}>{st.d}</em></div>
       : <button key={j} {...stylex.props(s.stop)} onClick={() => fitStop(w.stops[st.i].a, w.stops[st.i].b)}><span {...stylex.props(s.rank, st.i === 0 && s.rankStart)}>{st.i ? st.i + 1 : 'S'}</span><b {...stylex.props(s.grow, s.ell)}>Drop along {st.street}</b><em {...stylex.props(s.dim, s.nw)}>{st.n} letterboxes</em></button>)}
@@ -220,7 +220,7 @@ const s = stylex.create({
   chk: { width: '20px', height: '20px', display: 'grid', placeItems: 'center', backgroundColor: color.raised2, color: color.onColour, flexShrink: 0 }, chkOn: { backgroundColor: color.accent },
   side: { display: 'flex', flexDirection: 'column', gap: '2px', minHeight: 0, backgroundColor: color.bg },
   sh: { display: 'flex', alignItems: 'center', gap: space.s3, height: { default: '48px', '@media (max-width: 700px)': '56px' }, paddingInline: { default: space.s3, '@media (max-width: 700px)': space.s5 }, backgroundColor: color.surface, flexShrink: 0 },
-  list: { '--eg': '2px', display: 'flex', flexDirection: 'column', gap: '2px', minHeight: 0, flexGrow: 1, overflowY: 'auto' },
+  list: { display: 'flex', flexDirection: 'column', gap: '2px', minHeight: 0, flexGrow: 1, overflowY: 'auto' },
   none: { paddingBlock: space.s4, paddingInline: { default: space.s4, '@media (max-width: 700px)': space.s5 }, color: color.text3, fontSize: size.sm },
   // 13 Dec: one hover for the whole row (name and tick together); only the circle itself fills green.
   br: { display: 'flex', alignItems: 'center', gap: 0, flexShrink: 0, borderBottomWidth: { default: 0, '@media (max-width: 700px)': '1px' }, borderBottomStyle: 'solid', borderBottomColor: color.line, backgroundColor: { default: color.surface, ':hover': color.hover, '@media (max-width: 700px)': color.bg } },

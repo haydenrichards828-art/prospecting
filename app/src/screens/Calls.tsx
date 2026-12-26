@@ -2,7 +2,7 @@
 // it carries over and where each came from). The call screen keeps Hayden's layout: left is the person (name, address,
 // number, why they are on the list, notes, results), right is the home (photo, facts, history, sales, their street).
 import { cachedRead, readNow } from '../reads';
-import { edge, flow, mo } from '../ui/motion';
+import { flow, mo } from '../ui/motion';
 import { useKept } from '../ui/keep';
 import { cameBack } from '../ui/leave';
 import * as stylex from '@stylexjs/stylex';
@@ -153,7 +153,7 @@ function CallOne({ c, onLead }: { c: Calls; onLead: (id: number) => void }) {
             {histNodes(ex)}</div>{!ex.length && !(r.callback && r.notes) && <span {...stylex.props(s.dash)}>No calls yet</span>}</Section></div>}</div>}
     </div>{pops}</>;
   return <div key={r.property_id} {...stylex.props(s.page)}>
-    <div {...edge(stylex.props(s.left))}>
+    <div {...stylex.props(s.left)}>
       <div>
         <h1 {...stylex.props(s.name)} data-tip="Tap to edit names and numbers" onClick={() => setEditC(true)}>{nm}{two && <span {...stylex.props(s.and)}> &amp; {firstName(r.owner2_name)}</span>}</h1>
         {(ppl.length > 1 || two) && <div {...stylex.props(s.also)}>{[ppl.length > 1 ? 'Also on file: ' + ppl.slice(1).join(', ') : '', two ? 'Second owner: ' + r.owner2_name : ''].filter(Boolean).join(' · ')}</div>}
@@ -326,7 +326,7 @@ function Rail({ c, onPick }: { c: Calls; onPick?: () => void }) { const phone = 
     {isOpen(k) && children}</>;
   const campList = [...camps.entries()].filter(([k, n]) => has(n, 'g:' + k)), sum = (a: number[]) => a.reduce((t, x) => t + x, 0);
   const subTop = (() => { const ql = q.trim().toLowerCase(); if (ql) return subs.filter(([k]) => k.toLowerCase().includes(ql)); const top = subs.filter(([, x]) => x.n > 0).slice(0, 8), on = subs.find(([k]) => 'g:' + k === act); if (on && !top.includes(on)) top.push(on); return top; })();
-  return <nav ref={flow} {...edge(stylex.props(s.rail))} aria-label="Lists">
+  return <nav ref={flow} {...stylex.props(s.rail)} aria-label="Lists">
     <div {...stylex.props(s.railTop)}><button {...stylex.props(s.blue, s.railNew)} onClick={() => setNewSheet(true)}><Icon name="plus" />New call sheet</button><button {...stylex.props(s.tileBtn)} aria-label="Add a person" data-tip="Add a person" onClick={() => openAdd({ kind: 'callback' })}><Icon name="lead" /></button></div>
     {c.callbacks.some(x => !x.done) && <Row k="cb" label="Call backs" n={cbN} icon="clock" list />}
     <Booked c={c} />
@@ -395,7 +395,7 @@ function CallList({ c }: { c: Calls }) {
     <Rail c={c} />
     {nav.elist != null ? <ElistPane c={c} id={nav.elist} s0={s} /> : <div {...stylex.props(s.lm)}>
       {left > 0 && <button {...stylex.props(s.go)} onClick={start}><Icon name="phone" px={16} /><b {...stylex.props(s.grow, s.left0)}>Start calling</b><span>{left} left</span></button>}
-      <div ref={kept} {...edge(stylex.props(s.rows))} aria-label="Call list">
+      <div ref={kept} {...stylex.props(s.rows)} aria-label="Call list">
         {rows.map((r, ix) => { const ws = r.callback ? 'Call back ' + dayMon(r.callback_at) : (whyRows(r)[0]?.text || ''), [lt, ls] = last(r), u = aerialUrl(r, 240, 240);
           return <div key={r.property_id}>{r.today_outcome && (ix === 0 || !rows[ix - 1].today_outcome) && <div {...stylex.props(s.div)}>Called today</div>}
             <button data-back={'call-' + r.property_id} {...stylex.props(s.row, !!r.today_outcome && s.rowDone)} onClick={() => open(r)}>
@@ -454,7 +454,7 @@ const s = stylex.create({
   railN2: { height: '100%', overflowY: 'auto', overscrollBehaviorY: 'contain' },
   goN: { paddingInline: space.s5, paddingBlock: space.s3 }, goB: { width: '100%', justifyContent: 'center' },
   divN: { position: 'sticky', top: 0, zIndex: 2, height: '36px', display: 'flex', alignItems: 'center', paddingInline: space.s5, backgroundColor: color.surface, fontSize: size.sm, fontWeight: 600, color: color.text2, flexShrink: 0 },
-  left: { '--eg': space.s4, display: 'flex', flexDirection: 'column', gap: space.s4, padding: { default: space.s5, '@media (max-width: 700px)': space.s3 }, minHeight: 0, overflowY: 'auto', backgroundColor: color.bg },
+  left: { display: 'flex', flexDirection: 'column', gap: space.s4, padding: { default: space.s5, '@media (max-width: 700px)': space.s3 }, minHeight: 0, overflowY: 'auto', backgroundColor: color.bg },
   name: { fontSize: size.xl, fontWeight: 600, letterSpacing: '-0.02em', margin: 0, lineHeight: 1.2, cursor: 'pointer' },
   and: { color: color.text2 },
   also: { color: color.text3, fontSize: size.sm, marginTop: space.s1 },
@@ -537,7 +537,7 @@ const s = stylex.create({
   dnc: { display: 'flex', flexDirection: 'column', gap: space.s2, padding: space.s5, backgroundColor: color.surface, fontSize: size.md },
   input: { height: '44px', paddingInline: space.s4, borderWidth: 0, backgroundColor: color.surface, boxShadow: `inset 3px 0 0 ${color.accent}`, color: color.text1, fontSize: size.md, fontFamily: 'inherit', colorScheme: 'dark' },
   list: { display: 'grid', gridTemplateColumns: '240px minmax(0,1fr)', gap: '2px', height: '100%', minHeight: 0 },
-  rail: { '--eg': '2px', display: 'flex', flexDirection: 'column', gap: '2px', overflowY: 'auto', minHeight: 0, backgroundColor: color.bg },
+  rail: { display: 'flex', flexDirection: 'column', gap: '2px', overflowY: 'auto', minHeight: 0, backgroundColor: color.bg },
   bk: { display: 'grid', gridTemplateColumns: 'minmax(0,1fr) auto auto', alignItems: 'center', gap: '2px', minHeight: '56px', paddingLeft: space.s5, backgroundColor: color.surface },
   // 13 Dec: same 48px as Start calling and no space below, so the two columns line up with no gap.
   railTop: { display: 'grid', gridTemplateColumns: '1fr 48px', gap: '2px', flexShrink: 0, paddingInline: { default: 0, '@media (max-width: 700px)': space.s5 }, paddingTop: { default: 0, '@media (max-width: 700px)': space.s4 }, paddingBottom: { default: 0, '@media (max-width: 700px)': space.s3 } },

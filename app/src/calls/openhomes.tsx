@@ -2,7 +2,7 @@
 // enquiry lists from the CRM, one per Dignam listing. The list looks like every other call sheet: Start calling, then a
 // row a person. Start calling, or tapping a person, opens the dial mode: name, the big number, notes and five results
 // (keys 1 to 5, Coming on the far right); the open home, the invite text and what they asked on the right.
-import { edge } from '../ui/motion';
+
 import { toBox } from '../ui/missed';
 import * as stylex from '@stylexjs/stylex';
 import { useEffect, useRef, useState } from 'react';
@@ -137,7 +137,7 @@ export function OhDial({ c }: { c: Calls }) {
       <div {...stylex.props(s.bar)}>{RES.map(([k, t, tone, ic], i) => <button key={k} {...stylex.props(s.res, s[(tone + 'B') as 'winB'])} aria-pressed={x.outcome === k || undefined} onClick={() => act(k)}><Icon name={ic} px={16} /><span>{t}</span><span {...stylex.props(s.k)}>{i + 1}</span></button>)}</div>
       <div {...stylex.props(s.ends)}><button {...stylex.props(s.end)} onClick={skip} aria-label="Skip" data-tip="Skip"><Icon name="skip" px={16} />Skip<span {...stylex.props(s.k)}>S</span></button><button {...stylex.props(s.end)} onClick={() => setMore(true)} aria-label="More" data-tip="More"><Icon name="more" px={16} />More<span {...stylex.props(s.k)}>M</span></button></div>
     </section>
-    <section {...edge(stylex.props(s.r))}>
+    <section {...stylex.props(s.r)}>
       {/* HAY-136: just the address; the label, the time line, the counts and Set the time are gone */}
       <div {...stylex.props(s.card)}><b {...stylex.props(s.ad)}>{addr}</b>{l.open_at && <p {...stylex.props(s.wh)}>Open {ohWhen(l.open_at)}</p>}</div>
       <div {...stylex.props(s.card)}><span {...stylex.props(s.lab)}><i {...stylex.props(s.labT, s.accentB)}><Icon name="msg" px={14} /></i>Invite text</span><p {...stylex.props(s.tx)}>{txt}</p>
@@ -318,7 +318,7 @@ const s = stylex.create({
   // phones: one column, the call side first and the open home and notes under it, the page scrolls (HAY-134)
   oh: { display: 'grid', gridTemplateColumns: { default: 'minmax(0,1fr) minmax(0,1fr)', '@media (max-width: 760px)': 'minmax(0,1fr)' }, gap: '2px', height: { default: '100%', '@media (max-width: 760px)': 'auto' }, minHeight: 0, overflowY: { default: 'visible', '@media (max-width: 760px)': 'auto' } },
   l: { display: 'flex', flexDirection: 'column', gap: space.s3, minHeight: 0, padding: { default: space.s5, '@media (max-width: 760px)': space.s4 } },
-  r: { '--eg': space.s4, display: 'flex', flexDirection: 'column', gap: space.s4, minHeight: 0, overflowY: { default: 'auto', '@media (max-width: 760px)': 'visible' }, padding: { default: space.s5, '@media (max-width: 760px)': space.s4 }, backgroundColor: color.bg },
+  r: { display: 'flex', flexDirection: 'column', gap: space.s4, minHeight: 0, overflowY: { default: 'auto', '@media (max-width: 760px)': 'visible' }, padding: { default: space.s5, '@media (max-width: 760px)': space.s4 }, backgroundColor: color.bg },
   t: { display: 'flex', alignItems: 'center', justifyContent: 'space-between' },
   dim: { color: color.text2, fontSize: size.sm },
   name: { margin: 0, fontSize: size.xl, fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' },
