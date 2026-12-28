@@ -2,7 +2,8 @@
 // so the app reads chats from the database: quick on any device, set up once, and the Mac password never leaves the server.
 // Sending goes through here too. Texts with a lead count as contact that day (they are not copied into notes). The Mac's link can change after a
 // restart: BlueBubbles sends a new-server event and the stored link follows it. Two weeks of messages are kept.
-// App actions need a signed in session (x-session): load, send, setup, disconnect, sync, prefs, done, phone_setup, phone_off, phone_sent.
+// App actions need a signed in session (x-session): load, send, setup, disconnect, sync, prefs, done, phone_setup, phone_off, phone_sent,
+// people, person_add, person_remove.
 // Without a Mac: her phone posts what it receives to ?p=<key> (see "her phone" below).
 import { createClient } from "npm:@supabase/supabase-js@2";
 
@@ -10,6 +11,13 @@ const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SE
 const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "content-type, x-session", "Access-Control-Allow-Methods": "GET, POST, OPTIONS", "Access-Control-Max-Age": "7200" };
 const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { ...cors, "Content-Type": "application/json" } });
 const seen = new Map<string, number>();
+// HAY-32: keys are compared in constant time, so response timing gives nothing away
+function same(a: string, b: string) {
+  const x = new TextEncoder().encode(a), y = new TextEncoder().encode(b);
+  let d = x.length ^ y.length;
+  for (let i = 0; i < Math.max(x.length, y.length); i++) d |= (x[i] ?? 0) ^ (y[i] ?? 0);
+  return d === 0;
+}
 const HOOK_EVENTS = ["new-message", "updated-message", "new-server"];
 type St = { phone_key?: string | null; phone_on?: boolean | null; phone_kind?: string | null; phone_last?: string | null; phone_dropped?: number | null; synced_at?: string | null; prefs: Record<string, unknown>; done: Record<string, number>; bb_url: string | null; bb_pass: string | null; hook_key: string | null; last_hook: string | null; hook_ok: boolean | null };
 type Lead = { id: number; name: string; phone: string };
@@ -154,7 +162,7 @@ async function setup(b: { url?: string; pass?: string }) {
 // ---------- her phone, without a Mac (24 Nov) ----------
 // iPhone: a Shortcuts automation posts each message she receives to ?p=<key>. Android: a forwarding app posts new texts and
 // WhatsApp notifications the same way. Only messages from people in Prospect are kept (a lead, an owner on the call list,
-// or someone she has messaged from Prospect). Everything else is dropped on arrival and never stored.
+// someone on her Agents and others list, or someone she has messaged from Prospect). Everything else is dropped on arrival and never stored.
 function flat(o: unknown, pre = "", out: [string, string][] = []): [string, string][] {
   if (o && typeof o === "object") { for (const [k, v] of Object.entries(o as Record<string, unknown>)) flat(v, pre ? pre + "." + k : k, out); }
   else if (o != null && (typeof o === "string" || typeof o === "number")) out.push([pre.toLowerCase(), String(o)]);
@@ -172,12 +180,16 @@ async function phoneParse(req: Request) {
   return { app, text, from, type, event_id };
 }
 async function sha(s: string) { const b = await crypto.subtle.digest("SHA-1", new TextEncoder().encode(s)); return [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, "0")).join("").slice(0, 24); }
+// people she has said yes to who aren't leads: agents, solicitors, stylists (29 Dec)
+type Person = { id: number; name: string; phone: string };
+async function allowed(): Promise<Person[]> { const { data } = await db.from("ib_people").select("id,name,phone").order("name"); return (data ?? []) as Person[]; }
 // who this is, if they belong in Prospect
 async function whoPhone(from: string): Promise<{ guid: string; lead: number | null; name: string | null; phone: string | null } | null> {
   const d = digits(from);
   if (d.length >= 8 && !/[a-z]/i.test(from.replace(/^\+?[\d\s()-]+$/, ""))) {
     const ls = await leads(), l = ls.find((x) => digits(x.phone) === d);
     if (l) return { guid: "ph:" + d, lead: l.id, name: l.name, phone: d };
+    const p = (await allowed()).find((x) => x.phone === d); if (p) return { guid: "ph:" + d, lead: null, name: p.name, phone: d };
     const { data: had } = await db.from("ib_chats").select("guid,name").eq("guid", "ph:" + d).maybeSingle();
     if (had) return { guid: "ph:" + d, lead: null, name: had.name ?? null, phone: d };
     const { data: pr } = await db.from("properties").select("id,owner_name").ilike("phone", "%" + d.slice(-9) + "%").limit(1);
@@ -195,6 +207,10 @@ async function whoPhone(from: string): Promise<{ guid: string; lead: number | nu
   const nn = clean(n), hits = nn.split(" ").length > 1 ? (ld ?? []).filter((x) => names(x).includes(nn)) : [];
   const l = hits.length === 1 ? hits[0] : undefined;
   if (l) { const pd = digits(l.phone); return { guid: pd.length >= 8 ? "ph:" + pd : "ph:n:" + n, lead: l.id, name: l.name, phone: pd || null }; }
+  // someone she added herself (another agent): her phone may send the name it's saved under. One exact match only, and never
+  // when a lead has that name too
+  const ps = hits.length ? [] : (await allowed()).filter((x) => clean(x.name) === nn);
+  if (ps.length === 1) return { guid: "ph:" + ps[0].phone, lead: null, name: ps[0].name, phone: ps[0].phone };
   const { data: had } = await db.from("ib_chats").select("guid,name").eq("guid", "ph:n:" + n).maybeSingle();
   return had ? { guid: had.guid, lead: null, name: had.name ?? from, phone: null } : null;
 }
@@ -237,19 +253,20 @@ Deno.serve(async (req) => {
     // ---------- her phone (iPhone Shortcuts or an Android forwarding app) ----------
     if (q.get("p") || (pk && !req.headers.get("x-session") && !hook)) {
       const st = await state();
-      if (!st.phone_on || !st.phone_key || pk !== st.phone_key) return json({ error: "No" }, 403);
+      if (!st.phone_on || !st.phone_key || !same(pk ?? "", st.phone_key)) return json({ error: "No" }, 403);
       if (req.method === "GET") return json({ connected: !!st.phone_last });   // the setup page on her phone asks this to show the tick
       return json(await phoneIn(st, req));
     }
     // ---------- BlueBubbles webhook ----------
     if (hook) {
       const st = await state();
-      if (!st.hook_key || hook !== st.hook_key || !st.bb_url) return json({ error: "No" }, 403);
+      if (!st.hook_key || !same(hook, st.hook_key) || !st.bb_url) return json({ error: "No" }, 403);
       const ev = await req.json().catch(() => ({})) as { type?: string; data?: unknown };
       const now = new Date().toISOString();
       if (ev.type === "new-server") {
         const u = typeof ev.data === "string" ? ev.data : (ev.data as { url?: string; server_url?: string })?.url ?? (ev.data as { server_url?: string })?.server_url;
-        if (u && /^https?:\/\//.test(u)) await setState({ bb_url: u.replace(/\/+$/, ""), url_at: now, last_hook: now, hook_ok: true });
+        // HAY-32: only an https address, so the Mac password (sent with every call) never travels in plain text
+        if (u && /^https:\/\/[^\s/?#]+/i.test(u)) await setState({ bb_url: u.replace(/\/+$/, ""), url_at: now, last_hook: now, hook_ok: true });
         return json({ ok: true });
       }
       await setState({ last_hook: now, hook_ok: true });
@@ -284,6 +301,15 @@ Deno.serve(async (req) => {
       }
       case "phone_off": { await setState({ phone_on: false, phone_key: null, phone_last: null }); return json({ ok: true }); }
       case "phone_sent": return json(await phoneSent(b));
+      case "people": return json({ rows: await allowed() });
+      case "person_add": {
+        const name = String(b.name ?? "").trim().slice(0, 80), phone = digits(b.phone);
+        if (name.length < 2) return json({ error: "Add their name" }, 400);
+        if (!/^0\d{9}$/.test(phone)) return json({ error: "Add their full phone number" }, 400);
+        const { error } = await db.from("ib_people").upsert({ name, phone }, { onConflict: "phone" }); if (error) throw new Error(error.message);
+        return json({ ok: true, rows: await allowed() });
+      }
+      case "person_remove": { const { error } = await db.from("ib_people").delete().eq("id", Number(b.id) || 0); if (error) throw new Error(error.message); return json({ ok: true, rows: await allowed() }); }
       case "disconnect": {
         // disconnecting also removes the copies of her messages and contact names
         await setState({ bb_url: null, bb_pass: null, hook_ok: null, hook_key: null, synced_at: null, last_hook: null });

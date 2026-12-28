@@ -7,7 +7,7 @@ import { keep, snap, wipe } from '../sync';
 import { people } from '../calls/logic';
 
 const KEY = 'dp_msgset';
-export const DEF = { deliver: 'three', times: ['09:00', '12:30', '16:00'], urgent: true, focusLen: 60, autoFocus: true, focusUrgent: true,
+export const DEF = { deliver: 'live', times: ['09:00', '12:30', '16:00'], urgent: true, focusLen: 60, autoFocus: true, focusUrgent: true,
   rules: { tag: true, name: true, reply: true, all: true, words: false } as Record<string, boolean>, names: ['Marlowe', 'Marl'], words: ['appraisal', 'listing', 'urgent'], groups: {} as Record<string, string> };
 export type Set15 = typeof DEF;
 export function ms(): Set15 { let o: Raw = {}; try { o = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch { /* none */ } return { ...DEF, ...o, rules: { ...DEF.rules, ...(o.rules || {}) } }; }

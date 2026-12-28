@@ -40,17 +40,17 @@ video{display:block;width:100%;max-width:300px;margin:8px auto 0;border-radius:1
       <li>Tap <i>Run Immediately</i>, then <i>Next</i>, then <i>Prospect messages</i>.</li>
       <li>Check it: tap <i>Shortcuts</i> at the bottom, then <i>Prospect messages</i> once. If it asks, tap <i>Always Allow</i>.</li></ol>`
     : `<button class="btn" onclick="cp()">Copy my link</button><p class="done" id="done"></p>
-      <div class="box"><b>1. Make the shortcut (once, about 3 minutes)</b><ol>
-      <li>Open Shortcuts, tap <i>+</i>, name it <i>Prospect messages</i>.</li><li>Add the action <i>Get Contents of URL</i> and paste your link as the URL.</li>
-      <li>Tap the arrow on that action. Set <i>Method</i> to <i>POST</i> and <i>Request Body</i> to <i>JSON</i>.</li>
-      <li>Add a Text field called <i>from</i>: tap the value, choose <i>Shortcut Input</i>, then tap it again and pick <i>Sender</i>.</li>
-      <li>Add a Text field called <i>text</i>: choose <i>Shortcut Input</i> and pick <i>Content</i>.</li><li>Add a Text field called <i>app</i> with the value <i>iphone</i>. Tap <i>Done</i>.</li></ol></div>
-      <div class="box"><b>2. Make it run by itself</b><ol><li>Tap <i>Automation</i>, then <i>New Automation</i> (or <i>+</i>).</li>
-      <li>Scroll down, tap <i>Message</i>. Tap <i>Message Contains</i>, press the space bar once, tap ✓.</li><li>Tap <i>Run Immediately</i>, then <i>Next</i>, then <i>Prospect messages</i>.</li></ol></div>
-      <div class="box"><b>3. Check it</b><ol><li>Tap <i>Shortcuts</i> at the bottom, then <i>Prospect messages</i> once. If it asks, tap <i>Always Allow</i>.</li></ol></div>`}
+      <div class="box"><b>1. Make it run by itself</b><ol>
+      <li>Open Shortcuts. Tap <i>Automation</i>, then <i>+</i>, then <i>Message</i>.</li><li>Tap <i>Message Contains</i>, press the space bar once, tap ✓.</li>
+      <li>Tap <i>Run Immediately</i>, then <i>Next</i>, then <i>New Blank Automation</i>.</li></ol></div>
+      <div class="box"><b>2. Point it at Prospect</b><ol><li>Add the action <i>Get Contents of URL</i> and paste your link where it says URL.</li>
+      <li>Tap the arrow beside it. Set <i>Method</i> to <i>POST</i> and <i>Request Body</i> to <i>JSON</i>.</li>
+      <li>Tap <i>Add new field</i>, then <i>Text</i>. Left: <i>app</i>. Right: <i>iphone</i>.</li>
+      <li>Add another. Left: <i>from</i>. Right: choose <i>Shortcut Input</i>, then tap it and pick <i>Sender</i>.</li>
+      <li>Add another. Left: <i>text</i>. Right: choose <i>Shortcut Input</i>, then tap it and pick <i>Content</i>.</li></ol></div>
+      <div class="box"><b>3. Check it</b><ol><li>Tap play at the bottom. If it asks, tap <i>Always Allow</i>. It should say <i>test</i>.</li><li>Tap <i>Done</i>.</li></ol></div>`}
     <div class="st" id="st">Waiting for your phone. This turns green when it's connected.</div>
-    <p class="sm">Needs iOS 17 or newer.</p>
-    <div class="box"><b>Watch how</b><video src="media/phone-iphone.mp4?v=3" poster="media/phone-iphone.jpg?v=3" controls playsinline preload="metadata"${sc ? '' : ' onloadedmetadata="this.currentTime=16.1"'}></video></div>`;
+    <p class="sm">Needs iOS 17 or newer.</p>`;
   const android = `<h1>Connect your Android</h1><p class="lead">Replies to your texts and WhatsApp will show up in Prospect by themselves. About three minutes, once.</p>
     <button class="btn" onclick="go1()">Get Message487</button><button class="btn two" onclick="cp()">Copy my link again</button><p class="done" id="done"></p>
     <ol><li>Install Message487. If Chrome or Android asks, allow it (the video shows every screen).</li>

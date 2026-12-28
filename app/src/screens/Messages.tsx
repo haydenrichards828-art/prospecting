@@ -7,7 +7,7 @@ import * as stylex from '@stylexjs/stylex';
 import { B, Bit, Foot, In, Tile, Two } from '../next/pop';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { color, size, space } from '../tokens.stylex';
-import { Icon, Back, Sheet, Skeleton, useAsk, useNarrow } from '../ui/parts';
+import { Icon, Back, Sheet, SheetRow, Skeleton, useAsk, useNarrow } from '../ui/parts';
 import { BarButton, PhonePage } from '../ui/phone';
 import { isDemo, send, toast, type Raw } from '../live';
 import { smsLink } from '../matches';
@@ -40,7 +40,7 @@ export function MessagesScreen({ leads, onLead }: { leads: Raw[]; onLead: (id: n
   useEffect(() => { if (!isDemo()) cachedRead<Raw>('templates', () => send('templates', {})).then(t => setTpl(t.rows || [])).catch(() => {}); }, []);
   primeInbox();
   const [th, setTh] = useState<Thread[] | null | undefined>(box.th === null ? undefined : box.th), [err, setErr] = useState(''), [, tick] = useState(0);
-  const [view, setView] = useState<'needs' | 'chat' | 'old'>(() => { const o = box.openOld; box.openOld = false; return o ? 'old' : 'needs'; }), [sel, setSel] = useState<string | null>(null), [f, setF] = useState('all'), [q, setQ] = useState(''), [all, setAll] = useState(false), [draft, setDraft] = useDraft(sel ? 'chat:' + sel : ''), [setup, setSetup] = useState<'' | 'phone' | 'mac'>('');
+  const [view, setView] = useState<'needs' | 'chat' | 'old'>(() => { const o = box.openOld; box.openOld = false; return o ? 'old' : 'needs'; }), [sel, setSel] = useState<string | null>(null), [f, setF] = useState('all'), [q, setQ] = useState(''), [all, setAll] = useState(false), [draft, setDraft] = useDraft(sel ? 'chat:' + sel : ''), [setup, setSetup] = useState<'' | 'phone' | 'mac'>(''), [ppl, setPpl] = useState(false);
   const refresh = (force = false) => load(ctx, force).then(x => { setTh(x); setErr(''); }).catch(e => { if (box.th) return; setErr((e as Error).message); setTh(null); });   // a saved copy on screen stays put
   useEffect(() => { refresh(); const t = window.setInterval(() => { if (!document.querySelector('[role=dialog]:not(.toast)') && document.activeElement?.tagName !== 'TEXTAREA') { box.at = 0; refresh(); } }, 60e3); return () => clearInterval(t); }, []);   // eslint-disable-line react-hooks/exhaustive-deps
   const msRef = useRef<HTMLDivElement>(null), both = useBoth(msRef, flow);
@@ -77,6 +77,10 @@ export function MessagesScreen({ leads, onLead }: { leads: Raw[]; onLead: (id: n
   const markDone = (id: string) => { done(id); tick(n => n + 1); };
   const cycle = (id: string) => { const k = ['needs', 'every', 'never'], c = s.groups[id] || 'needs', nx = k[(k.indexOf(c) + 1) % 3]; msSave({ groups: { ...s.groups, [id]: nx } }); toast('Notify me: ' + MODES[nx].toLowerCase()); tick(n => n + 1); };
   async function sendMsg() { const txt = draft.trim(); if (!txt || (txt[0] === '/' && !txt.includes(' '))) return toast('Write a message first'); if (!cur) return;
+    // no Mac: her own phone has to send it, so its Messages app opens with the words ready and the chat here keeps a copy
+    if (!isDemo() && box.srv?.mode === 'phone') { const to = cur.t.id.replace(/^ph:/, ''); if (!/^0\d{9}$/.test(to)) return toast('No number for them, reply from the phone');
+      if (desk()) return toast('Open Prospect on your phone to send this'); location.href = smsLink(to, txt); ib('phone_sent', { phone: to, text: txt, name: cur.t.name }).catch(() => {});
+      cur.t.msgs.push({ who: 'me', mine: true, text: txt, at: Date.now() }); setDraft(''); return markDone(cur.t.id); }
     try { if (!isDemo()) await ib('send', { chat: cur.t.id, text: txt }); } catch (e) { return toast((e as Error).message); }
     cur.t.msgs.push({ who: 'me', mine: true, text: txt, at: Date.now() }); setDraft(''); markDone(cur.t.id); }   // the bubble rising in is the answer; a message on top of the box you're typing in only got in the way (24 Dec)
   const tps = templates.map(x => ({ n: x.name, b: x.body })).concat([{ n: 'Running late', b: 'Sorry, running about 10 minutes late. Marlowe' }, { n: 'On it', b: 'On it, I will let you know by lunch.' }]);
@@ -97,6 +101,7 @@ export function MessagesScreen({ leads, onLead }: { leads: Raw[]; onLead: (id: n
               {mode === 'never' && <span {...stylex.props(m.dim)} role="img" aria-label="Muted"><Icon name="ban" px={14} /></span>}<Count n={b ? x.badge : 0} xs={m.badge} label={`${x.badge} for you`} /></span></span></button>; })}
         {!list.length && <span {...stylex.props(m.note)}>{q ? 'No chats match that' : f === 'unread' ? 'Nothing unread' : 'No chats here yet'}</span>}</div>
       <button {...stylex.props(m.need)} onClick={() => setView('old')}><Icon name="clock" /><span {...stylex.props(m.grow)}>Scheduled texts</span></button>
+      <button {...stylex.props(m.need)} onClick={() => setPpl(true)}><Icon name="users" /><span {...stylex.props(m.grow)}>Agents and others</span></button>{ppl && <PeopleSheet onClose={() => setPpl(false)} />}
     </nav>
     {midOn && (() => {
       const needs = <div {...stylex.props(m.ms, narrow && m.msList)}>{fo ? <span {...stylex.props(m.note)}>{acts.length} waiting until focus ends</span> : acts.length ? acts.map((a, i) => <button key={i} {...stylex.props(m.act)} onClick={() => open(a.th.id)}>
@@ -175,14 +180,27 @@ export function PhoneSetup({ onClose }: { onClose: () => void }) {
   const f = kind === 'android' ? 'android' : 'iphone';
   return <Sheet title={kind === 'iphone' ? 'Connect your iPhone' : 'Connect your Android'} onClose={onClose} onBack={() => setKind('')}>
     {desk() && url && <Bit c="np-qr" {...stylex.props(m.qrRow)}><QR text={phonePage(kind, url)} /><b>Scan with your phone</b></Bit>}
-    <video {...stylex.props(m.video)} src={`../media/phone-${f}.mp4?v=3`} poster={`../media/phone-${f}.jpg?v=3`} autoPlay muted playsInline controls />
-    {kind === 'iphone' ? <Bit as="ol" c="np-ul" {...stylex.props(m.steps)}><li>Open Shortcuts, tap +, name it Prospect messages.</li><li>Add the action Get Contents of URL and paste your link as the URL.</li><li>Set Method to POST and Request Body to JSON.</li>
-        <li>Add a Text field called from: Shortcut Input, Sender.</li><li>Add a Text field called text: Shortcut Input, Content.</li><li>Add a Text field called app with the value iphone.</li><li>Run it once and tap Always Allow.</li></Bit>
+    {kind === 'android' && <video {...stylex.props(m.video)} src={`../media/phone-${f}.mp4?v=3`} poster={`../media/phone-${f}.jpg?v=3`} autoPlay muted playsInline controls />}
+    {kind === 'iphone' ? <Bit as="ol" c="np-ul" {...stylex.props(m.steps)}><li>In Shortcuts, tap Automation, then +, then Message.</li><li>Tap Message Contains and type one space. Choose Run Immediately, then Next.</li><li>Tap New Blank Automation and add Get Contents of URL. Paste your link as the URL.</li>
+        <li>Tap the arrow. Set Method to POST and Request Body to JSON.</li><li>Add a Text field called app with the value iphone.</li><li>Add a Text field called from: Shortcut Input, then tap it and pick Sender.</li><li>Add a Text field called text: Shortcut Input, then tap it and pick Content.</li><li>Press play, tap Always Allow, then Done.</li></Bit>
       : <Bit as="ol" c="np-ul" {...stylex.props(m.steps)}><li>Get Message487 and open it.</li><li>Paste your link. The token is the word prospect.</li><li>Leave the phone as it is: it works in the background.</li></Bit>}
     <Foot {...stylex.props(m.row2)}><B k="no" {...stylex.props(m.grey)} onClick={async () => { if (url) { try { await navigator.clipboard.writeText(url); toast('Link copied'); } catch { toast(url); } } }}>Copy my link again</B>
       {kind === 'android' && <Bit as="a" c="np-b np-go" {...stylex.props(m.blue, m.linkBtn)} href="https://github.com/andre487/AndroidMessage487/releases/latest/download/message487.apk" target="_blank" rel="noopener">Get Message487</Bit>}</Foot>
     <Bit c="np-n" {...stylex.props(m.status, !!last && m.statusOn)} role="status">{last ? `Connected. Last heard from your phone ${clock(Date.parse(last.last))}.` : 'Waiting for the first message…'}</Bit>
     <Foot only><B k="del" {...stylex.props(m.grey)} onClick={off}>Turn this off</B></Foot>{askNode}</Sheet>;
+}
+// People who aren't leads but whose messages should come in: other agents, solicitors (29 Dec)
+function PeopleSheet({ onClose }: { onClose: () => void }) {
+  const [rows, setRows] = useState<Raw[] | null>(isDemo() ? [] : null), [name, setName] = useState(''), [phone, setPhone] = useState(''), [busy, setBusy] = useState(false), [askNode, ask] = useAsk();
+  useEffect(() => { if (!isDemo()) ib('people').then(r => setRows(r.rows || [])).catch(e => { toast((e as Error).message); setRows([]); }); }, []);
+  const add = async () => { if (!name.trim()) return toast('Add their name'); if (!/^0\d{9}$/.test(digits(phone))) return toast('Add their full phone number'); setBusy(true);
+    try { setRows(isDemo() ? [...(rows || []), { id: Date.now(), name, phone: digits(phone) }] : (await ib('person_add', { name: name.trim(), phone })).rows); setName(''); setPhone(''); } catch (e) { toast((e as Error).message); } setBusy(false); };
+  const drop = async (x: Raw) => { if (!(await ask(`Stop messages from ${x.name}?`, 'Remove'))) return; try { setRows(isDemo() ? (rows || []).filter(r => r.id !== x.id) : (await ib('person_remove', { id: x.id })).rows); } catch (e) { toast((e as Error).message); } };
+  return <Sheet title="Agents and others" onClose={onClose}>
+    <In {...stylex.props(m.input)} placeholder="Name" aria-label="Name" hint="As it's saved in the phone" autoComplete="off" value={name} onChange={e => setName(e.target.value)} />
+    <In {...stylex.props(m.input)} type="tel" placeholder="Mobile" aria-label="Mobile" autoComplete="off" value={phone} onChange={e => setPhone(e.target.value)} />
+    <Foot cancel={onClose} {...stylex.props(m.row2)}><B k="go" {...stylex.props(m.blue)} disabled={busy} onClick={add}>Add</B></Foot>
+    {(rows || []).map(x => <SheetRow key={x.id} icon="user" tone="plain" title={x.name} sub={fmtPh(x.phone)} onClick={() => drop(x)} />)}{askNode}</Sheet>;
 }
 // Connect your Mac (js/15 set15Mac): BlueBubbles server address and password, kept on the server
 export function MacSetup({ onClose }: { onClose: () => void }) {
