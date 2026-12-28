@@ -14,7 +14,7 @@ import { Head, Page, Side, StepKeys } from './Person';
 import { setPage } from './look';
 
 const short = (t: Raw) => shortAddr(String(t.address || ''));
-const words = (n: unknown, w: string) => n == null || n === '' ? '' : `${n} ${w}`;
+const ROOMS: [string, string, string][] = [['beds', 'bed', 'bed'], ['baths', 'bath', 'bath'], ['cars', 'car', 'car space']];
 export type HomeD = { t: Raw; by: Buyer[]; days: string; photos: string[]; under: boolean; agent: string; assoc: string };
 export const groupOf = (h: HomeD) => h.agent ? h.agent + (h.assoc ? `, ${h.assoc}` : '') : 'No agent yet';
 
@@ -22,8 +22,8 @@ export function StockList({ homes, onOpen }: { homes: { name: string; rows: Home
   const row = ({ t, by, days, photos, under }: HomeD): RowD => { const top = by.filter(x => x.m.tier === 1).length;
     return { k: String(t.id), back: 'stock-' + t.id, photo: photos[0], name: short(t), addr: t.suburb || '', open: () => onOpen(+t.id),
       chips: [top ? { label: `${top} buyer${top > 1 ? 's' : ''}`, dot: tint('win') } : { label: by.length ? `${by.length} in other areas` : 'No buyers', dot: tint('plain') }],
-      said: [words(t.beds, 'bed'), words(t.baths, 'bath'), words(t.cars, 'car')].filter(Boolean).join(', '), sub: [ltype(t.ptype), t.land ? Math.round(t.land).toLocaleString('en-AU') + ' m²' : ''].filter(Boolean).join(', '),
-      right: <><b>{priceShown(t)}</b><span style={under ? { color: tint('later') } : undefined}>{under ? 'Under offer' : days}</span></> }; };
+      said: ROOMS.some(([i]) => t[i] != null && t[i] !== '') ? <span className="n-sp">{ROOMS.map(([k, ic, w]) => { const v = t[k], no = v == null || v === ''; return <span key={k} aria-label={no ? undefined : `${v} ${w}${+v === 1 ? '' : 's'}`}>{!no && <><Icon name={ic} px={16} />{v}</>}</span>; })}</span> : undefined, sub: [ltype(t.ptype), t.land ? Math.round(t.land).toLocaleString('en-AU') + ' m²' : ''].filter(Boolean).join(', '),
+      right: <span className="n-mk"><span style={under ? { color: tint('later') } : undefined}>{under ? 'Under offer' : days}</span><b>{priceShown(t)}</b></span> }; };
   return <div ref={kept} className="n n-list" data-stock=""><Groups k="stock:" groups={homes.map(g => ({ name: g.name, plain: !g.name, rows: g.rows.map(row) }))} /></div>; }
 
 type Info = { facts: [string, string][]; opens: string[]; agents: Raw[]; head: string; body: string };
