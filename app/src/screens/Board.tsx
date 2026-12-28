@@ -80,7 +80,7 @@ function addrParts(l: Raw): Raw { let a = String(l.address || '').trim(), sub = 
   if (a.includes(',')) { const ps = a.split(','); a = ps[0].trim(); if (!sub) sub = ps.slice(1).join(',').trim(); }
   const u = a.match(/^(?:unit\s*|u\s*)?(\d+[a-z]?)\s*\/\s*(\d+[a-z]?(?:-\d+[a-z]?)?)\s+(.+)$/i); if (u) return { unit: u[1], house_number: u[2], street: u[3], suburb: sub };
   const n = a.match(/^(\d+[a-z]?(?:-\d+[a-z]?)?)\s+(.+)$/i); return n ? { house_number: n[1], street: n[2], suburb: sub } : { house_number: '', street: a, suburb: sub }; }
-const LSRC: Record<string, string> = { 'Card Drop': 'card_drop', 'Cold Call': 'calls', 'Just Listed': 'just_listed', 'Just Sold': 'just_sold', 'Open Home': 'open_home', Database: 'crm', Referral: 'referral', 'Door Knock': 'door_knock', 'Letterbox Drop': 'card_drop', 'Social Media': 'social', Website: 'website' };
+const LSRC: Record<string, string> = { 'Card Drop': 'card_drop', 'Cold Call': 'calls', 'Just Listed': 'just_listed', 'Just Sold': 'just_sold', 'Open Home': 'open_home', Database: 'crm', Referral: 'referral', 'Door Knock': 'door_knock', 'Letterbox Drop': 'card_drop', 'Social Media': 'social', Website: 'website', 'Previous Buyer': 'previous_buyer', 'Previous Seller': 'previous_seller' };
 // the parts not rebuilt yet open in the current app (js/96-open-link.js), so nothing is lost on the way
 
 // cards stretch so a column shows only whole cards, no gap and no half card at the bottom (Hayden, 13 Dec)

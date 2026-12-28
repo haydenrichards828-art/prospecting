@@ -76,3 +76,10 @@ No page wide `:has()` in the css: Safari rechecks the page on every key.
 - The list button (`tools/next_peek.js`): resting on it shows the list over the page, leaving hides it, pressing keeps it beside the page.
 - A home in Stock: the house on the left with a big photo, its buyers on the right (Hayden turned down buyers in the middle).
 - 29 Dec: the Messages tab is gone (no WhatsApp groups, and an iPhone cannot pass on every text). Scheduled texts and templates are in Settings. Texting happens in the real Messages app.
+
+## People, homes and history (29 Dec)
+- Nothing is left behind when someone becomes a lead: the database adds their list notes, wants, email and call results (`20261229_carry_everything...sql`). Neighbour lists are not called open home lists.
+- Sold for and Sold on are typed in one box (`ui/soldsheet.tsx`), asked when a home moves to Sold. Typed wins over Dignam's list and the government.
+- A changed address: the photo, rooms and maps follow the new home at once (`useNewHome`); their calls and the deal stay with the old one, and the new home's earlier owner's calls never show.
+- History shows Appraised, Listed, Sold and Withdrawn from the deal's own dates (`dealEvents`).
+- Two numbers: each shows its owner's initials, only when it is known whose it is.

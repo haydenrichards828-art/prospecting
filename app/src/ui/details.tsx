@@ -8,7 +8,7 @@ import { fmtPh, telTyped } from '../phone';
 import { B, Foot, In, Pair, Sel, useInPop } from '../next/pop';
 
 export const TYPES: [string, string][] = [['Potential Vendor', 'Seller'], ['Buyer', 'Buyer'], ['Buyer/Vendor', 'Buying and selling'], ['Investor', 'Investor'], ['Past Client', 'Past client'], ['Other', 'Other']];
-export const SOURCES = ['Cold Call', 'Just Listed', 'Just Sold', 'Open Home', 'Database', 'Referral', 'Door Knock', 'Card Drop', 'Social Media', 'Website'];
+export const SOURCES = ['Cold Call', 'Just Listed', 'Just Sold', 'Open Home', 'Database', 'Referral', 'Door Knock', 'Card Drop', 'Social Media', 'Website', 'Previous Buyer', 'Previous Seller'];
 export type Det = { name: string; phone: string; address: string; suburb: string; lead_type: string; source: string };
 
 // the same check the current app makes before a phone number is saved (js/03 phoneProblem)

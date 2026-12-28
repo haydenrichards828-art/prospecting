@@ -58,6 +58,17 @@ Deno.serve(async (req) => {
         if (row.lead_id && b.channel !== "copy") await db.from("lead_notes").insert({ lead_id: row.lead_id, body: `Sent by ${row.channel}: ${row.body ?? ""}`.slice(0, 4000) });
         return json({ ok: true });
       }
+      // what a home sold for and when, typed by hand; and where a deal came from (29 Dec)
+      case "set_sale": {
+        const p = num(b.sold_price), d = typeof b.sold_on === "string" && /^\d{4}-\d{2}-\d{2}$/.test(b.sold_on) ? b.sold_on : null;
+        if (p !== null && (p < 50000 || p > 1e8)) return json({ error: "Type the price like 1.76m or 950k" }, 400);
+        const { data, error } = await db.from("pipeline").update({ sold_price: p, sold_on: d, updated_at: new Date().toISOString() }).eq("property_id", Number(b.property_id)).select("property_id");
+        if (error) throw error; if (!data?.length) return json({ error: "That home isn't in the pipeline" }, 404); return json({ ok: true });
+      }
+      case "set_source": {
+        if (!["calls", "card_drop", "crm", "referral", "open_home", "door_knock", "just_listed", "just_sold", "social", "website", "previous_buyer", "previous_seller", "other"].includes(b.source)) return json({ error: "Unknown source" }, 400);
+        const { error } = await db.from("pipeline").update({ source: b.source, updated_at: new Date().toISOString() }).eq("property_id", Number(b.property_id)); if (error) throw error; return json({ ok: true });
+      }
       case "street_update": { const { data, error } = await db.rpc("street_update", { p_id: Number(b.property_id) }); if (error) throw error; return json({ rows: data }); }
       default: return json({ error: "Unknown action" }, 400);
     }

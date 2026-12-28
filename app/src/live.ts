@@ -88,7 +88,7 @@ export type { Raw };
 const READS = new Set(['list', 'leads', 'drops', 'today', 'callbacks', 'elists', 'overview', 'pipeline']);
 const EDITS = new Set(['set_value', 'set_tags', 'delete_lead', 'delete_pipeline', 'restore_trash', 'houses', 'house', 'blds']);   // these live in the edits function
 const INTEG = new Set(['fu_time', 'building_sales']);   // the integrations function (its list and save go by name: send(x, b, { fn: 'integrations' }))
-const EXTRA = new Set(['street_update', 'referrals', 'save_partner', 'archive_partner', 'save_referral', 'log_send']);   // the extra function (the current app's api2)
+const EXTRA = new Set(['street_update', 'referrals', 'save_partner', 'archive_partner', 'save_referral', 'log_send', 'set_sale', 'set_source']);   // the extra function (the current app's api2)
 const NOTES = new Set(['edit_lead_note', 'add_note', 'upload_url', 'attach', 'unattach', 'files']);   // and these in the notes function
 export const newOp = () => 'v' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
 // an error that means the change never got an answer (no signal, the server briefly down), as opposed to the server saying no

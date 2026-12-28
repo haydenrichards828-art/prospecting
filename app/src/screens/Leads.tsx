@@ -22,7 +22,7 @@ import { handOver } from '../handover';
 import { DetailsForm, TYPES, type Det } from '../ui/details';
 import { NotesPanel } from '../ui/notes';
 import { HistFilter, callExtras, saleExtras, useHistKind } from '../ui/history';
-import { useHome, HistSlot } from './PersonPage';
+import { useNewHome, useHome, HistSlot } from './PersonPage';
 import { Home, roomsOf, HouseShot } from './Calls';
 import stockDemo from '../stock/demo.json';
 import { createPortal } from 'react-dom';
@@ -266,6 +266,7 @@ export function LeadPanel({ l, store, onClose: close, ctx, onOpen, page }: { l: 
     return [...mine.filter(g => !g.n).map(g => ({ at: 'Today', iso: now(), body: g.body, files: g.files })), ...(l.notes || []).map(add)]; };
   // the person page's History: their calls and the office's notes from the home, with their notes (17 Dec)
   const home = useHome(page || narrow ? (pid ?? (next && deal ? deal.property_id : null) ?? (isDemo() ? 900 + l.id : null)) : null, { street_address: l.address, suburb: l.suburb }), [hk, setHk] = useHistKind(), histSlot = useContext(HistSlot);
+  const fresh1 = useNewHome(home, l.address, l.suburb), house = fresh1.moved ? fresh1.row : home;
   const histSec = <Section title="History" aside={<HistFilter k={hk} set={setHk} />}>
         <NotesPanel k={'note:' + l.id} top notes={hk === 'all' || hk === 'notes' ? noteList() : []} extra={[...(hk === 'all' || hk === 'calls' ? callExtras(home) : []), ...(hk === 'all' || hk === 'sales' ? saleExtras(home) : [])]} urls={urls} onAdd={addNote} onEdit={editNote} onDelete={deleteNote} onFiles={addFiles} onRemoveFile={removeFile} /></Section>;
   // phones (25 Dec): the computer's panels one at a time behind a joined bar, the same bar as a call
@@ -281,7 +282,7 @@ export function LeadPanel({ l, store, onClose: close, ctx, onOpen, page }: { l: 
       items={menu.kind === 'stage' ? STAGES.map(([v, label, dot]) => ({ v, label, dot, on: v === (l.stage || 'Lead') })) : [...(narrow ? [{ v: 'edit', label: 'Edit their details' }] : []), { v: 'send', label: 'Send info' }, { v: 'hand', label: 'Hand over to another team' }, { v: 'refer', label: 'Refer to an agent' }]} />}
   </>;
   // the new look (28 Dec): the same person, everything above still does the work, laid out in next/Person.tsx
-  if (next && (page || narrow) && store) { const view = (d?: DealParts) => <NextPerson l={l} store={store} r={r1} home={home} deal={deal} d={d} notes={noteList()} urls={urls} addNote={addNote} editNote={editNote} deleteNote={deleteNote} addFiles={addFiles} removeFile={removeFile}
+  if (next && (page || narrow) && store) { const view = (d?: DealParts) => <NextPerson l={l} store={store} r={r1} home={home} house={house} moved={fresh1.moved} deal={deal} d={d} notes={noteList()} urls={urls} addNote={addNote} editNote={editNote} deleteNote={deleteNote} addFiles={addFiles} removeFile={removeFile}
       dupes={dupes} merge={merge} stage={[stage[1], stage[2]]} openMenu={(at, kind) => setMenu({ at, kind })} pass={pass} editing={editing} setEditing={setEditing} form={<DetailsForm start={draft || det} onSave={saveDet} onCancel={() => { setEditing(false); setDraft(null); }} onDelete={del} />}
       det={det} del={del} ap={ap.t} apTap={apTap} canAppraise={l.role !== 'Buyer' && (!deal || deal.stage === 'appraisal')} followUp={fuLabel} fuDay={fuDay} saveFact={saveFact} buy={buyRaw} matches={dm || matches} fresh={fresh} noToHome={noToHome} sms={r1.phone ? m => smsLink(r1.phone, pitch(r1, m.t)) : undefined}
       noAnswer={noAnswer} notReady={notReady} />;

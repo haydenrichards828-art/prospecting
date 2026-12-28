@@ -33,7 +33,7 @@ import { telTyped } from '../phone';
 import { isNext, setMenu, useNext } from '../next/look';
 import { callFits, countF, useF } from '../next/filter';
 import { Ask, Groups, House, NoteBar, Results, Timeline, homeEvents, openMaps, shortAddr, tint, type RowD } from '../next/parts';
-import { Head, Page, Side } from '../next/Person';
+import { Head, Page, Side, inits } from '../next/Person';
 import { Wrap } from '../next/Bar';
 type Raw = Record<string, any>;
 
@@ -144,7 +144,7 @@ function CallOne({ c, onLead }: { c: Calls; onLead: (id: number) => void }) {
   // phones (25 Dec, Hayden: "still too busy, look at Linear in terms of spacing and visual cohesion"): one blue button on the screen,
   // Call, always in the same place; everything else is one shade with its colour in the icon. 24 between groups, 1 inside them.
   // the new look (28 Dec): the same call, laid out as Hayden shaped it on the test page (next/Person.tsx Page)
-  if (isNext()) { const rows = groupRows(c).rows, dial1 = (n: string, two: boolean) => <a key={n} ref={n === r.phone ? callRef : undefined} className="n-tel" data-two={two ? '' : undefined} href={'tel:' + telOf(n)} onClick={dial}><Icon name="phone" px={18} />{probate ? 'Solicitor ' : ''}{fmtPh(n)}</a>, two2 = !!r.phone2 && !probate;
+  if (isNext()) { const rows = groupRows(c).rows, dial1 = (n: string, two: boolean) => <a key={n} ref={n === r.phone ? callRef : undefined} className="n-tel" data-two={two ? '' : undefined} href={'tel:' + telOf(n)} onClick={dial}><Icon name="phone" px={18} />{probate ? 'Solicitor ' : ''}{fmtPh(n)}{two && (o => o ? <i>{o}</i> : null)(inits(n === r.phone ? r.owner_name : r.owner2_name))}</a>, two2 = !!r.phone2 && !probate;
     const evs = [...(r.callback && r.notes ? [{ key: 'cb', iso: r.last_at || new Date().toISOString(), tone: 'later' as const, label: 'Call back note', when: 'for ' + dayMon(r.callback_at), text: String(r.notes) }] : []), ...homeEvents(r)];
     const menu: MenuItem[] = [{ v: 'text', label: 'Text them', icon: 'msg' }, { v: 'edit', label: 'Edit names and numbers', icon: 'pencil' }, { v: 'area', label: 'Radius list', icon: 'pin' }, { v: 'map', label: 'Google Maps', icon: 'map' }, { v: 'listed', label: 'Listed with us', icon: 'star', line: true }, { v: 'wrong', label: 'Something is wrong', icon: 'warn' }, { v: 'dnc', label: 'Do not call', icon: 'ban', line: true }];
     const pickM = async (v: string) => { setDots(null); if (v === 'text') openText({ name: people(r.owner_name)[0] || '', phone: r.owner_phone || r.phone || '', property_id: r.property_id, call: true }); else if (v === 'edit') setEditC(true); else if (v === 'area') setArea(true); else if (v === 'map') openMaps(r); else if (v === 'listed') { if (await ask('Mark as Listed with Dignam?', 'Yes, listed', r.street_address || undefined)) log('listed'); } else if (v === 'dnc') { if (await ask(`Do not call ${firstName(r.owner_name)} again?`, 'Do not call', r.phone ? fmtPh(r.phone) : undefined)) log('do_not_call'); } else setSheet({ kind: v as 'wrong', id: r.property_id }); };

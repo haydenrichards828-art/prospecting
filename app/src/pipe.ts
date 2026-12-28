@@ -63,7 +63,7 @@ export async function setStage(pid: number, stage: string, ask: (q: string, ok: 
     try { await send('set_stage', { property_id: pid, stage }); toast('Moved to ' + name); loadPipe(); after?.(); } catch (e) { toast("Couldn't move it. " + (e as Error).message); } return; }
   const prev = { ...x }, now = new Date().toISOString();
   const change = { stage, ...(moving ? { [(PST[stage] || [])[2]]: now } : {}), updated_at: now };
-  patchPipe(pid, change); if (moving) buzz(stage);
+  patchPipe(pid, change); if (moving) buzz(stage); if (moving && stage === 'sold') setTimeout(() => dispatchEvent(new CustomEvent('v2sold', { detail: pid })), 250);   // asks what it sold for (ui/soldsheet.tsx)
   later(moving ? 'Moved to ' + name : 'Note saved', async keepalive => { if (isDemo() || x.demo) return;
       const op = 'v' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
       try { await send('set_stage', { property_id: pid, stage }, { keepalive, op }); after?.(); }
@@ -120,5 +120,5 @@ export const ptab = (s: string) => s === 'listed_other' || s === 'no_decision' ?
 // negative choices on the left, positive on the right (Hayden's hard rule; js/03 PNEXT)
 export const PNEXT: Record<string, [string, string][]> = { appraisal: [['lost', 'Lost'], ['listed_other', 'Another agency'], ['no_decision', 'No decision'], ['listed', 'Listed with us']], listed: [['withdrawn', 'Withdrawn'], ['sold', 'Sold']],
   withdrawn: [['listed_other', 'Another agency'], ['listed', 'Relisted']], sold: [], lost: [['appraisal', 'Reopen']], listed_other: [['appraisal', 'Reopen']], no_decision: [['appraisal', 'Reopen']] };
-export const SOURCES: Record<string, string> = { calls: 'Calls', card_drop: 'Card drop', crm: 'Database', referral: 'Referral', open_home: 'Open home', door_knock: 'Door knock', just_listed: 'Just listed', just_sold: 'Just sold', social: 'Social media', website: 'Website', other: 'Other' };
+export const SOURCES: Record<string, string> = { calls: 'Calls', card_drop: 'Card drop', crm: 'Database', referral: 'Referral', open_home: 'Open home', door_knock: 'Door knock', just_listed: 'Just listed', just_sold: 'Just sold', social: 'Social media', website: 'Website', previous_buyer: 'Previous buyer', previous_seller: 'Previous seller', other: 'Other' };
 export function pipeCache() { return start() || []; }

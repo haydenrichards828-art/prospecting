@@ -15,6 +15,7 @@ import { useSales } from './sold';
 import { Board, type Pick } from './screens/Board';
 import { AddHost, openAdd } from './ui/addperson';
 import { TextHost } from './ui/textsheet';
+import { SoldHost } from './ui/soldsheet';
 import { LaterHost, openLater } from './ui/later';
 import { refreshCalls, useCalls } from './calls/store';
 import { Reminders } from './ui/reminders';
@@ -167,6 +168,7 @@ export default function App() {
     <AddHost allTags={[...new Set((leads.data || []).flatMap(x => x.tags || []))].sort()} onOpenLead={toLead}
       onDone={(w, r) => { if (w === 'callback') return refreshCalls(); if (r.demo) leads.put(r.demo as Lead); leads.refresh(); if (w === 'lead') { if (r.id) showAdded(r.id); } else { loadPipe(); if (r.property_id) arrived([`deal-${r.property_id}`]); } }} />
     <RowTools store={leads} scene={paged || searching ? '' : tab} />
+    <SoldHost />
     <TextHost listings={leads.listings} onLater={pid => openLater(pid)} />
     <LaterHost />
     <WorkmailHost /><SmsQRHost />

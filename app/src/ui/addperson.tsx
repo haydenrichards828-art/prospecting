@@ -21,8 +21,8 @@ import { toLead } from '../live';
 export type AddKind = 'callback' | 'lead' | 'appraisal' | 'listed' | 'sold';
 const KINDS: [AddKind, string, string][] = [['callback', 'To call', 'phone'], ['lead', 'Lead', 'lead'], ['appraisal', 'Appraisal', 'appr'], ['listed', 'Listing', 'star'], ['sold', 'Sold', 'tag']];
 export const SUBURBS = ['Austinmer', 'Balgownie', 'Bellambi', 'Bulli', 'Coledale', 'Coniston', 'Corrimal', 'East Corrimal', 'Fairy Meadow', 'Fernhill', 'Gwynneville', 'Keiraville', 'Mangerton', 'Mount Keira', 'Mount Ousley', 'Mount Pleasant', 'Mount Saint Thomas', 'North Wollongong', 'Russell Vale', 'Spring Hill', 'Tarrawanna', 'Thirroul', 'Towradgi', 'West Wollongong', 'Wollongong', 'Wombarra', 'Woonona'];
-const SOURCES: [string, string][] = [['card_drop', 'Card drop'], ['crm', 'Database'], ['referral', 'Referral'], ['open_home', 'Open home'], ['door_knock', 'Door knock'], ['just_listed', 'Just listed'], ['just_sold', 'Just sold'], ['social', 'Social media'], ['website', 'Website'], ['other', 'Other']];
-const LEADSRC: Record<string, string> = { referral: 'Referral', card_drop: 'Card Drop', open_home: 'Open Home', crm: 'Database' };
+const SOURCES: [string, string][] = [['card_drop', 'Card drop'], ['crm', 'Database'], ['referral', 'Referral'], ['open_home', 'Open home'], ['door_knock', 'Door knock'], ['just_listed', 'Just listed'], ['just_sold', 'Just sold'], ['social', 'Social media'], ['website', 'Website'], ['previous_buyer', 'Previous buyer'], ['previous_seller', 'Previous seller'], ['other', 'Other']];
+const LEADSRC: Record<string, string> = { referral: 'Referral', card_drop: 'Card Drop', open_home: 'Open Home', crm: 'Database', previous_buyer: 'Previous Buyer', previous_seller: 'Previous Seller' };
 const FU: [string, number][] = [['Tomorrow', 1], ['3 days', 3], ['1 week', 7], ['1 month', 30]];
 const TF = ['Now', '0–1 month', '1–3 months', '3–6 months', '6–12 months', '12+ months'];
 export function phoneProblem(p: string) { const v = String(p || '').trim(); if (!v) return null;
@@ -93,6 +93,7 @@ export function AddPerson({ kind: k0, side: s0 = 'seller', fill, allTags = [], o
     if (!s) return bad('addr', 'Pick the address from the list, or add the suburb at the end.');
     const body = { house_number: m[1].replace(/\s+/g, ''), street: m[2], suburb: s, owner_name: nm, phone: ph, stage: kind === 'appraisal' ? 'appraisal' : 'listed', source: src || 'other', lead_id: fill?.lead_id || undefined };
     setBusy(true); try { const r = isDemo() ? { property_id: Date.now() } : await send('add_pipeline', body);
+      if (/^previous_/.test(src || '') && r && r.property_id && !isDemo()) await send('set_source', { property_id: r.property_id, source: src });   // add_pipeline only knows the older ones
       const after = kind === 'sold' ? 'sold' : fill?.after; if (after && r && r.property_id && !isDemo()) await send('set_stage', { property_id: r.property_id, stage: after });
       if (kind === 'appraisal' && appt && r && r.property_id && !isDemo()) try { await send('set_appt', { property_id: r.property_id, appt_at: appt }); } catch { /* added; the time can be set later */ }
       onDone(kind, r); toast({ listed: 'Added to Listings', sold: 'Added to Sold' }[kind as 'listed'] || 'Added to Appraisals'); }
@@ -178,7 +179,7 @@ export function addrParts(l: Raw): Raw { let a = String(l.address || '').trim(),
   if (a.includes(',')) { const ps = a.split(','); a = ps[0].trim(); if (!sub) sub = ps.slice(1).join(',').trim(); }
   const u = a.match(/^(?:unit\s*|u\s*)?(\d+[a-z]?)\s*\/\s*(\d+[a-z]?(?:-\d+[a-z]?)?)\s+(.+)$/i); if (u) return { unit: u[1], house_number: u[2], street: u[3], suburb: sub };
   const n = a.match(/^(\d+[a-z]?(?:-\d+[a-z]?)?)\s+(.+)$/i); return n ? { house_number: n[1], street: n[2], suburb: sub } : { house_number: '', street: a, suburb: sub }; }
-export const LSRC: Record<string, string> = { 'Card Drop': 'card_drop', 'Cold Call': 'calls', 'Just Listed': 'just_listed', 'Just Sold': 'just_sold', 'Open Home': 'open_home', Database: 'crm', Referral: 'referral', 'Door Knock': 'door_knock', 'Letterbox Drop': 'card_drop', 'Social Media': 'social', Website: 'website' };
+export const LSRC: Record<string, string> = { 'Card Drop': 'card_drop', 'Cold Call': 'calls', 'Just Listed': 'just_listed', 'Just Sold': 'just_sold', 'Open Home': 'open_home', Database: 'crm', Referral: 'referral', 'Door Knock': 'door_knock', 'Letterbox Drop': 'card_drop', 'Social Media': 'social', Website: 'website', 'Previous Buyer': 'previous_buyer', 'Previous Seller': 'previous_seller' };
 export async function leadToDeal(id: number, l: Raw, stage: string, after: () => void): Promise<boolean> {
   const a = addrParts(l), first = stage === 'appraisal' ? 'appraisal' : 'listed', then = first === stage ? null : stage;
   const where = ({ appraisal: 'Appraisals', listed: 'Listings', sold: 'Sold', listed_other: 'Listed elsewhere' } as Record<string, string>)[stage] || 'Listings';

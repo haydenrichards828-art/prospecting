@@ -36,6 +36,8 @@ export function useSales(on = true): Sale[] | undefined { const [, tick] = useSt
 // the same home: number and street alike, in the same suburb or within 1.5 km (90 Morrison Ave is
 // Coledale here, pinned to the middle of it, and Wombarra there, 1 km on)
 const key = (a: string) => { const m = String(a || '').trim().toLowerCase().match(/^(?:(?:unit|u)?\s*([0-9a-z]+)\s*\/\s*)?([0-9]+[a-z]?(?:\s*-\s*[0-9]+[a-z]?)?)\s+(.+)$/); return m ? `${m[1] || ''}|${m[2].replace(/\s/g, '')}|${nw(m[3]).join(' ')}` : ''; };
+// unit, number and street, for telling two addresses apart
+export const placeKey = key;
 export const inSuburb = (x: Raw, z: Sale) => nw(x.suburb || '').join(' ') === nw(z.s).join(' ');
 const near = (x: Raw, z: Sale) => { if (inSuburb(x, z)) return true; if (!x.lat || !x.lng || !z.la || !z.ln) return false; const dy = (+x.lat - z.la) * 111320, dx = (+x.lng - z.ln) * 111320 * Math.cos(z.la * Math.PI / 180); return Math.hypot(dx, dy) < 1500; };
 export const sameHome = (x: Raw, z: Sale) => { const k = key(x.street_address); return !!k && k === key(z.a) && near(x, z); };
@@ -45,7 +47,7 @@ export type Sold = { d?: string; price?: number; photo?: string; agents?: string
 // a deal in Sold: when it really sold and for how much
 export function soldOf(x: Raw): Sold { const on = x.sold_at ? Date.parse(x.sold_at) : Date.now(), fits = (d: string) => noon(d) > on - 200 * DAY && noon(d) < on + 60 * DAY;
   const z = about(x).filter(q => fits(q.d)).sort((a, b) => Math.abs(noon(a.d) - on) - Math.abs(noon(b.d) - on))[0], gov = x.last_sale_date && fits(String(x.last_sale_date).slice(0, 10)) ? String(x.last_sale_date).slice(0, 10) : undefined;
-  const d = z?.d || gov, price = z?.p || (gov && +x.last_sale_price) || undefined;
+  const d = (x.sold_on && String(x.sold_on).slice(0, 10)) || z?.d || gov, price = +x.sold_price || z?.p || (gov && +x.last_sale_price) || undefined;
   return { d: d || (x.sold_at ? iso(new Date(x.sold_at)) : undefined), price: price || undefined, photo: z?.t, agents: z?.g, sure: !!d }; }
 // a home still in Listings that Dignam's list says has sold
 export function soldAlready(x: Raw): Sale | undefined { if (x.stage !== 'listed') return undefined; const from = x.listed_at ? Date.parse(x.listed_at) - 60 * DAY : 0; return about(x).find(z => noon(z.d) >= from); }

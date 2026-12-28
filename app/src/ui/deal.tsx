@@ -14,6 +14,7 @@ import { isDemo, send, toast, type Raw } from '../live';
 import { setStage, loadPipe, patchPipe, putBack, apptTxt, sydInput, money2, rangeOf, apprNoResult, AGENTS, PNEXT, SOURCES, pipeCache } from '../pipe';
 import { soldOf, useSales, noon, exact } from '../sold';
 import { AreaSheet } from '../calls/area';
+import { openSold } from './soldsheet';
 
 const TZ = 'Australia/Sydney';
 const todayK = () => new Date().toLocaleDateString('en-CA', { timeZone: TZ });
@@ -53,8 +54,8 @@ export function DealBlock({ x, p, onBook, onTheirPrice, onPerson, render }: { re
     t.push({ icon: 'phone', label: only ? 'Last called' : 'Last spoke', value: last ? ago(last) : 'Not yet', tone: q == null || q >= 7 ? 'bad' : undefined });
     if (price) t.push({ icon: 'chart', label: 'Our price', value: price, onClick: apForm });
   } else if (s === 'sold') { const so = soldOf(x), d0 = so.d;   // when the house sold, not the day it was moved here (25 Dec)
-    t.push({ icon: 'tag', label: so.sure ? 'Sold' : 'Moved here', value: d0 ? dayOf(d0 + 'T12:00:00') : sales === undefined ? '' : 'Date not set' });
-    t.push({ icon: 'chart', label: 'Price', value: so.price ? exact(so.price) : sales === undefined ? '' : 'Not public' });
+    t.push({ icon: 'tag', label: so.sure ? 'Sold' : 'Moved here', value: d0 ? dayOf(d0 + 'T12:00:00') : sales === undefined ? '' : 'Date not set', onClick: () => openSold(pid) });
+    t.push({ icon: 'chart', label: 'Price', value: so.price ? exact(so.price) : sales === undefined ? '' : 'Add', tone: so.price || sales === undefined ? undefined : 'add', onClick: () => openSold(pid) });
     const n = d0 && x.listed_at ? Math.round((noon(d0) - Date.parse(x.listed_at)) / 864e5) : -1; if (n >= 0) t.push({ icon: 'star', label: 'On market', value: days(n) });
   } else { const at = x[({ withdrawn: 'withdrawn_at', listed_other: 'listed_other_at', lost: 'lost_at', no_decision: 'no_decision_at' } as Record<string, string>)[s]];
     t.push({ icon: 'x', label: PLAB[s] || s, value: dayOf(at) || 'Date not set' });

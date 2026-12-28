@@ -10,6 +10,7 @@ import { flow, mo, out, useBoth } from '../ui/motion';
 const nothing = () => {};
 import { isDemo, send, type Raw } from '../live';
 import { Home, roomsOf } from './Calls';
+import { placeKey } from '../sold';
 import demo from '../calls/demo.json';
 
 const cache = new Map<number, Raw | null>(), wait = new Map<number, Promise<Raw | null>>();
@@ -26,6 +27,15 @@ export function useHome(pid?: number | null, where?: Raw) {
   useEffect(() => { let gone = false; if (!pid) { setRow(null); return; } if (isDemo()) { setRow(demoRow(pid, where)); return; }
     setRow(cache.get(pid)); loadHome(pid).then(r => { if (!gone) setRow(r); }); return () => { gone = true; }; }, [pid]);   // eslint-disable-line react-hooks/exhaustive-deps
   return row; }
+// Their address was changed to another home (Hayden, 29 Dec: "I want it to be instant"): the house follows the address, while
+// their calls and the deal stay with the home they had. undefined while it's looked up (never the old photo), null when unknown.
+const road = (k: string) => k.split('|').slice(1).join('|');
+export function useNewHome(home: Raw | null | undefined, address?: string | null, suburb?: string | null) {
+  const a = placeKey(address || ''), was = placeKey(home?.street_address || ''), moved = !!home && !!a && !!was && road(a) !== road(was) && !isDemo(), [row, setRow] = useState<Raw | null | undefined>();
+  useEffect(() => { let gone = false; setRow(undefined); if (!moved) return;
+    send('search', { q: [address, suburb].filter(Boolean).join(' ') }).then(r => { const ps = ((r.props || []) as Raw[]).filter(p => p.id && road(placeKey(p.street_address)) === road(a)), hit = ps.find(p => placeKey(p.street_address) === a && (!suburb || String(p.suburb).toLowerCase() === suburb.toLowerCase())) || ps.find(p => placeKey(p.street_address) === a) || (ps.length === 1 ? ps[0] : undefined); return hit ? loadHome(+hit.id) : null; })
+      .catch(() => null).then(x => { if (!gone) setRow(x); }); return () => { gone = true; }; }, [moved, a, suburb]);   // eslint-disable-line react-hooks/exhaustive-deps
+  return { moved, row }; }
 // History goes on the right under the house (Hayden, 17 Dec); the person's side puts it here
 export const HistSlot = createContext<HTMLElement | null>(null);
 export function PersonPage({ pid, where, children, list, at = -1, onGo }: { pid?: number | null; where?: Raw; children: ReactNode; list?: StepItem[]; at?: number; onGo?: (k: number) => void }) {

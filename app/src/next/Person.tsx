@@ -22,7 +22,7 @@ import type { DealParts } from '../ui/deal';
 import type { Lead, Note } from '../data';
 import type { NoteFile } from '../notefiles';
 import { aerial, type LeadStore, type Raw } from '../live';
-import { Ask, FactRows, House, NoteBar, Results, Timeline, copyAddr, homeEvents, noteEvents, openMaps, roleDot, shortAddr, tint, type FactD, type Res } from './parts';
+import { Ask, FactRows, House, NoteBar, Results, Timeline, copyAddr, homeEvents, dealEvents, noteEvents, openMaps, roleDot, shortAddr, tint, type FactD, type Res } from './parts';
 import { flipSide, setPage, useBar, usePeek } from './look';
 
 // who else is in the list, for the list beside them and Next (App.tsx fills it)
@@ -52,15 +52,21 @@ export function Head({ wrap, name, onName, addr, full, also, children, chips }: 
   return <div className="n-bar"><div className="n-nm"><h1>{onName ? <button data-hit="" data-tip="Edit names and numbers" onClick={onName}>{name}</button> : name}</h1>
       {addr && <button data-hit="" className="n-ad" aria-label={`Copy ${full}`} data-tip="Copy the address" onClick={() => copyAddr(full)}>{addr}<Icon name="copy" px={14} /></button>}{also && <div className="n-also">{also}</div>}</div>
     <div className="n-acts" data-wrap={wrap ? '' : undefined}>{children}</div>{chips && <div ref={flow} className="n-chips">{chips}</div>}</div>; }
-export const Numbers = ({ phone }: { phone?: string }) => { const ns = phList(phone || '').slice(0, 2); if (!ns.length) return <span className="n-tel" data-no="">No phone number yet</span>;
-  return <>{ns.map(n => <a key={n} className="n-tel" data-two={ns.length > 1 ? '' : undefined} href={'tel:' + n.replace(/[^\d+]/g, '')}><Icon name="phone" px={18} />{fmtPh(n) || n}</a>)}</>; };
+// whose number is whose, as initials, only with two of them: the home knows (first and second owner); if not, two names with two
+// numbers go in order. Nothing is shown when it isn't known.
+export const inits = (n?: string | null) => { const w = String(n || '').replace(/\(.*?\)/g, '').replace(/\b(mr|mrs|ms|miss|dr)\b\.?/gi, '').trim().split(/\s+/).filter(x => /^[A-Za-z]/.test(x)); return !w.length || /number/i.test(String(n)) ? '' : (w[0][0] + (w.length > 1 ? w[w.length - 1][0] : '')).toUpperCase(); };
+export function whose(ns: string[], name?: string, home?: Raw | null): string[] { if (ns.length < 2) return []; const d = (v: unknown) => String(v || '').replace(/\D/g, '').slice(-9);
+  const ppl = String(name || '').split(/\s*(?:&|\/|,| and )\s*/).filter(Boolean), sur = (ppl[ppl.length - 1] || '').split(/\s+/).slice(1).pop(), inOrder = ppl.length === ns.length ? ppl.map(p => inits(/\s/.test(p) || !sur ? p : `${p} ${sur}`)) : [];
+  return ns.map((n, i) => (home && d(n) === d(home.phone) ? inits(home.owner_name) : home && d(n) === d(home.phone2) ? inits(home.owner2_name) : '') || inOrder[i] || ''); }
+export const Numbers = ({ phone, name, home }: { phone?: string; name?: string; home?: Raw | null }) => { const ns = phList(phone || '').slice(0, 2); if (!ns.length) return <span className="n-tel" data-no="">No phone number yet</span>;
+  const who = whose(ns, name, home); return <>{ns.map((n, i) => <a key={n} className="n-tel" data-two={ns.length > 1 ? '' : undefined} href={'tel:' + n.replace(/[^\d+]/g, '')}><Icon name="phone" px={18} />{fmtPh(n) || n}{who[i] && <i>{who[i]}</i>}</a>)}</>; };
 export const tel1 = (p?: string) => (phList(p || '')[0] || '').replace(/[^\d+]/g, '');
 const RT: Record<string, Res['tone']> = { lost: 'bad', listed_other: 'bad', withdrawn: 'bad', no_decision: 'later', listed: 'win', sold: 'win', appraisal: 'win' };
 const RI: Record<string, string> = { lost: 'x', listed_other: 'x', withdrawn: 'x', no_decision: 'clock', listed: 'house', sold: 'check', appraisal: 'appr' };
 export const dealResults = (d: DealParts, before?: () => void): Res[] => d.acts.map(a => ({ label: a.label, icon: RI[a.v] || a.icon, tone: RT[a.v] || 'win', on: () => { before?.(); a.on(); } }));
 export const dealFacts = (d: DealParts): FactD[] => d.facts.map(f => ({ k: f.label, label: /^Booked/.test(f.label) ? 'Appraisal' : f.label, value: f.tone === 'add' ? undefined : f.value, late: f.tone === 'bad' || undefined, on: f.onClick }));
 
-type P = { l: Lead; store: LeadStore; r: Raw; home?: Raw | null; deal?: Raw; d?: DealParts; notes: Note[]; urls: Record<string, string>; addNote: (b: string) => Promise<boolean>; editNote: (n: Note, b: string) => Promise<boolean>; deleteNote: (n: Note) => void; addFiles: (f: FileList | File[], typed: string, n?: Note) => Promise<boolean>; removeFile: (n: Note, f: NoteFile) => void;
+type P = { l: Lead; store: LeadStore; r: Raw; home?: Raw | null; house?: Raw | null; moved?: boolean; deal?: Raw; d?: DealParts; notes: Note[]; urls: Record<string, string>; addNote: (b: string) => Promise<boolean>; editNote: (n: Note, b: string) => Promise<boolean>; deleteNote: (n: Note) => void; addFiles: (f: FileList | File[], typed: string, n?: Note) => Promise<boolean>; removeFile: (n: Note, f: NoteFile) => void;
   dupes: Raw[]; merge: (d: Raw) => void; stage: [string, string]; openMenu: (at: HTMLElement, kind: 'stage' | 'tag' | 'fu' | 'appt') => void; pass: (v: string) => void; editing: boolean; setEditing: (v: boolean) => void; form: ReactNode; det: { source: string }; del: () => void;
   ap: string; apTap: (at: HTMLElement) => void; canAppraise: boolean; followUp?: string; fuDay?: string; saveFact: (f: Raw, demo: Raw) => void; buy: BuyRaw; matches: Match[]; fresh: number[]; noToHome: (m: Match) => void; sms?: (m: Match) => string; noAnswer: (more: string) => Promise<boolean>; notReady: (day: string | null) => void };
 type M = { at: HTMLElement; k: 'dots' | 'send' | 'gone' | 'ready' | 'src' | 'tf' | 'beds' | 'homes' };
@@ -68,7 +74,7 @@ const TF: Record<string, string> = { '0–1 month': '0 to 1 month', '1–3 month
 const money = (v: string) => { const n = readMoney(v); return n !== null && Number.isNaN(n) ? undefined : n; };
 
 export function NextPerson(p: P) {
-  const { l, r, store, home, deal, d } = p, [menu, setMenu] = useState<M | null>(null), [draft, setDraft] = useDraft('note:' + l.id), [busy, setBusy] = useState(false), [area, setArea] = useState(false), [wants, setWants] = useState(false), [askNode, ask] = useAsk(), narrow = useNarrow(), list = useContext(NextList), step = useContext(StepCtx);
+  const { l, r, store, home, deal, d, house, moved } = p, [menu, setMenu] = useState<M | null>(null), [draft, setDraft] = useDraft('note:' + l.id), [busy, setBusy] = useState(false), [area, setArea] = useState(false), [wants, setWants] = useState(false), [askNode, ask] = useAsk(), narrow = useNarrow(), list = useContext(NextList), step = useContext(StepCtx);
   const full = [l.address, l.suburb].filter(Boolean).join(', '), pid = (r.property_id ?? deal?.property_id) as number | undefined, phone = (r.phone as string) || l.phone, tel = tel1(phone), first = l.name.split(/\s*(?:&| and )\s*/)[0].split(' ')[0];
   const go = list ? { i: list.at, n: list.items.length, onGo: list.onGo } : step;
   async function save(then?: () => void) { const b = draft.trim(); if (b && !busy) { setBusy(true); setDraft(''); if (!(await p.addNote(b))) setDraft(b); setBusy(false); } then?.(); }
@@ -100,7 +106,7 @@ export function NextPerson(p: P) {
     beds: [1, 2, 3, 4, 5, 6].map(n => ({ v: String(n), label: `${n} or more`, on: b?.beds === n })).concat(b?.beds ? [{ v: '', label: 'Any', on: false }] : []) };
   async function choose(v: string) { const m = menu!; setMenu(null);
     if (m.k === 'ready') return p.notReady(v ? dayKey(+v) : null); if (m.k === 'src') return p.saveFact({ source: v }, {}); if (m.k === 'tf') return p.saveFact({ timeframe: v }, { timeframe: TF[v] || v }); if (m.k === 'beds') return setBuy({ beds: v ? +v : undefined });
-    if (v === 'area') setArea(true); else if (v === 'id4') openId4me(full); else if (v === 'map') openMaps(home || { street_address: l.address, suburb: l.suburb }); else if (v === 'dnc') { if (await ask(`Do not call ${first} again?`, 'Do not call', phone || undefined)) moveTo(store, [l], 'Do Not Contact', true); }
+    if (v === 'area') setArea(true); else if (v === 'id4') openId4me(full); else if (v === 'map') openMaps(house || { street_address: l.address, suburb: l.suburb }); else if (v === 'dnc') { if (await ask(`Do not call ${first} again?`, 'Do not call', phone || undefined)) moveTo(store, [l], 'Do Not Contact', true); }
     else if (v === 'del') { if (await ask(`Delete ${l.name}?`, 'Delete', [l.address, l.suburb].filter(Boolean).join(', ') || undefined)) p.del(); } else p.pass(v); }
   const asks = <>{((deal?.stage === 'appraisal' && !deal.appraised_on && done) || p.ap === 'Add details') && <Ask label="Add" go={() => d ? d.form() : p.apTap(document.body)}>How did the appraisal go?</Ask>}{p.dupes.map(x => <Ask key={x.id} label="Merge" go={() => p.merge(x)}><i>{x.why}</i> {x.name}</Ask>)}</>;
   const res = <Results items={results} />, side = list && list.items.length > 1 ? <Side rows={list.items.map((x, i) => ({ k: i, name: x.name, group: x.group, on: i === list.at, go: () => list.onGo(i) }))} /> : undefined;
@@ -109,18 +115,18 @@ export function NextPerson(p: P) {
       head={<Head wrap={phList(phone || '').length > 1} name={l.name} onName={() => p.setEditing(true)} addr={[l.address && shortAddr(l.address), l.suburb].filter(Boolean).join(', ')} full={full} chips={<><button aria-haspopup="menu" aria-label={`Stage: ${p.stage[0]}. Change`} onClick={e => p.openMenu(e.currentTarget, 'stage')} className="n-chip"><i style={{ background: p.stage[1] }} />{p.stage[0]}</button>
           <button className="n-chip" aria-haspopup="dialog" aria-label={`${role}. Change`} onClick={e => p.openMenu(e.currentTarget, 'tag')}><i style={{ background: roleDot(role) }} />{role}</button>{(l.tags || []).map(t => <button key={t} className="n-chip" aria-label={`Tag ${t}. Change tags`} onClick={e => p.openMenu(e.currentTarget, 'tag')}><i style={{ background: tint('win') }} />{t}</button>)}
           <button data-add="" aria-haspopup="dialog" aria-label="Add a tag" onClick={e => p.openMenu(e.currentTarget, 'tag')}><Icon name="plus" px={14} />Tag</button></>}>
-        <Numbers phone={phone} /><button className="n-q" data-dots="" aria-label="More" data-tip="More" aria-haspopup="menu" onClick={e => setMenu({ at: e.currentTarget, k: 'dots' })}><Icon name="more" px={16} /></button>
+        <Numbers phone={phone} name={l.name} home={home} /><button className="n-q" data-dots="" aria-label="More" data-tip="More" aria-haspopup="menu" onClick={e => setMenu({ at: e.currentTarget, k: 'dots' })}><Icon name="more" px={16} /></button>
         <a className="n-q" href={tel ? 'sms:' + tel : undefined} aria-disabled={!tel || undefined} onClick={tel ? undefined : () => p.pass('send')}>Text</a>{go && go.n > 1 && <button className="n-q" disabled={go.i >= go.n - 1} data-tip="Next (J)" onClick={() => go.onGo(go.i + 1)}>Next</button>}</Head>}
-      body={<Timeline evs={[...noteEvents(p.notes), ...homeEvents(home)]} urls={p.urls} onEdit={p.editNote} onDelete={p.deleteNote} onFiles={files} onRemoveFile={p.removeFile} />}
+      body={<Timeline evs={[...noteEvents(p.notes), ...dealEvents(deal), ...homeEvents(home).map(e => moved && e.key[0] === 's' && home?.street_address ? { ...e, text: [shortAddr(home.street_address), e.text].filter(Boolean).join(' · ') } : e)]} urls={p.urls} onEdit={p.editNote} onDelete={p.deleteNote} onFiles={files} onRemoveFile={p.removeFile} />}
       note={<NoteBar value={draft} onChange={setDraft} onSave={() => save()} onFiles={files} />}
-      info={<House r={home} photo={l.photo} rooms={home ? roomsOf(home) : []}><FactRows items={facts} />
+      info={<House r={house} photo={moved ? undefined : l.photo} rooms={house ? roomsOf(house) : []}><FactRows items={facts} />
         {sells && <section><h2>Selling</h2><FactRows items={selling} /></section>}{buys && <section><h2>Buying</h2><FactRows items={buying} /></section>}
         <div className="n-tasks"><LeadTasks address={full} property_id={pid ?? null} /></div></House>} />
     {menu && menu.k !== 'homes' && <Menu key={menu.k} at={menu.at} items={items[menu.k]} onClose={() => setMenu(null)} onPick={choose} />}
     {menu?.k === 'homes' && <Homes at={menu.at} list={p.matches} fresh={p.fresh} who={first} sms={p.sms} onNo={p.noToHome} onClose={() => setMenu(null)} />}
     {p.editing && <Sheet title="Edit details" onClose={() => p.setEditing(false)}>{p.form}</Sheet>}
     {wants && <Sheet title="What they want to buy" onClose={() => setWants(false)}><BuyEdit value={p.buy} onCancel={() => setWants(false)} onSave={x => { setWants(false); p.saveFact({ buy: x }, { wants: Object.keys(x).length ? 'Edited' : undefined }); }} /></Sheet>}
-    {area && pid && <AreaSheet pid={pid} onClose={() => setArea(false)} />}{askNode}</>;
+    {area && pid && <AreaSheet pid={(house?.property_id as number) || pid} onClose={() => setArea(false)} />}{askNode}</>;
 }
 // the homes that fit them, opened from the Matches row: a photo and the price; press one to open it, text it, or say it's not for them
 function Homes({ at, list, fresh, who, sms, onNo, onClose }: { at: HTMLElement; list: Match[]; fresh: number[]; who: string; sms?: (m: Match) => string; onNo: (m: Match) => void; onClose: () => void }) { const [op, setOp] = useState<number | null>(null);
@@ -136,9 +142,9 @@ export function NextDeal({ x, d, name, phone, menu, onMenu, home }: { x: Raw; d:
   return <>{narrow && step && step.n > 1 && <InBar><BarButton icon="upc" label="Previous person" disabled={step.i <= 0} onClick={() => step.onGo(step.i - 1)} /><BarButton icon="down" label="Next person" disabled={step.i >= step.n - 1} onClick={() => step.onGo(step.i + 1)} /></InBar>}{narrow && <InFoot><div className="n">{res}</div></InFoot>}
     <Page k={x.property_id} side={list && list.items.length > 1 ? <Side rows={list.items.map((y, i) => ({ k: i, name: y.name, group: y.group, on: i === list.at, go: () => list.onGo(i) }))} /> : undefined} results={narrow ? undefined : res}
       asks={x.stage === 'appraisal' && !x.appraised_on && x.appt_at && Date.parse(x.appt_at) < Date.now() ? <Ask label="Add" go={d.form}>How did the appraisal go?</Ask> : undefined}
-      head={<Head wrap={phList(phone || '').length > 1} name={name} addr={[x.street_address && shortAddr(x.street_address), x.suburb].filter(Boolean).join(', ')} full={full}><Numbers phone={phone} /><button className="n-q" data-dots="" aria-label="More" aria-haspopup="menu" onClick={e => setAt(e.currentTarget)}><Icon name="more" px={16} /></button>
+      head={<Head wrap={phList(phone || '').length > 1} name={name} addr={[x.street_address && shortAddr(x.street_address), x.suburb].filter(Boolean).join(', ')} full={full}><Numbers phone={phone} name={name} home={home} /><button className="n-q" data-dots="" aria-label="More" aria-haspopup="menu" onClick={e => setAt(e.currentTarget)}><Icon name="more" px={16} /></button>
         {tel && <a className="n-q" href={'sms:' + tel}>Text</a>}{go && go.n > 1 && <button className="n-q" disabled={go.i >= go.n - 1} onClick={() => go.onGo(go.i + 1)}>Next</button>}</Head>}
-      body={<Timeline evs={[...(x.notes ? [{ key: 'x', iso: null, tone: 'lead' as const, label: 'Note', when: '', text: String(x.notes) }] : []), ...homeEvents(home)]} />}
+      body={<Timeline evs={[...(x.notes ? [{ key: 'x', iso: null, tone: 'lead' as const, label: 'Note', when: '', text: String(x.notes) }] : []), ...dealEvents(x), ...homeEvents(home)]} />}
       info={<House r={home} photo={aerial(x)} rooms={home ? roomsOf(home) : []}><FactRows items={facts} /><div className="n-tasks"><LeadTasks address={full} property_id={x.property_id ?? null} /></div></House>} />
     {at && <Menu at={at} items={[...menu.filter(m => m.v !== 'del'), { v: 'area', label: 'Radius list' }, { v: 'map', label: 'Google Maps' }, ...menu.filter(m => m.v === 'del')]} onClose={() => setAt(null)} onPick={v => { setAt(null); if (v === 'area') setArea(true); else if (v === 'map') openMaps(home || x); else onMenu(v); }} />}
     {area && <AreaSheet pid={x.property_id} onClose={() => setArea(false)} />}</>;

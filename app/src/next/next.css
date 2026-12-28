@@ -188,3 +188,5 @@
 @container (max-width: 500px) { .n-by > a[data-tel] { width: 40px; padding: 0 !important; } }
 @media (hover: hover) { .n-by > button:not(.n-hit) { opacity: 0; } .n-by:hover > button:not(.n-hit), .n-by > button:focus-visible { opacity: 1; } }
 @media (max-width: 700px) { .n-by > :is(a, button):not(.n-hit) { height: 44px; min-width: 44px; } .n-by > a[data-tel] { width: 44px; } }
+/* whose number it is, beside it (Hayden, 29 Dec) */
+.n-tel i { font-style: normal; font-weight: 500; opacity: .75; }

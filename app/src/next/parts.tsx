@@ -1,5 +1,7 @@
 // The shared pieces of the new screens (28 Dec): list rows, groups, the timeline, the notes bar, results, facts and the
 // house side. Look and sizes are in next.css; what each one does is the live app's own code, handed in.
+import { exact, soldOf } from '../sold';
+import { shortAddr } from '../calls/openhomes';
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { Icon, Menu } from '../ui/parts';
 import { Files, pick, withPhones } from '../ui/notes';
@@ -64,10 +66,18 @@ export function homeEvents(r?: Raw | null): Ev[] { if (!r) return [];
   const sold = sales(r).map((x, i): Ev => { const d = x.d ? String(x.d).slice(0, 10) + 'T12:00:00Z' : null, price = /^\$/.test(x.val);
     return { key: 's' + i, iso: d, tone: x.warn ? 'later' : 'win', label: price ? `${x.lab} for ${x.val}` : x.lab, when: d ? monShort(d) + ago(d) : 'No date', text: price ? undefined : x.val || undefined, dim: true, sub: [x.gain, x.agency].filter(Boolean).join(' · ') || undefined, up: x.gain.startsWith('+'), down: x.gain.startsWith('−') }; });
   return [...calls, ...sold]; }
+// what happened to the deal, from its own dates, so it is there the moment it changes (Hayden, 29 Dec)
+export function dealEvents(x?: Raw): Ev[] { if (!x) return []; const so = x.stage === 'sold' ? soldOf(x) : null, where = [x.street_address && shortAddr(x.street_address), x.suburb].filter(Boolean).join(', ');
+  const ev = (key: string, at: unknown, label: string, tone: Tone, text = where): Ev[] => { if (!at) return []; const d = String(at), iso = d.length === 10 ? d + 'T12:00:00' : d; return isNaN(Date.parse(iso)) || Date.parse(iso) > Date.now() + 864e5 ? [] : [{ key: 'd' + key, iso, tone, label, when: dayWord(iso), text: text || undefined, dim: true }]; };
+  const low = +(x.appr_low || 0), high = +(x.appr_high || 0), our = low || high ? (low && high && low !== high ? exact(low) + ' to ' + exact(high) : exact(high || low)) : '';
+  return [...(x.appraised_on ? ev('ap', x.appraised_on, our ? `Appraised at ${our}` : 'Appraised', 'win') : []), ...ev('li', x.listed_at, 'Listed', 'win'), ...(so ? ev('so', so.d, so.price ? `Sold for ${exact(so.price)}` : 'Sold', 'win') : []),
+    ...(x.stage === 'withdrawn' ? ev('wd', x.withdrawn_at, 'Withdrawn', 'bad') : x.stage === 'listed_other' ? ev('lo', x.listed_other_at, 'Listed with another agency', 'bad') : x.stage === 'lost' ? ev('lt', x.lost_at, 'Lost', 'bad') : [])]; }
 const at0 = (e: Ev) => e.iso ? Date.parse(e.iso) || 0 : 0;
 // a note with only a short date ("29 Nov", the demo) is put in this year, or last year if that's still to come
 export const noteIso = (n: Note) => { if (n.iso) return n.iso; const y = new Date().getFullYear(), d = Date.parse(`${n.at} ${y}`); return new Date(isNaN(d) ? Date.now() : d > Date.now() + 864e5 ? Date.parse(`${n.at} ${y - 1}`) : d).toISOString(); };
 export function noteEvents(ns: Note[]): Ev[] { return ns.map((n, i) => { const na = /^no answer\b[.,:]?\s*/i.exec(n.body), iso = noteIso(n), rest = na ? n.body.slice(na[0].length) : n.body;
+  const mv = /^Moved from /.test(n.body), st = /^Status: (.+)$/.exec(n.body);   // written by the database (20261229c_lead_history.sql)
+  if (mv || st) return { key: 'n' + (n.id ?? 'x' + i), iso, tone: mv ? 'lead' : /^(Not ready|Do not)/.test(st![1]) ? 'bad' : 'win', label: mv ? 'Moved' : st![1], when: n.iso ? dayWord(iso) : n.at, text: mv ? n.body.slice(6).replace(/^from/, 'From') : undefined, n, tip: onDay(n.iso) || undefined };
   return { key: 'n' + (n.files?.[0]?.path && n.id == null ? n.files[0].path : n.id ?? 'x' + i), iso, tone: na ? 'nothing' : 'lead', label: na ? 'No answer' : 'Note', when: /^(today|yesterday)$/i.test(n.at) ? n.at : n.iso ? dayWord(iso) : n.at, text: rest || undefined, n, tip: onDay(n.iso) || undefined }; }); }
 const FIRST = 14;
 export function Timeline({ evs, urls = {}, onEdit, onDelete, onFiles, onRemoveFile }: { evs: Ev[]; urls?: Record<string, string>; onEdit?: (n: Note, body: string) => Promise<boolean>; onDelete?: (n: Note) => void; onFiles?: (f: FileList | File[], typed: string, n?: Note) => void; onRemoveFile?: (n: Note, f: NoteFile) => void }) {
