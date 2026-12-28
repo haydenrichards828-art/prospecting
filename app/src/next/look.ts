@@ -9,8 +9,11 @@ export function setNext(v: boolean) { on = v; try { localStorage.setItem(K, v ? 
 export function useNext() { const [, tick] = useState(0); useEffect(() => { const f = () => tick(n => n + 1); subs.add(f); return () => { subs.delete(f); }; }, []); return on; }
 
 // what the top bar's two buttons open: the list menu behind the title, and the list beside the person
-const L = 'dp_nlist'; const st = { menu: false, side: false }; try { st.side = localStorage.getItem(L) === '1'; } catch { /* private */ }
+const L = 'dp_nlist'; const st = { menu: false, side: false, page: 0 };   // page: someone is open; 2 when there is a list to show beside them
+ try { st.side = localStorage.getItem(L) === '1'; } catch { /* private */ }
 const s2 = new Set<() => void>(), ping = () => s2.forEach(f => f());
 export const setMenu = (v: boolean) => { if (st.menu !== v) { st.menu = v; ping(); } };
-export const flipSide = () => { st.side = !st.side; try { localStorage.setItem(L, st.side ? '1' : '0'); } catch { /* private */ } ping(); };
+export const setPage = (v: number) => { if (st.page !== v) { st.page = v; ping(); } };
+// the menu and the list share one spot, never both (Hayden, 28 Dec): with the menu open, this shows the list in its place
+export const flipSide = () => { st.side = st.menu || !st.side; st.menu = false; try { localStorage.setItem(L, st.side ? '1' : '0'); } catch { /* private */ } ping(); };
 export function useBar() { const [, tick] = useState(0); useEffect(() => { const f = () => tick(n => n + 1); s2.add(f); return () => { s2.delete(f); }; }, []); return st; }

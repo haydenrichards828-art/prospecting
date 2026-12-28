@@ -1,6 +1,6 @@
 // The person page's new layout (28 Dec): who and the call across the top, what happened in the middle, notes and results along
 // the bottom, the house and the facts on the right. screens/Leads.tsx LeadPanel and Pipeline.tsx DealPanel still do all the work.
-import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { Icon, Menu, Sheet, StepCtx, useAsk, useNarrow, type MenuItem } from '../ui/parts';
 import { BarButton, InBar, InFoot } from '../ui/phone';
 import { Anchored } from '../ui/float';
@@ -23,7 +23,7 @@ import type { Lead, Note } from '../data';
 import type { NoteFile } from '../notefiles';
 import { aerial, type LeadStore, type Raw } from '../live';
 import { Ask, FactRows, House, NoteBar, Results, Timeline, copyAddr, homeEvents, noteEvents, openMaps, roleDot, shortAddr, tint, type FactD, type Res } from './parts';
-import { flipSide, useBar } from './look';
+import { flipSide, setPage, useBar } from './look';
 
 // who else is in the list, for the list beside them and Next (App.tsx fills it)
 export type StepItem = { name: string; sub?: string; group?: string; late?: boolean };
@@ -44,7 +44,8 @@ export function Side({ rows }: { rows: SideRow[] }) { const box = useRef<HTMLDiv
 export function Page({ side, head, asks, body, note, results, info, k }: { k: string | number; side?: ReactNode; head: ReactNode; asks?: ReactNode; body: ReactNode; note?: ReactNode; results?: ReactNode; info: ReactNode }) {
   const bar = useBar(), narrow = useNarrow(), hist = useRef<HTMLDivElement>(null);
   useEffect(() => { hist.current?.scrollTo(0, 0); }, [k]);
-  return <div className="n n-page" data-person="" data-side={side && bar.side && !narrow ? '' : undefined}>{!narrow && (side || <nav className="n-side" />)}
+  const page = narrow ? 0 : side ? 2 : 1; useLayoutEffect(() => { setPage(page); return () => setPage(0); }, [page]);
+  return <div className="n n-page" data-person="" data-side={!narrow && (bar.menu || (side && bar.side)) ? '' : undefined}>{!narrow && (side || <nav className="n-side" />)}
     <div className="n-mid">{head}<div ref={hist} className="n-hist">{asks}{body}</div>{note}</div>{info}{results}</div>; }
 // name, address, the number, and the few buttons beside it
 export function Head({ wrap, name, onName, addr, full, also, children, chips }: { wrap?: boolean; name: ReactNode; onName?: () => void; addr: string; full: string; also?: string; children: ReactNode; chips?: ReactNode }) {

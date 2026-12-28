@@ -42,6 +42,9 @@ Photo, name over short address, first tag and "+N", their note over when you las
 ## A person or a call
 Who, the number, dots, Text or iD4me, Next or Skip. Tags. Anything that needs an answer ("How did the appraisal go?", a duplicate). History. Notes. Results. On the right: photo with the other photo in its corner, rooms, then facts.
 
+## The menu and the list
+They share one 240 column and are never side by side (Hayden, 28 Dec). With the list showing, the title's menu fades in over it. With neither, the menu slides in with the column. The list button swaps back to the list. The side bar has no Pipeline pop up in the new look: with icons only, Pipeline opens the list you were last on, and a second press opens the board.
+
 ## Checks
 - `tools/next_requests.js`: 38 jobs done in both looks send the same thing
 - `tools/next_check.js`: lists, menus, filters, keys, dragging, folding, phone

@@ -198,9 +198,9 @@ export const MiniToggle = () => { const { mini, real, setMini } = useContext(Min
 // shut / onToggle: a parent with sub pages (Pipeline) gets an arrow that folds them away
 // fly: with the sidebar on icons only, hovering this shows its sub pages beside it (Hayden, 14 Dec: Leads, Appraisals and
 // Listings must still be one move away)
-export const NavItem = ({ icon, label, on, sub, onClick, shut, onToggle, count, fly }: { icon?: string; label: string; on?: boolean; sub?: boolean; onClick?: () => void; shut?: boolean; onToggle?: () => void; count?: number; fly?: { icon?: string; label: string; on?: boolean; onClick: () => void }[] }) => {
+export const NavItem = ({ icon, label, on, sub, onClick, shut, onToggle, count, fly, kidOn, onMini }: { icon?: string; kidOn?: boolean; onMini?: () => void; label: string; on?: boolean; sub?: boolean; onClick?: () => void; shut?: boolean; onToggle?: () => void; count?: number; fly?: { icon?: string; label: string; on?: boolean; onClick: () => void }[] }) => {
   const { mini } = useContext(Mini); if (mini && sub) return null;
-  const btn = <NavBtn icon={icon} label={label} on={on || (mini && !!fly?.some(x => x.on))} sub={sub} onClick={onClick} shut={shut} onToggle={onToggle} count={count} mini={mini} tip={!(mini && fly)} />;
+  const btn = <NavBtn icon={icon} label={label} on={on || (mini && (kidOn || !!fly?.some(x => x.on)))} sub={sub} onClick={mini && onMini ? onMini : onClick} shut={shut} onToggle={onToggle} count={count} mini={mini} tip={!(mini && fly)} />;
   if (!fly) return btn;
   // the safe triangle (base.css .fly::before) runs from the pointer to the sub pages, so it follows the pointer over the parent
   const aim = (e: RPointerEvent<HTMLDivElement>) => { const fl = e.currentTarget.lastElementChild as HTMLElement | null; if (!fl || fl.contains(e.target as Node)) return;
