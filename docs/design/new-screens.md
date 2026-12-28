@@ -74,3 +74,4 @@ No page wide `:has()` in the css: Safari rechecks the page on every key.
 - Top bar, every screen: the name on the left; filter, search, add on the right, always in that order and in the same spots. A screen without a filter leaves its spot empty. Start calling sits left of them.
 - Call sheet around an address: the address is the title, a dark map, room around it, one slider, no zoning. `calls/area.tsx`
 - The list button (`tools/next_peek.js`): resting on it shows the list over the page, leaving hides it, pressing keeps it beside the page.
+- A home in Stock: the house on the left with a big photo, its buyers on the right (Hayden turned down buyers in the middle).

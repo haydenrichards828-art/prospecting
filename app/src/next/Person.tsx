@@ -41,11 +41,11 @@ export function Side({ rows }: { rows: SideRow[] }) { const box = useRef<HTMLDiv
     return <div key={r.k}>{head && <button className="n-gh" aria-expanded={!no} onClick={() => setShut({ ...shut, [r.group!]: !no })}>{r.group}<span><Icon name="down" px={16} /></span></button>}
       {(!no || r.on) && <button className="n-sr" data-done={r.done ? '' : undefined} aria-current={r.on ? 'true' : undefined} onClick={r.go}><b>{r.name}</b>{r.end && <i>{r.end}</i>}</button>}</div>; })}</div></nav>; }
 // the page itself: every person, home or call fills the same places
-export function Page({ side, head, asks, body, note, results, info, k, flush }: { flush?: boolean; k: string | number; side?: ReactNode; head: ReactNode; asks?: ReactNode; body: ReactNode; note?: ReactNode; results?: ReactNode; info: ReactNode }) {
+export function Page({ side, head, asks, body, note, results, info, k, flush, swap }: { swap?: boolean; flush?: boolean; k: string | number; side?: ReactNode; head: ReactNode; asks?: ReactNode; body: ReactNode; note?: ReactNode; results?: ReactNode; info: ReactNode }) {
   const bar = useBar(), narrow = useNarrow(), hist = useRef<HTMLDivElement>(null);
   useEffect(() => { hist.current?.scrollTo(0, 0); }, [k]);
   const page = narrow ? 0 : side ? 2 : 1; useLayoutEffect(() => { setPage(page); return () => setPage(0); }, [page]); usePeek(page === 2);
-  return <div className="n n-page" data-person="" data-peek={page === 2 && bar.peek ? '' : undefined} data-side={!narrow && (bar.menu || (side && bar.side)) ? '' : undefined}>{!narrow && (side || <nav className="n-side" />)}
+  return <div className="n n-page" data-person="" data-swap={swap ? '' : undefined} data-peek={page === 2 && bar.peek ? '' : undefined} data-side={!narrow && (bar.menu || (side && bar.side)) ? '' : undefined}>{!narrow && (side || <nav className="n-side" />)}
     <div className="n-mid" data-flush={flush ? '' : undefined}>{head}<div ref={hist} className="n-hist" data-flush={flush ? '' : undefined}>{asks}{body}</div>{note}</div>{info}{results}</div>; }
 // name, address, the number, and the few buttons beside it
 export function Head({ wrap, name, onName, addr, full, also, children, chips }: { wrap?: boolean; name: ReactNode; onName?: () => void; addr: string; full: string; also?: ReactNode; children: ReactNode; chips?: ReactNode }) {

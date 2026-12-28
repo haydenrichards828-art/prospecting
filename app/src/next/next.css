@@ -157,7 +157,7 @@
 .n-say { flex: none; background: var(--p-n1); } .n-say button { display: flex; align-items: center; justify-content: space-between; width: 100%; height: 48px; padding: 0 20px; color: var(--p-text2); } .n-say button:hover { background: var(--p-n2); color: var(--p-text1); } .n-say svg { rotate: 180deg; transition: rotate .2s cubic-bezier(.25,.46,.45,.94); } .n-say [aria-expanded="true"] svg { rotate: 0deg; } .n-say p { margin: 0; padding: 0 20px 16px; max-width: 680px; line-height: 22px; overflow-wrap: anywhere; }
 .n-sw b { position: absolute; inset: 0; display: grid; place-items: center; background: var(--p-shade); color: var(--p-onColour); font-weight: 600; } .n-ag { width: 20px; height: 20px; object-fit: cover; flex: none; }
 .n-abt p { margin: 0; line-height: 22px; color: var(--p-text2); white-space: pre-line; overflow-wrap: anywhere; } .n-abt p button { margin-left: 4px; font-weight: 600; color: var(--p-text1); }
-@container (max-width: 620px) { .n-by s { display: none; } .n-by > a[data-tel] { width: 48px; padding: 0; } .n-by em { display: block; margin: 0; } }
+@container (max-width: 500px) { .n-by s { display: none; } .n-by > a[data-tel] { width: 48px; padding: 0; } .n-by em { display: block; margin: 0; } }
 @media (max-width: 700px) { .n-by { min-height: 64px; } .n-by > div { padding: 10px 12px 10px 16px; line-height: 22px; } .n-say button { height: 52px; padding: 0 16px; } .n-say p { padding: 0 16px 16px; } }
 /* two numbers: the buttons take their own line when they can't sit beside the name, and never run under the photo */
 .n-acts[data-wrap] { min-width: min-content; }
@@ -175,3 +175,9 @@
 /* the list on hover: the same reveal from the left, over the page instead of beside it */
 @media (min-width: 701px) { .n-page:not([data-side]) .n-side { width: 0; z-index: 4; transition: width .22s cubic-bezier(.25,.46,.45,.94), visibility 0s .22s; }
   .n-page[data-peek] .n-side { width: 240px; z-index: 4; box-sizing: border-box; visibility: visible; border-right: 1px solid var(--p-n3); box-shadow: 10px 0 28px var(--p-shade); transition: width .22s cubic-bezier(.25,.46,.45,.94), visibility 0s; } }
+/* a home in Stock: the house on the left, its buyers on the right */
+@media (min-width: 701px) { .n-page[data-swap] { grid-template: "side info mid" minmax(0, 1fr) / 0 minmax(0, 1fr) clamp(380px, 42%, 560px); } .n-page[data-swap][data-side] { grid-template-columns: 240px minmax(0, 1fr) clamp(340px, 40%, 560px); }
+  .n-page[data-swap] .n-info { border-left: 0; container-type: inline-size; overflow: auto; scrollbar-width: thin; } .n-page[data-swap] .n-mid { border-left: 1px solid var(--p-n3); }
+  .n-page[data-swap] .n-bar { border-bottom: 0; flex-wrap: nowrap; } .n-page[data-swap] .n-nm { flex: 1 1 150px; } .n-page[data-swap] .n-acts { flex: 0 1 auto; flex-wrap: nowrap; } .n-page[data-swap] .n-acts .n-q { flex: none; }
+  .n-page[data-swap] .n-pic { aspect-ratio: auto; height: clamp(220px, 46vh, 520px); } .n-page[data-swap] .n-sw { width: 144px; height: 96px; } .n-page[data-swap] .n-rooms, .n-page[data-swap] .n-below { padding-inline: 20px; }
+  .n-page[data-swap] .n-below { flex: none; overflow: visible; } }
