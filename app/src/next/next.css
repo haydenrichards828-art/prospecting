@@ -31,10 +31,12 @@
 .n-wrap > .n-main { flex: 1; min-height: 0; }
 .n-pk { display: flex; flex-direction: column; flex: none; width: 240px; background: var(--p-bg); border-right: 1px solid var(--p-n3); animation: n-in .18s cubic-bezier(.25,.46,.45,.94); }
 @keyframes n-in { from { opacity: 0; transform: translateX(-16px); } }
-/* someone is open: the menu takes the list's column, fading over the list or sliding with the column as it opens */
-.n-mw { display: contents; } .n-mw[data-page] { display: block; position: absolute; inset: 0 auto 0 0; width: 240px; z-index: 4; animation: n-mw .22s cubic-bezier(.25,.46,.45,.94); } .n-mw[data-page] > .n-pk { width: 100%; height: 100%; animation: none; }
-.n-mw[data-over] { animation: n-fade .14s linear; } .n-mw[data-out] { animation: n-mwo .22s cubic-bezier(.25,.46,.45,.94) forwards; pointer-events: none; } .n-mw[data-over][data-out] { animation: n-fadeo .14s linear forwards; }
-@keyframes n-mw { from { transform: translateX(-100%); } } @keyframes n-mwo { to { transform: translateX(-100%); } } @keyframes n-fade { from { opacity: 0; } } @keyframes n-fadeo { to { opacity: 0; } }
+/* one movement for the menu and the list (Hayden, 28 Dec: "I like the one that slides from the left to the right"): in from the
+   left, back out to the left. On a list it pushes the page along with it; with someone open it slides over the list's column. */
+.n-mw { display: contents; }
+@media (min-width: 701px) { .n-mw { display: block; position: relative; flex: none; width: 240px; overflow: hidden; animation: n-mw .22s cubic-bezier(.25,.46,.45,.94); } .n-mw[data-out] { animation: n-mwo .22s cubic-bezier(.25,.46,.45,.94) forwards; pointer-events: none; }
+  .n-mw > .n-pk { position: absolute; top: 0; right: 0; bottom: 0; animation: none; box-sizing: border-box; } .n-mw[data-page] { position: absolute; inset: 0 auto 0 0; z-index: 4; } }
+@keyframes n-mw { from { width: 0; } } @keyframes n-mwo { to { width: 0; } }
 .n-pg { flex: 1; overflow: auto; overscroll-behavior: contain; scrollbar-width: none; }
 .n-pk button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 44px; padding: 8px 20px; }
 .n-pk button b { flex: 1; font-weight: 600; overflow-wrap: anywhere; } .n-pk button i { font-style: normal; font-weight: 500; color: var(--p-text2); font-variant-numeric: tabular-nums; } .n-pk svg { color: var(--p-text2); }
@@ -83,7 +85,7 @@
 .n-q { flex: none; min-width: 72px; padding: 0 12px; background: var(--p-n2); } .n-q[data-dots] { min-width: 56px; padding: 0; } .n-q:hover, .n-q[aria-expanded="true"], .n-q[data-open] { background: var(--p-n3); } .n-q:disabled { color: var(--p-text4); background: var(--p-n2); cursor: default; }
 .n-chips { flex: 0 0 100%; display: flex; flex-wrap: wrap; gap: 4px; } .n-chips button { display: inline-flex; align-items: center; gap: 7px; min-height: 24px; padding: 2px 8px; background: var(--p-n3); font-weight: 500; overflow-wrap: anywhere; } .n-chips button[data-add] { background: var(--p-n2); color: var(--p-text3); } .n-chips button[data-add]:hover { background: var(--p-n3); color: var(--p-text1); }
 @container (max-width: 760px) { .n-nm { flex-basis: 200px; } .n-acts[data-wrap] { flex-wrap: wrap; } .n-tel[data-two] { flex: 1 1 calc(50% - 1px); } .n-acts[data-wrap] .n-q { flex: 1; } }
-@container (max-width: 599px) { .n-nm, .n-acts { flex: 0 0 100%; } }
+@container (max-width: 669px) { .n-nm, .n-acts { flex: 0 0 100%; } }
 @container (max-width: 432px) { .n-acts { flex-wrap: wrap; } .n-acts .n-tel { flex: 1 0 100%; } .n-acts .n-q { flex: 1; } }
 .n-hist { flex: 1; min-height: 0; overflow: auto; padding: 24px 20px 8px; line-height: 22px; scrollbar-width: thin; }
 .n-ask { display: flex; align-items: stretch; min-height: 40px; margin-bottom: 2px; background: var(--p-n1); } .n-ask + .n-tl { margin-top: 22px; } .n-ask span { flex: 1; padding: 9px 14px; overflow-wrap: anywhere; } .n-ask button { padding: 0 16px; background: var(--p-n2); font-weight: 600; flex: none; } .n-ask button:hover { background: var(--p-n3); } .n-ask i { font-style: normal; color: var(--p-text3); }
@@ -138,7 +140,7 @@
   .n-list { display: flex; flex-direction: column; } .n-list[data-foot] > div { flex: 1 0 auto; } .n-start { flex: none; position: sticky; bottom: 0; z-index: 3; display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; height: 56px; background: var(--p-accent); color: var(--p-onColour); font-weight: 600; }
 }
 @media (max-width: 380px) { .n-tel { font-size: 17px; gap: 7px; } .n-q { min-width: 54px; padding: 0 6px; } }
-@media (prefers-reduced-motion: reduce) { .n *, .n-head *, .n-page, .n-find, .n-mw[data-page], .n-mw[data-out] { animation: none; transition: none; } }
+@media (prefers-reduced-motion: reduce) { .n *, .n-head *, .n-page, .n-find, .n-mw, .n-mw[data-out] { animation: none; transition: none; } }
 /* the button an open menu belongs to is one step lighter here, not blue */
 .n [data-open], .n-head [data-open] { background-color: var(--p-n3) !important; color: var(--p-text1) !important; } .n-head .n-ttl[data-open], .n-head .n-ic[data-open], .n .n-em[data-open], .n .n-tags[data-open] { background-color: transparent !important; }
 .n .n-res button[data-open] { background-color: var(--f) !important; color: var(--p-onColour) !important; } .n .n-row[data-open] { background-color: var(--p-n2) !important; }

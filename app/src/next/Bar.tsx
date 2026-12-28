@@ -37,9 +37,9 @@ export function PipeMenu({ tab, onGo, store }: { tab: string; onGo: (t: string) 
   const add = tab === 'appraisal' ? { kind: 'appraisal' as const } : tab === 'listed' ? { kind: 'listed' as const } : tab === 'sold' ? { kind: 'sold' as const } : { kind: 'lead' as const, side: 'seller' as const };
   return <nav className="n n-pk" aria-label="Lists"><div className="n-pg">{Object.keys(NAME).filter(t => t !== 'lost' || num.lost).map(t => <button key={t} aria-current={t === tab ? 'true' : undefined} onClick={() => { setMenu(false); onGo(t); }}><Icon name={ICON[t]} px={16} /><b>{NAME[t]}</b>{num[t] != null && <i>{num[t]}</i>}</button>)}</div>
     <div className="n-ft"><button onClick={() => { setMenu(false); openAdd(add); }}>Add a person</button></div></nav>; }
-// With someone open the menu sits in the list's own column: over the list if it is showing, else sliding in with the column.
-export function Wrap({ menu, children }: { menu: ReactNode; children: ReactNode }) { const bar = useBar(), [was, setWas] = useState(bar.menu), [out, setOut] = useState(false);
-  if (was !== bar.menu) { setWas(bar.menu); setOut(!bar.menu && bar.page > 0); }
+// With someone open the menu sits in the list's own column: sliding over the list if it is showing, else in with the column.
+export function Wrap({ menu, children }: { menu: ReactNode; children: ReactNode }) { const bar = useBar(), narrow = useNarrow(), [was, setWas] = useState(bar.menu), [out, setOut] = useState(false);
+  if (was !== bar.menu) { setWas(bar.menu); setOut(!bar.menu && !narrow); }
   useEffect(() => { if (!out) return; const t = setTimeout(() => setOut(false), 220); return () => clearTimeout(t); }, [out]);
-  const going = out && bar.page > 0;
-  return <div className="n-wrap">{(bar.menu || going) && <div className="n-mw" data-page={bar.page ? '' : undefined} data-over={bar.page === 2 && bar.side ? '' : undefined} data-out={going ? '' : undefined} inert={going}>{menu}</div>}<div className="n-main">{children}</div></div>; }
+  const going = out && !narrow;
+  return <div className="n-wrap">{(bar.menu || going) && <div className="n-mw" data-page={bar.page ? '' : undefined} data-out={going ? '' : undefined} inert={going}>{menu}</div>}<div className="n-main">{children}</div></div>; }
