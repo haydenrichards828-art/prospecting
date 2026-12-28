@@ -71,4 +71,5 @@ No page wide `:has()` in the css: Safari rechecks the page on every key.
 - Two numbers: the buttons take a second line when they don't fit. They never run under the photo.
 - 24px under the last row of every list.
 - An Undo message at the bottom must never stop the number keys: checks for an open box use `[role=dialog]:not(.toast)`.
-
+- Top bar, every screen: the name on the left; filter, search, add on the right, always in that order and in the same spots. A screen without a filter leaves its spot empty. Start calling sits left of them.
+- Call sheet around an address: the address is the title, a dark map, room around it, one slider, no zoning. `calls/area.tsx`

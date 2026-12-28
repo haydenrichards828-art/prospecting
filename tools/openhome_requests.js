@@ -29,7 +29,7 @@ const reply = a => a === 'elists' ? { rows: EL } : a === 'elist' ? { rows: EC } 
       else if (k === 'key') await p.keyboard.press(v);
       else if (k === 'wait') await p.waitForTimeout(v);
       else if (k === 'time') { if (old) { await p.evaluate(() => elSettings(1)); await p.waitForTimeout(400); await p.fill('#el_open', '2026-12-20T11:00'); await p.click('#sheet button:has-text("Save time")'); }
-        else { await p.click('button[aria-label="List settings"]'); await p.waitForTimeout(400); await p.fill('[role=dialog] input[type=datetime-local]', '2026-12-20T11:00'); await p.click('[role=dialog] button:has-text("Save time")'); } }
+        else { await p.click('button[aria-label="List settings"]'); await p.waitForTimeout(400); if (NEW) { await p.click('.np-pick'); await p.waitForTimeout(400); await p.locator('.np-cal button:not([disabled])', { hasText: /^15$/ }).last().click(); await p.waitForTimeout(300); const g = p.locator('.np-cal .np-go'); if (await g.count()) await g.click(); await p.waitForTimeout(300); } else await p.fill('[role=dialog] input[type=datetime-local]', '2026-12-20T11:00'); await p.click('[role=dialog] button:has-text("Save time")'); } }
       else if (k === 'lead') { if (old) { await p.evaluate(() => eMore(1)); await p.waitForTimeout(300); await p.click('#sheet .r2:has-text("Make a buyer lead")'); } else { await p.keyboard.press('m'); await p.waitForTimeout(300); await p.click(NEW ? '[role=menu] >> text=Make a buyer lead' : '[role=dialog] button:has-text("Make a buyer lead")'); } }
       else if (k === 'import') { if (old) { await p.evaluate(() => importSheet()); await p.waitForTimeout(300); await p.fill('#im_addr', '7 Lake Rd'); await p.fill('#im_paste', v); await p.evaluate(() => impParse($('#im_paste').value)); await p.click('#im_go'); }
         else { if (NEW) { await p.click('.n-ttl'); await p.waitForTimeout(400); } await p.click('button:has-text("New call sheet")'); await p.waitForTimeout(300); await p.click('[role=dialog] button:has-text("Open home enquiries")'); await p.waitForTimeout(300); await p.fill('[role=dialog] input[aria-label=Property]', '7 Lake Rd'); await p.fill('[role=dialog] textarea', v); await p.click('[role=dialog] button:text-is("Import")'); } }
@@ -44,9 +44,10 @@ const reply = a => a === 'elists' ? { rows: EL } : a === 'elist' ? { rows: EC } 
     ['import pasted enquiries', [['import', 'Name\tMobile\tEmail\nJo Smith\t0412 345 678\tjo@x.com\nSam Lee\t0413 111 222\t']]],
     ['call sheet around an address', [['area']]],
   ];
-  for (const [name, steps] of CASES) { if (NEW && /open home time/.test(name)) continue;   // the new date box: next_requests covers it
+  for (const [name, steps] of CASES) {
     const [o, n] = await Promise.all([run('old', steps).catch(e => ['ERR ' + e.message.split('\n')[0]]), run('v2', steps).catch(e => ['ERR ' + e.message.split('\n')[0]])]);
-    const same = JSON.stringify(o) === JSON.stringify(n) && o.length > 0;
+    // the new date box picks another day, so there only the shape is compared
+    const T = x => NEW && /open home time/.test(name) ? JSON.stringify(x).replace(/\d{4}-\d\d-\d\dT[\d:.]+Z/, 'time') : JSON.stringify(x), same = T(o) === T(n) && o.length > 0;
     console.log(`  ${same ? 'ok  ' : 'FAIL'} ${name}: ${o.length ? o.map(x => x.action || x).join(', ') : 'nothing sent'}`);
     if (!same) { bad++; console.log('       current: ' + JSON.stringify(o) + '\n       new:     ' + JSON.stringify(n)); } }
   await b.close(); console.log(bad ? `   ${bad} open home case(s) differ` : '   every open home case sends the same as the current app'); process.exit(bad ? 1 : 0); })();

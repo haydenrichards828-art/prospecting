@@ -2,6 +2,8 @@
 // around it (100 m to 1 km) on a map, pick zones if wanted, then make a call sheet of everyone with a number inside it.
 import * as stylex from '@stylexjs/stylex';
 import { B, Foot, Bit } from '../next/pop';
+import { isNext } from '../next/look';
+import { shortAddr } from './openhomes';
 import { useEffect, useRef, useState } from 'react';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
@@ -32,7 +34,7 @@ export function AreaSheet({ pid: pid0, q0 = '', onClose, onBack }: { q0?: string
 }
 
 function AreaPick({ pid, onClose, onBack }: { pid: number; onClose: () => void; onBack?: () => void }) {
-  const [d, setD] = useState<Raw | null>(null), [err, setErr] = useState(''), [r, setR] = useState(800), [zones, setZones] = useState<Set<string>>(new Set()), [busy, setBusy] = useState(false);
+  const [d, setD] = useState<Raw | null>(null), [err, setErr] = useState(''), [r, setR] = useState(800), [zones, setZones] = useState<Set<string>>(new Set()), [busy, setBusy] = useState(false), next = isNext();
   const box = useRef<HTMLDivElement>(null), map = useRef<{ m: L.Map; dots: L.CircleMarker[]; circle: L.Circle } | null>(null);
   useEffect(() => { (isDemo() ? Promise.resolve(demoPreview()) : send('area_preview', { id: pid })).then(x => { if (x.error) setErr(x.error); else setD(x); }).catch(e => setErr((e as Error).message)); }, [pid]);
   useEffect(() => { if (!d || !box.current || map.current) return;
@@ -45,8 +47,8 @@ function AreaPick({ pid, onClose, onBack }: { pid: number; onClose: () => void; 
     catch { /* the count still works without a map */ }
     return () => { try { map.current?.m.remove(); } catch { /* gone */ } map.current = null; }; }, [d]);   // eslint-disable-line react-hooks/exhaustive-deps
   const inZ = (p: Raw) => !zones.size || zones.has(p[3] || '?');
-  useEffect(() => { const M = map.current; if (!M || !d) return; M.circle.setRadius(r); const on = css('--p-laterText'), off = css('--p-text3');
-    M.dots.forEach((dot, i) => { const p = d.pts[i], inn = p[2] <= r && inZ(p); dot.setStyle({ fillColor: inn ? on : off, fillOpacity: inn ? .95 : .35, radius: inn ? 4.5 : 3 }); }); });
+  useEffect(() => { const M = map.current; if (!M || !d) return; M.circle.setRadius(r); const on = css(next ? '--p-accentText' : '--p-laterText'), off = css('--p-text3');
+    M.dots.forEach((dot, i) => { const p = d.pts[i], inn = p[2] <= r && inZ(p); dot.setStyle({ fillColor: inn ? on : off, fillOpacity: inn ? .95 : .35, radius: next ? (inn ? 3 : 2) : inn ? 4.5 : 3 }); }); });
   const fit = () => { const M = map.current; if (M) M.m.fitBounds(M.circle.getBounds(), { padding: [16, 16] }); };
   if (err) return <Sheet title="Call sheet around here" onClose={onClose} onBack={onBack}><span {...stylex.props(s.dim)}>{err}</span></Sheet>;
   const pts: Raw[] = d?.pts || [], n = pts.filter(p => p[2] <= r && inZ(p)).length, cnt: Record<string, number> = {}; pts.forEach(p => { if (p[2] <= r) { const z = p[3] || '?'; cnt[z] = (cnt[z] || 0) + 1; } });
@@ -57,6 +59,13 @@ function AreaPick({ pid, onClose, onBack }: { pid: number; onClose: () => void; 
       if (x.error) throw new Error(x.error);
       onClose(); dispatchEvent(new CustomEvent('v2tab', { detail: 'calls' })); toast(`${x.n} people added to ${campName(x.name)}`); nav.elist = null; nav.ohd = null; nav.focus = null; nav.lsub = x.name; setType('seller'); await refreshCalls(); setNav({ view: 'list', lsub: x.name }); }
     catch (e) { setBusy(false); toast((e as Error).message); } };
+  // the new screens (29 Dec): the address is the title, the map is the main thing with room around it, how far is one slider.
+  // No zoning (Hayden: "i do not care about zoning in this"), so it always asks for everyone inside the circle
+  if (next) { const [st, ...rest] = String(d?.addr || '').split(/,\s*/);
+    return <Sheet w={560} title={d ? `Call sheet around ${[shortAddr(st), ...rest].join(', ')}` : 'Finding everyone nearby'} onClose={onClose} onBack={onBack}>
+      <div className="np-area"><div ref={box} className="np-map" />
+        <div className="np-far"><b>{r >= 1000 ? '1 km' : r + ' m'}</b><input type="range" min={100} max={1000} step={50} value={r} style={{ '--v': (r - 100) / 9 + '%' } as React.CSSProperties} aria-label="How far around" aria-valuetext={`${r} metres, ${n} people`} onChange={e => setR(+e.target.value)} onPointerUp={fit} onKeyUp={fit} /><span>{blocks(r)} block{blocks(r) > 1 ? 's' : ''}</span></div></div>
+      <Foot only cancel={onClose}><B k="go" disabled={!d || !n || busy} onClick={make}>{busy ? 'Making it' : !d ? 'Make call sheet' : n ? `Make call sheet of ${n.toLocaleString()}` : 'Nobody to call here'}</B></Foot></Sheet>; }
   return <Sheet title="Call sheet around here" onClose={onClose} onBack={onBack}>
     <Bit as="b" c="np-n np-sb" {...stylex.props(s.addr)}>{d ? d.addr : 'Finding everyone nearby'}</Bit>
     <div ref={box} {...stylex.props(s.map)} />

@@ -87,3 +87,11 @@
 .np-left { margin-right: auto; }
 .np-g[data-n="3"] > :last-child:nth-child(3n + 2) { grid-column: span 2; } .np-g > .np-r { min-height: 56px; } .np-r > [role="button"] { margin-block: -6px; }
 .np input[type="number"] { appearance: textfield; } .np input[type="number"]::-webkit-inner-spin-button { display: none; }
+/* call sheet around an address (29 Dec): the street map turned dark so the people stand out on it */
+.np-map { height: min(380px, 44vh); background: var(--p-n2) !important; z-index: 0; } .np-map .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) saturate(.35) brightness(.95) contrast(.82); }
+.np-map .leaflet-control-attribution { background: none; color: var(--p-text2); font: inherit; font-size: 12px; padding: 4px 8px; text-shadow: 0 0 3px var(--p-shade); }
+.np-far { display: flex; align-items: center; gap: 16px; height: 64px; } .np-far b { min-width: 48px; font-weight: 600; font-variant-numeric: tabular-nums; } .np-far span { min-width: 64px; text-align: right; color: var(--p-text2); font-variant-numeric: tabular-nums; }
+.np-far input { flex: 1; min-width: 0; height: 44px; appearance: none; -webkit-appearance: none; cursor: pointer; }
+.np-far input::-webkit-slider-runnable-track { height: 4px; background: linear-gradient(to right, var(--p-accentHover) var(--v), var(--p-n4) var(--v)); } .np-far input::-moz-range-track { height: 4px; background: linear-gradient(to right, var(--p-accentHover) var(--v), var(--p-n4) var(--v)); }
+.np-far input::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; margin-top: -7px; border-radius: 50%; background: var(--p-text1); } .np-far input::-moz-range-thumb { width: 18px; height: 18px; border: 0; border-radius: 50%; background: var(--p-text1); }
+.np-area { padding: 16px 16px 0; } .np-map .leaflet-tile { width: 257px !important; height: 257px !important; }
