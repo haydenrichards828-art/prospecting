@@ -2,6 +2,7 @@
 // row for things that are on or off. Tapping the row opens its sheet. Calendar, Work email, Website enquiries, Phone
 // contacts, Texts from your phone, iMessage on your Mac, Slack, Notion, Evernote, Zapier, Xero and MYOB.
 import * as stylex from '@stylexjs/stylex';
+import { In, Area, Foot, Switch, Tile, Bit, useInPop, B as PB, Two } from '../next/pop';
 import { useEffect, useState, type ReactNode } from 'react';
 import { color, size, space } from '../tokens.stylex';
 import { Icon, Back, Sheet } from '../ui/parts';
@@ -30,7 +31,7 @@ export function IntegrationsPage({ onBack, onPhone, onMac, leads, bare }: { bare
   const close = () => setOpen('');
   return <div {...stylex.props(sk.page)}>
     {!bare && <div {...stylex.props(s.head)}><b {...stylex.props(s.h)}><Back onClick={onBack} label="Back to Settings">Integrations</Back></b></div>}
-    {x.error ? <div {...stylex.props(s.err)}><b>Couldn't load integrations</b><span {...stylex.props(sk.dim)}>{x.error}</span><button {...stylex.props(sk.btn, sk.btnBlue)} onClick={() => intLoad()}>Try again</button></div>
+    {x.error ? <div {...stylex.props(s.err)}><b>Couldn't load integrations</b><span {...stylex.props(sk.dim)}>{x.error}</span><PB k="go" {...stylex.props(sk.btn, sk.btnBlue)} onClick={() => intLoad()}>Try again</PB></div>
       : !INT.x ? <div {...stylex.props(s.err)}><span {...stylex.props(sk.dim)}>Loading</span></div> : <>
       <Sec title="Calendar and email">
         <IntRow hue="bad" icon="cal" label="Calendar" on={!!cal.on} onFlip={() => flip('calendar', !cal.on)} onClick={() => setOpen('calendar')} />
@@ -61,26 +62,26 @@ export function IntegrationsPage({ onBack, onPhone, onMac, leads, bare }: { bare
 type SheetP = { onClose: () => void };
 
 // a two button row: the quiet or negative one on the left, the main one on the right
-const Btns = ({ children }: { children: ReactNode }) => <div {...stylex.props(sk.pair)}>{children}</div>;
+const Btns = ({ children, links }: { children: ReactNode; links?: boolean }) => links ? <Bit c="np-act" {...stylex.props(sk.pair)}>{children}</Bit> : <Foot {...stylex.props(sk.pair)}>{children}</Foot>;
 const B = ({ label, main, bad, busy, onClick, href }: { label: string; main?: boolean; bad?: boolean; busy?: boolean; onClick?: () => void; href?: string }) => href
-  ? <a {...stylex.props(sk.btn, sk.flex, s.a, main && sk.btnBlue)} href={href} target={/^https/.test(href) ? '_blank' : undefined} rel="noopener">{label}</a>
-  : <button {...stylex.props(sk.btn, sk.flex, main && sk.btnBlue, bad && sk.btnRed)} disabled={busy} onClick={onClick}>{label}</button>;
+  ? <Bit as="a" c={'np-b ' + (main ? 'np-go' : 'np-no')} {...stylex.props(sk.btn, sk.flex, s.a, main && sk.btnBlue)} href={href} target={/^https/.test(href) ? '_blank' : undefined} rel="noopener">{label}</Bit>
+  : <PB k={main ? 'go' : bad ? 'del' : 'no'} {...stylex.props(sk.btn, sk.flex, main && sk.btnBlue, bad && sk.btnRed)} disabled={busy} onClick={onClick}>{label}</PB>;
 const Link = ({ url, label }: { url: string; label: string }) => { const [c, setC] = useState('');
-  return <div {...stylex.props(sk.pair)}><input {...stylex.props(sk.in, s.grow)} readOnly value={url} aria-label={label} onFocus={e => e.target.select()} /><button {...stylex.props(sk.btn)} onClick={() => copy(url, setC)}>{c || 'Copy'}</button></div>; };
-const Steps = ({ items }: { items: ReactNode[] }) => <ol {...stylex.props(sk.ul)}>{items.map((x, i) => <li key={i}>{x}</li>)}</ol>;
+  return <Bit c="np-cp" {...stylex.props(sk.pair)}><In {...stylex.props(sk.in, s.grow)} readOnly value={url} aria-label={label} onFocus={e => e.target.select()} /><PB k="no" {...stylex.props(sk.btn)} onClick={() => copy(url, setC)}>{c || 'Copy'}</PB></Bit>; };
+const Steps = ({ items }: { items: ReactNode[] }) => <Bit as="ol" c="np-ul" {...stylex.props(sk.ul)}>{items.map((x, i) => <li key={i}>{x}</li>)}</Bit>;
 const Sw = ({ hue, icon, label, on, onClick }: { hue: Hue; icon: string; label: string; on: boolean; onClick: () => void }) =>
-  <button {...stylex.props(sk.row)} role="switch" aria-checked={on} onClick={onClick}><span {...stylex.props(sk.tile, sk[hue])}><Icon name={icon} /></span><b {...stylex.props(sk.label)}>{label}</b><span {...stylex.props(sk.sw, on && sk.swOn)}><i {...stylex.props(sk.knob, on && sk.knobOn)} /></span></button>;
+  useInPop() ? <Switch label={label} on={on} onClick={onClick} /> : <button {...stylex.props(sk.row)} role="switch" aria-checked={on} onClick={onClick}><span {...stylex.props(sk.tile, sk[hue])}><Icon name={icon} /></span><b {...stylex.props(sk.label)}>{label}</b><span {...stylex.props(sk.sw, on && sk.swOn)}><i {...stylex.props(sk.knob, on && sk.knobOn)} /></span></button>;
 function useInt() { const [, t] = useState(0); useEffect(() => onInt(() => t(n => n + 1)), []); return INT.x || {}; }
 
 const WHAT: [string, string, string][] = [['appraisals', 'Appraisals', 'house'], ['callbacks', 'Booked call backs', 'phone'], ['followups', 'Lead follow ups', 'clock']];
 function CalendarSheet({ onClose }: SheetP) { const c = useInt().calendar || {}, [busy, setBusy] = useState(false);
-  if (!c.on) return <Sheet title="Calendar" onClose={onClose}>{WHAT.map(([, l, ic]) => <div key={l} {...stylex.props(sk.row, s.static)}><span {...stylex.props(sk.tile, sk.bad)}><Icon name={ic} /></span><b {...stylex.props(sk.label)}>{l}</b></div>)}
+  if (!c.on) return <Sheet title="Calendar" onClose={onClose}>{WHAT.map(([, l, ic]) => <Bit c="np-r np-still" key={l} {...stylex.props(sk.row, s.static)}><Tile {...stylex.props(sk.tile, sk.bad)}><Icon name={ic} /></Tile><b {...stylex.props(sk.label)}>{l}</b></Bit>)}
     <Btns><B label="Cancel" onClick={onClose} /><B label="Turn on" main busy={busy} onClick={() => run(() => intDo('on', { kind: 'calendar' }), setBusy)} /></Btns></Sheet>;
   const url: string = c.url || '', wc = url.replace(/^https?:/, 'webcal:'), what: string[] = c.what || [];
   const pick = (w: string) => { const n = new Set(what); n.has(w) ? n.delete(w) : n.add(w); c.what = [...n]; intDo('save', { kind: 'calendar', settings: { what: c.what } }).catch(e => toast("Couldn't save. " + (e as Error).message)); };
   return <Sheet title="Calendar" onClose={onClose}>
-    <Btns><B label="Apple Calendar" main href={wc} /><B label="Google Calendar" href={`https://calendar.google.com/calendar/r?cid=${encodeURIComponent(wc)}`} /><B label="Outlook" href={`https://outlook.office.com/calendar/0/addfromweb?url=${encodeURIComponent(url)}&name=Prospect`} /></Btns>
-    <div {...stylex.props(sk.sec)}>{WHAT.map(([w, l, ic]) => <Sw key={w} hue="bad" icon={ic} label={l} on={what.includes(w)} onClick={() => pick(w)} />)}</div>
+    <Btns links><B label="Apple Calendar" main href={wc} /><B label="Google Calendar" href={`https://calendar.google.com/calendar/r?cid=${encodeURIComponent(wc)}`} /><B label="Outlook" href={`https://outlook.office.com/calendar/0/addfromweb?url=${encodeURIComponent(url)}&name=Prospect`} /></Btns>
+    <Two n={1} {...stylex.props(sk.sec)}>{WHAT.map(([w, l, ic]) => <Sw key={w} hue="bad" icon={ic} label={l} on={what.includes(w)} onClick={() => pick(w)} />)}</Two>
     <Link url={url} label="Calendar link" />
     <span {...stylex.props(sk.dim)}>Keep this link private. Reset it if it gets shared.</span>
     <Btns><B label="Turn off" bad busy={busy} onClick={() => run(async () => { await intDo('off', { kind: 'calendar' }); onClose(); toast('Calendar turned off'); }, setBusy)} /><B label="Reset link" busy={busy} onClick={() => run(async () => { await intDo('reset', { kind: 'calendar' }); toast('New link made. Add it to your calendar again'); }, setBusy)} /></Btns>
@@ -94,22 +95,22 @@ function WorkmailSheet({ onClose, onSaved }: SheetP & { onSaved?: () => void }) 
   const save = () => { const a = addr.trim(); if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(a)) return toast("That email address doesn't look right");
     run(async () => { await intDo('save', { kind: 'workmail', settings: { addr: a, kind } }); try { localStorage.setItem('workmail41', JSON.stringify({ addr: a, kind })); } catch { /* private */ } onClose(); if (onSaved) onSaved(); else toast('Saved. Handovers open in ' + a); }, setBusy); };
   return <Sheet title="Work email" onClose={onClose}>
-    <input {...stylex.props(sk.in)} type="email" inputMode="email" autoComplete="email" placeholder="you@dignam.com.au" aria-label="Work email" autoFocus value={addr} onChange={e => setAddr(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') save(); }} />
-    <div {...stylex.props(sk.pair)} role="radiogroup" aria-label="Work email runs on">{[['outlook', 'Outlook (Microsoft 365)'], ['gmail', 'Gmail (Google)']].map(([v, l]) => <button key={v} role="radio" aria-checked={kind === v} {...stylex.props(sk.btn, sk.flex, kind === v && sk.btnBlue)} onClick={() => setKind(v)}>{l}</button>)}</div>
+    <In {...stylex.props(sk.in)} type="email" inputMode="email" autoComplete="email" placeholder="you@dignam.com.au" aria-label="Work email" autoFocus value={addr} onChange={e => setAddr(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') save(); }} />
+    <Bit c="np-s" {...stylex.props(sk.pair)} role="radiogroup" aria-label="Work email runs on">{[['outlook', 'Outlook (Microsoft 365)'], ['gmail', 'Gmail (Google)']].map(([v, l]) => <button key={v} role="radio" aria-checked={kind === v} {...stylex.props(sk.btn, sk.flex, kind === v && sk.btnBlue)} onClick={() => setKind(v)}>{l}</button>)}</Bit>
     <Btns>{w.addr ? <B label="Remove" busy={busy} onClick={() => run(async () => { await intDo('off', { kind: 'workmail' }); try { localStorage.removeItem('workmail41'); } catch { /* private */ } onClose(); toast('Work email removed'); }, setBusy)} /> : <B label="Cancel" onClick={onClose} />}<B label="Save" main busy={busy} onClick={save} /></Btns>
   </Sheet>; }
 
 const formCode = (url: string) => `<form action="${url}" method="POST">
-  <input name="name" placeholder="Your name" required>
-  <input name="phone" type="tel" placeholder="Mobile" required>
-  <input name="email" type="email" placeholder="Email">
-  <input name="address" placeholder="Property address">
-  <textarea name="message" placeholder="How can we help?"></textarea>
-  <input name="website" style="display:none" tabindex="-1" autocomplete="off">
+  <In name="name" placeholder="Your name" required>
+  <In name="phone" type="tel" placeholder="Mobile" required>
+  <In name="email" type="email" placeholder="Email">
+  <In name="address" placeholder="Property address">
+  <Area name="message" placeholder="How can we help?"></Area>
+  <In name="website" style="display:none" tabindex="-1" autocomplete="off">
   <button>Send</button>
 </form>`;
 function LeadformSheet({ onClose }: SheetP) { const f = useInt().leadform || {}, [busy, setBusy] = useState(false), [src, setSrc] = useState<string>(f.source || 'Website'), [res, setRes] = useState(''), [c1, setC1] = useState(''), [c2, setC2] = useState('');
-  if (!f.on) return <Sheet title="Website enquiries" onClose={onClose}>{[['house', 'Your website'], ['send', 'Facebook lead ads, Zapier or Make'], ['pencil', 'Any form tool']].map(([ic, l]) => <div key={l} {...stylex.props(sk.row, s.static)}><span {...stylex.props(sk.tile, sk.done)}><Icon name={ic} /></span><b {...stylex.props(sk.label)}>{l}</b></div>)}
+  if (!f.on) return <Sheet title="Website enquiries" onClose={onClose}>{[['house', 'Your website'], ['send', 'Facebook lead ads, Zapier or Make'], ['pencil', 'Any form tool']].map(([ic, l]) => <Bit c="np-r np-still" key={l} {...stylex.props(sk.row, s.static)}><Tile {...stylex.props(sk.tile, sk.done)}><Icon name={ic} /></Tile><b {...stylex.props(sk.label)}>{l}</b></Bit>)}
     <Btns><B label="Cancel" onClick={onClose} /><B label="Turn on" main busy={busy} onClick={() => run(() => intDo('on', { kind: 'leadform' }), setBusy)} /></Btns></Sheet>;
   const url: string = f.url || '';
   const test = () => run(async () => { let j: Raw;
@@ -119,11 +120,11 @@ function LeadformSheet({ onClose }: SheetP) { const f = useInt().leadform || {},
   return <Sheet title="Website enquiries" onClose={onClose}>
     {f.week ? <span {...stylex.props(sk.dim)}>{f.week} this week</span> : null}
     <Link url={url} label="Enquiry address" />
-    <div {...stylex.props(sk.sec)}>
-      <button {...stylex.props(sk.row)} onClick={() => copy(formCode(url), setC1)}><span {...stylex.props(sk.tile, sk.done)}><Icon name="house" /></span><b {...stylex.props(sk.label)}>{c1 || 'Copy the website form'}</b><Icon name="copy" /></button>
-      <button {...stylex.props(sk.row)} onClick={() => copy(url, setC2)}><span {...stylex.props(sk.tile, sk.accent)}><Icon name="send" /></span><b {...stylex.props(sk.label)}>{c2 || 'Zapier, Make or Facebook'}</b><Icon name="copy" /></button></div>
-    <label {...stylex.props(sk.field)}><span {...stylex.props(sk.dim)}>Source name</span><input {...stylex.props(sk.in)} value={src} maxLength={40} onChange={e => setSrc(e.target.value)}
-      onBlur={() => { if (src.trim() === (f.source || 'Website')) return; intDo('save', { kind: 'leadform', settings: { source: src.trim() || 'Website' } }).then(() => toast('Saved')).catch(e => toast((e as Error).message)); }} /></label>
+    <Two n={1} {...stylex.props(sk.sec)}>
+      <PB k="row" {...stylex.props(sk.row)} onClick={() => copy(formCode(url), setC1)}><Tile {...stylex.props(sk.tile, sk.done)}><Icon name="house" /></Tile><b {...stylex.props(sk.label)}>{c1 || 'Copy the website form'}</b><Icon name="copy" /></PB>
+      <PB k="row" {...stylex.props(sk.row)} onClick={() => copy(url, setC2)}><Tile {...stylex.props(sk.tile, sk.accent)}><Icon name="send" /></Tile><b {...stylex.props(sk.label)}>{c2 || 'Zapier, Make or Facebook'}</b><Icon name="copy" /></PB></Two>
+    <Bit as="span" c="np-ro" {...stylex.props(sk.field)}><Tile {...stylex.props(sk.dim)}>Source name</Tile><In aria-label="Source name" {...stylex.props(sk.in)} value={src} maxLength={40} onChange={e => setSrc(e.target.value)}
+      onBlur={() => { if (src.trim() === (f.source || 'Website')) return; intDo('save', { kind: 'leadform', settings: { source: src.trim() || 'Website' } }).then(() => toast('Saved')).catch(e => toast((e as Error).message)); }} /></Bit>
     {res && <div {...stylex.props(sk.hs, sk.hsOk)}><Icon name="check" />{res}</div>}
     <Btns><B label="Turn off" bad busy={busy} onClick={() => run(async () => { await intDo('off', { kind: 'leadform' }); onClose(); toast('Website enquiries turned off'); }, setBusy)} /><B label="Reset" busy={busy} onClick={() => run(async () => { await intDo('reset', { kind: 'leadform' }); toast('New address made. Update your website form'); }, setBusy)} /><B label="Send a test" main busy={busy} onClick={test} /></Btns>
   </Sheet>; }
@@ -141,14 +142,14 @@ function ContactsSheet({ leads, onClose }: SheetP & { leads: () => Raw[] }) { co
     if (!cards.length) return toast('Nothing to download. Turn on Leads or Owners');
     save(cards.join('\r\n') + '\r\n', 'Prospect contacts.vcf', 'text/vcard'); toast(cards.length + ' contacts ready'); }, setBusy);
   return <Sheet title="Phone contacts" onClose={onClose}>
-    <div {...stylex.props(sk.sec)}><Sw hue="lead" icon="users" label={`Leads, ${ls.filter(l => l.phone).length}`} on={L} onClick={() => setL(!L)} />
-      <Sw hue="warn" icon="house" label={pipe ? `Owners, ${pipe.filter(p => p.phone).length}` : 'Owners in Appraisals and Listings'} on={P} onClick={() => setP(!P)} /></div>
+    <Two n={1} {...stylex.props(sk.sec)}><Sw hue="lead" icon="users" label={`Leads, ${ls.filter(l => l.phone).length}`} on={L} onClick={() => setL(!L)} />
+      <Sw hue="warn" icon="house" label={pipe ? `Owners, ${pipe.filter(p => p.phone).length}` : 'Owners in Appraisals and Listings'} on={P} onClick={() => setP(!P)} /></Two>
     <span {...stylex.props(sk.dim)}>Doing it again adds them again.</span>
     <Btns><B label="Cancel" onClick={onClose} /><B label="Download contacts" main busy={busy} onClick={go} /></Btns>
   </Sheet>; }
 
 const EV: [string, string][] = [['lead_added', 'A new lead comes in'], ['appraisal_booked', 'An appraisal is booked'], ['listing_won', 'A listing is won'], ['sold', 'A home sells'], ['note_added', 'A note is written on a lead']];
-const Events = ({ on, set }: { on: string[]; set: (v: string[]) => void }) => <div {...stylex.props(sk.sec)}>{EV.map(([k, l]) => <Sw key={k} hue="accent" icon="send" label={l} on={on.includes(k)} onClick={() => set(on.includes(k) ? on.filter(x => x !== k) : [...on, k])} />)}</div>;
+const Events = ({ on, set }: { on: string[]; set: (v: string[]) => void }) => <Two n={1} {...stylex.props(sk.sec)}>{EV.map(([k, l]) => <Sw key={k} hue="accent" icon="send" label={l} on={on.includes(k)} onClick={() => set(on.includes(k) ? on.filter(x => x !== k) : [...on, k])} />)}</Two>;
 const HOW: Record<string, [string, ReactNode[], string, string[]]> = {
   slack: ['Slack', [<>In Slack, open <b>Apps</b> and add <b>Incoming Webhooks</b></>, 'Pick the channel', 'Copy the webhook address and paste it here'], 'https://hooks.slack.com/services/…', ['lead_added', 'appraisal_booked', 'listing_won', 'sold']],
   zapier: ['Zapier', [<>In Zapier, make a Zap that starts with <b>Webhooks by Zapier</b></>, <>Choose <b>Catch Hook</b></>, 'Copy the address and paste it here'], 'https://hooks.zapier.com/hooks/catch/…', EV.map(e => e[0])] };
@@ -157,19 +158,19 @@ function HookSheet({ kind, onClose }: SheetP & { kind: 'slack' | 'zapier' }) { c
   const go = () => { if (!url.trim() && !h.on) return toast('Paste the webhook address'); run(async () => { await intDo('save', { kind, settings: { url: url.trim() || undefined, events: ev } }); onClose(); toast(name + ' connected'); }, setBusy); };
   return <Sheet title={name} onClose={onClose}>
     {!h.on && <Steps items={how} />}
-    <input {...stylex.props(sk.in)} type="url" autoComplete="off" placeholder={h.on ? 'Paste a new address to change it' : ph} aria-label="Webhook address" value={url} onChange={e => setUrl(e.target.value)} />
+    <In {...stylex.props(sk.in)} type="url" autoComplete="off" placeholder={h.on ? 'Paste a new address to change it' : ph} aria-label="Webhook address" value={url} onChange={e => setUrl(e.target.value)} />
     {h.on && (h.error ? <div {...stylex.props(sk.hs, sk.hsStop)}><Icon name="warn" />Last send failed: {h.error}</div> : <span {...stylex.props(sk.dim)}>Connected{h.url ? ` to ${h.url}` : ''}. {h.last ? 'Last sent ' + ago(h.last).toLowerCase() : ''}</span>)}
-    <span {...stylex.props(sk.sh)}>Send when</span><Events on={ev} set={setEv} />
+    <Bit as="span" c="np-l" {...stylex.props(sk.sh)}>Send when</Bit><Events on={ev} set={setEv} />
     <Btns>{h.on ? <><B label="Turn off" bad busy={busy} onClick={() => run(async () => { await intDo('off', { kind }); onClose(); toast(name + ' turned off'); }, setBusy)} /><B label="Send a test" busy={busy} onClick={() => test(kind, setBusy)} /></> : <B label="Cancel" onClick={onClose} />}<B label={h.on ? 'Save' : 'Connect'} main busy={busy} onClick={go} /></Btns>
   </Sheet>; }
 function NotionSheet({ onClose }: SheetP) { const n = useInt().notion || {}, [tok, setTok] = useState(''), [db, setDb] = useState(''), [ev, setEv] = useState<string[]>(n.on ? (n.events || ['note_added']) : ['note_added']), [busy, setBusy] = useState(false);
   const go = () => { if (!n.on && (!tok.trim() || !db.trim())) return toast('Paste the secret and the database link'); run(async () => { await intDo('save', { kind: 'notion', settings: { token: tok.trim() || undefined, db: db.trim() || undefined, events: ev } }); onClose(); toast('Notion connected'); }, setBusy); };
   return <Sheet title="Notion" onClose={onClose}>
     {!n.on && <Steps items={[<>In Notion, open <b>Settings</b>, <b>Connections</b>, <b>Develop or manage integrations</b></>, 'Make a new connection called Prospect and copy its secret', <>Open the database for notes, tap <b>⋯</b>, <b>Connections</b> and add Prospect</>]} />}
-    <input {...stylex.props(sk.in)} type="password" autoComplete="off" placeholder={n.on ? 'Saved. Paste a new one to change it' : 'Secret, ntn_…'} aria-label="Secret" value={tok} onChange={e => setTok(e.target.value)} />
-    <input {...stylex.props(sk.in)} type="url" autoComplete="off" placeholder="Link to the database, https://www.notion.so/…" aria-label="Link to the database" value={db} onChange={e => setDb(e.target.value)} />
+    <In {...stylex.props(sk.in)} type="password" autoComplete="off" placeholder={n.on ? 'Saved. Paste a new one to change it' : 'Secret, ntn_…'} aria-label="Secret" value={tok} onChange={e => setTok(e.target.value)} />
+    <In {...stylex.props(sk.in)} type="url" autoComplete="off" placeholder="Link to the database, https://www.notion.so/…" aria-label="Link to the database" value={db} onChange={e => setDb(e.target.value)} />
     {n.on && (n.error ? <div {...stylex.props(sk.hs, sk.hsStop)}><Icon name="warn" />Last save failed: {n.error}</div> : n.last ? <span {...stylex.props(sk.dim)}>Last saved {ago(n.last).toLowerCase()}</span> : null)}
-    <span {...stylex.props(sk.sh)}>Save to Notion when</span><Events on={ev} set={setEv} />
+    <Bit as="span" c="np-l" {...stylex.props(sk.sh)}>Save to Notion when</Bit><Events on={ev} set={setEv} />
     <Btns>{n.on ? <><B label="Turn off" bad busy={busy} onClick={() => run(async () => { await intDo('off', { kind: 'notion' }); onClose(); toast('Notion turned off'); }, setBusy)} /><B label="Send a test" busy={busy} onClick={() => test('notion', setBusy)} /></> : <B label="Cancel" onClick={onClose} />}<B label={n.on ? 'Save' : 'Connect'} main busy={busy} onClick={go} /></Btns>
   </Sheet>; }
 const VIA: Record<string, [string, string, string, string]> = { Xero: ['sold', 'Xero', 'Create Invoice (draft)', 'the vendor name and the address'], MYOB: ['sold', 'MYOB Business', 'Create Sale Invoice', 'the vendor name and the address'], Evernote: ['a note is written on a lead', 'Evernote', 'Create Note', 'the note, the lead and their phone'] };

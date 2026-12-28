@@ -6,6 +6,8 @@ import { flow, mo } from '../ui/motion';
 import { useKept } from '../ui/keep';
 import { cameBack } from '../ui/leave';
 import * as stylex from '@stylexjs/stylex';
+import { CalIn } from '../next/cal';
+import { In, Area, B, Foot, Bit } from '../next/pop';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { color, size, space, radius } from '../tokens.stylex';
 import { Icon, Menu, Results as OldResults, Sheet, SheetRow, Empty, Skeleton, useAsk, useNarrow, Section, type MenuItem } from '../ui/parts';
@@ -106,21 +108,21 @@ function CallOne({ c, onLead }: { c: Calls; onLead: (id: number) => void }) {
   const why = whyRows(r).slice(0, 4), today = r.today_outcome ? (r.history || []).find((h: Raw) => h.id && h.outcome === r.today_outcome) : null;
   const pops = <>
     {(editC || id4) && <EditContact r={r} focusPhone={id4} onClose={() => { setEditC(false); setId4(false); }} />}
-    {sheet?.kind === 'callback' && <Sheet title={`When to call ${people(r.owner_name)[0] || 'them'} back?`} onClose={() => setSheet(null)}>
+    {sheet?.kind === 'callback' && <Sheet title={`When to call ${people(r.owner_name)[0] || 'them'} back?`} list onClose={() => setSheet(null)}>
       {callbackPicks(c.holidays).map(p => <SheetRow key={p.label} icon="clock" tone="later" title={p.label} sub={p.when} onClick={() => log('call_back', p.at)} />)}
-      <SheetRow icon="cal" title="Pick a day and time" chev onClick={() => setSheet({ kind: 'pick', id: r.property_id })} />
-      <SheetRow icon="clock" title="Months or years from now" chev onClick={() => setSheet({ kind: 'later', id: r.property_id })} /></Sheet>}
+      <SheetRow icon="cal" title={isNext() ? 'Pick a day' : 'Pick a day and time'} chev onClick={() => setSheet({ kind: 'pick', id: r.property_id })} />
+      {!isNext() && <SheetRow icon="clock" title="Months or years from now" chev onClick={() => setSheet({ kind: 'later', id: r.property_id })} />}</Sheet>}
     {sheet?.kind === 'pick' && <PickSheet onBack={() => setSheet({ kind: 'callback', id: r.property_id })} onClose={() => setSheet(null)} onSave={iso => log('call_back', iso)} />}
-    {sheet?.kind === 'later' && <Sheet title="Call back in" onClose={() => setSheet(null)} onBack={() => setSheet({ kind: 'callback', id: r.property_id })}>
+    {sheet?.kind === 'later' && <Sheet list title="Call back in" onClose={() => setSheet(null)} onBack={() => setSheet({ kind: 'callback', id: r.property_id })}>
       {LATER.map(([l, m]) => <SheetRow key={l} icon="clock" tone="later" title={l} sub={longLab(monthsAhead(m))} onClick={() => log('call_back', monthsAhead(m))} />)}</Sheet>}
-    {sheet?.kind === 'more' && <Sheet title="More" onClose={() => setSheet(null)}>
+    {sheet?.kind === 'more' && <Sheet title="More" list onClose={() => setSheet(null)}>
       <SheetRow icon="msg" tone="accent" title="Text them" onClick={() => { setSheet(null); openText({ name: people(r.owner_name)[0] || '', phone: r.owner_phone || r.phone || '', property_id: r.property_id, call: true }); }} />
-      <SheetRow icon="star" tone="win" title="Listed with us" onClick={async () => { setSheet(null); if (await ask('Mark as Listed with Dignam?', 'Yes, listed')) log('listed'); }} />
+      <SheetRow icon="star" tone="win" title="Listed with us" onClick={async () => { setSheet(null); if (await ask('Mark as Listed with Dignam?', 'Yes, listed', r.street_address || undefined)) log('listed'); }} />
       <SheetRow icon="warn" title="Something is wrong" chev onClick={() => setSheet({ kind: 'wrong', id: r.property_id })} />
       <SheetRow icon="ban" tone="bad" title="Do not call" onClick={() => setSheet({ kind: 'dnc', id: r.property_id })} /></Sheet>}
     {sheet?.kind === 'dnc' && <Sheet title="Do not call" onClose={() => setSheet(null)} onBack={() => setSheet({ kind: 'more', id: r.property_id })}>
-      <div {...stylex.props(s.dnc)}><b>Never call {firstName(r.owner_name)} again?</b><span>{r.phone ? fmtPh(r.phone) : 'This person'}</span></div>
-      <div {...stylex.props(s.pair)}><button {...stylex.props(s.grey)} onClick={() => setSheet({ kind: 'more', id: r.property_id })}>Cancel</button><button {...stylex.props(s.red)} onClick={() => log('do_not_call')}>Do not call</button></div></Sheet>}
+      <Bit c="np-n np-q2" {...stylex.props(s.dnc)}><b>Never call {firstName(r.owner_name)} again?</b><span>{r.phone ? fmtPh(r.phone) : 'This person'}</span></Bit>
+      <Foot {...stylex.props(s.pair)}><B k="no" {...stylex.props(s.grey)} onClick={() => setSheet({ kind: 'more', id: r.property_id })}>Cancel</B><B k="bad" {...stylex.props(s.red)} onClick={() => log('do_not_call')}>Do not call</B></Foot></Sheet>}
     {sheet?.kind === 'sol' && <SolSheet id={r.property_id} onClose={() => setSheet(null)} />}
     {sheet?.kind === 'wrong' && <WrongSheet id={r.property_id} onBack={() => setSheet({ kind: 'more', id: r.property_id })} onClose={() => setSheet(null)} />}
     {appt && <TimeWheel at={appt} title={`Appraisal with ${firstName(r.owner_name) || nm}`} onClose={() => setAppt(null)} onGo={v => { setAppt(null); log('appraisal', null, v); }} onSkip={() => { setAppt(null); log('appraisal', null, ''); }} />}
@@ -143,8 +145,8 @@ function CallOne({ c, onLead }: { c: Calls; onLead: (id: number) => void }) {
   // the new look (28 Dec): the same call, laid out as Hayden shaped it on the test page (next/Person.tsx Page)
   if (isNext()) { const rows = groupRows(c).rows, dial1 = (n: string, two: boolean) => <a key={n} ref={n === r.phone ? callRef : undefined} className="n-tel" data-two={two ? '' : undefined} href={'tel:' + telOf(n)} onClick={dial}><Icon name="phone" px={18} />{probate ? 'Solicitor ' : ''}{fmtPh(n)}</a>, two2 = !!r.phone2 && !probate;
     const evs = [...(r.callback && r.notes ? [{ key: 'cb', iso: r.last_at || new Date().toISOString(), tone: 'later' as const, label: 'Call back note', when: 'for ' + dayMon(r.callback_at), text: String(r.notes) }] : []), ...homeEvents(r)];
-    const menu: MenuItem[] = [{ v: 'text', label: 'Text them' }, { v: 'edit', label: 'Edit names and numbers' }, { v: 'area', label: 'Radius list' }, { v: 'map', label: 'Google Maps' }, { v: 'listed', label: 'Listed with us' }, { v: 'wrong', label: 'Something is wrong' }, { v: 'dnc', label: 'Do not call' }];
-    const pickM = async (v: string) => { setDots(null); if (v === 'text') openText({ name: people(r.owner_name)[0] || '', phone: r.owner_phone || r.phone || '', property_id: r.property_id, call: true }); else if (v === 'edit') setEditC(true); else if (v === 'area') setArea(true); else if (v === 'map') openMaps(r); else if (v === 'listed') { if (await ask('Mark as Listed with Dignam?', 'Yes, listed')) log('listed'); } else setSheet({ kind: v as 'wrong' | 'dnc', id: r.property_id }); };
+    const menu: MenuItem[] = [{ v: 'text', label: 'Text them', icon: 'msg' }, { v: 'edit', label: 'Edit names and numbers', icon: 'pencil' }, { v: 'area', label: 'Radius list', icon: 'pin' }, { v: 'map', label: 'Google Maps', icon: 'map' }, { v: 'listed', label: 'Listed with us', icon: 'star', line: true }, { v: 'wrong', label: 'Something is wrong', icon: 'warn' }, { v: 'dnc', label: 'Do not call', icon: 'ban', line: true }];
+    const pickM = async (v: string) => { setDots(null); if (v === 'text') openText({ name: people(r.owner_name)[0] || '', phone: r.owner_phone || r.phone || '', property_id: r.property_id, call: true }); else if (v === 'edit') setEditC(true); else if (v === 'area') setArea(true); else if (v === 'map') openMaps(r); else if (v === 'listed') { if (await ask('Mark as Listed with Dignam?', 'Yes, listed', r.street_address || undefined)) log('listed'); } else if (v === 'dnc') { if (await ask(`Do not call ${firstName(r.owner_name)} again?`, 'Do not call', r.phone ? fmtPh(r.phone) : undefined)) log('do_not_call'); } else setSheet({ kind: v as 'wrong', id: r.property_id }); };
     return <><Page k={r.property_id} side={<Side rows={rows.map(x => ({ k: x.property_id, name: listName(x), end: x.today_outcome ? LABEL[x.today_outcome] : x.callback ? dayMon(x.callback_at) : '', on: x.property_id === r.property_id, done: !!x.today_outcome, go: () => setNav({ pick: x.property_id }) }))} />}
         head={<Head wrap={two2} name={<>{nm}{two && <> &amp; {firstName(r.owner2_name)}</>}</>} onName={() => setEditC(true)} addr={[r.street_address && shortAddr(r.street_address), r.suburb].filter(Boolean).join(', ')} full={addr} also={[ppl.length > 1 ? 'Also on file: ' + ppl.slice(1).join(', ') : '', two ? 'Second owner: ' + r.owner2_name : ''].filter(Boolean).join(' · ')}>
           {probate && !(r.solicitor && r.phone) ? <button className="n-tel" data-two="" onClick={() => setSheet({ kind: 'sol', id: r.property_id })}><Icon name="plus" px={16} />Add solicitor's number</button> : !r.phone ? <span className="n-tel" data-no="">No phone number yet</span> : dial1(r.phone, two2)}{two2 && dial1(r.phone2, true)}
@@ -162,10 +164,10 @@ function CallOne({ c, onLead }: { c: Calls; onLead: (id: number) => void }) {
       {pane === 'call' ? <div {...stylex.props(s.paneN)}>
         {(why.length > 0 || said || r.today_outcome) && <div data-kb-hide="" {...stylex.props(s.boardP)}>
           {r.today_outcome && <div {...stylex.props(s.today)}><Icon name="check" /><span {...stylex.props(s.grow)}>Called today: {LABEL[r.today_outcome] || r.today_outcome}</span>
-            {today && <button {...stylex.props(s.change)} onClick={() => undoToday(r.property_id, today.id)}>Change result</button>}</div>}
+            {today && <B k="no" {...stylex.props(s.change)} onClick={() => undoToday(r.property_id, today.id)}>Change result</B>}</div>}
           {why.length > 0 && <Why why={why} />}
           {said && <button {...stylex.props(s.saidP)} aria-label="What was said last. Open the history" onClick={() => setPane('hist')}>{said}</button>}</div>}
-        <textarea ref={noteRef} {...stylex.props(s.noteP)} placeholder="Notes" aria-label="Notes" value={note} onChange={e => note1(e.target.value)} />
+        <Area ref={noteRef} {...stylex.props(s.noteP)} placeholder="Notes" aria-label="Notes" value={note} onChange={e => note1(e.target.value)} />
         <div ref={apprRef}><OldResults alone tall items={OUT.map(o => ({ label: o.label, kind: o.kind, icon: o.icon, on: () => act(o.o) }))} /></div>
         <div data-kb-hide="" data-callfoot="" {...stylex.props(s.callRow)}>{!probate && <button {...stylex.props(s.id4)} aria-label="Find the number on iD4me" onClick={() => { openId4me(addr); setId4(true); }}><Icon name="search" px={18} /><span>iD4me</span></button>}{callOnly}
           <button {...stylex.props(s.id4)} aria-label="Skip" onClick={skip}><Icon name="skip" px={18} /><span>Skip</span></button></div></div>
@@ -182,10 +184,10 @@ function CallOne({ c, onLead }: { c: Calls; onLead: (id: number) => void }) {
         <button {...stylex.props(s.addr)} onClick={copy} data-tip="Copy address for RP Data"><span {...stylex.props(s.addrT)}>{[r.street_address, r.suburb].filter(Boolean).join(', ')}</span><span {...stylex.props(s.copy)} aria-label="Copy address"><Icon name="copy" px={14} /></span></button>
       </div>
       {r.today_outcome && <div {...stylex.props(s.today)}><Icon name="check" /><span {...stylex.props(s.grow)}>Called today: {LABEL[r.today_outcome] || r.today_outcome}</span>
-        {today && <button {...stylex.props(s.change)} onClick={() => undoToday(r.property_id, today.id)}>Change result</button>}</div>}
+        {today && <B k="no" {...stylex.props(s.change)} onClick={() => undoToday(r.property_id, today.id)}>Change result</B>}</div>}
       <div {...stylex.props(s.callRow)}>{dialBtns}</div>
       {why.length > 0 && <Why why={why} />}
-      <textarea ref={noteRef} {...stylex.props(s.note)} placeholder="Notes" aria-label="Notes" value={note} onChange={e => note1(e.target.value)} />
+      <Area ref={noteRef} {...stylex.props(s.note)} placeholder="Notes" aria-label="Notes" value={note} onChange={e => note1(e.target.value)} />
       <div {...stylex.props(s.spacer)} />
       <div ref={apprRef}><OldResults alone tall items={OUT.map(o => ({ label: o.label, kind: o.kind, icon: o.icon, on: () => act(o.o) }))} /></div>
       <div {...stylex.props(s.tail)}><button {...stylex.props(s.skip)} onClick={skip}>Skip</button><button {...stylex.props(s.more)} aria-label="More" data-tip="More" onClick={() => setSheet({ kind: 'more', id: r.property_id })}><Icon name="more" /></button></div>
@@ -197,9 +199,10 @@ function CallOne({ c, onLead }: { c: Calls; onLead: (id: number) => void }) {
 
 function PickSheet({ onBack, onClose, onSave }: { onBack: () => void; onClose: () => void; onSave: (iso: string) => void }) {
   const [v, setV] = useState(sydInput(new Date(Date.now() + 2 * 864e5)).slice(0, 11) + '10:00');
+  if (isNext()) return <Sheet w={360} title="Call back" onClose={onClose} onBack={onBack}><CalIn must time="10:00" picks={LATER.slice(1).map(([l, m]) => { const k = sydInput(new Date(monthsAhead(m))).slice(0, 10); return [l, k, new Date(k + 'T12:00').toLocaleDateString('en-AU', { month: 'short' }).slice(0, 3) + ' ' + k.slice(0, 4)]; })} min={sydInput(new Date()).slice(0, 10)} verb="Call" onClose={onBack} onGo={(d, t) => onSave(sydToISO(`${d}T${t}`))} /></Sheet>;
   return <Sheet title="Pick a day and time" onClose={onClose} onBack={onBack}>
-    <input type="datetime-local" value={v} onChange={e => setV(e.target.value)} {...stylex.props(s.input)} aria-label="Day and time" />
-    <button {...stylex.props(s.blue)} onClick={() => { if (!v) return toast('Pick a date and time'); onSave(sydToISO(v)); }}>Save call back</button></Sheet>;
+    <In type="datetime-local" value={v} onChange={e => setV(e.target.value)} {...stylex.props(s.input)} aria-label="Day and time" />
+    <Foot only cancel={onClose}><B k="go" {...stylex.props(s.blue)} onClick={() => { if (!v) return toast('Pick a date and time'); onSave(sydToISO(v)); }}>Save call back</B></Foot></Sheet>;
 }
 
 // a deceased estate's solicitor (js/49 addSolicitor, set_solicitor)
@@ -207,9 +210,9 @@ function SolSheet({ id, onClose }: { id: number; onClose: () => void }) {
   const [firm, setFirm] = useState(''), [ph, setPh] = useState(''), f = useRef<HTMLInputElement>(null), g = useRef<HTMLInputElement>(null);
   const save = async () => { if (!firm.trim()) return f.current?.focus(); if (!ph.trim()) return g.current?.focus();
     try { if (!isDemo()) await send('set_solicitor', { property_id: id, firm: firm.trim(), phone: ph.trim() }); onClose(); toast('Solicitor saved'); refreshCalls(); } catch (e) { toast((e as Error).message); } };
-  return <Sheet title="Solicitor" onClose={onClose}><input ref={f} autoFocus {...stylex.props(s.input)} placeholder="Firm" aria-label="Firm" autoComplete="off" value={firm} onChange={e => setFirm(e.target.value)} />
-    <input ref={g} {...stylex.props(s.input)} inputMode="tel" placeholder="Office phone" aria-label="Office phone" autoComplete="off" value={ph} onChange={e => setPh(telTyped(e))} onBlur={() => setPh(x => fmtPh(x) || x)} />
-    <button {...stylex.props(s.blue)} onClick={save}>Save</button></Sheet>;
+  return <Sheet title="Solicitor" onClose={onClose}><In ref={f} autoFocus {...stylex.props(s.input)} placeholder="Firm" aria-label="Firm" autoComplete="off" value={firm} onChange={e => setFirm(e.target.value)} />
+    <In ref={g} {...stylex.props(s.input)} inputMode="tel" placeholder="Office phone" aria-label="Office phone" autoComplete="off" value={ph} onChange={e => setPh(telTyped(e))} onBlur={() => setPh(x => fmtPh(x) || x)} />
+    <Foot only cancel={onClose}><B k="go" {...stylex.props(s.blue)} onClick={save}>Save</B></Foot></Sheet>;
 }
 // Something is wrong (js/02 wrongSheet2 and wrong2): the person is skipped at once with the rule, the report goes behind
 const WRONG: [string, string, string][] = [['sold', 'Already sold', 'Off the list for 2 years'], ['on_market', 'On the market now', 'Off until it sells, then 2 years from the sale'], ['dignam_listed', 'Listed with Dignam', 'Never called again'],
@@ -317,7 +320,7 @@ function ValueCell({ r }: { r: Raw }) {
   const save = async () => { const n = parse(v); if (isNaN(n)) return toast('Type a number, like 1.25m or 950000'); if (n && (n < 50000 || n > 1e8)) return toast('That value looks wrong. Type it like 1.25m');
     let x: Raw = {}; try { if (!isDemo()) x = await send('set_value', { property_id: r.property_id, value: n || null }); } catch (e) { return toast("Couldn't save the value. " + (e as Error).message); }
     r.value_est = n || null; r.value_at = n ? (x.set_at || new Date().toISOString()) : null; setEdit(false); tick(t => t + 1); toast(n ? `Value saved: ${price2(n)}` : 'Value cleared'); };
-  if (edit) return <div {...stylex.props(s.cell, s.cellEdit)}><span {...stylex.props(s.cellL)}>Value</span><input autoFocus {...stylex.props(s.valIn)} value={v} placeholder="1.25m" onChange={e => setV(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') save(); if (e.key === 'Escape') setEdit(false); }} onBlur={() => v.trim() ? save() : setEdit(false)} aria-label="Value" /></div>;
+  if (edit) return <div {...stylex.props(s.cell, s.cellEdit)}><span {...stylex.props(s.cellL)}>Value</span><In autoFocus {...stylex.props(s.valIn)} value={v} placeholder="1.25m" onChange={e => setV(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') save(); if (e.key === 'Escape') setEdit(false); }} onBlur={() => v.trim() ? save() : setEdit(false)} aria-label="Value" /></div>;
   return <button aria-label={'Value: ' + (r.value_est ? price2(r.value_est) : 'add')} {...stylex.props(s.cell, s.cellBtn)} onClick={() => { setV(r.value_est ? String(r.value_est >= 1e6 ? r.value_est / 1e6 + 'm' : r.value_est / 1e3 + 'k') : ''); setEdit(true); }}>
     <span {...stylex.props(s.cellL)}>Value</span><b {...stylex.props(s.cellV, !r.value_est && s.add)}>{r.value_est ? price2(r.value_est) : 'Add'}</b>{r.value_est && r.value_at && <em {...stylex.props(s.cellS)}>Set {dayMon(r.value_at)}</em>}</button>;
 }
@@ -365,13 +368,13 @@ function Rail({ c, onPick }: { c: Calls; onPick?: () => void }) { const phone = 
     const el = (x: Raw) => <button key={x.id} aria-current={nav.elist === x.id ? 'true' : undefined} onClick={() => { onPick?.(); setNav({ elist: x.id, ohd: null, view: 'list' }); }}><b>{elAddr(x, false).replace(/,.*$/, '')}</b><i>{x.archived ? x.coming || 0 : bl(x)}</i></button>;
     return <nav className="n n-pk" aria-label="Lists"><div className="n-pg">{c.callbacks.some(x => !x.done) && R('cb', 'Call backs', cbN, 'clock')}
         {(buyers.length > 0 || fin.length > 0) && S('buyers', 'Buyers', sum(buyers.map(bl)), <>{buyers.filter(x => bl(x) > 0 || nav.elist === x.id).map(el)}{fin.length > 0 && <button aria-expanded={finOpen} onClick={() => setFinOpen(!finOpen)}><b>Finished open homes</b><i>{fin.length}</i></button>}{finOpen && fin.map(el)}</>)}
-        {has(sum(subs.map(x => x[1].n)), 'suburbs') && S('suburbs', 'Suburbs', sum(subs.map(x => x[1].n)), <>{subs.length > 8 && <input type="search" placeholder="Find a suburb" aria-label="Find a suburb" value={q} onChange={e => setQ(e.target.value)} autoComplete="off" />}{subTop.map(([k, x]) => R('g:' + k, k, x.n))}{q && !subTop.length && <p>No suburb matches</p>}</>)}
+        {has(sum(subs.map(x => x[1].n)), 'suburbs') && S('suburbs', 'Suburbs', sum(subs.map(x => x[1].n)), <>{subs.length > 8 && <In type="search" placeholder="Find a suburb" aria-label="Find a suburb" value={q} onChange={e => setQ(e.target.value)} autoComplete="off" />}{subTop.map(([k, x]) => R('g:' + k, k, x.n))}{q && !subTop.length && <p>No suburb matches</p>}</>)}
         {campList.length > 0 && has(sum(campList.map(x => x[1])), 'radius') && S('radius', 'Radius lists', sum(campList.map(x => x[1])), campList.map(([k, n]) => R('g:' + k, campName(k), n)))}
         {has(sol, 'sol') && R('sol', 'Solicitors', sol, 'scale')}{has(ll, 'll') && R('ll', 'Landlords', ll, 'key')}</div>
       <div className="n-ft"><button onClick={() => setNewSheet(true)}>New call sheet</button><button onClick={() => { onPick?.(); openAdd({ kind: 'callback' }); }}>Add a person</button></div>
       {newSheet && <NewSheet c={c} onClose={() => setNewSheet(false)} />}</nav>; }
   return <nav ref={flow} {...stylex.props(s.rail)} aria-label="Lists">
-    <div {...stylex.props(s.railTop)}><button {...stylex.props(s.blue, s.railNew)} onClick={() => setNewSheet(true)}><Icon name="plus" />New call sheet</button><button {...stylex.props(s.tileBtn)} aria-label="Add a person" data-tip="Add a person" onClick={() => openAdd({ kind: 'callback' })}><Icon name="lead" /></button></div>
+    <div {...stylex.props(s.railTop)}><B k="go" {...stylex.props(s.blue, s.railNew)} onClick={() => setNewSheet(true)}><Icon name="plus" />New call sheet</B><button {...stylex.props(s.tileBtn)} aria-label="Add a person" data-tip="Add a person" onClick={() => openAdd({ kind: 'callback' })}><Icon name="lead" /></button></div>
     {c.callbacks.some(x => !x.done) && <Row k="cb" label="Call backs" n={cbN} icon="clock" list />}
     <Booked c={c} />
     {has(sum(campList.map(x => x[1])), 'radius') && campList.length > 0 && <Sec k="radius" label="Radius lists" n={sum(campList.map(x => x[1]))}>{campList.map(([k, n]) => <Row key={k} k={'g:' + k} label={campName(k)} n={n} icon="pin" />)}</Sec>}
@@ -379,7 +382,7 @@ function Rail({ c, onPick }: { c: Calls; onPick?: () => void }) { const phone = 
       {fin.length > 0 && <button {...stylex.props(s.railB)} aria-expanded={finOpen} onClick={() => { setFinOpen(!finOpen); }}><Icon name={finOpen ? 'down' : 'chev'} px={14} /><span {...stylex.props(s.grow)}>Finished open homes</span><span {...stylex.props(s.railN)}>{fin.length}</span></button>}</Sec>}
     {newSheet && <NewSheet c={c} onClose={() => setNewSheet(false)} />}
     {has(sum(subs.map(x => x[1].n)), 'suburbs') && <Sec k="suburbs" label="Suburbs" n={sum(subs.map(x => x[1].n))}>
-      {subs.length > 8 && <input type="search" placeholder="Find a suburb" aria-label="Find a suburb" value={q} onChange={e => setQ(e.target.value)} {...stylex.props(s.subQ)} autoComplete="off" />}
+      {subs.length > 8 && <In type="search" placeholder="Find a suburb" aria-label="Find a suburb" value={q} onChange={e => setQ(e.target.value)} {...stylex.props(s.subQ)} autoComplete="off" />}
       {subTop.map(([k, x]) => <Row key={k} k={'g:' + k} label={k} n={x.n} />)}{q && !subTop.length && <span {...stylex.props(s.dash, s.railPad)}>No suburb matches</span>}</Sec>}
     {has(sol, 'sol') && <Row k="sol" label="Solicitors" n={sol} icon="scale" />}
     {has(ll, 'll') && <Row k="ll" label="Landlords" n={ll} icon="key" />}
@@ -387,12 +390,12 @@ function Rail({ c, onPick }: { c: Calls; onPick?: () => void }) { const phone = 
 }
 // Booked call backs (js/03 upcomingCB, moveCB, cancelCB): change the time or cancel. Opened from Settings only; the rail button went (HAY-141)
 function Booked({ c }: { c: Calls }) {
-  const [rows, setRows] = useState<Raw[] | null>(null), [open, setOpen] = useState(false), [move, setMove] = useState<Raw | null>(null), [v, setV] = useState(''), [askNode, ask] = useAsk();
+  const [rows, setRows] = useState<Raw[] | null>(null), [open, setOpen] = useState(false), [move, setMove] = useState<Raw | null>(null), [v0, setV] = useState(''), v = v0, [askNode, ask] = useAsk();
   const load = async () => { const s0 = isDemo() ? null : readNow<Raw>('booked'); setRows(s0 ? s0.rows || [] : null);   // the saved list straight away, the latest behind it
     try { const x = isDemo() ? { rows: c.callbacks.map(cb => ({ ...cb, call_id: cb.call_id })) } : await cachedRead<Raw>('booked', () => send('upcoming_callbacks', {})); setRows(x.rows || []); } catch (e) { if (!s0) { toast((e as Error).message); setOpen(false); } } };
   useEffect(() => { const f = () => { setOpen(true); load(); }; addEventListener('v2booked', f); return () => removeEventListener('v2booked', f); });   // Settings, Booked call backs
   const fmt = (d: string) => new Date(d).toLocaleString('en-AU', { timeZone: 'Australia/Sydney', weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
-  const save = async () => { const x = move!; if (!v) return toast('Pick a date and time');
+  const save = async (v2?: string) => { const x = move!, v = v2 ?? v0; if (!v) return toast('Pick a date and time');
     if (x.reminder_id) { try { if (!isDemo()) await send('reminder', { id: x.reminder_id, callback_at: sydToISO(v) }); } catch (e) { return toast((e as Error).message); } toast('Call back moved to ' + fmt(sydToISO(v))); setMove(null); refreshCalls(); return load(); }
     try { if (!isDemo()) { await send('outcome', { property_id: x.property_id, outcome: 'call_back', callback_at: sydToISO(v), notes: x.notes || null, list_type: c.type, mode: 'list' }); await send('undo_outcome', { call_id: x.call_id }); } } catch (e) { return toast((e as Error).message); }
     toast('Call back moved to ' + fmt(sydToISO(v))); setMove(null); refreshCalls(); load(); };
@@ -402,11 +405,11 @@ function Booked({ c }: { c: Calls }) {
     {open && !move && <Sheet title="Booked call backs" onClose={() => setOpen(false)}>
       <SheetRow icon="lead" tone="accent" title="Add a person" chev onClick={() => openAdd({ kind: 'callback' })} />
       {rows === null ? <span {...stylex.props(s.dash, s.railPad)}>…</span> : !rows.length ? <span {...stylex.props(s.dash, s.railPad)}>None booked</span>
-        : rows.map(x => <div key={x.call_id || 'r' + x.reminder_id} {...stylex.props(s.bk)}><span {...stylex.props(s.stack)}><b {...stylex.props(s.ellip)}>{people(x.owner_name)[0] || 'Owner unknown'}</b><span {...stylex.props(s.dim, s.ellip)}>{[fmt(x.callback_at), x.street_address, x.notes].filter(Boolean).join(' · ')}</span></span>
-          <button {...stylex.props(s.change)} onClick={() => cancel(x)}>Cancel</button><button {...stylex.props(s.change)} onClick={() => { setV(sydInput(new Date(x.callback_at))); setMove(x); }}>Change</button></div>)}</Sheet>}
-    {move && <Sheet title={'New time for ' + (people(move.owner_name)[0] || 'them')} onClose={() => { setMove(null); setOpen(false); }} onBack={() => setMove(null)}>
-      <input type="datetime-local" value={v} onChange={e => setV(e.target.value)} {...stylex.props(s.input)} aria-label="New time" />
-      <button {...stylex.props(s.blue)} onClick={save}>Save new time</button></Sheet>}
+        : rows.map(x => <Bit c="np-two" key={x.call_id || 'r' + x.reminder_id} {...stylex.props(s.bk)}><span {...stylex.props(s.stack)}><b {...stylex.props(s.ellip)}>{people(x.owner_name)[0] || 'Owner unknown'}</b><span {...stylex.props(s.dim, s.ellip)}>{[fmt(x.callback_at), x.street_address, x.notes].filter(Boolean).join(' · ')}</span></span>
+          <B k="no" {...stylex.props(s.change)} onClick={() => cancel(x)}>Cancel</B><B k="no" {...stylex.props(s.change)} onClick={() => { setV(sydInput(new Date(x.callback_at))); setMove(x); }}>Change</B></Bit>)}</Sheet>}
+    {move && <Sheet title={'New time for ' + (people(move.owner_name)[0] || 'them')} onClose={() => { setMove(null); setOpen(false); }} onBack={() => setMove(null)} w={isNext() ? 360 : undefined}>
+      {isNext() ? <CalIn must day={v.slice(0, 10)} time={v.slice(11, 16)} min={sydInput(new Date()).slice(0, 10)} verb="Call" onClose={() => setMove(null)} onGo={(d, t) => save(`${d}T${t}`)} /> : <><In type="datetime-local" value={v} onChange={e => setV(e.target.value)} {...stylex.props(s.input)} aria-label="New time" />
+      <Foot only cancel={() => setMove(null)}><B k="go" {...stylex.props(s.blue)} onClick={() => save()}>Save new time</B></Foot></>}</Sheet>}
     {askNode}</>;
 }
 const listName = (r: Raw) => /^probate/i.test(r.owner_name || '') ? 'Deceased estate' : (people(r.owner_name)[0] || 'Owner unknown');
@@ -443,7 +446,7 @@ function CallList({ c }: { c: Calls }) {
       {narrow && todo.length > 0 && <button className="n-start" onClick={start}><Icon name="phone" px={18} />Call {todo.length} {todo.length === 1 ? 'person' : 'people'}</button>}</div>; }
   if (narrow) return <div {...stylex.props(s.railN2)}><Rail c={c} onPick={() => setOpenN(true)} />
     {openN && nav.elist != null ? <PhonePage quiet={back} label="Call list" title={elAddr(c.el.find(x => x.id === nav.elist) || {}, false) || 'Buyers'} onBack={() => setOpenN(false)}><ElistPane c={c} id={nav.elist} s0={s} /></PhonePage>
-      : openN && <PhonePage quiet={back} label="Call list" title={campName(nav.lsub || '')} onBack={() => setOpenN(false)} foot={left > 0 && <div {...stylex.props(s.goN)}><button {...stylex.props(s.go, s.goB)} onClick={start}><Icon name="phone" px={18} /><b>Call {left} {left === 1 ? 'person' : 'people'}</b></button></div>}>
+      : openN && <PhonePage quiet={back} label="Call list" title={campName(nav.lsub || '')} onBack={() => setOpenN(false)} foot={left > 0 && <div {...stylex.props(s.goN)}><B k="go" {...stylex.props(s.go, s.goB)} onClick={start}><Icon name="phone" px={18} /><b>Call {left} {left === 1 ? 'person' : 'people'}</b></B></div>}>
         {rows.map((r, ix) => { const ws = r.callback ? 'Call back ' + dayMon(r.callback_at) : (whyRows(r)[0]?.text || ''), [lt] = last(r);
           return <div key={r.property_id}>{r.today_outcome && (ix === 0 || !rows[ix - 1].today_outcome) && <div {...stylex.props(s.divN)}>Called today</div>}
             <PRow name={nameOf(r)} photo={thumbOf(r)} done={!!r.today_outcome} right={lt || (r.last_sale_date ? 'Bought ' + String(r.last_sale_date).slice(0, 4) : '')} sub={[r.street_address, nav.lsub === SOL_GROUP && r.suburb].filter(Boolean).join(', ')} end={<span {...stylex.props(s.wsN)}>{ws}</span>} onClick={() => open(r)} /></div>; })}
@@ -451,7 +454,7 @@ function CallList({ c }: { c: Calls }) {
   return <div {...stylex.props(s.list)}>
     <Rail c={c} />
     {nav.elist != null ? <ElistPane c={c} id={nav.elist} s0={s} /> : <div {...stylex.props(s.lm)}>
-      {left > 0 && <button {...stylex.props(s.go)} onClick={start}><Icon name="phone" px={16} /><b {...stylex.props(s.grow, s.left0)}>Start calling</b><span>{left} left</span></button>}
+      {left > 0 && <B k="go" {...stylex.props(s.go)} onClick={start}><Icon name="phone" px={16} /><b {...stylex.props(s.grow, s.left0)}>Start calling</b><span>{left} left</span></B>}
       <div ref={kept} {...stylex.props(s.rows)} aria-label="Call list">
         {rows.map((r, ix) => { const ws = r.callback ? 'Call back ' + dayMon(r.callback_at) : (whyRows(r)[0]?.text || ''), [lt, ls] = last(r), u = aerialUrl(r, 240, 240);
           return <div key={r.property_id}>{r.today_outcome && (ix === 0 || !rows[ix - 1].today_outcome) && <div {...stylex.props(s.div)}>Called today</div>}

@@ -4,6 +4,8 @@
 import { PRow } from '../ui/phone';
 import { useNarrow } from '../ui/stack';
 import * as stylex from '@stylexjs/stylex';
+import { isNext } from '../next/look';
+import { Pair, In, B, Foot, Two, Bit } from '../next/pop';
 import { useEffect, useRef, useState } from 'react';
 import { color, size, space } from '../tokens.stylex';
 import { Icon, Sheet } from '../ui/parts';
@@ -105,22 +107,25 @@ function PropSheet({ x, onClose, onLead }: { x: Raw; onClose: () => void; onLead
     if (!was.phone && next.phone) { toast('Saved'); return; }   // a number added to someone with none moves them onto today's list: no Undo (as on the call screen)
     toast('Saved', { label: 'Undo', run: async () => { try { if (!isDemo()) await send('save_contact', { property_id: pid, ...was }); } catch (e3) { return toast((e3 as Error).message); } put(was); toast('Undone'); } }); };
   const make = async () => { if (isDemo()) return toast('Made a lead'); try { const res = await send('make_lead', { property_id: pid }); onLead(res.lead_id); } catch (e) { toast((e as Error).message); } };
-  const f = (k: keyof typeof v, ph: string, tel?: boolean) => <input {...stylex.props(s.field, bad?.k === k && s.inBad)} placeholder={ph} aria-label={ph} inputMode={tel ? 'tel' : undefined} autoComplete="off" value={v[k]}
+  const f = (k: keyof typeof v, ph: string, tel?: boolean) => <In bad={bad?.k === k} {...stylex.props(s.field, bad?.k === k && s.inBad)} placeholder={ph} aria-label={ph} inputMode={tel ? 'tel' : undefined} autoComplete="off" value={v[k]}
     onChange={e => { setBad(null); if (st === 'done') setSt(''); const nv = tel ? telTyped(e) : e.target.value; setV(y => ({ ...y, [k]: nv })); }} onBlur={() => tel && v[k] && !phoneProblem(v[k]) && setV(y => ({ ...y, [k]: fmtPh(y[k]) }))}
     onKeyDown={e => { if (e.key === 'Enter' && changed) { e.preventDefault(); save(); } }} />;
   const tel = telOf(d.phone || '');
+  // new screens: the second pair stays a plus until asked for
+  const pop = isNext(), [two2, setTwo2] = useState({ n: v.n2 || null as string | null, p: v.p2 || null as string | null });
+  const put2 = (k: keyof typeof v, x: string) => { setBad(null); if (st === 'done') setSt(''); setV(o => ({ ...o, [k]: x })); }, flip = (k: 'n' | 'p', x: string | null) => { setTwo2(o => ({ ...o, [k]: x })); put2((k + '2') as 'n2' | 'p2', x || ''); }, tidy = (k: 'p' | 'p2') => { if (v[k] && !phoneProblem(v[k])) { const x = fmtPh(v[k]); setV(o => ({ ...o, [k]: x })); if (k === 'p2') setTwo2(o => ({ ...o, p: x })); } };
   return <Sheet title={d.name || 'Owner unknown'} onClose={onClose}>
-    <div {...stylex.props(s.where)}><Icon name="pin" px={14} /><span {...stylex.props(s.ell)}>{[d.addr, d.suburb].filter(Boolean).join(', ')}</span>{d.out && <span {...stylex.props(s.good)}>{LABEL[d.out]}</span>}</div>
-    <div {...stylex.props(s.grid)}>{f('n', 'Name')}{f('p', 'Phone', true)}{f('n2', 'Second owner')}{f('p2', 'Their phone', true)}</div>
-    {bad && <div {...stylex.props(s.err)} role="alert"><Icon name="warn" />{bad.m}</div>}
-    <div {...stylex.props(s.acts)}>
-      {tel ? <a {...stylex.props(s.act)} href={'tel:' + tel}><Icon name="phone" />Call</a> : <button {...stylex.props(s.act)} disabled><Icon name="phone" />Call</button>}
-      {tel ? <a {...stylex.props(s.act)} href={smsLink(d.phone, '')}><Icon name="msg" />Text</a> : <button {...stylex.props(s.act)} disabled><Icon name="msg" />Text</button>}
-      <button {...stylex.props(s.act)} onClick={make}><span {...stylex.props(s.leadIc)}><Icon name="lead" /></span>{d.lead ? 'Open lead' : 'Make lead'}</button>
-      <button {...stylex.props(s.act)} onClick={() => setArea(true)} aria-label="Call sheet around here"><Icon name="pin" />Call sheet</button>
-    </div>
-    <div {...stylex.props(s.pair)}><button {...stylex.props(s.btn)} onClick={onClose}>Cancel</button>
-      <button {...stylex.props(s.btn, st === 'done' ? s.done : s.blue)} disabled={!changed && st !== 'done' || st === 'busy'} aria-busy={st === 'busy'} onClick={save}>{st === 'done' ? <><Icon name="check" />Saved</> : st === 'busy' ? 'Saving…' : 'Save'}</button></div>
+    <Bit c="np-n np-line" {...stylex.props(s.where)}><Icon name="pin" px={14} /><span {...stylex.props(s.ell)}>{[d.addr, d.suburb].filter(Boolean).join(', ')}</span>{d.out && <span {...stylex.props(s.good)}>{LABEL[d.out]}</span>}</Bit>
+    {pop ? <div className="np-g"><Pair a={{ label: 'Name', kind: 'owner', one: v.n, setOne: e => put2('n', e.target.value), two: two2.n, setTwo: x => flip('n', x), bad: bad?.k === 'n' }} b={{ label: 'Phone', kind: 'number', one: v.p, setOne: e => put2('p', telTyped(e)), two: two2.p, setTwo: x => flip('p', x), typed: telTyped, tidy: () => tidy('p'), tidy2: () => tidy('p2'), tel: true, bad: bad?.k === 'p' }} /></div> : <Two {...stylex.props(s.grid)}>{f('n', 'Name')}{f('p', 'Phone', true)}{f('n2', 'Second owner')}{f('p2', 'Their phone', true)}</Two>}
+    {bad && <Bit c="np-err" {...stylex.props(s.err)} role="alert"><Icon name="warn" />{bad.m}</Bit>}
+    <Bit c="np-act" {...stylex.props(s.acts)}>
+      {tel ? <Bit as="a" c="np-b np-no" {...stylex.props(s.act)} href={'tel:' + tel}><Icon name="phone" />Call</Bit> : <B k="no" {...stylex.props(s.act)} disabled><Icon name="phone" />Call</B>}
+      {tel ? <Bit as="a" c="np-b np-no" {...stylex.props(s.act)} href={smsLink(d.phone, '')}><Icon name="msg" />Text</Bit> : <B k="no" {...stylex.props(s.act)} disabled><Icon name="msg" />Text</B>}
+      <B k="no" {...stylex.props(s.act)} onClick={make}><span {...stylex.props(s.leadIc)}><Icon name="lead" /></span>{d.lead ? 'Open lead' : 'Make lead'}</B>
+      <B k="no" {...stylex.props(s.act)} onClick={() => setArea(true)} aria-label="Call sheet around here"><Icon name="pin" />Call sheet</B>
+    </Bit>
+    <Foot {...stylex.props(s.pair)}><B k="no" {...stylex.props(s.btn)} onClick={onClose}>Cancel</B>
+      <B k="no" {...stylex.props(s.btn, st === 'done' ? s.done : s.blue)} disabled={!pop && !changed && st !== 'done' || st === 'busy'} aria-busy={st === 'busy'} onClick={pop && !changed ? onClose : save}>{st === 'done' ? <><Icon name="check" />Saved</> : st === 'busy' ? 'Saving…' : 'Save'}</B></Foot>
     {area && <AreaSheet pid={pid} onClose={() => { setArea(false); onClose(); }} onBack={() => setArea(false)} />}
   </Sheet>;
 }

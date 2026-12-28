@@ -4,6 +4,7 @@ import { cachedRead, readNow } from '../reads';
 import { QR, desk } from '../ui/qr';
 import { flow, mo, out as exits, useBoth } from '../ui/motion';
 import * as stylex from '@stylexjs/stylex';
+import { B, Bit, Foot, In, Tile, Two } from '../next/pop';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { color, size, space } from '../tokens.stylex';
 import { Icon, Back, Sheet, Skeleton, useAsk, useNarrow } from '../ui/parts';
@@ -169,19 +170,19 @@ export function PhoneSetup({ onClose }: { onClose: () => void }) {
     return () => { gone = true; clearInterval(iv); }; }, [kind]);
   const off = async () => { if (!(await ask('Stop messages coming in from your phone?', 'Turn off'))) return; try { await ib('phone_off'); } catch (e) { return toast((e as Error).message); } toast('Turned off'); onClose(); };
   if (!kind) return <Sheet title="Connect your phone" onClose={onClose}>
-    <div {...stylex.props(m.row2)}><button {...stylex.props(m.big)} onClick={() => setKind('iphone')}><Icon name="phone" px={16} /><b>iPhone</b><span {...stylex.props(m.dim)}>Texts and iMessages</span></button>
-      <button {...stylex.props(m.big)} onClick={() => setKind('android')}><Icon name="phone" px={16} /><b>Android</b><span {...stylex.props(m.dim)}>Texts and WhatsApp</span></button></div></Sheet>;
+    <Two n={1} {...stylex.props(m.row2)}><B k="row" {...stylex.props(m.big)} onClick={() => setKind('iphone')}><Tile><Icon name="phone" px={16} /></Tile><b>iPhone</b><Bit as="span" c="np-end" {...stylex.props(m.dim)}>Texts and iMessages</Bit></B>
+      <B k="row" {...stylex.props(m.big)} onClick={() => setKind('android')}><Tile><Icon name="phone" px={16} /></Tile><b>Android</b><Bit as="span" c="np-end" {...stylex.props(m.dim)}>Texts and WhatsApp</Bit></B></Two></Sheet>;
   const f = kind === 'android' ? 'android' : 'iphone';
   return <Sheet title={kind === 'iphone' ? 'Connect your iPhone' : 'Connect your Android'} onClose={onClose} onBack={() => setKind('')}>
-    {desk() && url && <div {...stylex.props(m.qrRow)}><QR text={phonePage(kind, url)} /><b>Scan with your phone</b></div>}
+    {desk() && url && <Bit c="np-qr" {...stylex.props(m.qrRow)}><QR text={phonePage(kind, url)} /><b>Scan with your phone</b></Bit>}
     <video {...stylex.props(m.video)} src={`../media/phone-${f}.mp4?v=3`} poster={`../media/phone-${f}.jpg?v=3`} autoPlay muted playsInline controls />
-    {kind === 'iphone' ? <ol {...stylex.props(m.steps)}><li>Open Shortcuts, tap +, name it Prospect messages.</li><li>Add the action Get Contents of URL and paste your link as the URL.</li><li>Set Method to POST and Request Body to JSON.</li>
-        <li>Add a Text field called from: Shortcut Input, Sender.</li><li>Add a Text field called text: Shortcut Input, Content.</li><li>Add a Text field called app with the value iphone.</li><li>Run it once and tap Always Allow.</li></ol>
-      : <ol {...stylex.props(m.steps)}><li>Get Message487 and open it.</li><li>Paste your link. The token is the word prospect.</li><li>Leave the phone as it is: it works in the background.</li></ol>}
-    <div {...stylex.props(m.row2)}><button {...stylex.props(m.grey)} onClick={async () => { if (url) { try { await navigator.clipboard.writeText(url); toast('Link copied'); } catch { toast(url); } } }}>Copy my link again</button>
-      {kind === 'android' && <a {...stylex.props(m.blue, m.linkBtn)} href="https://github.com/andre487/AndroidMessage487/releases/latest/download/message487.apk" target="_blank" rel="noopener">Get Message487</a>}</div>
-    <div {...stylex.props(m.status, !!last && m.statusOn)} role="status">{last ? `Connected. Last heard from your phone ${clock(Date.parse(last.last))}.` : 'Waiting for the first message…'}</div>
-    <button {...stylex.props(m.grey)} onClick={off}>Turn this off</button>{askNode}</Sheet>;
+    {kind === 'iphone' ? <Bit as="ol" c="np-ul" {...stylex.props(m.steps)}><li>Open Shortcuts, tap +, name it Prospect messages.</li><li>Add the action Get Contents of URL and paste your link as the URL.</li><li>Set Method to POST and Request Body to JSON.</li>
+        <li>Add a Text field called from: Shortcut Input, Sender.</li><li>Add a Text field called text: Shortcut Input, Content.</li><li>Add a Text field called app with the value iphone.</li><li>Run it once and tap Always Allow.</li></Bit>
+      : <Bit as="ol" c="np-ul" {...stylex.props(m.steps)}><li>Get Message487 and open it.</li><li>Paste your link. The token is the word prospect.</li><li>Leave the phone as it is: it works in the background.</li></Bit>}
+    <Foot {...stylex.props(m.row2)}><B k="no" {...stylex.props(m.grey)} onClick={async () => { if (url) { try { await navigator.clipboard.writeText(url); toast('Link copied'); } catch { toast(url); } } }}>Copy my link again</B>
+      {kind === 'android' && <Bit as="a" c="np-b np-go" {...stylex.props(m.blue, m.linkBtn)} href="https://github.com/andre487/AndroidMessage487/releases/latest/download/message487.apk" target="_blank" rel="noopener">Get Message487</Bit>}</Foot>
+    <Bit c="np-n" {...stylex.props(m.status, !!last && m.statusOn)} role="status">{last ? `Connected. Last heard from your phone ${clock(Date.parse(last.last))}.` : 'Waiting for the first message…'}</Bit>
+    <Foot only><B k="del" {...stylex.props(m.grey)} onClick={off}>Turn this off</B></Foot>{askNode}</Sheet>;
 }
 // Connect your Mac (js/15 set15Mac): BlueBubbles server address and password, kept on the server
 export function MacSetup({ onClose }: { onClose: () => void }) {
@@ -191,11 +192,11 @@ export function MacSetup({ onClose }: { onClose: () => void }) {
     catch (e) { setBusy(false); toast((e as Error).message); } };
   const dis = async () => { try { await ib('disconnect'); } catch (e) { return toast((e as Error).message); } box.th = null; box.srv = null; toast('Disconnected'); onClose(); };
   return <Sheet title="Connect your Mac" onClose={onClose}>
-    {on && <div {...stylex.props(m.status, m.statusOn)}>Connected{box.srv?.last_hook ? `. Last message arrived ${clock(Date.parse(box.srv.last_hook))}` : ''}</div>}
-    <input {...stylex.props(m.input)} type="url" placeholder="Server address" aria-label="Server address" autoComplete="off" value={u} onChange={e => setU(e.target.value)} />
-    <input {...stylex.props(m.input)} type="password" placeholder="Password" aria-label="Password" autoComplete="off" value={p} onChange={e => setP(e.target.value)} />
-    <div {...stylex.props(m.row2)}>{on && <button {...stylex.props(m.grey)} onClick={dis}>Disconnect</button>}{box.srv?.hook_url && <button {...stylex.props(m.grey)} onClick={() => navigator.clipboard.writeText(box.srv!.hook_url).then(() => toast('Copied'))}>Copy webhook address</button>}
-      <button {...stylex.props(m.blue)} disabled={busy} onClick={save}>{busy ? 'Connecting…' : 'Save and test'}</button></div></Sheet>;
+    {on && <Bit c="np-n" {...stylex.props(m.status, m.statusOn)}>Connected{box.srv?.last_hook ? `. Last message arrived ${clock(Date.parse(box.srv.last_hook))}` : ''}</Bit>}
+    <In {...stylex.props(m.input)} type="url" placeholder="Server address" aria-label="Server address" autoComplete="off" value={u} onChange={e => setU(e.target.value)} />
+    <In {...stylex.props(m.input)} type="password" placeholder="Password" aria-label="Password" autoComplete="off" value={p} onChange={e => setP(e.target.value)} />
+    <Foot cancel={onClose} {...stylex.props(m.row2)}>{on && <B k="no" {...stylex.props(m.grey)} onClick={dis}>Disconnect</B>}{box.srv?.hook_url && <B k="no" {...stylex.props(m.grey)} onClick={() => navigator.clipboard.writeText(box.srv!.hook_url).then(() => toast('Copied'))}>Copy webhook address</B>}
+      <B k="go" {...stylex.props(m.blue)} disabled={busy} onClick={save}>{busy ? 'Connecting…' : 'Save and test'}</B></Foot></Sheet>;
 }
 
 const m = stylex.create({

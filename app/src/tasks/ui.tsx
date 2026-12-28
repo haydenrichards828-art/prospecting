@@ -3,6 +3,7 @@
 // and date on the right, and a side panel for one step. The status icon is the only control on a row.
 import { TimeWheel } from '../ui/wheel';
 import * as stylex from '@stylexjs/stylex';
+import { isNext } from '../next/look';
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { color, size, space } from '../tokens.stylex';
 import { Icon, byNumber } from '../ui/parts';
@@ -95,6 +96,10 @@ function StatusMenu({ at, f, s, onClose }: { at: HTMLElement; f: Flow; s: Step; 
     stepAct(f, s.id, { state: v }); onClose(); };
   useEffect(() => { const key = (e: KeyboardEvent) => { if (why === null && /^[1-5]$/.test(e.key)) { e.preventDefault(); pick(STATES[+e.key - 1].v); } };
     addEventListener('keydown', key, true); return () => removeEventListener('keydown', key, true); });
+  if (isNext()) return <Anchored plain at={at} onClose={onClose} label="Change status" role="menu" width={why === null ? 204 : 321} stop><div className="np-menu np-full">{why === null
+    ? STATES.map(x => <button key={x.v} role="menuitemradio" aria-checked={cur === x.v} className="np-i" data-on={cur === x.v || undefined} onClick={() => pick(x.v)}><CircleArt k={x.k} n={x.n} px={16} /><span>{x.label}</span>{cur === x.v && <Icon name="check" px={16} />}</button>)
+    : <><label className="np-c"><input autoFocus value={why} maxLength={200} placeholder=" " aria-label="Why is it urgent" onChange={e => setWhy(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') { stepAct(f, s.id, { state: 'stuck', reason: why.trim() }); onClose(); } }} /><small>Why is it urgent</small></label>
+      <div className="np-f"><button className="np-b np-no" onClick={() => setWhy(null)}>Back</button><button className="np-b np-go" onClick={() => { stepAct(f, s.id, { state: 'stuck', reason: why.trim() }); onClose(); }}>Mark urgent</button></div></>}</div></Anchored>;
   return <Anchored at={at} onClose={onClose} label="Change status" role="menu" width={260} xs={[u.pop, u.stMenu]} stop>
     {why === null ? <>
       <div {...stylex.props(u.stHead)}>{k === 'waiting' ? 'Waiting for the stage before' : 'Change status'}</div>
@@ -244,8 +249,9 @@ function SideBox({ children, onClose, label }: { children: ReactNode; onClose: (
 }
 // a centred box for starting a workflow and building templates
 type ModalQ = { title: string; onClose: () => void; children: ReactNode; foot?: ReactNode; wide?: boolean };
-export function Modal(q: ModalQ) { return useNarrow() ? <BottomSheet title={q.title} onClose={q.onClose} foot={q.foot}>{q.children}</BottomSheet> : <ModalBox {...q} />; }
+export function Modal(q: ModalQ) { return useNarrow() ? <BottomSheet next={isNext()} title={q.title} onClose={q.onClose} foot={q.foot}>{q.children}</BottomSheet> : <ModalBox {...q} />; }
 function ModalBox({ title, onClose, children, foot, wide }: ModalQ) {
+  if (isNext()) return <Box next w={wide ? 640 : undefined} label={title} onClose={onClose} layer={60} head={<div className="np-h"><h2>{title}</h2><button aria-label="Close" onClick={onClose}><Icon name="x" px={16} /></button></div>} foot={foot && <div className="np-f" style={{ marginTop: 1 }}>{foot}</div>}>{children}</Box>;
   return <Box label={title} onClose={onClose} xs={[u.modal, wide && u.modalWide]} body={u.mBody} layer={60} head={
     <div {...stylex.props(u.mHead)}><h2 {...stylex.props(u.mTitle)}>{title}</h2><button {...stylex.props(u.x)} aria-label="Close" onClick={onClose}><Icon name="x" px={16} /></button></div>} foot={foot && <div {...stylex.props(u.mFoot)}>{foot}</div>}>{children}</Box>;
 }
@@ -256,6 +262,12 @@ type PopQ = { at: HTMLElement; items: { v: string; label: string; icon?: ReactNo
 export function Pop(q: PopQ) { return useNarrow() ? <span onClick={e => e.stopPropagation()}><PhoneMenu items={q.items} onClose={q.onClose} onPick={v => { q.onPick(v); if (!q.keep) q.onClose(); }} /></span> : <PopBox {...q} />; }
 function PopBox({ at, items, onPick, onClose, keep }: PopQ) {
   useLit(at);
+  if (isNext()) return <BMenu.Root open onOpenChange={o => { if (!o) onClose(); }}><BMenu.Portal><BMenu.Positioner anchor={at} side="bottom" align="start" sideOffset={0} collisionPadding={8} {...stylex.props(u.popAt)}>
+    <BMenu.Popup ref={out.pop} onKeyDownCapture={byNumber(items.map(x => x.label), i => { onPick(items[i].v); if (!keep) onClose(); })} {...cx(stylex.props(mo.pop), 'np-menu')} style={{ minWidth: Math.max(at.offsetWidth, 204) }}>
+      {items.map(x => keep ? <BMenu.CheckboxItem key={x.v} checked={!!x.on} closeOnClick={false} className="np-i" data-on={x.on || undefined} onClick={() => onPick(x.v)}>{x.icon}<span>{x.label}</span>{x.on && <Icon name="check" px={16} />}</BMenu.CheckboxItem>
+        : <BMenu.Item key={x.v} closeOnClick={false} className="np-i" data-on={x.on || undefined} data-bad={/^(delete|remove)/i.test(x.label) || undefined} onClick={() => { onPick(x.v); onClose(); }}>{x.icon}<span>{x.label}</span>{x.on && <Icon name="check" px={16} />}</BMenu.Item>)}
+      {!items.length && <div className="np-gl" style={{ paddingBottom: 12 }}>Nothing to pick</div>}
+    </BMenu.Popup></BMenu.Positioner></BMenu.Portal></BMenu.Root>;
   return <BMenu.Root open onOpenChange={o => { if (!o) onClose(); }}>
     <BMenu.Portal><BMenu.Positioner anchor={at} side="bottom" align="start" sideOffset={4} collisionPadding={8} {...stylex.props(u.popAt)}>
       <BMenu.Popup ref={out.pop} onKeyDownCapture={byNumber(items.map(x => x.label), i => { onPick(items[i].v); if (!keep) onClose(); })} {...stylex.props(u.pop, mo.pop, u.popPlaced)} style={{ width: Math.min(260, innerWidth - 16) }}>

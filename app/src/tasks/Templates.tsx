@@ -4,6 +4,8 @@
 // editing a template never changes workflows already running.
 import { toBox } from '../ui/missed';
 import * as stylex from '@stylexjs/stylex';
+import { isNext } from '../next/look';
+import { In, Area, B as PB, Two, Tile, Bit } from '../next/pop';
 import { useState } from 'react';
 import { color, size, space } from '../tokens.stylex';
 import { Icon, Bin, useAsk } from '../ui/parts';
@@ -51,24 +53,24 @@ export function StartSheet({ tpls, first, at, onClose, onStarted, onEditTpl }: {
       steps: blank ? withDate(ls.map((n, i) => ({ id: 's' + i, name: n, who: '', waits: i ? ['s' + (i - 1)] : [] }))) : single ? [{ id: 'a', name: name.trim(), who: who.trim(), waits: [], ...(doc ? { needs_doc: true } : {}), ...(date ? { date } : {}) }] : date ? withDate(t.steps) : undefined });
     setBusy(false); if (f) toast(`${f.name} started`); onStarted(f); };
   if (!t) return <Modal title="New" onClose={onClose}>
-    {taskT && <button {...stylex.props(s.pick)} onClick={() => { setBlank(true); setT(taskT); }}><span {...stylex.props(s.tIcon, s.tIconGrey)}><Icon name="plus" px={14} /></span><b {...stylex.props(u.rowName)}>Blank workflow</b><span {...stylex.props(u.grow)} /><span {...stylex.props(s.mute)}>Type the steps</span></button>}
-    {tpls.map(x => <button key={x.id} {...stylex.props(s.pick)} onClick={() => setT(x)}><span {...stylex.props(s.tIcon)}><Icon name={x.icon} px={14} /></span>
-      <b {...stylex.props(u.rowName)}>{x.name}</b><span {...stylex.props(u.grow)} /><span {...stylex.props(s.mute)}>{x.key === 'task' ? '1 step' : `${x.steps.length} steps`}</span>
-      {onEditTpl && x.key !== 'task' && <span role="button" tabIndex={0} {...stylex.props(u.x)} aria-label={`Change the ${x.name} template`} data-tip="Change template" onClick={e => { e.stopPropagation(); onEditTpl(x); }} onKeyDown={e => { if (e.key === 'Enter') { e.stopPropagation(); onEditTpl(x); } }}><Icon name="pencil" px={14} /></span>}</button>)}
-    {onEditTpl && <button {...stylex.props(s.add)} onClick={() => onEditTpl(null)}><Icon name="plus" px={14} />New template</button>}
+    {taskT && <PB k="row" {...stylex.props(s.pick)} onClick={() => { setBlank(true); setT(taskT); }}><Tile {...stylex.props(s.tIcon, s.tIconGrey)}><Icon name="plus" px={14} /></Tile><b {...stylex.props(u.rowName)}>Blank workflow</b><Tile {...stylex.props(u.grow)} /><Bit as="span" c="np-end" {...stylex.props(s.mute)}>Type the steps</Bit></PB>}
+    {tpls.map(x => <PB k="row" key={x.id} {...stylex.props(s.pick)} onClick={() => setT(x)}><Tile {...stylex.props(s.tIcon)}><Icon name={x.icon} px={14} /></Tile>
+      <b {...stylex.props(u.rowName)}>{x.name}</b><Tile {...stylex.props(u.grow)} /><Bit as="span" c="np-end" {...stylex.props(s.mute)}>{x.key === 'task' ? '1 step' : `${x.steps.length} steps`}</Bit>
+      {onEditTpl && x.key !== 'task' && <span role="button" tabIndex={0} {...stylex.props(u.x)} aria-label={`Change the ${x.name} template`} data-tip="Change template" onClick={e => { e.stopPropagation(); onEditTpl(x); }} onKeyDown={e => { if (e.key === 'Enter') { e.stopPropagation(); onEditTpl(x); } }}><Icon name="pencil" px={14} /></span>}</PB>)}
+    {onEditTpl && <PB k="row" {...stylex.props(s.add)} onClick={() => onEditTpl(null)}><Icon name="plus" px={14} />New template</PB>}
   </Modal>;
   return <Modal title={blank ? 'Blank workflow' : t.name} onClose={onClose} foot={<>
-    <button {...stylex.props(u.btn)} onClick={() => first ? onClose() : (setT(null), setBlank(false))}>{first ? 'Cancel' : 'Back'}</button>
-    <button {...stylex.props(u.btn, u.btnAcc)} disabled={busy || ((single || blank) && !name.trim())} onClick={go}>{busy ? 'Starting' : 'Start'}</button></>}>
-    {blank && <><input {...stylex.props(u.in)} autoFocus value={name} onChange={e => setName(e.target.value)} placeholder="Name it" aria-label="Workflow name" maxLength={120} />
-      <textarea {...stylex.props(u.in, s.lines)} value={lines} onChange={e => setLines(e.target.value)} placeholder={'One step per line\nThey happen in this order'} aria-label="Steps, one per line" rows={6} /></>}
+    <PB k="no" {...stylex.props(u.btn)} onClick={() => first ? onClose() : (setT(null), setBlank(false))}>{first ? 'Cancel' : 'Back'}</PB>
+    <PB k="go" {...stylex.props(u.btn, u.btnAcc)} disabled={busy || ((single || blank) && !name.trim())} onClick={go}>{busy ? 'Starting' : 'Start'}</PB></>}>
+    {blank && <><In {...stylex.props(u.in)} autoFocus value={name} onChange={e => setName(e.target.value)} placeholder="Name it" aria-label="Workflow name" maxLength={120} />
+      <Area {...stylex.props(u.in, s.lines)} value={lines} onChange={e => setLines(e.target.value)} placeholder={'One step per line\nThey happen in this order'} aria-label="Steps, one per line" rows={6} /></>}
     {single && !blank && <>
-      <input {...stylex.props(u.in)} autoFocus value={name} onChange={e => setName(e.target.value)} placeholder="What needs doing" aria-label="Task" maxLength={120} />
-      <div {...stylex.props(s.two)}><input {...stylex.props(u.in)} value={who} onChange={e => setWho(e.target.value)} placeholder="Owner" aria-label="Owner" maxLength={40} list="tpl-people" />
-        <button {...stylex.props(u.btn, doc && s.fileOn)} aria-pressed={doc} onClick={() => setDoc(!doc)}><Icon name="clip" px={14} />Needs a file</button></div></>}
-    <WhenPick date={date || undefined} title="When" onPick={setDate}>{open => <button {...stylex.props(u.btn, !!date && s.fileOn)} aria-label="When" onClick={e => open(e.currentTarget)}><Icon name="cal" px={14} />{date ? whenTxt(date) : 'When'}</button>}</WhenPick>
-    <input {...stylex.props(u.in)} autoFocus={!single} value={addr} onChange={e => setAddr(e.target.value)} placeholder="Address" aria-label="Address" maxLength={160} onKeyDown={e => { if (e.key === 'Enter') go(); }} />
-    {!single && !blank && <Stages steps={t.steps} />}
+      <In {...stylex.props(u.in)} autoFocus value={name} onChange={e => setName(e.target.value)} placeholder="What needs doing" aria-label="Task" maxLength={120} />
+      <Two {...stylex.props(s.two)}><In {...stylex.props(u.in)} value={who} onChange={e => setWho(e.target.value)} placeholder="Owner" aria-label="Owner" maxLength={40} list="tpl-people" />
+        <PB k="row" {...stylex.props(u.btn, doc && s.fileOn)} aria-pressed={doc} onClick={() => setDoc(!doc)}><Icon name="clip" px={14} />Needs a file</PB></Two></>}
+    <WhenPick date={date || undefined} title="When" onPick={setDate}>{open => isNext() ? <button type="button" className={'np-c np-pick' + (date ? '' : ' np-none')} aria-label="When" aria-haspopup="dialog" onClick={e => open(e.currentTarget)}><small>When</small>{date && <span>{whenTxt(date)}</span>}<Icon name="down" px={16} /></button> : <button {...stylex.props(u.btn, !!date && s.fileOn)} aria-label="When" onClick={e => open(e.currentTarget)}><Icon name="cal" px={14} />{date ? whenTxt(date) : 'When'}</button>}</WhenPick>
+    <In {...stylex.props(u.in)} autoFocus={!single} value={addr} onChange={e => setAddr(e.target.value)} placeholder="Address" aria-label="Address" maxLength={160} onKeyDown={e => { if (e.key === 'Enter') go(); }} />
+    {!single && !blank && (isNext() ? <div className="np-pad"><Stages steps={t.steps} /></div> : <Stages steps={t.steps} />)}
     <PeopleList />
   </Modal>;
 }
@@ -93,9 +95,9 @@ export function TemplateEditor({ t, onClose }: { t: Tpl | null; onClose: () => v
   const remove = async () => { if (!t || !await ask(`Remove the ${t.name} template? Workflows already running keep going.`, 'Remove')) return; archiveTpl(t); onClose(); toast('Template removed', { label: 'Undo', run: () => archiveTpl(t, true) }); };
   const m = menu?.id ? steps.find(x => x.id === menu.id) : null;
   return <Modal wide title={t ? 'Edit template' : 'New template'} onClose={onClose} foot={<>
-    {t && <Bin onClick={remove} label="Remove this template" px={14}>Remove</Bin>}<span {...stylex.props(u.grow)} />
-    <button {...stylex.props(u.btn)} onClick={onClose}>Cancel</button>
-    <button {...stylex.props(u.btn, u.btnAcc)} disabled={busy} onClick={save}>{busy ? 'Saving' : 'Save'}</button></>}>
+    {t && (isNext() ? <button className="np-b np-del" onClick={remove}>Remove</button> : <Bin onClick={remove} label="Remove this template" px={14}>Remove</Bin>)}{!isNext() && <span {...stylex.props(u.grow)} />}
+    <PB k="no" {...stylex.props(u.btn)} onClick={onClose}>Cancel</PB>
+    <PB k="go" {...stylex.props(u.btn, u.btnAcc)} disabled={busy} onClick={save}>{busy ? 'Saving' : 'Save'}</PB></>}>
     <div {...stylex.props(s.head)}>
       <button {...stylex.props(s.iconBtn)} aria-label="Icon" data-tip="Icon" onClick={e => setMenu({ at: e.currentTarget })}><Icon name={icon} px={16} /></button>
       <input {...stylex.props(s.title)} autoFocus={!t} value={name} onChange={e => setName(e.target.value)} placeholder="Template name" aria-label="Template name" maxLength={80} />
@@ -114,7 +116,7 @@ export function TemplateEditor({ t, onClose }: { t: Tpl | null; onClose: () => v
             <button {...stylex.props(u.x)} aria-label={`Delete ${label(x)}`} data-tip="Delete step" disabled={steps.length < 2} onClick={() => del(x.id)}><Icon name="x" px={14} /></button>
           </div>; })}
       </div>)}
-      <button {...stylex.props(s.add)} onClick={() => addTo(rs.length)}><Icon name="plus" px={14} />Add a stage</button>
+      <PB k="no" {...stylex.props(s.add)} onClick={() => addTo(rs.length)}><Icon name="plus" px={14} />Add a stage</PB>
     </div>
     {menu && !menu.id && <Pop at={menu.at} onClose={() => setMenu(null)} onPick={setIcon} items={ICONS.map(i => ({ v: i, label: i, icon: <Icon name={i} px={14} />, on: i === icon }))} />}
     {menu && m && <Pop keep at={menu.at} onClose={() => setMenu(null)} onPick={v => { const w = m.waits || []; set(m.id, { waits: w.includes(v) ? w.filter(y => y !== v) : [...w, v] }); }}

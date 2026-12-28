@@ -5,6 +5,9 @@ import { useState } from 'react';
 import { color, size, space } from '../tokens.stylex';
 import { Icon } from './parts';
 import { Anchored } from './float';
+import { Cal } from '../next/cal';
+import { useInPop } from '../next/pop';
+import { isNext } from '../next/look';
 
 const pad = (n: number) => String(n).padStart(2, '0');
 const key = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
@@ -13,7 +16,10 @@ const show = (k: string) => new Date(k + 'T12:00:00').toLocaleDateString('en-AU'
 
 export function DateField({ value, onChange, label, past, future, sx, onSx }: { value: string; onChange: (v: string) => void; label: string; past?: boolean; future?: boolean;
   sx?: stylex.StyleXStyles; onSx?: stylex.StyleXStyles }) {
-  const [at, setAt] = useState<HTMLElement | null>(null);
+  const [at, setAt] = useState<HTMLElement | null>(null), pop = useInPop();
+  if (isNext()) { const cal = at && <Cal quick at={at} label={label} day={value || undefined} max={past ? sydToday() : undefined} min={future ? sydToday() : undefined} clear={value ? () => { setAt(null); onChange(''); } : undefined} onGo={v => { setAt(null); onChange(v); }} onClose={() => setAt(null)} />;
+    if (pop) return <div className="np-ro"><button type="button" className={'np-c np-pick' + (value ? '' : ' np-none')} aria-label={value ? `${label}: ${show(value)}` : label} aria-haspopup="dialog" aria-expanded={!!at} onClick={e => setAt(e.currentTarget)}><small>{label}</small>{value && <span>{show(value)}</span>}<Icon name="down" px={16} /></button>{cal}</div>;
+    return <><button type="button" {...stylex.props(sx, z.box, !!value && onSx)} aria-label={value ? `${label}: ${show(value)}` : label} aria-haspopup="dialog" onClick={e => setAt(at ? null : e.currentTarget)}><span {...stylex.props(z.txt, !value && z.none)}>{value ? show(value) : label}</span><Icon name="cal" px={16} /></button>{cal}</>; }
   return <>
     <button type="button" {...stylex.props(sx, z.box, !!value && onSx)} aria-label={value ? `${label}: ${show(value)}` : label} aria-haspopup="dialog" onClick={e => setAt(at ? null : e.currentTarget)}>
       <span {...stylex.props(z.txt, !value && z.none)}>{value ? show(value) : label}</span><Icon name="cal" px={16} /></button>

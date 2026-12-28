@@ -1,13 +1,15 @@
 // The parts every screen is built from. Each part owns its look; screens pass data, never styles (Linear's lesson:
 // styling from outside a part is how a design drifts). Colours, sizes and spacing come only from tokens.stylex.ts.
-import { mo, out, flow, push, pageChanged, useLit } from './motion';
+import { calm, mo, out, flow, push, pageChanged, useBoth, useLit } from './motion';
 import { useKept } from './keep';
 import { Count } from './count';
 import { ageOf, onDay } from '../live';
 import { Box } from './box';
 import { LOGO } from '../theme';
 import * as stylex from '@stylexjs/stylex';
-import { createContext, useContext, useEffect, useRef, useState, type ReactNode, type PointerEvent as RPointerEvent } from 'react';
+import { InPop, isNext } from '../next/look';
+import { cx } from './cx';
+import { Fragment, createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode, type PointerEvent as RPointerEvent } from 'react';
 import { color, size, space, radius, box } from '../tokens.stylex';
 import { ICONS } from './icons';
 import { fmtPh } from '../phone';
@@ -561,7 +563,8 @@ const mn = stylex.create({
   toastT: { overflow: 'hidden', textOverflow: 'ellipsis', minWidth: 0 },
   toast: { maxWidth: 'calc(100vw - 32px)', whiteSpace: 'nowrap', position: 'fixed', left: '50%', bottom: { default: '24px', '@media (max-width: 700px)': 'calc(env(safe-area-inset-bottom) + 68px)' }, transform: 'translateX(-50%)', zIndex: 60, paddingInline: space.s5, height: '40px', display: 'flex', alignItems: 'center', backgroundColor: color.raised2, color: color.text1, fontSize: size.sm, fontWeight: 600 },
 });
-export type MenuItem = { v: string; label: string; dot?: string; on?: boolean };
+export type MenuItem = { v: string; label: string; dot?: string; on?: boolean; icon?: string; line?: boolean; sub?: MenuItem[] };   // line: a line above it. sub: a list that slides in, in the same menu (new screens)
+const bads = /^(delete|remove|do not call|do not contact|take off|cancel call back|turn (this|it) off|disconnect|sign out)/i;
 // 16 Dec: built on Base UI's Menu (arrow keys, typing a letter to jump, Escape, focus back to the button, flipping above
 // when there's no room below, never cut off at the screen edge), in Prospect's own look
 // 1 to 9 picks that one down (Hayden, 25 Dec, from Linear's list). Nothing on screen says so; a list with a number at the start of
@@ -569,12 +572,29 @@ export type MenuItem = { v: string; label: string; dot?: string; on?: boolean };
 export const byNumber = (labels: string[], pick: (i: number) => void) => (e: React.KeyboardEvent<HTMLElement>) => { if (!/^[1-9]$/.test(e.key) || e.metaKey || e.ctrlKey || e.altKey || (e.target as HTMLElement).closest('input,textarea') || labels.some(l => l.startsWith(e.key))) return;
   const i = +e.key - 1; if (i >= labels.length) return; e.preventDefault(); e.stopPropagation(); e.currentTarget.querySelectorAll('[role^="menuitem"]')[i]?.setAttribute('data-press', 'lit'); pick(i); };
 export function Menu({ at, items, onPick, onClose }: { at: HTMLElement; items: MenuItem[]; onPick: (v: string) => void; onClose: () => void }) {
-  useLit(at);
+  useLit(at); const next = isNext();
+  if (next) return <NextMenu at={at} items={items} onPick={onPick} onClose={onClose} />;
   if (useNarrow()) return <PhoneMenu items={items} onPick={onPick} onClose={onClose} label={at.getAttribute('aria-label')?.replace(/[:.].*$/, '') || undefined} />;
   return <BMenu.Root open onOpenChange={o => { if (!o) onClose(); }}>
     <BMenu.Portal><BMenu.Positioner anchor={at} side="bottom" align="start" sideOffset={4} collisionPadding={8} {...stylex.props(mn.at)}>
       <BMenu.Popup ref={out.pop} onKeyDownCapture={byNumber(items.map(x => x.label), i => onPick(items[i].v))} {...stylex.props(mn.menu, mo.pop)}>
         {items.map(x => <BMenu.Item key={x.v} closeOnClick={false} {...stylex.props(mn.item, x.on && mn.on)} onClick={() => onPick(x.v)}>{x.dot && <i {...stylex.props(mn.dot(x.dot))} />}{x.label}</BMenu.Item>)}
+      </BMenu.Popup></BMenu.Positioner></BMenu.Portal></BMenu.Root>;
+}
+// the new screens' menu (28 Dec): as wide as what opened it, touching it; a list inside slides in from the right and Back slides out
+function NextMenu({ at, items, onPick, onClose }: { at: HTMLElement; items: MenuItem[]; onPick: (v: string) => void; onClose: () => void }) {
+  const [sub, setSub] = useState<MenuItem | null>(null), [way, setWay] = useState(''), box = useRef<HTMLDivElement>(null), tall = useRef(0), w = at.offsetWidth, narrow = useNarrow(), both = useBoth(box, out.pop);
+  const go = (x: MenuItem) => { if (x.sub) { tall.current = box.current?.offsetHeight || 0; setWay('np-fw'); setSub(x); } else onPick(x.v); }, back = () => { tall.current = box.current?.offsetHeight || 0; setWay('np-bw'); setSub(null); }, list = sub?.sub || items;
+  useLayoutEffect(() => { const e = box.current; if (!e || !tall.current || calm()) return; e.animate([{ height: tall.current + 'px' }, { height: e.offsetHeight + 'px' }], { duration: 220, easing: 'cubic-bezier(.25,.46,.45,.94)' }); }, [sub]);
+  const label = at.getAttribute('aria-label')?.replace(/[:.].*$/, '') || undefined, ticks = list.some(x => x.on);
+  const inside = (x: MenuItem) => <>{x.dot && <i style={{ background: x.dot }} />}{x.icon && <Icon name={x.icon} px={16} />}<span>{x.label}</span>{x.sub ? <Icon name="chev" px={16} /> : x.on && <Icon name="check" px={16} />}</>;
+  if (narrow) return <BottomSheet label={label} role="menu" onClose={onClose} onBack={sub ? back : undefined} above pad={false}><div className={'np-menu np-phone ' + way} key={sub?.v || ''}>{sub && <button className="np-i" onClick={back}><Icon name="back" px={16} /><span>{sub.label}</span></button>}
+    {list.map(x => <Fragment key={x.v}>{x.line && <hr />}<button role={ticks ? 'menuitemradio' : 'menuitem'} aria-checked={ticks ? !!x.on : undefined} className="np-i" data-on={x.on || undefined} data-bad={bads.test(x.label) || undefined} onClick={() => go(x)}>{inside(x)}</button></Fragment>)}</div></BottomSheet>;
+  return <BMenu.Root open onOpenChange={(o, d) => { if (!o) { if (sub && d.reason === 'escape-key') back(); else onClose(); } }}>
+    <BMenu.Portal><BMenu.Positioner anchor={at} side="bottom" align="start" sideOffset={0} collisionPadding={8} {...stylex.props(mn.at)}>
+      <BMenu.Popup ref={both} onKeyDownCapture={e => { if (sub && e.key === 'ArrowLeft') { e.preventDefault(); return back(); } byNumber(list.map(x => x.label), i => go(list[i]))(e); }} {...cx(stylex.props(mo.pop), 'np-menu')} style={{ minWidth: Math.max(w, w < 160 ? 204 : 0), width: w >= 200 ? w : undefined }}>
+        <div key={sub?.v || ''} className={way}>{sub && <BMenu.Item closeOnClick={false} className="np-i" onClick={back}><Icon name="back" px={16} /><span>{sub.label}</span></BMenu.Item>}
+          {list.map(x => <Fragment key={x.v}>{x.line && <hr />}<BMenu.Item closeOnClick={false} className="np-i" data-on={x.on || undefined} data-bad={bads.test(x.label) || undefined} onClick={() => go(x)}>{inside(x)}</BMenu.Item></Fragment>)}</div>
       </BMenu.Popup></BMenu.Positioner></BMenu.Portal></BMenu.Root>;
 }
 export const ToolButton = ({ icon, label, onClick, on, menu = true }: { icon: string; label: string; onClick: (el: HTMLElement) => void; on?: boolean; menu?: boolean }) => useNarrow() ? <BarButton icon={icon} label={label} on={on} onClick={onClick} /> :
@@ -590,11 +610,17 @@ const ak = stylex.create({
   no: { backgroundColor: { default: color.raised2, ':hover': color.raised3 }, color: color.text1 },
   yes: { backgroundColor: { default: color.accent, ':hover': color.accentHover }, color: color.onColour },
 });
-export function useAsk(): [ReactNode, (q: string, ok: string) => Promise<boolean>] {
-  const [a, set] = useState<{ q: string; ok: string; done: (v: boolean) => void } | null>(null);
-  const ask = (q: string, ok: string) => new Promise<boolean>(done => set({ q, ok, done }));
+// who: a second line saying who or what it's about (new screens). Undoing words come up red, everything else blue.
+export function useAsk(): [ReactNode, (q: string, ok: string, who?: string) => Promise<boolean>] {
+  const [a, set] = useState<{ q: string; ok: string; who?: string; done: (v: boolean) => void } | null>(null);
+  const ask = (q: string, ok: string, who?: string) => new Promise<boolean>(done => set({ q, ok, who, done }));
   const end = (v: boolean) => { a?.done(v); set(null); };
-  const node = a && <div ref={out.ask} {...stylex.props(ak.shade, mo.shade)} onClick={() => end(false)} onKeyDown={e => { if (e.key === 'Escape') end(false); }}>
+  const cut = a ? a.q.indexOf('?') + 1 || a.q.length : 0, more = a ? [a.who, a.q.slice(cut).trim()].filter(Boolean).join('. ') : '';
+  const node = a && isNext() ? <div ref={out.ask} {...cx(stylex.props(ak.shade, mo.shade), 'np-shade')} onClick={() => end(false)} onKeyDown={e => { if (e.key === 'Escape') { e.stopPropagation(); end(false); } }}>
+    <div role="alertdialog" aria-modal="true" aria-label={a.q} {...cx(stylex.props(mo.ask), 'np np-ask')} onClick={e => e.stopPropagation()}>
+      <p><b>{a.q.slice(0, cut)}</b>{more && <span>{more}</span>}</p>
+      <div className="np-f"><button className="np-b np-no" onClick={() => end(false)}>Cancel</button><button autoFocus className={'np-b ' + (bads.test(a.ok) ? 'np-bad' : 'np-go')} onClick={() => end(true)}>{a.ok}</button></div>
+    </div></div> : a && <div ref={out.ask} {...stylex.props(ak.shade, mo.shade)} onClick={() => end(false)} onKeyDown={e => { if (e.key === 'Escape') end(false); }}>
     <div role="alertdialog" aria-modal="true" aria-label={a.q} {...stylex.props(ak.box, mo.ask)} onClick={e => e.stopPropagation()}>
       <div {...stylex.props(ak.q)}>{a.q}</div>
       <div {...stylex.props(ak.row)}><button {...stylex.props(ak.btn, ak.no)} onClick={() => end(false)}>Cancel</button><button autoFocus {...stylex.props(ak.btn, ak.yes)} onClick={() => end(true)}>{a.ok}</button></div>
@@ -621,12 +647,14 @@ const sh = stylex.create({
 });
 // 16 Dec: built on Base UI's Dialog (focus stays inside, Tab can't wander behind it, Escape goes back a step when there
 // is one, focus returns to whatever opened it, a menu or picker inside closes first on Escape), in Prospect's own look
-export function Sheet(q: { title: string; onClose: () => void; onBack?: () => void; children: ReactNode }) { return useNarrow() ? <BottomSheet {...q} /> : <Middle {...q} />; }
-function Middle({ title, onClose, onBack, children }: { title: string; onClose: () => void; onBack?: () => void; children: ReactNode }) {
+export function Sheet(q: { title: string; onClose: () => void; onBack?: () => void; list?: boolean; w?: number; children: ReactNode }) { const next = isNext(); return useNarrow() ? <BottomSheet {...q} next={next} /> : <Middle {...q} />; }
+function Middle({ title, onClose, onBack, list, w, children }: { list?: boolean; w?: number; title: string; onClose: () => void; onBack?: () => void; children: ReactNode }) {
+  if (isNext()) return <Box next w={w || (list ? 360 : undefined)} label={title} onClose={onClose} onEsc={onBack} head={<div className="np-h">{onBack && <button className="np-bk" aria-label={'Back: ' + title} onClick={onBack}><Icon name="back" px={16} /></button>}<h2>{title}</h2><button aria-label="Close" onClick={onClose}><Icon name="x" px={16} /></button></div>}>{children}</Box>;
   return <Box label={title} onClose={onClose} onEsc={onBack} head={
     <div {...stylex.props(sh.head)}><h2 {...stylex.props(sh.title)}>{onBack ? <Back onClick={onBack} label={'Back: ' + title} px={16}>{title}</Back> : title}</h2><button {...stylex.props(sh.x)} aria-label="Close" onClick={onClose}><Icon name="x" /></button></div>}>{children}</Box>;
 }
 export type Tone = Meaning | 'plain' | 'accent';
-export const SheetRow = ({ icon, tone = 'plain', title, sub, chev, onClick }: { icon: string; tone?: Tone; title: string; sub?: string; chev?: boolean; onClick: () => void }) =>
+export const SheetRow = ({ icon, tone = 'plain', title, sub, chev, onClick }: { icon: string; tone?: Tone; title: string; sub?: string; chev?: boolean; onClick: () => void }) => useContext(InPop) ?
+  <button className="np-r" data-bad={tone === 'bad' && bads.test(title) || undefined} data-under={sub && title.length + sub.length > 44 || undefined} onClick={onClick}><span>{title}{sub && title.length + sub.length > 44 && <em>{sub}</em>}</span>{sub && title.length + sub.length <= 44 && <em>{sub}</em>}{chev && <Icon name="chev" px={16} />}</button> :
   <button {...stylex.props(sh.row)} onClick={onClick}><span {...stylex.props(sh.tile, sh[tone])}><Icon name={icon} /></span>
     <span {...stylex.props(sh.words)}><span {...stylex.props(sh.t)}>{title}</span>{sub && <span {...stylex.props(sh.sub)}>{sub}</span>}</span>{chev && <span {...stylex.props(sh.chev)}><Icon name="chev" /></span>}</button>;

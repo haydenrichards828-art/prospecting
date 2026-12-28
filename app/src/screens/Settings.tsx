@@ -9,6 +9,7 @@ import { wipe } from '../sync';
 import { PhonePage } from '../ui/phone';
 import { useNarrow } from '../ui/stack';
 import * as stylex from '@stylexjs/stylex';
+import { In, Area, B, Foot, Two, Tile, Bit, useInPop, Switch } from '../next/pop';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { color, size, space } from '../tokens.stylex';
 import { Icon, Sheet, useAsk } from '../ui/parts';
@@ -132,9 +133,9 @@ const DEMO_TPL = [{ id: 1, name: 'Appraisal confirmation', body: 'Hi {first_name
   { id: 2, name: 'Call back', body: 'Hi {first_name}, I will give you a call {callback_date}. Marlowe', default_delay: 'tomorrow_8am' }, { id: 3, name: 'Just sold nearby', body: 'Hi {first_name}, a home on {street} just sold. Happy to share the price. Marlowe', default_delay: '1w' }];
 
 // a labelled field, the label above the box (the box alone would not say what the number is)
-const Field = ({ label, children }: { label: string; children: ReactNode }) => <label {...stylex.props(k.field)}><span {...stylex.props(k.dim)}>{label}</span>{children}</label>;
+const Field = ({ label, children }: { label: string; children: ReactNode }) => useInPop() ? <>{children}</> : <label {...stylex.props(k.field)}><span {...stylex.props(k.dim)}>{label}</span>{children}</label>;
 const Buttons = ({ left, right, onLeft, onRight, busy }: { left: string; right: string; onLeft: () => void; onRight: () => void; busy?: boolean }) =>
-  <div {...stylex.props(k.pair)}><button type="button" {...stylex.props(k.btn, k.flex)} onClick={onLeft}>{left}</button><button type="button" disabled={busy} {...stylex.props(k.btn, k.btnBlue, k.flex)} onClick={onRight}>{right}</button></div>;
+  <Foot {...stylex.props(k.pair)}><B k="no" type="button" {...stylex.props(k.btn, k.flex)} onClick={onLeft}>{left}</B><B k="go" type="button" disabled={busy} {...stylex.props(k.btn, k.btnBlue, k.flex)} onClick={onRight}>{right}</B></Foot>;
 async function saveSettings(values: Raw, msg: string) { try { if (!isDemo()) await send('settings', { values }); toast(msg); refreshCalls(); return true; } catch (e) { toast((e as Error).message); return false; } }
 
 function TargetsSheet({ s, onClose }: { s: Raw; onClose: () => void }) {
@@ -142,7 +143,7 @@ function TargetsSheet({ s, onClose }: { s: Raw; onClose: () => void }) {
     quiet_start: String(s.quiet_start || '08:00').slice(0, 5), quiet_end: String(s.quiet_end || '20:00').slice(0, 5), control_pct: Math.round((s.control_pct || 0) * 100), require_dncr_wash: !!s.require_dncr_wash }));
   const [v, setV] = useState<Raw>({ daily_target: s.daily_target ?? 100, target_rate: s.target_rate ?? 3, seller_list_size: s.seller_list_size ?? '', landlord_list_size: s.landlord_list_size ?? '',
     quiet_start: String(s.quiet_start || '08:00').slice(0, 5), quiet_end: String(s.quiet_end || '20:00').slice(0, 5), control_pct: Math.round((s.control_pct || 0) * 100), require_dncr_wash: !!s.require_dncr_wash });
-  const f = (key: string, label: string, type = 'number', step?: string) => <Field label={label}><input {...stylex.props(k.in)} type={type} step={step} value={v[key]} onChange={e => setV(x => ({ ...x, [key]: e.target.value }))} /></Field>;
+  const f = (key: string, label: string, type = 'number', step?: string) => <Field label={label}><In aria-label={label} {...stylex.props(k.in)} type={type} step={step} value={v[key]} onChange={e => setV(x => ({ ...x, [key]: e.target.value }))} /></Field>;
   // a blank box, or settings that never loaded, must not save a 0 (13 Dec: an empty sheet set the call list to 0 people)
   const num = (x: unknown) => x === '' || x == null || !isFinite(+x) ? undefined : +x;
   const save = async () => {
@@ -153,16 +154,16 @@ function TargetsSheet({ s, onClose }: { s: Raw; onClose: () => void }) {
     if (!Object.keys(out).length) return onClose();
     if (await saveSettings(out, 'Settings saved')) onClose(); };
   return <Sheet title="List and targets" onClose={onClose}>
-    <div {...stylex.props(k.grid)}>{f('daily_target', 'Calls per day')}{f('target_rate', 'Appraisals per 100 calls', 'number', '0.5')}{f('seller_list_size', 'Sellers on the list')}{f('landlord_list_size', 'Landlords on the list')}
+    <Two {...stylex.props(k.grid)}>{f('daily_target', 'Calls per day')}{f('target_rate', 'Appraisals per 100 calls', 'number', '0.5')}{f('seller_list_size', 'Sellers on the list')}{f('landlord_list_size', 'Landlords on the list')}
       {f('quiet_start', 'Texts from', 'time')}{f('quiet_end', 'Texts until', 'time')}{f('control_pct', 'Test group %')}
-      <Field label="DNCR washed only"><div {...stylex.props(k.pair)}>{([[false, 'No'], [true, 'Yes']] as const).map(([b, l]) => <button key={l} type="button" aria-pressed={v.require_dncr_wash === b} {...stylex.props(k.btn, k.flex, v.require_dncr_wash === b && k.btnOn)} onClick={() => setV(x => ({ ...x, require_dncr_wash: b }))}>{l}</button>)}</div></Field></div>
+      {useInPop() ? <Switch label="DNCR washed only" on={!!v.require_dncr_wash} onClick={() => setV(x => ({ ...x, require_dncr_wash: !x.require_dncr_wash }))} /> : <Field label="DNCR washed only"><Bit c="np-s np-yn" data-label="DNCR washed only" {...stylex.props(k.pair)}>{([[false, 'No'], [true, 'Yes']] as const).map(([b, l]) => <button key={l} type="button" aria-pressed={v.require_dncr_wash === b} {...stylex.props(k.btn, k.flex, v.require_dncr_wash === b && k.btnOn)} onClick={() => setV(x => ({ ...x, require_dncr_wash: b }))}>{l}</button>)}</Bit></Field>}</Two>
     <Buttons left="Cancel" right="Save" onLeft={onClose} onRight={save} /></Sheet>;
 }
 function ReturnSheet({ s, onClose }: { s: Raw; onClose: () => void }) {
   const [v, setV] = useState<Raw>(Object.fromEntries(RET.map(([key, , d]) => [key, s[key] ?? d])));
   const save = async () => { const out = Object.fromEntries(RET.map(([key]) => [key, Math.max(1, Math.round(+v[key] || 1))])); if (await saveSettings(out, "Saved. Tomorrow's list uses these.")) onClose(); };
   return <Sheet title="When people come back" onClose={onClose}>
-    {RET.map(([key, label]) => <label key={key} {...stylex.props(k.dayRow)}><span {...stylex.props(k.grow)}>{label}</span><input {...stylex.props(k.in, k.days)} type="number" min={1} value={v[key]} onChange={e => setV(x => ({ ...x, [key]: e.target.value }))} aria-label={label + ', days'} /><span {...stylex.props(k.dim)}>days</span></label>)}
+    {RET.map(([key, label]) => <Bit as="label" c="np-day" key={key} {...stylex.props(k.dayRow)}><span {...stylex.props(k.grow)}>{label}</span><input {...stylex.props(k.in, k.days)} type="number" min={1} value={v[key]} onChange={e => setV(x => ({ ...x, [key]: e.target.value }))} aria-label={label + ', days'} /><span {...stylex.props(k.dim)}>days</span></Bit>)}
     <Buttons left="Cancel" right="Save" onLeft={onClose} onRight={save} /></Sheet>;
 }
 
@@ -190,14 +191,14 @@ function HealthSheet({ onClose }: { onClose: () => void }) {
   const sub = [h.list_size != null ? `${Number(h.list_size).toLocaleString()} people on the list` : '', c && c.removed ? `${c.removed} taken off this morning` : '', h.data_checked_on ? `checked ${dayMon(h.data_checked_on)}` : ''].filter(Boolean).join(', ');
   const wk: Raw[] = (h.accuracy || []).filter((w: Raw) => w.called > 0).slice(0, 6).reverse();
   return <Sheet title="List health" onClose={onClose}>
-    <div {...stylex.props(k.hs, stop ? k.hsStop : needs.length ? k.hsFix : k.hsOk)}><Icon name={needs.length ? 'warn' : 'check'} px={16} /><span><b {...stylex.props(k.block)}>{head}</b><span>{sub}</span></span></div>
-    {needs.map((x, i) => <div key={i}><button {...stylex.props(k.row)} onClick={() => x.list?.length && setOpenI(openI === i ? -1 : i)} aria-expanded={x.list?.length ? openI === i : undefined}>
-      <span {...stylex.props(k.tile, x.lvl === 'stop' ? k.bad : k.warn)}><Icon name="warn" /></span><span {...stylex.props(k.grow)}><b {...stylex.props(k.block)}>{x.t}</b>{x.sub && <span {...stylex.props(k.dim)}>{x.sub}</span>}</span>
-      {x.n != null && <span {...stylex.props(k.val)}>{Number(x.n).toLocaleString()}</span>}</button>
-      {openI === i && <ul {...stylex.props(k.ul)}>{x.list!.map((l, j) => <li key={j}>{l}</li>)}</ul>}</div>)}
+    <Bit c={'np-hs np-' + (stop ? 'stop' : needs.length ? 'fix' : 'ok')} {...stylex.props(k.hs, stop ? k.hsStop : needs.length ? k.hsFix : k.hsOk)}><Icon name={needs.length ? 'warn' : 'check'} px={16} /><span><b {...stylex.props(k.block)}>{head}</b><span>{sub}</span></span></Bit>
+    {needs.map((x, i) => <div key={i}><B k="row" {...stylex.props(k.row)} onClick={() => x.list?.length && setOpenI(openI === i ? -1 : i)} aria-expanded={x.list?.length ? openI === i : undefined}>
+      <Tile {...stylex.props(k.tile, x.lvl === 'stop' ? k.bad : k.warn)}><Icon name="warn" /></Tile><span {...stylex.props(k.grow)}><b {...stylex.props(k.block)}>{x.t}</b>{x.sub && <span {...stylex.props(k.dim)}>{x.sub}</span>}</span>
+      {x.n != null && <span {...stylex.props(k.val)}>{Number(x.n).toLocaleString()}</span>}</B>
+      {openI === i && <Bit as="ul" c="np-ul" {...stylex.props(k.ul)}>{x.list!.map((l, j) => <li key={j}>{l}</li>)}</Bit>}</div>)}
     {wk.length > 0 && <div {...stylex.props(k.wk)}>{wk.map(w => <div key={w.week} {...stylex.props(k.wkc, w.rate == null ? k.none : w.rate <= 5 ? k.hsOk : w.rate <= 15 ? k.hsFix : k.hsStop)}><b>{w.rate == null ? '' : Math.round(w.rate) + '%'}</b><span>{dayMon(w.week)}</span><span {...stylex.props(k.xs)}>{w.called} called</span></div>)}</div>}
-    <button {...stylex.props(k.row)} onClick={() => setPassOpen(!passOpen)} aria-expanded={passOpen}><span {...stylex.props(k.tile, k.win)}><Icon name="check" /></span><b {...stylex.props(k.label)}>{passed.length} checks passed</b><span {...stylex.props(k.val)}><Icon name="chev" /></span></button>
-    {passOpen && <ul {...stylex.props(k.ul)}>{passed.map(p => <li key={p}>{p}</li>)}</ul>}
+    <B k="row" {...stylex.props(k.row)} onClick={() => setPassOpen(!passOpen)} aria-expanded={passOpen}><Tile {...stylex.props(k.tile, k.win)}><Icon name="check" /></Tile><b {...stylex.props(k.label)}>{passed.length} checks passed</b><span {...stylex.props(k.val)}><Icon name="chev" /></span></B>
+    {passOpen && <Bit as="ul" c="np-ul" {...stylex.props(k.ul)}>{passed.map(p => <li key={p}>{p}</li>)}</Bit>}
   </Sheet>;
 }
 
@@ -210,9 +211,9 @@ function RemovedSheet({ onClose }: { onClose: () => void }) {
   const back = async (x: Raw) => { try { await send('restore_removed', { ref: x.ref }); } catch (e) { return toast((e as Error).message); } toast('Back on the list from tomorrow'); load(); };
   return <Sheet title="Taken off the list" onClose={onClose}>
     {rows === null ? <span {...stylex.props(k.dim)}>Loading</span> : !rows.length ? <span {...stylex.props(k.dim)}>Nobody taken off yet</span>
-      : <div {...stylex.props(k.list)}>{rows.map(x => <div key={x.ref} {...stylex.props(k.item)}><span {...stylex.props(k.grow, k.min)}><b {...stylex.props(k.block, k.ell)}>{people(x.owner_name)[0] || x.street_address || 'Owner unknown'}</b>
+      : <div {...stylex.props(k.list)}>{rows.map(x => <Bit c="np-two" key={x.ref} {...stylex.props(k.item)}><span {...stylex.props(k.grow, k.min)}><b {...stylex.props(k.block, k.ell)}>{people(x.owner_name)[0] || x.street_address || 'Owner unknown'}</b>
         <span {...stylex.props(k.dim, k.block, k.ell)}>{why(x.reason)} · {x.street_address || ''}, {x.suburb || ''} · {x.until ? 'back ' + dayMon(x.until) : 'for good'}</span></span>
-        <button {...stylex.props(k.btn)} onClick={() => back(x)}>Bring back</button></div>)}</div>}</Sheet>;
+        <B k="no" {...stylex.props(k.btn)} onClick={() => back(x)}>Bring back</B></Bit>)}</div>}</Sheet>;
 }
 
 // Message templates (js/32): a short list, each opens on its own; fill ins drop in at the cursor
@@ -228,16 +229,16 @@ function TemplatesSheet({ rows, reload, onClose }: { rows: Raw[]; reload: () => 
   const ins = (txt: string) => { const el = ta.current, v = ed!.body || '', a = el?.selectionStart ?? v.length, b = el?.selectionEnd ?? a; setEd({ ...ed, body: v.slice(0, a) + txt + v.slice(b) });
     requestAnimationFrame(() => { if (el) { el.focus(); el.selectionStart = el.selectionEnd = a + txt.length; } }); };
   if (ed) return <Sheet title={ed.id ? 'Edit template' : 'New template'} onClose={onClose} onBack={() => setEd(null)}>
-    <input {...stylex.props(k.in)} placeholder="Name" aria-label="Name" autoComplete="off" value={ed.name} onChange={e => setEd({ ...ed, name: e.target.value })} />
-    <textarea ref={ta} {...stylex.props(k.in, k.ta)} placeholder="Message" aria-label="Message" value={ed.body} onChange={e => setEd({ ...ed, body: e.target.value })} />
-    <div {...stylex.props(k.fills)} aria-label="Add a fill in">{FILL.map(([key, l]) => <button key={key} type="button" {...stylex.props(k.chip)} onMouseDown={e => e.preventDefault()} onClick={() => ins(`{${key}}`)}><Icon name="plus" px={14} />{l}</button>)}</div>
-    <div role="radiogroup" aria-label="Sends" {...stylex.props(k.pair)}>{WHEN.map(([key, l]) => <button key={key} type="button" role="radio" aria-checked={ed.default_delay === key} {...stylex.props(k.btn, k.flex, ed.default_delay === key && k.btnBlue)} onClick={() => setEd({ ...ed, default_delay: key })}>{l}</button>)}</div>
-    <div {...stylex.props(k.pair)}>{ed.id ? <button type="button" {...stylex.props(k.btn, k.btnRed, k.flex)} onClick={del}>Delete</button> : null}<button type="button" {...stylex.props(k.btn, k.flex)} onClick={() => setEd(null)}>Back</button><button type="button" {...stylex.props(k.btn, k.btnBlue, k.flex)} onClick={save}>{ed.id ? 'Save' : 'Add template'}</button></div>
+    <In {...stylex.props(k.in)} placeholder="Name" aria-label="Name" autoComplete="off" value={ed.name} onChange={e => setEd({ ...ed, name: e.target.value })} />
+    <Area ref={ta} {...stylex.props(k.in, k.ta)} placeholder="Message" aria-label="Message" value={ed.body} onChange={e => setEd({ ...ed, body: e.target.value })} />
+    <Bit c="np-s np-wr" {...stylex.props(k.fills)} aria-label="Add a fill in">{FILL.map(([key, l]) => <button key={key} type="button" {...stylex.props(k.chip)} onMouseDown={e => e.preventDefault()} onClick={() => ins(`{${key}}`)}><Icon name="plus" px={14} />{l}</button>)}</Bit>
+    <Bit c="np-s" role="radiogroup" aria-label="Sends" {...stylex.props(k.pair)}>{WHEN.map(([key, l]) => <button key={key} type="button" role="radio" aria-checked={ed.default_delay === key} {...stylex.props(k.btn, k.flex, ed.default_delay === key && k.btnBlue)} onClick={() => setEd({ ...ed, default_delay: key })}>{l}</button>)}</Bit>
+    <Foot {...stylex.props(k.pair)}>{ed.id ? <B k="del" type="button" {...stylex.props(k.btn, k.btnRed, k.flex)} onClick={del}>Delete</B> : null}<B k="no" type="button" {...stylex.props(k.btn, k.flex)} onClick={() => setEd(null)}>Back</B><B k="go" type="button" {...stylex.props(k.btn, k.btnBlue, k.flex)} onClick={save}>{ed.id ? 'Save' : 'Add template'}</B></Foot>
     {askNode}</Sheet>;
   return <Sheet title="Message templates" onClose={onClose}>
-    <div {...stylex.props(k.list)}>{rows.map(t => <button key={t.id} {...stylex.props(k.row)} onClick={() => setEd({ ...t })}><span {...stylex.props(k.grow, k.min)}><b {...stylex.props(k.block, k.ell)}>{t.name || 'Untitled'}</b><span {...stylex.props(k.dim, k.block, k.ell)}>{nice(t.body) || 'No message yet'}</span></span>
-      <span {...stylex.props(k.val)}>{when(t.default_delay)}<Icon name="chev" /></span></button>)}</div>
-    <button {...stylex.props(k.btn, k.btnBlue)} onClick={() => setEd({ id: 0, name: '', body: '', default_delay: 'now' })}><Icon name="plus" />New template</button></Sheet>;
+    <div {...stylex.props(k.list)}>{rows.map(t => <B k="row" key={t.id} {...stylex.props(k.row)} onClick={() => setEd({ ...t })}><span {...stylex.props(k.grow, k.min)}><b {...stylex.props(k.block, k.ell)}>{t.name || 'Untitled'}</b><span {...stylex.props(k.dim, k.block, k.ell)}>{nice(t.body) || 'No message yet'}</span></span>
+      <span {...stylex.props(k.val)}>{when(t.default_delay)}<Icon name="chev" /></span></B>)}</div>
+    <Foot only><B k="go" {...stylex.props(k.btn, k.btnBlue)} onClick={() => setEd({ id: 0, name: '', body: '', default_delay: 'now' })}><Icon name="plus" />New template</B></Foot></Sheet>;
 }
 
 function SheetsImport({ onClose }: { onClose: () => void }) {
@@ -246,7 +247,7 @@ function SheetsImport({ onClose }: { onClose: () => void }) {
     try { const r = isDemo() ? { added: 0, skipped: 0 } : await send('import_leads_sheet', { url: url.trim() }); setMsg(`${r.added} lead${r.added === 1 ? '' : 's'} added${r.skipped ? `, ${r.skipped} already in Leads` : ''}.`); }
     catch (e) { setMsg((e as Error).message); } finally { setBusy(false); } };
   return <Sheet title="Import leads from Google Sheets" onClose={onClose}>
-    <input {...stylex.props(k.in)} placeholder="Sheet link" aria-label="Sheet link" value={url} onChange={e => setUrl(e.target.value)} />
+    <In {...stylex.props(k.in)} placeholder="Sheet link" aria-label="Sheet link" value={url} onChange={e => setUrl(e.target.value)} />
     {msg && <span {...stylex.props(k.dim)} role="status">{msg}</span>}
     <Buttons left="Cancel" right="Import leads" onLeft={onClose} onRight={go} busy={busy} /></Sheet>;
 }
@@ -255,8 +256,8 @@ function PasswordSheet({ onClose }: { onClose: () => void }) {
   const go = async () => { try { await send('change_password', { old: a, new: b }); } catch (e) { return toast((e as Error).message); }
     toast('Password changed. Sign in again.'); wipe(); try { localStorage.removeItem('dp_token'); } catch { /* private */ } setTimeout(() => { location.href = '../index.html'; }, 800); };
   return <Sheet title="Change password" onClose={onClose}>
-    <input {...stylex.props(k.in)} type="password" placeholder="Current password" aria-label="Current password" autoComplete="current-password" value={a} onChange={e => setA(e.target.value)} />
-    <input {...stylex.props(k.in)} type="password" placeholder="New password, 10 or more characters" aria-label="New password" autoComplete="new-password" value={b} onChange={e => setB(e.target.value)} />
+    <In {...stylex.props(k.in)} type="password" placeholder="Current password" aria-label="Current password" autoComplete="current-password" value={a} onChange={e => setA(e.target.value)} />
+    <In {...stylex.props(k.in)} type="password" placeholder="New password, 10 or more characters" aria-label="New password" autoComplete="new-password" value={b} onChange={e => setB(e.target.value)} />
     <Buttons left="Cancel" right="Change password" onLeft={onClose} onRight={go} /></Sheet>;
 }
 

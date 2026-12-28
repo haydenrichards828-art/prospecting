@@ -5,6 +5,7 @@
 
 import { toBox } from '../ui/missed';
 import * as stylex from '@stylexjs/stylex';
+import { In, Area, B, Foot, Bit } from '../next/pop';
 import { useEffect, useRef, useState } from 'react';
 import { color, size, space } from '../tokens.stylex';
 import { Icon, Back, Sheet, SheetRow, useAsk, Results } from '../ui/parts';
@@ -194,12 +195,12 @@ function EMore({ c, listId, id, onClose }: { c: Calls; listId: number; id: numbe
   const lead = async () => { onClose(); try { const r = isDemo() ? { lead_id: 4 } : await send('econtact_lead', { id }); x.lead_id = r.lead_id; tell(); dispatchEvent(new CustomEvent('v2lead', { detail: r.lead_id })); } catch (e) { toast((e as Error).message); } };
   const set = (o: string | null) => { onClose(); eSet(c, listId, id, o); };
   return <Sheet title={eName(x).name} onClose={onClose}>
-    {x.crm_note && <div {...stylex.props(s.hint)}><CrmNote t={x.crm_note} bare /></div>}
+    {x.crm_note && <Bit c="np-n" {...stylex.props(s.hint)}><CrmNote t={x.crm_note} bare /></Bit>}
     {x.phone && !x.dnc && <a {...stylex.props(s.rowA)} href={smsLink(x.phone, invite(l, x))}><SheetRow icon="msg" tone="accent" title="Text an invite" chev onClick={() => {}} /></a>}
     <SheetRow icon="users" tone="lead" title={x.lead_id ? 'Open buyer lead' : 'Make a buyer lead'} chev onClick={lead} />
     {['not_coming', 'not_looking', 'bought', 'wrong_number'].map(k => <SheetRow key={k} icon={x.outcome === k ? 'check' : 'x'} tone="plain" title={EOUT[k][0]} onClick={() => set(k)} />)}
     {x.outcome && <SheetRow icon="back" tone="plain" title="Clear the result" onClick={() => set(null)} />}
-    <textarea {...stylex.props(s.note3)} placeholder="Notes" aria-label="Notes" defaultValue={x.note || ''} onBlur={e => eSet(c, listId, id, x.outcome || null, e.target.value)} />
+    <Area {...stylex.props(s.note3)} placeholder="Notes" aria-label="Notes" defaultValue={x.note || ''} onBlur={e => eSet(c, listId, id, x.outcome || null, e.target.value)} />
     <SheetRow icon="ban" tone="bad" title="Do not call" onClick={() => set('do_not_call')} />
   </Sheet>;
 }
@@ -211,8 +212,8 @@ export function ElSettings({ c, l, onClose }: { c: Calls; l: Raw; onClose: () =>
     const i = c.el.findIndex(x => x.id === l.id); if (i >= 0) c.el[i] = { ...c.el[i], ...p }; if (D.demoEl) { const d = D.demoEl.find(x => x.id === l.id); if (d) Object.assign(d, p); } tell(); onClose(); if (msg) toast(msg); refreshCalls(); };
   if (imp) return <ImportSheet c={c} listId={l.id} onClose={onClose} />;
   return <Sheet title="Open home" onClose={onClose}>
-    <input type="datetime-local" {...stylex.props(s.in)} aria-label="Open home day and time" value={v} onChange={e => setV(e.target.value)} />
-    <button {...stylex.props(s.btn, s.blue)} onClick={() => save({ open_at: v ? sydToISO(v) : null }, 'Saved')}>Save time</button>
+    <In type="datetime-local" {...stylex.props(s.in)} aria-label="Open home day and time" value={v} onChange={e => setV(e.target.value)} />
+    <Foot only cancel={onClose}><B k="go" {...stylex.props(s.btn, s.blue)} onClick={() => save({ open_at: v ? sydToISO(v) : null }, 'Saved')}>Save time</B></Foot>
     <SheetRow icon="plus" tone="later" title="Add more enquiries" chev onClick={() => setImp(true)} />
     <SheetRow icon={l.archived ? 'back' : 'check'} tone="plain" title={l.archived ? 'Move back to current' : 'Finished with this list'} chev onClick={() => { save({ archived: !l.archived }); if (!l.archived) setNav({ elist: null, ohd: null }); }} />
   </Sheet>;
@@ -286,13 +287,13 @@ export function ImportSheet({ c, listId, onClose }: { c: Calls; listId?: number;
       onClose(); toast(`${r.added} added${r.merged ? `, ${r.merged} already there` : ''}${r.skipped ? `, ${r.skipped} blank rows left out` : ''}`); await refreshCalls(); setNav({ view: 'list', elist: r.list_id, ohd: null }); }
     catch (e) { setBusy(false); toast((e as Error).message); } };
   return <Sheet title={listId ? 'Add more enquiries' : 'Import enquiries'} onClose={onClose}>
-    {!listId && <><div {...stylex.props(s.rel)}><input {...stylex.props(s.in, !!lid && s.linked)} placeholder="Property address" aria-label="Property" autoComplete="off" value={addr} onChange={e => typed(e.target.value)} />
-        {hits.length > 0 && <div {...stylex.props(s.hits)}>{hits.map(t => <button key={t.id} {...stylex.props(s.hit)} onClick={() => { setAddr(full(t)); setLid(+t.id); }}><Icon name="house" /><b>{full(t)}</b></button>)}</div>}</div>
-      <input type="datetime-local" {...stylex.props(s.in)} aria-label="Open home day and time" value={open} onChange={e => setOpen(e.target.value)} /></>}
-    <label {...stylex.props(s.file)}><Icon name="plus" /><span {...stylex.props(s.grow)}>{fname || 'CRM export: CSV, Excel or PDF'}</span><input type="file" hidden accept=".csv,.xlsx,.xls,.pdf,text/csv,application/pdf" onChange={e => file(e.target.files?.[0])} /></label>
-    <textarea {...stylex.props(s.note3)} placeholder="Or paste the rows, headings included" aria-label="Or paste the rows" value={paste} onChange={e => pasted(e.target.value)} />
-    {res && <div {...stylex.props(s.hint)} aria-live="polite">{res.msg}</div>}
-    <div {...stylex.props(s.pair)}><button {...stylex.props(s.btn)} onClick={onClose}>Cancel</button><button {...stylex.props(s.btn, s.blue)} disabled={busy || !res?.out.length} onClick={go}>{busy ? 'Importing…' : 'Import'}</button></div>
+    {!listId && <><div {...stylex.props(s.rel)}><In {...stylex.props(s.in, !!lid && s.linked)} placeholder="Property address" aria-label="Property" autoComplete="off" value={addr} onChange={e => typed(e.target.value)} />
+        {hits.length > 0 && <div {...stylex.props(s.hits)}>{hits.map(t => <B k="row" key={t.id} {...stylex.props(s.hit)} onClick={() => { setAddr(full(t)); setLid(+t.id); }}><Icon name="house" /><b>{full(t)}</b></B>)}</div>}</div>
+      <In type="datetime-local" {...stylex.props(s.in)} aria-label="Open home day and time" value={open} onChange={e => setOpen(e.target.value)} /></>}
+    <Bit as="label" c="np-r" {...stylex.props(s.file)}><Icon name="plus" /><span {...stylex.props(s.grow)}>{fname || 'CRM export: CSV, Excel or PDF'}</span><input type="file" hidden accept=".csv,.xlsx,.xls,.pdf,text/csv,application/pdf" onChange={e => file(e.target.files?.[0])} /></Bit>
+    <Area {...stylex.props(s.note3)} placeholder="Or paste the rows, headings included" aria-label="Or paste the rows" value={paste} onChange={e => pasted(e.target.value)} />
+    {res && <Bit c="np-n" {...stylex.props(s.hint)} aria-live="polite">{res.msg}</Bit>}
+    <Foot {...stylex.props(s.pair)}><B k="no" {...stylex.props(s.btn)} onClick={onClose}>Cancel</B><B k="go" {...stylex.props(s.btn, s.blue)} disabled={busy || !res?.out.length} onClick={go}>{busy ? 'Importing…' : 'Import'}</B></Foot>
   </Sheet>;
 }
 

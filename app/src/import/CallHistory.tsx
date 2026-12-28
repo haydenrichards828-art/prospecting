@@ -3,6 +3,7 @@
 // calllog). Prospect matches each number to a lead or a home on the list; a real conversation with a lead (20 seconds or
 // more) moves their "Spoke" date forward. Numbers Prospect doesn't know are listed so they can be added in one tap.
 import * as stylex from '@stylexjs/stylex';
+import { B, Bit, Foot } from '../next/pop';
 import { useEffect, useState } from 'react';
 import { color, size, space } from '../tokens.stylex';
 import { Icon, Sheet } from '../ui/parts';
@@ -52,27 +53,27 @@ export function CallHistorySheet({ onClose }: { onClose: () => void }) {
   async function add(c: Raw) { try { await send('add_person', { name: '', phone: c.phone }); setAdded(a => new Set(a).add(c.phone)); toast('Added as a lead'); } catch (e) { toast((e as Error).message); } }
 
   if (key || !st?.connected) return <Sheet title="Call history" onClose={onClose}>
-    {!key ? <button {...stylex.props(s.big)} onClick={connect}><Icon name="phone" /><span>Connect her Mac</span></button> : <>
-      <ol {...stylex.props(s.steps)}>
+    {!key ? <B k="row" {...stylex.props(s.big)} onClick={connect}><Icon name="phone" /><span>Connect her Mac</span></B> : <>
+      <Bit as="ol" c="np-ul" {...stylex.props(s.steps)}>
         <li>On her iPhone: Settings, Apps, Phone, Calls on Other Devices, turn on her Mac.</li>
         <li>On her Mac: System Settings, Privacy and Security, Full Disk Access, add Terminal and /bin/zsh.</li>
-        <li>Open Terminal on her Mac, paste, press Return.</li></ol>
-      <button {...stylex.props(s.big, s.blue)} onClick={copy}><Icon name="copy" /><span>Copy setup for her Mac</span></button></>}
+        <li>Open Terminal on her Mac, paste, press Return.</li></Bit>
+      <B k="row" {...stylex.props(s.big, s.blue)} onClick={copy}><Icon name="copy" /><span>Copy setup for her Mac</span></B></>}
   </Sheet>;
   const list = calls || [], pages = Math.max(1, Math.ceil(list.length / PER)), page = list.slice(pg * PER, pg * PER + PER);
   return <Sheet title="Call history" onClose={onClose}>
-    <div {...stylex.props(s.sub)}>Her Mac last sent {ago(st.last_seen)}</div>
+    <Bit c="np-n" {...stylex.props(s.sub)}>Her Mac last sent {ago(st.last_seen)}</Bit>
     <div {...stylex.props(s.list)}>{calls === null ? <div {...stylex.props(s.row)} /> : !list.length ? <div {...stylex.props(s.row)}>No calls in the last week</div> : page.map(c => {
       const [owner, home] = String(c.home || '|').split('|'), who = c.lead_name || owner || '', known = !!(c.lead_id || c.property_id);
       return <div key={c.at + c.phone} {...stylex.props(s.row)}>
         <span {...stylex.props(s.ic, c.direction === 'in' && s.icIn)}><Icon name={c.direction === 'in' ? 'down' : 'phone'} px={14} /></span>
         <span {...stylex.props(s.words)}><b>{who || spacedPhone(c.phone)}</b><span {...stylex.props(s.sub)}>{[known && who ? spacedPhone(c.phone) : '', home, when(c.at), long(c.seconds, c.answered)].filter(Boolean).join('  ·  ')}</span></span>
-        {!known && (added.has(c.phone) ? <span {...stylex.props(s.sub)}>Added</span> : <button {...stylex.props(s.add)} onClick={() => add(c)}>Add</button>)}</div>; })}</div>
-    <div {...stylex.props(s.foot)}>
-      <button {...stylex.props(s.nav)} disabled={pg === 0} aria-label="Previous" onClick={() => setPg(p => p - 1)}><Icon name="left" /></button>
+        {!known && (added.has(c.phone) ? <span {...stylex.props(s.sub)}>Added</span> : <B k="no" {...stylex.props(s.add)} onClick={() => add(c)}>Add</B>)}</div>; })}</div>
+    <Foot {...stylex.props(s.foot)}>
+      <B k="no" {...stylex.props(s.nav)} disabled={pg === 0} aria-label="Previous" onClick={() => setPg(p => p - 1)}><Icon name="left" /></B>
       <span {...stylex.props(s.sub)}>{pg + 1} / {pages}</span>
-      <button {...stylex.props(s.nav)} disabled={pg >= pages - 1} aria-label="Next" onClick={() => setPg(p => p + 1)}><Icon name="right" /></button>
-      <button {...stylex.props(s.ghost)} onClick={connect}>New setup</button></div>
+      <B k="no" {...stylex.props(s.nav)} disabled={pg >= pages - 1} aria-label="Next" onClick={() => setPg(p => p + 1)}><Icon name="right" /></B>
+      <B k="no" {...stylex.props(s.ghost)} onClick={connect}>New setup</B></Foot>
   </Sheet>;
 }
 

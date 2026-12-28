@@ -4,6 +4,7 @@
 import { cachedRead, readNow } from '../reads';
 import { sendSms } from './qr';
 import * as stylex from '@stylexjs/stylex';
+import { In, Area, Sel, B, Foot, Two, Bit } from '../next/pop';
 import { useEffect, useState } from 'react';
 import { color, size, space } from '../tokens.stylex';
 import { Sheet, SheetRow } from './parts';
@@ -62,14 +63,14 @@ function TextSheet({ who, listings, onClose, onRefer, onLater }: { who: Who; lis
     if (ch !== 'copy') { onClose(); toast(ch === 'whatsapp' ? 'Opened WhatsApp. It’s noted on their record.' : 'Opened your messages. It’s noted on their record.'); } }
   const txt = !!who.phone && canText();
   return <Sheet title={`Text ${who.name || 'them'}`} onClose={onClose}>
-    <div {...stylex.props(t.opts)}>{opts.map((o, i) => <button key={o[0]} type="button" aria-pressed={on === i} {...stylex.props(t.opt, on === i && t.optOn)} onClick={() => pick(i)}>{o[1]}</button>)}</div>
+    <Two {...stylex.props(t.opts)}>{opts.map((o, i) => <B k="row" key={o[0]} type="button" aria-pressed={on === i} {...stylex.props(t.opt, on === i && t.optOn)} onClick={() => pick(i)}>{o[1]}</B>)}</Two>
     {pickListing && (listings.length ? listings.slice(0, 12).map(x => <SheetRow key={x.id} icon="house" tone="accent" title={x.address} sub={[x.suburb, x.price_text].filter(Boolean).join(' · ')} onClick={() => listing(x)} />) : <span {...stylex.props(t.dim)}>No listings loaded</span>)}
-    <textarea {...stylex.props(t.body)} rows={4} placeholder="Message" aria-label="Message" value={body} onChange={e => setBody(e.target.value)} />
-    <div {...stylex.props(t.row)}>
-      <button {...stylex.props(t.btn)} onClick={() => go('copy')}>Copy</button>
-      {who.email && <button {...stylex.props(t.btn)} onClick={() => go('email')}>Email</button>}
-      {who.phone && <button {...stylex.props(t.btn)} onClick={() => go('whatsapp')}>WhatsApp</button>}
-      {txt && <button {...stylex.props(t.btn, t.main)} onClick={() => go('text')}>Text</button>}</div>
+    <Area {...stylex.props(t.body)} rows={4} placeholder="Message" aria-label="Message" value={body} onChange={e => setBody(e.target.value)} />
+    <Foot {...stylex.props(t.row)}>
+      <B k="no" {...stylex.props(t.btn)} onClick={() => go('copy')}>Copy</B>
+      {who.email && <B k="no" {...stylex.props(t.btn)} onClick={() => go('email')}>Email</B>}
+      {who.phone && <B k="no" {...stylex.props(t.btn)} onClick={() => go('whatsapp')}>WhatsApp</B>}
+      {txt && <B k="go" {...stylex.props(t.btn, t.main)} onClick={() => go('text')}>Text</B>}</Foot>
     {who.call && who.property_id && onLater && <SheetRow icon="clock" tone="accent" title="Send a template later" chev onClick={() => { onClose(); onLater(who.property_id!); }} />}
     <SheetRow icon="users" tone="lead" title="Refer them" chev onClick={onRefer} />
   </Sheet>;
@@ -93,12 +94,12 @@ function ReferSheet({ who, onClose }: { who: Who; onClose: () => void }) {
     {!done.p.phone && !done.p.email && <span {...stylex.props(t.dim)}>Saved</span>}</Sheet>;
   return <Sheet title={`Refer ${who.name || 'them'}`} onClose={onClose}>
     {d === null ? <span {...stylex.props(t.dim)}>…</span> : <>
-      {(d.partners || []).map((p: Raw) => <button key={p.id} type="button" aria-pressed={pick === p.id} {...stylex.props(t.partner, pick === p.id && t.optOn)} onClick={() => setPick(p.id)}>
-        <b>{p.name}</b><span {...stylex.props(t.dim)}>{[p.business, (RKINDS.find(k => k[0] === p.kind) || [])[1]].filter(Boolean).join(' · ')}</span></button>)}
+      {(d.partners || []).map((p: Raw) => <B k="row" key={p.id} type="button" aria-pressed={pick === p.id} {...stylex.props(t.partner, pick === p.id && t.optOn)} onClick={() => setPick(p.id)}>
+        <b>{p.name}</b><span className="np-sub" {...stylex.props(t.dim)}>{[p.business, (RKINDS.find(k => k[0] === p.kind) || [])[1]].filter(Boolean).join(' · ')}</span></B>)}
       <SheetRow icon="plus" title="Add someone new" chev onClick={() => setAdding(true)} /></>}
-    <textarea {...stylex.props(t.body)} rows={2} placeholder="Note for them" aria-label="Note for them" value={note} onChange={e => setNote(e.target.value)} />
-    <label {...stylex.props(t.check)}><input type="checkbox" checked={ok} onChange={e => setOk(e.target.checked)} />{fn !== 'them' ? fn : 'They'} agreed to be passed on</label>
-    <button {...stylex.props(t.btn, t.main)} onClick={save}>Save referral</button>
+    <Area {...stylex.props(t.body)} rows={2} placeholder="Note for them" aria-label="Note for them" value={note} onChange={e => setNote(e.target.value)} />
+    <Bit as="label" c="np-k" {...stylex.props(t.check)}><input type="checkbox" checked={ok} onChange={e => setOk(e.target.checked)} />{fn !== 'them' ? fn : 'They'} agreed to be passed on</Bit>
+    <Foot only cancel={onClose}><B k="go" {...stylex.props(t.btn, t.main)} onClick={save}>Save referral</B></Foot>
   </Sheet>;
 }
 function PartnerSheet({ onBack, onClose, onSaved }: { onBack: () => void; onClose: () => void; onSaved: () => void }) {
@@ -106,9 +107,9 @@ function PartnerSheet({ onBack, onClose, onSaved }: { onBack: () => void; onClos
   async function save() { const e = phoneProblem(f.phone); if (e) { toBox('phone'); return toast(e); }
     try { if (!isDemo()) await send('save_partner', { partner: { id: null, ...f } }); } catch (err) { return toast((err as Error).message); } toast('Saved'); onSaved(); }
   return <Sheet title="Someone you refer to" onClose={onClose} onBack={onBack}>
-    {(['name', 'business', 'phone', 'email'] as const).map(k => <input key={k} {...stylex.props(t.input)} placeholder={k === 'name' ? 'Name' : k === 'business' ? 'Business' : k === 'phone' ? 'Phone' : 'Email'} aria-label={k} value={f[k]} onChange={k === 'phone' ? e => setF({ ...f, phone: telTyped(e) }) : set(k)} onBlur={k === 'phone' ? () => setF(x => ({ ...x, phone: fmtPh(x.phone) || x.phone })) : undefined} inputMode={k === 'phone' ? 'tel' : k === 'email' ? 'email' : undefined} />)}
-    <select {...stylex.props(t.input)} aria-label="What they do" value={f.kind} onChange={set('kind')}>{RKINDS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
-    <button {...stylex.props(t.btn, t.main)} onClick={save}>Save</button></Sheet>;
+    {(['name', 'business', 'phone', 'email'] as const).map(k => <In key={k} {...stylex.props(t.input)} placeholder={k === 'name' ? 'Name' : k === 'business' ? 'Business' : k === 'phone' ? 'Phone' : 'Email'} aria-label={k[0].toUpperCase() + k.slice(1)} value={f[k]} onChange={k === 'phone' ? e => setF({ ...f, phone: telTyped(e) }) : set(k)} onBlur={k === 'phone' ? () => setF(x => ({ ...x, phone: fmtPh(x.phone) || x.phone })) : undefined} inputMode={k === 'phone' ? 'tel' : k === 'email' ? 'email' : undefined} />)}
+    <Sel {...stylex.props(t.input)} aria-label="What they do" value={f.kind} onChange={set('kind')}>{RKINDS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</Sel>
+    <Foot only cancel={onBack}><B k="go" {...stylex.props(t.btn, t.main)} onClick={save}>Save</B></Foot></Sheet>;
 }
 void telOf;
 

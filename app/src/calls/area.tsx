@@ -1,6 +1,7 @@
 // Call sheet around an address (js/07 areaSheet, areaDraw3, areaMake3; js/82 zoning): type an address, slide how far
 // around it (100 m to 1 km) on a map, pick zones if wanted, then make a call sheet of everyone with a number inside it.
 import * as stylex from '@stylexjs/stylex';
+import { B, Foot, Bit } from '../next/pop';
 import { useEffect, useRef, useState } from 'react';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
@@ -24,7 +25,7 @@ export function AreaSheet({ pid: pid0, q0 = '', onClose, onBack }: { q0?: string
   const [pid, setPid] = useState<number | null>(pid0 ?? null), [q, setQ] = useState(q0), [hits, setHits] = useState<Raw[] | null>(null);
   useEffect(() => { if (pid != null || q.trim().length < 3) { setHits(null); return; } const t = window.setTimeout(async () => { try { const r = isDemo() ? { props: [{ id: 1, street_address: '6/12 Waterloo St', suburb: 'Bulli' }] } : await send('search', { q }); setHits((r.props || []).filter((p: Raw) => p.id).slice(0, 8)); } catch (e) { toast((e as Error).message); } }, 250); return () => clearTimeout(t); }, [q, pid]);
   if (pid == null) return <Sheet title="Around an address" onClose={onClose} onBack={onBack}>
-    <label {...stylex.props(s.search)}><Icon name="search" px={14} /><input autoFocus type="search" placeholder="Type an address" aria-label="Type an address" autoComplete="off" value={q} onChange={e => setQ(e.target.value)} {...stylex.props(s.sin)} /></label>
+    <Bit as="label" c="np-srch" {...stylex.props(s.search)}><Icon name="search" px={14} /><input autoFocus type="search" placeholder="Type an address" aria-label="Type an address" autoComplete="off" value={q} onChange={e => setQ(e.target.value)} {...stylex.props(s.sin)} /></Bit>
     {hits && (hits.length ? hits.map(p => <SheetRow key={p.id} icon="pin" tone="plain" title={p.street_address || ''} sub={p.suburb || ''} chev onClick={() => setPid(p.id)} />) : <span {...stylex.props(s.dim)}>No address found</span>)}
   </Sheet>;
   return <AreaPick pid={pid} onClose={onClose} onBack={pid0 == null ? () => setPid(null) : onBack} />;
@@ -57,13 +58,13 @@ function AreaPick({ pid, onClose, onBack }: { pid: number; onClose: () => void; 
       onClose(); dispatchEvent(new CustomEvent('v2tab', { detail: 'calls' })); toast(`${x.n} people added to ${campName(x.name)}`); nav.elist = null; nav.ohd = null; nav.focus = null; nav.lsub = x.name; setType('seller'); await refreshCalls(); setNav({ view: 'list', lsub: x.name }); }
     catch (e) { setBusy(false); toast((e as Error).message); } };
   return <Sheet title="Call sheet around here" onClose={onClose} onBack={onBack}>
-    <b {...stylex.props(s.addr)}>{d ? d.addr : 'Finding everyone nearby'}</b>
+    <Bit as="b" c="np-n np-sb" {...stylex.props(s.addr)}>{d ? d.addr : 'Finding everyone nearby'}</Bit>
     <div ref={box} {...stylex.props(s.map)} />
-    <div {...stylex.props(s.row)}><span {...stylex.props(s.big)}>{n.toLocaleString()}</span><span {...stylex.props(s.dim, s.grow)}>people to call</span><span><b>{r >= 1000 ? '1 km' : r + ' m'}</b> <span {...stylex.props(s.dim)}>about {blocks(r)} block{blocks(r) > 1 ? 's' : ''} each way</span></span></div>
+    <Bit c="np-n np-line" {...stylex.props(s.row)}><span {...stylex.props(s.big)}>{n.toLocaleString()}</span><span {...stylex.props(s.dim, s.grow)}>people to call</span><span><b>{r >= 1000 ? '1 km' : r + ' m'}</b> <span {...stylex.props(s.dim)}>about {blocks(r)} block{blocks(r) > 1 ? 's' : ''} each way</span></span></Bit>
     <input type="range" min={100} max={1000} step={50} value={r} aria-label="How far around" onChange={e => setR(+e.target.value)} onMouseUp={fit} onTouchEnd={fit} onKeyUp={fit} {...stylex.props(s.range)} />
-    {zs.length > 0 && <div {...stylex.props(s.zones)} role="group" aria-label="Zoning">{zs.map(z => <button key={z} aria-pressed={zones.has(z)} data-tip={nm(z)} {...stylex.props(s.z, zones.has(z) && s.zOn)} onClick={() => setZones(p => { const x = new Set(p); x.has(z) ? x.delete(z) : x.add(z); return x; })}><b>{z === '?' ? 'Unknown' : z}</b><span {...stylex.props(s.zn)}>{nm(z)}</span><span {...stylex.props(s.dim)}>{(cnt[z] || 0).toLocaleString()}</span></button>)}
-      {zones.size > 0 && <button {...stylex.props(s.z)} onClick={() => setZones(new Set())}>All zones</button>}</div>}
-    <button {...stylex.props(s.go)} disabled={!d || !n || busy} onClick={make}>{busy ? 'Making it' : n ? `Make call sheet of ${n.toLocaleString()}` : 'Nobody to call in that area'}</button>
+    {zs.length > 0 && <Bit c="np-s np-wr" {...stylex.props(s.zones)} role="group" aria-label="Zoning">{zs.map(z => <button key={z} aria-pressed={zones.has(z)} data-tip={nm(z)} {...stylex.props(s.z, zones.has(z) && s.zOn)} onClick={() => setZones(p => { const x = new Set(p); x.has(z) ? x.delete(z) : x.add(z); return x; })}><b>{z === '?' ? 'Unknown' : z}</b><span {...stylex.props(s.zn)}>{nm(z)}</span><span {...stylex.props(s.dim)}>{(cnt[z] || 0).toLocaleString()}</span></button>)}
+      {zones.size > 0 && <button {...stylex.props(s.z)} onClick={() => setZones(new Set())}>All zones</button>}</Bit>}
+    <Foot only cancel={onClose}><B k="go" {...stylex.props(s.go)} disabled={!d || !n || busy} onClick={make}>{busy ? 'Making it' : n ? `Make call sheet of ${n.toLocaleString()}` : 'Nobody to call in that area'}</B></Foot>
   </Sheet>;
 }
 

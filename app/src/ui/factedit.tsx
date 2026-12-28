@@ -5,6 +5,7 @@ import * as stylex from '@stylexjs/stylex';
 import { useEffect, useRef, useState } from 'react';
 import { color, size, space } from '../tokens.stylex';
 import { Icon } from './parts';
+import { B, Foot, In, Lab, Two, useInPop } from '../next/pop';
 
 const s = stylex.create({
   wrap: { display: 'flex', flexDirection: 'column', gap: space.s1, marginTop: space.s1 },
@@ -82,6 +83,18 @@ export function BuyEdit({ value, onSave, onCancel }: { value: BuyRaw; onSave: (b
       suburbs: t ? [...(b.suburbs || []), t.replace(/\b\w/g, c => c.toUpperCase())] : b.suburbs };
     (Object.keys(out) as (keyof BuyRaw)[]).forEach(k => { const v = out[k]; if (v == null || v === false || (Array.isArray(v) && !v.length)) delete out[k]; });
     onSave(out); }
+  if (useInPop()) { const on = (l: string, yes: boolean, go: () => void) => <button key={l} type="button" aria-pressed={yes} onClick={go}>{l}</button>;
+    return <div className="np-in" onKeyDown={e => { if (e.key === 'Enter' && !e.defaultPrevented && (e.target as HTMLElement).tagName === 'INPUT') { e.preventDefault(); go(); } }}>
+      <Two><In aria-label="Price from" inputMode="decimal" value={lo} placeholder="$900k" onChange={e => { setLo(e.target.value); setErr(''); }} /><In aria-label="Price up to" inputMode="decimal" value={hi} placeholder="$1.4m" onChange={e => { setHi(e.target.value); setErr(''); }} /></Two>
+      {err && <span role="alert" className="np-err">{err}</span>}
+      <Two><In aria-label="Beds at least" type="number" min={0} max={9} inputMode="numeric" value={b.beds || ''} onChange={num('beds')} /><In aria-label="Baths at least" type="number" min={0} max={9} inputMode="numeric" value={b.baths || ''} onChange={num('baths')} />
+        <In aria-label="Cars at least" type="number" min={0} max={9} inputMode="numeric" value={b.cars || ''} onChange={num('cars')} /><In aria-label="Land at least (m²)" type="number" min={0} inputMode="numeric" value={b.land || ''} onChange={num('land')} /></Two>
+      <div><Lab>Type</Lab><div className="np-s np-wr">{TYPES.map(t => on(t, (b.types || []).includes(t), () => setB(x => ({ ...x, types: tog(x.types, t) }))))}{on('Flat block', !!b.flat, () => setB(x => ({ ...x, flat: !x.flat })))}</div></div>
+      <div><Lab>Must have</Lab><div className="np-s np-wr">{[...MUSTS, ...(b.musts || []).filter(m => !MUSTS.includes(m))].map(t => on(t, (b.musts || []).includes(t), () => setB(x => ({ ...x, musts: tog(x.musts, t) }))))}</div></div>
+      <Two><In aria-label="Something else" value={must} placeholder="Press Enter to add" onChange={e => setMust(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && must.trim()) { e.preventDefault(); setB(x => ({ ...x, musts: [...new Set([...(x.musts || []), must.trim()])] })); setMust(''); } }} />
+        <In aria-label="Suburb" value={sub} placeholder="Press Enter to add" onChange={e => setSub(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && sub.trim()) { e.preventDefault(); addSub(); } }} /></Two>
+      {!!(b.suburbs || []).length && <div className="np-s np-wr">{(b.suburbs || []).map(t => <button key={t} type="button" aria-pressed aria-label={`Remove ${t}`} onClick={() => setB(x => ({ ...x, suburbs: (x.suburbs || []).filter(y => y !== t) }))}>{t}<Icon name="x" px={14} /></button>)}</div>}
+      <Foot>{Object.keys(value).length > 0 && <B k="del" onClick={() => onSave({})}>Clear</B>}<B k="no" onClick={onCancel}>Cancel</B><B onClick={go}>Save</B></Foot></div>; }
   return <div {...stylex.props(s.wrap)}>
     <div {...stylex.props(s.grid)}>
       <label {...stylex.props(s.field)}><span {...stylex.props(s.lab)}>Price from</span><input aria-label="Price from" inputMode="decimal" {...stylex.props(s.box)} value={lo} placeholder="$900k" onChange={e => { setLo(e.target.value); setErr(''); }} /></label>

@@ -45,9 +45,20 @@ Who, the number, dots, Text or iD4me, Next or Skip. Tags. Anything that needs an
 ## The menu and the list
 They share one 240 column and are never side by side (Hayden, 28 Dec). With the list showing, the title's menu slides in from the left over it, and slides back out the same way. With neither, it slides in and pushes the page. Same movement for both, 0.22s. The list button swaps back to the list. The side bar has no Pipeline pop up in the new look: with icons only, Pipeline opens the list you were last on, and a second press opens the board.
 
+## Pop ups (28 Dec, Hayden picked number 2, "Small buttons")
+Everything is in `app/src/next/pop.tsx`, `pop.css` and `cal.tsx`. Forms keep their own code: `In`, `Area`, `Sel`, `B`, `Foot` and `Two` are the plain input, textarea, select, button and divs, and only change inside a pop up on the new screens. The old look gets exactly what it had.
+- **One of each.** Text 14. Rows 40, bars 48, cells 56, in from the edge 16. Forms 440 wide, lists and questions 360, a menu or list as wide as what opened it and touching it. Phone: 16 text, rows 48, up from the bottom.
+- **Cells.** The label sits in the middle until there is something in it, then moves up; it never goes. Lines are the 1px gaps between cells. A blue line grows along the bottom while typing. Our own lists, never the browser's.
+- **Second owner or number.** A plus symbol only, no word. Pressed, it becomes its own full cell with an x. Left empty, it goes.
+- **Buttons.** Small, on their own, never joined: Delete far left in red words, then Cancel, then the blue one. A question is one line, who it is about, Cancel and the answer. Red only for taking something away.
+- **Menus.** Every row lights the same grey, red ones too. A list inside a menu slides in, 0.22s.
+- **Calendar.** Four quick days with their real date, months that scroll on, a time row. Appraisals have No time on the left. A call back has one Pick a day row, with 6 months to 5 years along the top (it used to be two rows that did the same thing).
+- **Turned down:** a red slab behind Delete, joined full width buttons, Save in the title, a second owner box that is always there, a label floating at the top of an empty box, the words Owner and Number beside the plus.
+
 ## Checks
 - `tools/next_requests.js`: 38 jobs done in both looks send the same thing
 - `tools/next_check.js`: lists, menus, filters, keys, dragging, folding, phone
+- `tools/next_popups.js`: the pop ups used by hand
 - Then `tools/v2_colours.js`, `micro_check`, `snags`, `v2_phone`, `calls_requests`, `deal_requests`
 
 No page wide `:has()` in the css: Safari rechecks the page on every key.

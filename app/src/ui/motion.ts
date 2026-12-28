@@ -291,7 +291,7 @@ export function startMotion() {
 // ---- the button a menu belongs to stays lit until the menu closes (base.css [data-open]; Hayden, 25 Dec) ----
 // A button with words on it goes blue, like any button that's on. One that is only an icon lights a step, because a blue icon already means something is set.
 export function useLit(at: HTMLElement | null | undefined) { useLayoutEffect(() => { if (!at?.matches?.('button,[role="button"]')) return;
-  at.setAttribute('data-open', (at.textContent || '').trim() ? 'full' : 'lit'); return () => at.removeAttribute('data-open'); }, [at]); }
+  at.setAttribute("data-open", at.classList.contains("np-c") ? "cell" : (at.textContent || "").trim() ? "full" : "lit"); return () => at.removeAttribute('data-open'); }, [at]); }
 
 // Copy turns into a tick for a moment after a copy button is pressed (base.css .ic-done). A copy button is one with
 // the copy icon whose name or tooltip says Copy, so "Save as a template" (same icon) is left alone.

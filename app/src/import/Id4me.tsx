@@ -5,6 +5,7 @@
 // Saving goes through save_contact like the call screen (it checks the Do Not Call list), the old number is kept as the
 // second number, and Undo puts every one back. Nothing leaves this device except those saves.
 import * as stylex from '@stylexjs/stylex';
+import { B, Bit, Foot } from '../next/pop';
 import { useState } from 'react';
 import { color, size, space } from '../tokens.stylex';
 import { Icon, Sheet } from '../ui/parts';
@@ -52,24 +53,24 @@ export function Id4meSheet({ onClose }: { onClose: () => void }) {
     onClose(); }
 
   if (!res) return <Sheet title="iD4me check" onClose={onClose}>
-    <button {...stylex.props(s.big)} onClick={download}><Icon name="down" /><span>Download today's list</span></button>
-    <label {...stylex.props(s.big)}><Icon name="plus" /><span>Load results</span><input type="file" accept=".csv" hidden onChange={e => e.target.files?.[0] && load(e.target.files[0])} /></label>
+    <B k="row" {...stylex.props(s.big)} onClick={download}><Icon name="down" /><span>Download today's list</span></B>
+    <Bit as="label" c="np-r" {...stylex.props(s.big)}><Icon name="plus" /><span>Load results</span><input type="file" accept=".csv" hidden onChange={e => e.target.files?.[0] && load(e.target.files[0])} /></Bit>
   </Sheet>;
   const shown = res.filter(x => ASK.includes(x.verdict)), pages = Math.max(1, Math.ceil(shown.length / PER)), page = shown.slice(pg * PER, pg * PER + PER);
   const count = (v: string) => res.filter(x => x.verdict === v).length, ticked = shown.filter(x => tick.has(x.id)).length;
   return <Sheet title="iD4me check" onClose={onClose} onBack={() => setRes(null)}>
-    <div {...stylex.props(s.counts)}>{[...ASK, 'Keep Prospect', 'Not found'].map(v => <span key={v} {...stylex.props(s.count)}><i {...stylex.props(s.dot)} style={{ background: HUE[v] || color.text4 }} />{v} {count(v)}</span>)}</div>
+    <Bit c="np-n np-line np-wr" {...stylex.props(s.counts)}>{[...ASK, 'Keep Prospect', 'Not found'].map(v => <span key={v} {...stylex.props(s.count)}><i {...stylex.props(s.dot)} style={{ background: HUE[v] || color.text4 }} />{v} {count(v)}</span>)}</Bit>
     <div {...stylex.props(s.list)}>{page.map(x => { const on = tick.has(x.id);
       return <button key={x.id} {...stylex.props(s.row)} aria-pressed={on} onClick={() => setTick(t => { const n = new Set(t); if (on) n.delete(x.id); else n.add(x.id); return n; })}>
         <span {...stylex.props(s.ck, on && s.ckOn)}>{on && <Icon name="check" px={14} />}</span>
         <span {...stylex.props(s.words)}><b>{x.address}</b>
           <span {...stylex.props(s.sub)}>{x.verdict === 'Same' ? `${x.owner} ${spaced(x.phone)}` : `${x.owner || 'No name'} ${spaced(x.phone)} → ${x.verdict === 'New number' ? '' : x.new_name + ' '}${spaced(x.new_phone)}`}</span></span>
         <span {...stylex.props(s.tag)} style={{ background: HUE[x.verdict] }}>{x.verdict}</span></button>; })}</div>
-    <div {...stylex.props(s.foot)}>
-      <button {...stylex.props(s.nav)} disabled={pg === 0} aria-label="Previous" onClick={() => setPg(p => p - 1)}><Icon name="left" /></button>
+    <Foot {...stylex.props(s.foot)}>
+      <B k="no" {...stylex.props(s.nav)} disabled={pg === 0} aria-label="Previous" onClick={() => setPg(p => p - 1)}><Icon name="left" /></B>
       <span {...stylex.props(s.sub)}>{pg + 1} / {pages}</span>
-      <button {...stylex.props(s.nav)} disabled={pg >= pages - 1} aria-label="Next" onClick={() => setPg(p => p + 1)}><Icon name="right" /></button>
-      <button {...stylex.props(s.save)} disabled={busy || !ticked} onClick={apply}>{busy ? 'Saving…' : `Save ${ticked}`}</button></div>
+      <B k="no" {...stylex.props(s.nav)} disabled={pg >= pages - 1} aria-label="Next" onClick={() => setPg(p => p + 1)}><Icon name="right" /></B>
+      <B k="go" {...stylex.props(s.save)} disabled={busy || !ticked} onClick={apply}>{busy ? 'Saving…' : `Save ${ticked}`}</B></Foot>
   </Sheet>;
 }
 

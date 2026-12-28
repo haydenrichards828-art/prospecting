@@ -2,6 +2,8 @@
 // Sold), then only the details that matter for that show. The same requests as the current app: add_person for To call,
 // save_lead (then lead_note and set_tags) for a lead, add_pipeline (then set_stage for Sold, set_appt for a time).
 import * as stylex from '@stylexjs/stylex';
+import { isNext } from '../next/look';
+import { In, Area, Sel, B, Foot, Two, Bit } from '../next/pop';
 import { DateField } from './datefield';
 import { useEffect, useRef, useState } from 'react';
 import { color, size, space } from '../tokens.stylex';
@@ -31,15 +33,15 @@ const addDaysKey = (n: number) => new Date(Date.now() + n * 864e5).toLocaleDateS
 const nice = (t: string) => String(t).toLowerCase().replace(/\b\w/g, c => c.toUpperCase());
 const subOf = (t: string) => { const l = t.toLowerCase().replace(/[,\s]+$/, ''); return SUBURBS.filter(x => l.endsWith(' ' + x.toLowerCase()) || l.endsWith(',' + x.toLowerCase())).sort((x, y) => y.length - x.length)[0] || null; };
 
-const Field = ({ f, err, children }: { f: string; err: { f: string; m: string } | null; children: React.ReactNode }) => <div data-f={f} {...stylex.props(a.field)}>{children}{err?.f === f && <span role="alert" {...stylex.props(a.err)}>{err.m}</span>}</div>;
+const Field = ({ f, err, children }: { f: string; err: { f: string; m: string } | null; children: React.ReactNode }) => <Bit c="np-ro" data-f={f} {...stylex.props(a.field)}>{children}{err?.f === f && <Bit as="span" c="np-err" role="alert" {...stylex.props(a.err)}>{err.m}</Bit>}</Bit>;
 function Chips<T>({ items, on, pick, label: lb }: { items: [T, string][]; on: T | null; pick: (v: T) => void; label: string }) {
-  return <div role="group" aria-label={lb} {...stylex.props(a.chips)}>{items.map(([v, l]) => <button key={String(v)} type="button" {...stylex.props(a.chip, on === v && a.chipOn)} aria-pressed={on === v} onClick={() => pick(v)}>{l}</button>)}</div>; }
+  return <Bit c="np-s" role="group" aria-label={lb} {...stylex.props(a.chips)}>{items.map(([v, l]) => <button key={String(v)} type="button" {...stylex.props(a.chip, on === v && a.chipOn)} aria-pressed={on === v} onClick={() => pick(v)}>{l}</button>)}</Bit>; }
 
 // the demo has no server to hand the new person back, so it makes the row itself
 function demoLead(lead: Raw, _side: string, note: string, tags: string[], fu: string): Raw { const id = Date.now(), at = new Date().toISOString(); return { id, demo: toLead({ ...lead, id, status: 'Lead', tags, follow_up: fu, last_contact: todayKey(), notes: note ? [{ id: id + 1, at, body: note }] : [] }) }; }
 export function AddPerson({ kind: k0, side: s0 = 'seller', fill, allTags = [], onClose, onDone, onOpenLead }: { kind: AddKind; side?: 'seller' | 'buyer' | 'both'; fill?: Raw; allTags?: string[];
   onClose: () => void; onDone: (what: AddKind, r: Raw) => void; onOpenLead: (id: number) => void }) {
-  const [kind, setKind] = useState<AddKind>(k0), [side, setSide] = useState(s0), [busy, setBusy] = useState(false), [err, setErr] = useState<{ f: string; m: string } | null>(null);
+  const pop = isNext(), [kind, setKind] = useState<AddKind>(k0), [side, setSide] = useState(s0), [busy, setBusy] = useState(false), [err, setErr] = useState<{ f: string; m: string } | null>(null);
   const [name, setName] = useState(fill?.name || ''), [phone, setPhone] = useState(fill?.phone || ''), [addr, setAddr] = useState(fill?.addr || ''), [note, setNote] = useState('');
   const [pid, setPid] = useState<number | null>(null), [sub, setSub] = useState<string>(fill?.suburb || ''), [hits, setHits] = useState<{ props: Raw[]; leads: Raw[] }>({ props: [], leads: [] }), [hi, setHi] = useState(-1), [dupe, setDupe] = useState<Raw | null>(null);
   const [when, setWhen] = useState<string | null>(null), [whenM, setWhenM] = useState<number | null>(null), [date, setDate] = useState('');
@@ -96,39 +98,41 @@ export function AddPerson({ kind: k0, side: s0 = 'seller', fill, allTags = [], o
       onDone(kind, r); toast({ listed: 'Added to Listings', sold: 'Added to Sold' }[kind as 'listed'] || 'Added to Appraisals'); }
     catch (e) { setBusy(false); toast((e as Error).message); } }
 
-  const fuC = <div {...stylex.props(a.lab)}><span {...stylex.props(a.labT)}>Follow up</span><Chips items={FU.map(([l, d]) => [d, l] as [number, string])} on={fu} pick={setFu} label="Follow up" /></div>;
-  const tfC = <select {...stylex.props(a.input, a.select)} value={tf} onChange={e => setTf(e.target.value)} aria-label="Timeframe"><option value="">Timeframe</option>{TF.map(x => <option key={x} value={x}>{x}</option>)}</select>;
-  const srcC = <select {...stylex.props(a.input, a.select)} value={src} onChange={e => setSrc(e.target.value)} aria-label="Source"><option value="">Source</option>{SOURCES.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>;
-  const noteC = <textarea {...stylex.props(a.input, a.note)} rows={1} placeholder="Notes" aria-label="Notes" value={note} onChange={e => setNote(e.target.value)} />;
-  const tagsC = <div {...stylex.props(a.field)}><input {...stylex.props(a.input)} list="ad_tl" maxLength={30} autoComplete="off" placeholder="Tags, press Enter" aria-label="Tags" value={tag} onChange={e => setTag(e.target.value)}
+  const fuC = <div {...pop ? {} : stylex.props(a.lab)}><Bit as="span" c="np-l np-bl" {...stylex.props(a.labT)}>Follow up</Bit><Chips items={FU.map(([l, d]) => [d, l] as [number, string])} on={fu} pick={setFu} label="Follow up" /></div>;
+  const tfC = <Sel {...stylex.props(a.input, a.select)} value={tf} onChange={e => setTf(e.target.value)} aria-label="Timeframe"><option value="">Timeframe</option>{TF.map(x => <option key={x} value={x}>{x}</option>)}</Sel>;
+  const srcC = <Sel {...stylex.props(a.input, a.select)} value={src} onChange={e => setSrc(e.target.value)} aria-label="Source"><option value="">Source</option>{SOURCES.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</Sel>;
+  const noteC = <Area {...stylex.props(a.input, a.note)} rows={1} placeholder="Notes" aria-label="Notes" value={note} onChange={e => setNote(e.target.value)} />;
+  const tagsC = <div {...stylex.props(a.field)}><In {...stylex.props(a.input)} list="ad_tl" maxLength={30} autoComplete="off" placeholder="Tags, press Enter" aria-label="Tags" value={tag} onChange={e => setTag(e.target.value)}
       onKeyDown={e => { if (e.key === 'Enter' || e.key === ',') { e.preventDefault(); tagAdd(); } else if (e.key === 'Backspace' && !tag && tags.length) setTags(tags.slice(0, -1)); }} />
     <datalist id="ad_tl">{allTags.map(t => <option key={t} value={t} />)}</datalist>
-    {tags.length > 0 && <div {...stylex.props(a.chips, a.wrap)}>{tags.map((t, i) => <button key={t} type="button" {...stylex.props(a.tagX)} aria-label={'Remove tag ' + t} onClick={() => setTags(tags.filter((_, j) => j !== i))}><Tag kind="buyer">{t} ×</Tag></button>)}</div>}</div>;
+    {tags.length > 0 && <Bit c="np-chips" {...stylex.props(a.chips, a.wrap)}>{tags.map((t, i) => <button key={t} type="button" {...stylex.props(a.tagX)} aria-label={'Remove tag ' + t} onClick={() => setTags(tags.filter((_, j) => j !== i))}><Tag kind="buyer">{t} ×</Tag></button>)}</Bit>}</div>;
   return <Sheet title="Add a person" onClose={onClose}>
-    <div role="tablist" aria-label="What are they" {...stylex.props(a.kinds)}>{KINDS.map(([k, l, ic]) => <button key={k} role="tab" type="button" aria-selected={k === kind} {...stylex.props(a.kind, k === kind && a.kindOn)} onClick={() => setKind(k)}><Icon name={ic} px={16} /><span>{l}</span></button>)}</div>
+    <Bit c="np-s" role="tablist" aria-label="What are they" {...stylex.props(a.kinds)}>{KINDS.map(([k, l, ic]) => <button key={k} role="tab" type="button" aria-selected={k === kind} {...stylex.props(a.kind, k === kind && a.kindOn)} onClick={() => setKind(k)}>{!pop && <Icon name={ic} px={16} />}<span>{l}</span></button>)}</Bit>
     {kind === 'lead' && <Chips items={[['seller', 'Selling'], ['buyer', 'Buying'], ['both', 'Both']] as ['seller' | 'buyer' | 'both', string][]} on={side} pick={setSide} label="Selling or buying" />}
-    <div ref={bodyRef} {...stylex.props(a.body)}>
-      <Field f="name" err={err}><input ref={nameRef} {...stylex.props(a.input)} autoComplete="off" placeholder="Name" aria-label="Name" value={name} onChange={e => { setName(e.target.value); fixed('name'); }} /></Field>
-      <Field f="phone" err={err}><input {...stylex.props(a.input)} inputMode="tel" placeholder="Phone" aria-label="Phone" autoComplete="off" value={phone} onChange={e => { setPhone(telTyped(e)); fixed('phone'); }} onBlur={() => { const d = phone.replace(/\D/g, ''); if (/^0\d{9}$/.test(d)) setPhone(fmtPh(d)); checkDupe(); }} />
-        {dupe && <button type="button" {...stylex.props(a.hit, a.warn)} onClick={() => { onClose(); onOpenLead(dupe.id); }}><Icon name="warn" /><span>{dupe.name || dupe.address || 'A lead'} already has this number. Open them</span></button>}</Field>
-      <Field f="addr" err={err}><input {...stylex.props(a.input, !!pid && a.linked)} autoComplete="off" placeholder={kind === 'lead' && side === 'buyer' ? 'Address (optional)' : 'Address'} aria-label="Address" role="combobox" aria-expanded={!!(hits.props.length || hits.leads.length)} aria-controls="ad_hits" value={addr}
+    <div ref={bodyRef} {...pop ? { className: 'np-in np-form' } : stylex.props(a.body)}>
+      <Two only>
+      <Field f="name" err={err}><In ref={nameRef} {...stylex.props(a.input)} autoComplete="off" placeholder="Name" aria-label="Name" value={name} onChange={e => { setName(e.target.value); fixed('name'); }} /></Field>
+      <Field f="phone" err={err}><In {...stylex.props(a.input)} inputMode="tel" placeholder="Phone" aria-label="Phone" autoComplete="off" value={phone} onChange={e => { setPhone(telTyped(e)); fixed('phone'); }} onBlur={() => { const d = phone.replace(/\D/g, ''); if (/^0\d{9}$/.test(d)) setPhone(fmtPh(d)); checkDupe(); }} />
+        {dupe && <B k="row" type="button" {...stylex.props(a.hit, a.warn)} onClick={() => { onClose(); onOpenLead(dupe.id); }}><Icon name="warn" /><span>{dupe.name || dupe.address || 'A lead'} already has this number. Open them</span></B>}</Field>
+      </Two>
+      <Field f="addr" err={err}><In {...stylex.props(a.input, !!pid && a.linked)} autoComplete="off" placeholder={kind === 'lead' && side === 'buyer' ? 'Address (optional)' : 'Address'} aria-label="Address" role="combobox" aria-expanded={!!(hits.props.length || hits.leads.length)} aria-controls="ad_hits" value={addr}
           data-tip={pid ? 'Linked to the home on file' : ''} onChange={e => { find(e.target.value); fixed('addr'); }}
           onKeyDown={e => { const n = hits.leads.length + hits.props.length; if (!n) return; if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); setHi((hi + (e.key === 'ArrowDown' ? 1 : -1) + n) % n); }
             else if (e.key === 'Enter' && hi >= 0) { e.preventDefault(); if (hi < hits.leads.length) { onClose(); onOpenLead(hits.leads[hi].id); } else link(hits.props[hi - hits.leads.length]); } else if (e.key === 'Escape') { e.stopPropagation(); setHits({ props: [], leads: [] }); } }} />
         <div id="ad_hits" role="listbox">{hits.leads.map((l, i) => <button key={'l' + l.id} type="button" {...stylex.props(a.hit, hi === i && a.hitOn)} onClick={() => { onClose(); onOpenLead(l.id); }}><Icon name="lead" /><span>Already a lead: {l.name || l.address}. Open them</span></button>)}
           {hits.props.map((p, i) => <button key={p.id} role="option" type="button" {...stylex.props(a.hit, hi === hits.leads.length + i && a.hitOn)} onClick={() => link(p)}><Icon name="house" /><span><b>{String(p.street_address || '').trim()}, {nice(p.suburb || '')}</b> {p.owner_name || 'Owner not known'}{p.is_lead ? ', already a lead' : ''}</span></button>)}</div></Field>
-      {kind === 'callback' && <><div {...stylex.props(a.lab)}><span {...stylex.props(a.labT)}>Call them back in</span><Chips items={LATER.map(([l, m]) => [m, l] as [number, string])} on={whenM} pick={m => { setWhenM(m); setWhen(monthsAhead(m)); setDate(''); }} label="Call them back in" /></div>
+      {kind === 'callback' && <><div {...pop ? {} : stylex.props(a.lab)}><Bit as="span" c="np-l np-bl" {...stylex.props(a.labT)}>Call them back in</Bit><Chips items={LATER.map(([l, m]) => [m, l] as [number, string])} on={whenM} pick={m => { setWhenM(m); setWhen(monthsAhead(m)); setDate(''); }} label="Call them back in" /></div>
         <DateField sx={a.input} onSx={a.linked} future label="Or pick a date" value={date} onChange={v => { setDate(v); setWhen(v ? sydToISO(v + 'T10:00') : null); setWhenM(null); }} />{noteC}</>}
-      {kind === 'lead' && side === 'seller' && <>{fuC}<div {...stylex.props(a.two)}>{tfC}{srcC}</div>{tagsC}{noteC}</>}
-      {kind === 'lead' && side !== 'seller' && <><div {...stylex.props(a.two)}><input {...stylex.props(a.input)} inputMode="decimal" placeholder="Budget up to" aria-label="Budget up to, like 900k" value={max} onChange={e => setMax(e.target.value)} />
-          <div {...stylex.props(a.field)}><input {...stylex.props(a.input)} placeholder="Suburbs they want" aria-label="Suburbs they want" autoComplete="off" value={subQ} onChange={e => setSubQ(e.target.value)} />
+      {kind === 'lead' && side === 'seller' && <>{fuC}<Two {...stylex.props(a.two)}>{tfC}{srcC}</Two>{tagsC}{noteC}</>}
+      {kind === 'lead' && side !== 'seller' && <><Two {...stylex.props(a.two)}><In {...stylex.props(a.input)} inputMode="decimal" placeholder="Budget up to" aria-label="Budget up to, like 900k" value={max} onChange={e => setMax(e.target.value)} />
+          <div {...stylex.props(a.field)}><In {...stylex.props(a.input)} placeholder="Suburbs they want" aria-label="Suburbs they want" autoComplete="off" value={subQ} onChange={e => setSubQ(e.target.value)} />
             {subQ.trim() && <div>{SUBURBS.filter(x => x.toLowerCase().includes(subQ.trim().toLowerCase()) && !subs.includes(x)).slice(0, 5).map(x => <button key={x} type="button" {...stylex.props(a.hit)} onClick={() => { setSubs([...subs, x]); setSubQ(''); }}>{x}</button>)}</div>}
-            {subs.length > 0 && <div {...stylex.props(a.chips, a.wrap)}>{subs.map(x => <button key={x} type="button" {...stylex.props(a.tagX)} onClick={() => setSubs(subs.filter(y => y !== x))}><Tag kind="buyer">{x} ×</Tag></button>)}</div>}</div></div>
-        <div {...stylex.props(a.lab)}><span {...stylex.props(a.labT)}>Bedrooms</span><Chips items={[[1, '1+'], [2, '2+'], [3, '3+'], [4, '4+']] as [number, string][]} on={beds} pick={v => setBeds(beds === v ? null : v)} label="Bedrooms" /></div>
-        {fuC}<div {...stylex.props(a.two)}>{tfC}{srcC}</div>{tagsC}{noteC}</>}
-      {kind === 'appraisal' && <><button type="button" {...stylex.props(a.input, a.whenBtn)} onClick={e => setWheel(e.currentTarget)}><Icon name="cal" /><span>{appt ? apptTxt(appt) : 'When'}</span></button>{srcC}</>}
+            {subs.length > 0 && <Bit c="np-chips" {...stylex.props(a.chips, a.wrap)}>{subs.map(x => <button key={x} type="button" {...stylex.props(a.tagX)} onClick={() => setSubs(subs.filter(y => y !== x))}><Tag kind="buyer">{x} ×</Tag></button>)}</Bit>}</div></Two>
+        <div {...pop ? {} : stylex.props(a.lab)}><Bit as="span" c="np-l np-bl" {...stylex.props(a.labT)}>Bedrooms</Bit><Chips items={[[1, '1+'], [2, '2+'], [3, '3+'], [4, '4+']] as [number, string][]} on={beds} pick={v => setBeds(beds === v ? null : v)} label="Bedrooms" /></div>
+        {fuC}<Two {...stylex.props(a.two)}>{tfC}{srcC}</Two>{tagsC}{noteC}</>}
+      {kind === 'appraisal' && <>{pop ? <button type="button" className={'np-c np-pick' + (appt ? '' : ' np-none')} aria-haspopup="dialog" onClick={e => setWheel(e.currentTarget)}><small>When</small>{appt && <span>{apptTxt(appt)}</span>}<Icon name="down" px={16} /></button> : <button type="button" {...stylex.props(a.input, a.whenBtn)} onClick={e => setWheel(e.currentTarget)}><Icon name="cal" /><span>{appt ? apptTxt(appt) : 'When'}</span></button>}{srcC}</>}
       {(kind === 'listed' || kind === 'sold') && srcC}
-      <button type="button" {...stylex.props(a.go)} disabled={busy} onClick={save}>{busy ? 'Adding…' : label}</button>
+      <Foot only cancel={onClose}><B k="go" type="button" {...stylex.props(a.go)} disabled={busy} onClick={save}>{busy ? 'Adding…' : label}</B></Foot>
     </div>
     {wheel && <TimeWheel at={wheel} title="Appraisal" iso={appt || undefined} label="Set" onClose={() => setWheel(null)} onGo={v => { setAppt(v); setWheel(null); }} onSkip={() => { setAppt(null); setWheel(null); }} />}
   </Sheet>;

@@ -6,6 +6,8 @@ import { useRef, type ReactNode } from 'react';
 import { Dialog } from '@base-ui/react/dialog';
 import { color, space } from '../tokens.stylex';
 import { mo, out, useBoth } from './motion';
+import { InPop } from '../next/look';
+import { cx } from './cx';
 
 const s = stylex.create({
   shade: { position: 'fixed', inset: 0, zIndex: 65, backgroundColor: color.shade },
@@ -14,10 +16,10 @@ const s = stylex.create({
   head: { position: 'relative', flexShrink: 0, touchAction: 'none' },
   body: { flexGrow: 1, minHeight: 0, overflowY: 'auto', overscrollBehavior: 'contain', display: 'flex', flexDirection: 'column', gap: space.s1 },
 });
-export function Box({ label, onClose, onEsc, head, foot, xs, body, layer, children }: { label: string; onClose: () => void; onEsc?: () => void; head: ReactNode; foot?: ReactNode; xs?: StyleXStyles; body?: StyleXStyles; layer?: number; children: ReactNode }) {
+export function Box({ label, onClose, onEsc, head, foot, xs, body, layer, children, next, w }: { next?: boolean; w?: number; label: string; onClose: () => void; onEsc?: () => void; head: ReactNode; foot?: ReactNode; xs?: StyleXStyles; body?: StyleXStyles; layer?: number; children: ReactNode }) {
   const box = useRef<HTMLDivElement>(null), ref = useBoth(box, out.sheet);
-  const change = (o: boolean, d: { reason: string }) => { if (!o) (d.reason === 'escape-key' && onEsc ? onEsc : onClose)(); }, focus = () => box.current?.contains(document.activeElement) ? false : box.current, z = layer ? { zIndex: layer } : undefined;
-  const inside = <><div {...stylex.props(s.head)}>{head}</div><div {...stylex.props(s.body, body)}>{children}</div>{foot}</>;
-  return <Dialog.Root open modal onOpenChange={change}><Dialog.Portal><Dialog.Backdrop ref={out.shade} data-sheet="shade" style={z} {...stylex.props(s.shade, mo.shade)} /><Dialog.Viewport style={z} {...stylex.props(s.view)}>
-    <Dialog.Popup ref={ref} data-sheet="sheet" aria-label={label} initialFocus={focus} {...stylex.props(s.box, xs, mo.sheet)}>{inside}</Dialog.Popup></Dialog.Viewport></Dialog.Portal></Dialog.Root>;
+  const change = (o: boolean, d: { reason: string }) => { if (!o) (d.reason === 'escape-key' && onEsc ? onEsc : onClose)(); }, focus = () => box.current?.contains(document.activeElement) ? false : box.current, z = layer ? { zIndex: layer } : undefined, n = (p: object, c: string) => next ? cx(p, c) : p;
+  const inside = <><div {...stylex.props(s.head)}>{head}</div><div {...n(stylex.props(s.body, body), 'np-in')}>{children}</div>{foot}</>;
+  return <InPop.Provider value={!!next}><Dialog.Root open modal onOpenChange={change}><Dialog.Portal><Dialog.Backdrop ref={out.shade} data-sheet="shade" style={z} {...n(stylex.props(s.shade, mo.shade), 'np-shade')} /><Dialog.Viewport style={z} {...stylex.props(s.view)}>
+    <Dialog.Popup ref={ref} data-sheet="sheet" aria-label={label} initialFocus={focus} {...n(stylex.props(s.box, xs, mo.sheet), 'np')} style={w ? { '--np-w': w + 'px' } as object : undefined}>{inside}</Dialog.Popup></Dialog.Viewport></Dialog.Portal></Dialog.Root></InPop.Provider>;
 }

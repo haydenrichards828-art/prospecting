@@ -4,6 +4,7 @@
 // In a template only the parts a template has are shown, and edits wait for Save.
 import { flow } from '../ui/motion';
 import * as stylex from '@stylexjs/stylex';
+import { isNext } from '../next/look';
 import { useState, type ReactNode } from 'react';
 import { color, size, space } from '../tokens.stylex';
 import { Icon } from '../ui/parts';
@@ -122,6 +123,9 @@ const Sec = ({ title, add, children }: { title: string; add?: () => void; childr
 
 // who does it: pick from the team list, or type a name
 function WhoPop({ at, names, cur, who, setWho, onPick, onClose }: { at: HTMLElement; names: string[]; cur?: string; who: string; setWho: (v: string) => void; onPick: (v: string) => void; onClose: () => void }) {
+  if (isNext()) return <Anchored plain at={at} onClose={onClose} label="Who does it" width={Math.max(260, Math.min(at.offsetWidth, 440))}><div className="np-menu np-full">
+    <input className="np-find" autoFocus value={who} placeholder="Type a name" aria-label="Type a name" maxLength={40} onChange={e => setWho(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && who.trim()) { onPick(who.trim()); setWho(''); onClose(); } }} />
+    {[{ v: '', label: 'Anyone' }, ...names.filter(n => !who || n.toLowerCase().includes(who.toLowerCase())).map(n => ({ v: n, label: n }))].map(x => <button key={x.v || '_'} role="menuitem" className="np-i" data-on={(cur || '') === x.v || undefined} onClick={() => { onPick(x.v); onClose(); }}><Avatar name={x.v || undefined} /><span>{x.label}</span>{(cur || '') === x.v && <Icon name="check" px={16} />}</button>)}</div></Anchored>;
   return <Anchored at={at} onClose={onClose} label="Who does it" width={260} xs={u.pop}>
     <div {...stylex.props(s.whoIn)}><input {...stylex.props(u.in)} autoFocus value={who} placeholder="Type a name" aria-label="Type a name" maxLength={40} onChange={e => setWho(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && who.trim()) { onPick(who.trim()); setWho(''); onClose(); } }} /></div>
     {[{ v: '', label: 'Anyone' }, ...names.filter(n => !who || n.toLowerCase().includes(who.toLowerCase())).map(n => ({ v: n, label: n }))].map(x => <button key={x.v || '_'} role="menuitem" {...stylex.props(u.popItem)} onClick={() => { onPick(x.v); onClose(); }}>

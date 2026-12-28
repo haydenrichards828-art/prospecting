@@ -2,6 +2,7 @@
 // Do Not Call numbers from the CRM, and the reading and importing display). Pick what it is, choose files or a whole
 // folder, see what was found, then Import sends the rows 1,000 at a time.
 import * as stylex from '@stylexjs/stylex';
+import { In, Sel, B, Foot, Bit } from '../next/pop';
 import { useRef, useState } from 'react';
 import { color, size, space } from '../tokens.stylex';
 import { Icon, Sheet } from '../ui/parts';
@@ -85,12 +86,12 @@ export function ImportFile({ onClose }: { onClose: () => void }) {
   const openList = (id: number) => { setNav({ view: 'list', elist: id, ohd: null }); dispatchEvent(new CustomEvent('v2tab', { detail: 'calls' })); onClose(); };
   const pick = (fl: FileList | null) => { files.current = fl ? [...fl] : []; preview(); };
   return <Sheet title="Import a file" onClose={onClose}>
-    <select {...stylex.props(s.in)} aria-label="What is it?" value={kind} onChange={e => { setK(e.target.value); pending.current = null; preview(); }}>{KINDS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
-    <div {...stylex.props(s.pair)}>
-      <button {...stylex.props(s.btn, s.flex)} onClick={() => input.current?.click()}><Icon name="plus" />Choose files</button>
-      <button {...stylex.props(s.btn, s.flex)} onClick={() => dir.current?.click()}><Icon name="down" />Choose a whole folder</button></div>
-    <input ref={input} type="file" multiple hidden accept=".csv,.json,.pdf,.txt,.xlsx,.xls,application/pdf" aria-label="Files" onChange={e => pick(e.target.files)} />
-    <input ref={dir} type="file" multiple hidden aria-label="Folder" {...{ webkitdirectory: '' }} onChange={e => pick(e.target.files)} />
+    <Sel {...stylex.props(s.in)} aria-label="What is it?" value={kind} onChange={e => { setK(e.target.value); pending.current = null; preview(); }}>{KINDS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</Sel>
+    <Bit c="np-act" {...stylex.props(s.pair)}>
+      <B k="no" {...stylex.props(s.btn, s.flex)} onClick={() => input.current?.click()}><Icon name="plus" />Choose files</B>
+      <B k="no" {...stylex.props(s.btn, s.flex)} onClick={() => dir.current?.click()}><Icon name="down" />Choose a whole folder</B></Bit>
+    <In ref={input} type="file" multiple hidden accept=".csv,.json,.pdf,.txt,.xlsx,.xls,application/pdf" aria-label="Files" onChange={e => pick(e.target.files)} />
+    <In ref={dir} type="file" multiple hidden aria-label="Folder" {...{ webkitdirectory: '' }} onChange={e => pick(e.target.files)} />
     {files.current.length > 0 && <span {...stylex.props(s.dim)}>{files.current.length === 1 ? files.current[0].name : `${files.current.length} files`}</span>}
     <div aria-live="polite">{st.kind === 'reading' || st.kind === 'importing' ? <div {...stylex.props(s.prog)}>
         <div {...stylex.props(s.pl)}><b>{st.kind === 'reading' ? 'Reading' : st.done >= st.of ? 'Finishing' : 'Importing'}</b><span {...stylex.props(s.dim, s.ell)}>{st.kind === 'reading' ? st.text : `${fmt(st.done)} of ${fmt(st.of)}`}</span></div>
@@ -98,7 +99,7 @@ export function ImportFile({ onClose }: { onClose: () => void }) {
       : st.kind === 'found' ? <div {...stylex.props(s.res)}><span {...stylex.props(s.ok)}><Icon name="check" /></span><div {...stylex.props(s.grow)}><div><b {...stylex.props(s.big)}>{fmt(st.f.n)}</b> {st.f.what}{st.f.ph != null && <span {...stylex.props(s.dim)}> · {fmt(st.f.ph)} with a number</span>}</div>{st.f.lines.map((l, i) => <span key={i} {...stylex.props(s.dim, s.block)}>{l}</span>)}</div></div>
       : st.kind === 'done' ? <div {...stylex.props(s.res)}><span {...stylex.props(s.ok)}><Icon name="check" /></span><div>{st.buyers != null ? <><b {...stylex.props(s.big)}>{fmt(st.buyers)}</b> buyers <span {...stylex.props(s.dim)}>· {fmt(st.n)} houses</span></> : <><b {...stylex.props(s.big)}>{fmt(st.n)}</b> imported</>}</div></div>
       : st.kind === 'error' ? <div {...stylex.props(s.err)}><Icon name="warn" />{st.text}</div> : null}</div>
-    <div {...stylex.props(s.pair)}><button {...stylex.props(s.btn, s.flex)} onClick={onClose}>{st.kind === 'done' ? 'Close' : 'Cancel'}</button>{st.kind === 'done' && st.list ? <button {...stylex.props(s.btn, s.flex, s.main)} onClick={() => openList(st.list!)}><Icon name="list" />Open list</button> : <button {...stylex.props(s.btn, s.flex, s.main)} disabled={busy} onClick={go}><Icon name="plus" />{busy ? 'Importing' : 'Import'}</button>}</div>
+    <Foot {...stylex.props(s.pair)}><B k="no" {...stylex.props(s.btn, s.flex)} onClick={onClose}>{st.kind === 'done' ? 'Close' : 'Cancel'}</B>{st.kind === 'done' && st.list ? <B k="go" {...stylex.props(s.btn, s.flex, s.main)} onClick={() => openList(st.list!)}><Icon name="list" />Open list</B> : <B k="go" {...stylex.props(s.btn, s.flex, s.main)} disabled={busy} onClick={go}><Icon name="plus" />{busy ? 'Importing' : 'Import'}</B>}</Foot>
   </Sheet>; }
 
 const s = stylex.create({

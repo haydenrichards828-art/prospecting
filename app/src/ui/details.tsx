@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 import { color, size, space } from '../tokens.stylex';
 import { Icon } from './parts';
 import { fmtPh, telTyped } from '../phone';
+import { B, Foot, In, Pair, Sel, useInPop } from '../next/pop';
 
 export const TYPES: [string, string][] = [['Potential Vendor', 'Seller'], ['Buyer', 'Buyer'], ['Buyer/Vendor', 'Buying and selling'], ['Investor', 'Investor'], ['Past Client', 'Past client'], ['Other', 'Other']];
 export const SOURCES = ['Cold Call', 'Just Listed', 'Just Sold', 'Open Home', 'Database', 'Referral', 'Door Knock', 'Card Drop', 'Social Media', 'Website'];
@@ -51,7 +52,7 @@ export function DetailsForm({ start, onSave, onCancel, onDelete }: { start: Det;
   const [n2, setN2] = useState<string | null>(n2s || null), [p2, setP2] = useState<string | null>(p2s ? fmtPh(p2s) || p2s : null);
   const [err, setErr] = useState(''), [sure, setSure] = useState(false);
   const first = useRef<HTMLInputElement>(null), ph = useRef<HTMLInputElement>(null);
-  useEffect(() => { first.current?.focus(); }, []);
+  useEffect(() => { const go = () => first.current?.focus(); go(); if (!first.current?.closest('.np')) return; const t = setTimeout(go, 80); return () => clearTimeout(t); }, []);   // again once the menu that opened it has given its focus back
   useEffect(() => { if (!sure) return; const t = setTimeout(() => setSure(false), 3000); return () => clearTimeout(t); }, [sure]);
   const set = (k: keyof Det) => (e: { target: HTMLInputElement | HTMLSelectElement }) => { const nv = k === 'phone' ? telTyped(e as { target: HTMLInputElement }) : e.target.value; setD(x => ({ ...x, [k]: nv })); if (k === 'phone') setErr(''); };
   const tidy = (v: string) => fmtPh(v) || v;
@@ -59,6 +60,13 @@ export function DetailsForm({ start, onSave, onCancel, onDelete }: { start: Det;
       address: d.address.trim(), suburb: d.suburb.trim() };
     const bad = phoneProblem(out.phone); if (bad) { setErr(bad); ph.current?.focus(); return; } onSave(out); }
   const keys = (e: React.KeyboardEvent) => { if (e.key === 'Escape') { e.preventDefault(); onCancel(); } if (e.key === 'Enter' && (e.target as HTMLElement).tagName === 'INPUT') { e.preventDefault(); save(); } };
+  const pop = useInPop();
+  if (pop) return <div className="np-in" onKeyDown={keys}><div className="np-g">
+      <Pair a={{ label: 'Name', kind: 'owner', one: d.name, setOne: set('name'), two: n2, setTwo: setN2, ref: first }} b={{ label: 'Phone', kind: 'number', one: d.phone, setOne: set('phone'), two: p2, setTwo: setP2, typed: telTyped, tidy: () => { if (d.phone) setD(x => ({ ...x, phone: tidy(x.phone) })); }, tidy2: () => { if (p2) setP2(tidy(p2)); }, tel: true, bad: !!err, ref: ph }} />
+      {err && <span role="alert" className="np-err np-w">{err}</span>}
+      <In aria-label="Address" value={d.address} onChange={set('address')} autoComplete="off" /><In aria-label="Suburb" value={d.suburb} onChange={set('suburb')} autoComplete="off" />
+      <Sel aria-label="Type" value={d.lead_type} onChange={set('lead_type')}><option value="">Not set</option>{TYPES.map(([v, t]) => <option key={v} value={v}>{t}</option>)}</Sel><Sel aria-label="Source" value={d.source} onChange={set('source')}><option value="">Not set</option>{SOURCES.map(v => <option key={v} value={v}>{v}</option>)}</Sel>
+    </div><Foot><B k="del" onClick={() => sure ? onDelete() : setSure(true)}>{sure ? 'Tap again to delete' : 'Delete'}</B><B k="no" onClick={onCancel}>Cancel</B><B onClick={save}>Save</B></Foot></div>;
   const extra = (v: string | null, setV: (x: string | null) => void, add: string, tel?: boolean) => v === null
     ? <button type="button" {...stylex.props(s.add)} onClick={() => setV('')}><Icon name="plus" px={14} />{add}</button>
     : <div {...stylex.props(s.row)}><input {...stylex.props(s.box)} value={v} onChange={e => setV(tel ? telTyped(e) : e.target.value)} onBlur={tel ? () => v && setV(tidy(v)) : undefined} aria-label={add} inputMode={tel ? 'tel' : undefined} autoComplete="off" autoFocus={v === ''} />

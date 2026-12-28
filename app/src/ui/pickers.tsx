@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from 'react';
 import { color, size, space } from '../tokens.stylex';
 import { Anchored } from './float';
 import { isPhone } from './stack';
+import { InPop, isNext } from '../next/look';
 
 const s = stylex.create({
   pop: { width: '300px', padding: space.s3, backgroundColor: color.raised, display: 'flex', flexDirection: 'column', gap: space.s2 },
@@ -37,7 +38,9 @@ const s = stylex.create({
 });
 
 // w: a wider drop (Stock filters); it lines up with the button's right edge and never runs off a phone screen
+const nx = (c: string, p: object, d?: object) => isNext() ? { className: c, ...d } : p;
 export const Pop = ({ at, onClose, children, label, w }: { at: HTMLElement; onClose: () => void; children: React.ReactNode; label: string; w?: number }) =>
+  isNext() ? <Anchored plain at={at} onClose={onClose} title={label} label={label} width={w || Math.max(300, at.offsetWidth <= 440 ? at.offsetWidth : 0)} align={w ? 'end' : 'start'}><div className="np-menu np-full"><InPop.Provider value={true}>{children}</InPop.Provider></div></Anchored> :
   <Anchored at={at} onClose={onClose} title={label} label={label} width={w || 300} align={w ? 'end' : 'start'} xs={s.pop}>{children}</Anchored>;
 
 const TZ = 'Australia/Sydney';
@@ -61,13 +64,13 @@ export function TagPicker({ at, have, all, onSet, onClose, roles, onRole }: { at
   const press = (r: { t: string; role?: { v: string } }) => { if (r.role) { if (role !== r.role.v) { setRole(r.role.v); onRole?.(r.role.v); } } else flip(r.t); };
   const flip = (t: string) => { if (has(t)) put(sel.filter(x => x.toLowerCase() !== t.toLowerCase())); else if (sel.length < 12) { put([...sel, t]); setV(''); } };
   return <Pop at={at} onClose={onClose} label="Tags">
-    <input ref={i} {...stylex.props(s.box)} value={v} maxLength={30} placeholder="Change or add tags" aria-label="Change or add tags" onChange={e => { setV(e.target.value); setHi(0); }}
+    <input ref={i} {...nx('np-find', stylex.props(s.box))} value={v} maxLength={30} placeholder="Change or add tags" aria-label="Change or add tags" onChange={e => { setV(e.target.value); setHi(0); }}
       onKeyDown={e => { if (e.key === 'ArrowDown') { e.preventDefault(); setHi(h => Math.min(rows.length - 1, h + 1)); } else if (e.key === 'ArrowUp') { e.preventDefault(); setHi(h => Math.max(0, h - 1)); }
         else if (e.key === 'Enter') { e.preventDefault(); const r = rows[hi]; if (r) press(r); } }} />
-    <div {...stylex.props(s.tl)} role="listbox" aria-multiselectable="true">{rows.map((r, n) => <button key={(r.role ? '@' : '') + r.t + (r.add ? '+' : '')} role="option" aria-selected={r.role ? role === r.role.v : !r.add && has(r.t)} onMouseEnter={() => setHi(n)} onClick={() => press(r)} {...stylex.props(s.tr, n === hi && s.trOn)}>
-      {r.role ? <><span {...stylex.props(s.ck, role === r.role.v && s.ckOn)}>{role === r.role.v && <Icon name="check" px={14} />}</span><i {...stylex.props(s.tdot)} style={{ backgroundColor: r.role.dot }} /><span {...stylex.props(s.tn)}>{r.t}</span></> : r.add ? <><Icon name="plus" px={14} /><span>Add tag <b>{r.t}</b></span></> : <><span {...stylex.props(s.ck, has(r.t) && s.ckOn)}>{has(r.t) && <Icon name="check" px={14} />}</span><i {...stylex.props(s.tdot)} /><span {...stylex.props(s.tn)}>{r.t}</span></>}
-    </button>)}{!rows.length && <span {...stylex.props(s.none)}>No tags yet. Type one to add it.</span>}</div>
-    {!q && (first.length > 0 || sel.length > 0) && <button {...stylex.props(s.tr, !sel.length && s.trOff)} disabled={!sel.length} onClick={() => put([])}><Icon name="x" px={14} /><span>Remove all tags</span></button>}
+    <div {...nx('np-ls', stylex.props(s.tl))} role="listbox" aria-multiselectable="true">{rows.map((r, n) => <button key={(r.role ? '@' : '') + r.t + (r.add ? '+' : '')} role="option" aria-selected={r.role ? role === r.role.v : !r.add && has(r.t)} onMouseEnter={() => setHi(n)} onClick={() => press(r)} {...nx('np-i' + (n === hi ? ' np-hi' : ''), stylex.props(s.tr, n === hi && s.trOn))}>
+      {r.role ? <><span {...nx('np-ck', stylex.props(s.ck, role === r.role.v && s.ckOn), { 'data-on': role === r.role.v || undefined })}>{role === r.role.v && <Icon name="check" px={14} />}</span><i {...stylex.props(s.tdot)} style={{ backgroundColor: r.role.dot }} /><span {...stylex.props(s.tn)}>{r.t}</span></> : r.add ? <><Icon name="plus" px={14} /><span>Add tag <b>{r.t}</b></span></> : <><span {...nx('np-ck', stylex.props(s.ck, has(r.t) && s.ckOn), { 'data-on': has(r.t) || undefined })}>{has(r.t) && <Icon name="check" px={14} />}</span><i {...stylex.props(s.tdot)} /><span {...stylex.props(s.tn)}>{r.t}</span></>}
+    </button>)}{!rows.length && <span {...nx('np-gl', stylex.props(s.none))}>No tags yet. Type one to add it.</span>}</div>
+    {!q && (first.length > 0 || sel.length > 0) && <button {...nx('np-i np-last', stylex.props(s.tr, !sel.length && s.trOff))} disabled={!sel.length} onClick={() => put([])}><Icon name="x" px={isNext() ? 16 : 14} /><span>Remove all tags</span></button>}
   </Pop>;
 }
 
@@ -77,11 +80,11 @@ export function FilterPop({ at, groups, onClose, onClear }: { at: HTMLElement; g
   const [v, setV] = useState(''), i = useRef<HTMLInputElement>(null); useEffect(() => { if (!isPhone()) i.current?.focus(); }, []);   // a phone shows the list first, not its keyboard
   const q = v.trim().toLowerCase(), any = groups.some(g => g.have.length), [had] = useState(any);   // Clear stays put once shown, so the list never jumps
   return <Pop at={at} onClose={onClose} label="Filter">
-    <input ref={i} {...stylex.props(s.box)} value={v} placeholder="Find a type, suburb or tag" aria-label="Find a filter" onChange={e => setV(e.target.value)} />
-    <div {...stylex.props(s.tl)}>{groups.map(g => { const list = g.all.filter(t => !q || t.toLowerCase().includes(q)); if (!list.length) return null;
-      return <div key={g.title} role="group" aria-label={g.title}><div {...stylex.props(s.title, s.ft)}>{g.title}</div>{list.map(t => { const on = g.have.includes(t);
-        return <button key={t} role="checkbox" aria-checked={on} {...stylex.props(s.tr)} onClick={() => g.onSet(on ? g.have.filter(x => x !== t) : [...g.have, t])}>
-          <span {...stylex.props(s.ck, on && s.ckOn)}>{on && <Icon name="check" px={14} />}</span><span {...stylex.props(s.tn)}>{t}</span></button>; })}</div>; })}</div>
-    {(any || had) && !q && <button {...stylex.props(s.tr, !any && s.trOff)} disabled={!any} onClick={onClear}><Icon name="x" px={14} /><span>Clear filters</span></button>}
+    <input ref={i} {...nx('np-find', stylex.props(s.box))} value={v} placeholder="Find a type, suburb or tag" aria-label="Find a filter" onChange={e => setV(e.target.value)} />
+    <div {...nx('np-ls', stylex.props(s.tl))}>{groups.map(g => { const list = g.all.filter(t => !q || t.toLowerCase().includes(q)); if (!list.length) return null;
+      return <div key={g.title} role="group" aria-label={g.title}><div {...nx('np-gl', stylex.props(s.title, s.ft))}>{g.title}</div>{list.map(t => { const on = g.have.includes(t);
+        return <button key={t} role="checkbox" aria-checked={on} {...nx('np-i', stylex.props(s.tr))} onClick={() => g.onSet(on ? g.have.filter(x => x !== t) : [...g.have, t])}>
+          <span {...nx('np-ck', stylex.props(s.ck, on && s.ckOn), { 'data-on': on || undefined })}>{on && <Icon name="check" px={14} />}</span><span {...stylex.props(s.tn)}>{t}</span></button>; })}</div>; })}</div>
+    {(any || had) && !q && <button {...nx('np-i np-last', stylex.props(s.tr, !any && s.trOff))} disabled={!any} onClick={onClear}><Icon name="x" px={isNext() ? 16 : 14} /><span>Clear filters</span></button>}
   </Pop>;
 }

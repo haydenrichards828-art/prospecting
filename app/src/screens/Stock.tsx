@@ -7,6 +7,8 @@ import { toBox } from '../ui/missed';
 import { useKept } from '../ui/keep';
 import { cameBack } from '../ui/leave';
 import * as stylex from '@stylexjs/stylex';
+import { In, Area, Sel, B, Foot, Two, Seg } from '../next/pop';
+import { isNext } from '../next/look';
 import { Fragment, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { color, size, space } from '../tokens.stylex';
 import { Pop } from '../ui/pickers';
@@ -195,6 +197,15 @@ function FilterDrop({ at, onClose }: { at: HTMLElement; onClose: () => void }) {
   const num = (key: 'beds' | 'baths' | 'cars', icon: string, label: string) => pick(icon, label, F[key] ? (F[('x' + key) as 'xbeds'] ? 'x' : 'm') + F[key] : '0',
     [['0', 'Any'], ...NUMS.map(v => ['m' + v, v + '+'] as [string, string]), ...NUMS.map(v => ['x' + v, v + ' only'] as [string, string])], v => setF({ [key]: +v.slice(1) || 0, ['x' + key]: v[0] === 'x' } as Partial<F>));
   const prices = (none: string) => [['0', none], ...PRICES.map(v => [String(v), money(v)] as [string, string])] as [string, string][];
+  if (isNext()) { const sel = (label: string, value: string, o: [string, string][], set: (v: string) => void) => <Sel key={label} aria-label={label} value={value === '0' ? '' : value} onChange={e => set(e.target.value || '0')}>{o.map(([v, l]) => <option key={v} value={v === '0' ? '' : v}>{l}</option>)}</Sel>;
+    const size = (key: 'beds' | 'baths' | 'cars', label: string) => sel(label, F[key] ? (F[('x' + key) as 'xbeds'] ? 'x' : 'm') + F[key] : '0', [['0', 'Any'], ...NUMS.map(v => ['m' + v, v + '+'] as [string, string]), ...NUMS.map(v => ['x' + v, v + ' only'] as [string, string])], v => setF({ [key]: +v.slice(1) || 0, ['x' + key]: v[0] === 'x' } as Partial<F>));
+    return <Pop at={at} onClose={onClose} label="Filters" w={440}><div className="np-in">
+      <Seg label="Sort" items={[['agent', 'By agent'], ['new', 'Newest']] as [string, string][]} on={s.grp} pick={v => setGrp(v)} />
+      <div className="np-s" role="group" aria-label="Type">{TYPES.map(([v]) => <button key={v} type="button" aria-pressed={F.type.includes(v)} onClick={() => { const a = F.type.includes(v) ? F.type.filter(x => x !== v) : [...F.type, v]; setF({ type: a.length === TYPES.length ? [] : a }); }}>{v}</button>)}</div>
+      <Two>{sel('Min price', String(F.pmin), prices('Any'), v => setF({ pmin: +v, pmax: F.pmax && +v > F.pmax ? 0 : F.pmax }))}{sel('Max price', String(F.pmax), prices('Any'), v => setF({ pmax: +v, pmin: F.pmin && +v && +v < F.pmin ? 0 : F.pmin }))}
+        {size('beds', 'Beds')}{size('baths', 'Baths')}{size('cars', 'Parking')}{sel('Land', String(F.land), LANDS.map(v => [String(v), v ? v + '+ m²' : 'Any'] as [string, string]), v => setF({ land: +v }))}</Two>
+      <In aria-label="Keywords" placeholder="Street, waterfront, agent" value={F.kw} onChange={e => setF({ kw: e.target.value })} autoComplete="off" />
+      <Foot>{on && <B k="no" onClick={() => setF(blank())}>Clear all</B>}<B onClick={onClose}>{n ? `${n} home${n === 1 ? '' : 's'}` : 'No homes match'}</B></Foot></div></Pop>; }
   return <Pop at={at} onClose={onClose} label="Filters" w={380}>
     {line('sort', 'Sort', <div {...stylex.props(k.seg, k.grow)}>{[['agent', 'Agent'], ['new', 'Newest']].map(([v, l]) => <button key={v} aria-pressed={s.grp === v} {...stylex.props(k.sg, k.dsg, k.flex, s.grp === v && k.sgPick)} onClick={() => setGrp(v)}>{l}</button>)}</div>)}
     {line('house', 'Type', <div {...stylex.props(k.seg, k.grow, k.nowrap)}>{TYPES.map(([v]) => <button key={v} aria-pressed={F.type.includes(v)} {...stylex.props(k.sg, k.dsg, k.flex, F.type.includes(v) && k.sgPick)} onClick={() => { const a = F.type.includes(v) ? F.type.filter(x => x !== v) : [...F.type, v]; setF({ type: a.length === TYPES.length ? [] : a }); }}>{v}</button>)}</div>)}
@@ -212,7 +223,7 @@ function FilterDrop({ at, onClose }: { at: HTMLElement; onClose: () => void }) {
 // Add a Dignam listing (index.html openListing, saveListing)
 function ListingSheet({ onClose, onSaved }: { onClose: () => void; onSaved: () => void }) {
   const [v, setV] = useState<Raw>({ address: '', suburb: '', price_text: '', price_min: '', price_max: '', ptype: '', beds: '', baths: '', cars: '', land: '', url: '', description: '' }), [busy, setBusy] = useState(false), [bad, setBad] = useState(false);
-  const f = (key: string, ph: string, mode?: 'decimal' | 'numeric' | 'url') => <input key={key} {...stylex.props(k.sel, bad && key === 'address' && k.bad)} placeholder={ph} aria-label={ph} inputMode={mode} autoComplete="off" value={v[key]} onChange={e => { setBad(false); setV(x => ({ ...x, [key]: e.target.value })); }} />;
+  const f = (key: string, ph: string, mode?: 'decimal' | 'numeric' | 'url') => <In key={key} bad={bad && key === 'address'} {...stylex.props(k.sel, bad && key === 'address' && k.bad)} placeholder={ph} aria-label={ph} inputMode={mode} autoComplete="off" value={v[key]} onChange={e => { setBad(false); setV(x => ({ ...x, [key]: e.target.value })); }} />;
   const save = async () => { const g = (key: string) => String(v[key] || '').trim();
     const listing: Raw = { address: g('address'), suburb: g('suburb') || null, price_text: g('price_text') || null, price_min: parseMoney(g('price_min')), price_max: parseMoney(g('price_max')), ptype: g('ptype') || null,
       beds: +g('beds') || null, baths: +g('baths') || null, cars: +g('cars') || null, land: +g('land') || null, url: g('url') || null, description: g('description') || null };
@@ -221,13 +232,13 @@ function ListingSheet({ onClose, onSaved }: { onClose: () => void; onSaved: () =
     setBusy(true); try { if (isDemo()) demoListings().push({ ...listing, id: Date.now(), ago: 0 }); else await send('save_listing', { id: null, listing }); } catch (e) { setBusy(false); return toast((e as Error).message); }
     toast('Listing saved'); onSaved(); };
   return <Sheet title="Add a Dignam listing" onClose={onClose}>
-    <div {...stylex.props(k.g2)}>{f('address', 'Address')}{f('suburb', 'Suburb')}</div>
-    <div {...stylex.props(k.g3)}>{f('price_text', 'Price as shown')}{f('price_min', 'Price from', 'decimal')}{f('price_max', 'Price to', 'decimal')}</div>
-    <div {...stylex.props(k.g5)}><select aria-label="Type" {...stylex.props(k.sel)} value={v.ptype} onChange={e => setV(x => ({ ...x, ptype: e.target.value }))}>{['', 'House', 'Apartment', 'Townhouse', 'Villa', 'Land'].map(o => <option key={o} value={o}>{o || 'Type'}</option>)}</select>
-      {f('beds', 'Beds', 'numeric')}{f('baths', 'Baths', 'numeric')}{f('cars', 'Parking', 'numeric')}{f('land', 'Land m²', 'numeric')}</div>
-    <div {...stylex.props(k.g1)}>{f('url', 'Link', 'url')}</div>
-    <textarea {...stylex.props(k.sel, k.ta)} placeholder="Description" aria-label="Description" value={v.description} onChange={e => setV(x => ({ ...x, description: e.target.value }))} />
-    <div {...stylex.props(k.seg)}><button {...stylex.props(k.sg, k.flex)} onClick={onClose}>Cancel</button><button disabled={busy} {...stylex.props(k.sg, k.flex, k.sgOn)} onClick={save}>Save listing</button></div></Sheet>;
+    <Two {...stylex.props(k.g2)}>{f('address', 'Address')}{f('suburb', 'Suburb')}</Two>
+    <Two n={3} {...stylex.props(k.g3)}>{f('price_text', 'Price as shown')}{f('price_min', 'Price from', 'decimal')}{f('price_max', 'Price to', 'decimal')}</Two>
+    <Two n={3} {...stylex.props(k.g5)}><Sel aria-label="Type" {...stylex.props(k.sel)} value={v.ptype} onChange={e => setV(x => ({ ...x, ptype: e.target.value }))}>{['', 'House', 'Apartment', 'Townhouse', 'Villa', 'Land'].map(o => <option key={o} value={o}>{o || 'Type'}</option>)}</Sel>
+      {f('beds', 'Beds', 'numeric')}{f('baths', 'Baths', 'numeric')}{f('cars', 'Parking', 'numeric')}{f('land', 'Land m²', 'numeric')}</Two>
+    <Two n={1} {...stylex.props(k.g1)}>{f('url', 'Link', 'url')}</Two>
+    <Area {...stylex.props(k.sel, k.ta)} placeholder="Description" aria-label="Description" value={v.description} onChange={e => setV(x => ({ ...x, description: e.target.value }))} />
+    <Foot {...stylex.props(k.seg)}><B k="no" {...stylex.props(k.sg, k.flex)} onClick={onClose}>Cancel</B><B k="go" disabled={busy} {...stylex.props(k.sg, k.flex, k.sgOn)} onClick={save}>Save listing</B></Foot></Sheet>;
 }
 
 const k = stylex.create({

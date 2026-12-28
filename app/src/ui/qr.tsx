@@ -1,6 +1,7 @@
 // QR codes (js/19): on a computer, sending a text shows a code that opens it on your phone ready to send, and phone
 // setup shows a code that opens the steps on your phone with your link in. Apple and Android cameras both read these.
 import * as stylex from '@stylexjs/stylex';
+import { B, Foot, Bit } from '../next/pop';
 import { useEffect, useState } from 'react';
 import qrcode from 'qrcode-generator';
 import { color, size, space } from '../tokens.stylex';
@@ -23,11 +24,11 @@ export function SmsQRHost() {
   if (!u) return null;
   const m = u.match(/^sms:([^?&]*)(?:[?&]+body=(.*))?$/i) || [], ph = decodeURIComponent(m[1] || ''), body = m[2] ? decodeURIComponent(m[2]) : '';
   return <Sheet title="Send it from your phone" onClose={() => setU(null)}>
-    <div {...stylex.props(s.wrap)}><QR text={`SMSTO:${intl(ph)}:${body}`} /></div>
-    <div {...stylex.props(s.pair)}>
-      {mac() && <button {...stylex.props(s.btn)} onClick={() => { location.href = u; }}>Open Messages on this Mac</button>}
-      <button {...stylex.props(s.btn)} onClick={() => navigator.clipboard.writeText(body).then(() => toast('Text copied'), () => toast(body))}>Copy the text</button>
-      <button {...stylex.props(s.btn, s.blue)} onClick={() => setU(null)}>Done</button></div>
+    <Bit c="np-qr" {...stylex.props(s.wrap)}><QR text={`SMSTO:${intl(ph)}:${body}`} /></Bit>
+    <Foot {...stylex.props(s.pair)}>
+      {mac() && <B k="no" {...stylex.props(s.btn)} onClick={() => { location.href = u; }}>Open Messages on this Mac</B>}
+      <B k="no" {...stylex.props(s.btn)} onClick={() => navigator.clipboard.writeText(body).then(() => toast('Text copied'), () => toast(body))}>Copy the text</B>
+      <B k="go" {...stylex.props(s.btn, s.blue)} onClick={() => setU(null)}>Done</B></Foot>
   </Sheet>;
 }
 const s = stylex.create({

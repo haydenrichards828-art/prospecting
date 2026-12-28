@@ -7,6 +7,7 @@ import { flow, mo, out } from '../ui/motion';
 import { BottomSheet } from '../ui/phone';
 import { useNarrow } from '../ui/stack';
 import * as stylex from '@stylexjs/stylex';
+import { B, Bit, Foot } from '../next/pop';
 import { useEffect, useRef, useState } from 'react';
 import { color, size, space } from '../tokens.stylex';
 import { Icon, Sheet, SheetRow, useAsk } from '../ui/parts';
@@ -140,9 +141,9 @@ function AroundSheet({ h: h0, onClose }: { h: Home; onClose: () => void }) {
     setPanel('best'); onClose(); setTimeout(() => walk(), 600); };
   return <Sheet title={(h0.kind === 'sold' ? 'Just sold ' : h0.kind === 'open' ? 'Open home ' : 'Around ') + h0.addr} onClose={onClose}>
     <div {...stylex.props(s.am)} ref={box} />
-    <div {...stylex.props(s.ac)}><b {...stylex.props(s.big)}>{left.toLocaleString('en-AU')}</b><span {...stylex.props(s.grow, s.dim)}>letterboxes to drop</span><span {...stylex.props(s.dim)}><b>{m2(r)}</b> {inn.length - left ? `${(inn.length - left).toLocaleString('en-AU')} already dropped` : ''}</span></div>
+    <Bit c="np-n np-line" {...stylex.props(s.ac)}><b {...stylex.props(s.big)}>{left.toLocaleString('en-AU')}</b><span {...stylex.props(s.grow, s.dim)}>letterboxes to drop</span><span {...stylex.props(s.dim)}><b>{m2(r)}</b> {inn.length - left ? `${(inn.length - left).toLocaleString('en-AU')} already dropped` : ''}</span></Bit>
     <input type="range" min={100} max={1000} step={50} value={r} aria-label="How far around" onChange={e => setR(+e.target.value)} onMouseUp={() => mref.current && c && fit(mref.current, c, r)} onTouchEnd={() => mref.current && c && fit(mref.current, c, r)} {...stylex.props(s.range)} />
-    <button {...stylex.props(s.go)} disabled={!left} onClick={make}>{left ? `Plan the walk, ${left.toLocaleString('en-AU')} letterboxes` : inn.length ? 'All dropped in that area' : 'No letterboxes in that area'}</button>
+    <Foot only cancel={onClose}><B {...stylex.props(s.go)} disabled={!left} onClick={make}>{left ? `Plan the walk, ${left.toLocaleString('en-AU')} letterboxes` : inn.length ? 'All dropped in that area' : 'No letterboxes in that area'}</B></Foot>
   </Sheet>; }
 const dots = (pts: { x: Raw; m: number }[], r: number): Raw => ({ type: 'FeatureCollection', features: pts.map(o => ({ type: 'Feature', properties: { on: o.m <= r && !isDropped(o.x) }, geometry: { type: 'Point', coordinates: [o.x.lng, o.x.lat] } })) });
 const ring = (c: number[], r: number): Raw => { const p: number[][] = []; for (let i = 0; i <= 64; i++) { const a = i / 64 * Math.PI * 2; p.push([c[1] + r * Math.sin(a) / (111320 * Math.cos(c[0] * Math.PI / 180)), c[0] + r * Math.cos(a) / 111320]); } return { type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: [p] } }; };

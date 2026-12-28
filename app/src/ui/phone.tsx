@@ -14,6 +14,8 @@ import { color, size, space } from '../tokens.stylex';
 import { Icon, type MenuItem } from './parts';
 import { mo, out, useBoth } from './motion';
 import { swipeAway, useLayer } from './stack';
+import { InPop } from '../next/look';
+import { cx } from './cx';
 
 const s = stylex.create({
   dim: { position: 'fixed', inset: 0, zIndex: 39, backgroundColor: color.shade },
@@ -122,20 +124,21 @@ export function PhonePage({ title, label, onBack, actions, foot, children, line 
 export const BarButton = ({ icon, label, onClick, on, disabled, px = 20, last }: { last?: boolean; icon: string; label: string; onClick: (el: HTMLElement) => void; on?: boolean; disabled?: boolean; px?: number }) =>
   <button {...stylex.props(s.icon, on && s.iconOn, last && s.iconLast)} aria-label={label} disabled={disabled} onClick={e => onClick(e.currentTarget)}><Icon name={icon} px={px} /></button>;
 
-export function BottomSheet({ title, label, onClose, onBack, onOutside, above, pad = true, role, foot, children }: { foot?: ReactNode; title?: string; label?: string; onClose: () => void; onBack?: () => void; onOutside?: () => void; above?: boolean; pad?: boolean; role?: string; children: ReactNode }) {
+export function BottomSheet({ title, label, onClose, onBack, onOutside, above, pad = true, role, foot, children, next }: { next?: boolean; foot?: ReactNode; title?: string; label?: string; onClose: () => void; onBack?: () => void; onOutside?: () => void; above?: boolean; pad?: boolean; role?: string; children: ReactNode }) {
   const box = useRef<HTMLDivElement>(null), both = useBoth(box, out.sheet);
   useLayer(true, onBack || onClose);
   // the box asked for by autoFocus gets the keyboard; otherwise nothing is focused, so the keyboard doesn't jump up
   const first = useCallback(() => box.current?.contains(document.activeElement) ? false : box.current, []);
-  return <Drawer.Root open modal onOpenChange={(o, d) => { if (!o) (d.reason === 'escape-key' && onBack ? onBack : d.reason !== 'escape-key' && onOutside ? onOutside : onClose)(); }}>
+  const n = (p: object, c: string) => next ? cx(p, c) : p;
+  return <InPop.Provider value={!!next}><Drawer.Root open modal onOpenChange={(o, d) => { if (!o) (d.reason === 'escape-key' && onBack ? onBack : d.reason !== 'escape-key' && onOutside ? onOutside : onClose)(); }}>
     <Drawer.VirtualKeyboardProvider><Drawer.Portal><Drawer.Backdrop ref={out.shade} data-sheet="shade" {...stylex.props(s.shade, above && s.above, mo.shade)} /><Drawer.Viewport {...stylex.props(s.view, above && s.above)}>
-      <Drawer.Popup ref={both} data-sheet="sheet" {...(role ? { role } : {})} aria-label={label || title} {...stylex.props(s.sheet, mo.sheet)} initialFocus={first}>
+      <Drawer.Popup ref={both} data-sheet="sheet" {...(role ? { role } : {})} aria-label={label || title} {...n(stylex.props(s.sheet, mo.sheet), 'np')} initialFocus={first}>
         <div {...stylex.props(s.grip)}><i {...stylex.props(s.gripBar)} /></div>
         {title && <div {...stylex.props(s.head, !!onBack && s.headBack)}>{onBack && <button {...stylex.props(s.back)} aria-label={'Back: ' + title} onClick={onBack}><Icon name="back" px={20} /></button>}<h2 {...stylex.props(s.sheetT)}>{title}</h2><button {...stylex.props(s.icon)} aria-label="Close" onClick={onClose}><Icon name="x" px={18} /></button></div>}
-        <Drawer.Content data-sheet-body="" {...stylex.props(s.sheetB, pad && s.pad, !!foot && s.withFoot)}>{children}</Drawer.Content>{foot && <div data-sheet-body="" {...stylex.props(s.sheetF)}>{foot}</div>}
-      </Drawer.Popup></Drawer.Viewport></Drawer.Portal></Drawer.VirtualKeyboardProvider></Drawer.Root>;
+        <Drawer.Content data-sheet-body="" {...n(stylex.props(s.sheetB, pad && !next && s.pad, !!foot && !next && s.withFoot), 'np-in')}>{children}</Drawer.Content>{foot && (next ? <div data-sheet-body="" className="np-f">{foot}</div> : <div data-sheet-body="" {...stylex.props(s.sheetF)}>{foot}</div>)}
+      </Drawer.Popup></Drawer.Viewport></Drawer.Portal></Drawer.VirtualKeyboardProvider></Drawer.Root></InPop.Provider>;
 }
-export const PhoneMenu = ({ items, onPick, onClose, label = 'Choose' }: { items: (MenuItem & { icon?: ReactNode })[]; onPick: (v: string) => void; onClose: () => void; label?: string }) =>
+export const PhoneMenu = ({ items, onPick, onClose, label = 'Choose' }: { items: (Omit<MenuItem, 'icon'> & { icon?: ReactNode })[]; onPick: (v: string) => void; onClose: () => void; label?: string }) =>
   <BottomSheet label={label} role="menu" onClose={onClose} above pad={false}>{items.map(x => <button key={x.v} role={items.some(y => y.on) ? 'menuitemradio' : 'menuitem'} aria-checked={items.some(y => y.on) ? !!x.on : undefined} {...stylex.props(s.mi, x.on && s.miOn)} onClick={() => onPick(x.v)}>
     {x.dot && <i {...stylex.props(s.dot(x.dot))} />}{x.icon && <span {...stylex.props(s.miI)}>{x.icon}</span>}<span {...stylex.props(s.miL)}>{x.label}</span>{x.on && <span {...stylex.props(s.tick)}><Icon name="check" px={18} /></span>}</button>)}</BottomSheet>;
 

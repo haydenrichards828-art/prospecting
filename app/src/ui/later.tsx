@@ -4,6 +4,7 @@
 import { cachedRead, readNow } from '../reads';
 import { sendSms } from './qr';
 import * as stylex from '@stylexjs/stylex';
+import { In, Area, Sel, B, Foot, Bit } from '../next/pop';
 import { DateField } from './datefield';
 import { useEffect, useState } from 'react';
 import { color, size, space } from '../tokens.stylex';
@@ -55,14 +56,14 @@ function LaterSheet({ pid, ctx, appt, onClose }: { pid: number; ctx?: string; ap
     if (direct() && pv.phone) { sendSms(smsLink(pv.phone, b)); onClose(); if (!isDemo()) send('schedule_message', { ...args(), body: b, when, consent: false, sent_now: true }).catch(() => {}); return; }
     try { const r = isDemo() ? { send_at: new Date().toISOString() } : await send('schedule_message', { ...args(), body: b, when, custom_at: when === 'custom' ? sydToISO(custom) : null, consent: false }); onClose(); toast('Scheduled for ' + fmt(r.send_at)); } catch (e) { toast((e as Error).message); } }
   return <Sheet title="Send a message" onClose={onClose}>
-    <select {...stylex.props(l.input)} aria-label="Template" value={tid} onChange={e => { const n = T.find(t => t.id == +e.target.value); setTid(+e.target.value); setEdited(false); setWhen(ok(n?.default_delay || 'now')); }}>{T.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}</select>
-    {hasA && <input type="datetime-local" step={900} {...stylex.props(l.input)} aria-label="Appraisal date and time" value={apptV} onChange={e => setApptV(e.target.value)} />}
+    <Sel {...stylex.props(l.input)} aria-label="Template" value={tid} onChange={e => { const n = T.find(t => t.id == +e.target.value); setTid(+e.target.value); setEdited(false); setWhen(ok(n?.default_delay || 'now')); }}>{T.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}</Sel>
+    {hasA && <In type="datetime-local" step={900} {...stylex.props(l.input)} aria-label="Appraisal date and time" value={apptV} onChange={e => setApptV(e.target.value)} />}
     {hasC && <DateField sx={l.input} label="Call back date" value={cbV} onChange={setCbV} />}
-    <textarea {...stylex.props(l.body)} aria-label="Message" value={body} onChange={e => { setBody(e.target.value); setEdited(true); }} />
+    <Area {...stylex.props(l.body)} aria-label="Message" value={body} onChange={e => { setBody(e.target.value); setEdited(true); }} />
     {!pv.phone && pv.body !== undefined && <span {...stylex.props(l.dim)}>No phone number yet</span>}
-    <div role="group" aria-label="When" {...stylex.props(l.chips)}>{WHEN.map(([k, lb]) => <button key={k} type="button" aria-pressed={when === k} {...stylex.props(l.chip, when === k && l.on)} onClick={() => setWhen(k)}>{lb}</button>)}</div>
-    {when === 'custom' && <input type="datetime-local" {...stylex.props(l.input)} aria-label="Send at" value={custom} onChange={e => setCustom(e.target.value)} />}
-    <div {...stylex.props(l.pair)}><button {...stylex.props(l.btn)} onClick={onClose}>Cancel</button><button {...stylex.props(l.btn, l.main)} onClick={go}>{label}</button></div>
+    <Bit c="np-s" role="group" aria-label="When" {...stylex.props(l.chips)}>{WHEN.map(([k, lb]) => <button key={k} type="button" aria-pressed={when === k} {...stylex.props(l.chip, when === k && l.on)} onClick={() => setWhen(k)}>{lb}</button>)}</Bit>
+    {when === 'custom' && <In type="datetime-local" {...stylex.props(l.input)} aria-label="Send at" value={custom} onChange={e => setCustom(e.target.value)} />}
+    <Foot {...stylex.props(l.pair)}><B k="no" {...stylex.props(l.btn)} onClick={onClose}>Cancel</B><B k="go" {...stylex.props(l.btn, l.main)} onClick={go}>{label}</B></Foot>
   </Sheet>;
 }
 

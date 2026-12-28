@@ -2,6 +2,7 @@
 // steps, with their ready, overdue and stuck counts. Clicking a person shows their tasks; the one button on a person's
 // row hands all their open steps to someone else, for holidays or when someone leaves.
 import * as stylex from '@stylexjs/stylex';
+import { In, B } from '../next/pop';
 import { useState } from 'react';
 import { color, size, space } from '../tokens.stylex';
 import { Icon } from '../ui/parts';
@@ -33,10 +34,10 @@ export function Team({ flows, onStep, onPerson }: { flows: Flow[]; onStep: (f: F
 function Give({ names, from, onPick, onClose }: { names: string[]; from: string; onPick: (to: string) => void; onClose: () => void }) {
   const [v, setV] = useState(''), list = names.filter(n => n.toLowerCase() !== from.toLowerCase());
   return <Modal title={`Hand ${from}'s open steps to`} onClose={onClose} foot={<>
-    <button {...stylex.props(u.btn)} onClick={onClose}>Cancel</button>
-    <button {...stylex.props(u.btn, u.btnAcc)} disabled={!v.trim()} onClick={() => onPick(v.trim())}>Hand over</button></>}>
-    {list.map(n => <button key={n} {...stylex.props(s.pick)} onClick={() => onPick(n)}><Avatar name={n} px={22} /><b>{n}</b></button>)}
-    <input {...stylex.props(u.in)} autoFocus={!list.length} value={v} onChange={e => setV(e.target.value)} placeholder="Someone else" aria-label="Someone else" maxLength={40} onKeyDown={e => { if (e.key === 'Enter' && v.trim()) onPick(v.trim()); }} />
+    <B k="no" {...stylex.props(u.btn)} onClick={onClose}>Cancel</B>
+    <B k="go" {...stylex.props(u.btn, u.btnAcc)} disabled={!v.trim()} onClick={() => onPick(v.trim())}>Hand over</B></>}>
+    {list.map(n => <B k="row" key={n} {...stylex.props(s.pick)} onClick={() => onPick(n)}><Avatar name={n} px={22} /><b>{n}</b></B>)}
+    <In {...stylex.props(u.in)} autoFocus={!list.length} value={v} onChange={e => setV(e.target.value)} placeholder="Someone else" aria-label="Someone else" maxLength={40} onKeyDown={e => { if (e.key === 'Enter' && v.trim()) onPick(v.trim()); }} />
   </Modal>;
 }
 

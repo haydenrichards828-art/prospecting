@@ -9,6 +9,8 @@ import { color, size, space } from '../tokens.stylex';
 import { Icon } from './parts';
 import { Anchored } from './float';
 import { useNarrow } from './stack';
+import { Cal } from '../next/cal';
+import { isNext } from '../next/look';
 import { sydInput, sydToISO } from '../pipe';
 
 const ROW = 36, DAYS = 120, MINS = [0, 15, 30, 45];
@@ -36,8 +38,14 @@ const s = stylex.create({
   go: { flexGrow: 1, backgroundColor: { default: color.accent, ':hover': color.accentHover }, color: color.onColour },
 });
 
+type WheelQ = { at: HTMLElement; title: string; iso?: string; day?: string; auto?: boolean; fresh?: boolean; past?: boolean; allDay?: boolean; label?: string; onGo: (localSydney: string) => void; onSkip?: (day: string) => void; onClose: () => void };
+// the new screens open the calendar instead, and hand back the same thing the wheel does
+export function TimeWheel(q: WheelQ) { return isNext() ? <NextWheel {...q} /> : <Wheel {...q} />; }
+function NextWheel({ at, title, iso, day, auto, fresh, past, allDay, label = 'Book', onGo, onSkip, onClose }: WheelQ) { const v = iso ? sydInput(new Date(iso)) : '', d = day || v.slice(0, 10) || undefined, today = sydInput(new Date()).slice(0, 10), free = auto || allDay;
+  return <Cal at={at} label={title} day={d} time={iso ? v.slice(11, 16) : free ? '' : '10:00'} must={!free && !onSkip} later={onSkip ? 'No time' : undefined} verb={auto ? undefined : label} min={past ? undefined : today} keep={auto && !fresh} onClose={onClose}
+    onGo={(k, t) => onGo(t ? `${k}T${t}` : k)} onLater={onSkip && (() => onSkip(d || today))} />; }
 type Col = { name: string; items: [string | number, string][] };
-export function TimeWheel({ at, title, iso, day, auto, fresh, past, allDay, label = 'Book', onGo, onSkip, onClose }: { at: HTMLElement; title: string; iso?: string; day?: string; auto?: boolean; fresh?: boolean; past?: boolean; allDay?: boolean; label?: string;
+function Wheel({ at, title, iso, day, auto, fresh, past, allDay, label = 'Book', onGo, onSkip, onClose }: { at: HTMLElement; title: string; iso?: string; day?: string; auto?: boolean; fresh?: boolean; past?: boolean; allDay?: boolean; label?: string;
   onGo: (localSydney: string) => void; onSkip?: (day: string) => void; onClose: () => void }) {
   const today = sydInput(new Date()).slice(0, 10), narrow = useNarrow();
   const start = (() => { let k = day, h = 10, mi = 0;

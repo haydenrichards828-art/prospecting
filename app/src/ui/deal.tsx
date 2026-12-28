@@ -3,6 +3,8 @@
 // the appraisal result form (js/39 apprEdit39, set_appraisal). Same requests as the current app.
 import { toBox } from './missed';
 import * as stylex from '@stylexjs/stylex';
+import { isNext } from '../next/look';
+import { In, B, Foot, Two, Bit } from '../next/pop';
 import { DateField } from './datefield';
 import { useEffect, useState } from 'react';
 import { color, size, space } from '../tokens.stylex';
@@ -76,7 +78,7 @@ export function DealBlock({ x, p, onBook, onTheirPrice, onPerson, render }: { re
     if (v && (v < 50000 || v > 1e8)) return toast('That value looks wrong. Type it like 1.25m');
     patchPipe(pid, { value_est: v, value_at: v ? new Date().toISOString() : null });
     try { if (!isDemo()) await send('set_value', { property_id: pid, value: v || null }); toast(v ? `Value saved: ${money2(v)}` : 'Value cleared'); } catch (e) { patchPipe(pid, was); toast("Couldn't save the value. " + (e as Error).message); } }
-  const pops = <>{est && <Sheet title="Our estimate" onClose={() => setEst(false)}><EstEdit value={x.value_est} onSave={saveEst} /></Sheet>}
+  const pops = <>{est && <Sheet title="Our estimate" onClose={() => setEst(false)}><EstEdit value={x.value_est} onSave={saveEst} onClose={() => setEst(false)} /></Sheet>}
     {form && <ApprForm x={x} p={p} onClose={() => setForm(false)} onSaved={hope => onPerson?.({ expect_price: hope })} />}
     {menu && <Menu at={menu} items={Object.entries(SOURCES).map(([v, label]) => ({ v, label, on: (x.source || 'calls') === v }))} onPick={source} onClose={() => setMenu(null)} />}
     {askNode}{area && <AreaSheet pid={pid} onClose={() => setArea(false)} />}</>;
@@ -87,10 +89,10 @@ export function DealBlock({ x, p, onBook, onTheirPrice, onPerson, render }: { re
     {pops}
   </Section>;
 }
-function EstEdit({ value, onSave }: { value?: number | null; onSave: (v: number | null) => void }) {
+function EstEdit({ value, onSave, onClose }: { value?: number | null; onSave: (v: number | null) => void; onClose: () => void }) {
   const [v, setV] = useState(value ? showMoney(value) : ''), n = readMoney(v);
-  return <><input autoFocus {...stylex.props(d.input)} value={v} placeholder="1.25m" aria-label="Our estimate" onChange={e => setV(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') { if (n === null || !isNaN(n as number)) onSave(n as number | null); else toast('Type a number, like 1.25m or 950000'); } }} />
-    <button {...stylex.props(d.go)} onClick={() => { if (n === null || !isNaN(n as number)) onSave(n as number | null); else toast('Type a number, like 1.25m or 950000'); }}>Save</button></>;
+  return <><In autoFocus {...stylex.props(d.input)} value={v} placeholder="1.25m" aria-label="Our estimate" onChange={e => setV(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') { if (n === null || !isNaN(n as number)) onSave(n as number | null); else toast('Type a number, like 1.25m or 950000'); } }} />
+    <Foot only cancel={onClose}><B k="go" {...stylex.props(d.go)} onClick={() => { if (n === null || !isNaN(n as number)) onSave(n as number | null); else toast('Type a number, like 1.25m or 950000'); }}>Save</B></Foot></>;
 }
 
 // How did it go? (js/39 apprEdit39 and apprSave39)
@@ -112,16 +114,16 @@ function ApprForm({ x, p, onClose, onSaved }: { x: Raw; p?: Raw; onClose: () => 
   const dd: [string, number][] = [['1 week', 7], ['2 weeks', 14], ['1 month', 30]];
   void p; void putBack; void pipeCache;
   return <Sheet title={'How did it go?'} onClose={onClose}>
-    <div {...stylex.props(d.three)}>
-      <input {...stylex.props(d.input, bad === 'appr_low' && d.bad)} inputMode="decimal" autoComplete="off" placeholder="Our price from" aria-label="Our price from" value={low} onChange={e => setLow(e.target.value)} />
-      <input {...stylex.props(d.input, bad === 'appr_high' && d.bad)} inputMode="decimal" autoComplete="off" placeholder="Our price to" aria-label="Our price to" value={high} onChange={e => setHigh(e.target.value)} />
-      <input {...stylex.props(d.input, bad === 'expect_price' && d.bad)} inputMode="decimal" autoComplete="off" placeholder="They hope for" aria-label="They hope for" value={hope} onChange={e => setHope(e.target.value)} /></div>
-    <span {...stylex.props(d.lab)}>Deciding by</span>
-    <div {...stylex.props(d.chips)}>{dd.map(([l, n]) => <button key={l} type="button" {...stylex.props(d.chip, ddOn === n && d.chipOn)} onClick={() => { setDdOn(n); setDec(addDaysKey(n)); }}>{l}</button>)}
-      <DateField sx={[d.input, d.date]} future label="Deciding by" value={dec} onChange={v => { setDec(v); setDdOn(null); }} /></div>
-    <span {...stylex.props(d.lab)}>Appraised on</span>
+    <Two n={3} {...stylex.props(d.three)}>
+      <In bad={bad === 'appr_low'} {...stylex.props(d.input, bad === 'appr_low' && d.bad)} inputMode="decimal" autoComplete="off" placeholder="Our price from" aria-label="Our price from" value={low} onChange={e => setLow(e.target.value)} />
+      <In bad={bad === 'appr_high'} {...stylex.props(d.input, bad === 'appr_high' && d.bad)} inputMode="decimal" autoComplete="off" placeholder="Our price to" aria-label="Our price to" value={high} onChange={e => setHigh(e.target.value)} />
+      <In bad={bad === 'expect_price'} {...stylex.props(d.input, bad === 'expect_price' && d.bad)} inputMode="decimal" autoComplete="off" placeholder="They hope for" aria-label="They hope for" value={hope} onChange={e => setHope(e.target.value)} /></Two>
+    <Bit as="span" c="np-l" {...stylex.props(d.lab)}>Deciding by</Bit>
+    <Bit c="np-dec" {...stylex.props(d.chips)}>{dd.map(([l, n]) => <button key={l} type="button" {...stylex.props(d.chip, ddOn === n && d.chipOn)} onClick={() => { setDdOn(n); setDec(addDaysKey(n)); }}>{l}</button>)}
+      <DateField sx={[d.input, d.date]} future label={isNext() ? 'Or pick a date' : 'Deciding by'} value={dec} onChange={v => { setDec(v); setDdOn(null); }} /></Bit>
+    <Bit as="span" c="np-gone" {...stylex.props(d.lab)}>Appraised on</Bit>
     <DateField sx={d.input} label="Appraised on" past value={on} onChange={v => setOn(v > todayK() ? todayK() : v)} />
-    <div {...stylex.props(d.pair)}><button {...stylex.props(d.grey)} onClick={onClose}>Cancel</button><button {...stylex.props(d.go)} disabled={busy} onClick={save}>{busy ? 'Saving…' : 'Save'}</button></div>
+    <Foot {...stylex.props(d.pair)}><B k="no" {...stylex.props(d.grey)} onClick={onClose}>Cancel</B><B k="go" {...stylex.props(d.go)} disabled={busy} onClick={save}>{busy ? 'Saving…' : 'Save'}</B></Foot>
   </Sheet>;
 }
 
