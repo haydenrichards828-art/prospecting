@@ -181,3 +181,10 @@
   .n-page[data-swap] .n-bar { border-bottom: 0; flex-wrap: nowrap; } .n-page[data-swap] .n-nm { flex: 1 1 150px; } .n-page[data-swap] .n-acts { flex: 0 1 auto; flex-wrap: nowrap; } .n-page[data-swap] .n-acts .n-q { flex: none; }
   .n-page[data-swap] .n-pic { aspect-ratio: auto; height: clamp(220px, 46vh, 520px); } .n-page[data-swap] .n-sw { width: 144px; height: 96px; } .n-page[data-swap] .n-rooms, .n-page[data-swap] .n-below { padding-inline: 20px; }
   .n-page[data-swap] .n-below { flex: none; overflow: visible; } }
+/* buyers, calmer (29 Dec, "can we make this look nicer"): even rows, small separate buttons, and the x only when you're on the row */
+.n-by { align-items: center; gap: 4px; min-height: 64px; padding-right: 16px; } .n-by em { display: inline !important; margin: 0 0 0 8px !important; }
+.n-by > :is(a, button):not(.n-hit) { height: 34px; min-width: 40px; border: 0; padding: 0 12px; background: var(--p-n3); color: var(--p-text1); } .n-by > a:not(.n-hit):hover { background: var(--p-n4); }
+.n-by > button:not(.n-hit) { background: none; padding: 0; color: var(--p-text3); } .n-by > a[data-tel], .n-by > a[data-tel]:not(.n-hit) { background: var(--p-accent); color: var(--p-onColour); } .n-by > a[data-tel]:not(.n-hit):hover { background: var(--p-accentHover); }
+@container (max-width: 500px) { .n-by > a[data-tel] { width: 40px; padding: 0 !important; } }
+@media (hover: hover) { .n-by > button:not(.n-hit) { opacity: 0; } .n-by:hover > button:not(.n-hit), .n-by > button:focus-visible { opacity: 1; } }
+@media (max-width: 700px) { .n-by > :is(a, button):not(.n-hit) { height: 44px; min-width: 44px; } .n-by > a[data-tel] { width: 44px; } }
