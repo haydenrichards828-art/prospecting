@@ -23,7 +23,7 @@ import type { Lead, Note } from '../data';
 import type { NoteFile } from '../notefiles';
 import { aerial, type LeadStore, type Raw } from '../live';
 import { Ask, FactRows, House, NoteBar, Results, Timeline, copyAddr, homeEvents, noteEvents, openMaps, roleDot, shortAddr, tint, type FactD, type Res } from './parts';
-import { flipSide, setPage, useBar } from './look';
+import { flipSide, setPage, useBar, usePeek } from './look';
 
 // who else is in the list, for the list beside them and Next (App.tsx fills it)
 export type StepItem = { name: string; sub?: string; group?: string; late?: boolean };
@@ -44,8 +44,8 @@ export function Side({ rows }: { rows: SideRow[] }) { const box = useRef<HTMLDiv
 export function Page({ side, head, asks, body, note, results, info, k, flush }: { flush?: boolean; k: string | number; side?: ReactNode; head: ReactNode; asks?: ReactNode; body: ReactNode; note?: ReactNode; results?: ReactNode; info: ReactNode }) {
   const bar = useBar(), narrow = useNarrow(), hist = useRef<HTMLDivElement>(null);
   useEffect(() => { hist.current?.scrollTo(0, 0); }, [k]);
-  const page = narrow ? 0 : side ? 2 : 1; useLayoutEffect(() => { setPage(page); return () => setPage(0); }, [page]);
-  return <div className="n n-page" data-person="" data-side={!narrow && (bar.menu || (side && bar.side)) ? '' : undefined}>{!narrow && (side || <nav className="n-side" />)}
+  const page = narrow ? 0 : side ? 2 : 1; useLayoutEffect(() => { setPage(page); return () => setPage(0); }, [page]); usePeek(page === 2);
+  return <div className="n n-page" data-person="" data-peek={page === 2 && bar.peek ? '' : undefined} data-side={!narrow && (bar.menu || (side && bar.side)) ? '' : undefined}>{!narrow && (side || <nav className="n-side" />)}
     <div className="n-mid" data-flush={flush ? '' : undefined}>{head}<div ref={hist} className="n-hist" data-flush={flush ? '' : undefined}>{asks}{body}</div>{note}</div>{info}{results}</div>; }
 // name, address, the number, and the few buttons beside it
 export function Head({ wrap, name, onName, addr, full, also, children, chips }: { wrap?: boolean; name: ReactNode; onName?: () => void; addr: string; full: string; also?: ReactNode; children: ReactNode; chips?: ReactNode }) {

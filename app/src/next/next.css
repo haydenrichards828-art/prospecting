@@ -172,3 +172,6 @@
    Days on market and land size are on the home's own page */
 .n-sp { display: flex; align-items: center; } .n-sp > span { display: flex; align-items: center; gap: 7px; width: 56px; font-variant-numeric: tabular-nums; } .n-sp svg { color: var(--p-text3); } .n-sp i { font-style: normal; color: var(--p-text3); }
 @container (max-width: 760px) { [data-stock] .n-num { align-self: start; } }
+/* the list on hover: the same reveal from the left, over the page instead of beside it */
+@media (min-width: 701px) { .n-page:not([data-side]) .n-side { width: 0; z-index: 4; transition: width .22s cubic-bezier(.25,.46,.45,.94), visibility 0s .22s; }
+  .n-page[data-peek] .n-side { width: 240px; z-index: 4; box-sizing: border-box; visibility: visible; border-right: 1px solid var(--p-n3); box-shadow: 10px 0 28px var(--p-shade); transition: width .22s cubic-bezier(.25,.46,.45,.94), visibility 0s; } }
