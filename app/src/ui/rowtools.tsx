@@ -23,7 +23,7 @@ import { TimeWheel } from './wheel';
 type Who = { l?: Lead; x?: Raw };
 type What = 'menu' | 'fu' | 'tag' | 'appt' | 'stage';
 const typing = () => !!(document.activeElement as HTMLElement | null)?.closest('input:not([type=checkbox]):not([type=radio]),textarea,select,[contenteditable=true]');
-const blocked = () => !!document.querySelector('[role=dialog]:not(.toast,[data-ghost] *),[role=alertdialog]:not(.toast),[role=menu]:not(.fly):not([data-ghost] *)');
+const blocked = () => !!document.querySelector('[role=dialog]:not(.toast):not(.toast,[data-ghost] *),[role=alertdialog]:not(.toast),[role=menu]:not(.fly):not([data-ghost] *)');
 const telOf = (p?: string) => (p || '').split(/\s*[,/;]\s*/)[0].replace(/[^\d+]/g, '');
 const ring = (tel: string) => { const a = document.createElement('a'); a.href = 'tel:' + tel; a.click(); };
 const first = (l: Lead) => l.name.split(/\s*(?:&| and )\s*/)[0].split(' ')[0];

@@ -20,7 +20,7 @@ import { fmtPh } from '../phone';
 import { exact, soldOf, useSales } from '../sold';
 import { isNext, useNext } from '../next/look';
 import { countF, pipeFits, useF } from '../next/filter';
-import { shortAddr } from '../next/parts';
+import { FindBox, shortAddr } from '../next/parts';
 
 type K = 'ld' | 'ap' | 'ls' | 'sd';
 export type Pick = { lead?: number; deal?: number };
@@ -167,8 +167,7 @@ export function Board({ store, pick, setPick, onGo }: { store: LeadStore; pick: 
   const HEAD: Record<K, [string, 'hLead' | 'hWin' | 'hLater']> = { ld: ['user', 'hLead'], ap: ['house', 'hWin'], ls: ['star', 'hLater'], sd: ['check', 'hWin'] };
   if (next) return <div className="n n-bd">{[...COLS, ['sd', 'Sold', 'Find a sale', 'sold'] as [K, string, string, string]].map(([k, title, find]) => { const list = shown(k), how = sorts[k] || OPTS[k][0][0], hl = (OPTS[k].find(o => o[0] === how) || OPTS[k][0])[1];
       return <section key={k} data-col={k} className="n-col" data-over={drag.over === k ? '' : undefined}><div className="n-ch">
-          {finding(k) ? <><input autoFocus type="text" inputMode="search" enterKeyHint="search" placeholder={find} aria-label={find} value={q[k]} autoComplete="off" onChange={e => setQ({ ...q, [k]: e.target.value })} onBlur={() => { if (!q[k]) shut(k); }} onKeyDown={e => { if (e.key === 'Escape') { e.stopPropagation(); shut(k); } }} /><button className="n-ic" data-on="" aria-label="Close search" onMouseDown={e => e.preventDefault()} onClick={() => shut(k)}><Icon name="x" px={16} /></button></>
-            : <><button onClick={() => onGo(k === 'ld' ? 'leads' : k === 'ap' ? 'appraisal' : k === 'sd' ? 'sold' : 'listed')}>{title}</button><button className="n-ic" aria-label={find} data-tip={find} onClick={() => setQOpen({ ...qOpen, [k]: true })}><Icon name="search" px={16} /></button></>}
+          <button onClick={() => onGo(k === 'ld' ? 'leads' : k === 'ap' ? 'appraisal' : k === 'sd' ? 'sold' : 'listed')}><span>{title}</span></button><FindBox label={find} px={16} value={q[k]} onChange={v => setQ({ ...q, [k]: v })} />
           <button className="n-ic" data-on={how !== OPTS[k][0][0] ? '' : undefined} aria-label={'Sort: ' + hl} data-tip={'Sort: ' + hl} aria-haspopup="menu" onClick={e => setMenu({ k, at: e.currentTarget })}><Icon name="sort" px={16} /></button></div>
         <div ref={flow} className="n-cl">{list.map(c => <NextCard key={c.k + c.id} c={c} q={q[k]} lifted={drag.card === c} onOpen={() => { if (!drag.justDropped()) open(c); }} onDown={e => drag.down(e, c)} />)}{!list.length && <p className="n-none">{q[k] || countF('board') ? 'No one matches' : 'Nothing here yet'}</p>}</div></section>; })}
     {drag.ghost}{menu && <Menu at={menu.at} items={OPTS[menu.k].map(([v, label]) => ({ v, label, on: (sorts[menu.k] || OPTS[menu.k][0][0]) === v }))} onPick={v => pickSort(menu.k, v)} onClose={() => setMenu(null)} />}{askNode}</div>;

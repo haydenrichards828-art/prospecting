@@ -21,7 +21,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   // Now it also swaps on coming back after 20 seconds away, or in the first ten seconds of opening if nothing's been tapped.
   // Never while something is typed or open.
   let ready = false, seen = Date.now(), left = 0, touched = false;
-  const busy = () => !!document.querySelector('[role=dialog],[data-sheet]') || [...document.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('textarea,input:not([type=checkbox],[type=radio],[type=range])')].some(e => !!e.value.trim());
+  const busy = () => !!document.querySelector('[role=dialog]:not(.toast),[data-sheet]') || [...document.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('textarea,input:not([type=checkbox],[type=radio],[type=range])')].some(e => !!e.value.trim());
   const swap = () => { if (ready && !busy()) location.reload(); };
   for (const k of ['pointerdown', 'keydown'] as const) addEventListener(k, () => { touched = true; }, { capture: true, passive: true });
   navigator.serviceWorker.addEventListener('message', e => { if (e.data?.type !== 'v2-ready') return; ready = true;

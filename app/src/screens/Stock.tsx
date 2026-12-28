@@ -9,6 +9,7 @@ import { cameBack } from '../ui/leave';
 import * as stylex from '@stylexjs/stylex';
 import { In, Area, Sel, B, Foot, Two, Seg } from '../next/pop';
 import { isNext } from '../next/look';
+import { StockHome, StockList, groupOf, type HomeD } from '../next/Stock';
 import { Fragment, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { color, size, space } from '../tokens.stylex';
 import { Pop } from '../ui/pickers';
@@ -34,7 +35,8 @@ const ini = (n: string) => String(n || '?').split(/\s+/).filter(Boolean).slice(0
 
 // demo: the current app's made up homes and two buyers
 let demoL: Raw[] | null = null;
-const demoListings = () => demoL || (demoL = JSON.parse(JSON.stringify(demoData.listings)));
+const demoListings = () => { if (demoL) return demoL; demoL = JSON.parse(JSON.stringify(demoData.listings)) as Raw[];
+  const sat = new Date(); sat.setDate(sat.getDate() + ((6 - sat.getDay() + 7) % 7 || 7)); const k = sat.toLocaleDateString('en-CA'), h = demoL.find(t => t.id === 15); if (h) h.src.opens = [{ from: k + 'T10:00', to: k + 'T10:30' }]; return demoL; };
 
 export type Buyer = { l: Raw; m: Match };
 export function buyersFor(t: Raw, leads: Raw[]): Buyer[] {
@@ -65,14 +67,16 @@ const count = (F: F) => F.type.length + (F.pmin || F.pmax ? 1 : 0) + (F.beds ? 1
 // the Filters button for the top bar; it drops the filters down under itself (HAY-112: not a pop up)
 let shown: Raw[] = [];   // the homes on the Stock screen, so the drop can count what's left
 export function StockFilterButton() { const s = useF(), n = count(s.f), [at, setAt] = useState<HTMLElement | null>(null);
-  if (useNarrow()) return <><HeadButton icon="filter" label="Filters" count={n} onClick={setAt} />{at && <FilterDrop at={at} onClose={() => setAt(null)} />}</>;
+  const narrow = useNarrow();
+  if (isNext()) return <><button className="n-ic" aria-label={n ? `Filters, ${n} on` : 'Filters'} data-tip="Filter" aria-haspopup="dialog" onClick={e => setAt(at ? null : e.currentTarget)}><Icon name="filter" px={18} />{n > 0 && <i />}</button>{at && <FilterDrop at={at} onClose={() => setAt(null)} />}</>;
+  if (narrow) return <><HeadButton icon="filter" label="Filters" count={n} onClick={setAt} />{at && <FilterDrop at={at} onClose={() => setAt(null)} />}</>;
   return <div {...stylex.props(k.fb)}>{n > 0 && <button {...stylex.props(k.hbtn)} onClick={() => setF(blank())}>Clear</button>}
     <button {...stylex.props(k.hbtn, (n > 0 || at) && k.hbtnOn)} aria-expanded={!!at} onClick={e => setAt(at ? null : e.currentTarget)} aria-label="Filters"><Icon name="filter" px={14} />Filters{n > 0 && <span {...stylex.props(k.n)}>{n}</span>}</button>
     {at && <FilterDrop at={at} onClose={() => setAt(null)} />}</div>; }
 
 let pendingOpen: number | null = null;
 export const openStock = (id: number) => { pendingOpen = id; };   // search opens a listing
-export function StockScreen({ store, onLead }: { store: LeadStore; onLead: (id: number) => void }) {
+export function StockScreen({ store, onLead }: { store: LeadStore; onLead: (id: number, home: number) => void }) {
   const s = useF(), [open, setOpen] = useState<number | null>(() => { const v = pendingOpen; pendingOpen = null; return v; }), [add, setAdd] = useState(false), [, tick] = useState(0);
   useEffect(() => { const a = () => setAdd(true); addEventListener('v2addlisting', a); return () => removeEventListener('v2addlisting', a); }, []);
   const listings: Raw[] = shown = isDemo() ? demoListings() : store.listings, leads: Raw[] = isDemo() ? demoData.buyers : store.all();
@@ -84,11 +88,29 @@ export function StockScreen({ store, onLead }: { store: LeadStore; onLead: (id: 
     toast(`${l.name || 'They'} removed from this home`, { label: 'Undo', run: () => { l.buy = prev; tick(n => n + 1); if (!isDemo()) send('save_lead', { id: l.id, lead: { buy: prev } }).catch(() => {}); } }); };
   const t = open != null ? listings.find(x => x.id === open) : null, was = useRef<number | null>(null);
   useLayoutEffect(() => { if (open == null && was.current != null) cameBack(['stock-' + was.current]); was.current = open; }, [open]);
-  const page = t && <Page t={t} by={buyersFor(t, leads)} dom={dom(t)} onBack={() => setOpen(null)} onLead={onLead} onReject={l => reject(l, t)} />, narrow = useNarrow();
+  useEffect(() => { const b = () => setOpen(null); addEventListener('v2stockback', b); return () => removeEventListener('v2stockback', b); }, []);
+  const sheet = add && <ListingSheet onClose={() => setAdd(false)} onSaved={() => { setAdd(false); store.refresh(); }} />, [shot, setShot] = useState<number | null>(null);
+  if (isNext()) { const home = (x: Raw): HomeD => { const w = who(x); return { t: x, by: buyersFor(x, leads), days: dom(x).replace(' on market', ''), photos: photos(x), under: underOffer(x), agent: w.a, assoc: w.s }; };
+    const ts = listings.filter(x => keep(x, s.f)), gs = s.grp === 'agent' ? grouped(ts).map(g => ({ name: groupOf(home(g.ts[0])), rows: [...g.ts].sort(newest).map(home) })) : [{ name: '', rows: [...ts].sort(newest).map(home) }], flat = gs.flatMap(g => g.rows);
+    if (t) { const h = flat.find(x => x.t.id === t.id) || home(t), i = about(t), first = firstSeen(t);
+      return <><StockHome h={h} order={flat.some(x => x.t.id === t.id) ? flat : [h, ...flat]} wants={why} onOpen={setOpen} onBack={() => setOpen(null)} onLead={id => onLead(id, +t.id)} onReject={l => reject(l, t)} onPhoto={setShot}
+        info={{ opens: opens(t).map((o: Raw) => o.txt), agents: i.ags, head: i.head, body: i.body, facts: ([['Type', ltype(t.ptype)], ['On market', [h.days, first && `since ${new Date(first).toLocaleDateString('en-AU', { day: 'numeric', month: 'short', timeZone: 'Australia/Sydney' })}`].filter(Boolean).join(', ')], ['Land price', i.mid && t.land ? '$' + Math.round(i.mid / t.land).toLocaleString('en-AU') + ' per m²' : '']] as [string, string][]).filter(x => x[1]) }} />
+        {shot != null && <Viewer ps={photos(t)} i={shot} onClose={() => setShot(null)} />}{sheet}</>; }
+    return <>{!listings.length ? <Empty line="No properties yet" action="Add a property" onClick={() => setAdd(true)} /> : !ts.length ? <Empty line="No homes match" action="Clear filters" onClick={() => setF(blank())} /> : <StockList homes={gs} onOpen={setOpen} />}{sheet}</>; }
+  const page = t && <Page t={t} by={buyersFor(t, leads)} dom={dom(t)} onBack={() => setOpen(null)} onLead={id => onLead(id, +t.id)} onReject={l => reject(l, t)} />, narrow = useNarrow();
   const body = t && !narrow ? page : !listings.length ? <Empty line="No properties yet" action="Add a property" onClick={() => setAdd(true)} />
     : <List ts={listings.filter(x => keep(x, s.f))} grp={s.grp} leads={leads} dom={dom} onOpen={setOpen} onClear={() => setF(blank())} />;
-  return <>{body}{narrow && page}{add && <ListingSheet onClose={() => setAdd(false)} onSaved={() => { setAdd(false); store.refresh(); }} />}</>;
+  return <>{body}{narrow && page}{sheet}</>;
 }
+
+// the homes by listing agent and associate; the ones with nobody on them last
+const grouped = (ts: Raw[]) => { const m = new Map<string, { a: string; s: string; ts: Raw[] }>(); for (const t of ts) { const w = who(t), key = w.a + '\u0001' + w.s; if (!m.has(key)) m.set(key, { ...w, ts: [] }); m.get(key)!.ts.push(t); }
+  return [...m.values()].sort((x, y) => (+!x.a - +!y.a) || x.a.localeCompare(y.a) || (+!x.s - +!y.s) || x.s.localeCompare(y.s)); };
+// the words, the agents and the middle of the price, worked out once for both looks
+const about = (t: Raw) => { const s = t.src || {}, ds = String(t.description || '').trim(), ln = ds.split(/\n+/), fh = String(s.heading || '').trim();
+  const head = fh || (ln.length > 1 && ln[0].length <= 90 ? ln[0] : ''), body = !fh && head ? ln.slice(1).join('\n') : fh && ln[0].trim().toLowerCase() === fh.toLowerCase() ? ln.slice(1).join('\n') : ds;
+  const ags: Raw[] = (Array.isArray(s.agents) && s.agents.length ? s.agents : [s.agent && { name: s.agent, role: 'Listing agent' }, s.associate && { name: s.associate, role: 'Associate' }]).filter(Boolean);
+  return { head, body, ags, mid: t.price_min != null && t.price_max != null ? (t.price_min + t.price_max) / 2 : t.price_min ?? t.price_max }; };
 
 function List({ ts, grp, leads, dom, onOpen, onClear }: { ts: Raw[]; grp: string; leads: Raw[]; dom: (t: Raw) => string; onOpen: (id: number) => void; onClear: () => void }) {
   const narrow = useNarrow(), kept = useKept('stock');
@@ -107,8 +129,7 @@ function List({ ts, grp, leads, dom, onOpen, onClear }: { ts: Raw[]; grp: string
         <span {...stylex.props(k.phoneTags)}>{pill}{underOffer(t) && <Tag kind="seller">Under offer</Tag>}</span></span>
       {/* 14 Dec: the same pill as the tags on Leads; a green dot when there are buyers to call */}<span {...stylex.props(k.deskOnly)}>{pill}</span><Icon name="chev" /></button>; };
   if (grp !== 'agent') return <div ref={kept} {...stylex.props(k.list, narrow && k.listN)}>{[...ts].sort(newest).map(t => row(t, false))}</div>;
-  const m = new Map<string, { a: string; s: string; ts: Raw[] }>(); for (const t of ts) { const w = who(t), key = w.a + '\u0001' + w.s; if (!m.has(key)) m.set(key, { ...w, ts: [] }); m.get(key)!.ts.push(t); }
-  const gs = [...m.values()].sort((x, y) => (+!x.a - +!y.a) || x.a.localeCompare(y.a) || (+!x.s - +!y.s) || x.s.localeCompare(y.s));
+  const gs = grouped(ts);
   if (narrow) return <div ref={kept} {...stylex.props(k.list, k.listN)}>{gs.map(g => <div key={g.a + g.s}><PGroup name={g.a || 'No agent yet'} sub={g.s || (g.a ? 'No associate' : undefined)} />{g.ts.sort(newest).map(t => row(t, true))}</div>)}</div>;
   return <div ref={kept} {...stylex.props(k.list)}>{gs.map(g => <div key={g.a + g.s} {...stylex.props(k.grp)}><div {...stylex.props(k.gh)}><b>{g.a || 'No agent yet'}</b>{g.s ? <span {...stylex.props(k.dim)}>{g.s}</span> : g.a ? <span {...stylex.props(k.dim3)}>No associate</span> : null}<span {...stylex.props(k.grow)} /><span {...stylex.props(k.dim)}>{g.ts.length}</span></div>
     {g.ts.sort(newest).map(t => row(t, true))}</div>)}</div>;
@@ -124,12 +145,8 @@ function Page({ t, by, dom, onBack, onLead, onReject }: { t: Raw; by: Buyer[]; d
   const near = by.filter(x => x.m.tier === 1), far = by.filter(x => x.m.tier !== 1), [farOpen, setFarOpen] = useState<boolean | null>(null), [more, setMore] = useState(false), [view, setView] = useState<number | null>(null), [side, setSide] = useState<'who' | 'about'>('who');
   const showFar = farOpen ?? !near.length, narrow = useNarrow();
   useLayer(narrow && view != null, () => setView(null));
-  useEffect(() => { const f = (e: KeyboardEvent) => { if (e.key === 'Escape' && !narrow && view == null && !document.querySelector('[role=dialog]')) onBack(); }; addEventListener('keydown', f); return () => removeEventListener('keydown', f); });
-  const s = t.src || {}, ps = photos(t), op = opens(t);
-  const ds = String(t.description || '').trim(), ln = ds.split(/\n+/), fh = String(s.heading || '').trim();
-  const head = fh || (ln.length > 1 && ln[0].length <= 90 ? ln[0] : ''), body = !fh && head ? ln.slice(1).join('\n') : fh && ln[0].trim().toLowerCase() === fh.toLowerCase() ? ln.slice(1).join('\n') : ds;
-  const ags: Raw[] = (Array.isArray(s.agents) && s.agents.length ? s.agents : [s.agent && { name: s.agent, role: 'Listing agent' }, s.associate && { name: s.associate, role: 'Associate' }]).filter(Boolean);
-  const mid = t.price_min != null && t.price_max != null ? (t.price_min + t.price_max) / 2 : t.price_min ?? t.price_max, fsn = firstSeen(t);
+  useEffect(() => { const f = (e: KeyboardEvent) => { if (e.key === 'Escape' && !narrow && view == null && !document.querySelector('[role=dialog]:not(.toast)')) onBack(); }; addEventListener('keydown', f); return () => removeEventListener('keydown', f); });
+  const ps = photos(t), op = opens(t), { head, body, ags, mid } = about(t), fsn = firstSeen(t);
   const spec = ([['house', 'Property type', ltype(t.ptype)], ['land', 'Land area', t.land ? Math.round(t.land).toLocaleString('en-AU') + ' m²' : ''], ['chart', 'Price per m² of land', mid && t.land ? '$' + Math.round(mid / t.land).toLocaleString('en-AU') : ''],
     ['clock', 'On the market', dom.replace(' on market', '')], ['cal', 'First listed', fsn ? new Date(fsn).toLocaleDateString('en-AU', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Australia/Sydney' }) : ''], ['users', 'Leads who match', String(by.length)]] as [string, string, string][]).filter(x => x[2]);
   const fact = (ic: string, v: unknown, l: string) => v == null || v === '' ? null : <span key={l} data-tip={l} {...stylex.props(k.fact)}><Icon name={ic} px={16} /><b>{String(v)}</b></span>;

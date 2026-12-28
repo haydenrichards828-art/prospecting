@@ -33,7 +33,7 @@ async function connect() {
   ws.onclose = () => { clearInterval(beat); if (joined) gap = true; joined = false; ws = null; later(); };
   ws.onerror = () => { try { ws?.close(); } catch { /* closed */ } }; }
 function later() { clearTimeout(retry); retry = window.setTimeout(connect, wait); wait = Math.min(wait * 2, 60000); }
-const busy = () => /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || '') || !!document.querySelector('[role=dialog],[role=menu]');
+const busy = () => /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || '') || !!document.querySelector('[role=dialog]:not(.toast),[role=menu]');
 function pull(t: Part) { clearTimeout(timers[t]);
   timers[t] = window.setTimeout(() => { if (pending()) return; if (busy()) { timers[t] = window.setTimeout(() => pull(t), 1500); return; } onPull(t); }, 350); }
 

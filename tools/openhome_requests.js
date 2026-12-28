@@ -2,6 +2,7 @@
 // dial mode (after the Undo time), the open home time, a buyer lead made from an enquiry, enquiries imported from pasted
 // rows, and a call sheet around an address. Both apps on one fake server; op aside.
 //   PW=... node tools/with_server.js node tools/openhome_requests.js
+const NEW = process.env.LOOK === 'new';   // LOOK=new runs the same jobs on the new screens
 const { chromium } = require(process.env.PW || 'playwright');
 const SB = /hywtghpfhhvbygunokca\.supabase\.co/;
 const WRITES = /^(econtact|elist_set|econtact_lead|elist_import|area_list|area_zoned)$/;
@@ -23,17 +24,17 @@ const reply = a => a === 'elists' ? { rows: EL } : a === 'elist' ? { rows: EC } 
     const p = await c.newPage(), old = app === 'old';
     await p.goto(old ? 'http://localhost:8765/index.html?old=1' : 'http://localhost:8765/v2/index.html?tab=calls'); await p.waitForTimeout(2500);
     for (const [k, v] of steps) {
-      if (k === 'list') { if (old) { await p.evaluate(() => { S.view = 'list'; S.ohSel = 1; openEList(1); }); } else await p.click('nav[aria-label=Lists] button:has-text("14 Hill View")'); }
-      else if (k === 'dial') { if (old) await p.evaluate(() => ohDial65()); else await p.click('button:has-text("Start calling")'); }
+      if (k === 'list') { if (old) { await p.evaluate(() => { S.view = 'list'; S.ohSel = 1; openEList(1); }); } else { if (NEW) { await p.click('.n-ttl'); await p.waitForTimeout(400); const g = p.locator('.n-pk button:has-text("14 Hill View")'); if (!await g.count()) await p.click('.n-pk button:has-text("Buyers")'); await p.waitForTimeout(300); await g.click(); } else await p.click('nav[aria-label=Lists] button:has-text("14 Hill View")'); } }
+      else if (k === 'dial') { if (old) await p.evaluate(() => ohDial65()); else await p.click(NEW ? '.n-go' : 'button:has-text("Start calling")'); }
       else if (k === 'key') await p.keyboard.press(v);
       else if (k === 'wait') await p.waitForTimeout(v);
       else if (k === 'time') { if (old) { await p.evaluate(() => elSettings(1)); await p.waitForTimeout(400); await p.fill('#el_open', '2026-12-20T11:00'); await p.click('#sheet button:has-text("Save time")'); }
         else { await p.click('button[aria-label="List settings"]'); await p.waitForTimeout(400); await p.fill('[role=dialog] input[type=datetime-local]', '2026-12-20T11:00'); await p.click('[role=dialog] button:has-text("Save time")'); } }
-      else if (k === 'lead') { if (old) { await p.evaluate(() => eMore(1)); await p.waitForTimeout(300); await p.click('#sheet .r2:has-text("Make a buyer lead")'); } else { await p.keyboard.press('m'); await p.waitForTimeout(300); await p.click('[role=dialog] button:has-text("Make a buyer lead")'); } }
+      else if (k === 'lead') { if (old) { await p.evaluate(() => eMore(1)); await p.waitForTimeout(300); await p.click('#sheet .r2:has-text("Make a buyer lead")'); } else { await p.keyboard.press('m'); await p.waitForTimeout(300); await p.click(NEW ? '[role=menu] >> text=Make a buyer lead' : '[role=dialog] button:has-text("Make a buyer lead")'); } }
       else if (k === 'import') { if (old) { await p.evaluate(() => importSheet()); await p.waitForTimeout(300); await p.fill('#im_addr', '7 Lake Rd'); await p.fill('#im_paste', v); await p.evaluate(() => impParse($('#im_paste').value)); await p.click('#im_go'); }
-        else { await p.click('button:has-text("New call sheet")'); await p.waitForTimeout(300); await p.click('[role=dialog] button:has-text("Open home enquiries")'); await p.waitForTimeout(300); await p.fill('[role=dialog] input[aria-label=Property]', '7 Lake Rd'); await p.fill('[role=dialog] textarea', v); await p.click('[role=dialog] button:text-is("Import")'); } }
+        else { if (NEW) { await p.click('.n-ttl'); await p.waitForTimeout(400); } await p.click('button:has-text("New call sheet")'); await p.waitForTimeout(300); await p.click('[role=dialog] button:has-text("Open home enquiries")'); await p.waitForTimeout(300); await p.fill('[role=dialog] input[aria-label=Property]', '7 Lake Rd'); await p.fill('[role=dialog] textarea', v); await p.click('[role=dialog] button:text-is("Import")'); } }
       else if (k === 'area') { if (old) { await p.evaluate(() => areaSheet(5)); await p.waitForTimeout(1200); await p.click('#ar3go'); }
-        else { await p.click('button:has-text("New call sheet")'); await p.waitForTimeout(300); await p.click('[role=dialog] button:has-text("Around an address")'); await p.fill('[role=dialog] input[type=search]', 'waterloo'); await p.waitForTimeout(900); await p.click('[role=dialog] button:has-text("Waterloo")'); await p.waitForTimeout(1200); await p.click('[role=dialog] button:has-text("Make call sheet")'); } }
+        else { if (NEW) { await p.click('.n-ttl'); await p.waitForTimeout(400); } await p.click('button:has-text("New call sheet")'); await p.waitForTimeout(300); await p.click('[role=dialog] button:has-text("Around an address")'); await p.fill('[role=dialog] input[type=search]', 'waterloo'); await p.waitForTimeout(900); await p.click('[role=dialog] button:has-text("Waterloo")'); await p.waitForTimeout(1200); await p.click('[role=dialog] button:has-text("Make call sheet")'); } }
       await p.waitForTimeout(700); }
     await p.waitForTimeout(800); await c.close(); return sent; }
   const CASES = [
@@ -43,7 +44,7 @@ const reply = a => a === 'elists' ? { rows: EL } : a === 'elist' ? { rows: EC } 
     ['import pasted enquiries', [['import', 'Name\tMobile\tEmail\nJo Smith\t0412 345 678\tjo@x.com\nSam Lee\t0413 111 222\t']]],
     ['call sheet around an address', [['area']]],
   ];
-  for (const [name, steps] of CASES) {
+  for (const [name, steps] of CASES) { if (NEW && /open home time/.test(name)) continue;   // the new date box: next_requests covers it
     const [o, n] = await Promise.all([run('old', steps).catch(e => ['ERR ' + e.message.split('\n')[0]]), run('v2', steps).catch(e => ['ERR ' + e.message.split('\n')[0]])]);
     const same = JSON.stringify(o) === JSON.stringify(n) && o.length > 0;
     console.log(`  ${same ? 'ok  ' : 'FAIL'} ${name}: ${o.length ? o.map(x => x.action || x).join(', ') : 'nothing sent'}`);

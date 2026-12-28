@@ -46,6 +46,7 @@ export function CallsScreen({ onLead }: { onLead: (id: number) => void }) {
   const c = useCalls(); useNext(); useF();
   if (!c.loaded) return c.signedOut ? <Empty line="Signed out" action="Sign in" onClick={() => { try { localStorage.removeItem('dp_token'); } catch { /* private */ } location.reload(); }} /> : c.error ? <Empty line={c.error} action="Retry" onClick={() => refreshCalls(true)} /> : <Skeleton rows={8} />;
   demoElists(c);
+  if (isNext() && nav.elist != null && nav.ohd != null) return <Wrap menu={<Rail c={c} onPick={() => setMenu(false)} />}><OhDial c={c} /></Wrap>;
   if (nav.elist != null && nav.ohd != null && !isPhone()) return <OhDial c={c} />;   // a phone opens it as a page over the list (ElistPane)
   if (isNext()) return <Wrap menu={<Rail c={c} onPick={() => setMenu(false)} />}>{nav.view === 'list' || nav.elist != null ? <CallList c={c} /> : <CallOne c={c} onLead={onLead} />}<Booked c={c} /></Wrap>;
   return nav.view === 'list' || nav.elist != null ? <CallList c={c} /> : <CallOne c={c} onLead={onLead} />;
@@ -85,8 +86,8 @@ function CallOne({ c, onLead }: { c: Calls; onLead: (id: number) => void }) {
       if (!(await ask("It's outside legal calling hours. Only call now if this person asked you to call at this time.", 'Call anyway'))) return; markDial(r.property_id); location.href = href; return; }
     markDial(r.property_id); };
   // keys (js/02): 1 to 5 results, C call, N note, A copy address, S skip, M more
-  useEffect(() => { const k = (e: KeyboardEvent) => { if (e.key === 'Escape' && /INPUT|TEXTAREA/.test((document.activeElement as HTMLElement)?.tagName || '') && !document.querySelector('[role=dialog]')) { (document.activeElement as HTMLElement).blur(); return; }
-      if (!r || sheet || appt || e.metaKey || e.ctrlKey || e.altKey || /INPUT|TEXTAREA|SELECT/.test((document.activeElement as HTMLElement)?.tagName || '') || document.querySelector('[role=dialog],[role=alertdialog],[role=menu]')) return;
+  useEffect(() => { const k = (e: KeyboardEvent) => { if (e.key === 'Escape' && /INPUT|TEXTAREA/.test((document.activeElement as HTMLElement)?.tagName || '') && !document.querySelector('[role=dialog]:not(.toast)')) { (document.activeElement as HTMLElement).blur(); return; }
+      if (!r || sheet || appt || e.metaKey || e.ctrlKey || e.altKey || /INPUT|TEXTAREA|SELECT/.test((document.activeElement as HTMLElement)?.tagName || '') || document.querySelector('[role=dialog]:not(.toast),[role=alertdialog],[role=menu]')) return;
       const o = OUT.find(x => x.key === e.key), key = e.key.toLowerCase(); if (o) { e.preventDefault(); return act(o.o); }
       if (key === 't') openText({ name: people(r.owner_name)[0] || '', phone: r.owner_phone || r.phone || '', property_id: r.property_id, call: true }); else if (key === 's') skip(); else if (key === 'm') setSheet({ kind: 'more', id: r.property_id }); else if (key === 'n') noteRef.current?.focus(); else if (key === 'c') callRef.current?.click(); else if (key === 'a') copy(); else return; e.preventDefault(); };
     addEventListener('keydown', k); return () => removeEventListener('keydown', k); });
@@ -428,7 +429,7 @@ function CallList({ c }: { c: Calls }) {
   const open = (r: Raw) => { lastRow = r.property_id; nav.focus = nav.lsub === 'Call backs' && r.callback ? 'Call backs' : grpOf(r); setNav({ lsub: nav.focus, pick: r.property_id, view: 'call' }); };
   useEffect(() => { const f = () => start(); addEventListener('v2startcalls', f); return () => removeEventListener('v2startcalls', f); });
   const start = () => { nav.skipped.clear(); setNav({ focus: nav.lsub, pick: null, view: 'call' }); };
-  useEffect(() => { const k = (e: KeyboardEvent) => { if (e.key === 'Enter' && left && !/INPUT|TEXTAREA|SELECT|BUTTON/.test((document.activeElement as HTMLElement)?.tagName || '') && !document.querySelector('[role=dialog]')) { e.preventDefault(); start(); } };
+  useEffect(() => { const k = (e: KeyboardEvent) => { if (e.key === 'Enter' && left && !/INPUT|TEXTAREA|SELECT|BUTTON/.test((document.activeElement as HTMLElement)?.tagName || '') && !document.querySelector('[role=dialog]:not(.toast)')) { e.preventDefault(); start(); } };
     addEventListener('keydown', k); return () => removeEventListener('keydown', k); });
   const last = (r: Raw) => { if (r.today_outcome) return [LABEL[r.today_outcome] || r.today_outcome, 'Today'];
     const g = callGroups(r); if (g.length) return [(LABEL[g[0].o] || g[0].o) + (g[0].n > 1 ? ' ×' + g[0].n : ''), 'You · ' + dayMon(g[0].at)];

@@ -1,0 +1,58 @@
+// Stock on the new screens (29 Dec). A home opens like a person does: who to call about it in the middle, the house on the
+// right. screens/Stock.tsx still finds the homes, the filters and the buyers, and does the saving.
+import { useEffect, useLayoutEffect, useState } from 'react';
+import { Icon, useNarrow } from '../ui/parts';
+import { flow } from '../ui/motion';
+import { useKept } from '../ui/keep';
+import { useLayer } from '../ui/stack';
+import { fmtPh } from '../phone';
+import { ltype, pitch, priceShown, smsLink } from '../matches';
+import type { Raw } from '../live';
+import type { Buyer } from '../screens/Stock';
+import { FactRows, Groups, shortAddr, tint, type FactD, type RowD } from './parts';
+import { Head, Page, Side, StepKeys } from './Person';
+import { setPage } from './look';
+
+const short = (t: Raw) => shortAddr(String(t.address || ''));
+const words = (n: unknown, w: string) => n == null || n === '' ? '' : `${n} ${w}`;
+export type HomeD = { t: Raw; by: Buyer[]; days: string; photos: string[]; under: boolean; agent: string; assoc: string };
+export const groupOf = (h: HomeD) => h.agent ? h.agent + (h.assoc ? `, ${h.assoc}` : '') : 'No agent yet';
+
+export function StockList({ homes, onOpen }: { homes: { name: string; rows: HomeD[] }[]; onOpen: (id: number) => void }) { const kept = useKept('stock');
+  const row = ({ t, by, days, photos, under }: HomeD): RowD => { const top = by.filter(x => x.m.tier === 1).length;
+    return { k: String(t.id), back: 'stock-' + t.id, photo: photos[0], name: short(t), addr: t.suburb || '', open: () => onOpen(+t.id),
+      chips: [top ? { label: `${top} buyer${top > 1 ? 's' : ''}`, dot: tint('win') } : { label: by.length ? `${by.length} in other areas` : 'No buyers', dot: tint('plain') }],
+      said: [words(t.beds, 'bed'), words(t.baths, 'bath'), words(t.cars, 'car')].filter(Boolean).join(', '), sub: [ltype(t.ptype), t.land ? Math.round(t.land).toLocaleString('en-AU') + ' m²' : ''].filter(Boolean).join(', '),
+      right: <><b>{priceShown(t)}</b><span style={under ? { color: tint('later') } : undefined}>{under ? 'Under offer' : days}</span></> }; };
+  return <div ref={kept} className="n n-list" data-stock=""><Groups k="stock:" groups={homes.map(g => ({ name: g.name, plain: !g.name, rows: g.rows.map(row) }))} /></div>; }
+
+type Info = { facts: [string, string][]; opens: string[]; agents: Raw[]; head: string; body: string };
+export function StockHome({ h, order, info, wants, onOpen, onBack, onLead, onReject, onPhoto }: { h: HomeD; order: HomeD[]; info: Info; wants: (l: Raw) => string; onOpen: (id: number) => void; onBack: () => void; onLead: (id: number) => void; onReject: (l: Raw) => void; onPhoto: (i: number) => void }) {
+  const { t, by, photos } = h, narrow = useNarrow(), at = order.findIndex(x => x.t.id === t.id), go = (i: number) => onOpen(+order[i].t.id), near = by.filter(x => x.m.tier === 1), far = by.filter(x => x.m.tier !== 1);
+  const [shut, setShut] = useState<Record<string, boolean | undefined>>({}), [more, setMore] = useState(false), [say, setSay] = useState(false);
+  useEffect(() => { setMore(false); setShut({}); setSay(false); }, [t.id]);
+  useLayer(narrow, onBack);
+  useLayoutEffect(() => { if (!narrow) return; setPage(1); return () => setPage(0); }, [narrow]);   // so a phone's top bar knows to show Back
+  useEffect(() => { const k = (e: KeyboardEvent) => { if ((e.key === 'Escape' || e.key === 'Backspace') && !e.metaKey && !e.ctrlKey && !e.altKey && !(e.target as HTMLElement).closest?.('input,textarea,select,[role=dialog],[role=menu]') && !document.querySelector('[role=dialog]:not(.toast)')) { e.preventDefault(); onBack(); } };
+    addEventListener('keydown', k); return () => removeEventListener('keydown', k); });
+  const person = ({ l, m }: Buyer) => <div key={l.id} className="n-by"><button className="n-hit" aria-label={`Open ${l.name || 'this person'}`} onClick={() => onLead(l.id)} />
+    <div><b>{l.name || 'No name'}</b><span>{wants(l).replace(/ · /g, ', ') || 'Anything'}</span>{m.unknown.length > 0 && <em>Check {m.unknown.join(', ')}</em>}</div>
+    <button aria-label={`Not for ${l.name}`} data-tip="Not for them" onClick={() => onReject(l)}><Icon name="x" px={18} /></button>
+    {l.phone && <a href={smsLink(l.phone, pitch(l, t))} aria-label={`Text ${l.name} this home`}>Text</a>}
+    {l.phone && <a data-tel="" href={'tel:' + String(l.phone).split(/\s*[,/;]\s*/)[0].replace(/[^\d+]/g, '')} aria-label={`Call ${l.name}`}><Icon name="phone" px={17} /><s>{fmtPh(String(l.phone).split(/\s*[,/;]\s*/)[0]) || l.phone}</s></a>}</div>;
+  const group = (name: string, rows: Buyer[], start: boolean) => { const no = shut[name] ?? start; return rows.length > 0 && <div key={name}><button className="n-gh" aria-expanded={!no} onClick={() => setShut({ ...shut, [name]: !no })}>{name}<span>{no && rows.length}<Icon name="down" px={16} /></span></button>{!no && rows.map(person)}</div>; };
+  const facts: FactD[] = [...info.opens.map((o, i) => ({ k: 'o' + i, label: i ? '' : 'Open home', value: o.replace(/^(\w+), /, '$1 ').replace(/:00/g, '') })), ...info.facts.map(([label, value]) => ({ k: label, label, value }))];
+  const pic = photos[0], two = photos[1], rooms = ([['bed', t.beds, 'beds'], ['bath', t.baths, 'baths'], ['car', t.cars, 'cars']] as [string, number | null, string][]).filter(x => x[1] != null);
+  return <>{!narrow && <StepKeys i={at} n={order.length} onGo={go} />}<Page k={t.id} flush side={order.length > 1 ? <Side rows={order.map((x, i) => ({ k: x.t.id, name: short(x.t), group: groupOf(x), on: i === at, go: () => go(i) }))} /> : undefined}
+    head={<Head name={short(t)} addr={t.suburb || ''} also={h.under ? <span style={{ color: tint('later') }}>Under offer</span> : undefined} full={[t.address, t.suburb].filter(Boolean).join(', ')}>
+      <b className="n-pr">{priceShown(t)}</b>{order.length > 1 && <button className="n-q" disabled={at >= order.length - 1} data-tip="Next (J)" onClick={() => go(at + 1)}>Next</button>}</Head>}
+    body={by.length ? <div ref={flow}>{group('Buyers', near, false)}{group('Other areas', far, near.length > 0)}</div> : <p className="n-none">Nobody matches this home yet</p>}
+    note={by.length ? <div className="n-say"><button aria-expanded={say} onClick={() => setSay(!say)}>What the text says<Icon name="down" px={16} /></button>{say && <p>{pitch((near[0] || by[0]).l, t)}</p>}</div> : undefined}
+    info={<div className="n-info"><div className="n-pic"><button aria-label={`Photos of ${t.address}`} disabled={!pic} onClick={() => onPhoto(0)} />{pic ? <img key={pic} src={pic} alt="" style={{ pointerEvents: 'none' }} onError={e => { e.currentTarget.style.visibility = 'hidden'; }} /> : <Icon name="house" px={32} />}
+        {two && <button className="n-sw" aria-label={`All ${photos.length} photos`} onClick={() => onPhoto(1)}><img src={two} alt="" />{photos.length > 2 && <b>+{photos.length - 2}</b>}</button>}</div>
+      {(rooms.length > 0 || !!t.land) && <div className="n-rooms">{rooms.map(([i, n, l]) => <span key={i} aria-label={`${n} ${l}`}><Icon name={i} px={18} />{n}</span>)}{!!t.land && <div><span><small>Land </small>{Math.round(t.land).toLocaleString('en-AU')} m²</span></div>}</div>}
+      <div className="n-below"><FactRows items={facts} />
+        {info.agents.length > 0 && <section><h2>Agents</h2><div className="n-fx">{info.agents.map(a => <div key={a.name} className="n-f"><span>{a.role || 'Agent'}</span><b>{a.name}</b>{a.photo && <img className="n-ag" src={a.photo} alt="" loading="lazy" onError={e => e.currentTarget.remove()} />}</div>)}</div></section>}
+        {(info.head || info.body) && <section className="n-abt"><h2>{info.head || 'About'}</h2>{info.body && <p>{!more && info.body.length > 320 ? info.body.slice(0, 300).replace(/\s+\S*$/, '') + ' ' : info.body}{info.body.length > 320 && <button onClick={() => setMore(!more)}>{more ? 'Less' : 'More'}</button>}</p>}</section>}</div></div>} /></>;
+}
+export type StockInfo = Info;

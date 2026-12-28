@@ -11,6 +11,8 @@ import { color, size, space } from '../tokens.stylex';
 import { Icon, Back, Sheet, SheetRow, useAsk, Results } from '../ui/parts';
 import { BarButton, InBar, InFoot, PhonePage, PRow, Tabs } from '../ui/phone';
 import { useNarrow } from '../ui/stack';
+import { isNext } from '../next/look';
+import { BuyerCall, BuyerRows } from '../next/Buyers';
 import { isDemo, send, toast, type Raw } from '../live';
 import { sydToISO, sydInput, later } from '../pipe';
 import { smsLink } from '../matches';
@@ -59,10 +61,13 @@ function useRows(id: number) { const [rows, setRows] = useState<Raw[] | null>(D.
 // the list, in the call list's main area
 export function ElistPane({ c, id, s0 }: { c: Calls; id: number; s0: Raw }) {
   const rows = useRows(id), narrow = useNarrow(), [more, setMore] = useState<number | null>(null), [opt, setOpt] = useState(false), l = c.el.find(x => x.id === id) || {};
-  useEffect(() => { const k = (e: KeyboardEvent) => { if (e.key === 'Enter' && !/INPUT|TEXTAREA|SELECT|BUTTON/.test((document.activeElement as HTMLElement)?.tagName || '') && !document.querySelector('[role=dialog]')) { const q = queueOf(D.rows[id] || []); if (q.length) { e.preventDefault(); setNav({ ohd: q[0].id }); } } };
+  useEffect(() => { const k = (e: KeyboardEvent) => { if (e.key === 'Enter' && !/INPUT|TEXTAREA|SELECT|BUTTON/.test((document.activeElement as HTMLElement)?.tagName || '') && !document.querySelector('[role=dialog]:not(.toast)')) { const q = queueOf(D.rows[id] || []); if (q.length) { e.preventDefault(); setNav({ ohd: q[0].id }); } } };
     addEventListener('keydown', k); return () => removeEventListener('keydown', k); });
+  const start = () => { const q = queueOf(D.rows[id] || []); if (q.length) setNav({ ohd: q[0].id }); else toast('Everyone has been called'); };
+  useEffect(() => { const g = () => setOpt(true); addEventListener('v2startcalls', start); addEventListener('v2listsettings', g); return () => { removeEventListener('v2startcalls', start); removeEventListener('v2listsettings', g); }; });   // the new screens' top bar
   if (!rows) return <div {...stylex.props(s0.lm)}><span {...stylex.props(s.note)}>Loading</span></div>;
   const q = queueOf(rows);
+  if (isNext()) return <><BuyerRows rows={rows} left={q.length} start={start} />{opt && <ElSettings c={c} l={l} onClose={() => setOpt(false)} />}</>;
   // phones (24 Dec): this is inside the list's own page, so the settings go in its bar and Call in its foot
   if (narrow) return <>
     <InBar><BarButton icon="more" label="List settings" onClick={() => setOpt(true)} /></InBar>
@@ -90,7 +95,7 @@ export function ElistPane({ c, id, s0 }: { c: Calls; id: number; s0: Raw }) {
 
 // the dial mode, in place of the call screen
 export function OhDial({ c }: { c: Calls }) {
-  const id = nav.elist!, narrow = useNarrow(), l = c.el.find(x => x.id === id) || {}, rows = useRows(id), [more, setMore] = useState(false), [pane, setPane] = useState<'call' | 'notes' | 'text'>('call'), noteRef = useRef<HTMLTextAreaElement>(null);
+  const id = nav.elist!, narrow = useNarrow(), l = c.el.find(x => x.id === id) || {}, rows = useRows(id), [more, setMore] = useState(false), [dots, setDots] = useState<HTMLElement | null>(null), [pane, setPane] = useState<'call' | 'notes' | 'text'>('call'), noteRef = useRef<HTMLTextAreaElement>(null);
   const x = rows?.find(r => r.id === nav.ohd);
   const q = rows ? queueOf(rows) : [], pos = x ? q.findIndex(r => r.id === x.id) : -1;
   const nextAfter = (cid: number) => { const qq = q.filter(r => r.id !== cid), all = rows || [], i = all.findIndex(r => r.id === cid); return (qq.find(r => all.indexOf(r) > i && !r.outcome) || qq.find(r => !r.outcome) || qq[0] || {}).id || null; };
@@ -101,15 +106,16 @@ export function OhDial({ c }: { c: Calls }) {
   const rang = useRef<number | null>(null);
   useEffect(() => { const f = (e: MouseEvent) => { if ((e.target as Element).closest?.('a[data-dial]')) rang.current = nav.ohd; }; document.addEventListener('click', f, true); return () => document.removeEventListener('click', f, true); }, []);
   useEffect(() => { const id0 = rang.current; if (id0 == null || id0 === nav.ohd) return; rang.current = null; const was = rows?.find(r => r.id === id0); if (was && !was.outcome) toast(`No result for ${eName(was).name}`, { label: 'Log it', run: () => setNav({ elist: id, ohd: id0 }) }); }, [nav.ohd]);
-  useEffect(() => { const k = (e: KeyboardEvent) => { if (document.querySelector('[role=dialog]')) return; const t = e.target as HTMLElement; if (t && /^(TEXTAREA|INPUT|SELECT)$/.test(t.tagName)) { if (e.key === 'Escape') t.blur(); return; }
+  useEffect(() => { const k = (e: KeyboardEvent) => { if (document.querySelector('[role=dialog]:not(.toast),[role=menu]')) return; const t = e.target as HTMLElement; if (t && /^(TEXTAREA|INPUT|SELECT)$/.test(t.tagName)) { if (e.key === 'Escape') t.blur(); return; }
       if (e.metaKey || e.ctrlKey || e.altKey) return; const key = e.key.toLowerCase(), i = '12345'.indexOf(key);
-      if (i >= 0) { e.preventDefault(); return act(RES[i][0]); } if (key === 's') { e.preventDefault(); return skip(); } if (key === 'm') { e.preventDefault(); return setMore(true); }
+      if (i >= 0) { e.preventDefault(); return act(RES[i][0]); } if (key === 's') { e.preventDefault(); return skip(); } if (key === 'm') { e.preventDefault(); return isNext() ? setDots(document.querySelector<HTMLElement>('.n-q[data-dots]')) : setMore(true); }
       if (key === 'c') { const a = document.querySelector<HTMLAnchorElement>('a[data-dial]'); if (a) { e.preventDefault(); a.click(); } return; } if (key === 'escape') { e.preventDefault(); exit(); } };
     addEventListener('keydown', k); return () => removeEventListener('keydown', k); });
   useEffect(() => { if (rows && !x) setNav({ ohd: null }); });
   useEffect(() => { setPane('call'); }, [nav.ohd]);
   if (!rows || !x) return null;
   const nm = eName(x), o = EOUT[x.outcome], addr = elAddr(l) || 'Open home', txt = invite(l, x), can = x.phone && !x.dnc;
+  if (isNext()) return <BuyerCall x={x} l={l} rows={rows} txt={txt} results={RES} noteRef={noteRef} act={act} skip={skip} set={v => eSet(c, id, x.id, v, noteRef.current?.value)} lead={() => makeLead(x)} dots={dots} setDots={setDots} />;
   // phones (25 Dec): the computer's panels one at a time, the same bar as a call
   if (narrow) { const at = pane === 'notes' && !x.crm_note ? 'call' : pane;
     return <PhonePage label={nm.name} title={<span {...stylex.props(s.countN)}>{pos >= 0 ? `${pos + 1} of ${q.length}` : `${q.length} left`}</span>} onBack={exit} line={false} still actions={<BarButton icon="more" label="More" onClick={() => setMore(true)} />}>
@@ -188,6 +194,7 @@ function CrmNote({ t, bare }: { t: string; bare?: boolean }) {
   </>;
 }
 
+async function makeLead(x: Raw) { try { const r = isDemo() ? { lead_id: 4 } : await send('econtact_lead', { id: x.id }); x.lead_id = r.lead_id; tell(); dispatchEvent(new CustomEvent('v2lead', { detail: r.lead_id })); } catch (e) { toast((e as Error).message); } }
 // More for one person (js/04 eMore)
 function EMore({ c, listId, id, onClose }: { c: Calls; listId: number; id: number; onClose: () => void }) {
   const x = (D.rows[listId] || []).find(r => r.id === id); const l = c.el.find(y => y.id === listId) || {};

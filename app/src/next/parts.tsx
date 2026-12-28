@@ -25,6 +25,10 @@ export const roleRows = (now: string) => TYPES.map(([v, label]) => ({ v, label, 
 export type Chip = { label: string; dot: string };
 export const chipsOf = (l?: Lead): Chip[] => !l ? [] : [{ label: l.role, dot: roleDot(l.role) }, ...(l.send ? [{ label: l.send === 1 ? '1 home to send' : `${l.send} homes to send`, dot: tint('lead') }] : []), ...(l.tags || []).map(t => ({ label: t, dot: tint('win') }))];
 
+// the search icon that opens into a box: the same one, moving the same way, everywhere (Hayden, 29 Dec)
+export function FindBox({ label, value, onChange, px = 18 }: { label: string; value: string; onChange: (v: string) => void; px?: number }) {
+  return <label className="n-find" data-on={value ? '' : undefined} data-tip={label}><Icon name="search" px={px} /><input type="search" enterKeyHint="search" placeholder={label} aria-label={label} autoComplete="off" value={value} onChange={e => onChange(e.target.value)} onKeyDown={e => { if (e.key === 'Escape') { e.stopPropagation(); onChange(''); (e.target as HTMLInputElement).blur(); } }} /><button type="button" className="n-fx0" tabIndex={-1} aria-label="Close search" onMouseDown={e => e.preventDefault()} onClick={e => { e.preventDefault(); onChange(''); (document.activeElement as HTMLElement)?.blur?.(); }}><Icon name="x" px={16} /></button></label>; }
+
 // ---- lists ----
 export type RowD = { k: string; row?: string; back?: string; photo?: string; name: string; addr: string; chips: Chip[]; lead?: Lead; said?: ReactNode; sub?: ReactNode; subAt?: string; right?: ReactNode; on?: boolean; done?: boolean; open: (e?: React.MouseEvent) => void; call?: { label: string; icon?: string; text?: string; href?: string; go: (e: React.MouseEvent) => void } };
 export function Row({ d, store, all }: { d: RowD; store?: LeadStore; all?: string[] }) {
@@ -118,14 +122,15 @@ function TypeRow({ x, end }: { x: FactD; end: () => void }) { const t = x.type!,
 
 // ---- the house ----
 // photo: the picture we have of them when the home itself isn't linked, so the house never disappears
-export function House({ r, rooms, children, photo }: { photo?: string; r?: Raw | null; rooms: [string, number, string][]; children?: ReactNode }) {
+// ours: the listing's own photo, so no aerial credit
+export function House({ r, rooms, children, photo, ours }: { ours?: boolean; photo?: string; r?: Raw | null; rooms: [string, number, string][]; children?: ReactNode }) {
   const id = r?.property_id, [sv, setSv] = useState<{ url: string; date: string } | null>(null), [mode, setMode] = useState<'st' | 'ae'>('st'), [ok, setOk] = useState(true), [big, setBig] = useState(false), ae = (r ? aerialUrl(r, 800, 450) : undefined) || photo;
   useEffect(() => { let gone = false; setSv(null); setMode('st'); setOk(true); if (id) svGet(id).then(p => { if (!gone) setSv(p); }); return () => { gone = true; }; }, [id, photo]);
   const st = !!sv && mode === 'st', air = !!ae && ok, where = r?.street_address || 'the house', xs = r ? extraFacts(r) : [];
   return <div className="n-info"><div className="n-pic"><button aria-label={`Photo of ${where}, bigger`} disabled={!ae || !r} onClick={() => setBig(true)} />
       {air && <img src={ae} alt={`Aerial photo of ${where}`} style={{ pointerEvents: 'none', visibility: st ? 'hidden' : undefined }} onError={() => setOk(false)} />}{r?.lat != null && air && !st && <span style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}><LotLines r={r} w={800} h={450} /></span>}
       {st && <img src={sv!.url} alt={`Street photo of ${where}`} style={{ pointerEvents: 'none' }} onError={() => setSv(null)} />}{!st && !air && <Icon name="house" px={32} />}
-      {st ? <small>Google{sv!.date ? ' · ' + svDate(sv!.date) : ''}</small> : air && <small>Imagery © NSW Spatial Services</small>}
+      {st ? <small>Google{sv!.date ? ' · ' + svDate(sv!.date) : ''}</small> : air && !ours && <small>Imagery © NSW Spatial Services</small>}
       {sv && air && <button className="n-sw" aria-label={st ? 'Aerial photo' : 'Street photo'} data-tip={st ? 'Aerial' : 'Street'} onClick={() => setMode(st ? 'ae' : 'st')}><img src={st ? ae : sv.url} alt="" /></button>}</div>
     {(rooms.length > 0 || xs.length > 0) && <div className="n-rooms">{rooms.map(([i, n, l]) => <span key={i} aria-label={`${n} ${l === 'bath' ? 'baths' : l === 'car' ? 'cars' : 'beds'}`}><Icon name={i} px={18} />{n}</span>)}{xs.length > 0 && <div>{xs.map(([l, v, sub]) => <span key={l}><small>{l} </small>{v}{sub && <small> {sub}</small>}</span>)}</div>}</div>}
     <div className="n-below">{children}</div>

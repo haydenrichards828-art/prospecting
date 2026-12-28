@@ -62,3 +62,13 @@ Everything is in `app/src/next/pop.tsx`, `pop.css` and `cal.tsx`. Forms keep the
 - Then `tools/v2_colours.js`, `micro_check`, `snags`, `v2_phone`, `calls_requests`, `deal_requests`
 
 No page wide `:has()` in the css: Safari rechecks the page on every key.
+
+## Stock, open home lists and search (29 Dec)
+
+- Stock: the list matches every other list; a home opens as a page with its buyers in the middle and the house on the right. A buyer opened from it gets their whole page, and Back returns to the home. `tools/next_stock.js`
+- Open home lists are ordinary call lists now (`next/Buyers.tsx`): same rows, same Start calling in the top bar, same call page, list button and results along the bottom. `tools/next_buyers.js`
+- Every search icon is the one box (`FindBox`, `.n-find`): it slides open to the left, and an x sits exactly where the icon was, to clear and close it.
+- Two numbers: the buttons take a second line when they don't fit. They never run under the photo.
+- 24px under the last row of every list.
+- An Undo message at the bottom must never stop the number keys: checks for an open box use `[role=dialog]:not(.toast)`.
+

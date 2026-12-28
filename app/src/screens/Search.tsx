@@ -26,10 +26,10 @@ const cache = new Map<string, Res>();
 // the box in the top bar
 export function SearchBox({ q, setQ, next }: { q: string; setQ: (v: string) => void; next?: boolean }) {
   const ref = useRef<HTMLInputElement>(null);
-  useEffect(() => { const f = (e: KeyboardEvent) => { if (e.key === '/' && !/INPUT|TEXTAREA|SELECT/.test((document.activeElement as HTMLElement)?.tagName || '') && !document.querySelector('[role=dialog]')) { e.preventDefault(); ref.current?.focus(); } };
+  useEffect(() => { const f = (e: KeyboardEvent) => { if (e.key === '/' && !/INPUT|TEXTAREA|SELECT/.test((document.activeElement as HTMLElement)?.tagName || '') && !document.querySelector('[role=dialog]:not(.toast)')) { e.preventDefault(); ref.current?.focus(); } };
     addEventListener('keydown', f); return () => removeEventListener('keydown', f); }, []);
   return <label {...(next ? { className: 'n-find', 'data-on': q ? '' : undefined, 'data-tip': 'Search everything' } : stylex.props(s.box))}><Icon name="search" px={next ? 18 : 14} /><input ref={ref} type="search" placeholder="Search everything" aria-label="Search everything" autoComplete="off" value={q}
-    onFocus={() => checkBook()} onChange={e => setQ(e.target.value)} onKeyDown={e => { if (e.key === 'Escape') { setQ(''); (e.target as HTMLInputElement).blur(); } }} {...(next ? {} : stylex.props(s.in))} /></label>;
+    onFocus={() => checkBook()} onChange={e => setQ(e.target.value)} onKeyDown={e => { if (e.key === 'Escape') { setQ(''); (e.target as HTMLInputElement).blur(); } }} {...(next ? {} : stylex.props(s.in))} />{next && <button type="button" className="n-fx0" tabIndex={-1} aria-label="Close search" onMouseDown={e => e.preventDefault()} onClick={e => { e.preventDefault(); setQ(''); (document.activeElement as HTMLElement)?.blur?.(); }}><Icon name="x" px={16} /></button>}</label>;
 }
 
 export function SearchResults({ q, store, onLead, onListing, onTask }: { q: string; store: LeadStore; onLead: (id: number) => void; onListing: (id: number) => void; onTask: (flow: number, step: string) => void }) {
