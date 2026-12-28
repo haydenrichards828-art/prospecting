@@ -1,6 +1,6 @@
 # The new screens (28 Dec 2026)
 
-Calls, Leads, Appraisals, Listings, Sold, Lost, the Board and the person page, in the look Hayden shaped over 73 versions of a test page on 27 and 28 Dec. On when `dp_look` is `new` (Settings, New screens, or `?look=new`). Code is in `app/src/next/`. The old screens stay until he says so.
+Calls, Leads, Appraisals, Listings, Sold, Lost, the Board and the person page, in the look Hayden shaped over 73 versions of a test page on 27 and 28 Dec. On for everyone since 28 Dec; off only when `dp_look` is `old` (Settings, New screens, or `?look=old`). Code is in `app/src/next/`. The old screens stay behind that switch until he says so. `tools/with_server.js` opens the old look for the older checks; `LOOK=new` in front of one runs it on the new look.
 
 ## Where things live
 | File | What |
