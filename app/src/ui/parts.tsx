@@ -131,7 +131,7 @@ const f = stylex.create({
   mt: { display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: space.s3, height: '88px', borderWidth: 0, backgroundColor: { default: color.raised, ':hover': color.raised2 }, color: color.text1, fontFamily: 'inherit', fontSize: size.sm, fontWeight: 600, cursor: 'pointer', textAlign: 'center' },
 });
 
-export function Frame({ side, title, children, panel, actions, sub, onBack, onAdd, addLabel = 'Add a person', search, bottom, searching, lead, scene = '' }: { scene?: string; side: ReactNode; title: string; children: ReactNode; panel?: ReactNode; actions?: ReactNode; sub?: ReactNode; lead?: ReactNode; onBack?: () => void; onAdd?: () => void; addLabel?: string; search?: ReactNode; bottom?: ReactNode; searching?: boolean }) {
+export function Frame({ side, title, children, panel, actions, sub, onBack, onAdd, addLabel = 'Add a person', search, bottom, searching, lead, scene = '', bar }: { bar?: (search: ReactNode) => ReactNode; scene?: string; side: ReactNode; title: string; children: ReactNode; panel?: ReactNode; actions?: ReactNode; sub?: ReactNode; lead?: ReactNode; onBack?: () => void; onAdd?: () => void; addLabel?: string; search?: ReactNode; bottom?: ReactNode; searching?: boolean }) {
   const narrow = useNarrow(), [find, setFind] = useState(false), open = find || !!searching, was = useRef(title);
   if (was.current !== title) { was.current = title; pageChanged(); }   // a panel that comes or goes with the page doesn't slide
   const [mini, setMiniS] = useState(() => { try { return localStorage.getItem('dp_mini') === '1'; } catch { return false; } });
@@ -152,18 +152,19 @@ export function Frame({ side, title, children, panel, actions, sub, onBack, onAd
   const shut = () => { setFind(false); (document.activeElement as HTMLElement)?.blur(); dispatchEvent(new Event('v2clearsearch')); };
   useLayer(narrow && open, shut);   // the phone's back leaves the search
   // focused in the same tap (flushSync), or an iPhone won't bring the keyboard up
+  const openFind = () => { flushSync(() => setFind(true)); (document.querySelector('input[aria-label="Search everything"]') as HTMLInputElement | null)?.focus(); };
   if (narrow) { return <div {...stylex.props(f.appN)}>
       <main {...stylex.props(f.main, f.mainN)}>
-        <header {...stylex.props(f.headN, !!onBack && !open && f.headBack, (!sub || open) && f.headLine)}>
+        {bar && !open ? <header>{bar(<BarButton icon="search" label="Search everything" onClick={openFind} />)}</header> : <header {...stylex.props(f.headN, !!onBack && !open && f.headBack, (!sub || open) && f.headLine)}>
           {open ? <><div {...stylex.props(f.findN)}>{search}</div><button {...stylex.props(f.cancel)} onClick={shut}>Cancel</button></>
             : <>{onBack && <button {...stylex.props(f.backN)} aria-label={'Back: ' + title} onClick={onBack}><Icon name="back" px={22} /></button>}<h1 {...stylex.props(f.titleN)}>{title}</h1>{actions}
               <BarButton icon="search" label="Search everything" onClick={() => { flushSync(() => setFind(true)); (document.querySelector('input[aria-label="Search everything"]') as HTMLInputElement | null)?.focus(); }} />
               {onAdd && <BarButton icon="plus" px={22} label={addLabel} onClick={onAdd} />}</>}
-        </header>
-        {sub && !open && <div {...stylex.props(f.subN)}>{sub}</div>}
+        </header>}
+        {sub && !open && !bar && <div {...stylex.props(f.subN)}>{sub}</div>}
         <div ref={kept} {...stylex.props(f.body)}>{children}</div></main>
       {bottom}{panel}</div>; }
-  const head = <header {...stylex.props(f.head)}>{lead}{onBack ? <h1 {...stylex.props(f.title)}><Back onClick={onBack} label={'Back: ' + title}>{title}</Back></h1> : <h1 {...stylex.props(f.title)}>{title}</h1>}
+  const head = bar ? <header>{bar(search)}</header> : <header {...stylex.props(f.head)}>{lead}{onBack ? <h1 {...stylex.props(f.title)}><Back onClick={onBack} label={'Back: ' + title}>{title}</Back></h1> : <h1 {...stylex.props(f.title)}>{title}</h1>}
       {actions}{search || <div {...stylex.props(f.search)}><Icon name="search" px={14} />Search everything</div>}
       <button {...stylex.props(f.addBtn)} aria-label={addLabel} data-tip={addLabel} onClick={onAdd}><Icon name="plus" /></button></header>;
   return <div {...stylex.props(f.app)}>

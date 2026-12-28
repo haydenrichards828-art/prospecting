@@ -50,9 +50,14 @@ export function makeTheme({ base, accent, contrast }: ThemeInput, meaning: Recor
      surface: at(5.5), hover: at(8.5), raised: at(12.5), raised2: at(17), raised3: at(21.5), line: at(14, 0.8), lineStrong: at(20, 0.8),   // clearer lines (Hayden, 14 Dec): rows a step further from the page so the gaps between them show, and borders brighter
     text1: txt(95), text2: txt(74), text3: txt(62), text4: txt(50), onColour: '#ffffff', shade: 'rgba(0,0,0,0.5)',   // grey words lifted for reading on the page (Hayden, 14 Dec); faint words still pass 3:1. (14 Dec evening: onColour and shade had slipped into this comment, so white words on coloured buttons and the dim behind pop ups were missing)
     accent: acc(0), accentHover: acc(6),
+    // the new screens' four steps above the page (28 Dec, Hayden's picks on the call screen): rows and panels, headings and
+    // buttons, chips and edges, the lines between rows
+    n1: at(5), n2: at(10.2), n3: at(15.7), n4: at(21.6),
      accentText: light(accent), accentSoft: '#232844', selected: '#232844', selectedText: '#ffffff',   /* the open row: the main blue at about a third over the board, so it stays blue, not violet (Hayden, 14 Dec) */   // selected tabs and rows: a true soft blue, as in the old version (Hayden, 11 Dec: blue, not violet)
   };
-  for (const [n, h] of Object.entries(meaning)) { t[n] = h; t[n + 'Text'] = light(h); }
+  for (const [n, h] of Object.entries(meaning)) { t[n] = h; t[n + 'Text'] = light(h);
+    // result buttons at rest (28 Dec, Hayden picked 2): the colour turned right down, its words and icon light; full colour when used
+    const hue = okl(h)!.h, soft = (l: number, c: number) => formatHex(clampChroma({ mode: 'oklch', l, c, h: hue }, 'oklch')); t[n + 'Soft'] = soft(0.31, 0.062); t[n + 'On'] = soft(0.94, 0.03); t[n + 'Ic'] = soft(0.82, 0.11); }
   return t;
 }
 

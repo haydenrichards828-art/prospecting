@@ -45,7 +45,9 @@ export const dayKey = (n: number) => { const d = new Date(Date.now() + n * 864e5
 // Tags the Linear way (Hayden, 13 Dec): type to find or add, a tick beside each tag, each with its coloured dot. Ticking
 // and unticking saves straight away and the list stays open; Remove all tags clears them. Enter ticks the highlighted one,
 // or adds a new tag with what you typed; arrow keys move.
-export function TagPicker({ at, have, all, onSet, onClose }: { at: HTMLElement; have: string[]; all: string[]; onSet: (tags: string[]) => void; onClose: () => void }) {
+// roles (28 Dec): on the new screens the kind of person sits at the top of the same list, one at a time
+export function TagPicker({ at, have, all, onSet, onClose, roles, onRole }: { at: HTMLElement; have: string[]; all: string[]; onSet: (tags: string[]) => void; onClose: () => void; roles?: { v: string; label: string; dot: string; on: boolean }[]; onRole?: (v: string) => void }) {
+  const [role, setRole] = useState(roles?.find(r => r.on)?.v || '');
   const [v, setV] = useState(''), [sel, setSel] = useState<string[]>(have), [hi, setHi] = useState(0), i = useRef<HTMLInputElement>(null);
   // 15 Dec (Linear's label picker): the order is fixed while it is open, so ticking or unticking never moves a tag from
   // under the pointer; the ticked ones sit together at the top the next time it opens
@@ -54,15 +56,16 @@ export function TagPicker({ at, have, all, onSet, onClose }: { at: HTMLElement; 
   const q = v.trim().toLowerCase(), has = (t: string) => sel.some(x => x.toLowerCase() === t.toLowerCase());
   const seen = new Set<string>(), list = [...first, ...sel.filter(x => !known.has(x.toLowerCase())), ...all0].filter(t => { const k = t.toLowerCase(); if (seen.has(k)) return false; seen.add(k); return !q || k.includes(q); });
   const clean = v.trim().replace(/\s+/g, ' ').slice(0, 30), canAdd = !!clean && !seen.has(clean.toLowerCase());
-  const rows: { t: string; add?: boolean }[] = [...list.slice(0, 40).map(t => ({ t })), ...(canAdd ? [{ t: clean, add: true }] : [])];
+  const rl = (roles || []).filter(r => !q || r.label.toLowerCase().includes(q)), rows: { t: string; add?: boolean; role?: { v: string; dot: string } }[] = [...rl.map(r => ({ t: r.label, role: r })), ...list.slice(0, 40).map(t => ({ t })), ...(canAdd ? [{ t: clean, add: true }] : [])];
   const put = (n: string[]) => { setSel(n); onSet(n); };
+  const press = (r: { t: string; role?: { v: string } }) => { if (r.role) { if (role !== r.role.v) { setRole(r.role.v); onRole?.(r.role.v); } } else flip(r.t); };
   const flip = (t: string) => { if (has(t)) put(sel.filter(x => x.toLowerCase() !== t.toLowerCase())); else if (sel.length < 12) { put([...sel, t]); setV(''); } };
   return <Pop at={at} onClose={onClose} label="Tags">
     <input ref={i} {...stylex.props(s.box)} value={v} maxLength={30} placeholder="Change or add tags" aria-label="Change or add tags" onChange={e => { setV(e.target.value); setHi(0); }}
       onKeyDown={e => { if (e.key === 'ArrowDown') { e.preventDefault(); setHi(h => Math.min(rows.length - 1, h + 1)); } else if (e.key === 'ArrowUp') { e.preventDefault(); setHi(h => Math.max(0, h - 1)); }
-        else if (e.key === 'Enter') { e.preventDefault(); const r = rows[hi]; if (r) flip(r.t); } }} />
-    <div {...stylex.props(s.tl)} role="listbox" aria-multiselectable="true">{rows.map((r, n) => <button key={r.t + (r.add ? '+' : '')} role="option" aria-selected={!r.add && has(r.t)} onMouseEnter={() => setHi(n)} onClick={() => flip(r.t)} {...stylex.props(s.tr, n === hi && s.trOn)}>
-      {r.add ? <><Icon name="plus" px={14} /><span>Add tag <b>{r.t}</b></span></> : <><span {...stylex.props(s.ck, has(r.t) && s.ckOn)}>{has(r.t) && <Icon name="check" px={14} />}</span><i {...stylex.props(s.tdot)} /><span {...stylex.props(s.tn)}>{r.t}</span></>}
+        else if (e.key === 'Enter') { e.preventDefault(); const r = rows[hi]; if (r) press(r); } }} />
+    <div {...stylex.props(s.tl)} role="listbox" aria-multiselectable="true">{rows.map((r, n) => <button key={(r.role ? '@' : '') + r.t + (r.add ? '+' : '')} role="option" aria-selected={r.role ? role === r.role.v : !r.add && has(r.t)} onMouseEnter={() => setHi(n)} onClick={() => press(r)} {...stylex.props(s.tr, n === hi && s.trOn)}>
+      {r.role ? <><span {...stylex.props(s.ck, role === r.role.v && s.ckOn)}>{role === r.role.v && <Icon name="check" px={14} />}</span><i {...stylex.props(s.tdot)} style={{ backgroundColor: r.role.dot }} /><span {...stylex.props(s.tn)}>{r.t}</span></> : r.add ? <><Icon name="plus" px={14} /><span>Add tag <b>{r.t}</b></span></> : <><span {...stylex.props(s.ck, has(r.t) && s.ckOn)}>{has(r.t) && <Icon name="check" px={14} />}</span><i {...stylex.props(s.tdot)} /><span {...stylex.props(s.tn)}>{r.t}</span></>}
     </button>)}{!rows.length && <span {...stylex.props(s.none)}>No tags yet. Type one to add it.</span>}</div>
     {!q && (first.length > 0 || sel.length > 0) && <button {...stylex.props(s.tr, !sel.length && s.trOff)} disabled={!sel.length} onClick={() => put([])}><Icon name="x" px={14} /><span>Remove all tags</span></button>}
   </Pop>;

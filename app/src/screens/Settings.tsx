@@ -2,6 +2,7 @@
 // it is, grouped rows with a small dark tile and a coloured icon, the value and a chevron on the right. One column, as
 // now (Hayden, 13 Dec: "no one column"), so Settings scrolls like the Leads list. Integrations opens its own page
 // (screens/Integrations.tsx) and Import a file its sheet (import/ImportFile.tsx).
+import { setNext, useNext } from '../next/look';
 import { cachedRead, readNow } from '../reads';
 import { wipe } from '../sync';
 
@@ -52,6 +53,7 @@ export function SettingsScreen({ onGo }: { onGo: (to: 'booked' | 'scheduled') =>
   useEffect(() => onInt(() => setInt(INT.x)), []);
   const s: Raw = { ...(c.ov?.settings || {}), ...(ov?.settings || {}) };   // today's summary has only some settings; the overview has them all
   const pend = ((ov?.versions || []) as Raw[]).filter(v => !v.approved)[0];
+  const next = useNext();
   const flip = () => { const v = !ad; setAd(v); try { localStorage.setItem('dp_autodial', v ? '1' : '0'); } catch { /* private */ } toast(v ? 'Auto dial is on' : 'Auto dial is off'); };
   const regen = async () => { if (!(await ask("Rebuild today's list now? It takes about a minute.", 'Rebuild'))) return; toast('Building list');
     try { const r = isDemo() ? { rows: 0 } : await send('regenerate', {}); toast(r.rows >= 0 ? `List rebuilt (${r.rows} new)` : 'Build failed, see Insights'); refreshCalls(); } catch (e) { toast((e as Error).message); } };
@@ -97,6 +99,7 @@ export function SettingsScreen({ onGo }: { onGo: (to: 'booked' | 'scheduled') =>
         <Sec title="Integrations"><Row hue="done" icon="send" label="Integrations" value={intOn} onClick={() => setPg('int')} /></Sec>
         <Sec title="App">
           <Row hue="accent" icon="eye" label="Colours" onClick={() => dispatchEvent(new Event('v2colours'))} />
+          <Row hue="accent" icon="board" label="New screens" on={next} onClick={() => { setNext(!next); toast(next ? 'Back to the old screens' : 'New screens are on'); }} />
           <Row hue="grey" icon="back" label="Old version" onClick={() => { location.href = '../index.html?old=1' + (isDemo() ? '#demo' : ''); }} /></Sec>
         <Sec title="Data">
           <Row hue="warn" icon="plus" label="Import a file" onClick={() => setOpen('import')} />

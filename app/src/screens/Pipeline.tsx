@@ -15,11 +15,16 @@ import { DealBlock, PLAB } from '../ui/deal';
 import { TimeWheel } from '../ui/wheel';
 import { openAdd } from '../ui/addperson';
 import { openText } from '../ui/textsheet';
-import { isDemo, send, toast, type LeadStore, type Raw } from '../live';
+import { aerial, isDemo, send, toast, type LeadStore, type Raw } from '../live';
 import { usePipe, loadPipe, patchPipe, apptTxt, pName, ptab, apprCard, apprNoResult, sydInput, money2, PST } from '../pipe';
 import { fmtPh, telOf } from '../calls/logic';
 import { byDay } from '../sold';
 import type { Pick } from './Board';
+import { useHome } from './PersonPage';
+import { NextDeal, tel1 } from '../next/Person';
+import { Groups, chipsOf, roleDot, shortAddr, type RowD } from '../next/parts';
+import { dealFits, useF } from '../next/filter';
+import { useNext } from '../next/look';
 
 const TZ = 'Australia/Sydney', syd = (d: string | number | Date) => new Date(d).toLocaleDateString('en-CA', { timeZone: TZ });
 const day = (d?: string | Date) => d ? new Date(d).toLocaleDateString('en-AU', { timeZone: TZ, weekday: 'short', day: 'numeric', month: 'short' }).replace(',', '') : '';
@@ -39,18 +44,29 @@ function nextOf(x: Raw): [string, string, '' | 'od' | 'td' | 'q'] { const b = bu
   return [PST[x.stage] ? PST[x.stage][1] : x.stage, day(x[PST[x.stage]?.[2]] || x.updated_at), '']; }
 
 // the list in the order it shows, for the person page's 3 of 12 and J and K (17 Dec)
-export const pipeGroup = (x: Raw) => x.stage === 'sold' ? undefined : GN[bucket(x)][0];
-export function pipeOrder(all: Raw[], stage: string): Raw[] { const list = all.filter(x => ptab(x.stage) === stage);
+export const isLost = (x: Raw) => ptab(x.stage) === 'lost' || x.stage === 'withdrawn', lostAt = (x: Raw) => x[PST[x.stage]?.[2]] || x.updated_at || '';
+export const pipeGroup = (x: Raw) => x.stage === 'sold' || isLost(x) ? undefined : GN[bucket(x)][0];
+export function pipeOrder(all: Raw[], stage: string): Raw[] { const list = all.filter(x => stage === 'lost' ? isLost(x) : ptab(x.stage) === stage);
+  if (stage === 'lost') return list.slice().sort((a, b) => String(lostAt(b)).localeCompare(String(lostAt(a))));
   if (stage === 'sold') return list.slice().sort(byDay);
   return GN.flatMap((_, i) => list.filter(x => bucket(x) === i).sort((a, b) => +(dueOf(a) || 0) - +(dueOf(b) || 0))); }
-export function PipelineList({ stage, store, pick, setPick }: { stage: 'appraisal' | 'listed'; store: LeadStore; pick: Pick; setPick: (p: Pick) => void }) {
+export function PipelineList({ stage, store, pick, setPick }: { stage: 'appraisal' | 'listed' | 'lost'; store: LeadStore; pick: Pick; setPick: (p: Pick) => void }) {
   const [shut, setShut] = useStay<Record<string, boolean>>('pipe:shut', {}), narrow = useNarrow();
-  const pipe = usePipe(), list = pipe.filter(x => ptab(x.stage) === stage);
+  const pipe = usePipe(), next = useNext(), list = pipe.filter(x => stage === 'lost' ? isLost(x) : ptab(x.stage) === stage);
+  useF();
   const open = (x: Raw) => { const all = store.all(), who = (x.lead_id && all.find(l => l.id === x.lead_id)) || all.find(l => l.property_id === x.property_id) || (x.lead_id && store.more.find(l => l.id === x.lead_id));
     setPick(who ? { lead: who.id, deal: x.property_id } : { deal: x.property_id }); };
   // 17 Dec: nobody opens by themselves any more; on a computer a person fills the screen (PersonPage), so the list shows first
-  if (!list.length) return stage === 'appraisal' ? <Empty line="No appraisals yet" action="Start calling" onClick={() => window.dispatchEvent(new CustomEvent('v2tab', { detail: 'calls' }))} />
+  if (!list.length && stage !== 'lost') return stage === 'appraisal' ? <Empty line="No appraisals yet" action="Start calling" onClick={() => window.dispatchEvent(new CustomEvent('v2tab', { detail: 'calls' }))} />
     : <Empty line="No listings yet" action="Add" onClick={() => openAdd({ kind: stage })} />;
+  if (stage === 'lost' && !list.length) return <Empty line="Nobody lost" action="Leads" onClick={() => window.dispatchEvent(new CustomEvent('v2tab', { detail: 'leads' }))} />;
+  if (next) { const all = store.all(), ppl = [...(store.data || []), ...store.more], who = (x: Raw) => { const w = (x.lead_id && all.find(l => l.id === x.lead_id)) || all.find(l => l.property_id === x.property_id); return ppl.find(l => l.id === (w ? w.id : x.lead_id)); };
+    const mk = (x: Raw): RowD => { const w = who(x), [nx, nw] = nextOf(x), tel = tel1((w && (store.raw(w.id)?.phone as string)) || w?.phone || x.lead_phone || x.phone), spoke = w?.spoke, nk = pName(x) || 'Owner unknown';
+      const what = stage === 'lost' ? '' : stage === 'listed' ? '' : nx === 'Appraisal' && nw ? 'Appraisal ' + nw : nx === 'Set a time' || nx === 'Add the result' ? nx : '', at = lostAt(x);
+      return { k: 'd' + x.property_id, row: `deal-${x.property_id}${x.lead_id ? ' lead-' + x.lead_id : ''}`, photo: aerial(x), name: nk, addr: [x.street_address && shortAddr(x.street_address), x.suburb].filter(Boolean).join(', '), chips: w ? chipsOf(w) : x.demo ? [{ label: 'Seller', dot: roleDot('Seller') }] : [], lead: w, said: w?.note && w.note !== 'No notes yet' ? w.note : x.notes || undefined, sub: [what, spoke].filter(Boolean).join(' · ') || undefined, subAt: w?.spokeAt,
+        right: stage === 'lost' ? <><b>{PLAB[x.stage] || x.stage}</b><span>{at ? day(at) : ''}</span></> : undefined, on: pick.deal === x.property_id, open: () => open(x), call: tel ? { label: `Call ${nk}`, href: 'tel:' + tel, go: () => open(x) } : undefined }; };
+    const fits = list.filter(x => dealFits(stage, x, who(x)));
+    return <div className="n n-list">{!fits.length ? <p className="n-none">Nobody fits that filter</p> : <Groups k={stage + ':'} store={store} groups={stage === 'lost' ? [{ name: 'Lost', plain: true, rows: pipeOrder(fits, 'lost').map(mk) }] : GN.map(([g], i) => ({ name: g, rows: fits.filter(x => bucket(x) === i).sort((a, b) => +(dueOf(a) || 0) - +(dueOf(b) || 0)).map(mk) }))} />}</div>; }
   const hasNote = list.some(x => x.notes), cols = hasNote ? undefined : p.noNote;
   const what = stage === 'appraisal' ? 'Appraisal' : 'Listing';
   const row = (x: Raw) => { const [nx, nw, nc] = nextOf(x), b = bucket(x), on = pick.deal === x.property_id;
@@ -83,6 +99,11 @@ export function DealPanel({ x, store, onClose, onLead, page }: { x: Raw; store: 
     toast(`${name} deleted`, { label: 'Undo', run: async () => { try { await send('restore_trash', { id: r.trash_id }); loadPipe(); store.refresh(); animateIn(keys); toast('Brought back'); } catch (e) { toast("Couldn't bring it back. " + (e as Error).message); } } }); }
   async function setAppt(v: string | null) { setWheel(null); if (!v) return; const prev = x.appt_at; patchPipe(x.property_id, { appt_at: v });
     try { if (!isDemo()) await send('set_appt', { property_id: x.property_id, appt_at: v }); toast('Appraisal time saved'); } catch (e) { patchPipe(x.property_id, { appt_at: prev }); toast("Couldn't save that. " + (e as Error).message); } }
+  const does = (v: string) => { if (v === 'text') openText({ name: pName(x) || '', phone: x.lead_phone || x.phone || '', property_id: x.property_id, lead_id: x.lead_id || null }); else if (v === 'lead') makeLead(); else del(); };
+  const next = useNext(), home = useHome(next && (page || narrow) ? x.property_id : null, x);
+  if (next && (page || narrow)) { const inner = <><DealBlock x={x} onBook={setWheel} render={d => <NextDeal x={x} d={d} name={name} phone={ph} home={home} menu={[{ v: 'text', label: 'Text them' }, { v: 'lead', label: 'Make a lead' }, { v: 'del', label: 'Delete' }]} onMenu={does} />} />
+      {wheel && <TimeWheel at={wheel} title="Appraisal time" iso={x.appt_at} label="Save" onClose={() => setWheel(null)} onGo={v => setAppt(v)} onSkip={() => setWheel(null)} />}{askNode}</>;
+    return page ? inner : <Panel onClose={onClose} label={name}>{inner}</Panel>; }
   const body = <>
     <PanelTop noClose={page} name={name} role="Seller" status={PLAB[x.stage] || x.stage} statusColor="var(--p-text3)" address={[x.street_address, x.suburb].filter(Boolean).join(', ')} spoke={x.value_est ? 'Worth ' + money2(+x.value_est) : ''} phone={ph ? fmtPh(ph) : ''} onClose={onClose}
       tools={<>{!page && !narrow && <ToolButton icon={full ? 'shrink' : 'grow'} label={full ? 'Make smaller' : 'Full screen'} menu={false} onClick={toggleFull} />}<ToolButton icon="more" label="More" onClick={setMore} /></>} />
@@ -90,7 +111,7 @@ export function DealPanel({ x, store, onClose, onLead, page }: { x: Raw; store: 
     <LeadTasks address={[x.street_address, x.suburb].filter(Boolean).join(', ')} property_id={x.property_id ?? null} />
     {/* the Person buttons moved into the ⋯ menu at the top, like a lead's panel (Hayden, 14 Dec) */}
     {more && <Menu at={more} items={[{ v: 'text', label: 'Text them' }, { v: 'lead', label: 'Make a lead' }, { v: 'del', label: 'Delete' }]} onClose={() => setMore(null)}
-      onPick={v => { setMore(null); if (v === 'text') openText({ name: pName(x) || '', phone: x.lead_phone || x.phone || '', property_id: x.property_id, lead_id: x.lead_id || null }); else if (v === 'lead') makeLead(); else del(); }} />}
+      onPick={v => { setMore(null); does(v); }} />}
     {wheel && <TimeWheel at={wheel} title="Appraisal time" iso={x.appt_at} label="Save" onClose={() => setWheel(null)} onGo={v => setAppt(v)} onSkip={() => setWheel(null)} />}
     {askNode}
   </>;

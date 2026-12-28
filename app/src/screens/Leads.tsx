@@ -33,7 +33,10 @@ import { TagPicker } from '../ui/pickers';
 import { TimeWheel } from '../ui/wheel';
 import { usePipe, loadPipe, appr, sydToISO, apprNoResult } from '../pipe';
 import { upload, usable, waiting, links, bare, born, same, type NoteFile } from '../notefiles';
-import { DealBlock, ON_DEAL } from '../ui/deal';
+import { DealBlock, ON_DEAL, type DealParts } from '../ui/deal';
+import { NextPerson, tel1 } from '../next/Person';
+import { isNext, useNext } from '../next/look';
+import { Groups, LeadTags, chipsOf, shortAddr, type RowD } from '../next/parts';
 import { openText, openRefer } from '../ui/textsheet';
 
 import { send } from '../live';
@@ -65,7 +68,7 @@ export function LeadPanel({ l, store, onClose: close, ctx, onOpen, page }: { l: 
   useEffect(() => { setDupes([]); if (isDemo()) return; let gone = false; send('dupes', { id: l.id }, { fn: 'integrations' }).then(x => { if (!gone) setDupes(x.rows || []); }).catch(() => {}); return () => { gone = true; }; }, [l.id]);
   async function merge(b: Raw) { if (!(await ask(`Merge ${b.name || 'them'} into this person?`, 'Merge'))) return;
     try { const r = await send('merge', { a: l.id, b: b.id }, { fn: 'integrations' }); setDupes([]); store?.refresh(); if (r.id && r.id !== l.id) onOpen?.(r.id); toast('Merged'); } catch (e) { toast("Couldn't merge. " + (e as Error).message); } }
-  const full = usePanelSize().full, narrow = useNarrow();
+  const full = usePanelSize().full, narrow = useNarrow(), next = useNext();
   const allTags = [...new Set((store?.data || []).flatMap(x => x.tags || []))].sort((a, b) => a.localeCompare(b));
   const [menu, setMenu] = useState<{ at: HTMLElement; kind: 'stage' | 'pass' | 'role' | 'fu' | 'tag' | 'appt' } | null>(null);
   const [editing, setEditing] = useState(false), [draft, setDraft] = useState<Det | null>(null);
@@ -106,6 +109,12 @@ export function LeadPanel({ l, store, onClose: close, ctx, onOpen, page }: { l: 
       if (isDemo()) { store?.change(l.id, 'x', {}, { demo: demoNotes([n, ...(l.notes || []).filter(x => x.id !== n.id)]) }); return; }
       try { await send('add_note', { lead_id: l.id, body: r.body || '', at: r.at || r.created_at, files: (r.files || []).map(({ path, name, type }: Raw) => ({ path, name, type })) }); store?.refresh(); toast('Note back'); }
       catch (e) { toast("Couldn't bring it back. " + (e as Error).message); } } }); }
+  // rang and nobody picked up: kept as a note, without counting as speaking to them (the notes function leaves last spoke alone)
+  async function noAnswer(more: string) { const body = 'No answer' + (more ? '. ' + more : ''), ok = await store?.change(l.id, 'add_note', { lead_id: l.id, body, files: [] }, { raw: { notes: [{ at: now(), body }, ...rawNotes()] }, demo: demoNotes([{ id: -Date.now(), at: 'Today', body }, ...(l.notes || [])]) }, true);
+    if (ok && !isDemo()) store?.refresh(); if (ok) toast('No answer', { label: 'Undo', run: async () => { const n: Raw | undefined = isDemo() ? undefined : rawNotes().find(x => x.id != null && String(x.body || '').trim() === body); if (isDemo()) { store?.change(l.id, 'x', {}, { demo: demoNotes(l.notes || []) }); return; } if (!n) return toast("That one can't be undone"); store?.change(l.id, 'delete_lead_note', { id: n.id, lead_id: l.id }, { raw: { notes: rawNotes().filter(x => x.id !== n.id) } }, true); } }); return !!ok; }
+  // not ready, with the day to try again: one save, one Undo
+  async function notReady(day: string | null) { const was = { status: r1.status || 'Lead', follow_up: (r1.follow_up as string) || null }, put = (f: Raw, stage?: string, fu?: string) => store?.change(l.id, 'save_lead', { id: l.id, lead: f }, { raw: f, demo: { stage, followUp: fu } }, true);
+    if (await put({ status: 'Not Ready', follow_up: day }, 'Not Ready', fuTxt(day))) toast('Not ready' + (day ? '. Follow up ' + fuTxt(day) : ''), { label: 'Undo', run: () => { put(was, l.stage, l.followUp); } }); }
   // photos and files on notes (js/73-note-files.js): links last a day, so they're fetched each time a lead opens
   const [urls, setUrls] = useState<Record<string, string>>({}), [going, setGoing] = useState<Going[]>([]);
   const hasFiles = (l.notes || []).some(n => n.files?.length);
@@ -256,12 +265,28 @@ export function LeadPanel({ l, store, onClose: close, ctx, onOpen, page }: { l: 
   const noteList = (): Note[] => { const mine = going.filter(g => g.lead === l.id), add = (n: Note) => { const g = mine.filter(x => x.n && x.n.id === n.id); return g.length ? { ...n, files: [...(n.files || []), ...g.flatMap(x => x.files)] } : n; };
     return [...mine.filter(g => !g.n).map(g => ({ at: 'Today', iso: now(), body: g.body, files: g.files })), ...(l.notes || []).map(add)]; };
   // the person page's History: their calls and the office's notes from the home, with their notes (17 Dec)
-  const home = useHome(page || narrow ? (pid ?? (isDemo() ? 900 + l.id : null)) : null, { street_address: l.address, suburb: l.suburb }), [hk, setHk] = useHistKind(), histSlot = useContext(HistSlot);
+  const home = useHome(page || narrow ? (pid ?? (next && deal ? deal.property_id : null) ?? (isDemo() ? 900 + l.id : null)) : null, { street_address: l.address, suburb: l.suburb }), [hk, setHk] = useHistKind(), histSlot = useContext(HistSlot);
   const histSec = <Section title="History" aside={<HistFilter k={hk} set={setHk} />}>
         <NotesPanel k={'note:' + l.id} top notes={hk === 'all' || hk === 'notes' ? noteList() : []} extra={[...(hk === 'all' || hk === 'calls' ? callExtras(home) : []), ...(hk === 'all' || hk === 'sales' ? saleExtras(home) : [])]} urls={urls} onAdd={addNote} onEdit={editNote} onDelete={deleteNote} onFiles={addFiles} onRemoveFile={removeFile} /></Section>;
   // phones (25 Dec): the computer's panels one at a time behind a joined bar, the same bar as a call
   const deadl = dealOn && !!deal, panes = [{ v: 'me', label: 'Person' }, ...(deadl ? [{ v: 'deal', label: deal!.stage === 'appraisal' ? 'Appraisal' : deal!.stage === 'sold' ? 'Sale' : 'Listing' }] : []), ...(matchPage ? [{ v: 'match', label: 'Matches' }] : []), ...(home ? [{ v: 'house', label: 'House' }] : []), { v: 'hist', label: 'History' }] as { v: Pane; label: string }[];
   const at0 = pane || (deadl && ctx === deal!.property_id ? 'deal' : 'me'), at = panes.some(x => x.v === at0) ? at0 : 'me';
+  const menus = <>
+    {menu?.kind === 'fu' && <TimeWheel at={menu.at} title="Follow up" auto iso={fuDay && fuTime ? sydToISO(`${fuDay}T${fuTime.slice(0, 5)}`) : undefined} day={fuDay && !fuTime ? fuDay : undefined}
+      onClose={() => setMenu(null)} onGo={v => setFollowUp(v.slice(0, 10), v.slice(11, 16))} />}
+    {menu?.kind === 'appt' && <TimeWheel at={menu.at} title={`Appraisal with ${l.name.split(/\s*(?:&| and )\s*/)[0].split(' ')[0]}`} iso={deal?.appt_at} onClose={() => setMenu(null)} onGo={book} onSkip={() => book(null)} />}
+    {menu?.kind === 'tag' && (next && store ? <LeadTags at={menu.at} l={l} store={store} all={allTags} onClose={() => setMenu(null)} /> : <TagPicker at={menu.at} have={tagsNow()} all={allTags} onClose={() => setMenu(null)} onSet={tags => { saveTags(tags); }} />)}
+    {menu?.kind === 'role' && <Menu at={menu.at} onClose={() => setMenu(null)} onPick={setRole} items={TYPES.map(([v, label]) => ({ v, label, on: label === l.role }))} />}
+    {menu && (menu.kind === 'stage' || menu.kind === 'pass') && <Menu at={menu.at} onClose={() => setMenu(null)} onPick={menu.kind === 'stage' ? pickStage : pass}
+      items={menu.kind === 'stage' ? STAGES.map(([v, label, dot]) => ({ v, label, dot, on: v === (l.stage || 'Lead') })) : [...(narrow ? [{ v: 'edit', label: 'Edit their details' }] : []), { v: 'send', label: 'Send info' }, { v: 'hand', label: 'Hand over to another team' }, { v: 'refer', label: 'Refer to an agent' }]} />}
+  </>;
+  // the new look (28 Dec): the same person, everything above still does the work, laid out in next/Person.tsx
+  if (next && (page || narrow) && store) { const view = (d?: DealParts) => <NextPerson l={l} store={store} r={r1} home={home} deal={deal} d={d} notes={noteList()} urls={urls} addNote={addNote} editNote={editNote} deleteNote={deleteNote} addFiles={addFiles} removeFile={removeFile}
+      dupes={dupes} merge={merge} stage={[stage[1], stage[2]]} openMenu={(at, kind) => setMenu({ at, kind })} pass={pass} editing={editing} setEditing={setEditing} form={<DetailsForm start={draft || det} onSave={saveDet} onCancel={() => { setEditing(false); setDraft(null); }} onDelete={del} />}
+      det={det} del={del} ap={ap.t} apTap={apTap} canAppraise={l.role !== 'Buyer' && (!deal || deal.stage === 'appraisal')} followUp={fuLabel} fuDay={fuDay} saveFact={saveFact} buy={buyRaw} matches={dm || matches} fresh={fresh} noToHome={noToHome} sms={r1.phone ? m => smsLink(r1.phone, pitch(r1, m.t)) : undefined}
+      noAnswer={noAnswer} notReady={notReady} />;
+    const inner = <>{deal && dealOn ? <DealBlock x={deal} p={r1.last_contact || !l.spokeAt ? r1 : { ...r1, last_contact: l.spokeAt }} onBook={at => setMenu({ at, kind: 'appt' })} onPerson={pt => pt ? store.patch(l.id, pt) : store.refresh()} render={view} /> : view()}{askNode}{menus}</>;
+    return page ? inner : <Panel onClose={onClose} label={l.name}>{inner}</Panel>; }
   const body = <>
     <PanelTop noClose={page} name={l.name} role={l.role} status={stage[1]} statusColor={stage[2]} address={[l.address, l.suburb].filter(Boolean).join(", ")} spoke={l.spoke} spokeAt={l.spokeAt} phone={l.phone} followUp={fuLabel} tags={l.tags} onClose={onClose} shot={narrow && home ? <HouseShot r={home} onClick={() => setPane('house')} /> : undefined} mid={narrow ? <Tabs label="This person" at={at} onPick={setPane} items={panes} /> : undefined} facts={!narrow || at === 'me'}
       acts={{ extra: l.role !== 'Buyer' && (!deal || deal.stage === 'appraisal') && <TopChip icon="house" label="Appraisal" value={ap.t} onClick={apTap} />,   /* not on a listing or a sale (Hayden, 14 Dec) */ onStatus: at => setMenu({ at, kind: 'stage' }), onRole: at => setMenu({ at, kind: 'role' }), onFollowUp: at => setMenu({ at, kind: 'fu' }), onTag: at => setMenu({ at, kind: 'tag' }), onRemoveTag: removeTag }} tools={<>{!page && !narrow && <ToolButton icon={full ? 'shrink' : 'grow'} label={full ? 'Make smaller' : 'Full screen'} menu={false} onClick={toggleFull} />}{narrow ? <ToolButton icon="more" label="Edit, send or hand over" onClick={at => setMenu({ at, kind: 'pass' })} /> : <><ToolButton icon="pencil" label="Edit their details" menu={false} on={editing} onClick={() => { setEditing(x => !x); setPane('me'); }} /><ToolButton icon="send" label="Hand over or refer" onClick={at => setMenu({ at, kind: 'pass' })} /></>}</>} />
@@ -282,13 +307,7 @@ export function LeadPanel({ l, store, onClose: close, ctx, onOpen, page }: { l: 
     {narrow && home && at === 'house' && <Home r={home} rooms={roomsOf(home)} page phone />}
     {page ? histSlot && createPortal(histSec, histSlot) : narrow ? null
       : <Section title="Notes"><NotesPanel k={'note:' + l.id} notes={noteList()} urls={urls} onAdd={addNote} onEdit={editNote} onDelete={deleteNote} onFiles={addFiles} onRemoveFile={removeFile} /></Section>}
-    {menu?.kind === 'fu' && <TimeWheel at={menu.at} title="Follow up" auto iso={fuDay && fuTime ? sydToISO(`${fuDay}T${fuTime.slice(0, 5)}`) : undefined} day={fuDay && !fuTime ? fuDay : undefined}
-      onClose={() => setMenu(null)} onGo={v => setFollowUp(v.slice(0, 10), v.slice(11, 16))} />}
-    {menu?.kind === 'appt' && <TimeWheel at={menu.at} title={`Appraisal with ${l.name.split(/\s*(?:&| and )\s*/)[0].split(' ')[0]}`} iso={deal?.appt_at} onClose={() => setMenu(null)} onGo={book} onSkip={() => book(null)} />}
-    {menu?.kind === 'tag' && <TagPicker at={menu.at} have={tagsNow()} all={allTags} onClose={() => setMenu(null)} onSet={tags => { saveTags(tags); }} />}
-    {menu?.kind === 'role' && <Menu at={menu.at} onClose={() => setMenu(null)} onPick={setRole} items={TYPES.map(([v, label]) => ({ v, label, on: label === l.role }))} />}
-    {menu && (menu.kind === 'stage' || menu.kind === 'pass') && <Menu at={menu.at} onClose={() => setMenu(null)} onPick={menu.kind === 'stage' ? pickStage : pass}
-      items={menu.kind === 'stage' ? STAGES.map(([v, label, dot]) => ({ v, label, dot, on: v === (l.stage || 'Lead') })) : [...(narrow ? [{ v: 'edit', label: 'Edit their details' }] : []), { v: 'send', label: 'Send info' }, { v: 'hand', label: 'Hand over to another team' }, { v: 'refer', label: 'Refer to an agent' }]} />}
+    {menus}
   </>;
   return page ? body : <Panel onClose={onClose} label={l.name}>{body}</Panel>;
 }
@@ -300,7 +319,7 @@ export const leadOrder = (leads: Lead[]) => { const fl = lfCount() ? leads.filte
 const added = { id: 0, at: 0 }; const addTell = new Set<() => void>();
 export const showAdded = (id: number) => { added.id = id; added.at = Date.now(); addTell.forEach(f => f()); arrived([`lead-${id}`]); };
 export function LeadsList({ leads, open, setOpen, store }: { leads: Lead[]; open: number | null; setOpen: (id: number | null) => void; store: LeadStore }) {
-  const [shut, setShut] = useStay<Record<string, boolean>>('leads:shut', { 'Next 7 days': true, Later: true, 'No date': true }), narrow = useNarrow(), picked = usePicked();
+  useNext(); const [shut, setShut] = useStay<Record<string, boolean>>('leads:shut', { 'Next 7 days': true, Later: true, 'No date': true }), narrow = useNarrow(), picked = usePicked();
   const wide = open === null, [, tell] = useState(0); useEffect(() => { const f = () => tell(n => n + 1); addTell.add(f); return () => { addTell.delete(f); }; }, []);
   const fresh = Date.now() - added.at < 5000 ? leads.find(l => l.id === added.id)?.group : undefined, folded = !!fresh && !!shut[fresh]; useEffect(() => { if (folded) setShut({ ...shut, [fresh!]: false }); }, [folded]);   // eslint-disable-line react-hooks/exhaustive-deps
   useLF(); const fl = lfCount() ? leads.filter(lfMatch) : leads;
@@ -308,6 +327,8 @@ export function LeadsList({ leads, open, setOpen, store }: { leads: Lead[]; open
   if (!groups.length) return lfCount() ? <Empty line="No leads match" action="Clear filters" onClick={clearLF} /> : <Empty line="No leads yet" action="Add a lead" />;
   const order = groups.flatMap(x => x.open ? x.rows.map(l => l.id) : []), mine = picked.size ? fl.filter(l => picked.has(l.id)) : [];
   const hit = (e: React.MouseEvent | undefined, id: number) => { if (!narrow && e && (e.shiftKey || e.metaKey || e.ctrlKey || pickedNow().size)) return pickRow(id, order, e.shiftKey); setOpen(open === id ? null : id); };
+  if (isNext()) return <div className="n n-list" style={{ display: 'flex', flexDirection: 'column' }}><div style={{ flexGrow: 1 }}><Groups k="leads:" store={store} groups={GROUPS.map(([g]) => ({ name: g, rows: fl.filter(l => l.group === g).map((l): RowD => { const r = store.raw(l.id), tel = tel1((r?.phone as string) || l.phone);
+      return { k: 'l' + l.id, row: `lead-${l.id}`, photo: l.photo, name: l.name, addr: [l.address && shortAddr(l.address), l.suburb].filter(Boolean).join(', '), chips: chipsOf(l), lead: l, said: (l.note !== 'No notes yet' && l.note) || l.about || undefined, sub: l.spoke, subAt: l.spokeAt, on: open === l.id || picked.has(l.id), open: e => hit(e, l.id), call: tel ? { label: `Call ${l.name}`, href: 'tel:' + tel, go: () => setOpen(l.id) } : undefined }; }) }))} /></div>{mine.length > 0 && !narrow && <PickedBar ls={mine} store={store} />}</div>;
   return <div {...stylex.props(li.page)}><div ref={flow} {...stylex.props(li.list)}>
     <LeadHead wide={wide} />
     {groups.map(x => { const [, edge, hot] = GROUPS.find(y => y[0] === x.g)!;

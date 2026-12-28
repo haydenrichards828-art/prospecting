@@ -59,7 +59,7 @@ function Grow({ value, onChange, label, autoFocus, onKey, plain }: { value: stri
 // phone numbers become call links, the same pattern the current app uses
 // and web links open in a new tab, shown without https:// and www
 const RX = /((?:\+?61\s?|0)(?:4\d{2}|[2378])[\s.]?\d{3,4}[\s.]?\d{3,4})\b|\b(https?:\/\/[^\s<]+[^\s<.,;:!?)\]'"]|www\.[^\s<]+[^\s<.,;:!?)\]'"])/g;
-function withPhones(t: string): ReactNode[] {
+export function withPhones(t: string): ReactNode[] {
   const out: ReactNode[] = []; let last = 0;
   for (const m of t.matchAll(RX)) { out.push(t.slice(last, m.index)); const k = m.index;
     if (m[1]) out.push(<a key={k} {...stylex.props(s.tel)} href={`tel:${m[1].replace(/[^\d+]/g, '')}`}>{m[1]}</a>);
@@ -68,13 +68,13 @@ function withPhones(t: string): ReactNode[] {
   out.push(t.slice(last)); return out;
 }
 
-function Files({ files, urls, onRemove }: { files: NoteFile[]; urls: Record<string, string>; onRemove: (f: NoteFile) => void }) {
+export function Files({ files, urls, onRemove }: { files: NoteFile[]; urls: Record<string, string>; onRemove: (f: NoteFile) => void }) {
   return <div {...stylex.props(s.thumbs)}>{files.map(f => { const url = f.url || urls[f.path], up = f.going != null, k = same.get(f.path) || f.path, bar = (up || same.has(f.path)) && <i aria-hidden="true" {...stylex.props(s.line, !up && s.lineOff)} style={{ transform: `scaleX(${up ? Math.max(.04, f.going!) : 1})` }} />, x = !up && <button {...stylex.props(s.x)} aria-label={`Remove ${f.name}`} data-tip="Remove" onClick={e => { e.preventDefault(); onRemove(f); }}><Icon name="x" px={14} /></button>;
     return /^image\//.test(f.type)
       ? <a key={k} {...(url ? stylex.props(s.thumb) : sweep(stylex.props(s.thumb)))} href={up ? undefined : url || undefined} target="_blank" rel="noopener noreferrer" aria-label={up ? `${f.name}, adding` : f.name} data-going={up ? '' : undefined}>{url && <img {...stylex.props(s.img, s.lift, up && s.going)} src={url} alt={f.name} loading={up || same.has(f.path) ? undefined : 'lazy'} />}{bar}{x}</a>
       : <a key={k} {...stylex.props(s.chip)} href={up ? undefined : url || undefined} target="_blank" rel="noopener noreferrer" data-going={up ? '' : undefined}><Icon name="clip" px={14} /><span {...stylex.props(s.chipName, s.lift, up && s.going)}>{f.name}</span>{bar}{x}</a>; })}</div>;
 }
-function pick(go: (fs: FileList) => void) { const i = document.createElement('input'); i.type = 'file'; i.accept = 'image/*,application/pdf'; i.multiple = true; i.onchange = () => i.files && go(i.files); i.click(); }
+export function pick(go: (fs: FileList) => void) { const i = document.createElement('input'); i.type = 'file'; i.accept = 'image/*,application/pdf'; i.multiple = true; i.onchange = () => i.files && go(i.files); i.click(); }
 
 // extra: other things that happened (calls, office notes) slotted in by date; top: the note box first (the person page's History, 17 Dec)
 export type Extra = { iso: string | null; key: string; node: ReactNode };

@@ -8,7 +8,7 @@ import { cameBack } from '../ui/leave';
 import * as stylex from '@stylexjs/stylex';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { color, size, space, radius } from '../tokens.stylex';
-import { Icon, Results, Sheet, SheetRow, Empty, Skeleton, useAsk, useNarrow, Section } from '../ui/parts';
+import { Icon, Menu, Results as OldResults, Sheet, SheetRow, Empty, Skeleton, useAsk, useNarrow, Section, type MenuItem } from '../ui/parts';
 import { PhonePage, PRow, Tabs } from '../ui/phone';
 import { isPhone, useLayer } from '../ui/stack';
 import { TimeWheel } from '../ui/wheel';
@@ -25,21 +25,27 @@ import { openLater } from '../ui/later';
 import { isDemo, send, toast } from '../live';
 import { sydToISO, sydInput } from '../pipe';
 import { useCalls, refreshCalls, record, undoToday, notes, nav, setNav, markShown, markDial, tm, autodial, setType, type Calls } from '../calls/store';
-import { OUT, LABEL, TONE, LATER, SOL_GROUP, LL, campName, queue, grp, grpOf, people, firstName, fmtPh, telOf, price2, yrsSince, dayMon, whyRows, STRENGTH, sales, timeline, whenShort,
+import { OUT, LABEL, TONE, LATER, SOL_GROUP, LL, campName, queue, grp, grpOf, people, firstName, fmtPh, telOf, price2, yrsSince, dayMon, monShort, whyRows, STRENGTH, sales, timeline, whenShort,
   extraFacts, aerialUrl, mapsUrl, callingAllowed, callbackPicks, monthsAhead, longLab, callGroups } from '../calls/logic';
 import { telTyped } from '../phone';
+import { isNext, setMenu, useNext } from '../next/look';
+import { callFits, countF, useF } from '../next/filter';
+import { Ask, Groups, House, NoteBar, Results, Timeline, homeEvents, openMaps, shortAddr, tint, type RowD } from '../next/parts';
+import { Head, Page, Side } from '../next/Person';
+import { Wrap } from '../next/Bar';
 type Raw = Record<string, any>;
 
 const oldApp = (q: string) => { location.href = '../index.html' + (q ? '?' + q : '') + (isDemo() ? '#demo' : ''); };
 // the people being called in the group you started from, never falling through to another group (js/02 callQ, curCall)
-function callQ(c: Calls) { const all = queue(c.rows, c.callbacks, nav.focus), f = nav.lsub || nav.focus; return f ? all.filter(r => grpOf(r) === f) : all; }
+function callQ(c: Calls) { const q0 = queue(c.rows, c.callbacks, nav.focus), all = isNext() && countF('calls') ? q0.filter(callFits) : q0, f = nav.lsub || nav.focus; return f ? all.filter(r => grpOf(r) === f) : all; }
 function curCall(c: Calls) { const all = callQ(c); if (nav.pick) { const p = all.find(r => r.property_id === nav.pick); if (p) return p; nav.pick = null; } return all.find(r => !r.today_outcome && !nav.skipped.has(r.property_id)); }
 
 export function CallsScreen({ onLead }: { onLead: (id: number) => void }) {
-  const c = useCalls();
+  const c = useCalls(); useNext(); useF();
   if (!c.loaded) return c.signedOut ? <Empty line="Signed out" action="Sign in" onClick={() => { try { localStorage.removeItem('dp_token'); } catch { /* private */ } location.reload(); }} /> : c.error ? <Empty line={c.error} action="Retry" onClick={() => refreshCalls(true)} /> : <Skeleton rows={8} />;
   demoElists(c);
   if (nav.elist != null && nav.ohd != null && !isPhone()) return <OhDial c={c} />;   // a phone opens it as a page over the list (ElistPane)
+  if (isNext()) return <Wrap menu={<Rail c={c} onPick={() => setMenu(false)} />}>{nav.view === 'list' || nav.elist != null ? <CallList c={c} /> : <CallOne c={c} onLead={onLead} />}<Booked c={c} /></Wrap>;
   return nav.view === 'list' || nav.elist != null ? <CallList c={c} /> : <CallOne c={c} onLead={onLead} />;
 }
 // the header numbers: today's calls of the daily target, and appraisals (js/09 drawProg)
@@ -48,15 +54,17 @@ export function CallProgress() { const c = useCalls(), narrow = useNarrow(); if 
   return <div {...stylex.props(s.prog)}><span><b {...stylex.props(s.progN)}>{c.ov.today_calls || 0}</b> / {tg} calls</span><span><b {...stylex.props(s.progN, s.progWin)}>{c.ov.today_appraisals || 0}</b> appraisals</span></div>; }
 
 let lastRow: number | null = null;   // who was open, so their row is lit when you come back to the list
+let ringNow: number | null = null;   // the phone on a row of the new list: open them, then ring, with the same hours check
 let fromCall = false;   // the list was reached by going back from a call, so it opens on those people
 type SheetKind = { kind: 'callback' | 'pick' | 'later' | 'more' | 'dnc' | 'wrong' | 'sol'; id: number } | null;
 async function buildNow() { toast('Building list'); try { const r = isDemo() ? { rows: 0 } : await send('regenerate', {}); toast(r.rows >= 0 ? `List rebuilt (${r.rows} new)` : 'Build failed, see Insights'); refreshCalls(); } catch (e) { toast((e as Error).message); } }
 function CallOne({ c, onLead }: { c: Calls; onLead: (id: number) => void }) {
-  const [editC, setEditC] = useState(false), [id4, setId4] = useState(false);
+  const [editC, setEditC] = useState(false), [id4, setId4] = useState(false), [dots, setDots] = useState<HTMLElement | null>(null), [area, setArea] = useState(false);
   const r = curCall(c), [sheet, setSheet] = useState<SheetKind>(null), [appt, setAppt] = useState<HTMLElement | null>(null), [askNode, ask] = useAsk();
   const [note, setNote] = useState(''), noteRef = useRef<HTMLTextAreaElement>(null), callRef = useRef<HTMLAnchorElement>(null), apprRef = useRef<HTMLDivElement>(null);
   const id = r?.property_id;
   useEffect(() => { if (id) { markShown(id); setNote(notes[id] || ''); } }, [id]);
+  useEffect(() => { if (!id || ringNow !== id) return; ringNow = null; const t = setTimeout(() => callRef.current?.click(), 60); return () => clearTimeout(t); }, [id]);
   const dialer = true;
   const log = (o: string, cb?: string | null, apptAt?: string | null) => { if (!r) return; setSheet(null); if (nav.pick === r.property_id) nav.pick = null;
     const pid = r.property_id; record(pid, o, { cb, appt: apptAt || null, dialer, onLead, after: x => { if (x === 'appraisal') setTimeout(() => openLater(pid, 'appraisal', apptAt || null), 150); } }); };
@@ -132,6 +140,20 @@ function CallOne({ c, onLead }: { c: Calls; onLead: (id: number) => void }) {
   const last = callExtras(r).slice(0, 1), said = r.callback && r.notes ? <span {...stylex.props(s.ev)}><i {...stylex.props(s.evBar, s.later)} /><span {...stylex.props(s.evHead)}><b {...stylex.props(s.laterT)}>Call back note</b><span {...stylex.props(s.dim)}>{dayMon(r.callback_at)}</span></span><span {...stylex.props(s.evTextN, s.clampP)}>{r.notes}</span></span> : last.length ? histNodes(last) : null;
   // phones (25 Dec, Hayden: "still too busy, look at Linear in terms of spacing and visual cohesion"): one blue button on the screen,
   // Call, always in the same place; everything else is one shade with its colour in the icon. 24 between groups, 1 inside them.
+  // the new look (28 Dec): the same call, laid out as Hayden shaped it on the test page (next/Person.tsx Page)
+  if (isNext()) { const rows = groupRows(c).rows, dial1 = (n: string, two: boolean) => <a key={n} ref={n === r.phone ? callRef : undefined} className="n-tel" data-two={two ? '' : undefined} href={'tel:' + telOf(n)} onClick={dial}><Icon name="phone" px={18} />{probate ? 'Solicitor ' : ''}{fmtPh(n)}</a>, two2 = !!r.phone2 && !probate;
+    const evs = [...(r.callback && r.notes ? [{ key: 'cb', iso: r.last_at || new Date().toISOString(), tone: 'later' as const, label: 'Call back note', when: 'for ' + dayMon(r.callback_at), text: String(r.notes) }] : []), ...homeEvents(r)];
+    const menu: MenuItem[] = [{ v: 'text', label: 'Text them' }, { v: 'edit', label: 'Edit names and numbers' }, { v: 'area', label: 'Radius list' }, { v: 'map', label: 'Google Maps' }, { v: 'listed', label: 'Listed with us' }, { v: 'wrong', label: 'Something is wrong' }, { v: 'dnc', label: 'Do not call' }];
+    const pickM = async (v: string) => { setDots(null); if (v === 'text') openText({ name: people(r.owner_name)[0] || '', phone: r.owner_phone || r.phone || '', property_id: r.property_id, call: true }); else if (v === 'edit') setEditC(true); else if (v === 'area') setArea(true); else if (v === 'map') openMaps(r); else if (v === 'listed') { if (await ask('Mark as Listed with Dignam?', 'Yes, listed')) log('listed'); } else setSheet({ kind: v as 'wrong' | 'dnc', id: r.property_id }); };
+    return <><Page k={r.property_id} side={<Side rows={rows.map(x => ({ k: x.property_id, name: listName(x), end: x.today_outcome ? LABEL[x.today_outcome] : x.callback ? dayMon(x.callback_at) : '', on: x.property_id === r.property_id, done: !!x.today_outcome, go: () => setNav({ pick: x.property_id }) }))} />}
+        head={<Head wrap={two2} name={<>{nm}{two && <> &amp; {firstName(r.owner2_name)}</>}</>} onName={() => setEditC(true)} addr={[r.street_address && shortAddr(r.street_address), r.suburb].filter(Boolean).join(', ')} full={addr} also={[ppl.length > 1 ? 'Also on file: ' + ppl.slice(1).join(', ') : '', two ? 'Second owner: ' + r.owner2_name : ''].filter(Boolean).join(' · ')}>
+          {probate && !(r.solicitor && r.phone) ? <button className="n-tel" data-two="" onClick={() => setSheet({ kind: 'sol', id: r.property_id })}><Icon name="plus" px={16} />Add solicitor's number</button> : !r.phone ? <span className="n-tel" data-no="">No phone number yet</span> : dial1(r.phone, two2)}{two2 && dial1(r.phone2, true)}
+          <button className="n-q" data-dots="" aria-label="More" data-tip="More (M)" aria-haspopup="menu" onClick={e => setDots(e.currentTarget)}><Icon name="more" px={16} /></button>
+          {!probate && <button className="n-q" data-tip="Copy the address, open iD4me, then copy the number there" onClick={() => { openId4me(addr); setId4(true); }}>iD4me</button>}<button className="n-q" data-tip="Skip (S)" onClick={skip}>Skip</button></Head>}
+        asks={r.today_outcome ? <Ask label={today ? 'Change result' : undefined} go={() => undoToday(r.property_id, today!.id)}>Called today: {LABEL[r.today_outcome] || r.today_outcome}</Ask> : undefined}
+        body={<Timeline evs={evs} />} note={<NoteBar boxRef={noteRef} value={note} onChange={note1} />} results={<Results boxRef={apprRef} items={OUT.map(o => ({ label: o.label, icon: o.icon, tone: o.kind, on: () => act(o.o) }))} />}
+        info={<House r={r} rooms={rooms}><HomeExtras r={r} why={why} /></House>} />
+      {dots && <Menu at={dots} items={menu} onClose={() => setDots(null)} onPick={pickM} />}{area && <AreaSheet pid={r.property_id} onClose={() => setArea(false)} />}{pops}</>; }
   if (narrow) return <><div key={r.property_id} {...stylex.props(s.phN)}>
       <div data-kb-hide="" {...stylex.props(s.headP)}><div {...stylex.props(s.whoP)}><h1 {...stylex.props(s.nameP)} role="button" tabIndex={0} aria-label={`${nm}. Edit names and numbers`} onClick={() => setEditC(true)}>{nm}{two && <span {...stylex.props(s.and)}> &amp; {firstName(r.owner2_name)}</span>}</h1>
         <button {...stylex.props(s.addrP)} onClick={copy}><span {...stylex.props(s.addrT)}>{addr}</span><span {...stylex.props(s.copy)} aria-label="Copy address"><Icon name="copy" px={16} /></span></button>
@@ -144,7 +166,7 @@ function CallOne({ c, onLead }: { c: Calls; onLead: (id: number) => void }) {
           {why.length > 0 && <Why why={why} />}
           {said && <button {...stylex.props(s.saidP)} aria-label="What was said last. Open the history" onClick={() => setPane('hist')}>{said}</button>}</div>}
         <textarea ref={noteRef} {...stylex.props(s.noteP)} placeholder="Notes" aria-label="Notes" value={note} onChange={e => note1(e.target.value)} />
-        <div ref={apprRef}><Results alone tall items={OUT.map(o => ({ label: o.label, kind: o.kind, icon: o.icon, on: () => act(o.o) }))} /></div>
+        <div ref={apprRef}><OldResults alone tall items={OUT.map(o => ({ label: o.label, kind: o.kind, icon: o.icon, on: () => act(o.o) }))} /></div>
         <div data-kb-hide="" data-callfoot="" {...stylex.props(s.callRow)}>{!probate && <button {...stylex.props(s.id4)} aria-label="Find the number on iD4me" onClick={() => { openId4me(addr); setId4(true); }}><Icon name="search" px={18} /><span>iD4me</span></button>}{callOnly}
           <button {...stylex.props(s.id4)} aria-label="Skip" onClick={skip}><Icon name="skip" px={18} /><span>Skip</span></button></div></div>
         : <div {...stylex.props(s.scrN)}>{pane === 'house' ? <Home r={r} rooms={rooms} phone /> : <div {...stylex.props(s.histP)}>
@@ -165,7 +187,7 @@ function CallOne({ c, onLead }: { c: Calls; onLead: (id: number) => void }) {
       {why.length > 0 && <Why why={why} />}
       <textarea ref={noteRef} {...stylex.props(s.note)} placeholder="Notes" aria-label="Notes" value={note} onChange={e => note1(e.target.value)} />
       <div {...stylex.props(s.spacer)} />
-      <div ref={apprRef}><Results alone tall items={OUT.map(o => ({ label: o.label, kind: o.kind, icon: o.icon, on: () => act(o.o) }))} /></div>
+      <div ref={apprRef}><OldResults alone tall items={OUT.map(o => ({ label: o.label, kind: o.kind, icon: o.icon, on: () => act(o.o) }))} /></div>
       <div {...stylex.props(s.tail)}><button {...stylex.props(s.skip)} onClick={skip}>Skip</button><button {...stylex.props(s.more)} aria-label="More" data-tip="More" onClick={() => setSheet({ kind: 'more', id: r.property_id })}><Icon name="more" /></button></div>
     </div>
     <Home r={r} rooms={rooms} />
@@ -261,6 +283,17 @@ export function Home({ r, rooms, page, phone }: { r: Raw; rooms: [string, number
           return <div key={g.a} {...stylex.props(s.line)}><span {...stylex.props(s.lineMain)}>{g.a}</span><span {...stylex.props(s.dim)}>{g.length > 1 ? `${g.length} sales · ` : ''}{new Date(String(g[0].d).slice(0, 10) + 'T12:00:00Z').toLocaleDateString('en-AU', { month: 'short', year: 'numeric', timeZone: 'UTC' })}</span><span /><span {...stylex.props(s.price)}>{!ps.length ? 'Undisclosed' : lo === hi ? price2(lo) : price2(lo) + ' to ' + price2(hi)}</span></div>; }))]}</Sec>}
   </div>;
 }
+// the new call screen's rows under the rooms: why they're on the list, then what sold on their street (the units in their block first)
+function HomeExtras({ r, why }: { r: Raw; why: WhyRow[] }) { const id = r.property_id, [street, setStreet] = useState<Raw[] | null>(streetCache[id] || null), [units, setUnits] = useState<Raw[] | null>(unitCache[id] || null), unit = /\//.test(r.street_address || '') || !!r.unit;
+  useEffect(() => { let gone = false; setStreet(streetCache[id] || null); setUnits(unitCache[id] || null);
+    if (!streetCache[id]) (isDemo() ? Promise.resolve({ rows: [{ d: '2026-08-12', price: 1250000, addr: '14 Example St' }, { d: '2026-03-02', price: 1080000, addr: '3 Example St' }] }) : send('street_update', { property_id: id })).then(x => { streetCache[id] = x.rows || []; if (!gone) setStreet(streetCache[id]); }).catch(() => { if (!gone) setStreet([]); });
+    if (unit && !unitCache[id]) (isDemo() ? Promise.resolve({ rows: [{ unit: '5', d: '2025-10-10', price: 445000 }, { unit: '4', d: '2024-10-01', price: 449000 }] }) : send('building_sales', { id })).then(x => { unitCache[id] = x.rows || []; if (!gone) setUnits(unitCache[id]); }).catch(() => {});
+    return () => { gone = true; }; }, [id, unit]);
+  const by = new Map<string, Raw[]>(); (street || []).forEach(x => { const a = String(x.addr || '').replace(/,.*$/, ''), k = [...by.keys()].find(y => y.toLowerCase() === a.toLowerCase()) || a; by.set(k, [...(by.get(k) || []), x]); });
+  const line = (k: string, a: string, d: string, p: string) => <div key={k} className="n-st"><span>{a}</span><i>{monShort(d)}</i><b>{p}</b></div>;
+  const rows = [...(units || []).slice(0, 6).map((u, i) => line('u' + i, 'Unit ' + u.unit, u.d, price2(u.price))), ...[...by.entries()].slice(0, 6).map(([a, g]) => { const ps = g.map(x => x.price).filter(Boolean), lo = Math.min(...ps), hi = Math.max(...ps); return line(a, shortAddr(a) + (g.length > 1 ? `, ${g.length} sales` : ''), g[0].d, !ps.length ? 'Undisclosed' : lo === hi ? price2(lo) : price2(lo) + ' to ' + price2(hi)); })];
+  return <>{why.length > 0 && <section><h2>Why call</h2>{why.map(w => <div key={w.text} className="n-why"><Icon name={w.icon} px={16} /><span>{w.text}</span>{w.level !== 'Note' && <em role="img" aria-label={w.level === 'Strong' ? 'Strong sign' : w.level === 'Medium' ? 'Some sign' : 'Weak sign'}>{[0, 1, 2].map(k => <i key={k} data-on={k < STRENGTH[w.level] ? '' : undefined} />)}</em>}</div>)}</section>}
+    {(rows.length > 0 || street === null) && <section><h2>Their street</h2>{rows}</section>}</>; }
 // reasons to call: one row to begin with, tap to see them all; the choice is remembered (Hayden, 14 Dec: they take up too much space)
 type WhyRow = ReturnType<typeof whyRows>[number];
 function Why({ why }: { why: WhyRow[] }) {
@@ -314,7 +347,8 @@ function Rail({ c, onPick }: { c: Calls; onPick?: () => void }) { const phone = 
   const isOpen = (k: string) => k in open ? !!open[k] : actSec === k;
   const toggle = (k: string) => { open[k] = !isOpen(k); try { localStorage.setItem(R22, JSON.stringify(open)); } catch { /* private */ } tick(t => t + 1); };
   const has = (n: number | null, k: string) => n !== 0 || act === k || actSec === k;
-  const go = (k: string) => { onPick?.(); nav.elist = null; nav.ohd = null; nav.nn = k === 'nn'; if (k === 'nn') return setNav({});
+  const go = (k: string) => { onPick?.(); if (isNext() && nav.view === 'call') setNav({ view: 'list', pick: null });   // picking a list from a call shows that list
+    nav.elist = null; nav.ohd = null; nav.nn = k === 'nn'; if (k === 'nn') return setNav({});
     if (k === 'cb') return setNav({ lsub: 'Call backs' });
     if (k === 'sol') { nav.focus = null; nav.lsub = SOL_GROUP; return c.type === 'seller' ? setNav({}) : setType('seller'); }
     if (k === 'll') { nav.focus = null; nav.lsub = LL; return c.type === 'landlord' ? setNav({}) : setType('landlord'); }
@@ -326,6 +360,16 @@ function Rail({ c, onPick }: { c: Calls; onPick?: () => void }) { const phone = 
     {isOpen(k) && children}</>;
   const campList = [...camps.entries()].filter(([k, n]) => has(n, 'g:' + k)), sum = (a: number[]) => a.reduce((t, x) => t + x, 0);
   const subTop = (() => { const ql = q.trim().toLowerCase(); if (ql) return subs.filter(([k]) => k.toLowerCase().includes(ql)); const top = subs.filter(([, x]) => x.n > 0).slice(0, 8), on = subs.find(([k]) => 'g:' + k === act); if (on && !top.includes(on)) top.push(on); return top; })();
+  if (isNext()) { const R = (k: string, label: string, n: number | null, icon?: string) => <button key={k} aria-current={act === k ? 'true' : undefined} onClick={() => go(k)}>{icon && <Icon name={icon} px={16} />}<b>{label}</b>{n != null && <i>{n}</i>}</button>;
+    const S = (k: string, label: string, n: number, kids: React.ReactNode) => <div className="n-sec" key={k}><button aria-expanded={isOpen(k)} onClick={() => toggle(k)}><Icon name="chev" px={16} /><b>{label}</b><i>{n}</i></button>{isOpen(k) && <div className="n-kd">{kids}</div>}</div>;
+    const el = (x: Raw) => <button key={x.id} aria-current={nav.elist === x.id ? 'true' : undefined} onClick={() => { onPick?.(); setNav({ elist: x.id, ohd: null, view: 'list' }); }}><b>{elAddr(x, false).replace(/,.*$/, '')}</b><i>{x.archived ? x.coming || 0 : bl(x)}</i></button>;
+    return <nav className="n n-pk" aria-label="Lists"><div className="n-pg">{c.callbacks.some(x => !x.done) && R('cb', 'Call backs', cbN, 'clock')}
+        {(buyers.length > 0 || fin.length > 0) && S('buyers', 'Buyers', sum(buyers.map(bl)), <>{buyers.filter(x => bl(x) > 0 || nav.elist === x.id).map(el)}{fin.length > 0 && <button aria-expanded={finOpen} onClick={() => setFinOpen(!finOpen)}><b>Finished open homes</b><i>{fin.length}</i></button>}{finOpen && fin.map(el)}</>)}
+        {has(sum(subs.map(x => x[1].n)), 'suburbs') && S('suburbs', 'Suburbs', sum(subs.map(x => x[1].n)), <>{subs.length > 8 && <input type="search" placeholder="Find a suburb" aria-label="Find a suburb" value={q} onChange={e => setQ(e.target.value)} autoComplete="off" />}{subTop.map(([k, x]) => R('g:' + k, k, x.n))}{q && !subTop.length && <p>No suburb matches</p>}</>)}
+        {campList.length > 0 && has(sum(campList.map(x => x[1])), 'radius') && S('radius', 'Radius lists', sum(campList.map(x => x[1])), campList.map(([k, n]) => R('g:' + k, campName(k), n)))}
+        {has(sol, 'sol') && R('sol', 'Solicitors', sol, 'scale')}{has(ll, 'll') && R('ll', 'Landlords', ll, 'key')}</div>
+      <div className="n-ft"><button onClick={() => setNewSheet(true)}>New call sheet</button><button onClick={() => { onPick?.(); openAdd({ kind: 'callback' }); }}>Add a person</button></div>
+      {newSheet && <NewSheet c={c} onClose={() => setNewSheet(false)} />}</nav>; }
   return <nav ref={flow} {...stylex.props(s.rail)} aria-label="Lists">
     <div {...stylex.props(s.railTop)}><button {...stylex.props(s.blue, s.railNew)} onClick={() => setNewSheet(true)}><Icon name="plus" />New call sheet</button><button {...stylex.props(s.tileBtn)} aria-label="Add a person" data-tip="Add a person" onClick={() => openAdd({ kind: 'callback' })}><Icon name="lead" /></button></div>
     {c.callbacks.some(x => !x.done) && <Row k="cb" label="Call backs" n={cbN} icon="clock" list />}
@@ -365,6 +409,10 @@ function Booked({ c }: { c: Calls }) {
       <button {...stylex.props(s.blue)} onClick={save}>Save new time</button></Sheet>}
     {askNode}</>;
 }
+const listName = (r: Raw) => /^probate/i.test(r.owner_name || '') ? 'Deceased estate' : (people(r.owner_name)[0] || 'Owner unknown');
+function groupRows(c: Calls) { const q0 = queue(c.rows, c.callbacks, nav.focus), all = countF('calls') ? q0.filter(callFits) : q0, f = nav.lsub || nav.focus, rows = (f ? all.filter(r => grpOf(r) === f) : all).slice().sort((a, b) => (+!!a.today_outcome) - (+!!b.today_outcome)); return { rows }; }
+const DUE = ['Overdue', 'Today', 'Next 7 days', 'Later'];
+const dueOf = (r: Raw) => { const k = (d: number | string) => new Date(d).toLocaleDateString('en-CA', { timeZone: 'Australia/Sydney' }), d = k(r.callback_at || Date.now()), t = k(Date.now()); return d < t ? 0 : d === t ? 1 : +new Date(r.callback_at) - Date.now() < 7 * 864e5 ? 2 : 3; };
 function CallList({ c }: { c: Calls }) {
   const kept = useKept('calls:' + (nav.lsub || nav.focus || '')), narrow = useNarrow(), [back] = useState(() => { const v = fromCall; fromCall = false; return v; }), [openN, setOpenN] = useState(back || nav.elist != null && nav.ohd != null);   // phones: which list's people are showing
   const all = queue(c.rows, c.callbacks, nav.focus), cbs = all.filter(r => r.callback), rest = all.filter(r => !r.callback);
@@ -375,6 +423,7 @@ function CallList({ c }: { c: Calls }) {
   const left = rows.filter(r => !r.today_outcome).length;
   useLayoutEffect(() => { if (lastRow) cameBack(['call-' + lastRow]); lastRow = null; }, []);
   const open = (r: Raw) => { lastRow = r.property_id; nav.focus = nav.lsub === 'Call backs' && r.callback ? 'Call backs' : grpOf(r); setNav({ lsub: nav.focus, pick: r.property_id, view: 'call' }); };
+  useEffect(() => { const f = () => start(); addEventListener('v2startcalls', f); return () => removeEventListener('v2startcalls', f); });
   const start = () => { nav.skipped.clear(); setNav({ focus: nav.lsub, pick: null, view: 'call' }); };
   useEffect(() => { const k = (e: KeyboardEvent) => { if (e.key === 'Enter' && left && !/INPUT|TEXTAREA|SELECT|BUTTON/.test((document.activeElement as HTMLElement)?.tagName || '') && !document.querySelector('[role=dialog]')) { e.preventDefault(); start(); } };
     addEventListener('keydown', k); return () => removeEventListener('keydown', k); });
@@ -384,6 +433,14 @@ function CallList({ c }: { c: Calls }) {
     return ['', '']; };
   if (!all.length && !c.el.length) return <Empty line="No list yet for today" action="Build it now" onClick={buildNow} />;
   const thumbOf = (r: Raw) => aerialUrl(r, 240, 240), nameOf = (r: Raw) => /^probate/i.test(r.owner_name || '') ? 'Deceased estate' : (people(r.owner_name)[0] || 'Owner unknown');
+  if (isNext()) { if (nav.elist != null) return <div style={{ height: '100%' }}><ElistPane c={c} id={nav.elist} s0={s} /></div>;
+    const rs = countF('calls') ? rows.filter(callFits) : rows, ring = (r: Raw) => { ringNow = r.property_id; open(r); };
+    const mk = (r: Raw): RowD => { const [lt, ls] = last(r), y = yrsSince(r.last_sale_date), said = r.callback && r.notes ? r.notes : callGroups(r).find(g => g.note)?.note, why = whyRows(r)[0]?.text;
+      return { k: String(r.property_id), back: 'call-' + r.property_id, photo: thumbOf(r), name: nameOf(r), addr: [r.street_address && shortAddr(r.street_address), r.suburb].filter(Boolean).join(', '), chips: y == null ? [] : [{ label: y < 1 ? 'Owned under a year' : `Owned ${y} year${y > 1 ? 's' : ''}`, dot: tint('win') }],
+        said: said || why, sub: [r.callback ? 'Call back ' + dayMon(r.callback_at) : '', lt && lt + (ls ? ', ' + ls.replace(/^You · /, '') : '')].filter(Boolean).join(' · ') || (said && why) || undefined, done: !!r.today_outcome, open: () => open(r), call: { label: `Call ${nameOf(r)}`, go: () => ring(r) } }; };
+    const todo = rs.filter(r => !r.today_outcome), doneT = rs.filter(r => r.today_outcome), byDue = todo.slice().sort((a, b) => String(a.callback_at || '').localeCompare(String(b.callback_at || '')));
+    return <div ref={kept} className="n n-list" data-foot={narrow && todo.length > 0 ? '' : undefined} aria-label="Call list">{!rs.length ? <p className="n-none">{countF('calls') ? 'Nobody fits that filter' : 'Nobody left here today'}</p> : <div><Groups k="calls:" groups={[...(nav.lsub === 'Call backs' ? DUE.map((g, i) => ({ name: g, rows: byDue.filter(r => dueOf(r) === i).map(mk) })) : [{ name: 'To call', plain: true, rows: todo.map(mk) }]), { name: 'Called today', rows: doneT.map(mk) }]} /></div>}
+      {narrow && todo.length > 0 && <button className="n-start" onClick={start}><Icon name="phone" px={18} />Call {todo.length} {todo.length === 1 ? 'person' : 'people'}</button>}</div>; }
   if (narrow) return <div {...stylex.props(s.railN2)}><Rail c={c} onPick={() => setOpenN(true)} />
     {openN && nav.elist != null ? <PhonePage quiet={back} label="Call list" title={elAddr(c.el.find(x => x.id === nav.elist) || {}, false) || 'Buyers'} onBack={() => setOpenN(false)}><ElistPane c={c} id={nav.elist} s0={s} /></PhonePage>
       : openN && <PhonePage quiet={back} label="Call list" title={campName(nav.lsub || '')} onBack={() => setOpenN(false)} foot={left > 0 && <div {...stylex.props(s.goN)}><button {...stylex.props(s.go, s.goB)} onClick={start}><Icon name="phone" px={18} /><b>Call {left} {left === 1 ? 'person' : 'people'}</b></button></div>}>

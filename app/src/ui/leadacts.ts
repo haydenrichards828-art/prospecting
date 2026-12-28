@@ -43,6 +43,12 @@ export async function tagMany(store: LeadStore, ls: Lead[], add: string[], cut: 
   if (!hit.length) return; await each(hit, async l => saveTags(store, l, next[ls.indexOf(l)], true));
   toast(`${add[0] ? 'Tagged' : 'Untagged'} ${hit.length === 1 ? hit[0].name : hit.length + ' people'}: ${add[0] || cut[0]}`, { label: 'Undo', run: () => { hit.forEach(l => { saveTags(store, l, was[ls.indexOf(l)], true); }); } }); }
 
+// what kind of person, from the lists' tag chip (the person page's own setRole does the same)
+const KIND: [string, string][] = [['Potential Vendor', 'Seller'], ['Buyer', 'Buyer'], ['Buyer/Vendor', 'Buying and selling'], ['Investor', 'Investor'], ['Past Client', 'Past client'], ['Other', 'Other']];
+export async function setRoleOf(store: LeadStore, l: Lead, v: string) { const nm = (x: string) => (KIND.find(t => t[0] === x) || [x, l.role])[1] as Lead['role'], prev = store.raw(l.id)?.lead_type || (KIND.find(t => t[1] === l.role) || [''])[0]; if (v === prev) return;
+  const put = (x: string) => store.change(l.id, 'save_lead', { id: l.id, lead: { lead_type: x || null } }, { raw: { lead_type: x || null }, demo: { role: nm(x) } }, true);
+  if (await put(v)) toast('Saved', { label: 'Undo', run: () => { put(prev); } }); }
+
 // ---- stage ----
 const setStatus = (store: LeadStore, l: Lead, v: string) => store.change(l.id, 'save_lead', { id: l.id, lead: { status: v } }, { raw: { status: v }, demo: { stage: v } }, true);
 // spoke: picked on their page, which the current app counts as speaking to them today. From a list it only moves them, so "Spoke 3

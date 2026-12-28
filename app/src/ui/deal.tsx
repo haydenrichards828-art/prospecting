@@ -28,7 +28,9 @@ const RES: Record<string, Meaning> = { listed: 'win', sold: 'win', appraisal: 'w
 export const ON_DEAL = ['Appraisal Booked', 'Appraisal', 'Listed', 'Sold', 'Listed Elsewhere'];
 
 // p: the person's raw row (may be missing for a deal with nobody on it); onPerson: their row changed
-export function DealBlock({ x, p, onBook, onTheirPrice, onPerson }: { x: Raw; p?: Raw; onBook: (el: HTMLElement) => void; onTheirPrice?: () => void; onPerson?: (patch: Raw | null) => void }) {
+// render (28 Dec): the new person page lays the same facts, results and forms out its own way
+export type DealParts = { facts: Fact[]; acts: { v: string; label: string; icon: string; on: () => void }[]; near?: () => void; source: (el: HTMLElement) => void; form: () => void };
+export function DealBlock({ x, p, onBook, onTheirPrice, onPerson, render }: { render?: (d: DealParts) => React.ReactNode; x: Raw; p?: Raw; onBook: (el: HTMLElement) => void; onTheirPrice?: () => void; onPerson?: (patch: Raw | null) => void }) {
   const [menu, setMenu] = useState<HTMLElement | null>(null), [form, setForm] = useState(false), [est, setEst] = useState(false), [askNode, ask] = useAsk();
   const pid = x.property_id, s = x.stage, t: Fact[] = [], sales = useSales(s === 'sold'), [area, setArea] = useState(false);
   const price = rangeOf(x), apForm = () => setForm(true);
@@ -55,7 +57,7 @@ export function DealBlock({ x, p, onBook, onTheirPrice, onPerson }: { x: Raw; p?
   } else { const at = x[({ withdrawn: 'withdrawn_at', listed_other: 'listed_other_at', lost: 'lost_at', no_decision: 'no_decision_at' } as Record<string, string>)[s]];
     t.push({ icon: 'x', label: PLAB[s] || s, value: dayOf(at) || 'Date not set' });
     if (price) t.push({ icon: 'chart', label: 'Our price', value: price }); }
-  const acts = (PNEXT[s] || []).map(([s2, lb]) => ({ label: lb, kind: RES[s2] || 'win', icon: RIC[s2], on: () => move(s2) }));
+  const acts = (PNEXT[s] || []).map(([s2, lb]) => ({ v: s2, label: lb, kind: RES[s2] || 'win', icon: RIC[s2], on: () => move(s2) }));
   async function move(s2: string) {
     if (s2 !== 'no_decision') return setStage(pid, s2, ask, () => onPerson?.(null));
     // No decision (js/93, 11 Dec): back to Not ready with a follow up in 3 months unless one is booked; Undo puts it back
@@ -74,13 +76,15 @@ export function DealBlock({ x, p, onBook, onTheirPrice, onPerson }: { x: Raw; p?
     if (v && (v < 50000 || v > 1e8)) return toast('That value looks wrong. Type it like 1.25m');
     patchPipe(pid, { value_est: v, value_at: v ? new Date().toISOString() : null });
     try { if (!isDemo()) await send('set_value', { property_id: pid, value: v || null }); toast(v ? `Value saved: ${money2(v)}` : 'Value cleared'); } catch (e) { patchPipe(pid, was); toast("Couldn't save the value. " + (e as Error).message); } }
+  const pops = <>{est && <Sheet title="Our estimate" onClose={() => setEst(false)}><EstEdit value={x.value_est} onSave={saveEst} /></Sheet>}
+    {form && <ApprForm x={x} p={p} onClose={() => setForm(false)} onSaved={hope => onPerson?.({ expect_price: hope })} />}
+    {menu && <Menu at={menu} items={Object.entries(SOURCES).map(([v, label]) => ({ v, label, on: (x.source || 'calls') === v }))} onPick={source} onClose={() => setMenu(null)} />}
+    {askNode}{area && <AreaSheet pid={pid} onClose={() => setArea(false)} />}</>;
+  if (render) return <>{render({ facts: t, acts, near: s === 'sold' ? () => setArea(true) : undefined, source: setMenu, form: apForm })}{pops}</>;
   return <Section title={s === 'sold' ? 'Sale' : PLAB[s] || 'Deal'} >
     <div><Facts items={t} joined={acts.length > 0} />
       {acts.length > 0 && <Results items={acts} />}{s === 'sold' && <button {...stylex.props(d.near)} onClick={() => setArea(true)}><Icon name="phone" px={15} />Call the neighbours</button>}   {/* one thin bar, icon beside the word (Hayden, 14 Dec: the appraisal block was too heavy) */}</div>
-    {est && <Sheet title="Our estimate" onClose={() => setEst(false)}><EstEdit value={x.value_est} onSave={saveEst} /></Sheet>}
-    {form && <ApprForm x={x} p={p} onClose={() => setForm(false)} onSaved={hope => onPerson?.({ expect_price: hope })} />}
-    {menu && <Menu at={menu} items={Object.entries(SOURCES).map(([v, label]) => ({ v, label, on: (x.source || 'calls') === v }))} onPick={source} onClose={() => setMenu(null)} />}
-    {askNode}{area && <AreaSheet pid={pid} onClose={() => setArea(false)} />}
+    {pops}
   </Section>;
 }
 function EstEdit({ value, onSave }: { value?: number | null; onSave: (v: number | null) => void }) {

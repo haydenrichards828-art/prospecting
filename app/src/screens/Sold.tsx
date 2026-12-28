@@ -18,13 +18,16 @@ import { usePipe, setStage, pName } from '../pipe';
 import { pipeOrder } from './Pipeline';
 import { useSales, soldOf, soldAlready, sameHome, inSuburb, noon, exact, type Sale } from '../sold';
 import type { Pick } from './Board';
+import { Groups, chipsOf, shortAddr, type RowD } from '../next/parts';
+import { countF, dealFits, pipeFits, useF } from '../next/filter';
+import { useNext } from '../next/look';
 
 const TZ = 'Australia/Sydney', today = () => new Date().toLocaleDateString('en-CA', { timeZone: TZ });
 const day = (d?: string) => d ? new Date(noon(d)).toLocaleDateString('en-AU', { timeZone: TZ, day: 'numeric', month: 'short', ...(Math.abs(noon(d) - Date.now()) < 300 * 864e5 ? {} : { year: 'numeric' }) }) : '';
 const place = (x: Raw) => [x.street_address, x.suburb].filter(Boolean).join(', ');
 
 export function SoldList({ store, pick, setPick }: { store: LeadStore; pick: Pick; setPick: (p: Pick) => void }) {
-  const narrow = useNarrow(), pipe = usePipe(), sales = useSales(), [shut, setShut] = useStay<Record<string, boolean>>('sold:shut', {});
+  const look = useNext(); useF(); const narrow = useNarrow(), pipe = usePipe(), sales = useSales(), [shut, setShut] = useStay<Record<string, boolean>>('sold:shut', {});
   const [area, setArea] = useState<{ pid?: number; q?: string } | null>(null), [askNode, ask] = useAsk();
   const mine = pipeOrder(pipe, 'sold'), late = pipe.map(x => [x, soldAlready(x)] as const).filter((z): z is readonly [Raw, Sale] => !!z[1]), known = [...mine, ...late.map(z => z[0])];
   const office = (sales || []).filter(z => Date.now() - noon(z.d) < 90 * 864e5 && !known.some(x => sameHome(x, z)));
@@ -56,6 +59,12 @@ export function SoldList({ store, pick, setPick }: { store: LeadStore; pick: Pic
   const ofOffice = (z: Sale): R => ({ k: z.a + z.s + z.d, photo: z.t, name: z.a, sub: z.s, price: z.p, d: z.d, agents: z.g, open: () => around(z), near: () => around(z) });
 
   const groups: [string, string | undefined, R[]][] = [['Still in Listings', 'var(--p-late)', late.map(([x, z]) => ofDeal(x, z))], ['Your clients', 'var(--p-winText)', mine.map(x => ofDeal(x))], ['Dignam, last 3 months', undefined, office.map(ofOffice)]];
+  if (look) { const person = (id?: number) => id == null ? undefined : (store.data || []).find(l => l.id === id) || store.more.find(l => l.id === id);
+    const mk = (r: R, x?: Raw): RowD => { const w = x && person(who(x)?.id); return { k: r.k, row: r.row, photo: r.photo, name: x ? r.name : shortAddr(r.name), addr: x ? [x.street_address && shortAddr(x.street_address), x.suburb].filter(Boolean).join(', ') : r.sub, chips: chipsOf(w), lead: w, said: x ? (w?.note && w.note !== 'No notes yet' ? w.note : undefined) : r.agents, sub: x ? w?.spoke || r.agents : undefined, subAt: w?.spokeAt,
+      right: <><b>{r.price ? exact(r.price) : ''}</b><span>{day(r.d)}</span></>, on: r.on, open: r.open, call: r.move ? { label: 'Move to Sold', text: 'Move to Sold', go: r.move } : { label: 'Call the neighbours', go: r.near! } }; };
+    const fit = (x: Raw) => dealFits('sold', x, person(who(x)?.id)), office1 = countF('sold') ? office.filter(z => pipeFits('sold', { suburb: z.s })) : office;
+    return <div className="n n-list"><Groups k="sold:" store={store} groups={[{ name: 'Still in Listings', rows: late.filter(z => fit(z[0])).map(([x, z]) => mk(ofDeal(x, z), x)) }, { name: 'Your clients', rows: mine.filter(fit).map(x => mk(ofDeal(x), x)) }, { name: 'Dignam, last 3 months', rows: office1.map(z => mk(ofOffice(z))) }]} />
+      {area && <AreaSheet pid={area.pid} q0={area.q} onClose={() => setArea(null)} />}{askNode}</div>; }
   return <div ref={flow}>
     {!narrow && <div {...stylex.props(p.headRow)}><div {...stylex.props(p.cols, p.head)}>{['Sale', 'Price', 'Sold', 'Agent', 'Next'].map(c => <span key={c} {...stylex.props(c === 'Sale' && p.first, c === 'Agent' && p.agent)}>{c}</span>)}</div><span {...stylex.props(p.headEnd)}>Neighbours</span></div>}
     {groups.map(([g, edge, rs]) => rs.length > 0 && <div key={g} ref={flow}><GroupBar name={g} edge={edge} shut={!!shut[g]} onToggle={() => setShut({ ...shut, [g]: !shut[g] })} />{!shut[g] && rs.map(row)}</div>)}

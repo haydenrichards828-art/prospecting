@@ -17,8 +17,12 @@ import { loadPipe, setStage, usePipe } from '../pipe';
 import type { Lead } from '../data';
 import { openAdd, leadToDeal } from '../ui/addperson';
 import { fmtPh } from '../phone';
+import { exact, soldOf, useSales } from '../sold';
+import { isNext, useNext } from '../next/look';
+import { countF, pipeFits, useF } from '../next/filter';
+import { shortAddr } from '../next/parts';
 
-type K = 'ld' | 'ap' | 'ls';
+type K = 'ld' | 'ap' | 'ls' | 'sd';
 export type Pick = { lead?: number; deal?: number };
 type Card = { k: K; id: number; name: string; addr: string; photo?: string; key: string; tone: '' | 'od' | 'td'; sub: string; role?: Lead['role']; lead?: Lead; x?: Raw; r?: Raw; find: string; digits: string };
 
@@ -53,6 +57,7 @@ const QUIET = /^(overdue|today|book a time|set a time|needs a result|was .*|list
 const OPTS: Record<K, [string, string][]> = {
   ld: [['due', 'Follow up date'], ['ready', 'Ready soonest'], ['new', 'Newest first'], ['name', 'Name A to Z'], ['name-d', 'Name Z to A'], ['sub', 'Suburb A to Z'], ['sub-d', 'Suburb Z to A']],
   ap: [['due', 'Appointment'], ['price', 'Price high to low'], ['price-d', 'Price low to high'], ['name', 'Name A to Z'], ['name-d', 'Name Z to A'], ['sub', 'Suburb A to Z'], ['sub-d', 'Suburb Z to A']],
+  sd: [['sold', 'Newest first'], ['price', 'Price high to low'], ['price-d', 'Price low to high'], ['name', 'Name A to Z'], ['name-d', 'Name Z to A'], ['sub', 'Suburb A to Z'], ['sub-d', 'Suburb Z to A']],
   ls: [['dom', 'Days on market'], ['price', 'Price high to low'], ['price-d', 'Price low to high'], ['name', 'Name A to Z'], ['name-d', 'Name Z to A'], ['sub', 'Suburb A to Z'], ['sub-d', 'Suburb Z to A']] };
 const READY: Record<string, number> = { Now: 0, '0–1 month': 1, '0-1 month': 1, '1–3 months': 2, '1-3 months': 2, '3–6 months': 3, '3-6 months': 3, '6–12 months': 4, '6-12 months': 4, '12+ months': 5 };
 function sortKey(c: Card, how: string): string | number | null {
@@ -63,6 +68,7 @@ function sortKey(c: Card, how: string): string | number | null {
   if (how === 'ready') return l && READY[l.timeframe] != null ? READY[l.timeframe] * 1e5 + (l.follow_up ? Date.parse(l.follow_up) / 864e5 % 1e5 : 99999) : null;
   if (how === 'price') { const v = x ? +(x.expect_price || x.appr_high || x.appr_low || x.price) || 0 : 0; return v ? -v : null; }
   if (how === 'dom') { const d = x ? Date.parse(x.listed_at || x.updated_at || '') : NaN; return isNaN(d) ? null : d; }
+  if (how === 'sold') { const d = x ? Date.parse(soldOf(x).d || x.sold_at || '') : NaN; return isNaN(d) ? null : -d; }
   if (how === 'due') return (l ? l.follow_up : x ? x.appt_at : null) || null;
   return null; }
 function sorted(cs: Card[], how: string) { const desc = how.endsWith('-d'), base = how.replace(/-d$/, ''), ks = new Map(cs.map(c => [c, sortKey(c, base)]));
@@ -94,9 +100,9 @@ const fit = (el: HTMLElement) => { const all = lists(el); all.forEach(x => x.sty
 const fitObs = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(es => es.forEach(e => fit(e.target as HTMLElement))) : null;
 const fitMut = typeof MutationObserver !== 'undefined' ? new MutationObserver(ms => new Set(ms.map(m => m.target as HTMLElement)).forEach(fit)) : null;
 const fitCards = (el: HTMLDivElement | null) => { if (!el) return; fitObs?.observe(el); fitMut?.observe(el, { childList: true }); const end = flow(el), kept = holdScroll(el, 'board:' + el.closest<HTMLElement>('[data-col]')?.dataset.col); return () => { fitObs?.unobserve(el); end?.(); kept(); }; };   // cards glide as others come and go
-export function Board({ store, pick, setPick, onGo }: { store: LeadStore; pick: Pick; setPick: (p: Pick) => void; onGo: (tab: 'leads' | 'appraisal' | 'listed') => void }) {
-  const pipe = usePipe(), [askNode, ask] = useAsk();
-  const [q, setQ] = useStay<Record<K, string>>('board:q', { ld: '', ap: '', ls: '' }), [qOpen, setQOpen] = useState<Record<K, boolean>>({ ld: false, ap: false, ls: false });   // what you searched is still there when you come back
+export function Board({ store, pick, setPick, onGo }: { store: LeadStore; pick: Pick; setPick: (p: Pick) => void; onGo: (tab: 'leads' | 'appraisal' | 'listed' | 'sold') => void }) {
+  const pipe = usePipe(), next = useNext(), [askNode, ask] = useAsk(); useF(); useSales(next);
+  const [q, setQ] = useStay<Record<K, string>>('board:q', { ld: '', ap: '', ls: '', sd: '' }), [qOpen, setQOpen] = useState<Record<K, boolean>>({ ld: false, ap: false, ls: false, sd: false });   // what you searched is still there when you come back
   const [sorts, setSorts] = useState<Record<string, string>>(SORTS), [menu, setMenu] = useState<{ k: K; at: HTMLElement } | null>(null);
   useEffect(() => { loadPipe(); }, []);
   const people = useMemo(() => [...(store.data || []), ...store.more], [store.data, store.more]);
@@ -114,18 +120,18 @@ export function Board({ store, pick, setPick, onGo }: { store: LeadStore; pick: 
       const role = who ? (who.r.lead_type ? ROLE[who.r.lead_type] : undefined) : x.demo ? 'Seller' : undefined;
       return { k, id: x.property_id, name: x.lead_name || first || 'Owner unknown', addr: [x.street_address, x.suburb].filter(Boolean).join(', '), photo: aerial(x), key: QUIET.test(key.trim()) ? '' : key, tone, sub, role, x, r: who?.r, lead: who?.lead,
         find: [x.owner_name, x.street_address, x.suburb].join(' ').toLowerCase(), digits: String(x.phone || '').replace(/\D/g, '') }; };
-    return { ld: base, ap: pipe.filter(x => x.stage === 'appraisal').map(x => deal(x, 'ap')), ls: pipe.filter(x => x.stage === 'listed').map(x => deal(x, 'ls')) };
+    return { ld: base, ap: pipe.filter(x => x.stage === 'appraisal').map(x => deal(x, 'ap')), ls: pipe.filter(x => x.stage === 'listed').map(x => deal(x, 'ls')), sd: next ? pipe.filter(x => x.stage === 'sold').map(x => deal(x, 'sd')) : [] };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [store.data, store.more, pipe]);
+  }, [store.data, store.more, pipe, next]);
 
   const shown = (k: K) => { const s = q[k].trim().toLowerCase(), d = s.replace(/\D/g, '');
     const list = s ? cards[k].filter(c => c.find.includes(s) || (d.length >= 3 && c.digits.includes(d))) : cards[k];
-    return sorted(list, sorts[k] || OPTS[k][0][0]); };
+    return sorted(next && countF('board') ? list.filter(c => pipeFits('board', { role: c.role, suburb: c.x?.suburb || c.lead?.suburb, tags: c.lead?.tags })) : list, sorts[k] || OPTS[k][0][0]); };
   const pickSort = (k: K, v: string) => { const n = { ...sorts, [k]: v }; setSorts(n); SORTS = n; try { localStorage.setItem('dp_sort83', JSON.stringify(n)); } catch { /* private mode */ } setMenu(null); };
 
   // opening a card: a lead opens them; a deal opens the person on it (js/91 pipeSheet), or its own sheet in the current app
   // (Hayden, 14 Dec) tapping someone goes straight to their tab (Leads, Appraisals or Listings) with them open
-  const open = (c: Card) => { onGo(c.k === 'ld' ? 'leads' : c.k === 'ap' ? 'appraisal' : 'listed'); if (c.k === 'ld') return setPick({ lead: c.id });
+  const open = (c: Card) => { onGo(c.k === 'ld' ? 'leads' : c.k === 'ap' ? 'appraisal' : c.k === 'sd' ? 'sold' : 'listed'); if (c.k === 'ld') return setPick({ lead: c.id });
     if (c.lead) return setPick({ lead: c.lead.id, deal: c.id });
     setPick({ deal: c.id }); };   // a deal with nobody on it opens its own panel (DealPanel), no longer the current app
 
@@ -136,15 +142,15 @@ export function Board({ store, pick, setPick, onGo }: { store: LeadStore; pick: 
     // the card flies from the hand to its new slot; when the move has to ask or wait first it goes home, and glows where it lands later
     const slot = () => keys.map(k => document.querySelector<HTMLElement>(`[data-col="${to}"] [data-row~="${k}"]`)).find(Boolean); let landed = false;
     if (fly) fly.into(slot, () => { landed = true; }, () => { if (!landed) land(keys, to); }); else land(keys, to);
-    if (c.k === 'ld') { const l = c.r || {}, stage = to === 'ap' ? 'appraisal' : 'listed';
-      if (to !== 'ap' && to !== 'ls') return;
+    if (c.k === 'ld') { const l = c.r || {}, stage = to === 'ap' ? 'appraisal' : to === 'sd' ? 'sold' : 'listed';
+      if (to !== 'ap' && to !== 'ls' && to !== 'sd') return;
       if (l.property_id) return setStage(l.property_id, stage, ask, () => store.refresh());
       await leadToDeal(c.id, l, stage, () => { store.refresh(); loadPipe(); }); return; }
     if (to === 'ld') { const x = c.x || {};
       if (x.lead_id) return setPick({ lead: x.lead_id });
       if (isDemo()) return setPick({ deal: c.id });
       try { const r = await send('make_lead', { property_id: c.id }); store.refresh(); setPick({ lead: r.lead_id }); } catch (e) { toast((e as Error).message); } return; }
-    return setStage(c.id, to === 'ap' ? 'appraisal' : 'listed', ask, () => store.refresh()); }
+    return setStage(c.id, to === 'ap' ? 'appraisal' : to === 'sd' ? 'sold' : 'listed', ask, () => store.refresh()); }
 
   const drag = useDrag(drop);
   // (Hayden, 14 Dec, option C) a person opens beside the column you tapped: that column moves to the left and stays, the person fills the rest
@@ -158,7 +164,14 @@ export function Board({ store, pick, setPick, onGo }: { store: LeadStore; pick: 
   // (HAY-111) search lives in the column's top bar: the title stays, the box fills the space beside it (on a phone Sort and + step aside while searching)
   const finding = (k: K) => qOpen[k] || !!q[k], shut = (k: K) => { setQ({ ...q, [k]: '' }); setQOpen(o => ({ ...o, [k]: false })); };
   const COLS: [K, string, string, string][] = [['ld', 'Leads', 'Find a lead', 'lead'], ['ap', 'Appraisals', 'Find an appraisal', 'appraisal'], ['ls', 'Listings', 'Find a listing', 'listed']];
-  const HEAD: Record<K, [string, 'hLead' | 'hWin' | 'hLater']> = { ld: ['user', 'hLead'], ap: ['house', 'hWin'], ls: ['star', 'hLater'] };
+  const HEAD: Record<K, [string, 'hLead' | 'hWin' | 'hLater']> = { ld: ['user', 'hLead'], ap: ['house', 'hWin'], ls: ['star', 'hLater'], sd: ['check', 'hWin'] };
+  if (next) return <div className="n n-bd">{[...COLS, ['sd', 'Sold', 'Find a sale', 'sold'] as [K, string, string, string]].map(([k, title, find]) => { const list = shown(k), how = sorts[k] || OPTS[k][0][0], hl = (OPTS[k].find(o => o[0] === how) || OPTS[k][0])[1];
+      return <section key={k} data-col={k} className="n-col" data-over={drag.over === k ? '' : undefined}><div className="n-ch">
+          {finding(k) ? <><input autoFocus type="text" inputMode="search" enterKeyHint="search" placeholder={find} aria-label={find} value={q[k]} autoComplete="off" onChange={e => setQ({ ...q, [k]: e.target.value })} onBlur={() => { if (!q[k]) shut(k); }} onKeyDown={e => { if (e.key === 'Escape') { e.stopPropagation(); shut(k); } }} /><button className="n-ic" data-on="" aria-label="Close search" onMouseDown={e => e.preventDefault()} onClick={() => shut(k)}><Icon name="x" px={16} /></button></>
+            : <><button onClick={() => onGo(k === 'ld' ? 'leads' : k === 'ap' ? 'appraisal' : k === 'sd' ? 'sold' : 'listed')}>{title}</button><button className="n-ic" aria-label={find} data-tip={find} onClick={() => setQOpen({ ...qOpen, [k]: true })}><Icon name="search" px={16} /></button></>}
+          <button className="n-ic" data-on={how !== OPTS[k][0][0] ? '' : undefined} aria-label={'Sort: ' + hl} data-tip={'Sort: ' + hl} aria-haspopup="menu" onClick={e => setMenu({ k, at: e.currentTarget })}><Icon name="sort" px={16} /></button></div>
+        <div ref={flow} className="n-cl">{list.map(c => <NextCard key={c.k + c.id} c={c} q={q[k]} lifted={drag.card === c} onOpen={() => { if (!drag.justDropped()) open(c); }} onDown={e => drag.down(e, c)} />)}{!list.length && <p className="n-none">{q[k] || countF('board') ? 'No one matches' : 'Nothing here yet'}</p>}</div></section>; })}
+    {drag.ghost}{menu && <Menu at={menu.at} items={OPTS[menu.k].map(([v, label]) => ({ v, label, on: (sorts[menu.k] || OPTS[menu.k][0][0]) === v }))} onPick={v => pickSort(menu.k, v)} onClose={() => setMenu(null)} />}{askNode}</div>;
   return <div {...stylex.props(b.board, !!kOpen && b.boardOpen)}>
     {COLS.filter(([k]) => !kOpen || k === kOpen).map(([k, title, find, add]) => { const list = shown(k), how = sorts[k] || OPTS[k][0][0], hl = (OPTS[k].find(o => o[0] === how) || OPTS[k][0])[1];
       return <section key={k} data-col={k} {...stylex.props(b.col, drag.over === k && b.over)}>
@@ -191,6 +204,11 @@ export function Board({ store, pick, setPick, onGo }: { store: LeadStore; pick: 
 // top aligned, so names line up across the columns: the name, the whole address, then what's next (coloured when late or
 // today), the price gap and every tag. Nothing sits on the right of the words any more, so a card with a photo reads the
 // same as one without. The house photo is a square the full height of the card, flush to the left edge (25 Dec).
+// the new board's card (28 Dec): photo, name, street, and a red dot when they're overdue. Point at it for what's next
+function NextCard({ c, q, lifted, ghost, onOpen, onDown }: { c: Card; q?: string; lifted?: boolean; ghost?: boolean; onOpen?: () => void; onDown?: (e: React.PointerEvent) => void }) { const [ok, setOk] = useState(true), so = c.k === 'sd' && c.x ? soldOf(c.x) : null, addr = shortAddr(c.x?.street_address || c.lead?.address || c.addr), tip = [c.key, c.sub].filter(Boolean).join(' · ');
+  return <div className="n-cd" data-row={ghost ? undefined : c.k === 'ld' ? `lead-${c.id}` : `deal-${c.id}${c.r?.id ? ' lead-' + c.r.id : ''}`} data-lift={lifted ? '' : undefined} data-ghost={ghost ? '' : undefined} role="button" tabIndex={0} aria-label={`${c.name}, ${c.addr}${c.role ? ', ' + c.role : ''}${c.tone === 'od' ? ', overdue' : ''}`} onClick={onOpen} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onOpen?.(); } }} onPointerDown={onDown}>
+    <i><Icon name="house" px={16} />{c.photo && ok && <img src={c.photo} alt="" loading="lazy" draggable={false} onError={() => setOk(false)} />}</i>
+    <span><b><Marked t={c.name} q={q} /></b>{so?.price ? <s>{exact(so.price)}</s> : c.tone === 'od' && <span className="n-od" data-tip={tip || 'Overdue'} />}</span><small data-tip={c.tone !== 'od' && tip ? tip : undefined}>{addr ? <Marked t={addr} q={q} /> : '\u00a0'}</small></div>; }
 function CardView({ c, q, on, lifted, ghost, onOpen, onDown }: { c: Card; q?: string; on?: boolean; lifted?: boolean; ghost?: boolean; onOpen?: () => void; onDown?: (e: React.PointerEvent) => void }) {
   const tags = [...(c.role ? [{ kind: tagOf(c.role), label: c.role }] : []), ...(c.lead?.tags || []).map(t => ({ kind: 'own' as const, label: t }))];
   const [pic, setPic] = useState(!!c.photo);
@@ -235,7 +253,7 @@ function useDrag(onDrop: (c: Card, to: K, fly: Carry) => void) {
   const down = (e: React.PointerEvent, card: Card) => { if (ref.current || (e.pointerType === 'mouse' && e.button !== 0)) return;
     const touch = e.pointerType !== 'mouse'; ref.current = { card, el: e.currentTarget as HTMLElement, pid: e.pointerId, touch, x0: e.clientX, y0: e.clientY, live: false, over: null };
     if (touch) { const x = e.clientX, y = e.clientY; ref.current.timer = window.setTimeout(() => { if (ref.current && !ref.current.live) { ref.current.live = true; setSt({ card, r: ref.current.el.getBoundingClientRect(), x0: x, y0: y, x, y, over: null }); try { navigator.vibrate?.(8); } catch { /* none */ } } }, 300); } };
-  const ghost = st && <div ref={lift1} aria-hidden="true" {...stylex.props(b.float)} style={{ left: st.r.left, top: st.r.top, width: st.r.width, height: st.r.height, transform: `translate3d(${st.x - st.x0}px,${st.y - st.y0}px,0)` }}><CardView c={st.card} ghost /></div>;
+  const ghost = st && <div ref={lift1} aria-hidden="true" {...stylex.props(b.float)} style={{ left: st.r.left, top: st.r.top, width: st.r.width, height: st.r.height, transform: `translate3d(${st.x - st.x0}px,${st.y - st.y0}px,0)` }}>{isNext() ? <NextCard c={st.card} ghost /> : <CardView c={st.card} ghost />}</div>;
   return { down, ghost, card: st?.card, over: st?.over ?? null, justDropped: () => performance.now() - skip.current < 400 };
 }
 

@@ -1,0 +1,50 @@
+# The new screens (28 Dec 2026)
+
+Calls, Leads, Appraisals, Listings, Sold, Lost, the Board and the person page, in the look Hayden shaped over 73 versions of a test page on 27 and 28 Dec. On when `dp_look` is `new` (Settings, New screens, or `?look=new`). Code is in `app/src/next/`. The old screens stay until he says so.
+
+## Where things live
+| File | What |
+|---|---|
+| `next/look.ts` | The old and new switch, the list menu and the list beside a person |
+| `next/next.css` | Every size and shade. Colours only from the theme (`--p-n1` to `--p-n4`, and `Soft`, `On`, `Ic` for result buttons) |
+| `next/parts.tsx` | Row, Groups, Timeline, NoteBar, Results, FactRows, House, Ask, LeadTags |
+| `next/Person.tsx` | Page (the frame of every person and call), Head, Side, NextPerson, NextDeal |
+| `next/Bar.tsx` | The top bar, the pipeline's list menu, Wrap |
+| `next/filter.ts` | Each list's own filter |
+
+Screens keep their logic. `LeadPanel`, `DealPanel`, `DealBlock`, `CallOne`, `CallList`, `Rail`, `Board` and `SoldList` do the work as before and hand it to the new layout. Never write a second way to save something.
+
+## Numbers
+| | Computer | Phone |
+|---|---|---|
+| Text | 14, line 20 (19 in rows, 22 in history). A name and a phone number are 20 | 16, buttons 14. Same 20 |
+| Weights | 600 for names, headings, buttons and values that matter. 500 for chips and facts. 400 for the rest | same |
+| Top bar | 48 | 52 plus the clock |
+| Group heading | 32 | 36 |
+| List row | 48, grows with its words | stacks, photo full height |
+| Board card | 46, photo 44 wide | 53 |
+| Call button and its neighbours | 48 | 52 |
+| Chips | 24 | 36 |
+| Fact row | 32 | 44 |
+| Result buttons | 56 on one line, 68 stacked under 660 wide | 76 stacked, always in reach |
+| Notes bar | 54, grows to 220 | same |
+| Edge padding | 20 in the middle, 16 in the right panel | 16 |
+| Right panel | 30% of the window, 304 to 400. Photo 16:9 | full width |
+| List menu and side list | 240 | the menu covers the page |
+
+Shades, darkest first: side bar, page `bg`, rows and panels `n1`, headings and grey buttons `n2`, chips and edges `n3`, lines between rows `n4`. Words: `text1`, `text2`, `text3`. One blue, `accent`, for the phone number only (and Start calling).
+
+Result buttons: colour turned right down at rest (`oklch(.31 .062 hue)`), light words, icon lighter again; full colour when pointed at or open.
+
+## A list row
+Photo, name over short address, first tag and "+N", their note over when you last spoke, then the phone. Pressing the tags opens the tag list without opening the person. Pressing the phone opens them and rings, with the same hours check. Sold and Lost add the price or result and the date.
+
+## A person or a call
+Who, the number, dots, Text or iD4me, Next or Skip. Tags. Anything that needs an answer ("How did the appraisal go?", a duplicate). History. Notes. Results. On the right: photo with the other photo in its corner, rooms, then facts.
+
+## Checks
+- `tools/next_requests.js`: 38 jobs done in both looks send the same thing
+- `tools/next_check.js`: lists, menus, filters, keys, dragging, folding, phone
+- Then `tools/v2_colours.js`, `micro_check`, `snags`, `v2_phone`, `calls_requests`, `deal_requests`
+
+No page wide `:has()` in the css: Safari rechecks the page on every key.
