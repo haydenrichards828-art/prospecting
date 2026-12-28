@@ -26,10 +26,10 @@ async function connect() {
     clearInterval(beat); beat = window.setInterval(() => put({ topic: 'phoenix', event: 'heartbeat', payload: {}, ref: String(++ref) }), 25000); };
   ws.onmessage = e => { let m: { event?: string; topic?: string; payload?: { status?: string; event?: string; payload?: { t?: string } } }; try { m = JSON.parse(e.data); } catch { return; }
     if (m.event === 'phx_reply' && m.topic === 'realtime:' + c.topic) {
-      if (m.payload && m.payload.status === 'ok') { wait = 1000; if (!joined && gap) { pull('leads'); pull('pipe'); pull('boards'); } joined = true; gap = false; }
+      if (m.payload && m.payload.status === 'ok') { wait = 1000; if (!joined && gap) { dispatchEvent(new Event('v2msgs')); pull('leads'); pull('pipe'); pull('boards'); } joined = true; gap = false; }
       else { cfg = null; try { localStorage.removeItem('dp_live'); } catch { /* private */ } try { ws?.close(); } catch { /* closed */ } }
       return; }
-    if (m.event === 'broadcast' && m.payload && m.payload.event === 'change') { const t = m.payload.payload && m.payload.payload.t; if (t === 'leads' || t === 'pipe' || t === 'boards') pull(t); } };
+    if (m.event === 'broadcast' && m.payload && m.payload.event === 'change') { const t = m.payload.payload && m.payload.payload.t; if (t === 'msgs') dispatchEvent(new Event('v2msgs')); else if (t === 'leads' || t === 'pipe' || t === 'boards') pull(t); } };
   ws.onclose = () => { clearInterval(beat); if (joined) gap = true; joined = false; ws = null; later(); };
   ws.onerror = () => { try { ws?.close(); } catch { /* closed */ } }; }
 function later() { clearTimeout(retry); retry = window.setTimeout(connect, wait); wait = Math.min(wait * 2, 60000); }
