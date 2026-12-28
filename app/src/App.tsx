@@ -24,8 +24,8 @@ import { loadPipe, usePipe, pName } from './pipe';
 import { Buttons } from './screens/Buttons';
 import { CallsScreen, CallProgress } from './screens/Calls';
 import { useNav, setNav, startTodayPoll } from './calls/store';
-import { MessagesScreen } from './screens/Messages';
-import { tabFocus, box } from './messages/store';
+import { ScheduledTexts } from './screens/Messages';
+import { tabFocus } from './messages/store';
 import { SettingsScreen } from './screens/Settings';
 import { StatsScreen } from './screens/Stats';
 import { SupportScreen } from './screens/Support';
@@ -50,7 +50,7 @@ import { NextBar, PipeMenu, Wrap } from './next/Bar';
 import { NextList, StepKeys } from './next/Person';
 
 type Tab = 'calls' | 'board' | 'leads' | 'appraisal' | 'listed' | 'sold' | 'lost' | 'messages' | 'settings' | 'stats' | 'stock' | 'support' | 'drops' | 'tasks';
-const TITLE: Record<Tab, string> = { calls: 'Calls', board: 'Pipeline', leads: 'Leads', appraisal: 'Appraisals', listed: 'Listings', sold: 'Sold', lost: 'Lost', messages: 'Messages', settings: 'Settings', stats: 'Stats', stock: 'Stock', support: 'Support', drops: 'Card drops', tasks: 'Tasks' };
+const TITLE: Record<Tab, string> = { calls: 'Calls', board: 'Pipeline', leads: 'Leads', appraisal: 'Appraisals', listed: 'Listings', sold: 'Sold', lost: 'Lost', messages: 'Scheduled texts', settings: 'Settings', stats: 'Stats', stock: 'Stock', support: 'Support', drops: 'Card drops', tasks: 'Tasks' };
 
 export default function App() {
   const q = new URLSearchParams(location.search);
@@ -126,15 +126,15 @@ export default function App() {
   if (q.get('view') === 'buttons') return <Buttons />;
   if (needsSignIn() || leads.signedOut) return <SignIn />;
   const leadsGate = (node: ReactNode) => leads.data ? node : leads.signedOut ? <Empty line="Signed out" action="Sign in" onClick={() => { try { localStorage.removeItem('dp_token'); } catch { /* private */ } location.reload(); }} /> : leads.error ? <Empty line={leads.error} action="Retry" onClick={() => location.reload()} /> : <Skeleton rows={8} />;
-  // phones: tabs along the bottom (Calls, Pipeline, Messages, More), as the current app
-  const pipeTabs: Tab[] = ['board', 'leads', 'appraisal', 'listed', 'sold', 'lost'], main: Tab[] = ['calls', 'messages', 'tasks', ...pipeTabs];
+  // phones: tabs along the bottom (the Messages tab went on 29 Dec; Stock took its place)
+  const pipeTabs: Tab[] = ['board', 'leads', 'appraisal', 'listed', 'sold', 'lost'], main: Tab[] = ['calls', 'stock', 'tasks', ...pipeTabs];
   const bottom = <>{narrow && <Waiting strip />}<BottomTabs items={[
     { icon: 'phone', label: 'Calls', on: tab === 'calls' && !more, onClick: () => go('calls') },
     { icon: 'board', label: 'Pipeline', on: pipeTabs.includes(tab) && !more, onClick: () => go(pipeTabs.includes(tab) ? 'board' : pipeAt.current) },
     { icon: 'check', label: 'Tasks', on: tab === 'tasks' && !more, count: taskAlerts, onClick: () => go('tasks') },
-    { icon: 'msg', label: 'Messages', on: tab === 'messages' && !more, onClick: () => go('messages') },
+    { icon: 'house', label: 'Stock', on: tab === 'stock' && !more, onClick: () => go('stock') },
     { icon: 'more', label: 'More', on: more || !main.includes(tab), onClick: () => setMore(true) }]} /></>;
-  const moreItems = [{ icon: 'house', label: 'Stock', t: 'stock' }, { icon: 'letterbox', label: 'Card drops', t: 'drops' }, { icon: 'chart', label: 'Stats', t: 'stats' }, { icon: 'help', label: 'Support', t: 'support' }, { icon: 'gear', label: 'Settings', t: 'settings' }]
+  const moreItems = [{ icon: 'letterbox', label: 'Card drops', t: 'drops' }, { icon: 'chart', label: 'Stats', t: 'stats' }, { icon: 'help', label: 'Support', t: 'support' }, { icon: 'gear', label: 'Settings', t: 'settings' }]
     .map(x => ({ icon: x.icon, label: x.label, on: tab === x.t, onClick: () => go(x.t as Tab) }))
     .concat([{ icon: 'eye', label: 'Colours', on: false, onClick: () => setEdit(true) }, { icon: 'back', label: 'Old version', on: false, onClick: () => { location.href = '../index.html?old=1' + (new URLSearchParams(location.search).get('demo') ? '#demo' : ''); } }]);
   // the pipeline's five views, one tap apart on a phone (they were behind More)
@@ -155,7 +155,7 @@ export default function App() {
       {!pShut && <NavItem label="Appraisals" sub on={tab === 'appraisal'} onClick={() => go('appraisal')} />}
       {!pShut && <NavItem label="Listings" sub on={tab === 'listed'} onClick={() => go('listed')} />}
       {!pShut && <NavItem label="Sold" sub on={tab === 'sold'} onClick={() => go('sold')} />}
-      <NavItem icon="house" label="Stock" on={tab === 'stock'} onClick={() => go('stock')} /><NavItem icon="letterbox" label="Card drops" on={tab === 'drops'} onClick={() => go('drops')} /><NavItem icon="check" label="Tasks" on={tab === 'tasks'} count={taskAlerts} onClick={() => go('tasks')} /><NavItem icon="msg" label="Messages" on={tab === 'messages'} onClick={() => go('messages')} /><NavItem icon="chart" label="Stats" on={tab === 'stats'} onClick={() => go('stats')} />
+      <NavItem icon="house" label="Stock" on={tab === 'stock'} onClick={() => go('stock')} /><NavItem icon="letterbox" label="Card drops" on={tab === 'drops'} onClick={() => go('drops')} /><NavItem icon="check" label="Tasks" on={tab === 'tasks'} count={taskAlerts} onClick={() => go('tasks')} /><NavItem icon="chart" label="Stats" on={tab === 'stats'} onClick={() => go('stats')} />
       <Grow />
       <NavItem icon="help" label="Support" on={tab === 'support'} onClick={() => go('support')} />
       <NavItem icon="gear" label="Settings" on={tab === 'settings'} onClick={() => go('settings')} />
@@ -180,8 +180,8 @@ export default function App() {
       : tab === 'tasks' ? <Suspense fallback={<Skeleton rows={6} />}><TasksScreen /></Suspense>
       : tab === 'drops' ? <Suspense fallback={<Skeleton rows={8} />}><DropsScreen /></Suspense>
       : tab === 'support' ? <SupportScreen from={TITLE[prevTab.current] || 'Calls'} onGo={t => go(t as Tab)} />
-      : tab === 'settings' ? <SettingsScreen onGo={to => { if (to === 'booked') { go('calls'); setNav({ view: 'list' }); setTimeout(() => dispatchEvent(new Event('v2booked')), 300); } else { box.openOld = true; go('messages'); } }} />
-      : tab === 'messages' ? <MessagesScreen leads={[...(leads.data || []), ...leads.more]} onLead={toLead} />
+      : tab === 'settings' ? <SettingsScreen onGo={to => { if (to === 'booked') { go('calls'); setNav({ view: 'list' }); setTimeout(() => dispatchEvent(new Event('v2booked')), 300); } else { go('messages'); } }} />
+      : tab === 'messages' ? <ScheduledTexts onBack={() => go('settings')} />
       : paged && next ? <Wrap menu={pmenu}><StepKeys i={at} n={order.length} onGo={k => setPick(order[k])} />{lead ? <LeadPanel key="lead" page l={lead} store={leads} ctx={pick.deal} onClose={close} onOpen={id => setPick({ lead: id })} /> : dealRow ? <DealPanel key={dealRow.property_id} page x={dealRow} store={leads} onClose={close} onLead={toLead} /> : null}</Wrap>
       : next && pipeTabs.includes(tab) ? leadsGate(<Wrap menu={pmenu}>{tab === 'board' ? <Board store={leads} pick={pick} setPick={setPick} onGo={t => { go(t); backTo.current = 'board'; }} /> : tab === 'leads' ? <LeadsList store={leads} leads={leads.data || []} open={pick.lead ?? null} setOpen={id => setPick(id == null ? {} : { lead: id })} /> : tab === 'sold' ? <SoldList store={leads} pick={pick} setPick={setPick} /> : <PipelineList stage={tab as 'appraisal'} store={leads} pick={pick} setPick={setPick} />}</Wrap>)
       : paged ? <div data-person="" style={{ height: '100%' }}><PersonPage list={stepItems} at={at} onGo={k => setPick(order[k])} pid={pagePid ?? (isDemo() && lead ? 900 + lead.id : null)} where={dealRow || (lead ? { street_address: lead.address, suburb: lead.suburb } : undefined)}>

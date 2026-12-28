@@ -77,6 +77,7 @@ export function SettingsScreen({ onGo }: { onGo: (to: 'booked' | 'scheduled') =>
       <div {...stylex.props(k.col)}>
         <Sec title="Calling">
           <Row hue="later" icon="skip" label="Auto dial next" on={ad} onClick={flip} />
+          <Row hue="lead" icon="phone" label="Call history" value={ch ? (ch.connected ? 'From her Mac' : 'Not set up') : ''} onClick={() => setOpen('calls')} />
           <Row hue="later" icon="clock" label="Booked call backs" onClick={() => onGo('booked')} />
           <Row hue="bad" icon="ban" label="Taken off the list" onClick={() => setOpen('removed')} />
           <Row hue="win" icon="chart" label="Daily target" value={`${s.daily_target ?? 100} calls`} onClick={() => setOpen('targets')} /></Sec>
@@ -85,12 +86,9 @@ export function SettingsScreen({ onGo }: { onGo: (to: 'booked' | 'scheduled') =>
           <Row hue="lead" icon="cal" label="When people come back" value="7 rules" onClick={() => setOpen('return')} />
           <Row hue="done" icon="check" label="List health" onClick={() => setOpen('health')} />
           <Row hue="grey" icon="house" label="Rebuild today's list" onClick={regen} /></Sec>
-        <Sec title="Messages">
-          <Row hue="accent" icon="phone" label="Connect your phone" value={phTxt} onClick={() => setOpen('phone')} />
-          <Row hue="lead" icon="phone" label="Call history" value={ch ? (ch.connected ? 'From her Mac' : 'Not set up') : ''} onClick={() => setOpen('calls')} />
-          <Row hue="accent" icon="msg" label="Connect your Mac" value={srv ? (srv.connected ? 'Connected' : 'Not set up') : 'Check'} onClick={() => setOpen('mac')} />
-          <Row hue="accent" icon="clock" label="When messages are delivered" value={whenTxt()} onClick={() => setOpen('when')} />
-          <Row hue="done" icon="users" label="Group chats" value="Only when it needs me" onClick={() => setOpen('groups')} /></Sec>
+        {(srv?.phone || srv?.mode === 'mac') && <Sec title="Messages">
+          {srv?.phone && <Row hue="accent" icon="phone" label="Connect your phone" value={phTxt} onClick={() => setOpen('phone')} />}
+          {srv?.mode === 'mac' && <Row hue="accent" icon="msg" label="Connect your Mac" value="Connected" onClick={() => setOpen('mac')} />}</Sec>}
       </div>
       <div {...stylex.props(k.col)}>
         <Sec title="Texts">

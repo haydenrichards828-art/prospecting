@@ -40,8 +40,8 @@ export function IntegrationsPage({ onBack, onPhone, onMac, leads, bare }: { bare
         <IntRow hue="done" icon="send" label="Website enquiries" on={!!lf.on} onFlip={() => flip('leadform', !lf.on)} onClick={() => setOpen('leadform')} /></Sec>
       <Sec title="Phone">
         <IntRow hue="lead" icon="user" label="Phone contacts" onClick={() => setOpen('vcf')} />
-        <IntRow hue="accent" icon="phone" label="Texts from your phone" on={!!ph} onFlip={onPhone} onClick={onPhone} />
-        <IntRow hue="lead" icon="msg" label="iMessage on your Mac" on={!!srv?.connected} onFlip={onMac} onClick={onMac} /></Sec>
+        {!!ph && <IntRow hue="accent" icon="phone" label="Texts from your phone" on={!!ph} onFlip={onPhone} onClick={onPhone} />}
+        {srv?.mode === 'mac' && <IntRow hue="lead" icon="msg" label="iMessage on your Mac" on={!!srv?.connected} onFlip={onMac} onClick={onMac} />}</Sec>
       <Sec title="Team and notes">
         <IntRow hue="lead" icon="msg" label="Slack" on={!!x.slack?.on} onFlip={() => setOpen('slack')} onClick={() => setOpen('slack')} />
         <IntRow hue="grey" icon="tag" label="Notion" on={!!x.notion?.on} onFlip={() => setOpen('notion')} onClick={() => setOpen('notion')} />

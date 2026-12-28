@@ -20,12 +20,6 @@ const only = process.argv[2];
   const toasts = p => p.locator('.toast').allInnerTexts();
 
   console.log('Losing your place');
-  await t('drafts', {}, async p => { await p.go('messages'); const m = p.locator('main'), box = () => p.locator('main textarea:visible').last();
-    await m.getByText('Dignam sales team').first().click(); await p.w(400); await box().click(); await p.keyboard.type('See you at 3'); await m.locator('nav').getByText('Tom Reid').click(); await p.w(400);
-    const other = await box().inputValue(), says = await m.locator('nav').innerText(); await m.locator('nav').getByText('Dignam sales team').click(); await p.w(400);
-    ok(other === '' && await box().inputValue() === 'See you at 3', 'half typed messages stay with their chat', [other, await box().inputValue()]); ok(/Draft\s*See you at 3/.test(says), 'the chat says it has a draft');
-    await p.keyboard.press('Control+a'); await box().focus(); await p.w(500); await p.reload(); await p.w(1700); await p.locator('main nav').getByText('Dignam sales team').click(); await p.w(400); ok(await box().inputValue() === 'See you at 3', 'and are still there after closing the app');
-    await box().press('Enter'); await p.w(500); ok(await box().inputValue() === '', 'and gone once sent'); });
   await t('drafts notes', {}, async p => { await p.go('leads'); await row(p, 1).click(); await p.w(500); const n = () => p.locator('textarea[aria-label="Add a note"]:visible').first(); await n().fill('Ring after 5'); await p.w(100);
     await p.keyboard.press('Tab'); await p.locator('button[aria-label^="Next person"]').click(); await p.w(500); const next = await n().inputValue(); await p.locator('button[aria-label^="Previous person"]').click(); await p.w(500);
     ok(next === '' && await n().inputValue() === 'Ring after 5', 'half typed notes stay with their person', [next, await n().inputValue()]); });
@@ -73,7 +67,6 @@ const only = process.argv[2];
   await t('date', {}, async p => { await p.go('leads'); const s = row(p, 1).locator('[data-age]'); await s.hover(); await p.w(900); const tip = await p.locator('#tip').innerText(); ok(/^(Mon|Tue|Wed|Thu|Fri|Sat|Sun) \d+ \w+( \d{4})?$/.test(tip), 'pointing at "3 months ago" says the day', tip); });
 
   console.log('Numbers and colour');
-  await t('roll', {}, async p => { await p.go('messages'); const seen = await p.evaluate(async () => { const b = [...document.querySelectorAll('main nav [data-count]')][0], from = b.textContent; document.querySelector('main nav')?.scrollTop; return from; });
     await p.locator('main').getByText('Tom Reid').first().click(); await p.w(300); await p.locator('main button[aria-label="Mark done"]').click(); await p.w(40); const f = await p.evaluate(() => { const b = document.querySelector('main nav [data-count]'); return { n: b?.dataset.count, kids: b?.children.length, run: b?.getAnimations({ subtree: true }).length }; }); await p.w(500);
     const end = await p.evaluate(() => { const b = document.querySelector('main nav [data-count]'); return { t: b?.textContent, kids: b?.children.length }; }); ok(+f.n === +seen - 1 && f.kids === 2 && f.run >= 2, 'a waiting count rolls when it changes', [seen, f]); ok(+end.t === +seen - 1 && end.kids === 1, 'and settles on the right number', end); });
   await t('dot', {}, async p => { await p.go('tasks'); await p.locator('input[aria-label="Add a task"]').waitFor(); const none = await p.evaluate(() => document.getAnimations().filter(a => a.effect?.target?.closest?.('[data-count]')).length); ok(none === 0, 'nothing pops when a page opens');

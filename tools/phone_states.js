@@ -14,7 +14,7 @@ module.exports = [
  ['leads-person-match', 'leads', [X('Sam Carter'), T('[data-page] [role=tab]:has-text("Matches")')]], ['leads-person-sam', 'leads', [X('Sam Carter')]],
  ['appraisal', 'appraisal', []], ['appraisal-person', 'appraisal', [X('Helen Marsh')]], ['listed', 'listed', []], ['listed-person', 'listed', [X('Ken Adams')]], ['sold', 'sold', []],
  ['stock', 'stock', []], ['stock-open', 'stock', [T('main button:has-text("41 Shore St")')]], ['stock-about', 'stock', [T('main button:has-text("41 Shore St")'), T('[data-page] [role=tab]:has-text("Details")')]], ['stock-filter', 'stock', [A('Filters')]],
- ['messages', 'messages', []], ['messages-chat', 'messages', [T('main button:has-text("Tom Reid")')]], ['messages-group', 'messages', [T('main button:has-text("Dignam sales team")')]],
+
  ['drops', 'drops', []], ['drops-list', 'drops', [T('header ~ div button:has-text("List")')]], ['drops-filters', 'drops', [T('main button:has-text("Filter")')]], ['drops-walk', 'drops', [X('Plan a walk')]],
  ['tasks', 'tasks', []], ['tasks-open', 'tasks', [T('main [role=button]', 1)]], ['tasks-flow', 'tasks', [T('main [role=button]:has-text("/")', 2)]], ['tasks-new', 'tasks', [A('New workflow')]],
  ['stats', 'stats', []], ['stats-low', 'stats', [async p => { await p.evaluate(() => { const e = document.querySelector('main [style], main'); [...document.querySelectorAll('main div')].filter(x => x.scrollHeight > x.clientHeight + 40).forEach(x => x.scrollTop = 9999); }); await p.waitForTimeout(300); }]], ['settings', 'settings', []], ['integrations', 'settings', [T('main button:has-text("Integrations")')]], ['settings-target', 'settings', [X('Daily target')]], ['settings-list', 'settings', [X('List size')]], ['settings-health', 'settings', [X('List health')]],

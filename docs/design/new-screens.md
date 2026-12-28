@@ -75,3 +75,4 @@ No page wide `:has()` in the css: Safari rechecks the page on every key.
 - Call sheet around an address: the address is the title, a dark map, room around it, one slider, no zoning. `calls/area.tsx`
 - The list button (`tools/next_peek.js`): resting on it shows the list over the page, leaving hides it, pressing keeps it beside the page.
 - A home in Stock: the house on the left with a big photo, its buyers on the right (Hayden turned down buyers in the middle).
+- 29 Dec: the Messages tab is gone (no WhatsApp groups, and an iPhone cannot pass on every text). Scheduled texts and templates are in Settings. Texting happens in the real Messages app.

@@ -146,6 +146,8 @@ export function MessagesScreen({ leads, onLead }: { leads: Raw[]; onLead: (id: n
 
 // Scheduled texts (index.html viewMessages, markSent, cancelMsg)
 const ST: Record<string, [string, string]> = { scheduled: ['Scheduled', 'later'], ready: ['Ready to send', 'win'], awaiting_sms_setup: ['Ready to send', 'win'], sent: ['Sent', 'win'], failed: ['Failed', 'bad'], failed_no_phone: ['No phone', 'bad'], cancelled: ['Cancelled', 'none'], cancelled_opted_out: ['Opted out', 'bad'] };
+// the Messages tab went (Hayden, 29 Dec): these are reached from Settings, Scheduled and sent texts
+export const ScheduledTexts = ({ onBack }: { onBack: () => void }) => <Scheduled onBack={onBack} />;
 function Scheduled({ onBack, bare }: { onBack: () => void; bare?: boolean }) {
   const [rows, setRows] = useState<Raw[] | null>(null);
   const load2 = () => (isDemo() ? Promise.resolve({ rows: [] }) : send('messages', {})).then(r => setRows(r.rows || [])).catch(e => { toast((e as Error).message); setRows([]); });
@@ -154,7 +156,7 @@ function Scheduled({ onBack, bare }: { onBack: () => void; bare?: boolean }) {
   const cancel = async (id: number) => { try { await send('cancel_message', { id }); toast('Message cancelled'); load2(); } catch (e) { toast((e as Error).message); } };
   const fmt = (d: string) => new Date(d).toLocaleString('en-AU', { timeZone: 'Australia/Sydney', weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
   return <div {...stylex.props(m.old)}>
-    {!bare && <h2 {...stylex.props(m.h2, m.oldHd)}><Back onClick={onBack} label="Back to messages">Scheduled texts</Back></h2>}
+    {!bare && <h2 {...stylex.props(m.h2, m.oldHd)}><Back onClick={onBack} label="Back to Settings">Scheduled texts</Back></h2>}
     {rows === null ? <Skeleton rows={4} /> : !rows.length ? <span {...stylex.props(m.note)}>No messages yet</span> : rows.map(x => { const p = x.properties || {}, st = ST[x.status] || [x.status, 'none'];
       return <div key={x.id} {...stylex.props(m.sch)}><div {...stylex.props(m.ct)}><b {...stylex.props(m.grow)}>{p.owner_name || 'Owner unknown'}</b><span {...stylex.props(m.dim)}>{fmt(x.send_at)}</span></div>
         <span {...stylex.props(m.dim)}>{[[p.house_number, p.street].filter(Boolean).join(' '), p.suburb].filter(Boolean).join(', ')}</span><span {...stylex.props(m.tx)}>{x.body}</span>
