@@ -168,7 +168,7 @@
 .n-find:focus-within .n-fx0, .n-find[data-on] .n-fx0 { opacity: 1; visibility: visible; transition: opacity .15s .07s; } .n-ch .n-find .n-fx0 { width: 28px; } @media (max-width: 700px) { .n-ch .n-find .n-fx0 { width: 44px; } }
 /* the same 24px under the last row of every list (Hayden, 29 Dec) */
 .n-cl { padding-bottom: 24px; box-sizing: border-box; } .n-side > div { padding-bottom: 24px; box-sizing: border-box; } @media (max-width: 700px) { .n-list { padding-bottom: 24px; } .n-list[data-foot] { padding-bottom: 0; } .n-list[data-foot] > div { padding-bottom: 24px; } }
-/* Stock rows (29 Dec): rooms as icons in straight columns, and the time on market in its own quiet column beside the price */
-.n-sp { display: flex; } .n-sp > span { display: flex; align-items: center; gap: 7px; width: 56px; font-variant-numeric: tabular-nums; } .n-sp svg { color: var(--p-text3); }
-.n-num .n-mk { display: flex; align-items: baseline; gap: 24px; color: inherit; } .n-num .n-mk > span { color: var(--p-text3); } .n-num .n-mk b { min-width: 136px; }
-@container (max-width: 760px) { .n-num .n-mk { flex-direction: column-reverse; align-items: flex-end; gap: 0; } .n-num .n-mk b { min-width: 0; } }
+/* Stock rows (29 Dec, "too much information is being shown"): rooms as icons in straight columns with the type after them, then the price.
+   Days on market and land size are on the home's own page */
+.n-sp { display: flex; align-items: center; } .n-sp > span { display: flex; align-items: center; gap: 7px; width: 56px; font-variant-numeric: tabular-nums; } .n-sp svg { color: var(--p-text3); } .n-sp i { font-style: normal; color: var(--p-text3); }
+@container (max-width: 760px) { [data-stock] .n-num { align-self: start; } }
