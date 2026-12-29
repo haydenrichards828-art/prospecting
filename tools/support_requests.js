@@ -19,7 +19,7 @@ const SB = /hywtghpfhhvbygunokca\.supabase\.co/;
     for (const [k, v] of steps) {
       if (k === 'title') await p.fill(old ? '#tt43' : 'input[aria-label=Title]', v);
       else if (k === 'detail') await p.fill(old ? '#wh43' : 'textarea[aria-label="More detail"]', v);
-      else if (k === 'chip') { await p.click(`button[aria-label^="${v[0]}:"]`); await p.waitForTimeout(300); await p.click(old ? `#mn43 button:has-text("${v[1]}")` : `[role=menu] :is(button,[role^=menuitem]):has-text("${v[1]}")`); }
+      else if (k === 'chip') { if (!old && v[0] !== 'Where') await p.click(`[role=radio]:text-is("${v[1]}")`); else { await p.click(`button[aria-label^="${v[0]}:"]`); await p.waitForTimeout(300); await p.click(old ? `#mn43 button:has-text("${v[1]}")` : `[role=menu] :is(button,[role^=menuitem]):has-text("${v[1]}")`); } }
       else if (k === 'send') await p.click(old ? '#sd43' : 'button:text-is("Send")');
       await p.waitForTimeout(500); }
     await p.waitForTimeout(800); await c.close(); return sent; }
@@ -29,6 +29,7 @@ const SB = /hywtghpfhhvbygunokca\.supabase\.co/;
   ];
   for (const [name, steps] of CASES) {
     const [o, n] = await Promise.all([run('old', steps).catch(e => ['ERR ' + e.message.split('\n')[0]]), run('v2', steps).catch(e => ['ERR ' + e.message.split('\n')[0]])]);
+    o.forEach((x, i) => { if (x.action === 'report' && !x.kind) o[i] = { action: x.action, kind: 'problem', ...x, ...{ kind: 'problem' } }; });   // the new look always says what kind it is
     const same = JSON.stringify(o) === JSON.stringify(n) && o.length > 0;
     console.log(`  ${same ? 'ok  ' : 'FAIL'} ${name}: ${o.length ? o.map(x => x.action || x).join(', ') : 'nothing sent'}`);
     if (!same) { bad++; console.log('       current: ' + JSON.stringify(o) + '\n       new:     ' + JSON.stringify(n)); } }

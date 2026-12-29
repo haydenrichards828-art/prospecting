@@ -58,16 +58,14 @@ export function SupportScreen({ from, onGo }: { from: string; onGo: (tab: string
 }
 
 // ---- The new look (29 Dec, Hayden: "make this more usable, do the whole tab") ----
-// Four words along the top and one blue button. Guides are pictures of the app as it is now with the button ringed
-// (tools/guides.js takes them by doing the job), in place of videos of the old one. Reference is gone: its pictures were the old
-// app, and what was worth keeping (stages, keys) is a guide and Shortcuts.
+// Guides, What's new and one blue button for a problem, nothing else (Hayden, 29 Dec: quick fixes and shortcuts came out). Guides are pictures of the app as it is now with the button ringed
+// (tools/guides.js takes them by doing the job), in place of videos of the old one.
 type Step = [string, number?, number?, number?, number?]; type Gd = { id: string; t: string; s: Step[] };
 const GS = G as unknown as [string, Gd[]][], PW = 1300, PH = 731;
-const NT: [string, string][] = [['how', 'Guides'], ['fix', 'Quick fixes'], ['keys', 'Shortcuts'], ['news', "What's new"]];
+const NT: [string, string][] = [['how', 'Guides'], ['news', "What's new"]];
 function NextSupport({ from, onGo }: { from: string; onGo: (tab: string) => void }) { const narrow = useNarrow(), [tab, setTab0] = useState<string>(keep.tab === 'report' || NT.some(x => x[0] === keep.tab) ? keep.tab : 'how'), setTab = (t: string) => { keep.tab = t; setTab0(t); };
-  const tabs = narrow ? NT.filter(x => x[0] !== 'keys') : NT;
-  return <div className="n ns"><div className="n-dh ns-h"><div role="tablist" aria-label="Support">{tabs.map(([v, l]) => <button key={v} role="tab" aria-selected={tab === v} onClick={() => setTab(v)}>{l}</button>)}</div><button className="ns-r" aria-pressed={tab === 'report'} onClick={() => setTab('report')}>{narrow ? 'Report' : 'Report a problem'}</button></div>
-    {tab === 'how' ? <NextGuides /> : <div className="ns-b" key={tab}>{tab === 'report' ? <Report from={from} /> : tab === 'fix' ? <NextFixes onGo={onGo} /> : tab === 'keys' ? <NextKeys /> : <NextNews onGo={onGo} />}</div>}</div>; }
+  return <div className="n ns"><div className="n-dh ns-h"><div role="tablist" aria-label="Support">{NT.map(([v, l]) => <button key={v} role="tab" aria-selected={tab === v} onClick={() => setTab(v)}>{l}</button>)}</div><button className="ns-r" aria-pressed={tab === 'report'} onClick={() => setTab('report')}>{narrow ? 'Report' : 'Report a problem'}</button></div>
+    {tab === 'how' ? <NextGuides /> : tab === 'report' ? <div className="ns-b"><Report from={from} /></div> : <NextNews onGo={onGo} />}</div>; }
 
 function NextGuides() { const narrow = useNarrow(), [q, setQ] = useState(''), [id, setId] = useState<string>(keep.gid || (narrow ? '' : GS[0][1][0].id)); useEffect(() => { keep.gid = id; });
   const w = q.toLowerCase().trim(), list = GS.map(([a, gs]) => [a, gs.filter(g => !w || (g.t + ' ' + g.s.map(x => x[0]).join(' ')).toLowerCase().includes(w))] as [string, Gd[]]).filter(x => x[1].length), all = list.flatMap(x => x[1]);
@@ -84,22 +82,16 @@ function Walk({ g }: { g: Gd }) { const [at, setAt] = useState(0), [auto, setAut
   const z = Math.max(W / PW, H / PH, .8), lim = (v: number, lo: number) => Math.min(0, Math.max(lo, v));
   return <><div ref={box} className="ns-v">{W > 0 && g.s.map(([, x, y, w, h], i) => { const has = x != null, cx = has ? x! + w! / 2 : PW / 2, cy = has ? y! + h! / 2 : PH / 2, tx = lim(W / 2 - cx * z, W - PW * z), ty = lim(H / 2 - cy * z, H - PH * z);
       return <div key={i} data-on={i === at ? '' : undefined} aria-hidden="true" style={{ width: PW, height: PH, transform: `translate(${tx}px, ${ty}px) scale(${z})` }}><img src={`../media/guide/${g.id}-${i + 1}.webp?v=1`} alt="" decoding="async" />{has && <i style={{ left: x! - 6, top: y! - 6, width: w! + 12, height: h! + 12 }} />}</div>; })}</div>
-    <ol className="ns-s">{g.s.map((x, i) => <li key={i}><button aria-current={i === at ? 'step' : undefined} onClick={() => { setAuto(false); setAt(i); }}><b>{i + 1}</b>{x[0]}</button></li>)}</ol></>; }
+    <ol className="ns-s" data-auto={auto && g.s.length > 1 ? '' : undefined}>{g.s.map((x, i) => <li key={i}><button aria-current={i === at ? 'step' : undefined} onClick={() => { setAuto(false); setAt(i); }}><b>{i + 1}</b><span>{x[0]}</span></button></li>)}</ol></>; }
 
-function NextFixes({ onGo }: { onGo: (tab: string) => void }) { const [net, setNet] = useState(''), mine = ver(), [live, setLive] = useState<string | null>(null);
-  useEffect(() => { if (isDemo()) { setLive(mine); return; } fetch('./index.html?vc=' + Date.now(), { cache: 'no-store' }).then(r => r.text()).then(t => setLive(build(t))).catch(() => setLive('')); }, []);   // eslint-disable-line react-hooks/exhaustive-deps
-  const old = !!live && !!mine && live !== mine, test = async () => { setNet('Checking'); const t0 = performance.now(); let ok = navigator.onLine; if (ok) try { if (!isDemo()) await fetch('../manifest.webmanifest?vc=' + Date.now(), { cache: 'no-store' }); } catch { ok = false; } setNet(!ok ? 'Offline' : performance.now() - t0 > 1500 ? 'Slow' : 'Online'); };
-  const row = (t: string, d: string, b: string, f: () => void) => <div key={t} className="ns-f"><div><b>{t}</b><span>{d}</span></div><button onClick={f}>{b}</button></div>;
-  return <div className="ns-c">{row('Something looks wrong or stuck', old ? 'There is a newer version ready' : 'Reload Prospect. Nothing is lost', 'Reload', () => location.reload())}
-    {row("It won't save", net && net !== 'Checking' ? ({ Online: 'Your internet is fine. Try again, then report it', Slow: 'Your internet is slow. Your changes will save when it catches up', Offline: 'You are offline. Your changes will save when you are back' } as Record<string, string>)[net] : 'See if it is your internet', net === 'Checking' ? 'Checking' : 'Check', test)}
-    {row('iD4me shows a holding page', 'Close that tab and press iD4me again', 'Calls', () => onGo('calls'))}</div>; }
-
-function NextKeys() { return <div className="ns-c ns-k">{([['On a call', (D.keys as [string, string[][]][])[0][1]], ['Save the result', OUT.map(o => [o.key, o.label])], ['Anywhere', (D.keys as [string, string[][]][])[1][1]]] as [string, string[][]][]).map(([h, ks]) => <section key={h}><h3>{h}</h3>{ks.map(([k, w]) => <div key={k}><span>{w}</span><kbd>{k}</kbd></div>)}</section>)}</div>; }
-
-function NextNews({ onGo }: { onGo: (tab: string) => void }) { const [open, setOpen] = useState(0);
-  return <div className="ns-c ns-n">{(D.news as Raw[]).map((w, i) => { const on = open === i; return <section key={w.date}><button aria-expanded={on} onClick={() => setOpen(on ? -1 : i)}><b>{w.title}</b><span>{w.date}</span><Icon name="down" px={16} /></button>
-    {on && <div>{(w.items as Raw[]).map((it, j) => <article key={j}>{it.img && <div className="ns-i" style={{ gridTemplateColumns: it.dp ? '3fr 1fr' : `repeat(${it.img.length}, 1fr)` }}>{it.img.map((n: string) => <img key={n} src={`../media/news/${n}.webp`} alt="" loading="lazy" />)}</div>}<h4>{it.title}</h4><p>{it.text}</p>{it.go && <button className="ns-o" onClick={() => onGo(it.go === 'insights' ? 'stats' : it.go)}>Open it</button>}</article>)}
-      <ul>{(w.small as string[][]).map(([a, x], j) => <li key={j}><span>{a}</span>{x}</li>)}</ul></div>}</section>; })}</div>; }
+// What's new: the weeks down the side like the guides, the picked one beside them, pictures first
+function NextNews({ onGo }: { onGo: (tab: string) => void }) { const narrow = useNarrow(), N = D.news as Raw[], [at, setAt] = useState(narrow ? -1 : 0), pane = useRef<HTMLDivElement>(null), w = N[at];
+  useEffect(() => { pane.current?.scrollTo(0, 0); }, [at]);
+  const page = w && <>{(w.items as Raw[]).map((it, j) => <article key={j}>{it.img && <div className="ns-i" data-one={it.img.length === 1 ? '' : undefined}>{it.img.map((n: string) => <img key={n} src={`../media/news/${n}.webp`} alt="" loading="lazy" />)}</div>}<h4>{it.title}</h4><p>{it.text}</p>{it.go && <button className="ns-o" onClick={() => onGo(it.go === 'insights' ? 'stats' : it.go)}>Open it</button>}</article>)}
+    {(w.small as string[][]).length > 0 && <ul>{(w.small as string[][]).map(([a, x], j) => <li key={j}><span>{a}</span>{x}</li>)}</ul>}</>;
+  const menu = <div className="ns-m ns-w"><div className="ns-l">{N.map((x, i) => <button key={x.date} aria-current={!narrow && i === at || undefined} onClick={() => setAt(i)}><span><b>{x.title}</b><small>{x.date}</small></span>{narrow && <Icon name="chev" px={16} />}</button>)}</div></div>;
+  if (narrow) return <>{menu}{w && <PhonePage label={w.title} title={w.title} onBack={() => setAt(-1)}><div className="n ns-p ns-n">{page}</div></PhonePage>}</>;
+  return <div className="ns-g">{menu}<div ref={pane} className="ns-d ns-n"><h2>{w.title}</h2>{page}</div></div>; }
 
 // ---- How to ----
 type Guide = { t: string; steps: string[]; ic: string; tone: Tone; v?: string };
@@ -152,7 +144,7 @@ function Report({ from }: { from: string }) {
   useEffect(() => { const p = (e: ClipboardEvent) => { const fl = [...(e.clipboardData?.files || [])].find(x => /^image\//.test(x.type)); if (fl) { e.preventDefault(); take(fl); } }; addEventListener('paste', p); return () => removeEventListener('paste', p); }, []);
   const send = async () => { const text = [f.title.trim(), f.what.trim()].filter(Boolean).join('\n\n');
     if (text.length < 3) return toast(f.kind === 'problem' ? 'Write a line about what happened first' : 'Write a line first');
-    setBusy(true); try { await sup('report', { kind: f.kind, how_bad: f.urg || 'normal', screen: f.screen || from, what: text, shot: f.shot || undefined, device: `${narrow ? 'Phone' : 'Computer'}, ${innerWidth}x${innerHeight}, ${navigator.userAgent.slice(0, 120)}`, app_version: 'v2 ' + ver() }); }
+    setBusy(true); try { await sup('report', { kind: f.kind || (isNext() ? 'problem' : undefined), how_bad: f.urg || 'normal', screen: f.screen || from, what: text, shot: f.shot || undefined, device: `${narrow ? 'Phone' : 'Computer'}, ${innerWidth}x${innerHeight}, ${navigator.userAgent.slice(0, 120)}`, app_version: 'v2 ' + ver() }); }
     catch (e) { setBusy(false); return toast((e as Error).message + '. Your words are kept, try again.'); }
     setBusy(false); setF({ kind: 'problem', urg: 'normal', screen: '', title: '', what: '', shot: null }); setSent(true); setTimeout(() => setSent(false), 2500); load(); };
   const seen = seenSet(), unread = (r: Raw) => r.reply && !seen.has(seenKey(r)), cur = rows.find(r => r.id === open);
@@ -160,8 +152,8 @@ function Report({ from }: { from: string }) {
   const chip = (key: string) => { const v = f[key], lab = key === 'kind' ? (KIND.find(k => k[0] === v) || [])[1] : key === 'urg' ? (URG.find(k => k[0] === v) || [])[1] : v;
     return <button key={key} {...stylex.props(s.chip, !v && s.chipNil)} aria-haspopup="menu" aria-label={`${key === 'kind' ? 'What is it' : key === 'urg' ? 'How urgent' : 'Where'}: ${lab || 'not set'}`} onClick={e => setMenu({ key, at: e.currentTarget })}>{key === 'kind' && v && <Icon name={(KIND.find(k => k[0] === v) || [])[2] || 'warn'} />}{lab || (key === 'kind' ? 'Type' : 'Where')}</button>; };
   const kb = (n: number) => n > 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB';
-  return <div {...stylex.props(!narrow && s.two)}>
-    <div {...stylex.props(s.col, s.form)} onDragOver={e => e.preventDefault()} onDrop={e => { e.preventDefault(); take(e.dataTransfer.files[0]); }}>
+  return <div {...stylex.props(!narrow && s.two)} data-rep={isNext() && !narrow ? '' : undefined}>
+    {isNext() && !narrow ? <NextReport {...{ f, setF, take, send, busy, sent, rows, unread, setOpen, cur }} /> : <div {...stylex.props(s.col, s.form)} onDragOver={e => e.preventDefault()} onDrop={e => { e.preventDefault(); take(e.dataTransfer.files[0]); }}>
       <input {...stylex.props(s.title)} placeholder={f.kind === 'idea' ? 'Your idea in a few words' : f.kind === 'question' ? 'Your question' : 'What went wrong?'} aria-label="Title" autoComplete="off" value={f.title} onChange={e => setF({ ...f, title: e.target.value })} onKeyDown={e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) send(); }} />
       <textarea {...stylex.props(s.what)} placeholder={isNext() ? 'What were you doing?' : 'Add more detail…'} aria-label="More detail" value={f.what} onChange={e => setF({ ...f, what: e.target.value })} onKeyDown={e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); send(); } }} />
       {f.shot ? <div {...stylex.props(s.att)}><img src={f.shot} alt="" {...stylex.props(s.attImg)} /><span {...stylex.props(s.grow)}><b {...stylex.props(s.block)}>{f.shotName || 'Screenshot'}</b><span {...stylex.props(s.dim)}>{kb(f.shotSize || f.shot.length * 0.75)}</span></span><Bin onClick={() => setF({ ...f, shot: null })} label="Remove the screenshot" /></div>
@@ -170,11 +162,11 @@ function Report({ from }: { from: string }) {
       <input ref={file} type="file" accept="image/*" hidden onChange={e => { take(e.target.files?.[0]); e.target.value = ''; }} />
       {menu && <Menu at={menu.at} items={(menu.key === 'kind' ? KIND.map(k => ({ v: k[0], label: k[1] })) : menu.key === 'urg' ? URG.map(([v, l]) => ({ v, label: l })) : WHERE.map(w => ({ v: w, label: w }))).map(i => ({ ...i, on: f[menu.key] === i.v }))}
         onPick={v => { setF({ ...f, [menu.key]: v }); setMenu(null); }} onClose={() => setMenu(null)} />}
-    </div>
+    </div>}
     {narrow ? <div {...stylex.props(s.repN)}>
       {rows.map(r => <PRow key={r.id} edge={unread(r) ? 'var(--p-accent)' : undefined} name={short(String(r.what || '').split('\n')[0], 64)} right={(STAT[r.status] || STAT.new)[0]} sub={unread(r) ? 'New reply from Hayden' : r.reply ? 'Hayden: ' + r.reply : r.screen || ''} onClick={() => setOpen(r.id)} />)}
       {cur && <PhonePage label="Your report" title="Your report" onBack={() => setOpen(null)}><div {...stylex.props(s.padN, s.threadN)}><Thread r={cur} /></div></PhonePage>}</div>
-    : <aside {...stylex.props(s.col, s.side)} aria-live="polite">
+    : isNext() ? null : <aside {...stylex.props(s.col, s.side)} aria-live="polite">
       {cur ? <><h2 {...stylex.props(s.h2)}><Back onClick={() => setOpen(null)} label="All reports">Your reports</Back></h2><Thread r={cur} /></>
         : rows.length ? <><h2 {...stylex.props(s.h2)}>Your reports <span {...stylex.props(s.dim)}>{rows.length}</span></h2>
           {GROUPS.map(([k, l]) => { const g = rows.filter(r => (STAT[r.status] ? r.status : 'new') === k); return g.length ? <div key={k} {...stylex.props(s.grpBox)}><div {...stylex.props(s.gr)}><b>{l}</b><span {...stylex.props(s.dim)}>{g.length}</span></div>
@@ -184,6 +176,19 @@ function Report({ from }: { from: string }) {
     </aside>}
   </div>;
 }
+// Report a problem on a computer (29 Dec): what kind, the words, and a real place for the picture. Earlier reports open over the picture side
+function NextReport({ f, setF, take, send, busy, sent, rows, unread, setOpen, cur }: Raw) { const file = useRef<HTMLInputElement>(null), [over, setOver] = useState(false), [at, setAt] = useState<HTMLElement | null>(null);
+  const pick = (key: string, list: readonly (readonly string[])[]) => <div className="nr-o" role="radiogroup" aria-label={key === 'kind' ? 'What is it' : 'How urgent'}>{list.map(([v, l]) => <button key={v} role="radio" aria-checked={(f[key] || (key === 'kind' ? 'problem' : 'normal')) === v} onClick={() => setF({ ...f, [key]: v })}>{l}</button>)}</div>;
+  const kind = f.kind || 'problem';
+  return <><div className="nr-w" onKeyDown={e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); send(); } }}>{pick('kind', KIND.map(k => [k[0], k[1]]))}
+      <input className="nr-t" placeholder={kind === 'idea' ? "What's your idea?" : kind === 'question' ? "What's your question?" : 'What went wrong?'} aria-label="Title" autoComplete="off" autoFocus value={f.title} onChange={e => setF({ ...f, title: e.target.value })} />
+      <textarea className="nr-d" placeholder={kind === 'problem' ? 'What were you doing when it happened?' : 'Tell me more'} aria-label="More detail" value={f.what} onChange={e => setF({ ...f, what: e.target.value })} />
+      <div className="nr-g"><button className="nr-m" aria-haspopup="menu" aria-label={`Where: ${f.screen || 'not set'}`} onClick={e => setAt(e.currentTarget)}>{f.screen || 'Where'}<Icon name="down" px={16} /></button>
+        {at && <Menu at={at} items={WHERE.map(w => ({ v: w, label: w, on: f.screen === w }))} onPick={v => { setF({ ...f, screen: v }); setAt(null); }} onClose={() => setAt(null)} />}{pick('urg', URG)}<i /><button className="ns-send" data-sent={sent ? '' : undefined} disabled={busy} onClick={send}>{sent ? 'Sent' : busy ? 'Sending' : 'Send'}</button></div></div>
+    <div className="nr-s"><div className="nr-p" data-over={over ? '' : undefined} data-has={f.shot ? '' : undefined} onDragOver={e => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)} onDrop={e => { e.preventDefault(); setOver(false); take(e.dataTransfer.files[0]); }}>
+        {f.shot ? <><img src={f.shot} alt="Your screenshot" /><Bin onClick={() => setF({ ...f, shot: null })} label="Remove the screenshot" /></> : <button onClick={() => file.current?.click()}><Icon name="image" px={28} /><b>Add a screenshot</b><span>Drop it here, paste it or press to choose</span></button>}
+        <input ref={file} type="file" accept="image/*" hidden onChange={e => { take(e.target.files?.[0]); e.target.value = ''; }} /></div>
+      {rows.length > 0 && <div className="nr-l">{cur ? <><button className="nr-b" onClick={() => setOpen(null)}><Icon name="back" px={16} />Your reports</button><Thread r={cur} /></> : <><h3>Your reports</h3>{rows.map((r: Raw) => <button key={r.id} onClick={() => setOpen(r.id)}><b>{String(r.what || '').split('\n')[0]}</b><span data-new={unread(r) ? '' : undefined}>{unread(r) ? 'New reply' : (STAT[r.status] || STAT.new)[0]}</span></button>)}</>}</div>}</div></>; }
 function Thread({ r }: { r: Raw }) { const [kl] = KIND.find(k => k[0] === r.kind)?.slice(1) || ['Problem'], [sw, st] = STAT[r.status] || STAT.new;
   return <div {...stylex.props(s.thread)}><div {...stylex.props(s.tm)}><span {...stylex.props(s.pill)}>{kl}</span><span {...stylex.props(s[(st + 'T') as 'accentT'])}>{sw}</span>{r.screen && <span {...stylex.props(s.dim)}>{r.screen}</span>}</div>
     <div {...stylex.props(s.bub, s.bubMe)}><p {...stylex.props(s.p)}>{r.what}</p><small {...stylex.props(s.small)}>You, {when(r.at)}</small></div>
