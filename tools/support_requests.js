@@ -13,14 +13,14 @@ const SB = /hywtghpfhhvbygunokca\.supabase\.co/;
       r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(j.action === 'list' ? { rows: [] } : j.action === 'report' ? { ok: true, id: 9 } : { ok: true, rows: [] }) }); });
     await c.route(/^https?:\/\/(?!localhost)(?!hywtghpfhhvbygunokca)/, r => r.abort());
     const p = await c.newPage(), old = app === 'old';
-    await p.goto(old ? 'http://localhost:8765/index.html?old=1' : 'http://localhost:8765/v2/index.html?tab=calls'); await p.waitForTimeout(2500);
+    await p.goto(old ? 'http://localhost:8765/index.html?old=1' : 'http://localhost:8765/v2/index.html?look=new&tab=calls'); await p.waitForTimeout(2500);
     if (old) await p.evaluate(() => { go('support'); }); else await p.click('nav button:has-text("Support")');
-    await p.waitForTimeout(800); await p.click(old ? '.tb43 [role=tab]:has-text("Report")' : '[role=tab]:has-text("Report a problem")'); await p.waitForTimeout(600);
+    await p.waitForTimeout(800); await p.click(old ? '.tb43 [role=tab]:has-text("Report")' : 'button:has-text("Report a problem")'); await p.waitForTimeout(600);
     for (const [k, v] of steps) {
       if (k === 'title') await p.fill(old ? '#tt43' : 'input[aria-label=Title]', v);
       else if (k === 'detail') await p.fill(old ? '#wh43' : 'textarea[aria-label="More detail"]', v);
-      else if (k === 'chip') { await p.click(`button[aria-label^="${v[0]}:"]`); await p.waitForTimeout(300); await p.click(old ? `#mn43 button:has-text("${v[1]}")` : `[role=menu] button:has-text("${v[1]}")`); }
-      else if (k === 'send') await p.click(old ? '#sd43' : 'button[aria-label="Send to Hayden"]');
+      else if (k === 'chip') { await p.click(`button[aria-label^="${v[0]}:"]`); await p.waitForTimeout(300); await p.click(old ? `#mn43 button:has-text("${v[1]}")` : `[role=menu] :is(button,[role^=menuitem]):has-text("${v[1]}")`); }
+      else if (k === 'send') await p.click(old ? '#sd43' : 'button:text-is("Send")');
       await p.waitForTimeout(500); }
     await p.waitForTimeout(800); await c.close(); return sent; }
   const CASES = [

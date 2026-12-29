@@ -11,6 +11,8 @@ import { Icon, Back, Bin, Menu } from '../ui/parts';
 import { isDemo, toast, API, type Raw } from '../live';
 import { OUT } from '../calls/logic';
 import D from '../support/data.json';
+import G from '../support/guides.json';
+import { isNext } from '../next/look';
 
 type Tone = 'accent' | 'later' | 'lead' | 'win' | 'done' | 'bad' | 'nothing' | 'warn' | 'none';
 const GT: Tone[] = ['accent', 'later', 'lead', 'win', 'done', 'done', 'bad', 'bad', 'accent', 'win', 'nothing', 'warn', 'bad', 'done', 'lead', 'none', 'bad'];
@@ -45,6 +47,7 @@ export function SupportScreen({ from, onGo }: { from: string; onGo: (tab: string
   useEffect(() => { if (!hasList) return; const k = (e: KeyboardEvent) => { const t = e.target as HTMLElement; if (e.key !== 'l' || e.metaKey || e.ctrlKey || e.altKey || t.closest?.('input,textarea,select,[contenteditable=true],[role=dialog]')) return; e.preventDefault(); setList(!list); };
     addEventListener('keydown', k); return () => removeEventListener('keydown', k); }, [hasList, list]);   // eslint-disable-line react-hooks/exhaustive-deps
   const narrow = useNarrow(), view = tab === 'how' ? <How list={list || narrow} onAsk={() => setTab('report')} /> : tab === 'report' ? <Report from={from} /> : tab === 'fix' ? <Fixes onGo={onGo} /> : tab === 'ref' ? <Reference list={list || narrow} /> : <News onGo={onGo} />;
+  if (isNext()) return <NextSupport from={from} onGo={onGo} />;
   // phones: the tabs stay, everything under them is one scroll, and a guide or a topic opens as its own page
   if (narrow) return <div {...stylex.props(s.pageN)}><div {...stylex.props(s.tabsN)}><Tabs label="Support" at={tab} onPick={setTab} items={TABS.map(([v, , l]) => ({ v, label: ({ report: 'Report', fix: 'Fixes', news: 'New' } as Record<string, string>)[v] || l }))} /></div><div key={tab} {...stylex.props(s.bodyN)}>{view}</div></div>;
   return <div {...stylex.props(s.page)}>
@@ -53,6 +56,50 @@ export function SupportScreen({ from, onGo }: { from: string; onGo: (tab: string
     <div {...stylex.props(s.body)}>{view}</div>
   </div>;
 }
+
+// ---- The new look (29 Dec, Hayden: "make this more usable, do the whole tab") ----
+// Four words along the top and one blue button. Guides are pictures of the app as it is now with the button ringed
+// (tools/guides.js takes them by doing the job), in place of videos of the old one. Reference is gone: its pictures were the old
+// app, and what was worth keeping (stages, keys) is a guide and Shortcuts.
+type Step = [string, number?, number?, number?, number?]; type Gd = { id: string; t: string; s: Step[] };
+const GS = G as unknown as [string, Gd[]][], PW = 1300, PH = 731;
+const NT: [string, string][] = [['how', 'Guides'], ['fix', 'Quick fixes'], ['keys', 'Shortcuts'], ['news', "What's new"]];
+function NextSupport({ from, onGo }: { from: string; onGo: (tab: string) => void }) { const narrow = useNarrow(), [tab, setTab0] = useState<string>(keep.tab === 'report' || NT.some(x => x[0] === keep.tab) ? keep.tab : 'how'), setTab = (t: string) => { keep.tab = t; setTab0(t); };
+  const tabs = narrow ? NT.filter(x => x[0] !== 'keys') : NT;
+  return <div className="n ns"><div className="n-dh ns-h"><div role="tablist" aria-label="Support">{tabs.map(([v, l]) => <button key={v} role="tab" aria-selected={tab === v} onClick={() => setTab(v)}>{l}</button>)}</div><button className="ns-r" aria-pressed={tab === 'report'} onClick={() => setTab('report')}>{narrow ? 'Report' : 'Report a problem'}</button></div>
+    {tab === 'how' ? <NextGuides /> : <div className="ns-b" key={tab}>{tab === 'report' ? <Report from={from} /> : tab === 'fix' ? <NextFixes onGo={onGo} /> : tab === 'keys' ? <NextKeys /> : <NextNews onGo={onGo} />}</div>}</div>; }
+
+function NextGuides() { const narrow = useNarrow(), [q, setQ] = useState(''), [id, setId] = useState<string>(keep.gid || (narrow ? '' : GS[0][1][0].id)); useEffect(() => { keep.gid = id; });
+  const w = q.toLowerCase().trim(), list = GS.map(([a, gs]) => [a, gs.filter(g => !w || (g.t + ' ' + g.s.map(x => x[0]).join(' ')).toLowerCase().includes(w))] as [string, Gd[]]).filter(x => x[1].length), all = list.flatMap(x => x[1]);
+  const cur = GS.flatMap(x => x[1]).find(g => g.id === id), show = cur && (!w || all.includes(cur)) ? cur : narrow ? undefined : all[0];
+  const menu = <div className="ns-m"><label className="n-dq"><Icon name="search" px={16} /><input type="search" placeholder="Search guides" aria-label="Search the guides" autoComplete="off" value={q} onChange={e => setQ(e.target.value)} onKeyDown={e => { if (e.key === 'Escape') setQ(''); }} {...stylex.props(s.sin)} /></label>
+    <div className="ns-l">{list.map(([a, gs]) => <section key={a}><h3>{a}</h3>{gs.map(g => <button key={g.id} aria-current={!narrow && g === show || undefined} onClick={() => setId(g.id)}>{g.t}{narrow && <Icon name="chev" px={16} />}</button>)}</section>)}{!list.length && <p className="n-none">No guide for that</p>}</div></div>;
+  if (narrow) return <>{menu}{show && <PhonePage label={show.t} title={show.t} onBack={() => setId('')}><div className="n ns-p"><Walk key={show.id} g={show} /></div></PhonePage>}</>;
+  return <div className="ns-g">{menu}{show && <div className="ns-d"><h2>{show.t}</h2><Walk key={show.id} g={show} /></div>}</div>; }
+
+// one guide: the picture moves to the press for the step you are on. It goes on by itself until you pick a step
+function Walk({ g }: { g: Gd }) { const [at, setAt] = useState(0), [auto, setAuto] = useState(() => !matchMedia('(prefers-reduced-motion: reduce)').matches), box = useRef<HTMLDivElement>(null), [W, setW] = useState(0), [H, setH] = useState(0);
+  useEffect(() => { const e = box.current!; const f = () => { setW(e.clientWidth); setH(e.clientHeight); }; f(); const ro = new ResizeObserver(f); ro.observe(e); return () => ro.disconnect(); }, []);
+  useEffect(() => { if (!auto || g.s.length < 2) return; const t = setTimeout(() => setAt(a => (a + 1) % g.s.length), 3600); return () => clearTimeout(t); }, [auto, at, g]);
+  const z = Math.max(W / PW, H / PH, .8), lim = (v: number, lo: number) => Math.min(0, Math.max(lo, v));
+  return <><div ref={box} className="ns-v">{W > 0 && g.s.map(([, x, y, w, h], i) => { const has = x != null, cx = has ? x! + w! / 2 : PW / 2, cy = has ? y! + h! / 2 : PH / 2, tx = lim(W / 2 - cx * z, W - PW * z), ty = lim(H / 2 - cy * z, H - PH * z);
+      return <div key={i} data-on={i === at ? '' : undefined} aria-hidden="true" style={{ width: PW, height: PH, transform: `translate(${tx}px, ${ty}px) scale(${z})` }}><img src={`../media/guide/${g.id}-${i + 1}.webp?v=1`} alt="" decoding="async" />{has && <i style={{ left: x! - 6, top: y! - 6, width: w! + 12, height: h! + 12 }} />}</div>; })}</div>
+    <ol className="ns-s">{g.s.map((x, i) => <li key={i}><button aria-current={i === at ? 'step' : undefined} onClick={() => { setAuto(false); setAt(i); }}><b>{i + 1}</b>{x[0]}</button></li>)}</ol></>; }
+
+function NextFixes({ onGo }: { onGo: (tab: string) => void }) { const [net, setNet] = useState(''), mine = ver(), [live, setLive] = useState<string | null>(null);
+  useEffect(() => { if (isDemo()) { setLive(mine); return; } fetch('./index.html?vc=' + Date.now(), { cache: 'no-store' }).then(r => r.text()).then(t => setLive(build(t))).catch(() => setLive('')); }, []);   // eslint-disable-line react-hooks/exhaustive-deps
+  const old = !!live && !!mine && live !== mine, test = async () => { setNet('Checking'); const t0 = performance.now(); let ok = navigator.onLine; if (ok) try { if (!isDemo()) await fetch('../manifest.webmanifest?vc=' + Date.now(), { cache: 'no-store' }); } catch { ok = false; } setNet(!ok ? 'Offline' : performance.now() - t0 > 1500 ? 'Slow' : 'Online'); };
+  const row = (t: string, d: string, b: string, f: () => void) => <div key={t} className="ns-f"><div><b>{t}</b><span>{d}</span></div><button onClick={f}>{b}</button></div>;
+  return <div className="ns-c">{row('Something looks wrong or stuck', old ? 'There is a newer version ready' : 'Reload Prospect. Nothing is lost', 'Reload', () => location.reload())}
+    {row("It won't save", net && net !== 'Checking' ? ({ Online: 'Your internet is fine. Try again, then report it', Slow: 'Your internet is slow. Your changes will save when it catches up', Offline: 'You are offline. Your changes will save when you are back' } as Record<string, string>)[net] : 'See if it is your internet', net === 'Checking' ? 'Checking' : 'Check', test)}
+    {row('iD4me shows a holding page', 'Close that tab and press iD4me again', 'Calls', () => onGo('calls'))}</div>; }
+
+function NextKeys() { return <div className="ns-c ns-k">{([['On a call', (D.keys as [string, string[][]][])[0][1]], ['Save the result', OUT.map(o => [o.key, o.label])], ['Anywhere', (D.keys as [string, string[][]][])[1][1]]] as [string, string[][]][]).map(([h, ks]) => <section key={h}><h3>{h}</h3>{ks.map(([k, w]) => <div key={k}><span>{w}</span><kbd>{k}</kbd></div>)}</section>)}</div>; }
+
+function NextNews({ onGo }: { onGo: (tab: string) => void }) { const [open, setOpen] = useState(0);
+  return <div className="ns-c ns-n">{(D.news as Raw[]).map((w, i) => { const on = open === i; return <section key={w.date}><button aria-expanded={on} onClick={() => setOpen(on ? -1 : i)}><b>{w.title}</b><span>{w.date}</span><Icon name="down" px={16} /></button>
+    {on && <div>{(w.items as Raw[]).map((it, j) => <article key={j}>{it.img && <div className="ns-i" style={{ gridTemplateColumns: it.dp ? '3fr 1fr' : `repeat(${it.img.length}, 1fr)` }}>{it.img.map((n: string) => <img key={n} src={`../media/news/${n}.webp`} alt="" loading="lazy" />)}</div>}<h4>{it.title}</h4><p>{it.text}</p>{it.go && <button className="ns-o" onClick={() => onGo(it.go === 'insights' ? 'stats' : it.go)}>Open it</button>}</article>)}
+      <ul>{(w.small as string[][]).map(([a, x], j) => <li key={j}><span>{a}</span>{x}</li>)}</ul></div>}</section>; })}</div>; }
 
 // ---- How to ----
 type Guide = { t: string; steps: string[]; ic: string; tone: Tone; v?: string };
@@ -84,7 +131,7 @@ function How({ onAsk, list }: { onAsk: () => void; list: boolean }) {
 
 // ---- Report a problem ----
 const KIND: [string, string, string, Tone][] = [['problem', 'Problem', 'warn', 'bad'], ['idea', 'Idea', 'star', 'later'], ['question', 'Question', 'help', 'accent']];
-const WHERE = ['Calls', 'Leads', 'Appraisals', 'Listings', 'Card drops', 'Messages', 'Stats', 'Settings', 'Something else'];
+const WHERE = isNext() ? ['Calls', 'Leads', 'Appraisals', 'Listings', 'Stock', 'Card drops', 'Tasks', 'Stats', 'Settings', 'Something else'] : ['Calls', 'Leads', 'Appraisals', 'Listings', 'Card drops', 'Messages', 'Stats', 'Settings', 'Something else'];
 const URG: [string, string][] = [['low', 'Can wait'], ['normal', 'Normal'], ['urgent', 'Urgent']];
 const STAT: Record<string, [string, Tone]> = { fixed: ['Fixed', 'win'], seen: ['Seen', 'later'], new: ['Sent', 'accent'], closed: ['Closed', 'none'] };
 const GROUPS: [string, string][] = [['seen', 'In progress'], ['new', 'Waiting'], ['fixed', 'Fixed'], ['closed', 'Closed']];
@@ -116,10 +163,10 @@ function Report({ from }: { from: string }) {
   return <div {...stylex.props(!narrow && s.two)}>
     <div {...stylex.props(s.col, s.form)} onDragOver={e => e.preventDefault()} onDrop={e => { e.preventDefault(); take(e.dataTransfer.files[0]); }}>
       <input {...stylex.props(s.title)} placeholder={f.kind === 'idea' ? 'Your idea in a few words' : f.kind === 'question' ? 'Your question' : 'What went wrong?'} aria-label="Title" autoComplete="off" value={f.title} onChange={e => setF({ ...f, title: e.target.value })} onKeyDown={e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) send(); }} />
-      <textarea {...stylex.props(s.what)} placeholder="Add more detail…" aria-label="More detail" value={f.what} onChange={e => setF({ ...f, what: e.target.value })} onKeyDown={e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); send(); } }} />
+      <textarea {...stylex.props(s.what)} placeholder={isNext() ? 'What were you doing?' : 'Add more detail…'} aria-label="More detail" value={f.what} onChange={e => setF({ ...f, what: e.target.value })} onKeyDown={e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); send(); } }} />
       {f.shot ? <div {...stylex.props(s.att)}><img src={f.shot} alt="" {...stylex.props(s.attImg)} /><span {...stylex.props(s.grow)}><b {...stylex.props(s.block)}>{f.shotName || 'Screenshot'}</b><span {...stylex.props(s.dim)}>{kb(f.shotSize || f.shot.length * 0.75)}</span></span><Bin onClick={() => setF({ ...f, shot: null })} label="Remove the screenshot" /></div>
         : <button {...stylex.props(s.drop)} onClick={() => file.current?.click()}><Icon name="image" />{narrow ? 'Add a screenshot' : 'Drop a screenshot, paste it, or browse'}</button>}
-      <div {...stylex.props(s.bar)}>{chip('kind')}{chip('screen')}{chip('urg')}<span {...stylex.props(s.grow)} /><button {...stylex.props(s.send, sent && s.sent)} disabled={busy} onClick={send} aria-label="Send to Hayden" data-tip="Send (Ctrl Enter)"><Icon name={sent ? 'check' : 'up'} px={16} /></button></div>
+      <div {...stylex.props(s.bar)}>{chip('kind')}{chip('screen')}{chip('urg')}<span {...stylex.props(s.grow)} />{isNext() ? <button className="ns-send" data-sent={sent ? '' : undefined} disabled={busy} onClick={send}>{sent ? 'Sent' : 'Send'}</button> : <button {...stylex.props(s.send, sent && s.sent)} disabled={busy} onClick={send} aria-label="Send to Hayden" data-tip="Send (Ctrl Enter)"><Icon name={sent ? 'check' : 'up'} px={16} /></button>}</div>
       <input ref={file} type="file" accept="image/*" hidden onChange={e => { take(e.target.files?.[0]); e.target.value = ''; }} />
       {menu && <Menu at={menu.at} items={(menu.key === 'kind' ? KIND.map(k => ({ v: k[0], label: k[1] })) : menu.key === 'urg' ? URG.map(([v, l]) => ({ v, label: l })) : WHERE.map(w => ({ v: w, label: w }))).map(i => ({ ...i, on: f[menu.key] === i.v }))}
         onPick={v => { setF({ ...f, [menu.key]: v }); setMenu(null); }} onClose={() => setMenu(null)} />}

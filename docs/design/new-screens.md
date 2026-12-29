@@ -117,3 +117,9 @@ No page wide `:has()` in the css: Safari rechecks the page on every key.
 - Cubes are one single field across the page, coloured by result, filled towards the goal. Splitting them into a block per day was tried and Hayden asked for the original back.
 - Then Best time to call, Phone time as one split bar, Appraisals by suburb. Fits one screen.
 - Sources: Linear's dashboard practices (few charts, each number beside a comparison, dense if looked at daily), Stephen Few (one screen, context for every number), Close (results in one strip), Quo (hours by day grid).
+
+## Support (29 Dec 2026)
+- Four underlined words (Guides, Quick fixes, Shortcuts, What's new) and one blue button, Report a problem.
+- Guides: a quiet menu by area, one picture of the app as it is now with the press ringed, short steps under it. No videos: they showed the old app for weeks and nobody noticed.
+- `node tools/with_server.js node tools/guides.js` retakes every picture by doing each job in the demo. Run it after changing a screen; a step whose button has gone stops with FAIL.
+- Reference and the build and connection boxes are gone. One sentence per step, no sentence that starts with "on a computer".
