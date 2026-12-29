@@ -12,6 +12,8 @@ import type { Buyer } from '../screens/Stock';
 import { FactRows, Groups, shortAddr, tint, type FactD, type RowD } from './parts';
 import { Head, Page, Side, StepKeys, inits } from './Person';
 import { setPage } from './look';
+import { showRange } from '../ui/factedit';
+import { subList } from '../suburbs';
 import { ShareSheet } from './share';
 import { WHY, short as firstOf, useShare, type Why } from '../share';
 import { dayMon } from '../calls/logic';
@@ -24,13 +26,17 @@ export const groupOf = (h: HomeD) => h.agent ? h.agent + (h.assoc ? `, ${h.assoc
 export function StockList({ homes, onOpen }: { homes: { name: string; rows: HomeD[] }[]; onOpen: (id: number) => void }) { const kept = useKept('stock');
   const row = ({ t, by, photos, under }: HomeD): RowD => { const top = by.filter(x => x.m.tier === 1).length;
     return { k: String(t.id), back: 'stock-' + t.id, photo: photos[0], name: short(t), addr: t.suburb || '', open: () => onOpen(+t.id),
-      chips: [top ? { label: `${top} buyer${top > 1 ? 's' : ''}`, dot: tint('win') } : { label: by.length ? `${by.length} in other areas` : 'No buyers', dot: tint('plain') }],
+      chips: [top ? { n: top, label: top > 1 ? 'buyers' : 'buyer', dot: '' } : { n: by.length || undefined, label: by.length ? 'in other areas' : 'No buyers', dot: '', quiet: true }],
       said: <span className="n-sp">{ROOMS.map(([k, ic, w]) => { const v = t[k], no = v == null || v === ''; return <span key={k} aria-label={no ? undefined : `${v} ${w}${+v === 1 ? '' : 's'}`}>{!no && <><Icon name={ic} px={16} />{v}</>}</span>; })}<i>{ltype(t.ptype)}</i></span>,
-      right: <b style={under ? { color: tint('later') } : undefined}>{under ? 'Under offer' : priceShown(t)}</b> }; };
+      right: under ? <span className="n-uo"><i />Under offer</span> : /\d/.test(priceShown(t)) ? <b>{priceShown(t)}</b> : <span className="n-np">{priceShown(t)}</span> }; };
   return <div ref={kept} className="n n-list" data-stock=""><Groups k="stock:" groups={homes.map(g => ({ name: g.name, plain: !g.name, rows: g.rows.map(row) }))} /></div>; }
 
+// what they want at a glance: the money and the rooms first, every suburb under it. Amber is something the listing doesn't say, so ask
+function Wants({ b, ask }: { b: Raw; ask: string[] }) { const q = (...k: string[]) => ask.some(a => k.some(x => a.toLowerCase().startsWith(x))) ? { 'data-ask': '', title: "The listing doesn't say, so check" } : {}, pr = showRange(b.min, b.max), subs = subList(b.suburbs).join(', '), musts = [...(b.flat ? ['Flat block'] : []), ...(b.musts || [])];
+  const top = [pr && <i key="p" {...q('price')}>{pr}</i>, ...([['beds', 'bed'], ['baths', 'bath'], ['cars', 'car']] as const).map(([k, ic]) => b[k] ? <i key={k} aria-label={`${b[k]} or more ${k}`} {...q(ic)}><Icon name={ic} px={16} />{b[k]}+</i> : null), b.types?.length ? <i key="t" {...q('type')}>{b.types.join(' or ')}</i> : null, b.land ? <i key="l" {...q('land')}>{b.land} m²+</i> : null].filter(Boolean);
+  return <>{top.length > 0 && <span className="n-wt">{top}</span>}{(subs || musts.length > 0) && <span>{[subs + (subs && b.near ? ' and nearby' : ''), ...musts].filter(Boolean).join(', ')}</span>}{!top.length && !subs && !musts.length && <span>Anything</span>}</>; }
 type Info = { facts: [string, string][]; opens: string[]; agents: Raw[]; head: string; body: string };
-export function StockHome({ h, order, info, wants, onOpen, onBack, onLead, onReject, onPhoto }: { h: HomeD; order: HomeD[]; info: Info; wants: (l: Raw) => string; onOpen: (id: number) => void; onBack: () => void; onLead: (id: number) => void; onReject: (l: Raw) => void; onPhoto: (i: number) => void }) {
+export function StockHome({ h, order, info, onOpen, onBack, onLead, onReject, onPhoto }: { h: HomeD; order: HomeD[]; info: Info; onOpen: (id: number) => void; onBack: () => void; onLead: (id: number) => void; onReject: (l: Raw) => void; onPhoto: (i: number) => void }) {
   const { t, by, photos } = h, narrow = useNarrow(), at = order.findIndex(x => x.t.id === t.id), go = (i: number) => onOpen(+order[i].t.id), near = by.filter(x => x.m.tier === 1), far = by.filter(x => x.m.tier !== 1);
   const [shut, setShut] = useState<Record<string, boolean | undefined>>({}), [more, setMore] = useState(false), [share, setShare] = useState(false), shared = useShare().homes.filter(x => +x.listing_id === +t.id);
   useEffect(() => { setMore(false); setShut({}); }, [t.id]);
@@ -39,7 +45,7 @@ export function StockHome({ h, order, info, wants, onOpen, onBack, onLead, onRej
   useEffect(() => { const k = (e: KeyboardEvent) => { if ((e.key === 'Escape' || e.key === 'Backspace') && !e.metaKey && !e.ctrlKey && !e.altKey && !(e.target as HTMLElement).closest?.('input,textarea,select,[role=dialog],[role=menu]') && !document.querySelector('[role=dialog]:not(.toast)')) { e.preventDefault(); onBack(); } };
     addEventListener('keydown', k); return () => removeEventListener('keydown', k); });
   const person = ({ l, m }: Buyer) => <div key={l.id} className="n-by"><button className="n-hit" aria-label={`Open ${l.name || 'this person'}`} onClick={() => onLead(l.id)} />
-    <div><b>{l.name || 'No name'}</b><span>{wants(l).replace(/ · /g, ', ') || 'Anything'}</span>{m.unknown.length > 0 && <em>Check {m.unknown.join(', ')}</em>}</div>
+    <div><b>{l.name || 'No name'}</b><Wants b={l.buy || {}} ask={m.unknown} /></div>
     <button aria-label={`Not for ${l.name}`} data-tip="Not for them" onClick={() => onReject(l)}><Icon name="x" px={18} /></button>
     {l.phone && <a href={smsLink(l.phone, pitch(l, t))} aria-label={`Text ${l.name} this home`}>Text</a>}
     {l.phone && <a data-tel="" href={'tel:' + String(l.phone).split(/\s*[,/;]\s*/)[0].replace(/[^\d+]/g, '')} aria-label={`Call ${l.name}`}><Icon name="phone" px={17} /><s>{fmtPh(String(l.phone).split(/\s*[,/;]\s*/)[0]) || l.phone}</s></a>}</div>;
