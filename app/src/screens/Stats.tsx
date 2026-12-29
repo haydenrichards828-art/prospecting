@@ -77,6 +77,18 @@ function Blocks({ d }: { d: Raw }) {
   return <div {...stylex.props(s.dots)}><canvas ref={ref} {...stylex.props(s.cv)} role="img" aria-label={`${d.calls || 0} calls of ${d.goal || 0}`} /></div>;
 }
 
+// the new look's cubes (Hayden, 29 Dec: "keep the cubes for the calls"): always big enough to see, so over a month or a year
+// one cube stands for a few calls
+function Cubes({ d }: { d: Raw }) { const ref = useRef<HTMLCanvasElement>(null), [per, setPer] = useState(1);
+  useEffect(() => { const c = ref.current; if (!c) return; const box = c.parentElement!;
+    const draw = () => { const W = box.clientWidth; if (!W) return; const N = d.calls || 0, goal = Math.max(d.goal || 0, N, 1), dpr = devicePixelRatio || 1, H = 100;
+      let k = 1, n = goal, cols = 1; for (k of [1, 2, 5, 10, 20, 50, 100, 200]) { n = Math.ceil(goal / k); cols = Math.ceil(Math.sqrt(n * W / H)); if (W / cols >= 9) break; } setPer(k);
+      const w = W / cols, h = Math.ceil(n / cols) * w, g = w > 16 ? 3 : 2; c.width = Math.round(W * dpr); c.height = Math.round(h * dpr); c.style.width = W + 'px'; c.style.height = h + 'px'; const x = c.getContext('2d')!; x.scale(dpr, dpr);
+      const cs = getComputedStyle(document.documentElement), v = (q: string) => cs.getPropertyValue(q).trim(), ends: [number, string][] = []; let sum = 0; K.forEach(([key, , q]) => { sum += (d.mix || {})[key] || 0; ends.push([sum, v(q === '--p-raised2' ? '--p-text3' : q)]); });
+      const px = (z: number) => Math.round(z * dpr) / dpr, empty = v('--p-n3'); for (let i = 0; i < n; i++) { const at = i * k, col = at < N ? ends.find(e => Math.min(at + k / 2, N - .5) < e[0])?.[1] || empty : empty, X = i % cols * w, Y = Math.floor(i / cols) * w; x.fillStyle = col; x.fillRect(px(X), px(Y), px(X + w) - px(X) - g, px(Y + w) - px(Y) - g); } };
+    draw(); const ro = new ResizeObserver(draw); ro.observe(box); return () => ro.disconnect(); }, [d]);
+  return <div className="nt-cu" data-tip={per > 1 ? `Each cube is ${per} calls` : undefined}><canvas ref={ref} role="img" aria-label={`${d.calls || 0} calls of ${d.goal || 0}`} /></div>; }
+
 export function StatsScreen() {
   const narrow = useNarrow(), [per, setPer] = useState<Per>(() => { try { const p = localStorage.getItem('dp_st9') as Per; return PERS.includes(p) ? p : 'week'; } catch { return 'week'; } });
   const [off, setOff] = useState(0), [d, setD] = useState<Raw | null>(() => peek(per, 0)), [A, setA] = useState<Raw | null>(() => all || (isDemo() ? null : readNow<Raw>('stats:all') || null)), [busy, setBusy] = useState(false);
@@ -118,7 +130,7 @@ export function StatsScreen() {
         <div className="nt-sn"><button className="n-ic" onClick={() => setOff(off - 1)} aria-label={'Previous ' + per}><Icon name="back" px={18} /></button><b>{label(per, a, b)}</b><button className="n-ic" onClick={() => off < 0 && setOff(off + 1)} disabled={off >= 0} aria-label={'Next ' + per}><Icon name="chev" px={18} /></button></div></div>
       <div className="nt-sb"><div className="nt-sc">
         <section><h3>Calls</h3><p className="nt-sh"><b>{f(N)}</b> of {f(goal)}</p>
-          <div className="nt-sg" role="img" aria-label={`${N} calls of ${goal}`}>{K.map(([key, , v]) => <i key={key} style={{ width: (mix[key] || 0) / Math.max(goal, N) * 100 + '%', background: `var(${seen(v)})` }} />)}</div>
+          <Cubes d={d} />
           {K.map(([key, l, v]) => row(key, l, N ? (mix[key] || 0) / N : 0, f(mix[key] || 0), pc(mix[key] || 0, N) + '%', seen(v)))}</section>
         <section data-grow=""><h3>Best time to call{bst && <span>{bst.d} {hl(bst.h)}</span>}</h3>
           {enough ? <div className="nt-sm">{dn.map((nm, i) => [<span key={nm}>{nm}</span>, ...hrs.map(h => { const x = H[(i + 1) + '|' + h]; if (!x || x.n < 5) return <i key={h} />; const r = x.a / x.n, v = hi > lo ? (r - lo) / (hi - lo) : 1;

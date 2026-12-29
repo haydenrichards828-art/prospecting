@@ -112,5 +112,5 @@ No page wide `:has()` in the css: Safari rechecks the page on every key.
 ## Stats (29 Dec 2026)
 - One board, two columns with one line between. Every number is the same row: name, bar, share in grey, value in bold.
 - Period picked with underlined words like Streets and Suburbs, the arrows on the right. No coloured boxes, no blue buttons.
-- Calls: one big number and one bar towards the goal, coloured by result, in place of the field of thousands of blocks.
+- Calls: one big number over the cubes, coloured by result (Hayden: "keep the cubes for the calls"). Never smaller than 9px: over a month or year each cube stands for several calls.
 - Best time to call: every square with 5 calls or more shows its own percentage, so it needs no key.
