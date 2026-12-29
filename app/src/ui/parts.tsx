@@ -31,7 +31,8 @@ const PARTS: Record<string, [string, string][]> = {
 const SOLID: Record<string, string> = {
   house: 'M12 2.9 2.1 10.6V20a1 1 0 0 0 1 1h6.4v-6h5v6h6.4a1 1 0 0 0 1-1v-9.4z', check: 'M12 1.8a10.2 10.2 0 1 0 0 20.4 10.2 10.2 0 0 0 0-20.4zM17.7 9.3l-6.6 6.9a1.1 1.1 0 0 1-1.6 0l-3.2-3.2 1.6-1.6 2.4 2.4 5.8-6z',
   chart: 'M2.5 10.5h5V21h-5zM9.5 3h5v18h-5zM16.5 13.5h5V21h-5z', letterbox: 'M7 2.1h5.6v2.2H9.2v1.9H17a4 4 0 0 1 4 4V21H3V10.6A4.4 4.4 0 0 1 7 6.2zM6 12.4v2.2h5.4v-2.2z',
-  help: 'M12 1.8a10.2 10.2 0 1 0 0 20.4 10.2 10.2 0 0 0 0-20.4zM10.9 15.9h2.2v2.2h-2.2zM8.2 9.6a3.8 3.8 0 1 1 5.6 3.3c-.6.3-.8.6-.8 1.2v.3h-2v-.4c0-1.4.7-2.2 1.7-2.8a1.8 1.8 0 1 0-2.6-1.6z' };
+  help: 'M12 1.8a10.2 10.2 0 1 0 0 20.4 10.2 10.2 0 0 0 0-20.4zM10.9 15.9h2.2v2.2h-2.2zM8.2 9.6a3.8 3.8 0 1 1 5.6 3.3c-.6.3-.8.6-.8 1.2v.3h-2v-.4c0-1.4.7-2.2 1.7-2.8a1.8 1.8 0 1 0-2.6-1.6z',
+  warn: 'M12 2.2a1.2 1.2 0 0 0-1 .6L1.5 20.1a1.2 1.2 0 0 0 1 1.8h19a1.2 1.2 0 0 0 1-1.8L13 2.8a1.2 1.2 0 0 0-1-.6zM10.9 9.2h2.2v5.6h-2.2zM10.9 16.6h2.2v2.2h-2.2z' };
 export function Icon({ name, px = 16, solid }: { name: string; px?: number; solid?: boolean }) {
   const parts = PARTS[name], own = solid && SOLID[name];
   if (own) return <svg width={px} height={px} viewBox="0 0 24 24" fill={LOGO.blue} fillRule="evenodd" aria-hidden="true" data-ic={name}><path d={own} /></svg>;

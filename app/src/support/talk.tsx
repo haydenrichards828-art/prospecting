@@ -77,7 +77,7 @@ export function Messages({ from, device, version }: { from: string; device: stri
     catch (e) { setWait(null); if (!drafts.get(k)?.text) setD(was, k); toast((e as Error).message + '. Your words are kept, try again.'); }
     setBusy(false); };
 
-  const k = KINDS.find(x => x[0] === kind)!, fresh = <><div className="nk-o" role="radiogroup" aria-label="What is it">{KINDS.map(([v, l]) => <button key={v} role="radio" aria-checked={kind === v} onClick={() => setKind(v)}>{l}</button>)}</div>
+  const k = KINDS.find(x => x[0] === kind)!, fresh = <><div className="nk-o" role="radiogroup" aria-label="What is it">{KINDS.map(([v, l]) => <button key={v} role="radio" aria-checked={kind === v} onClick={() => setKind(v)}><Icon name={v === 'problem' ? 'warn' : v === 'idea' ? 'star' : 'help'} px={18} solid={kind === v} />{l}</button>)}</div>
     <button className="nk-q" aria-haspopup="menu" aria-label={`Where: ${screen || from}`} onClick={e => setAt(e.currentTarget)}>{screen || from}<Icon name="down" px={16} /></button>
     {at && <Menu at={at} items={WHERE.map(w => ({ v: w, label: w, on: (screen || from) === w }))} onPick={v => { setScreen(v); setAt(null); }} onClose={() => setAt(null)} />}</>;
   const list = <><button className="nk-new" aria-current={id === 0 ? 'true' : undefined} onClick={() => setId(0)}><Icon name="plus" px={18} />New message</button>
