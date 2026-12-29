@@ -84,3 +84,5 @@ No page wide `:has()` in the css: Safari rechecks the page on every key.
 - History shows Appraised, Listed, Sold and Withdrawn from the deal's own dates (`dealEvents`).
 - Two numbers: each shows its owner's initials, only when it is known whose it is.
 - What they want to buy (`next/buyform.tsx`): one box of dropdowns, no scrolling, 18 presses for every answer. Surrounding areas is a tick that names the suburbs it adds (`suburbs.ts`, middles within 2.5 km) and is on for anyone new. Homes beside a named suburb match, after the ones in it.
+- Sold and Purchased people come back to Leads the day their follow up is due, with their stage as the first chip, and leave when it is moved on (`get_leads`). They stay off the board's Leads column.
+- Moved, Purchased, Not ready, Do not contact and back to a lead are written into history by the database (`lead_history`).

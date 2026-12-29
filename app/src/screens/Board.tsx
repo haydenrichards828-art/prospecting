@@ -111,7 +111,7 @@ export function Board({ store, pick, setPick, onGo }: { store: LeadStore; pick: 
     return r ? { r, lead: people.find(p => p.id === r.id) } : null; };
 
   const cards = useMemo(() => {
-    const ld: Card[] = (store.data || []).map(l => { const r = store.raw(l.id);
+    const ld: Card[] = (store.data || []).filter(l => l.stage !== 'Sold' && l.stage !== 'Purchased').map(l => { const r = store.raw(l.id);
       return { k: 'ld', id: l.id, name: l.name, addr: [l.address, l.suburb].filter(Boolean).join(', ') || (l.phone ? fmtPh(l.phone) : ''), photo: l.photo, key: '', sub: '',
         tone: l.group === 'Overdue' ? 'od' : l.group === 'Today' ? 'td' : '', role: l.role, lead: l, r, find: [l.name, r?.name, r?.address ?? l.address, l.suburb].join(' ').toLowerCase(), digits: String(l.phone || '').replace(/\D/g, '') }; });
     const base = isDemo() ? ld : ld.slice().sort((a, b) => String(a.r?.follow_up || '9999').localeCompare(String(b.r?.follow_up || '9999')));
