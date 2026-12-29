@@ -4,8 +4,8 @@
 | Thing | Kept until |
 |---|---|
 | The screen you're on | for good, in the browser |
-| Whose tasks, Stats period | for good |
-| Call list or suburb, filters on lists, place in a list, folded groups | the app is reloaded, so days if it is never closed |
+| Whose tasks, Stats period, the Stock filter, the suburb and Top N on Card drops | for good |
+| Call list or suburb, filters on Calls and Pipeline, place in a list, folded groups | the app is reloaded, so days if it is never closed |
 | An open person or home | gone the moment you change screen |
 | Half typed words | two weeks |
 
