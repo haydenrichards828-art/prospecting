@@ -87,7 +87,7 @@ export function Messages({ from, device, version }: { from: string; device: stri
   const pics10 = <div className="nk-h" role="radiogroup" aria-label="Which screen">{Object.entries(PIC).map(([w, f]) => <button key={w} role="radio" aria-checked={where === w} onClick={() => setScreen(where === w ? 'Something else' : w)}><img src={`../media/where/${f}.webp?v=1`} alt="" decoding="async" /><span>{w}</span></button>)}</div>;
   const list = <><button className="nk-new" aria-current={id === 0 ? 'true' : undefined} onClick={() => setId(0)}><Icon name="plus" px={18} />New message</button>
     <div className="nk-r">{rows?.map(r => <button key={r.id} aria-current={id === r.id ? 'true' : undefined} data-new={isNew(r) ? '' : undefined} onClick={() => setId(r.id)}><b>{first(r.what)}</b><span>{line(r)}<time>{brief(newest(r))}</time></span></button>)}</div></>;
-  const box = <Box key={id || 0} {...{ d, setD, take, send, busy }} label={id ? 'Write a message' : 'Write it like a text'} big={!id}>{!id && !narrow && kinds}</Box>;
+  const box = <Box key={id || 0} {...{ d, setD, take, send, busy }} label={id ? 'Write a message' : ''} big={!id}>{!id && !narrow && kinds}</Box>;
   if (narrow) return <div className="nk nk-ph">{list}
     {id != null && <PhonePage label={id ? 'Conversation' : 'New message'} title={cur ? `${(KINDS.find(x => x[0] === cur.kind) || KINDS[0])[1]}, ${cur.screen || 'Prospect'}` : 'New message'} onBack={() => setId(null)} foot={<div className="n nk-f" data-new={id ? undefined : ''}>{!id && <div className="nk-g">{fresh}</div>}{box}</div>}>
       <div className="n nk-pg" ref={pane}>{shown ? <Talk r={shown} end={end} /> : !id && head}</div></PhonePage>}</div>;
