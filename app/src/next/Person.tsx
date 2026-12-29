@@ -1,11 +1,11 @@
 // The person page's new layout (28 Dec): who and the call across the top, what happened in the middle, notes and results along
 // the bottom, the house and the facts on the right. screens/Leads.tsx LeadPanel and Pipeline.tsx DealPanel still do all the work.
-import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { Icon, Menu, Sheet, StepCtx, useAsk, useNarrow, type MenuItem } from '../ui/parts';
-import { BarButton, InBar, InFoot } from '../ui/phone';
+import { BarButton, InBar, InFoot, useSlots } from '../ui/phone';
 import { Anchored } from '../ui/float';
 import { useDraft } from '../ui/keep';
-import { flow } from '../ui/motion';
+import { calm, flow } from '../ui/motion';
 import { useStay } from '../ui/keep';
 import { LeadTasks } from '../tasks/LeadTasks';
 import { AreaSheet } from '../calls/area';
@@ -24,7 +24,7 @@ import { subList } from '../suburbs';
 import type { Lead, Note } from '../data';
 import type { NoteFile } from '../notefiles';
 import { aerial, type LeadStore, type Raw } from '../live';
-import { Ask, FactRows, House, NoteBar, Results, Timeline, copyAddr, homeEvents, dealEvents, noteEvents, openMaps, roleDot, shortAddr, tint, type FactD, type Res } from './parts';
+import { Ask, FactRows, House, HouseAs, NoteBar, Results, Timeline, copyAddr, homeEvents, dealEvents, noteEvents, openMaps, roleDot, shortAddr, tint, type FactD, type Res } from './parts';
 import { ShareSheet, WithChip, aboutLead, useAt } from './share';
 import { flipSide, setPage, useBar, usePeek } from './look';
 
@@ -43,8 +43,44 @@ export function Side({ rows }: { rows: SideRow[] }) { const box = useRef<HTMLDiv
   return <nav className="n-side" aria-label="The list"><div ref={box}>{rows.map((r, i) => { const head = r.group && (i === 0 || rows[i - 1].group !== r.group), no = !!r.group && !!shut[r.group];
     return <div key={r.k}>{head && <button className="n-gh" aria-expanded={!no} onClick={() => setShut({ ...shut, [r.group!]: !no })}>{r.group}<span><Icon name="down" px={16} /></span></button>}
       {(!no || r.on) && <button className="n-sr" data-done={r.done ? '' : undefined} aria-current={r.on ? 'true' : undefined} data-pic={r.photo !== undefined ? '' : undefined} onClick={r.go}>{r.photo !== undefined && <span className="n-srp"><Icon name="house" px={16} />{r.photo && <img src={r.photo} alt="" loading="lazy" onError={e => e.currentTarget.remove()} />}</span>}<b>{r.name}{r.sub && <small>{r.sub}</small>}</b>{r.end && <i>{r.end}</i>}</button>}</div>; })}</div></nav>; }
+// ---- on a phone ----
+// 29 Dec (Hayden: "it needs to deeply reflect the desktop design"): the computer's page in one column. The house heads it, then
+// who they are and the number; what happened and the house's details are two tabs, side by side; the notes and the results are
+// pinned along the bottom, notes above results, where the computer has them. Scrolling the history takes the house away and
+// leaves the number and the tabs, and the name moves up into the bar (Linear's phone app does the same with an issue).
+const tall = () => innerHeight > 740;
+function PhoneMan({ k, head, asks, body, note, results, info, second }: { second: string; k: string | number; head: ReactNode; asks?: ReactNode; body: ReactNode; note?: ReactNode; results?: ReactNode; info: ReactNode }) {
+  const [at, setAt] = useState(0), box = useRef<HTMLDivElement>(null), view = useRef<HTMLDivElement>(null), slots = useSlots(), setName = slots?.name, list = useContext(StepCtx)?.name || '', [ph] = useState(() => tall() ? 148 : 104), now = useRef(at); now.current = at;
+  const root = () => box.current?.closest<HTMLElement>('[data-page-body]');
+  useLayoutEffect(() => { setAt(0); root()?.scrollTo(0, 0); }, [k]);
+  // the tabs stop right under the number, however many numbers there are
+  useLayoutEffect(() => { const b = box.current, a = b?.querySelector<HTMLElement>('.n-acts'); if (!b || !a) return; const f = () => b.style.setProperty('--ah', a.offsetHeight + 'px'); f(); const o = new ResizeObserver(f); o.observe(a); return () => o.disconnect(); }, [k]);
+  useEffect(() => { const r = root(), h = box.current?.querySelector('h1'); if (!r || !h || !setName) return; const o = new IntersectionObserver(([v]) => setName(v.isIntersecting || v.boundingClientRect.top > (v.rootBounds?.top ?? 0) ? list : h.textContent || ''), { root: r }); o.observe(h); return () => { o.disconnect(); setName(''); }; }, [k, setName, list]);
+  const go = (i: number, from = 0) => { if (i === now.current) return; const r = root(), b = box.current!, d = i > now.current ? 1 : -1, top = [...b.querySelectorAll<HTMLElement>('.n-pic,.n-nm,.n-chips')].reduce((n, e) => n + e.offsetHeight + parseFloat(getComputedStyle(e).marginTop), 0);
+    setAt(i); if (r && r.scrollTop > top) requestAnimationFrame(() => { r.scrollTop = top; });
+    if (!calm()) requestAnimationFrame(() => view.current?.children[i]?.animate([{ transform: `translateX(${d * (from ? 60 : 24)}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 200, easing: 'cubic-bezier(.25,.46,.45,.94)' })); };
+  const goRef = useRef(go); goRef.current = go;
+  // a swipe moves between the two tabs. Right on the first one is still the page's own way back (ui/stack.ts)
+  useEffect(() => { const v = view.current; if (!v) return; let x = 0, y = 0, dx = 0, on = false, off = true, el: HTMLElement | null = null;
+    const ok = (t: EventTarget | null) => { for (let e = t as HTMLElement | null; e && e !== v; e = e.parentElement) { if (e.matches('input,textarea,select,[role=slider],[data-noswipe]') || (e.scrollWidth > e.clientWidth + 1 && /auto|scroll/.test(getComputedStyle(e).overflowX))) return false; } return true; };
+    const s = (e: TouchEvent) => { off = e.touches.length > 1 || !ok(e.target); on = false; dx = 0; x = e.touches[0].clientX; y = e.touches[0].clientY; el = v.children[now.current] as HTMLElement; };
+    const m = (e: TouchEvent) => { if (off || !el) return; const X = e.touches[0].clientX - x, Y = e.touches[0].clientY - y;
+      if (!on) { if (Math.abs(X) < 10 && Math.abs(Y) < 10) return; if (Math.abs(X) < Math.abs(Y) * 1.4 || (now.current === 0 && X > 0) || (now.current === 1 && X < 0)) { off = true; return; } on = true; }
+      dx = X; el.style.transform = `translateX(${dx * .7}px)`; el.style.opacity = String(1 - Math.min(.6, Math.abs(dx) / 400)); };
+    const u = () => { if (!on || !el) return; on = false; const far = Math.abs(dx) > 56, e = el; if (far) { e.style.transform = e.style.opacity = ''; goRef.current(dx < 0 ? 1 : 0, 1); } else { const a = e.animate([{ transform: e.style.transform, opacity: e.style.opacity }, { transform: 'none', opacity: 1 }], { duration: 180, easing: 'ease-out' }); e.style.transform = e.style.opacity = ''; void a; } };
+    v.addEventListener('touchstart', s, { passive: true }); v.addEventListener('touchmove', m, { passive: true }); v.addEventListener('touchend', u); v.addEventListener('touchcancel', u);
+    return () => { v.removeEventListener('touchstart', s); v.removeEventListener('touchmove', m); v.removeEventListener('touchend', u); v.removeEventListener('touchcancel', u); }; }, []);
+  return <><InFoot><div className="n n-pf">{note}{results}</div></InFoot>
+    <div ref={box} className="n n-pp" data-person="" style={{ '--ph': ph + 'px' } as CSSProperties}><HouseAs.Provider value="pic">{info}</HouseAs.Provider>{head}
+      <div className="n-tb" role="tablist" aria-label="This person">{['History', second].map((t, i) => <button key={t} role="tab" aria-selected={at === i} onClick={() => go(i)}>{t}</button>)}</div>
+      <div ref={view} className="n-pv" data-noswipe={at ? '' : undefined}><section hidden={at !== 0} className="n-hist">{asks}{body}</section><section hidden={at !== 1}><HouseAs.Provider value="rest">{info}</HouseAs.Provider></section></div></div></>; }
+// the three dots: beside the number on a computer, in the top bar on a phone
+export const Dots = ({ on }: { on: (el: HTMLElement) => void }) => { const x = useSlots(); return useNarrow() && x ? <InBar><BarButton last icon="more" px={22} label="More" onClick={on} /></InBar>
+  : <button className="n-q" data-dots="" aria-label="More" data-tip="More (M)" aria-haspopup="menu" onClick={e => on(e.currentTarget)}><Icon name="more" px={16} /></button>; };
 // the page itself: every person, home or call fills the same places
-export function Page({ side, head, asks, body, note, results, info, k, flush, swap }: { swap?: boolean; flush?: boolean; k: string | number; side?: ReactNode; head: ReactNode; asks?: ReactNode; body: ReactNode; note?: ReactNode; results?: ReactNode; info: ReactNode }) {
+export function Page(p: PageP) { const x = useSlots(); return useNarrow() && x && !p.flush ? <PhoneMan {...p} second={p.second || 'House'} /> : <WidePage {...p} />; }
+type PageP = { second?: string; swap?: boolean; flush?: boolean; k: string | number; side?: ReactNode; head: ReactNode; asks?: ReactNode; body: ReactNode; note?: ReactNode; results?: ReactNode; info: ReactNode };
+function WidePage({ side, head, asks, body, note, results, info, k, flush, swap }: { swap?: boolean; flush?: boolean; k: string | number; side?: ReactNode; head: ReactNode; asks?: ReactNode; body: ReactNode; note?: ReactNode; results?: ReactNode; info: ReactNode }) {
   const bar = useBar(), narrow = useNarrow(), hist = useRef<HTMLDivElement>(null);
   useEffect(() => { hist.current?.scrollTo(0, 0); }, [k]);
   const page = narrow ? 0 : side ? 2 : 1; useLayoutEffect(() => { setPage(page); return () => setPage(0); }, [page]); usePeek(page === 2);
@@ -114,12 +150,12 @@ export function NextPerson(p: P) {
     else if (v === 'del') { if (await ask(`Delete ${l.name}?`, 'Delete', [l.address, l.suburb].filter(Boolean).join(', ') || undefined)) p.del(); } else p.pass(v); }
   const asks = <>{((deal?.stage === 'appraisal' && !deal.appraised_on && done) || p.ap === 'Add details') && <Ask label="Add" go={() => d ? d.form() : p.apTap(document.body)}>How did the appraisal go?</Ask>}{p.dupes.map(x => <Ask key={x.id} label="Merge" go={() => p.merge(x)}><i>{x.why}</i> {x.name}</Ask>)}</>;
   const res = <Results items={results} />, side = list && list.items.length > 1 ? <Side rows={list.items.map((x, i) => ({ k: i, name: x.name, group: x.group, on: i === list.at, go: () => list.onGo(i) }))} /> : undefined;
-  return <>{narrow && step && step.n > 1 && step.i >= 0 && <InBar><BarButton icon="upc" label="Previous person" disabled={step.i <= 0} onClick={() => step.onGo(step.i - 1)} /><BarButton icon="down" label="Next person" disabled={step.i >= step.n - 1} onClick={() => step.onGo(step.i + 1)} /></InBar>}{narrow && <InFoot><div className="n">{res}</div></InFoot>}
-    <Page k={l.id} side={side} asks={asks} results={narrow ? undefined : res}
+  return <>{narrow && step && step.n > 1 && step.i >= 0 && <InBar><BarButton icon="upc" label="Previous person" disabled={step.i <= 0} onClick={() => step.onGo(step.i - 1)} /></InBar>}
+    <Page k={l.id} side={side} second="Details" asks={asks} results={res}
       head={<Head wrap={phList(phone || '').length > 1} name={l.name} onName={() => p.setEditing(true)} addr={[l.address && shortAddr(l.address), l.suburb].filter(Boolean).join(', ')} full={full} chips={<><button aria-haspopup="menu" aria-label={`Stage: ${p.stage[0]}. Change`} onClick={e => p.openMenu(e.currentTarget, 'stage')} className="n-chip"><i style={{ background: p.stage[1] }} />{p.stage[0]}</button>
           <WithChip l={l} store={store} /><button className="n-chip" aria-haspopup="dialog" aria-label={`${role}. Change`} onClick={e => p.openMenu(e.currentTarget, 'tag')}><i style={{ background: roleDot(role) }} />{role}</button>{(l.tags || []).map(t => <button key={t} className="n-chip" aria-label={`Tag ${t}. Change tags`} onClick={e => p.openMenu(e.currentTarget, 'tag')}><i style={{ background: tint('win') }} />{t}</button>)}
           <button data-add="" aria-haspopup="dialog" aria-label="Add a tag" onClick={e => p.openMenu(e.currentTarget, 'tag')}><Icon name="plus" px={14} />Tag</button></>}>
-        <Numbers phone={phone} name={l.name} home={home} /><button className="n-q" data-dots="" aria-label="More" data-tip="More" aria-haspopup="menu" onClick={e => setMenu({ at: e.currentTarget, k: 'dots' })}><Icon name="more" px={16} /></button>
+        <Numbers phone={phone} name={l.name} home={home} /><Dots on={el => setMenu({ at: el, k: 'dots' })} />
         <a className="n-q" href={tel ? 'sms:' + tel : undefined} aria-disabled={!tel || undefined} onClick={tel ? undefined : () => p.pass('send')}>Text</a><button className="n-q" aria-haspopup="dialog" onClick={() => { flush(); setShare(true); }}>Share</button>{go && go.n > 1 && <button className="n-q" disabled={go.i >= go.n - 1} data-tip="Next (J)" onClick={() => go.onGo(go.i + 1)}>Next</button>}</Head>}
       body={<Timeline evs={[...noteEvents(p.notes), ...dealEvents(deal), ...homeEvents(home).map(e => moved && e.key[0] === 's' && home?.street_address ? { ...e, text: [shortAddr(home.street_address), e.text].filter(Boolean).join(' · ') } : e)]} urls={p.urls} onEdit={p.editNote} onDelete={p.deleteNote} onFiles={files} onRemoveFile={p.removeFile} />}
       note={<div className="n-aw">{at.pops}<NoteBar boxRef={box} at={at.bar} value={draft} onChange={setDraft} onSave={() => save()} onFiles={files} /></div>}
@@ -143,10 +179,10 @@ export function NextDeal({ x, d, name, phone, menu, onMenu, home }: { x: Raw; d:
   const [at, setAt] = useState<HTMLElement | null>(null), [area, setArea] = useState(false), narrow = useNarrow(), list = useContext(NextList), step = useContext(StepCtx), go = list ? { i: list.at, n: list.items.length, onGo: list.onGo } : step, full = [x.street_address, x.suburb].filter(Boolean).join(', '), tel = tel1(phone);
   const res = <Results items={d.acts.length ? dealResults(d) : d.near ? [{ label: 'Neighbours', icon: 'phone', tone: 'lead', on: () => d.near!() }] : []} />;
   const facts: FactD[] = [...dealFacts(d), { k: 'src', label: 'Came from', value: SOURCES[x.source || 'calls'], on: d.source }];
-  return <>{narrow && step && step.n > 1 && <InBar><BarButton icon="upc" label="Previous person" disabled={step.i <= 0} onClick={() => step.onGo(step.i - 1)} /><BarButton icon="down" label="Next person" disabled={step.i >= step.n - 1} onClick={() => step.onGo(step.i + 1)} /></InBar>}{narrow && <InFoot><div className="n">{res}</div></InFoot>}
-    <Page k={x.property_id} side={list && list.items.length > 1 ? <Side rows={list.items.map((y, i) => ({ k: i, name: y.name, group: y.group, on: i === list.at, go: () => list.onGo(i) }))} /> : undefined} results={narrow ? undefined : res}
+  return <>{narrow && step && step.n > 1 && <InBar><BarButton icon="upc" label="Previous person" disabled={step.i <= 0} onClick={() => step.onGo(step.i - 1)} /></InBar>}
+    <Page k={x.property_id} second="Details" side={list && list.items.length > 1 ? <Side rows={list.items.map((y, i) => ({ k: i, name: y.name, group: y.group, on: i === list.at, go: () => list.onGo(i) }))} /> : undefined} results={res}
       asks={x.stage === 'appraisal' && !x.appraised_on && x.appt_at && Date.parse(x.appt_at) < Date.now() ? <Ask label="Add" go={d.form}>How did the appraisal go?</Ask> : undefined}
-      head={<Head wrap={phList(phone || '').length > 1} name={name} addr={[x.street_address && shortAddr(x.street_address), x.suburb].filter(Boolean).join(', ')} full={full}><Numbers phone={phone} name={name} home={home} /><button className="n-q" data-dots="" aria-label="More" aria-haspopup="menu" onClick={e => setAt(e.currentTarget)}><Icon name="more" px={16} /></button>
+      head={<Head wrap={phList(phone || '').length > 1} name={name} addr={[x.street_address && shortAddr(x.street_address), x.suburb].filter(Boolean).join(', ')} full={full}><Numbers phone={phone} name={name} home={home} /><Dots on={setAt} />
         {tel && <a className="n-q" href={'sms:' + tel}>Text</a>}{go && go.n > 1 && <button className="n-q" disabled={go.i >= go.n - 1} onClick={() => go.onGo(go.i + 1)}>Next</button>}</Head>}
       body={<Timeline evs={[...(x.notes ? [{ key: 'x', iso: null, tone: 'lead' as const, label: 'Note', when: '', text: String(x.notes) }] : []), ...dealEvents(x), ...homeEvents(home)]} />}
       info={<House r={home} photo={aerial(x)} rooms={home ? roomsOf(home) : []}><FactRows items={facts} /><div className="n-tasks"><LeadTasks address={full} property_id={x.property_id ?? null} /></div></House>} />

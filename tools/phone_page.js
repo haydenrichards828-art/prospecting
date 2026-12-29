@@ -13,6 +13,7 @@ const { chromium } = require(process.env.PW || 'playwright');
   const over = await p.evaluate(() => { const r = document.querySelector('.n-phn-c').getBoundingClientRect(); return [r.top >= 0, r.bottom <= innerHeight, document.documentElement.scrollHeight <= innerHeight]; }); ok('the whole phone fits the screen', over.every(Boolean), over);
   ok('nothing lights up as the mouse passes', await F().evaluate(() => { const f = o => [...o.cssRules].some(r => (r instanceof CSSMediaRule && /hover:\s*hover/.test(r.conditionText)) || (r.cssRules && !(r instanceof CSSStyleRule) && r instanceof CSSGroupingRule && f(r))); return ![...document.styleSheets].some(f); }));
   ok('the clock has its space', await F().evaluate(() => { const h = document.querySelector('main header'), t = [...h.querySelectorAll('button,h1')].map(e => e.getBoundingClientRect().top); return Math.min(...t) >= 55; }));
+  if (await T('[data-page] [aria-label=Back]').count()) { await T('[data-page] [aria-label=Back]').click(); await w(700); }
   await tabs('Pipeline').click(); await w(900); await T('button:has-text("Leads")').first().click(); await w(900); await shot('2');
   ok('the page around it stayed put', /tab=phone/.test(p.url())); 
   const box = await p.locator('iframe').boundingBox(), at = (x, y) => [box.x + box.width * x, box.y + box.height * y], drag = async (a, z, n = 12, ms = 12) => { await p.mouse.move(...a); await p.mouse.down(); for (let i = 1; i <= n; i++) { await p.mouse.move(a[0] + (z[0] - a[0]) * i / n, a[1] + (z[1] - a[1]) * i / n); await w(ms); } await p.mouse.up(); };

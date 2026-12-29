@@ -1,6 +1,6 @@
 // The new pop ups used by hand: plus for a second owner, our own lists, the scrolling calendar, the menu that slides, Escape a step at a time.
 const {chromium}=require('playwright');let bad=0;const ok=(n,v,x='')=>{if(!v)bad++;console.log(v?'  ok  ':'  FAIL',n,x)};
-(async()=>{const b=await chromium.launch(),c=await b.newContext({viewport:{width:1280,height:860}});const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));p.setDefaultTimeout(4000);await c.route(/^https?:\/\/(?!localhost)/,r=>r.abort());
+(async()=>{const b=await chromium.launch(),c=await b.newContext({viewport:{width:1280,height:860}});const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));p.setDefaultTimeout(4000);await c.addInitScript(()=>localStorage.removeItem('dp_visit'));await c.route(/^https?:\/\/(?!localhost)/,r=>r.abort());
 const w=n=>p.waitForTimeout(n),go=async t=>{await p.goto(`http://localhost:8765/v2/index.html?demo=1&look=new&tab=${t}`);await w(1100)},owen=async()=>{await go('leads');await p.locator('.n-row',{hasText:'Owen Fraser'}).locator('.n-hit').click({position:{x:110,y:12}});await w(400)},edit=async()=>{await owen();await p.locator('[data-dots]').click();await p.getByText('Edit details').click();await w(300)};
 const box=()=>p.locator('[data-sheet=sheet]:not([data-ghost] *)').count();
 await edit();ok('cursor starts in the name',await p.evaluate(()=>document.activeElement.getAttribute('aria-label'))==='Name');

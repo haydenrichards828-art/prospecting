@@ -316,7 +316,7 @@ const p = stylex.create({
   secBtn: { height: '24px', paddingInline: space.s3, borderWidth: 0, backgroundColor: { default: color.surface, ':hover': color.hover }, color: color.accentText, fontSize: size.xs, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' },
 });
 // on a phone the person's top bar steps through the list they were opened from; the app says where they are in it
-export const StepCtx = createContext<{ i: number; n: number; onGo: (k: number) => void } | null>(null);
+export const StepCtx = createContext<{ i: number; n: number; name?: string; onGo: (k: number) => void } | null>(null);
 // a chip in the panel's top row (Follow up, Appraisal): label then value
 export const TopChip = ({ icon, label, value, onClick }: { icon: string; label: string; value: string; onClick: (el: HTMLElement) => void }) => useNarrow() ? <button {...stylex.props(p.chipN)} onClick={e => onClick(e.currentTarget)} aria-haspopup="dialog" aria-label={`${label}: ${value}`}><span {...stylex.props(p.chipIc)}><Icon name={icon} px={18} /></span><span {...stylex.props(p.chipW)}><span {...stylex.props(p.chipL)}>{label}</span><span {...stylex.props(p.chipV)}>{value}</span></span></button> :
   <button {...stylex.props(p.chip)} onClick={e => onClick(e.currentTarget)} aria-haspopup="dialog" aria-label={`${label}: ${value}`}>{label} <span {...stylex.props(p.chipVal)}>{value}</span></button>;

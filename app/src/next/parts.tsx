@@ -2,11 +2,12 @@
 // house side. Look and sizes are in next.css; what each one does is the live app's own code, handed in.
 import { exact, soldOf } from '../sold';
 import { shortAddr } from '../calls/openhomes';
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { Icon, Menu } from '../ui/parts';
 import { Files, pick, withPhones } from '../ui/notes';
 import { TagPicker } from '../ui/pickers';
 import { flow } from '../ui/motion';
+import { isPhone } from '../ui/stack';
 import { useStay } from '../ui/keep';
 import { ageOf, onDay, toast, type LeadStore, type Raw } from '../live';
 import { TYPES } from '../ui/details';
@@ -38,6 +39,14 @@ export type RowD = { k: string; row?: string; back?: string; photo?: string; nam
 export function Row({ d, store, all }: { d: RowD; store?: LeadStore; all?: string[] }) {
   const [at, setAt] = useState<HTMLElement | null>(null), [ok, setOk] = useState(true), more = d.chips.length - 1, first = d.chips[0];
   const chips = first && (first.n != null || first.quiet) ? <span className="n-ct" data-quiet={first.quiet ? '' : undefined}><Icon name="users" px={16} />{first.n != null && first.n + ' '}{first.label}</span> : first && <><span className="n-chip"><i style={dot(first.dot)} />{first.label}</span>{more > 0 && <span className="n-chip" data-tip={d.chips.slice(1).map(c => c.label).join(', ')}><i style={dot(d.chips[1].dot)} />+{more}</span>}</>;
+  // phones (29 Dec): every row the same three lines, so eight people fit where three did. Name and what kind; where; when and what was said, fading out where it runs past the edge
+  if (isPhone() && first?.n == null && !first?.quiet) { const said = typeof d.said === 'string' && first && d.said === first.label ? undefined : d.said, cut = d.addr.lastIndexOf(','), long = !!said && typeof d.sub === 'string' && d.sub.length > 24;   // the short one first, so the other shows as far as it can
+    const when = d.sub && <em data-old={d.subAt && ageOf(d.subAt) ? '' : undefined}>{d.sub}</em>, what = said && <q>{said}</q>;
+    return <div className="n-row n-rp" data-row={d.row} data-back={d.back} data-on={d.on ? '' : undefined} data-done={d.done ? '' : undefined}>
+      <button className="n-hit" aria-label={[d.name, d.addr].filter(Boolean).join(', ')} onClick={d.open} />
+      <span className="n-ph"><Icon name="house" px={18} />{d.photo && ok && <img src={d.photo} alt="" loading="lazy" decoding="async" onError={() => setOk(false)} />}</span>
+      <div className="n-l3"><span><b>{d.name}</b>{first && !d.right && <i><s style={dot(first.dot)} />{first.label}</i>}</span><span>{cut > 0 ? <><u>{d.addr.slice(0, cut)}</u><u>{d.addr.slice(cut)}</u></> : d.addr}</span>{(when || what) && <span className="n-l3w">{long ? <>{what}{when}</> : <>{when}{what}</>}</span>}</div>{d.right && <span className="n-num">{d.right}</span>}
+      {d.call && <a className="n-call" data-wide={d.call.text ? '' : undefined} role={d.call.href ? undefined : 'button'} tabIndex={0} aria-label={d.call.label} href={d.call.href} onClick={d.call.go}>{d.call.text || <Icon name={d.call.icon || 'phone'} px={18} />}</a>}</div>; }
   return <div className="n-row" data-row={d.row} data-back={d.back} data-on={d.on ? '' : undefined} data-done={d.done ? '' : undefined}>
     <button className="n-hit" aria-label={[d.name, d.addr].filter(Boolean).join(', ')} onClick={d.open} />
     <span className="n-ph"><Icon name="house" px={18} />{d.photo && ok && <img src={d.photo} alt="" loading="lazy" decoding="async" onError={() => setOk(false)} />}</span>
@@ -141,18 +150,24 @@ function TypeRow({ x, end }: { x: FactD; end: () => void }) { const t = x.type!,
 // ---- the house ----
 // photo: the picture we have of them when the home itself isn't linked, so the house never disappears
 // ours: the listing's own photo, so no aerial credit
+// on a phone the picture heads the page and the rest of it is a tab of its own (next/Person.tsx PhoneMan), so the same house is asked for twice
+export const HouseAs = createContext<'pic' | 'rest' | null>(null);
 export function House({ r, rooms, children, photo, ours }: { ours?: boolean; photo?: string; r?: Raw | null; rooms: [string, number, string][]; children?: ReactNode }) {
-  const id = r?.property_id, [sv, setSv] = useState<{ url: string; date: string } | null>(null), [mode, setMode] = useState<'st' | 'ae'>('st'), [ok, setOk] = useState(true), [big, setBig] = useState(false), ae = (r ? aerialUrl(r, 800, 450) : undefined) || photo;
+  const as = useContext(HouseAs), id = as === 'rest' ? undefined : r?.property_id, [sv, setSv] = useState<{ url: string; date: string } | null>(null), [mode, setMode] = useState<'st' | 'ae'>('st'), [ok, setOk] = useState(true), [big, setBig] = useState(false), ae = (r ? aerialUrl(r, 800, 450) : undefined) || photo;
   useEffect(() => { let gone = false; setSv(null); setMode('st'); setOk(true); if (id) svGet(id).then(p => { if (!gone) setSv(p); }); return () => { gone = true; }; }, [id, photo]);
   const st = !!sv && mode === 'st', air = !!ae && ok, where = r?.street_address || 'the house', xs = r ? extraFacts(r) : [];
-  return <div className="n-info"><div className="n-pic"><button aria-label={`Photo of ${where}, bigger`} disabled={!ae || !r} onClick={() => setBig(true)} />
+  const facts = xs.length > 0 && <div>{xs.map(([l, v, sub]) => <span key={l}><small>{l} </small>{v}{sub && <small> {sub}</small>}</span>)}</div>, count = rooms.map(([i, n, l]) => <span key={i} aria-label={`${n} ${l === 'bath' ? 'baths' : l === 'car' ? 'cars' : 'beds'}`}><Icon name={i} px={18} />{n}</span>);
+  if (as === 'rest') return <div className="n-below">{facts && <div className="n-rooms">{facts}</div>}{children}</div>;
+  const pic = <div className="n-pic"><button aria-label={`Photo of ${where}, bigger`} disabled={!ae || !r} onClick={() => setBig(true)} />
       {air && <img src={ae} alt={`Aerial photo of ${where}`} style={{ pointerEvents: 'none', visibility: st ? 'hidden' : undefined }} onError={() => setOk(false)} />}{r?.lat != null && air && !st && <span style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}><LotLines r={r} w={800} h={450} /></span>}
       {st && <img src={sv!.url} alt={`Street photo of ${where}`} style={{ pointerEvents: 'none' }} onError={() => setSv(null)} />}{!st && !air && <Icon name="house" px={32} />}
       {st ? <small>Google{sv!.date ? ' · ' + svDate(sv!.date) : ''}</small> : air && !ours && <small>Imagery © NSW Spatial Services</small>}
-      {sv && air && <button className="n-sw" aria-label={st ? 'Aerial photo' : 'Street photo'} data-tip={st ? 'Aerial' : 'Street'} onClick={() => setMode(st ? 'ae' : 'st')}><img src={st ? ae : sv.url} alt="" /></button>}</div>
-    {(rooms.length > 0 || xs.length > 0) && <div className="n-rooms">{rooms.map(([i, n, l]) => <span key={i} aria-label={`${n} ${l === 'bath' ? 'baths' : l === 'car' ? 'cars' : 'beds'}`}><Icon name={i} px={18} />{n}</span>)}{xs.length > 0 && <div>{xs.map(([l, v, sub]) => <span key={l}><small>{l} </small>{v}{sub && <small> {sub}</small>}</span>)}</div>}</div>}
+      {sv && air && <button className="n-sw" aria-label={st ? 'Aerial photo' : 'Street photo'} data-tip={st ? 'Aerial' : 'Street'} onClick={() => setMode(st ? 'ae' : 'st')}><img src={st ? ae : sv.url} alt="" /></button>}{as === 'pic' && rooms.length > 0 && <div className="n-prm">{count}</div>}</div>, over = big && r && <BlockView r={r} sv={sv} mode={mode} setMode={setMode} onClose={() => setBig(false)} />;
+  if (as === 'pic') return <>{pic}{over}</>;
+  return <div className="n-info">{pic}
+    {(rooms.length > 0 || xs.length > 0) && <div className="n-rooms">{count}{facts}</div>}
     <div className="n-below">{children}</div>
-    {big && r && <BlockView r={r} sv={sv} mode={mode} setMode={setMode} onClose={() => setBig(false)} />}</div>; }
+    {over}</div>; }
 export const openMaps = (r: Raw) => { window.open(mapsUrl(r), '_blank', 'noopener'); };
 // the row that needs an answer, above the timeline
 export const Ask = ({ children, label, go }: { children: ReactNode; label?: string; go?: () => void }) => <div className="n-ask"><span>{children}</span>{label && <button onClick={go}>{label}</button>}</div>;

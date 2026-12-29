@@ -33,7 +33,7 @@ import { telTyped } from '../phone';
 import { isNext, setMenu, useNext } from '../next/look';
 import { callFits, countF, useF } from '../next/filter';
 import { Ask, Groups, House, NoteBar, Results, Timeline, homeEvents, openMaps, shortAddr, tint, type RowD } from '../next/parts';
-import { Head, Page, Side, inits } from '../next/Person';
+import { Head, Page, Side, inits, Dots } from '../next/Person';
 import { Wrap } from '../next/Bar';
 type Raw = Record<string, any>;
 
@@ -43,9 +43,13 @@ function callQ(c: Calls) { const q0 = queue(c.rows, c.callbacks, nav.focus), all
 function curCall(c: Calls) { const all = callQ(c); if (nav.pick) { const p = all.find(r => r.property_id === nav.pick); if (p) return p; nav.pick = null; } return all.find(r => !r.today_outcome && !nav.skipped.has(r.property_id)); }
 
 export function CallsScreen({ onLead }: { onLead: (id: number) => void }) {
-  const c = useCalls(); useNext(); useF();
+  const c = useCalls(), narrow = useNarrow(), first = useRef(true); useNext(); useF(); useEffect(() => { if (c.loaded) first.current = false; }, [c.loaded]);
   if (!c.loaded) return c.signedOut ? <Empty line="Signed out" action="Sign in" onClick={() => { try { localStorage.removeItem('dp_token'); } catch { /* private */ } location.reload(); }} /> : c.error ? <Empty line={c.error} action="Retry" onClick={() => refreshCalls(true)} /> : <Skeleton rows={8} />;
   demoElists(c);
+  // phones: the call is a page over its list, like a person is over Leads, so a swipe right shows the list again
+  if (isNext() && narrow) { const el = nav.elist != null, on = el ? nav.ohd != null : nav.view !== 'list', tg = c.ov?.settings?.daily_target || 100;
+    return <Wrap menu={<Rail c={c} onPick={() => setMenu(false)} />}><CallList c={c} />{on && <PhonePage quiet={first.current} label="Call" title={el ? elAddr(c.el.find(x => x.id === nav.elist) || {}, false) || 'Buyers' : campName(nav.lsub || nav.focus || (c.callbacks.some(x => !x.done) ? 'Call backs' : '')) || 'Calls'} onBack={() => setNav(el ? { ohd: null } : { view: 'list' })}
+      actions={c.ov && <span className="n-cnt"><span><b>{c.ov.today_calls || 0}</b> / {tg}</span></span>}>{el ? <OhDial c={c} /> : <CallOne c={c} onLead={onLead} />}</PhonePage>}<Booked c={c} /></Wrap>; }
   if (isNext() && nav.elist != null && nav.ohd != null) return <Wrap menu={<Rail c={c} onPick={() => setMenu(false)} />}><OhDial c={c} /></Wrap>;
   if (nav.elist != null && nav.ohd != null && !isPhone()) return <OhDial c={c} />;   // a phone opens it as a page over the list (ElistPane)
   if (isNext()) return <Wrap menu={<Rail c={c} onPick={() => setMenu(false)} />}>{nav.view === 'list' || nav.elist != null ? <CallList c={c} /> : <CallOne c={c} onLead={onLead} />}<Booked c={c} /></Wrap>;
@@ -95,7 +99,7 @@ function CallOne({ c, onLead }: { c: Calls; onLead: (id: number) => void }) {
   const narrow = useNarrow(), [pane, setPane] = useState<'call' | 'house' | 'hist'>('call'), [hk, setHk] = useHistKind();
   useEffect(() => { setPane('call'); }, [r?.property_id]);
   useEffect(() => { if (!narrow || !r) return; const f = () => setSheet({ kind: 'more', id: r.property_id }); addEventListener('v2callmore', f); return () => removeEventListener('v2callmore', f); }, [narrow, r?.property_id]);   // the dots are in the bar at the top
-  useLayer(narrow, () => setNav({ view: 'list' }));   // the phone's own back goes to the list, not out of the app
+  useLayer(narrow && !isNext(), () => setNav({ view: 'list' }));   // the phone's own back goes to the list, not out of the app
   useEffect(() => { if (narrow) fromCall = true; }, [narrow]);
   if (!c.rows.length && !callQ(c).length) return <Empty line="No list yet for today" action="Build it now" onClick={buildNow} />;
   if (!r) { const f = nav.lsub || nav.focus, all = queue(c.rows, c.callbacks, nav.focus);
@@ -151,7 +155,7 @@ function CallOne({ c, onLead }: { c: Calls; onLead: (id: number) => void }) {
     return <><Page k={r.property_id} side={<Side rows={rows.map(x => ({ k: x.property_id, name: listName(x), end: x.today_outcome ? LABEL[x.today_outcome] : x.callback ? dayMon(x.callback_at) : '', on: x.property_id === r.property_id, done: !!x.today_outcome, go: () => setNav({ pick: x.property_id }) }))} />}
         head={<Head wrap={two2} name={<>{nm}{two && <> &amp; {firstName(r.owner2_name)}</>}</>} onName={() => setEditC(true)} addr={[r.street_address && shortAddr(r.street_address), r.suburb].filter(Boolean).join(', ')} full={addr} also={[ppl.length > 1 ? 'Also on file: ' + ppl.slice(1).join(', ') : '', two ? 'Second owner: ' + r.owner2_name : ''].filter(Boolean).join(' · ')}>
           {probate && !(r.solicitor && r.phone) ? <button className="n-tel" data-two="" onClick={() => setSheet({ kind: 'sol', id: r.property_id })}><Icon name="plus" px={16} />Add solicitor's number</button> : !r.phone ? <span className="n-tel" data-no="">No phone number yet</span> : dial1(r.phone, two2)}{two2 && dial1(r.phone2, true)}
-          <button className="n-q" data-dots="" aria-label="More" data-tip="More (M)" aria-haspopup="menu" onClick={e => setDots(e.currentTarget)}><Icon name="more" px={16} /></button>
+          <Dots on={setDots} />
           {!probate && <button className="n-q" data-tip="Copy the address, open iD4me, then copy the number there" onClick={() => { openId4me(addr); setId4(true); }}>iD4me</button>}<button className="n-q" data-tip="Skip (S)" onClick={skip}>Skip</button></Head>}
         asks={r.today_outcome ? <Ask label={today ? 'Change result' : undefined} go={() => undoToday(r.property_id, today!.id)}>Called today: {LABEL[r.today_outcome] || r.today_outcome}</Ask> : undefined}
         body={<Timeline evs={evs} />} note={<NoteBar boxRef={noteRef} value={note} onChange={note1} />} results={<Results boxRef={apprRef} items={OUT.map(o => ({ label: o.label, icon: o.icon, tone: o.kind, on: () => act(o.o) }))} />}

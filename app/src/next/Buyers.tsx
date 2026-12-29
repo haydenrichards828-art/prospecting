@@ -2,7 +2,6 @@
 // the same rows as every other call list and the same page as every other call. calls/openhomes.tsx still does all the work.
 import { useEffect, useState, type ReactNode, type RefObject } from 'react';
 import { Icon, Menu, useNarrow, type MenuItem } from '../ui/parts';
-import { useLayer } from '../ui/stack';
 import { isDemo, send, toast, type Raw } from '../live';
 import demoData from '../stock/demo.json';
 import { smsLink } from '../matches';
@@ -10,7 +9,7 @@ import { fmtPh } from '../calls/logic';
 import { nav, setNav } from '../calls/store';
 import { EOUT, eName, known, ohWhen, readCrmNote, elAddr } from '../calls/openhomes';
 import { Ask, FactRows, Groups, House, NoteBar, Results, Timeline, shortAddr, tint, type Ev, type FactD, type Res, type RowD, type Tone } from './parts';
-import { Head, Page, Side } from './Person';
+import { Head, Page, Side, Dots } from './Person';
 
 const TONES: Record<string, Tone> = { win: 'win', later: 'later', nothing: 'nothing', bad: 'bad', away: 'lead', none: 'plain' };
 const called = (x: Raw) => x.dnc || (!!x.outcome && x.outcome !== 'no_answer');
@@ -36,9 +35,8 @@ export function BuyerRows({ rows, left, start }: { rows: Raw[]; left: number; st
 
 type P = { x: Raw; l: Raw; rows: Raw[]; txt: string; results: [string, string, string, string][]; noteRef: RefObject<HTMLTextAreaElement | null>; act: (o: string) => void; skip: () => void; set: (o: string | null) => void; lead: () => void; dots: HTMLElement | null; setDots: (el: HTMLElement | null) => void; children?: ReactNode };
 export function BuyerCall({ x, l, rows, txt, results, noteRef, act, skip, set, lead, dots, setDots, children }: P) {
-  const narrow = useNarrow(), nm = eName(x), [note, setNote] = useState<string>(x.note || ''), can = x.phone && !x.dnc, n = readCrmNote(x.crm_note || ''), res = resOf(x);
+  const nm = eName(x), [note, setNote] = useState<string>(x.note || ''), can = x.phone && !x.dnc, n = readCrmNote(x.crm_note || ''), res = resOf(x);
   useEffect(() => { setNote(x.note || ''); if (ring !== x.id) return; ring = null; const t = setTimeout(() => document.querySelector<HTMLAnchorElement>('a[data-dial]')?.click(), 60); return () => clearTimeout(t); }, [x.id]);   // eslint-disable-line react-hooks/exhaustive-deps
-  useLayer(narrow, () => setNav({ ohd: null }));   // the phone's own back goes to the list
   const keep = () => { if (!isDemo()) send('econtact', { id: x.id, outcome: x.outcome || null, note }).catch(() => {}); };
   const all: Raw[] = isDemo() ? demoData.listings : known.listings, home = all.find(t => t.id === l.listing_id) || all.find(t => t.address && shortAddr(t.address) === shortAddr(l.address || '')), addr = elAddr(l) || 'Open home';
   const rooms = ([['bed', home?.beds, 'bed'], ['bath', home?.baths, 'bath'], ['car', home?.cars, 'car']] as [string, number, string][]).filter(r => r[1] > 0);
@@ -52,7 +50,7 @@ export function BuyerCall({ x, l, rows, txt, results, noteRef, act, skip, set, l
   return <><Page k={x.id} side={rows.length > 1 ? <Side rows={rows.map(r => ({ k: r.id, name: eName(r).name, end: resOf(r)?.label || '', on: r.id === x.id, done: called(r), go: () => setNav({ ohd: r.id }) }))} /> : undefined}
       head={<Head name={nm.name} addr={addr} full={addr} also={[nm.extra, x.attempts ? x.attempts + (x.attempts === 1 ? ' call so far' : ' calls so far') : ''].filter(Boolean).join(', ')}>
         {can ? <a data-dial="" className="n-tel" href={'tel:' + String(x.phone).replace(/[^\d+]/g, '')}><Icon name="phone" px={18} />{fmtPh(x.phone)}</a> : <span className="n-tel" data-no="">{x.dnc ? 'Do not call' : 'No phone number yet'}</span>}
-        <button className="n-q" data-dots="" aria-label="More" data-tip="More (M)" aria-haspopup="menu" onClick={e => setDots(e.currentTarget)}><Icon name="more" px={16} /></button>
+        <Dots on={setDots} />
         {can && <a className="n-q" data-tip="Text them the invite" href={smsLink(x.phone, txt)}>Text</a>}<button className="n-q" data-tip="Skip (S)" onClick={skip}>Skip</button></Head>}
       asks={res ? <Ask label={x.dnc ? undefined : 'Clear'} go={() => set(null)}>Result: {res.label}</Ask> : undefined}
       body={<Timeline evs={evs} />} note={<div onBlur={e => { if ((e.target as HTMLElement).tagName === 'TEXTAREA') keep(); }}><NoteBar boxRef={noteRef} value={note} onChange={v => { setNote(v); x.note = v; }} /></div>}

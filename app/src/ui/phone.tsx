@@ -114,7 +114,7 @@ export function PhonePage({ title, label, onBack, actions, foot, children, line 
   return createPortal(<><div ref={both2} {...stylex.props(s.dim, slow && mo.dim)} />
     <section ref={both} role="region" aria-label={label} data-page="" {...stylex.props(s.page, slow && mo.push)}>
       <header {...stylex.props(s.bar, (line || !!up) && s.barLine)}><button {...stylex.props(s.back)} aria-label="Back" onClick={onBack}><Icon name="back" px={22} /></button>
-        <div {...stylex.props(s.title)}>{typeof title === 'string' ? <h1 {...stylex.props(s.h)}>{title}</h1> : title}{up && <span aria-hidden="true" {...stylex.props(s.h, mo.shade)}>{up}</span>}</div>
+        <div {...stylex.props(s.title)}>{up ? null : typeof title === 'string' ? <h1 {...stylex.props(s.h)}>{title}</h1> : title}{up && <span aria-hidden="true" {...stylex.props(s.h, mo.shade)}>{up}</span>}</div>
         <div {...stylex.props(s.acts)}>{actions}<span ref={setBar} style={{ display: 'contents' }} /></div></header>
       <Slot.Provider value={slots}><div {...stylex.props(s.body, still && s.still)} data-page-body="">{children}</div></Slot.Provider>
       <div {...stylex.props(s.foot)} ref={setFt}>{foot}</div>
