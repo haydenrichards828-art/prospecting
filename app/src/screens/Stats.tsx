@@ -85,7 +85,7 @@ function Blocks({ d }: { d: Raw }) {
 // one cube stands for a few calls
 function Cubes({ d }: { d: Raw }) { const ref = useRef<HTMLCanvasElement>(null), [per, setPer] = useState(1);
   useEffect(() => { const c = ref.current; if (!c) return; const box = c.parentElement!;
-    const draw = () => { const W = box.clientWidth; if (!W) return; const N = d.calls || 0, goal = Math.max(d.goal || 0, N, 1), dpr = devicePixelRatio || 1, H = 100;
+    const draw = () => { const W = box.clientWidth; if (!W) return; const N = d.calls || 0, goal = Math.max(d.goal || 0, N, 1), dpr = devicePixelRatio || 1, H = innerHeight < 780 ? 72 : 100;
       let k = 1, n = goal, cols = 1; for (k of [1, 2, 5, 10, 20, 50, 100, 200]) { n = Math.ceil(goal / k); cols = Math.ceil(Math.sqrt(n * W / H)); if (W / cols >= 9) break; } setPer(k);
       const w = W / cols, h = Math.ceil(n / cols) * w, g = w > 16 ? 3 : 2; c.width = Math.round(W * dpr); c.height = Math.round(h * dpr); c.style.width = W + 'px'; c.style.height = h + 'px'; const x = c.getContext('2d')!; x.scale(dpr, dpr);
       const cs = getComputedStyle(document.documentElement), v = (q: string) => cs.getPropertyValue(q).trim(), ends: [number, string][] = []; let sum = 0; K.forEach(([key, , q]) => { sum += (d.mix || {})[key] || 0; ends.push([sum, v(q === '--p-raised2' ? '--p-text3' : q)]); });
@@ -126,13 +126,13 @@ export function StatsScreen() {
           : <span {...stylex.props(s.dim)}>No appraisals booked in this period yet</span>}</>;
   // the new look (29 Dec, second go after research): what happened in one strip read left to right like the job itself, each with
   // the period before beside it; the calls piled up by day against the goal; then when to ring, and where the time went
-  if (isNext()) { const f = (n: number) => n.toLocaleString('en-AU'), prev = d.prev || {}, was = (prev.calls || 0) + (prev.ap || 0) + (prev.li || 0) + (prev.so || 0) > 0, won = d.won || { ap: mix.ap || 0, li: 0, so: mix.so || 0 }, ans = N - (mix.na || 0);
-    const running = off === 0, than = { day: 'the same day last week', week: 'last week', month: 'last month', quarter: 'last quarter', year: 'last year' }[per], cmp = running && per !== 'day' ? 'by this point ' + than : off < 0 && per !== 'day' ? `the ${per} before` : than;
-    const tile = (l: string, n: number, small = '', p?: number, c?: string) => { const g = n - (p || 0); return <div key={l} className="nt-t"><span>{c && <i style={{ background: `var(${c})` }} />}{l}</span><p><b>{f(n)}</b>{small && <small>{small}</small>}{was && p != null && g !== 0 && <em data-tip={`${f(p)} ${cmp}`} aria-label={`${g > 0 ? 'up' : 'down'} ${f(Math.abs(g))} on ${f(p)} ${cmp}`}>{g > 0 ? '\u2191' : '\u2193'}{f(Math.abs(g))}</em>}</p></div>; };
+  if (isNext()) { const f = (n: number) => n.toLocaleString('en-AU'), won = d.won || { ap: mix.ap || 0, li: 0, so: mix.so || 0 }, ans = N - (mix.na || 0);
+    // the original boxes (Hayden, 29 Dec: "I prefer the original for this"), with the real appraisals and sales in them
+    const tile = (l: string, n: number, small: string, c?: string) => <div key={l} className="nt-t" style={c ? { boxShadow: `inset 3px 0 0 var(${c})` } : undefined}><span>{l}</span><p><b>{f(n)}</b>{small && <small>{small}</small>}</p></div>, share = (n: number) => pc(n, N) + '%';
     return <div className="n nt-st" data-busy={busy ? '' : undefined}>
       <div className="n-dh nt-sp"><div role="tablist" aria-label="Period">{PERS.map(p => <button key={p} role="tab" aria-selected={p === per} onClick={() => pick(p)}>{p[0].toUpperCase() + p.slice(1)}</button>)}</div>
         <div className="nt-sn"><button className="n-ic" onClick={() => setOff(off - 1)} aria-label={'Previous ' + per}><Icon name="back" px={18} /></button><b>{label(per, a, b)}</b><button className="n-ic" onClick={() => off < 0 && setOff(off + 1)} disabled={off >= 0} aria-label={'Next ' + per}><Icon name="chev" px={18} /></button></div></div>
-      <div className="nt-ts">{tile('Calls', N, `of ${f(goal)}`, prev.calls)}{tile('No answer', mix.na || 0, N ? pc(mix.na || 0, N) + '%' : '', undefined, '--p-nothing')}{tile('Answered', ans, N ? pc(ans, N) + '%' : '', undefined, '--p-text3')}{tile('Leads', mix.ld || 0, '', prev.leads, '--p-accent')}{tile('Appraisals', won.ap, '', prev.ap, mix.ap ? '--p-win' : undefined)}{tile('Listings', won.li, '', prev.li)}{tile('Sold', won.so, '', prev.so, mix.so ? '--p-warn' : undefined)}</div>
+      <div className="nt-ts">{tile('Sold', won.so, '', '--p-warn')}{tile('Appraisal', won.ap, '', '--p-win')}{tile('Lead', mix.ld || 0, share(mix.ld || 0), '--p-accent')}{tile('Answered', ans, share(ans), '--p-text3')}{tile('No answer', mix.na || 0, share(mix.na || 0), '--p-nothing')}{tile('Calls', N, 'of ' + f(goal))}</div>
       <Cubes d={d} />
       <div className="nt-sb"><section><h3>Best time to call{bst && <span>{bst.d} {hl(bst.h)}</span>}</h3>
           {enough ? <div className="nt-sm">{dn.map((nm, i) => [<span key={nm}>{nm}</span>, ...hrs.map(h => { const x = H[(i + 1) + '|' + h]; if (!x || x.n < 5) return <i key={h} />; const r = x.a / x.n, v = hi > lo ? (r - lo) / (hi - lo) : 1;

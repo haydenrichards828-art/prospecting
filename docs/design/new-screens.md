@@ -111,9 +111,9 @@ No page wide `:has()` in the css: Safari rechecks the page on every key.
 
 ## Stats (29 Dec 2026, second version, after research)
 - First version (a bar row for each result) was "taking up too much space and is not that great". A row and a bar for five numbers is five times the room they need.
-- One strip of numbers, left to right in the order the job happens: Calls, No answer, Answered, Leads, Appraisals, Listings, Sold. The coloured square is the key to the cubes and only shows when that colour is there.
-- A number is never alone: the goal, a share, or how it moved on the period before (same number of days while a period is still running).
-- Appraisals, Listings and Sold are the real ones from the pipeline, whatever they came from, not only from calls.
+- The numbers are the original joined boxes with a coloured left edge: Sold, Appraisal, Lead, Answered, No answer, Calls. A plain strip with arrows and Listings was tried; Hayden preferred the original.
+- Appraisal and Sold are the real ones from the pipeline, whatever they came from, not only from calls.
+- The page always fits the screen it is on: Best time to call takes whatever height is left. Check at 1200 by 675 (Hayden's Mac), not only 1440 by 900.
 - Cubes are one single field across the page, coloured by result, filled towards the goal. Splitting them into a block per day was tried and Hayden asked for the original back.
 - Then Best time to call, Phone time as one split bar, Appraisals by suburb. Fits one screen.
 - Sources: Linear's dashboard practices (few charts, each number beside a comparison, dense if looked at daily), Stephen Few (one screen, context for every number), Close (results in one strip), Quo (hours by day grid).
