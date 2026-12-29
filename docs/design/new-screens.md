@@ -139,7 +139,5 @@ No page wide `:has()` in the css: Safari rechecks the page on every key.
 - A date is a plain word, red once it has gone.
 
 ## Settings (29 Dec 2026)
-- Five groups on the left (Calls, List, Texts, Connections, App), each with one quiet line saying what it's set to. The group is on the right and is changed right there. No tiles, no coloured icons, no scrolling at 1200 by 675.
-- A number saves when you leave its box, with Undo. A blank or a word goes back to what it was and is never sent. Nothing can be typed until the real settings are in.
-- A pop up only for a job with steps: an import, a message, the password, list health.
-- `node tools/with_server.js node tools/settings_next.js` checks every one of them sends the right thing.
+- Leave the layout alone: one column, grouped rows, the small dark tile with a coloured icon, the value and an arrow. It is Hayden's favourite screen (13 Dec: "no, one column"). A menu on the left with the group on the right was tried on 29 Dec and thrown out the same night ("this is shit, use the same layout").
+- Before redesigning a screen, read the note at the top of its file. This one already said so.
