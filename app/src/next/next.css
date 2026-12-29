@@ -333,7 +333,7 @@
   .n-pp .n-pic small { top: 6px; bottom: auto; left: 16px; font-size: 11px; line-height: 14px; } .n-prm { position: absolute; left: 16px; bottom: 11px; z-index: 1; display: flex; gap: 18px; color: var(--p-onColour); font-weight: 600; pointer-events: none; } .n-prm span { display: flex; align-items: center; gap: 7px; } .n-pp .n-sw { width: 80px; height: 54px; z-index: 1; }
   .n-pp .n-bar { display: contents; } .n-pp .n-nm { flex: none; margin: 0 16px; padding-top: 14px; } .n-pp .n-nm h1 { font-size: 22px; line-height: 28px; } .n-pp .n-ad { margin-top: 0; min-height: 26px; }
   .n-pp .n-chips { flex: none; order: 0; margin: 10px 0 0; padding: 0 16px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; mask-image: linear-gradient(to left, transparent, black 24px); } .n-pp .n-chips button { flex: none; white-space: nowrap; }
-  .n-pp .n-acts { flex: none; order: 1; position: sticky; top: 0; z-index: 4; flex-wrap: nowrap; gap: 2px; padding: 12px 16px 0; background: var(--p-bg); } .n-pp .n-acts .n-tel { flex: 1 1 0; min-width: 0; font-size: 18px; } .n-pp .n-acts .n-q { flex: none; min-width: 0; padding: 0 15px; } .n-pp .n-acts > .n-q:nth-last-child(n+3), .n-pp .n-acts > .n-q:nth-last-child(n+3) ~ .n-q { padding: 0 13px; }
+  .n-pp .n-acts { flex: none; order: 1; position: sticky; top: 0; z-index: 4; flex-wrap: nowrap; gap: 2px; padding: 12px 16px 0; background: var(--p-bg); } .n-pp .n-acts .n-tel { flex: 1 1 0; min-width: 0; font-size: 18px; } .n-pp .n-acts .n-q { flex: none; min-width: 0; padding: 0 15px; }
   .n-pp .n-acts[data-wrap] { flex-wrap: wrap; } .n-pp .n-acts[data-wrap] .n-tel { flex: 1 0 calc(50% - 1px); font-size: 15px; } .n-pp .n-acts[data-wrap] .n-q { flex: 1; height: 44px; }
   .n-tb { order: 2; position: sticky; top: var(--ah, 64px); z-index: 4; display: flex; gap: 24px; padding: 0 16px; border-bottom: 1px solid var(--p-n3); background: var(--p-bg); } .n-tb button { height: 48px; padding: 0; font-weight: 500; color: var(--p-text3); transition: color .12s; } .n-tb [aria-selected="true"] { color: var(--p-text1); font-weight: 600; box-shadow: inset 0 -2px var(--p-text1); }
   .n-pv { order: 3; flex: 1 0 auto !important; overflow-x: clip; } .n-pv > section[hidden] { display: none; } .n-pv .n-hist { padding: 20px 16px 16px; } .n-pv .n-below { padding: 16px 16px 24px; } .n-pv .n-below > .n-rooms { margin: 0; padding-inline: 12px; } .n-pv .n-rooms div { margin-left: 0; }
@@ -347,3 +347,10 @@
 }
 /* phones: the notes bar's buttons and the tags are full size to a thumb */
 @media (max-width: 700px) { .n-pf .n-now .n-ic { width: 44px; height: 44px; margin-bottom: 4px; } .n-pp .n-chips button { position: relative; overflow: visible; } .n-pp .n-chips button::after { content: ''; position: absolute; inset: -5px -3px; } }
+/* found by using it (29 Dec): while a note is typed the screen is half as tall, so what was said last gets it and the house, the number and the tabs step aside (the name is in the bar); no gap above the keyboard; the number always fits its button */
+@media (max-width: 700px) {
+  [data-kb] .n-pp :is(.n-pic, .n-nm, .n-chips, .n-acts, .n-tb) { display: none; } [data-kb] [data-page] > div:last-child { padding-bottom: 0 !important; }
+  .n-pp .n-acts:not([data-wrap]) .n-tel { font-size: clamp(15px, 4.55vw, 18px); } .n-pp .n-acts:not([data-wrap]) > .n-q { padding: 0 clamp(10px, 3.3vw, 14px); }
+}
+@media (max-width: 380px) { .n-pp .n-acts:not([data-wrap]) .n-tel { gap: 6px; padding: 0 4px; letter-spacing: -.02em; } }
+@media (max-width: 700px) { [data-page] > header .n-cnt { margin-inline: 8px; } }

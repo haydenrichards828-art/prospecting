@@ -36,6 +36,7 @@ echo "17h. What is remembered and for how long (tools/visit_check.js, docs/memor
 echo "17g. Sold: real dates, prices and photos (tools/sold_check.js)"; $W node tools/sold_check.js || ok=0
 echo "18b. The phone version: every screen, sheet and menu fits, clears the clock, and every button suits a thumb (tools/v2_phone.js)"; $W node tools/v2_phone.js || ok=0
 echo "18d. The Phone page: the app in a phone on a computer, used with a mouse (tools/phone_page.js)"; $W node tools/phone_page.js || ok=0
+echo "18e. Everyday jobs on the phone, with a finger, on three sizes (tools/phone_jobs.js)"; $W node tools/phone_jobs.js || ok=0
 echo "18c. How the phone version moves: swipe back, pull a sheet down, the phone's back, the keyboard (tools/phone_moves.js)"; $W node tools/phone_moves.js || ok=0
 echo "19. Rebuild parity: every request the current app sends is done, still current, or dropped with Hayden's yes (tools/parity.js)"; node tools/parity.js || ok=0
 echo "20. Rebuild controls: every button on the rebuilt screens is matched in the new version (tools/controls.js)"; $W node tools/controls.js || ok=0

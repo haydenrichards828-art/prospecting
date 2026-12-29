@@ -72,6 +72,29 @@ solid coloured block. A call here had 14.5% and five blocks. Nothing was taken o
 
 What's left is the one blue button. The computer version doesn't change: every one of these is inside the phone's media query.
 
+## 29 Dec: the new screens on a phone, first Calls and people
+
+Hayden: "it needs to deeply reflect the desktop design and be completely frictionless", with Linear as the reference. Linear's own
+app was opened on a pretend Android phone and measured (420 dpi): list rows 48dp in one line, inbox rows 94dp, 13 rows to a
+screen, menus 50 to 52dp a row, one bar at the bottom, and an issue has its title in the bar, its facts in one strip that stays,
+what happened scrolling under it and the comment box pinned at the bottom. Here before: 3.5 people to a screen, and on a call the
+house was last, half under the results.
+
+1. **A person or a call** (`next/Person.tsx` PhoneMan, used by every one of them): the house first (148px, 104 on a short phone)
+   with its rooms on it, the name, tags in one line that slides, then the number and two or three buttons. Those and the two tabs
+   stay when it scrolls, and the name moves into the bar. History is one tab, House (a call) or Details (a lead) the other; tap or
+   swipe. Notes and results are pinned at the bottom, notes above results, as on the computer. The dots are in the bar.
+2. **A call is a page over its list**, like a lead is over Leads: no tabs under the results to hit by mistake, and a swipe right
+   shows the list.
+3. **A row in a list is three lines and always 78px** (`parts.tsx` Row): name and what kind, where, then when and what was said,
+   fading at the edge. Tags are changed on the person, not in the list: a tap on a row always opens it.
+4. **While a note is typed** the house, number and tabs step aside so what was said last can be read; the results stay on the
+   keyboard, so a note and its result are one flow.
+5. The number shrinks to fit its button; nothing in that row wraps unless there are two numbers.
+
+People on a screen: 3.5 before, 8 now. House on a call: a scroll before, first thing now. 21 everyday jobs, three phone sizes: all
+work, no more taps than before except going from a call to another tab (2, was 1).
+
 ## The rules
 
 1. **One thing at a time.** A phone never shows two panes. Something you open is a page over the one you were on
