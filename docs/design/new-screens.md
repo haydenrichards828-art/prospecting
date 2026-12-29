@@ -131,3 +131,9 @@ No page wide `:has()` in the css: Safari rechecks the page on every key.
 - Picked always beats hover: make the picked rule stronger with an attribute (`[aria-checked=true][role]`), never by naming :hover in it, because rules with :hover are left out on phones, or a press looks like nothing happened until the mouse moves away (Hayden, 29 Dec). The new message row has icons, no boxes: picked is a solid blue icon and a bold white word. Send is the only box.
 - One press, one moment: everything that changes fades in the same .12s, old and new together (both icons are stacked and swap opacity). Nothing changes weight or width when it's picked, so nothing beside it moves.
 - New message fills the page: the list on the left only appears once there are messages, the box takes the full width, and the screen is picked from small pictures (`tools/where_pics.js`), not a menu. The phone keeps the menu.
+
+## Tasks (29 Dec 2026)
+- Nothing but tasks (Hayden: "just have tasks, we need to make this as simple as possible to use"). One list: urgent first, then by date, then the rest. No headings, no counts, no row of names, no Workflows section.
+- A workflow still runs underneath. Its steps are tasks like any other and come up when it's their turn; the workflow is one press away at the top of the task. Steps that are still waiting don't show.
+- Pressing a task opens the task, not the workflow. Whose tasks is one word in the top bar (`tasks/who.tsx`), with Hand these over in the same menu. Done is folded at the bottom.
+- A date is a plain word, red once it has gone.

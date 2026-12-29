@@ -15,7 +15,7 @@ import { useNarrow } from '../ui/stack';
 import { Menu as BMenu } from '@base-ui/react/menu';
 import { Dialog } from '@base-ui/react/dialog';
 import { addFile, stepAct, setSteps, B } from './store';
-import { dueText, dueAt, fill, look, overdue, lateFlow, dateStep, type Flow, type Look, type Step , dateOf, dayGap, people } from './logic';
+import { finished, dueText, dueAt, fill, look, overdue, lateFlow, dateStep, type Flow, type Look, type Step , dateOf, dayGap, people } from './logic';
 import { toast } from '../live';
 import { WAY, askMsg, mateOf, openWay, short, useShare, wayOf } from '../share';
 // stylex reads these from this file (it can't follow plain constants imported from elsewhere); same values as ui/motion.ts
@@ -138,19 +138,19 @@ export function StepWho({ f, s, onPick, short }: { f: Flow; s: Step; onPick?: (w
     items={[{ v: '*', label: 'Anyone', icon: <Avatar px={18} />, on: !s.who }, ...names.map(n => ({ v: n, label: n, icon: <Avatar name={n} px={18} />, on: n === s.who }))]} />}</>; }
 // one date per task (HAY-114, 16 Dec): in a workflow only the step that holds the task's date shows one; the rest keep the
 // column empty so rows still line up
-export function StepWhen({ f, s, onPick, short }: { f: Flow; s: Step; onPick?: (d: string) => void; short?: boolean }) {
+export function StepWhen({ f, s, onPick, short, plain }: { f: Flow; s: Step; onPick?: (d: string) => void; short?: boolean; plain?: boolean }) {
   if (f.steps.length > 1 && !s.needs_date && !s.date) return short ? <span {...stylex.props(u.when, u.whenShort, u.whenGap)} aria-hidden="true" /> : null;
-  return <StepWhenBtn f={f} s={s} onPick={onPick} short={short} />; }
+  return <StepWhenBtn f={f} s={s} onPick={onPick} short={short} plain={plain} />; }
 // the whole task's date, for the top of a workflow
 export const TaskWhen = ({ f, short }: { f: Flow; short?: boolean }) => { const x = dateStep(f.steps); return x ? <StepWhenBtn f={f} s={x} short={short} /> : null; };
-function StepWhenBtn({ f, s, onPick, short }: { f: Flow; s: Step; onPick?: (d: string) => void; short?: boolean }) {
+function StepWhenBtn({ f, s, onPick, short, plain }: { f: Flow; s: Step; onPick?: (d: string) => void; short?: boolean; plain?: boolean }) {
   const d = dueAt(s), k = look(s, f.steps), late = overdue(s, f.steps) || (f.steps.length > 1 && lateFlow(f) && dateStep(f.steps) === s);
   // Today and Tomorrow in words (HAY-114, Hayden 14 Dec: no hesitating); the weekday is the part a phone drops
   const t = s.date ? dateOf(s.date) : d ? new Date(d) : null, near = t ? dayGap(t) : 99, hm = s.date && s.date.length > 10 && t ? ' ' + t.toLocaleTimeString('en-AU', { hour: 'numeric', minute: '2-digit' }).replace(' ', '').replace(':00', '').toLowerCase() : '';
   const wk = t && near > 1 ? t.toLocaleDateString('en-AU', { weekday: 'short' }) + ' ' : '', rest = !t ? '' : near === 0 ? 'Today' + hm : near === 1 ? 'Tomorrow' + hm : t.toLocaleDateString('en-AU', { day: 'numeric', month: 'short' }) + hm, txt = wk + rest;
   const shown = s.date || (d ? new Date(d - 6e4).toLocaleDateString('en-CA') : undefined);
   return <WhenPick date={shown} title="Pick the date" onPick={v => onPick ? onPick(v) : setSteps(f, f.steps.map(y => y.id === s.id ? { ...y, date: v } : y))}>
-    {open => <button data-hit="" {...cx(stylex.props(u.when, !txt && u.whenNone, k === 'done' && u.whenDone, short && u.whenShort, short && !txt && u.whenShortNone), txt ? '' : 'hv')} aria-label={txt ? 'Date ' + txt : 'Add a date'} data-tip={txt ? 'Change the date' : f.steps.length > 1 ? 'Add a date for the whole task' : 'Add a date'} onClick={e => { e.stopPropagation(); open(e.currentTarget); }}>
+    {open => plain ? <button data-hit="" className="n-tw" data-late={t && !finished(s) && d! < Date.now() ? '' : undefined} data-none={txt ? undefined : ''} aria-label={txt ? 'Date ' + txt : 'Add a date'} data-tip={txt ? 'Change the date' : 'Add a date'} onClick={e => { e.stopPropagation(); open(e.currentTarget); }}>{txt ? rest : <Icon name="cal" px={16} />}</button> : <button data-hit="" {...cx(stylex.props(u.when, !txt && u.whenNone, k === 'done' && u.whenDone, short && u.whenShort, short && !txt && u.whenShortNone), txt ? '' : 'hv')} aria-label={txt ? 'Date ' + txt : 'Add a date'} data-tip={txt ? 'Change the date' : f.steps.length > 1 ? 'Add a date for the whole task' : 'Add a date'} onClick={e => { e.stopPropagation(); open(e.currentTarget); }}>
       {short && txt ? <span {...stylex.props(u.wkShort)}><Icon name="cal" px={14} /></span> : <Icon name="cal" px={14} />}{txt ? <span {...stylex.props(u.whenVal, k === 'done' && u.whenDone, late && u.whenLateVal)}>{short ? <><span {...stylex.props(u.wkShort)}>{wk}</span>{rest}</> : txt}</span> : <span {...stylex.props(short && u.wkShort)}>Add a date</span>}</button>}</WhenPick>; }
 export const stepCal = (f: Flow, s: Step) => { const d = dueAt(s); if (!d) return null; const k = look(s, f.steps);
   return <CalTile d={s.date ? dateOf(s.date) : d} tone={k === 'done' ? 'done' : overdue(s, f.steps) ? 'late' : s.date ? 'booked' : undefined} />; };

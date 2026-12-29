@@ -3,7 +3,6 @@
 // and Templates. Opening a workflow shows its steps on a line with the step you pick open beside it; opening a
 // template shows it on that same screen to edit.
 import { isNext } from '../next/look';
-import { FindBox } from '../next/parts';
 import { PhonePage } from '../ui/phone';
 import { isPhone, useNarrow } from '../ui/stack';
 import { flow as glides } from '../ui/motion';
@@ -22,6 +21,7 @@ import { FlowView, health, StageDots } from '../tasks/FlowView';
 import { StepPanel } from '../tasks/StepPanel';
 import { StartSheet } from '../tasks/Templates';
 import { askMate, useAt } from '../next/share';
+import { useWhose, setWhose } from '../tasks/who';
 import { mateOf, noteText, openWay, remindMsg, shareSave, short, useShare, wayOf } from '../share';
 
 type Tab = 'mine' | 'flows';
@@ -33,7 +33,7 @@ type Pg = { k: number; id: number; step?: string; full?: boolean };
 let pgk = 0;
 export function TasksScreen() { const narrow = useNarrow(), [pages, setPages] = useState<Pg[]>([]);
   const push = (id: number, step?: string, full?: boolean) => setPages(p => [...p, { k: ++pgk, id, step, full }]), pop = (k: number) => setPages(p => p.filter(x => x.k !== k));
-  const B = useBoards(), [tab0, setTab] = useKept<Tab>('dp_ttab', 'mine'), tab: Tab = tab0 === 'flows' ? 'flows' : 'mine', [who, setWho] = useKept<string>('dp_twho', ''), [q, setQ] = useState(''), [finding, setFinding] = useState(false), [hand, setHand] = useState<HTMLElement | null>(null);
+  const B = useBoards(), [tab0, setTab] = useKept<Tab>('dp_ttab', 'mine'), tab: Tab = tab0 === 'flows' ? 'flows' : 'mine', who = useWhose(), setWho = setWhose, [q, setQ] = useState(''), [finding, setFinding] = useState(false), [hand, setHand] = useState<HTMLElement | null>(null);
   const [open, setOpen] = useState<{ id: number; step?: string } | null>(null), [step, setStep] = useState<{ f: number; s: string } | null>(null);
   const [start, setStart] = useState<{ t?: Tpl | null; at?: { address?: string; property_id?: number | null } } | null>(null), [editTpl, setEditTpl] = useState<Tpl | null | undefined>(undefined);
   useEffect(() => { const f = () => setStart({}); addEventListener('v2startflow', f); return () => removeEventListener('v2startflow', f); }, []);
@@ -64,20 +64,22 @@ export function TasksScreen() { const narrow = useNarrow(), [pages, setPages] = 
     <div {...stylex.props(s.pageTop)}><Back onClick={() => { if (open && open.id === stepF.id) setOpen({ id: stepF.id, step: stepS.id }); setStep(null); }} label={open && open.id === stepF.id ? 'Back to the workflow' : 'Back to tasks'} px={14}>{open && open.id === stepF.id ? (stepF.address || stepF.name) : 'Tasks'}</Back></div>
     <div {...stylex.props(s.body)}><StepPanel key={stepF.id + stepS.id} focus f={stepF} x={stepS} onClose={() => setStep(null)} onOpenFlow={stepF.steps.length > 1 ? () => { setStep(null); setOpen({ id: stepF.id, step: stepS.id }); } : undefined} /></div></div>;
   return <div {...stylex.props(s.wrap)}>
+    {/* 29 Dec, the new look (Hayden: "just have tasks"): no boxes along the top, whose tasks is one word in the top bar and finding is the search there */}
     {/* one row (Hayden, 14 Dec: simplify): whose tasks, and find. Tasks and workflows share one list. New is the + at the top. */}
-    <div {...stylex.props(s.bar)}>
-      {(finding && !(isNext() && !narrow) ? <label {...stylex.props(s.search)}><Icon name="search" px={14} /><input {...stylex.props(s.searchIn)} autoFocus value={q} onChange={e => setQ(e.target.value)} onBlur={() => { if (!q) setFinding(false); }} placeholder="Find a task, home or person" aria-label="Find a task" />
+    {!isNext() && <div {...stylex.props(s.bar)}>
+      {(finding ? <label {...stylex.props(s.search)}><Icon name="search" px={14} /><input {...stylex.props(s.searchIn)} autoFocus value={q} onChange={e => setQ(e.target.value)} onBlur={() => { if (!q) setFinding(false); }} placeholder="Find a task, home or person" aria-label="Find a task" />
           <button {...stylex.props(u.x)} aria-label="Stop finding" onClick={() => { setQ(''); setFinding(false); }}><Icon name="x" px={14} /></button></label>
         : <><div {...stylex.props(s.people)} role="radiogroup" aria-label="Whose tasks">
           <button data-hit="" role="radio" aria-checked={!who} {...stylex.props(s.pChip, !who && s.pOn)} onClick={() => setWho('')}>Everyone<span {...stylex.props(s.pN)}>{all.filter(todo).length}</span></button>
           {ppl.map(([n, c]) => <button key={n} data-hit="" role="radio" aria-checked={who === n} {...stylex.props(s.pChip, who === n && s.pOn)} onClick={() => setWho(who === n ? '' : n)}>{n}<span {...stylex.props(s.pN)}>{c}</span></button>)}
         </div>{who && who !== 'Anyone' && <button data-hit="" {...stylex.props(s.findBtn)} aria-label={`Hand ${who}'s tasks to someone else`} data-tip="Hand over" onClick={e => setHand(e.currentTarget)}><Icon name="users" px={16} /></button>}
-        {!narrow && isNext() ? <FindBox label="Find a task" value={q} onChange={setQ} /> : !narrow && <button data-hit="" {...stylex.props(s.findBtn)} aria-label="Find a task" data-tip="Find a task" onClick={() => setFinding(true)}><Icon name="search" px={16} /></button>}</>)}
-    </div>
+        {!narrow && <button data-hit="" {...stylex.props(s.findBtn)} aria-label="Find a task" data-tip="Find a task" onClick={() => setFinding(true)}><Icon name="search" px={16} /></button>}</>)}
+    </div>}
     {B.error && <div {...stylex.props(s.err)}><Icon name="warn" px={16} />{B.error}</div>}
     <div ref={body} {...stylex.props(s.body)}>
       <AddTask tpl={B.tpls.find(t => t.key === 'task')} names={[...new Set([...ppl.map(p => p[0]).filter(n => n !== 'Anyone'), 'Agent', 'Associate'])]} who={who} />
-      {!live.length ? <Empty line="Nothing to do yet" action="Start a workflow" onClick={() => setStart({})} /> : <MyTasks items={shown} one={!!who} q={q} onOpen={x => { if (isNext() && x.f.lead_id && x.f.steps.length === 1) return void dispatchEvent(new CustomEvent('v2lead', { detail: { id: x.f.lead_id, back: 'tasks' } })); from(`task-${x.f.id}-${x.s.id}`); if (narrow) return push(x.f.id, x.s.id, true); if (x.f.steps.length > 1) setOpen({ id: x.f.id, step: x.s.id }); if (x.f.steps.length < 2 || !matchMedia('(min-width: 900px)').matches) setStep({ f: x.f.id, s: x.s.id }); }} searching={!!ql}
+      {isNext() ? <JustTasks items={shown} one={!!who} onOpen={x => { if (x.f.lead_id && x.f.steps.length === 1) return void dispatchEvent(new CustomEvent('v2lead', { detail: { id: x.f.lead_id, back: 'tasks' } })); from(`task-${x.f.id}-${x.s.id}`); if (narrow) push(x.f.id, x.s.id, true); else setStep({ f: x.f.id, s: x.s.id }); }} />
+        : !live.length ? <Empty line="Nothing to do yet" action="Start a workflow" onClick={() => setStart({})} /> : <MyTasks items={shown} one={!!who} q={q} onOpen={x => { from(`task-${x.f.id}-${x.s.id}`); if (narrow) return push(x.f.id, x.s.id, true); if (x.f.steps.length > 1) setOpen({ id: x.f.id, step: x.s.id }); if (x.f.steps.length < 2 || !matchMedia('(min-width: 900px)').matches) setStep({ f: x.f.id, s: x.s.id }); }} searching={!!ql}
         flows={flowsShown} onOpenFlow={f => { from(`flow-${f.id}`); if (narrow) push(f.id); else setOpen({ id: f.id }); }} />}
     </div>
     {hand && <Pop at={hand} onClose={() => setHand(null)} onPick={async to => { const n = await reassignAll(who, to); toast(`${n} task${n === 1 ? '' : 's'} handed to ${to}`); setWho(to); }}
@@ -97,8 +99,8 @@ function AddTask({ tpl, names, who }: { tpl?: Tpl; names: string[]; who: string 
   useEffect(() => setTo(who), [who]);
   const add = async () => { if (named) return at2.save(null); const n = name.trim(); if (!n || !tpl || busy) return; setBusy(true);
     await startFlow(tpl, { name: n, steps: [{ id: 'a', name: n, who: to, waits: [], ...(date ? { date } : {}) }] }); setBusy(false); setName(''); setDate(''); };
-  return <div className="n-aw" data-down=""><div ref={glides} {...stylex.props(s.add)}>
-    <div {...stylex.props(s.addTop)}><span {...stylex.props(s.addPlus)}><Icon name="plus" px={16} /></span><input ref={box} {...stylex.props(s.addIn)} value={name} maxLength={120} placeholder="Add a task" aria-label="Add a task" onChange={e => setName(e.target.value)} onKeyDown={e => { if (next && at2.bar.onKey(e)) return; if (e.key === 'Enter') add(); if (e.key === 'Escape') setName(''); }} /></div>
+  return <div className="n-aw" data-down=""><div ref={glides} {...stylex.props(s.add, next && s.addN)}>
+    <div {...stylex.props(s.addTop, next && s.addTopN)}><span {...stylex.props(s.addPlus)}><Icon name="plus" px={16} /></span><input ref={box} {...stylex.props(s.addIn)} value={name} maxLength={120} placeholder="Add a task" aria-label="Add a task" onChange={e => setName(e.target.value)} onKeyDown={e => { if (next && at2.bar.onKey(e)) return; if (e.key === 'Enter') add(); if (e.key === 'Escape') setName(''); }} /></div>
     {next && <div className="n n-tset">{at2.pops}</div>}
     {name.trim() !== '' && <div {...stylex.props(s.addBar)}>
       {!named && <><WhenPick date={date || undefined} title="When" onPick={setDate}>{open => <button {...stylex.props(s.addTool, !!date && s.addToolOn)} aria-label="When" data-tip="When" onClick={e => open(e.currentTarget)}><Icon name="cal" px={16} />{date && whenTxt(date)}</button>}</WhenPick>
@@ -122,8 +124,25 @@ export function TaskRow({ f, s: x, onOpen, noWho, leaving, q }: { f: Flow; s: St
     <CircleButton f={f} s={x} px={20} />
     <span {...stylex.props(s.taskWords)}><span {...stylex.props(s.taskName, finished(x) && s.taskDone, (k === 'waiting' || k === 'skipped') && s.taskFaint)}><Marked t={x.name} q={q} /></span>
       {sub && <span {...stylex.props(s.taskSub)}><Marked t={sub} q={q} /></span>}</span>
-    {!noWho && <StepWho short f={f} s={x} />}<StepWhen short f={f} s={x} />{isNext() && (loose && !finished(x) && mateOf(x.who) ? <button className="n-rm" aria-label={`Remind ${x.who}`} data-tip={`Remind ${short(x.who!)}`} onClick={e => { e.stopPropagation(); remind(f, x.who!); }}><Icon name="send" px={16} /></button> : <span className="n-icg" />)}
+    {!noWho && <StepWho short f={f} s={x} />}<StepWhen short plain={isNext()} f={f} s={x} />{isNext() && (loose && !finished(x) && mateOf(x.who) ? <button className="n-rm" aria-label={`Remind ${x.who}`} data-tip={`Remind ${short(x.who!)}`} onClick={e => { e.stopPropagation(); remind(f, x.who!); }}><Icon name="send" px={16} /></button> : <span className="n-icg" />)}
   </div>;
+}
+// 29 Dec, the new look: nothing but tasks. One list, urgent first, then by date, then the rest. A workflow is not a thing here:
+// its steps are tasks like any other, each comes up when it's time, and the workflow is one press away inside the task.
+function JustTasks({ items, onOpen, one }: { items: X[]; onOpen: (x: X) => void; one?: boolean }) {
+  const [old, setOld] = useState(false), key = (x: X) => x.f.id + '/' + x.s.id;
+  const due = (x: X) => { const d = x.f.steps.length > 1 ? dateStep(x.f.steps) : undefined; return dueAt(x.s) ?? (d && !finished(d) ? dueAt(d) : null) ?? 9e15; };
+  const open = items.filter(x => x.f.status === 'running' && (isReady(x.lk) || x.lk === 'stuck')).sort((a, b) => +(b.lk === 'stuck') - +(a.lk === 'stuck') || due(a) - due(b));
+  const done = items.filter(x => x.s.state === 'done' && x.s.done_at && Date.now() - +new Date(x.s.done_at) < 30 * 864e5).sort((a, b) => +new Date(b.s.done_at!) - +new Date(a.s.done_at!));
+  // ticked off, it stays where it was for a moment so the tick is seen, then goes
+  const was = useRef<string[]>([]), going = useRef(new Map<string, { i: number; until: number }>()), [, wake] = useState(0), by = new Map(items.map(x => [key(x), x])), keys = new Set(open.map(key)), t0 = Date.now();
+  was.current.forEach((k, i) => { const x = by.get(k); if (!keys.has(k) && x && finished(x.s) && !going.current.has(k)) going.current.set(k, { i, until: t0 + 560 }); });
+  for (const [k, v] of going.current) if (v.until <= t0 || keys.has(k) || !by.has(k)) going.current.delete(k);
+  const xs: (X & { out?: boolean })[] = [...open]; for (const [k, v] of going.current) xs.splice(Math.min(v.i, xs.length), 0, { ...by.get(k)!, out: true });
+  useEffect(() => { was.current = open.map(key); if (!going.current.size) return; const id = setTimeout(() => wake(n => n + 1), Math.max(0, Math.min(...[...going.current.values()].map(v => v.until)) - Date.now()) + 20); return () => clearTimeout(id); });
+  const row = (x: X & { out?: boolean }) => <TaskRow key={x.f.id + x.s.id} f={x.f} s={x.s} noWho={one} leaving={x.out} onOpen={() => onOpen(x)} />;
+  return <div ref={glides} {...stylex.props(s.list)}>{xs.map(row)}
+    {done.length > 0 && <button className="n n-old" aria-expanded={old} onClick={() => setOld(!old)}>Done<Icon name="down" px={16} /></button>}{old && done.map(row)}</div>;
 }
 function MyTasks({ items, onOpen, searching, flows, onOpenFlow, one, q }: { q?: string; items: X[]; onOpen: (x: X) => void; searching?: boolean; flows: Flow[]; onOpenFlow: (f: Flow) => void; one?: boolean }) {
   const [shut, setShut] = useKept<string>('dp_tshut2', 'waiting,done'), closed = new Set(searching ? [] : shut.split(','));
@@ -202,6 +221,7 @@ const s = stylex.create({
   err: { display: 'flex', alignItems: 'center', gap: space.s3, height: '40px', paddingInline: space.s4, backgroundColor: color.bad, color: color.onColour, fontSize: size.sm, fontWeight: 600, flexShrink: 0 },
   list: { display: 'flex', flexDirection: 'column', gap: { default: '2px', '@media (max-width: 700px)': 0 }, paddingInline: { default: space.s3, '@media (max-width: 700px)': 0 }, paddingBottom: space.s5 },
   add: { marginInline: { default: space.s3, '@media (max-width: 700px)': space.s5 }, marginBottom: space.s2, backgroundColor: color.surface },
+  addN: { backgroundColor: 'transparent', marginBottom: 0, marginInline: { default: space.s3, '@media (max-width: 700px)': 0 } }, addTopN: { height: { default: '56px', '@media (max-width: 700px)': '60px' }, boxShadow: `inset 0 -1px 0 ${color.line}`, paddingInline: { default: space.s3, '@media (max-width: 700px)': space.s4 }, gap: { default: space.s3, '@media (max-width: 700px)': '14px' } },
   addTop: { display: 'flex', alignItems: 'center', gap: space.s3, height: '44px', paddingInline: space.s3 },
   addPlus: { width: '28px', display: 'grid', placeItems: 'center', flexShrink: 0, color: color.text2 },
   addRing: { width: '20px', height: '20px', borderRadius: '50%', flexShrink: 0, boxShadow: `inset 0 0 0 1.5px ${color.text3}` },
