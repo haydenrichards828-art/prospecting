@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useSupportNew } from './support/send';
 import { Frame, Brand, NavItem, Grow, MiniToggle, BottomTabs, MoreSheet, PanelPop, StepCtx, useNarrow } from './ui/parts';
 import { BarButton, Tabs } from './ui/phone';
 import { MateHost } from './next/share';
@@ -80,7 +81,7 @@ export default function App() {
   useEffect(() => { const f = (e: Event) => go((e as CustomEvent).detail); addEventListener('v2tab', f); return () => removeEventListener('v2tab', f); }, []);
   useEffect(() => { const f = () => setSq(''); addEventListener('v2clearsearch', f); return () => removeEventListener('v2clearsearch', f); }, []);
   const [pShut, setPShut] = useState(() => { try { return localStorage.getItem('dp_pshut') === '1'; } catch { return false; } });
-  useBoards(); const taskAlerts = taskAlertCount();
+  useBoards(); const taskAlerts = taskAlertCount(), supNew = useSupportNew(isNext());
   useEffect(() => { const f = () => { setPick({}); go('tasks'); }; addEventListener('v2gotasks', f); return () => removeEventListener('v2gotasks', f); });
   const leads = useLeads(), cnav = useNav(), pipe = usePipe(), cnavCalls = useCalls();
   // on a call: anyone from a call list, or on the new screens a buyer from an open home list too
@@ -160,7 +161,7 @@ export default function App() {
       {!pShut && <NavItem label="Sold" sub on={tab === 'sold'} onClick={() => go('sold')} />}
       <NavItem icon="house" label="Stock" on={tab === 'stock'} onClick={() => go('stock')} /><NavItem icon="letterbox" label="Card drops" on={tab === 'drops'} onClick={() => go('drops')} /><NavItem icon="check" label="Tasks" on={tab === 'tasks'} count={taskAlerts} onClick={() => go('tasks')} /><NavItem icon="chart" label="Stats" on={tab === 'stats'} onClick={() => go('stats')} />
       <Grow />
-      <NavItem icon="help" label="Support" on={tab === 'support'} onClick={() => go('support')} />
+      <NavItem icon="help" label="Support" on={tab === 'support'} count={supNew} onClick={() => go('support')} />
       <NavItem icon="gear" label="Settings" on={tab === 'settings'} onClick={() => go('settings')} />
       <MiniToggle />
     </>}

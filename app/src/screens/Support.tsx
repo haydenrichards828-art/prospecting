@@ -8,7 +8,9 @@ import * as stylex from '@stylexjs/stylex';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { color, size, space } from '../tokens.stylex';
 import { Icon, Back, Bin, Menu } from '../ui/parts';
-import { isDemo, toast, API, type Raw } from '../live';
+import { isDemo, toast, type Raw } from '../live';
+import { sup } from '../support/send';
+import { Messages } from '../support/talk';
 import { OUT } from '../calls/logic';
 import D from '../support/data.json';
 import G from '../support/guides.json';
@@ -22,18 +24,6 @@ const Tile = ({ icon, tone, big }: { icon: string; tone: Tone; big?: boolean }) 
 // the build: the new version's files are named by their contents, so the main file's name says which build this is
 const build = (t: string) => (t.match(/index-([\w-]+)\.js/) || [])[1] || '';
 const ver = () => build([...document.querySelectorAll('script[src]')].map(e => e.getAttribute('src')).join(' '));
-
-let demoRows: Raw[] | null = null;
-async function sup(action: string, body: Raw = {}) {
-  if (isDemo()) { await new Promise(r => setTimeout(r, 120)); const rows = demoRows || (demoRows = [
-      { id: 4, at: new Date(Date.now() - 20 * 6e4).toISOString(), kind: 'question', how_bad: 'low', screen: 'Messages', what: 'Can texts go out on weekends?', status: 'new' },
-      { id: 3, at: new Date(Date.now() - 2 * 36e5).toISOString(), kind: 'problem', how_bad: 'normal', screen: 'Card drops', what: 'Map is slow to load on my phone', status: 'seen' },
-      { id: 2, at: new Date(Date.now() - 864e5).toISOString(), kind: 'problem', how_bad: 'annoying', screen: 'Calls', what: 'iD4me opened a holding page', status: 'fixed', reply: 'Fixed, it opens id4me.me now. Thanks!', replied_at: new Date(Date.now() - 80e6).toISOString() },
-      { id: 1, at: new Date(Date.now() - 3 * 864e5).toISOString(), kind: 'idea', screen: 'Leads', what: 'Could overdue leads be a red dot?', status: 'fixed', reply: 'Done.' }]);
-    if (action === 'list') return { rows }; const row = { id: rows.length + 1, at: new Date().toISOString(), status: 'new', ...body, shot: undefined }; rows.unshift(row); return { ok: true, id: row.id, at: row.at }; }
-  let r: Response; try { r = await fetch(API.replace(/\/api$/, '/support'), { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-session': localStorage.getItem('dp_token') || '' }, body: JSON.stringify({ action, ...body }) }); }
-  catch { throw new Error("Can't reach the server. Check your signal."); }
-  const j = await r.json().catch(() => ({ error: 'Server error' })); if (!r.ok) throw new Error(j.error || 'Something went wrong'); return j; }
 
 const TABS: [string, string, string][] = [['how', 'help', 'How to'], ['report', 'send', 'Report a problem'], ['fix', 'warn', 'Quick fixes'], ['ref', 'tag', 'Reference'], ['news', 'star', "What's new"]];
 let keep: Raw = { tab: 'how' };   // where she was, kept while the app is open
@@ -65,7 +55,7 @@ const GS = G as unknown as [string, Gd[]][], PW = 1300, PH = 731;
 const NT: [string, string][] = [['how', 'Guides'], ['news', "What's new"]];
 function NextSupport({ from, onGo }: { from: string; onGo: (tab: string) => void }) { const narrow = useNarrow(), [tab, setTab0] = useState<string>(keep.tab === 'report' || NT.some(x => x[0] === keep.tab) ? keep.tab : 'how'), setTab = (t: string) => { keep.tab = t; setTab0(t); };
   return <div className="n ns"><div className="n-dh ns-h"><div role="tablist" aria-label="Support">{NT.map(([v, l]) => <button key={v} role="tab" aria-selected={tab === v} onClick={() => setTab(v)}>{l}</button>)}</div><button className="ns-r" aria-pressed={tab === 'report'} onClick={() => setTab('report')}>{narrow ? 'Report' : 'Report a problem'}</button></div>
-    {tab === 'how' ? <NextGuides /> : tab === 'report' ? <div className="ns-b"><Report from={from} /></div> : <NextNews onGo={onGo} />}</div>; }
+    {tab === 'how' ? <NextGuides /> : tab === 'report' ? <Messages from={from} device={`${narrow ? 'Phone' : 'Computer'}, ${innerWidth}x${innerHeight}, ${navigator.userAgent.slice(0, 120)}`} version={'v2 ' + ver()} /> : <NextNews onGo={onGo} />}</div>; }
 
 function NextGuides() { const narrow = useNarrow(), [q, setQ] = useState(''), [id, setId] = useState<string>(keep.gid || (narrow ? '' : GS[0][1][0].id)); useEffect(() => { keep.gid = id; });
   const w = q.toLowerCase().trim(), list = GS.map(([a, gs]) => [a, gs.filter(g => !w || (g.t + ' ' + g.s.map(x => x[0]).join(' ')).toLowerCase().includes(w))] as [string, Gd[]]).filter(x => x[1].length), all = list.flatMap(x => x[1]);
@@ -123,7 +113,7 @@ function How({ onAsk, list }: { onAsk: () => void; list: boolean }) {
 
 // ---- Report a problem ----
 const KIND: [string, string, string, Tone][] = [['problem', 'Problem', 'warn', 'bad'], ['idea', 'Idea', 'star', 'later'], ['question', 'Question', 'help', 'accent']];
-const WHERE = isNext() ? ['Calls', 'Leads', 'Appraisals', 'Listings', 'Stock', 'Card drops', 'Tasks', 'Stats', 'Settings', 'Something else'] : ['Calls', 'Leads', 'Appraisals', 'Listings', 'Card drops', 'Messages', 'Stats', 'Settings', 'Something else'];
+const WHERE = ['Calls', 'Leads', 'Appraisals', 'Listings', 'Card drops', 'Messages', 'Stats', 'Settings', 'Something else'];
 const URG: [string, string][] = [['low', 'Can wait'], ['normal', 'Normal'], ['urgent', 'Urgent']];
 const STAT: Record<string, [string, Tone]> = { fixed: ['Fixed', 'win'], seen: ['Seen', 'later'], new: ['Sent', 'accent'], closed: ['Closed', 'none'] };
 const GROUPS: [string, string][] = [['seen', 'In progress'], ['new', 'Waiting'], ['fixed', 'Fixed'], ['closed', 'Closed']];
@@ -144,7 +134,7 @@ function Report({ from }: { from: string }) {
   useEffect(() => { const p = (e: ClipboardEvent) => { const fl = [...(e.clipboardData?.files || [])].find(x => /^image\//.test(x.type)); if (fl) { e.preventDefault(); take(fl); } }; addEventListener('paste', p); return () => removeEventListener('paste', p); }, []);
   const send = async () => { const text = [f.title.trim(), f.what.trim()].filter(Boolean).join('\n\n');
     if (text.length < 3) return toast(f.kind === 'problem' ? 'Write a line about what happened first' : 'Write a line first');
-    setBusy(true); try { await sup('report', { kind: f.kind || (isNext() ? 'problem' : undefined), how_bad: f.urg || 'normal', screen: f.screen || from, what: text, shot: f.shot || undefined, device: `${narrow ? 'Phone' : 'Computer'}, ${innerWidth}x${innerHeight}, ${navigator.userAgent.slice(0, 120)}`, app_version: 'v2 ' + ver() }); }
+    setBusy(true); try { await sup('report', { kind: f.kind || undefined, how_bad: f.urg || 'normal', screen: f.screen || from, what: text, shot: f.shot || undefined, device: `${narrow ? 'Phone' : 'Computer'}, ${innerWidth}x${innerHeight}, ${navigator.userAgent.slice(0, 120)}`, app_version: 'v2 ' + ver() }); }
     catch (e) { setBusy(false); return toast((e as Error).message + '. Your words are kept, try again.'); }
     setBusy(false); setF({ kind: 'problem', urg: 'normal', screen: '', title: '', what: '', shot: null }); setSent(true); setTimeout(() => setSent(false), 2500); load(); };
   const seen = seenSet(), unread = (r: Raw) => r.reply && !seen.has(seenKey(r)), cur = rows.find(r => r.id === open);
@@ -152,21 +142,21 @@ function Report({ from }: { from: string }) {
   const chip = (key: string) => { const v = f[key], lab = key === 'kind' ? (KIND.find(k => k[0] === v) || [])[1] : key === 'urg' ? (URG.find(k => k[0] === v) || [])[1] : v;
     return <button key={key} {...stylex.props(s.chip, !v && s.chipNil)} aria-haspopup="menu" aria-label={`${key === 'kind' ? 'What is it' : key === 'urg' ? 'How urgent' : 'Where'}: ${lab || 'not set'}`} onClick={e => setMenu({ key, at: e.currentTarget })}>{key === 'kind' && v && <Icon name={(KIND.find(k => k[0] === v) || [])[2] || 'warn'} />}{lab || (key === 'kind' ? 'Type' : 'Where')}</button>; };
   const kb = (n: number) => n > 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB';
-  return <div {...stylex.props(!narrow && s.two)} data-rep={isNext() && !narrow ? '' : undefined}>
-    {isNext() && !narrow ? <NextReport {...{ f, setF, take, send, busy, sent, rows, unread, setOpen, cur }} /> : <div {...stylex.props(s.col, s.form)} onDragOver={e => e.preventDefault()} onDrop={e => { e.preventDefault(); take(e.dataTransfer.files[0]); }}>
+  return <div {...stylex.props(!narrow && s.two)}>
+    <div {...stylex.props(s.col, s.form)} onDragOver={e => e.preventDefault()} onDrop={e => { e.preventDefault(); take(e.dataTransfer.files[0]); }}>
       <input {...stylex.props(s.title)} placeholder={f.kind === 'idea' ? 'Your idea in a few words' : f.kind === 'question' ? 'Your question' : 'What went wrong?'} aria-label="Title" autoComplete="off" value={f.title} onChange={e => setF({ ...f, title: e.target.value })} onKeyDown={e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) send(); }} />
-      <textarea {...stylex.props(s.what)} placeholder={isNext() ? 'What were you doing?' : 'Add more detail…'} aria-label="More detail" value={f.what} onChange={e => setF({ ...f, what: e.target.value })} onKeyDown={e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); send(); } }} />
+      <textarea {...stylex.props(s.what)} placeholder="Add more detail…" aria-label="More detail" value={f.what} onChange={e => setF({ ...f, what: e.target.value })} onKeyDown={e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); send(); } }} />
       {f.shot ? <div {...stylex.props(s.att)}><img src={f.shot} alt="" {...stylex.props(s.attImg)} /><span {...stylex.props(s.grow)}><b {...stylex.props(s.block)}>{f.shotName || 'Screenshot'}</b><span {...stylex.props(s.dim)}>{kb(f.shotSize || f.shot.length * 0.75)}</span></span><Bin onClick={() => setF({ ...f, shot: null })} label="Remove the screenshot" /></div>
         : <button {...stylex.props(s.drop)} onClick={() => file.current?.click()}><Icon name="image" />{narrow ? 'Add a screenshot' : 'Drop a screenshot, paste it, or browse'}</button>}
-      <div {...stylex.props(s.bar)}>{chip('kind')}{chip('screen')}{chip('urg')}<span {...stylex.props(s.grow)} />{isNext() ? <button className="ns-send" data-sent={sent ? '' : undefined} disabled={busy} onClick={send}>{sent ? 'Sent' : 'Send'}</button> : <button {...stylex.props(s.send, sent && s.sent)} disabled={busy} onClick={send} aria-label="Send to Hayden" data-tip="Send (Ctrl Enter)"><Icon name={sent ? 'check' : 'up'} px={16} /></button>}</div>
+      <div {...stylex.props(s.bar)}>{chip('kind')}{chip('screen')}{chip('urg')}<span {...stylex.props(s.grow)} /><button {...stylex.props(s.send, sent && s.sent)} disabled={busy} onClick={send} aria-label="Send to Hayden" data-tip="Send (Ctrl Enter)"><Icon name={sent ? 'check' : 'up'} px={16} /></button></div>
       <input ref={file} type="file" accept="image/*" hidden onChange={e => { take(e.target.files?.[0]); e.target.value = ''; }} />
       {menu && <Menu at={menu.at} items={(menu.key === 'kind' ? KIND.map(k => ({ v: k[0], label: k[1] })) : menu.key === 'urg' ? URG.map(([v, l]) => ({ v, label: l })) : WHERE.map(w => ({ v: w, label: w }))).map(i => ({ ...i, on: f[menu.key] === i.v }))}
         onPick={v => { setF({ ...f, [menu.key]: v }); setMenu(null); }} onClose={() => setMenu(null)} />}
-    </div>}
+    </div>
     {narrow ? <div {...stylex.props(s.repN)}>
       {rows.map(r => <PRow key={r.id} edge={unread(r) ? 'var(--p-accent)' : undefined} name={short(String(r.what || '').split('\n')[0], 64)} right={(STAT[r.status] || STAT.new)[0]} sub={unread(r) ? 'New reply from Hayden' : r.reply ? 'Hayden: ' + r.reply : r.screen || ''} onClick={() => setOpen(r.id)} />)}
       {cur && <PhonePage label="Your report" title="Your report" onBack={() => setOpen(null)}><div {...stylex.props(s.padN, s.threadN)}><Thread r={cur} /></div></PhonePage>}</div>
-    : isNext() ? null : <aside {...stylex.props(s.col, s.side)} aria-live="polite">
+    : <aside {...stylex.props(s.col, s.side)} aria-live="polite">
       {cur ? <><h2 {...stylex.props(s.h2)}><Back onClick={() => setOpen(null)} label="All reports">Your reports</Back></h2><Thread r={cur} /></>
         : rows.length ? <><h2 {...stylex.props(s.h2)}>Your reports <span {...stylex.props(s.dim)}>{rows.length}</span></h2>
           {GROUPS.map(([k, l]) => { const g = rows.filter(r => (STAT[r.status] ? r.status : 'new') === k); return g.length ? <div key={k} {...stylex.props(s.grpBox)}><div {...stylex.props(s.gr)}><b>{l}</b><span {...stylex.props(s.dim)}>{g.length}</span></div>
@@ -177,18 +167,6 @@ function Report({ from }: { from: string }) {
   </div>;
 }
 // Report a problem on a computer (29 Dec): what kind, the words, and a real place for the picture. Earlier reports open over the picture side
-function NextReport({ f, setF, take, send, busy, sent, rows, unread, setOpen, cur }: Raw) { const file = useRef<HTMLInputElement>(null), [over, setOver] = useState(false), [at, setAt] = useState<HTMLElement | null>(null);
-  const pick = (key: string, list: readonly (readonly string[])[]) => <div className="nr-o" role="radiogroup" aria-label={key === 'kind' ? 'What is it' : 'How urgent'}>{list.map(([v, l]) => <button key={v} role="radio" aria-checked={(f[key] || (key === 'kind' ? 'problem' : 'normal')) === v} onClick={() => setF({ ...f, [key]: v })}>{l}</button>)}</div>;
-  const kind = f.kind || 'problem';
-  return <><div className="nr-w" onKeyDown={e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); send(); } }}>{pick('kind', KIND.map(k => [k[0], k[1]]))}
-      <input className="nr-t" placeholder={kind === 'idea' ? "What's your idea?" : kind === 'question' ? "What's your question?" : 'What went wrong?'} aria-label="Title" autoComplete="off" autoFocus value={f.title} onChange={e => setF({ ...f, title: e.target.value })} />
-      <textarea className="nr-d" placeholder={kind === 'problem' ? 'What were you doing when it happened?' : 'Tell me more'} aria-label="More detail" value={f.what} onChange={e => setF({ ...f, what: e.target.value })} />
-      <div className="nr-g"><button className="nr-m" aria-haspopup="menu" aria-label={`Where: ${f.screen || 'not set'}`} onClick={e => setAt(e.currentTarget)}>{f.screen || 'Where'}<Icon name="down" px={16} /></button>
-        {at && <Menu at={at} items={WHERE.map(w => ({ v: w, label: w, on: f.screen === w }))} onPick={v => { setF({ ...f, screen: v }); setAt(null); }} onClose={() => setAt(null)} />}{pick('urg', URG)}<i /><button className="ns-send" data-sent={sent ? '' : undefined} disabled={busy} onClick={send}>{sent ? 'Sent' : busy ? 'Sending' : 'Send'}</button></div></div>
-    <div className="nr-s"><div className="nr-p" data-over={over ? '' : undefined} data-has={f.shot ? '' : undefined} onDragOver={e => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)} onDrop={e => { e.preventDefault(); setOver(false); take(e.dataTransfer.files[0]); }}>
-        {f.shot ? <><img src={f.shot} alt="Your screenshot" /><Bin onClick={() => setF({ ...f, shot: null })} label="Remove the screenshot" /></> : <button onClick={() => file.current?.click()}><Icon name="image" px={28} /><b>Add a screenshot</b><span>Drop it here, paste it or press to choose</span></button>}
-        <input ref={file} type="file" accept="image/*" hidden onChange={e => { take(e.target.files?.[0]); e.target.value = ''; }} /></div>
-      {rows.length > 0 && <div className="nr-l">{cur ? <><button className="nr-b" onClick={() => setOpen(null)}><Icon name="back" px={16} />Your reports</button><Thread r={cur} /></> : <><h3>Your reports</h3>{rows.map((r: Raw) => <button key={r.id} onClick={() => setOpen(r.id)}><b>{String(r.what || '').split('\n')[0]}</b><span data-new={unread(r) ? '' : undefined}>{unread(r) ? 'New reply' : (STAT[r.status] || STAT.new)[0]}</span></button>)}</>}</div>}</div></>; }
 function Thread({ r }: { r: Raw }) { const [kl] = KIND.find(k => k[0] === r.kind)?.slice(1) || ['Problem'], [sw, st] = STAT[r.status] || STAT.new;
   return <div {...stylex.props(s.thread)}><div {...stylex.props(s.tm)}><span {...stylex.props(s.pill)}>{kl}</span><span {...stylex.props(s[(st + 'T') as 'accentT'])}>{sw}</span>{r.screen && <span {...stylex.props(s.dim)}>{r.screen}</span>}</div>
     <div {...stylex.props(s.bub, s.bubMe)}><p {...stylex.props(s.p)}>{r.what}</p><small {...stylex.props(s.small)}>You, {when(r.at)}</small></div>

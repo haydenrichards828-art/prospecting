@@ -123,4 +123,8 @@ No page wide `:has()` in the css: Safari rechecks the page on every key.
 - A short list floating in an empty page reads as low quality. Every section fills the page with something worth looking at.
 - Guides: a quiet menu, one picture of the app as it is now with the press ringed, steps in a row under it with a line that fills. No videos: they showed the old app for weeks and nobody noticed.
 - `node tools/with_server.js node tools/guides.js` retakes every picture by doing each job in the demo. Run it after changing a screen; a step whose button has gone stops with FAIL.
-- What's new uses the same menu and page. Report: big plain writing on the left, a real place for the screenshot on the right, earlier reports under it.
+- What's new uses the same menu and page.
+- Report a problem is a messaging page (Hayden: "it should be more like a messaging system"). Conversations on the left, one big box for a new one, then bubbles: yours blue on the right, Hayden's on the left.
+- Ask for as little as possible up front. What it is and where you were are already filled in. No "how urgent": developers in the Bettenburg study ranked it last. What they pressed just before is ranked first and is what people leave out, so Prospect asks that one thing after a problem is sent.
+- Say plainly what state it's in: not seen yet, being looked at, fixed. Never say "seen" unless something said so. Support in the menu shows a number when Hayden has replied.
+- A reply comes from a Linear comment starting "Reply:" (linear-hook). It needs LINEAR_API_KEY in Supabase secrets, or reports are only saved.

@@ -5,7 +5,11 @@
 //   branch and waits for Hayden to comment "ship" before it goes live (see .github/lanes/common.md);
 //   an Idea goes to Backlog with the Idea label (agents never pick those up); a Question goes to Backlog.
 //   Hayden answers the person by commenting "Reply: …" on the issue; linear-hook copies it into the app.
-// list: the reports sent from this app, newest first, with their status and Hayden's reply.
+// 29 Dec: a report is a conversation (support_messages). The report is its first message.
+// say: another message on a report, from the person using the app. It is also put on the Linear issue as a comment that
+//   starts with the robot emoji, so linear-hook starts no agent for it. Writing on a fixed or closed one opens it again.
+// shot: one screenshot, asked for when its conversation is opened (they are big, so list only says there is one).
+// list: the reports sent from this app, newest first, with their status, their messages and Hayden's last reply.
 // Every action needs a signed in session (x-session), like the edits function.
 import { createClient } from "npm:@supabase/supabase-js@2";
 
@@ -14,6 +18,15 @@ const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers
 const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { ...cors, "Content-Type": "application/json" } });
 const seen = new Map<string, number>();
 const clip = (v: unknown, n: number) => String(v ?? "").trim().slice(0, n);
+
+const picture = (v: unknown) => typeof v === "string" && v.startsWith("data:image/") && v.length <= 2_000_000 ? v : null;
+const ask = (query: string, variables: Record<string, unknown>) => fetch("https://api.linear.app/graphql", { method: "POST",
+  headers: { Authorization: Deno.env.get("LINEAR_API_KEY") ?? "", "Content-Type": "application/json" }, body: JSON.stringify({ query, variables }) }).then((x) => x.json());
+async function comment(issue: string, body: string) {
+  if (!Deno.env.get("LINEAR_API_KEY")) return;
+  const id = (await ask(`query($id: String!){ issue(id:$id){ id } }`, { id: issue }))?.data?.issue?.id; if (!id) return;
+  await ask(`mutation($i: CommentCreateInput!){ commentCreate(input:$i){ success } }`, { i: { issueId: id, body } });
+}
 
 async function linear(r: { id: number; kind: string; how_bad: string; screen: string; what: string; device: string; app_version: string; shot: boolean }) {
   const key = Deno.env.get("LINEAR_API_KEY");
@@ -52,8 +65,7 @@ Deno.serve(async (req) => {
     const b = await req.json();
     if (b.action === "report") {
       const what = clip(b.what, 4000); if (what.length < 3) return json({ error: "Write a line about what happened first" }, 400);
-      let shot = typeof b.shot === "string" && b.shot.startsWith("data:image/") ? b.shot : null;
-      if (shot && shot.length > 2_000_000) shot = null;
+      const shot = picture(b.shot);
       const row = { kind: ["problem", "idea", "question"].includes(b.kind) ? b.kind : "problem", how_bad: clip(b.how_bad, 20) || null, screen: clip(b.screen, 60) || null,
         what, shot, device: clip(b.device, 200) || null, app_version: clip(b.app_version, 20) || null };
       const { data, error } = await db.from("support_reports").insert(row).select("id, at").single();
@@ -61,12 +73,37 @@ Deno.serve(async (req) => {
       let issue: string | null = null;
       try { issue = await linear({ ...row, id: data.id, how_bad: row.how_bad ?? "", screen: row.screen ?? "", device: row.device ?? "", app_version: row.app_version ?? "", shot: !!shot }); } catch { issue = null; }
       if (issue) await db.from("support_reports").update({ linear_id: issue }).eq("id", data.id);
+      // the one thing worth asking: what they pressed is the most useful part of a report and the part people leave out
+      if (b.chat && row.kind === "problem") await db.from("support_messages").insert({ report_id: data.id, who: "app", body: shot ? "What did you press just before it happened?" : "What did you press just before it happened? A screenshot helps too." });
       return json({ ok: true, id: data.id, at: data.at, issue });
     }
-    if (b.action === "list") {
-      const { data, error } = await db.from("support_reports").select("id, at, kind, how_bad, screen, what, status, reply, replied_at, linear_id").order("at", { ascending: false }).limit(30);
+    if (b.action === "say") {
+      const id = Number(b.id), what = clip(b.what, 4000), shot = picture(b.shot); if (!Number.isInteger(id)) return json({ error: "Unknown report" }, 400);
+      if (!what && !shot) return json({ error: "Write a message first" }, 400);
+      const { data: r } = await db.from("support_reports").select("id, status, linear_id").eq("id", id).maybeSingle(); if (!r) return json({ error: "That report is gone" }, 404);
+      const again = r.status === "fixed" || r.status === "closed";
+      const { data, error } = await db.from("support_messages").insert({ report_id: id, who: "me", body: what, shot }).select("id, at").single();
       if (error) throw new Error(error.message);
-      return json({ rows: data ?? [] });
+      if (again) { await db.from("support_reports").update({ status: "new" }).eq("id", id); await db.from("support_messages").insert({ report_id: id, who: "status", body: "new" }); }
+      if (r.linear_id) try { await comment(r.linear_id, `\u{1F916} From the app${again ? ", not fixed yet" : ""}: ${what || "a screenshot"}${shot ? `\n\nA screenshot is saved in Supabase, support_messages id ${data.id}.` : ""}`); } catch { /* the message is saved either way */ }
+      return json({ ok: true, id: data.id, at: data.at });
+    }
+    if (b.action === "shot") {
+      const m = Number(b.msg), id = Number(b.id); if (!Number.isInteger(m ? m : id)) return json({ error: "Unknown picture" }, 400);
+      const { data, error } = await (m ? db.from("support_messages").select("shot").eq("id", m) : db.from("support_reports").select("shot").eq("id", id)).maybeSingle();
+      if (error) throw new Error(error.message);
+      return json({ shot: data?.shot ?? null });
+    }
+    if (b.action === "list") {
+      const { data, error } = await db.from("support_reports").select("id, at, kind, how_bad, screen, what, status, reply, replied_at, linear_id, has_shot").order("at", { ascending: false }).limit(30);
+      if (error) throw new Error(error.message);
+      const ids = (data ?? []).map((x) => x.id), by: Record<number, unknown[]> = {};
+      if (ids.length) {
+        const { data: ms, error: e2 } = await db.from("support_messages").select("id, report_id, at, who, body, has_shot").in("report_id", ids).order("id").limit(1000);
+        if (e2) throw new Error(e2.message);
+        for (const m of ms ?? []) (by[m.report_id] ??= []).push(m);
+      }
+      return json({ rows: (data ?? []).map((x) => ({ ...x, msgs: by[x.id] ?? [] })) });
     }
     return json({ error: "Unknown action" }, 400);
   } catch (e) {

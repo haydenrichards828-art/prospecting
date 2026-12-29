@@ -7,6 +7,7 @@
 // because Hayden: a revert undoes everything else, so it ships through the fast lane.
 // 9 Dec: reports sent from the app's Support tab (support_reports.linear_id = the HAY issue).
 //   A comment by Hayden that starts with "Reply:" is copied into the app as his reply to that person, and starts no agent.
+//   29 Dec: each reply is its own message in the app's conversation (support_messages), and so is each change of status.
 //   The issue's status is mirrored into the app: In Progress or In Review = Seen, Done = Fixed, Canceled or Duplicate = Closed.
 // Two Linear webhooks sign deliveries: "Prospect agents" (Hayden team) with LINEAR_WEBHOOK_SECRET and
 // "ForceTrack agents" (ForceTrack team) with LINEAR_WEBHOOK_SECRET_FT. A FT issue is only accepted with the FT secret.
@@ -54,6 +55,7 @@ async function syncReport(issue: string, state: string) {
   const { data } = await db.from("support_reports").select("id, status").eq("linear_id", issue).limit(1);
   const r = data?.[0]; if (!r || r.status === status) return;
   await db.from("support_reports").update({ status }).eq("id", r.id);
+  await db.from("support_messages").insert({ report_id: r.id, who: "status", body: status });
   await log(true, `${issue}: app report ${r.id} now ${status}`);
 }
 
@@ -85,6 +87,7 @@ Deno.serve(async (req) => {
       const r = data?.[0];
       if (r) {
         await db.from("support_reports").update({ reply: m[1].trim().slice(0, 2000), replied_at: new Date().toISOString() }).eq("id", r.id);
+        await db.from("support_messages").insert({ report_id: r.id, who: "team", body: m[1].trim().slice(0, 4000) });
         await log(true, `${issue}: reply sent to app report ${r.id}`);
         return new Response("replied");
       }
