@@ -226,6 +226,23 @@ function labels() { const m = S.m; if (!m) return; const old = S.labels, next = 
       if (!next.has(key)) { let mk = old.get(key); if (!mk) { const e = document.createElement('div'); e.className = 'dp-sale'; e.textContent = k(+s.price); mk = new maplibregl.Marker({ element: e }).setLngLat(ll).addTo(m); } next.set(key, mk); } } }
   old.forEach((mk, key) => { if (!next.has(key)) mk.remove(); }); S.labels = next; }
 
+// Going somewhere on the map (Hayden, 29 Dec: "it goes too fast for the map to actually load"). Close by, it slides. Further
+// away, flying there only showed blank squares, so the old picture stays up until the new place is drawn, then fades across.
+let going = 0, cover: HTMLCanvasElement | null = null;
+function goTo(m: GLMap, box: [[number, number], [number, number]], padding: number, maxZoom: number) {
+  const cam = m.cameraForBounds(box, { padding, maxZoom }), host = m.getContainer(), n = ++going; if (!cam || !cam.center || cam.zoom == null) return;
+  const to = m.project(cam.center as maplibregl.LngLatLike), w = host.clientWidth, h = host.clientHeight, near = !cover && Math.abs(to.x - w / 2) < w * .5 && Math.abs(to.y - h / 2) < h * .5 && Math.abs(cam.zoom - m.getZoom()) < 1;
+  if (near) { m.easeTo({ ...cam, duration: 500 }); return; }
+  m.stop();
+  const jump = () => { let seen = 0; m.jumpTo(cam);
+    const end = () => { clearTimeout(cap); m.off('render', look); const c = cover; if (n !== going || !c) return; cover = null; c.style.opacity = '0'; setTimeout(() => c.remove(), 280); };
+    const look = () => { if (n !== going) { m.off('render', look); clearTimeout(cap); return; } if (++seen > 2 && m.areTilesLoaded()) end(); else m.triggerRepaint(); }, cap = setTimeout(end, 2500);
+    m.on('render', look); m.triggerRepaint(); };
+  if (cover) { jump(); return; }   // pressed another before the last one was ready: the same picture stays up
+  m.once('render', () => { if (n !== going) return; try { const g = m.getCanvas(), c = document.createElement('canvas'); c.width = g.width; c.height = g.height; c.getContext('2d')!.drawImage(g, 0, 0); c.className = 'dp-cover'; c.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;transition:opacity 260ms ease'; host.appendChild(c); cover = c; } catch { /* no picture: it just goes there */ }
+    setTimeout(jump); });
+  m.triggerRepaint(); }
+
 // tapping a street or suburb in the list lights it up
 export function clearHi() { (S.m?.getSource('hi') as GeoJSONSource | undefined)?.setData(FC()); HL.k = null; houses(); hiCb?.(-1); }
 // Highlight (Hayden, 13 Dec: people may not do the whole street): the street lit up and every house on it as a numbered
@@ -244,7 +261,7 @@ export function zoomTo(g: Group, i: number, fit = true) { const m = S.m; if (!m)
   const one = D.streets.filter(st => `${st.street}, ${st.suburb}` === g.k), paths: number[][][] = (one.length ? one : D.streets.filter(st => st.suburb === g.k)).flatMap(st => st.paths || []);
   (m.getSource('hi') as GeoJSONSource | undefined)?.setData(FC(paths.map(p => ({ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: p } }))));
   const all = paths.length ? paths.flat() : g.pts.map(([a, b]) => [b, a]);
-  if (all.length && fit) { const bb = all.reduce((a, p) => [Math.min(a[0], p[0]), Math.min(a[1], p[1]), Math.max(a[2], p[0]), Math.max(a[3], p[1])], [180, 90, -180, -90]); m.fitBounds([[bb[0], bb[1]], [bb[2], bb[3]]], { padding: 60, maxZoom: 17, duration: 700 }); }
+  if (all.length && fit) { const bb = all.reduce((a, p) => [Math.min(a[0], p[0]), Math.min(a[1], p[1]), Math.max(a[2], p[0]), Math.max(a[3], p[1])], [180, 90, -180, -90]); goTo(m, [[bb[0], bb[1]], [bb[2], bb[3]]], 60, 17); }
   hiCb?.(i); }
 
 // the walk on the map: the streets glow, the route is a blue line, numbered stops, Start and Finish
@@ -254,9 +271,9 @@ export function drawWalk(glow: number[][][], route: number[][], stops: { at: num
   sync(); extras();
   for (const s of stops) { const e = document.createElement('div'); e.className = 'dp-wk ' + s.cls; const sp = document.createElement('span'); sp.textContent = s.n; e.appendChild(sp); const mk = new maplibregl.Marker({ element: e }).setLngLat([s.at[1], s.at[0]]);
     if (s.tip) { const t = document.createElement('div'); t.className = 'dp-pop'; t.textContent = s.tip; mk.setPopup(new maplibregl.Popup({ offset: 12 }).setDOMContent(t)); } S.wk.push(mk.addTo(m)); }
-  const bb = fit.reduce((a, p) => [Math.min(a[0], p[1]), Math.min(a[1], p[0]), Math.max(a[2], p[1]), Math.max(a[3], p[0])], [180, 90, -180, -90]); m.fitBounds([[bb[0], bb[1]], [bb[2], bb[3]]], { padding: 50, duration: 700 }); }
+  const bb = fit.reduce((a, p) => [Math.min(a[0], p[1]), Math.min(a[1], p[0]), Math.max(a[2], p[1]), Math.max(a[3], p[0])], [180, 90, -180, -90]); goTo(m, [[bb[0], bb[1]], [bb[2], bb[3]]], 50, 18); }
 export function walkOff() { S.wk.forEach(k => k.remove()); S.wk = []; const was = S.walk; S.walk = false; (S.m?.getSource('walk') as GeoJSONSource | undefined)?.setData(FC()); if (was) { sync(); extras(); } }
-export const fitStop = (a: number[], b: number[]) => S.m?.fitBounds([[Math.min(a[1], b[1]), Math.min(a[0], b[0])], [Math.max(a[1], b[1]), Math.max(a[0], b[0])]], { padding: 60, maxZoom: 18, duration: 600 });
+export const fitStop = (a: number[], b: number[]) => { if (S.m) goTo(S.m, [[Math.min(a[1], b[1]), Math.min(a[0], b[0])], [Math.max(a[1], b[1]), Math.max(a[0], b[0])]], 60, 18); };
 export const resizeMap = () => { try { S.m?.resize(); } catch { /* hidden */ } };
 export { isDroppedAt };
 

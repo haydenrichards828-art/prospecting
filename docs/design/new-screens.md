@@ -102,7 +102,8 @@ No page wide `:has()` in the css: Safari rechecks the page on every key.
 - What they want to buy has no pop up (Hayden, 29 Dec): Suburbs, Budget, Beds Baths Cars on one row, Type and Must have, all in Buying (`BuyRows` in `next/buyform.tsx`). A list opens from its row; several ticks save once, on close.
 
 ## Card drops (29 Dec 2026)
-- One blue button on the page: Plan a walk, at the foot of the list. How many (Top 1000) is a word that opens a menu; Map or List, Download and Filters are plain icons in the top bar, on the phone too.
-- The map has 16px of room round it and only Highlight and Full screen on it. Dots get a thin edge from far away so town names show.
+- Top bar: how many (Top 1000), Map or List, search, plus. No Download and no Filters (Hayden: "don't really know why it's there").
+- One blue button on the page: Plan a walk, at the foot of the list. The map has 16px of room round it, with Mark dropped (was Highlight) and Full screen on it.
+- Moving the map: close by it slides; further away the old picture stays up until the new place has loaded, then fades across. Never fly over blank squares.
 - Streets are the same rows as every list: name, one grey line, letterboxes as an icon and number, a grey tick that turns green under the mouse.
-- List: suburb bar, street, then a circle, the number and the reason in grey. Green only when dropped.
+- List: suburbs on the left, that suburb's streets on the right, one row each. Press a street for its houses; a street with one house is that house. Green only when dropped. On the phone, suburbs first, then streets.

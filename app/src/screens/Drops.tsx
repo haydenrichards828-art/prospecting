@@ -30,7 +30,7 @@ export function DropsScreen() { const d = useDrops(), [askEl, ask] = useAsk(), [
   if (!d.drops.length) return <div {...stylex.props(s.empty)}><b>No houses without a phone number yet</b></div>;
   return <div {...stylex.props(s.page)}>
     {V.focus && <FocusBar onChange={() => { clearWalk(); setV({ dview: 'map' }); setPanel('home'); }} />}
-    {V.dview === 'list' ? <Checklist ask={ask} /> : <MapView ask={ask} onAround={setAround} />}
+    {V.dview === 'list' ? (isNext() ? <DropList ask={ask} /> : <Checklist ask={ask} />) : <MapView ask={ask} onAround={setAround} />}
     {around && <AroundSheet h={around} onClose={() => setAround(null)} />}{askEl}
   </div>; }
 
@@ -51,12 +51,13 @@ function MapView({ ask, onAround }: { ask: (q: string, ok: string) => Promise<bo
   useEffect(() => { let t = 0; const f = (e: Event) => { const el = box.current; if (!el) return; clearTimeout(t); el.style.right = 'auto'; el.style.width = el.offsetWidth + (e as CustomEvent<number>).detail + 'px'; t = window.setTimeout(() => { el.style.right = ''; el.style.width = ''; }, 260); };
     addEventListener('v2fold', f); return () => { removeEventListener('v2fold', f); clearTimeout(t); }; }, []);
   useEffect(() => { const f = (e: KeyboardEvent) => { if (e.key === 'Escape' && full) { e.stopPropagation(); setFull(false); } }; addEventListener('keydown', f, true); [0, 120, 350].forEach(ms => setTimeout(resizeMap, ms)); return () => removeEventListener('keydown', f, true); }, [full]);
-  const next = isNext(), narrow = useNarrow(), desk = next && !narrow; useEffect(() => { const f = () => setFilt(x => !x); addEventListener('v2dropsfilter', f); return () => removeEventListener('v2dropsfilter', f); }, []);
+  const next = isNext(); // Filters are gone from the new look (Hayden, 29 Dec): the map is always the plain dots
+  useEffect(() => { if (next && filtersOn()) setV({ lays: new Set(['pins']), tiers: new Set(STREET_KEYS), mx: { sales: false, pipe: false } }); }, []);
   const gs = dropGroups(V.dgroup).slice(0, next ? 40 : 12), wk = W.walk;
   return <div {...stylex.props(s.split)} data-drops={next ? '' : undefined}>
     <div {...stylex.props(s.map, full && s.full)} data-map="" data-full={full ? '' : undefined}>
       <div ref={box} {...stylex.props(s.fill)}>{!GL.ok && <div {...stylex.props(s.empty)}><b>This browser can't draw the map</b></div>}</div>
-      <div {...stylex.props(s.ctl, full && s.ctlF)}>{hl && <><button {...stylex.props(s.mb, s.ic2)} aria-label="Back" data-tip="Back" disabled={!canStep().back} onClick={stepBack}><Icon name="left" px={16} /></button><button {...stylex.props(s.mb, s.ic2)} aria-label="Forward" data-tip="Forward" disabled={!canStep().fwd} onClick={stepFwd}><Icon name="right" px={16} /></button></>}<button {...stylex.props(s.mb, hl && s.mbOn)} aria-pressed={hl} onClick={() => { HL.on = !hl; setHl(!hl); freeMap(); sync(); if (hl) clearHi(); else toast('Tap a street, or drag along it to mark houses dropped'); }}><Icon name="pin" px={16} />Highlight</button>{(!desk || full) && <button {...stylex.props(s.mb, filt && s.mbOn)} aria-expanded={filt} onClick={() => setFilt(!filt)}><Icon name="filter" px={16} />Filters{filtersOn() && <i {...stylex.props(s.dot)} />}</button>}</div>
+      <div {...stylex.props(s.ctl, full && s.ctlF)}>{hl && <><button {...stylex.props(s.mb, s.ic2)} aria-label="Back" data-tip="Back" disabled={!canStep().back} onClick={stepBack}><Icon name="left" px={16} /></button><button {...stylex.props(s.mb, s.ic2)} aria-label="Forward" data-tip="Forward" disabled={!canStep().fwd} onClick={stepFwd}><Icon name="right" px={16} /></button></>}<button {...stylex.props(s.mb, hl && s.mbOn)} aria-pressed={hl} onClick={() => { HL.on = !hl; setHl(!hl); freeMap(); sync(); if (hl) clearHi(); else toast(next ? 'Drag along a street to mark it' : 'Tap a street, or drag along it to mark houses dropped'); }}><Icon name={next ? 'check' : 'pin'} px={16} />{next ? 'Mark dropped' : 'Highlight'}</button>{!next && <button {...stylex.props(s.mb, filt && s.mbOn)} aria-expanded={filt} onClick={() => setFilt(!filt)}><Icon name="filter" px={16} />Filters{filtersOn() && <i {...stylex.props(s.dot)} />}</button>}</div>
       <button {...stylex.props(s.mb, s.fs, full && s.ctlF)} aria-label={full ? 'Leave full screen' : 'Full screen map'} data-tip="Full screen" onClick={() => setFull(!full)}><Icon name={full ? 'shrink' : 'grow'} px={16} /></button>
       {filt && <Filters onClose={() => setFilt(false)} />}
     </div>
@@ -167,6 +168,28 @@ const fit = (m: Raw, c: number[], r: number) => { const dl = r / 111320, dg = r 
 // streets flowing down newspaper columns; each house one line under its street (number, why, how good) instead of two
 // lines repeating the street; the suburb and street bars stay at the top while their houses scroll by; the search
 // filters the list as you type by street, suburb or address instead of only jumping to a suburb.
+// The new look's list (Hayden, 29 Dec: "lists isn't really that great"): suburbs on one side, that suburb's streets on the
+// other. A street is one row; press it for its houses. A street with one house is just that house, so nothing takes two rows.
+function DropList({ ask }: { ask: (q: string, ok: string) => Promise<boolean> }) { const [q, setQ] = useState(''), [sel, setSel] = useState(''), [open, setOpen] = useState(''), narrow = useNarrow(), pane = useRef<HTMLDivElement>(null);
+  const words = q.trim().toLowerCase().split(/\s+/).filter(Boolean), no = (x: Raw) => [x.unit && x.unit + '/', x.house_number].filter(Boolean).join('') || '?', num = (x: Raw) => parseInt(String(x.house_number || '').replace(/^.*\//, '')) || 0;
+  const subs = new Map<string, Map<string, Raw[]>>(), tier = dropTier();
+  for (const x of dropRows()) { const sb = x.suburb || 'Unknown', st = x.street || 'Unknown'; if (words.length) { const a = `${no(x)} ${st} ${sb}`.toLowerCase(); if (!words.every(w => a.includes(w))) continue; }
+    let m = subs.get(sb); if (!m) subs.set(sb, m = new Map()); const l = m.get(st); if (l) l.push(x); else m.set(st, [x]); }
+  const names = [...subs.keys()].sort((a, b) => a.localeCompare(b)), cur = subs.has(sel) ? sel : !narrow || names.length === 1 ? names[0] || '' : '', left = (m: Map<string, Raw[]>) => [...m.values()].reduce((t, l) => t + l.filter(x => !isDropped(x)).length, 0);
+  useEffect(() => { pane.current?.scrollTo(0, 0); }, [cur]);
+  const pick = (v: string) => { setSel(v); setOpen(''); }, say = (x: Raw) => { const h = dropHook(x); return h.t + (h.s ? ' ' + h.s : ''); };
+  const label = (x: Raw) => `${no(x)} ${x.street || 'Unknown'}, ${dropHook(x).t}, ${['', 'worth a card', 'good', 'one of the best'][tier(x)]}${isDropped(x) ? ', dropped, tap to undo' : ', tap when dropped'}`;
+  const house = (x: Raw, name: string, c?: string) => <button key={x.id} className={'n-lr' + (c || '')} aria-pressed={isDropped(x)} aria-label={label(x)} onClick={() => toggleDrop([x.id], isDropped(x))}><i>{isDropped(x) && <Icon name="check" px={14} />}</i><b>{name}</b><span>{say(x)}</span></button>;
+  const find = <label className="n-dq"><Icon name="search" px={16} /><input type="search" placeholder="Street, suburb or address" aria-label="Find a street, suburb or address" autoComplete="off" value={q} onChange={e => setQ(e.target.value)} onKeyDown={e => { if (e.key === 'Escape') setQ(''); }} {...stylex.props(s.si)} /></label>;
+  return <div className="n n-lp">
+    {(!narrow || !cur || names.length === 1) && <div className="n-ls">{find}{!(narrow && cur) && <div className="n-dl">{names.map(v => <button key={v} className="n-dr" data-on={v === cur ? '' : undefined} aria-label={`Show ${v}`} onClick={() => pick(v)}><div><b>{v}</b></div><i data-tip="Letterboxes to drop"><Icon name="letterbox" px={16} />{left(subs.get(v)!).toLocaleString('en-AU')}</i></button>)}{!names.length && <p className="n-none">No match</p>}</div>}</div>}
+    {cur && <div className="n-lm"><div className="n-dh">{narrow && names.length > 1 && <button className="n-ic" aria-label="All suburbs" onClick={() => setSel('')}><Icon name="back" px={20} /></button>}<b>{cur}</b></div>
+      <div ref={pane} className="n-dl">{[...subs.get(cur)!].sort((a, b) => a[0].localeCompare(b[0])).map(([st, l]) => { if (l.length === 1) return house(l[0], `${no(l[0])} ${shortAddr(st)}`);
+        const ids = l.filter(x => !isDropped(x)).map(x => x.id), done = !ids.length, on = open === st; if (on) l.sort((a, b) => num(a) - num(b) || (parseInt(a.unit) || 0) - (parseInt(b.unit) || 0));
+        return <div key={st}><div className="n-lr" data-done={done ? '' : undefined} data-open={on ? '' : undefined}><button className="n-hit" aria-expanded={on} aria-label={`Houses on ${st}`} onClick={() => setOpen(on ? '' : st)} /><button className="n-lt" data-hit="" aria-label={done ? `Undo all on ${st}` : `Tick all on ${st}`} data-tip={done ? 'Undo' : 'Mark the street dropped'} onClick={() => done ? toggleDrop(l.map(x => x.id), true) : toggleDrop(ids, false, ask)}><i>{done && <Icon name="check" px={14} />}</i></button><b>{shortAddr(st)}</b><span>{done ? 'All dropped' : `${ids.length} letterbox${ids.length === 1 ? '' : 'es'}`}</span><Icon name="down" px={16} /></div>
+          {on && l.map(x => house(x, no(x), ' n-lh'))}</div>; })}</div></div>}
+  </div>; }
+
 function Checklist({ ask }: { ask: (q: string, ok: string) => Promise<boolean> }) { const [q, setQ] = useState(''), [open, setOpen] = useState<Set<string>>(new Set());
   const all = dropRows(), words = q.trim().toLowerCase().split(/\s+/).filter(Boolean);
   const addr = (x: Raw) => `${[x.unit && x.unit + '/', x.house_number].filter(Boolean).join('')} ${x.street || ''} ${x.suburb || ''}`.toLowerCase();
@@ -175,23 +198,6 @@ function Checklist({ ask }: { ask: (q: string, ok: string) => Promise<boolean> }
   const num = (x: Raw) => parseInt(String(x.house_number || '').replace(/^.*\//, '')) || 0, unitN = (x: Raw) => parseInt(x.unit) || 0, big = rows.length > 1500, tier = dropTier();
   const subsL = [...bySub.entries()].sort((a, b) => a[0].localeCompare(b[0])).map(([sb, m]) => ({ sb, m, tot: [...m.values()].reduce((a, xs) => a + xs.length, 0), left: [...m.values()].reduce((a, xs) => a + xs.filter(x => !isDropped(x)).length, 0) }));
   const one = subsL.length === 1 && !words.length;
-  // the new look (29 Dec): the same quiet rows as the other lists, the reason in plain grey, colour only on what's dropped
-  if (isNext()) return <div className="n n-dc">
-    {(all.length > 20 || words.length > 0) && <label className="n-dq"><Icon name="search" px={16} /><input type="search" placeholder="Street, suburb or address" aria-label="Find a street, suburb or address" autoComplete="off" value={q} onChange={e => setQ(e.target.value)} onKeyDown={e => { if (e.key === 'Escape') setQ(''); }} {...stylex.props(s.si)} /></label>}
-    <div className="n-dl">
-      {!rows.length && <p className="n-none">No match</p>}
-      {subsL.map(({ sb, m, tot, left }) => { const shut = big && !open.has(sb);
-        return <section key={sb}>
-          {!one && <button className="n-gh" aria-expanded={!shut} onClick={() => big && setOpen(o => { const n = new Set(o); n.has(sb) ? n.delete(sb) : n.add(sb); return n; })}>{sb}<span>{left.toLocaleString('en-AU')} / {tot.toLocaleString('en-AU')}{big && <Icon name="down" px={16} />}</span></button>}
-          {!shut && [...m.entries()].sort((a, b) => a[0].localeCompare(b[0])).map(([st, xs]) => { xs.sort((a, b) => (+isDropped(a) - +isDropped(b)) || num(a) - num(b) || unitN(a) - unitN(b)); const ids = xs.filter(x => !isDropped(x)).map(x => x.id);
-            return <div key={st} className="n-dst" style={{ containIntrinsicSize: `auto ${44 + xs.length * (isPhone() ? 48 : 40)}px` }}>
-              <div className="n-dsh" data-top={one ? '' : undefined}><b>{shortAddr(st)}</b>{ids.length > 1 && <button data-hit="" aria-label={`Tick all on ${st}`} onClick={() => toggleDrop(ids, false, ask)}>Tick all</button>}</div>
-              {xs.map(x => { const d = isDropped(x), n = [x.unit && x.unit + '/', x.house_number].filter(Boolean).join('') || '?', hk = dropHook(x), t = tier(x);
-                return <button key={x.id} className="n-dh1" aria-pressed={d} onClick={() => toggleDrop([x.id], d)} aria-label={`${n} ${st}, ${hk.t}, ${['', 'worth a card', 'good', 'one of the best'][t]}${d ? ', dropped, tap to undo' : ', tap when dropped'}`}>
-                  <i>{d && <Icon name="check" px={14} />}</i><b>{n}</b><span>{hk.t}{hk.s ? ` ${hk.s}` : ''}</span><u aria-hidden="true">{[1, 2, 3].map(b => <s key={b} data-on={b <= t ? '' : undefined} />)}</u></button>; })}
-            </div>; })}
-        </section>; })}
-    </div></div>;
   return <div {...stylex.props(s.cl)}>
     {(all.length > 20 || words.length > 0) && <label {...stylex.props(s.search)}><Icon name="search" px={14} /><input type="search" placeholder="Street, suburb or address" aria-label="Find a street, suburb or address" autoComplete="off" value={q} onChange={e => setQ(e.target.value)} onKeyDown={e => { if (e.key === 'Escape') setQ(''); }} {...stylex.props(s.si)} />{words.length > 0 && <span {...stylex.props(s.dim, s.nw)}>{rows.length.toLocaleString('en-AU')}</span>}</label>}
     <div {...stylex.props(s.cols)}>
