@@ -31,10 +31,11 @@ export function StockList({ homes, onOpen }: { homes: { name: string; rows: Home
       right: under ? <span className="n-uo"><i />Under offer</span> : /\d/.test(priceShown(t)) ? <b>{priceShown(t)}</b> : <span className="n-np">{priceShown(t)}</span> }; };
   return <div ref={kept} className="n n-list" data-stock=""><Groups k="stock:" groups={homes.map(g => ({ name: g.name, plain: !g.name, rows: g.rows.map(row) }))} /></div>; }
 
-// what they want at a glance: the money and the rooms first, every suburb under it. Amber is something the listing doesn't say, so ask
-function Wants({ b, ask }: { b: Raw; ask: string[] }) { const q = (...k: string[]) => ask.some(a => k.some(x => a.toLowerCase().startsWith(x))) ? { 'data-ask': '', title: "The listing doesn't say, so check" } : {}, pr = showRange(b.min, b.max), subs = subList(b.suburbs).join(', '), musts = [...(b.flat ? ['Flat block'] : []), ...(b.musts || [])];
-  const top = [pr && <i key="p" {...q('price')}>{pr}</i>, ...([['beds', 'bed'], ['baths', 'bath'], ['cars', 'car']] as const).map(([k, ic]) => b[k] ? <i key={k} aria-label={`${b[k]} or more ${k}`} {...q(ic)}><Icon name={ic} px={16} />{b[k]}+</i> : null), b.types?.length ? <i key="t" {...q('type')}>{b.types.join(' or ')}</i> : null, b.land ? <i key="l" {...q('land')}>{b.land} m²+</i> : null].filter(Boolean);
-  return <>{top.length > 0 && <span className="n-wt">{top}</span>}{(subs || musts.length > 0) && <span>{[subs + (subs && b.near ? ' and nearby' : ''), ...musts].filter(Boolean).join(', ')}</span>}{!top.length && !subs && !musts.length && <span>Anything</span>}</>; }
+// one line under the name, the same shape for everyone (Hayden, 29 Dec: mixed heights and colours looked bad). These people already fit
+// the home, so only their money and bedrooms are said, or where they're looking. Everything else is in the tip and on their page.
+function Wants({ b, far }: { b: Raw; far?: boolean }) { const pr = showRange(b.min, b.max), subs = subList(b.suburbs).join(', '), beds = b.beds ? `${b.beds}+ bed` : '';
+  const line = far ? [subs, subs ? pr.replace(/^[A-Z]/, c => c.toLowerCase()) : pr] : pr || beds ? [pr, beds] : [subs]; return <span>{line.filter(Boolean).join(', ') || 'Open to anything'}</span>; }
+const allOf = (b: Raw) => [showRange(b.min, b.max), b.beds && `${b.beds}+ bed`, b.baths && `${b.baths}+ bath`, b.cars && `${b.cars}+ car`, (b.types || []).join(' or '), b.land && `${b.land} m²+`, subList(b.suburbs).join(', '), b.flat && 'Flat block', ...(b.musts || [])].filter(Boolean).join(', ');
 type Info = { facts: [string, string][]; opens: string[]; agents: Raw[]; head: string; body: string };
 export function StockHome({ h, order, info, onOpen, onBack, onLead, onReject, onPhoto }: { h: HomeD; order: HomeD[]; info: Info; onOpen: (id: number) => void; onBack: () => void; onLead: (id: number) => void; onReject: (l: Raw) => void; onPhoto: (i: number) => void }) {
   const { t, by, photos } = h, narrow = useNarrow(), at = order.findIndex(x => x.t.id === t.id), go = (i: number) => onOpen(+order[i].t.id), near = by.filter(x => x.m.tier === 1), far = by.filter(x => x.m.tier !== 1);
@@ -44,8 +45,8 @@ export function StockHome({ h, order, info, onOpen, onBack, onLead, onReject, on
   useLayoutEffect(() => { if (!narrow) return; setPage(1); return () => setPage(0); }, [narrow]);   // so a phone's top bar knows to show Back
   useEffect(() => { const k = (e: KeyboardEvent) => { if ((e.key === 'Escape' || e.key === 'Backspace') && !e.metaKey && !e.ctrlKey && !e.altKey && !(e.target as HTMLElement).closest?.('input,textarea,select,[role=dialog],[role=menu]') && !document.querySelector('[role=dialog]:not(.toast)')) { e.preventDefault(); onBack(); } };
     addEventListener('keydown', k); return () => removeEventListener('keydown', k); });
-  const person = ({ l, m }: Buyer) => <div key={l.id} className="n-by"><button className="n-hit" aria-label={`Open ${l.name || 'this person'}`} onClick={() => onLead(l.id)} />
-    <div><b>{l.name || 'No name'}</b><Wants b={l.buy || {}} ask={m.unknown} /></div>
+  const person = ({ l, m }: Buyer) => <div key={l.id} className="n-by"><button className="n-hit" aria-label={`Open ${l.name || 'this person'}`} data-tip={allOf(l.buy || {}) || undefined} onClick={() => onLead(l.id)} />
+    <div><b>{l.name || 'No name'}</b><Wants b={l.buy || {}} far={m.tier !== 1} /></div>
     <button aria-label={`Not for ${l.name}`} data-tip="Not for them" onClick={() => onReject(l)}><Icon name="x" px={18} /></button>
     {l.phone && <a href={smsLink(l.phone, pitch(l, t))} aria-label={`Text ${l.name} this home`}>Text</a>}
     {l.phone && <a data-tel="" href={'tel:' + String(l.phone).split(/\s*[,/;]\s*/)[0].replace(/[^\d+]/g, '')} aria-label={`Call ${l.name}`}><Icon name="phone" px={17} /><s>{fmtPh(String(l.phone).split(/\s*[,/;]\s*/)[0]) || l.phone}</s></a>}</div>;
