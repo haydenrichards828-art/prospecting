@@ -51,6 +51,10 @@ export function priceShown(t: Raw) { const lo = t.price_min, hi = t.price_max, x
   if (/off\s*market/i.test(x)) return 'Off market'; if (/auction/i.test(x)) return 'Auction'; if (/expression|eoi/i.test(x)) return 'Expressions of interest';
   if (/contact|enquir|request|call/i.test(x)) return 'Price on request'; return x ? x.charAt(0).toUpperCase() + x.slice(1).toLowerCase() : 'No price yet'; }
 export const listingLine = (t: Raw) => [priceShown(t), t.beds != null ? `${t.beds} bed` : '', t.baths != null ? `${t.baths} bath` : '', t.cars != null ? `${t.cars} car` : '', ltype(t.ptype), t.land ? `${Math.round(t.land)} m²` : ''].filter(Boolean).join(' · ');
-export const pitch = (l: Raw, t: Raw) => `Hi ${(l.name || '').split(/[ &]/)[0] || 'there'}, a home I think suits you: ${t.address}${t.suburb ? ', ' + t.suburb : ''}. ${listingLine(t)}.${t.url ? ' ' + t.url : ''} Keen to take a look?`;
+// the text about a home (Hayden, 29 Dec: better messages). Said the way a person would, the home on its own lines, and the link last
+// so the phone shows its photo. No link to anything but the listing itself.
+export const homeWords = (t: Raw) => { const k = ltype(t.ptype).toLowerCase(), r = [t.beds != null && `${t.beds} bed`, t.baths != null && `${t.baths} bath`, t.cars ? `${t.cars} car` : ''].filter(Boolean).join(', '); return k === 'land' ? [t.land && `${Math.round(t.land).toLocaleString('en-AU')} m² of land`].filter(Boolean).join('') || 'Land' : [r, k].filter(Boolean).join(' '); };
+export const pitch = (l: Raw, t: Raw) => [`Hi ${(l.name || '').trim().split(/[ &]/)[0] || 'there'}, it's Marlowe from Dignam. I think this home could suit you.`,
+  [[t.address, t.suburb].filter(Boolean).join(', '), homeWords(t), priceShown(t)].filter(Boolean).join('\n'), `Would you like to take a look?${t.url ? '\n' + t.url : ''}`].join('\n\n');
 const telOf = (p: string) => (String(p || '').split(/\s*[,/;]\s*/)[0] || '').replace(/[^\d+]/g, '');
 export const smsLink = (phone: string, body: string) => `sms:${telOf(phone)}${/iPhone|iPad/.test(navigator.userAgent) ? '&' : '?'}body=${encodeURIComponent(body)}`;

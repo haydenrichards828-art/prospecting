@@ -9,7 +9,7 @@ const { chromium, devices } = require('playwright'); let bad = 0; const ok = (n,
     ok('everyone on the list', await p.locator('.n-row').count() === 6); ok('nothing off the side', await fits());
     await p.locator('button[aria-label="List settings"]').click(); await w(400); ok('list settings', await p.locator('[role=dialog]').count() === 1); await p.keyboard.press('Escape'); await w(400);
     await p.locator(ph ? '.n-start' : '.n-go').click(); await w(500); ok('Start calling opens the first', await h1() === 'Priya Shah'); ok('their page has the house', await p.locator('.n-pic img').count() > 0); ok('nothing off the side', await fits());
-    ok('every fact is there', /Loved the deck/.test(await body()) && /Dev Shah/.test(await body()) && /\$1\.2m to \$1\.4m/.test(await body()) && /What the text says/.test(await body()));
+    ok('every fact is there', /Loved the deck/.test(await body()) && /Dev Shah/.test(await body()) && /\$1\.2m to \$1\.4m/.test(await body()));
     ok('call and text', (await p.locator('a[data-dial]').getAttribute('href')) === 'tel:0412345670' && /^sms:/.test(await p.locator('a.n-q').getAttribute('href')));
     await p.locator('.n-q[data-dots]').click(); await w(300); ok('the dots', await p.locator('[role=menu]').getByText('Wrong number').count() === 1); await p.keyboard.press('Escape'); await w(300);
     await p.locator('.n-now textarea').fill('Rang twice'); await p.locator('.n-res button', { hasText: 'Maybe' }).click(); await w(500); ok('a result moves to the next', await h1() === 'Tom Walsh'); ok('the box is empty for them', await p.locator('.n-now textarea').inputValue() === '');

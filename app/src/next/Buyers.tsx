@@ -59,5 +59,5 @@ export function BuyerCall({ x, l, rows, txt, results, noteRef, act, skip, set, l
       results={<Results items={results.map(([k, label, tone, icon]) => ({ label, icon, tone: RT[tone], on: () => act(k) }))} />}
       info={<House ours photo={(home?.photo || home?.src?.photos?.[0]) || undefined} rooms={rooms}><FactRows items={facts} />
         {n.wants.length > 0 && <section><h2>Buying</h2><FactRows items={n.wants.map((w, i) => ({ k: 'w' + i, label: w.what, value: wantLine(w) || 'Anywhere' }))} /></section>}
-        {can && <section className="n-abt"><h2>What the text says</h2><p>{txt}</p></section>}</House>} />
+</House>} />
     {dots && <Menu at={dots} items={items} onClose={() => setDots(null)} onPick={pick} />}{children}</>; }

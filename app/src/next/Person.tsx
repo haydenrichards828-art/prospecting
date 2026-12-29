@@ -36,12 +36,12 @@ export function StepKeys({ i, n, onGo }: { i: number; n: number; onGo: (k: numbe
       if (e.key === 'j' && i < n - 1) { e.preventDefault(); onGo(i + 1); } else if (e.key === 'k' && i > 0) { e.preventDefault(); onGo(i - 1); } else if (e.key === 'l') { e.preventDefault(); flipSide(); } };
     addEventListener('keydown', k); return () => removeEventListener('keydown', k); }, [i, n, onGo]);
   return null; }
-export type SideRow = { k: string | number; name: string; end?: string; group?: string; on?: boolean; done?: boolean; go: () => void };
+export type SideRow = { k: string | number; name: string; sub?: string; photo?: string | null; end?: string; group?: string; on?: boolean; done?: boolean; go: () => void };
 export function Side({ rows }: { rows: SideRow[] }) { const box = useRef<HTMLDivElement>(null), at = rows.findIndex(r => r.on), [shut, setShut] = useStay<Record<string, boolean>>('n:side', {});
   useEffect(() => { box.current?.querySelector('[aria-current="true"]')?.scrollIntoView({ block: 'nearest' }); }, [at]);
   return <nav className="n-side" aria-label="The list"><div ref={box}>{rows.map((r, i) => { const head = r.group && (i === 0 || rows[i - 1].group !== r.group), no = !!r.group && !!shut[r.group];
     return <div key={r.k}>{head && <button className="n-gh" aria-expanded={!no} onClick={() => setShut({ ...shut, [r.group!]: !no })}>{r.group}<span><Icon name="down" px={16} /></span></button>}
-      {(!no || r.on) && <button className="n-sr" data-done={r.done ? '' : undefined} aria-current={r.on ? 'true' : undefined} onClick={r.go}><b>{r.name}</b>{r.end && <i>{r.end}</i>}</button>}</div>; })}</div></nav>; }
+      {(!no || r.on) && <button className="n-sr" data-done={r.done ? '' : undefined} aria-current={r.on ? 'true' : undefined} data-pic={r.photo !== undefined ? '' : undefined} onClick={r.go}>{r.photo !== undefined && <span className="n-srp"><Icon name="house" px={16} />{r.photo && <img src={r.photo} alt="" loading="lazy" onError={e => e.currentTarget.remove()} />}</span>}<b>{r.name}{r.sub && <small>{r.sub}</small>}</b>{r.end && <i>{r.end}</i>}</button>}</div>; })}</div></nav>; }
 // the page itself: every person, home or call fills the same places
 export function Page({ side, head, asks, body, note, results, info, k, flush, swap }: { swap?: boolean; flush?: boolean; k: string | number; side?: ReactNode; head: ReactNode; asks?: ReactNode; body: ReactNode; note?: ReactNode; results?: ReactNode; info: ReactNode }) {
   const bar = useBar(), narrow = useNarrow(), hist = useRef<HTMLDivElement>(null);

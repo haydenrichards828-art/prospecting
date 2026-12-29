@@ -95,3 +95,5 @@ No page wide `:has()` in the css: Safari rechecks the page on every key.
 - Lines Prospect writes itself keep their message behind See message, and can be deleted but not edited.
 - Agents came from the names on Dignam's listings, with no numbers. The first share asks for one and keeps it.
 - What they want to buy: Price is one typed box (`readRange`: 900k to 1.2m, up to 1.1m, from 800k). No Land.
+- A home in Stock (29 Dec, second pass): photos have room round them and 8 between, one big and two small, with how many more. Beds, baths, cars, land, type and days on one line, no boxes. Agents as two cards with their faces (`.n-ags`, the photo is a full length portrait, so it is zoomed to the head).
+- Every ready made text on a computer opens in one box (`TextBox` in `ui/qr.tsx`): the message as a bubble you can type over, the home's photo under it, the code beside it. No "What the text says" anywhere. On a phone Text goes straight to Messages. `pitch` puts the home on its own lines and the link last.

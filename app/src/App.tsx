@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, 
 import { Frame, Brand, NavItem, Grow, MiniToggle, BottomTabs, MoreSheet, PanelPop, StepCtx, useNarrow } from './ui/parts';
 import { BarButton, Tabs } from './ui/phone';
 import { MateHost } from './next/share';
+import { D as shareData } from './share';
 import { LeadsList, LeadPanel, LeadFilterButton, leadOrder, showAdded } from './screens/Leads';
 import { RowTools } from './ui/rowtools';
 import { arrived, cameBack } from './ui/leave';
@@ -172,7 +173,8 @@ export default function App() {
     <SoldHost />
     <TextHost listings={leads.listings} onLater={pid => openLater(pid)} />
     <LaterHost />
-    <WorkmailHost /><SmsQRHost />
+    <WorkmailHost /><SmsQRHost who={ph => { const d = ph.replace(/\D/g, '').slice(-9); return d.length < 8 ? undefined : shareData.people.find(p => String(p.phone || '').replace(/\D/g, '').endsWith(d))?.name || leads.all().find(l => String(l.phone || '').replace(/\D/g, '').includes(d))?.name; }}
+      homes={() => leads.listings.map(x => ({ address: x.address, suburb: x.suburb, url: x.url, photo: x.photo }))} />
     <Reminders leads={allLeads} callbacks={cnavCalls.callbacks} pipe={pipe} hide={tab === 'leads' || (narrow && tab === 'calls')} onOpen={id => { setSq(''); setTab('leads'); setPick(id != null ? { lead: id } : {}); }} />
     <Toaster />
     {!narrow && <Waiting />}
