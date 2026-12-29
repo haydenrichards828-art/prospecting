@@ -96,10 +96,8 @@ export function SettingsScreen({ onGo }: { onGo: (to: 'booked' | 'scheduled') =>
           <Row hue="accent" icon="send" label="Scheduled and sent texts" onClick={() => onGo('scheduled')} />
           <Row hue="grey" icon="clock" label="Texting hours" value={s.quiet_start ? `${t12(s.quiet_start)} to ${t12(s.quiet_end)}` : ''} onClick={() => setOpen('targets')} /></Sec>
         <Sec title="Integrations"><Row hue="done" icon="send" label="Integrations" value={intOn} onClick={() => setPg('int')} /></Sec>
-        <Sec title="App">
-          <Row hue="accent" icon="eye" label="Colours" onClick={() => dispatchEvent(new Event('v2colours'))} />
-          <Row hue="accent" icon="board" label="New screens" on={next} onClick={() => { setNext(!next); toast(next ? 'Back to the old screens' : 'New screens are on'); }} />
-          <Row hue="grey" icon="back" label="Old version" onClick={() => { location.href = '../index.html?old=1' + (isDemo() ? '#demo' : ''); }} /></Sec>
+        {/* Colours, New screens and Old version came out (Hayden, 29 Dec: "dont need it"). A device still on the old screens keeps the one switch that brings it over. */}
+        {!next && <Sec title="App"><Row hue="accent" icon="board" label="New screens" on={false} onClick={() => { setNext(true); toast('New screens are on'); }} /></Sec>}
         <Sec title="Data">
           <Row hue="warn" icon="plus" label="Import a file" onClick={() => setOpen('import')} />
           <Row hue="win" icon="plus" label="Import leads from Google Sheets" onClick={() => setOpen('sheets')} />
