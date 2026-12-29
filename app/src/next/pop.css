@@ -95,3 +95,5 @@
 .np-far input::-webkit-slider-runnable-track { height: 4px; background: linear-gradient(to right, var(--p-accentHover) var(--v), var(--p-n4) var(--v)); } .np-far input::-moz-range-track { height: 4px; background: linear-gradient(to right, var(--p-accentHover) var(--v), var(--p-n4) var(--v)); }
 .np-far input::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; margin-top: -7px; border-radius: 50%; background: var(--p-text1); } .np-far input::-moz-range-thumb { width: 18px; height: 18px; border: 0; border-radius: 50%; background: var(--p-text1); }
 .np-area { padding: 16px 16px 0; } .np-map .leaflet-tile { width: 257px !important; height: 257px !important; }
+/* what they want to buy: lists you press */
+.np-drop .np-ls { max-height: min(300px, 44vh); } .np-drop .np-i { background: none; text-align: left; } .np-near { background: var(--p-n1); align-items: flex-start !important; } .np-near input { margin: 6px 0 0 !important; } .np-near span { padding: 4px 0; } .np-near small { display: block; color: var(--p-text3); font-weight: 400; }

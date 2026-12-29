@@ -542,7 +542,7 @@ const lb = stylex.create({
   must: { boxShadow: `inset 3px 0 0 ${color.win}`, color: color.text1 },
   wi: { color: color.leadText, display: 'flex' }, mi: { color: color.winText, display: 'flex' },
 });
-export type Buy = { price?: string; beds?: number; baths?: number; cars?: number; type?: string; land?: number; suburbs?: string[]; musts?: string[] };
+export type Buy = { price?: string; beds?: number; baths?: number; cars?: number; type?: string; land?: number; suburbs?: string[]; near?: boolean; musts?: string[] };
 export function BuyStrip({ b, noPrice }: { b: Buy; noPrice?: boolean }) {
   // the budget sits in the strip with the rooms, not as a big heading; land size dropped (Hayden, 14 Dec)
   const cells = [b.price && !noPrice && ['tag', b.price.replace(/^\$?([\d.]+)([mk]) to \$([\d.]+)\2$/, '$$$1 to $3$2')], b.beds && ['bed', `${b.beds}+`], b.baths && ['bath', `${b.baths}+`], b.cars && ['car', `${b.cars}+`], b.type && ['house', b.type]].filter(Boolean) as [string, string][];

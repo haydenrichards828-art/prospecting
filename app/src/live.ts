@@ -1,6 +1,7 @@
 // Real data for the new version (12 Dec). Same server, same sign in as the current app (they share the page's storage),
 // and the same rules the current Leads list uses (js/14-latest.js, js/57-leads.js, js/87-lead-head.js), so every row
 // shows what it shows there. ?demo=1, or not signed in, uses the made up data.
+import { whereFor } from './suburbs';
 import { age, keep, snap, stamp } from './sync';
 import { animateIn, animateOut, departing } from './ui/leave';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -48,7 +49,7 @@ function tier(l: Raw, t: Raw) { const b = l.buy || {}, desc = String(t.descripti
   if (b.flat && desc && !/\b(level|flat)\b[^.]{0,20}\b(block|land|site|lot|yard|parcel)\b|level block|flat block|level land/i.test(desc)) return 0;
   for (const m of b.musts || []) { if (m === 'Double garage' && t.cars != null && +t.cars >= 2) continue;
     const rx = MUST_RX[m] || new RegExp(m.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i'); if (desc && !rx.test(desc)) return 0; }
-  const subs = (b.suburbs || []).map((x: string) => x.toLowerCase()); return !subs.length || subs.includes(String(t.suburb || '').toLowerCase()) ? 1 : 2; }
+  return whereFor(b, t.suburb) === 2 ? 2 : 1; }
 // homes to send: new in-area matches, leaving out any they said no to (the current app's newMatches)
 const toSend = (l: Raw, listings: Raw[]) => newMatches(l, listings).length; void tier;
 const TFS: Record<string, string> = { Now: 'Now', '0–1 month': '0–1 mth', '1–3 months': '1–3 mths', '3–6 months': '3–6 mths', '6–12 months': '6–12 mths', '12+ months': '12+ months', Unknown: 'Unknown' };
@@ -76,7 +77,7 @@ export function toLead(r: Raw, listings: Raw[] = []): Lead {
     buy: hasCriteria(r.buy) ? (() => { const b = r.buy || {};
       return { price: b.min && b.max ? `${money(b.min)} to ${money(b.max)}` : b.max ? `Up to ${money(b.max)}` : b.min ? `From ${money(b.min)}` : undefined,
         beds: b.beds || undefined, baths: b.baths || undefined, cars: b.cars || undefined, type: (b.types || []).join('/') || undefined, land: b.land || undefined,
-        suburbs: b.suburbs || [], musts: [...(b.flat ? ['Flat block'] : []), ...(b.musts || [])] }; })() : undefined, notes: (r.notes || []).map((x: Raw) => ({ id: x.id, iso: x.at || x.created_at, at: dayMon(x.at || x.created_at), body: x.body || '', files: (x.files || []).length ? x.files : undefined })),
+        suburbs: b.suburbs || [], near: !!b.near, musts: [...(b.flat ? ['Flat block'] : []), ...(b.musts || [])] }; })() : undefined, notes: (r.notes || []).map((x: Raw) => ({ id: x.id, iso: x.at || x.created_at, at: dayMon(x.at || x.created_at), body: x.body || '', files: (x.files || []).length ? x.files : undefined })),
     sortKey: `${TORD[r.temperature] ?? 1.5}|${r.follow_up || '9999'}` };
 }
 

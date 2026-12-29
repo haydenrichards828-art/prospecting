@@ -83,3 +83,4 @@ No page wide `:has()` in the css: Safari rechecks the page on every key.
 - A changed address: the photo, rooms and maps follow the new home at once (`useNewHome`); their calls and the deal stay with the old one, and the new home's earlier owner's calls never show.
 - History shows Appraised, Listed, Sold and Withdrawn from the deal's own dates (`dealEvents`).
 - Two numbers: each shows its owner's initials, only when it is known whose it is.
+- What they want to buy (`next/buyform.tsx`): one box of dropdowns, no scrolling, 18 presses for every answer. Surrounding areas is a tick that names the suburbs it adds (`suburbs.ts`, middles within 2.5 km) and is on for anyone new. Homes beside a named suburb match, after the ones in it.
