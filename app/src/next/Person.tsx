@@ -10,7 +10,7 @@ import { useStay } from '../ui/keep';
 import { LeadTasks } from '../tasks/LeadTasks';
 import { AreaSheet } from '../calls/area';
 import { openId4me } from '../calls/id4me';
-import { BuyEdit, TIMEFRAMES, readMoney, showMoney, type BuyRaw } from '../ui/factedit';
+import { BuyEdit, TIMEFRAMES, readMoney, readRange, showMoney, showRange, type BuyRaw } from '../ui/factedit';
 import { SOURCES as CAME } from '../ui/details';
 import { SOURCES } from '../pipe';
 import { moveTo } from '../ui/leadacts';
@@ -99,8 +99,7 @@ export function NextPerson(p: P) {
     { k: 'mo', label: 'Motivation', value: (r.motivation as string) || l.motivation, type: { start: (r.motivation as string) || l.motivation || '', hint: 'Why they would sell', save: v => p.saveFact({ motivation: v || null }, { motivation: v || undefined }) } }]; void hope;
   const setBuy = (x: Partial<BuyRaw>) => { const n = { ...p.buy, ...x } as Record<string, unknown>; Object.keys(n).forEach(k => { if (n[k] == null || (Array.isArray(n[k]) && !(n[k] as unknown[]).length)) delete n[k]; }); p.saveFact({ buy: n }, { wants: Object.keys(n).length ? 'Edited' : undefined }); };
   const look = b ? [b.type, b.baths && `${b.baths} bath`, b.cars && `${b.cars} car`, b.land && `${b.land} m²`, ...(b.musts || [])].filter(Boolean).join(', ') : '', where = subList(b?.suburbs).join(', ') + (b?.near && b.suburbs?.length ? ' and nearby' : '');
-  const buying: FactD[] = [{ k: 'bud', label: 'Budget', value: b?.price, type: { start: p.buy.min && p.buy.max ? `${showMoney(p.buy.min)} to ${showMoney(p.buy.max)}` : p.buy.max || p.buy.min ? showMoney(p.buy.max || p.buy.min) : b?.price || '', hint: '$900k to $1.2m', save: v => { const q = v.toLowerCase().replace(/up to|max|under|around/g, '').split(/\s*(?:to|-|–)\s*/).filter(x => x.trim()), u = /[km]\s*$/.exec(q[q.length - 1] || '')?.[0].trim() || '', ns = q.map(x => money(/[km]/.test(x) || +x.replace(/[$,]/g, '') >= 1000 ? x : x + u));
-        if (q.length > 2 || ns.some(x => x === undefined)) return 'Type it like 900k to 1.2m'; const [a, z] = ns as (number | null)[]; if (!q.length) return setBuy({ min: undefined, max: undefined }); setBuy(q.length === 1 ? { min: undefined, max: a || undefined } : { min: Math.min(a || 0, z || 0) || undefined, max: Math.max(a || 0, z || 0) || undefined }); } } },
+  const buying: FactD[] = [{ k: 'bud', label: 'Budget', value: b?.price, type: { start: showRange(p.buy.min, p.buy.max) || b?.price || '', hint: '$900k to $1.2m', save: v => { const q = readRange(v); if (!q) return 'Type it like 900k to 1.2m'; setBuy({ min: q.min, max: q.max }); } } },
     { k: 'bed', label: 'Bedrooms', value: b?.beds ? `${b.beds} or more` : undefined, on: el => setMenu({ at: el, k: 'beds' }) }, { k: 'sub', label: 'Suburbs', value: where || undefined, on: () => setWants(true) }, { k: 'look', label: 'Looking for', value: look || undefined, on: () => setWants(true) },
     ...(p.matches.length ? [{ k: 'hm', label: 'Matches', value: `${p.matches.length} home${p.matches.length > 1 ? 's' : ''}${p.fresh.length ? `, ${p.fresh.length} new` : ''}`, chev: true, on: (el: HTMLElement) => setMenu({ at: el, k: 'homes' }) }] : [])];
   // ---- the three dots ----

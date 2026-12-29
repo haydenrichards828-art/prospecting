@@ -13,6 +13,8 @@ import { DAY, GROUP, WAY, WHY, askMsg, compose, dayAt, dayIn, dayW, first, noteT
 
 export const aboutLead = (l: Lead, r: Raw): About => ({ name: l.name, phone: (r.phone as string) || l.phone, address: l.address, suburb: l.suburb, lead: l, raw: r });
 
+// "Property Sales Associate to Max Fairnie" is too long to sit beside a name
+const does = (m: Mate) => (m.job || '').replace(/ to [A-Z].*$/, '');
 // ---- someone to share with ----
 type Form = Partial<Mate> & { name: string };
 let ask: { m: Form; then?: (m: Mate) => void } | null = null; const hosts = new Set<() => void>();
@@ -33,7 +35,7 @@ export function MateSheet({ m, onClose, onBack, onDone }: { m: Form; onClose: ()
 // ---- who it's for: our office first, then people outside it ----
 function Who({ at, on, onPick, onClose }: { at: HTMLElement; on: Mate | null; onPick: (m: Mate | null, name?: string) => void; onClose: () => void }) {
   const { people } = useShare(), narrow = useNarrow(), [q, setQ] = useState(''), [hi, setHi] = useState(-1), t = q.trim().toLowerCase(), hit = [...people, GROUP].filter(p => !t || p.name.toLowerCase().includes(t)), ins = hit.filter(p => !p.outside), out = hit.filter(p => p.outside), rows: (Mate | null)[] = [...ins, ...out, null];
-  const row = (p: Mate | null) => { const i = rows.indexOf(p); return p ? <button key={p.id} type="button" className="np-i" role="option" aria-selected={on?.id === p.id} data-on={on?.id === p.id || undefined} data-highlighted={i === hi || undefined} onClick={() => onPick(p)}><span>{p.name}</span><em>{p === GROUP ? 'WhatsApp' : p.job}</em></button>
+  const row = (p: Mate | null) => { const i = rows.indexOf(p); return p ? <button key={p.id} type="button" className="np-i np-who" role="option" aria-selected={on?.id === p.id} data-on={on?.id === p.id || undefined} data-highlighted={i === hi || undefined} onClick={() => onPick(p)}><span>{p.name}</span><em>{p === GROUP ? 'WhatsApp' : does(p)}</em></button>
     : <button key="+" type="button" className="np-i" data-highlighted={i === hi || undefined} onClick={() => onPick(null, q.trim())}><Icon name="plus" px={16} /><span>{t ? `Add ${q.trim()}` : 'Add someone'}</span></button>; };
   return <Anchored at={at} plain title="Who" label="Who" width={Math.max(300, at.offsetWidth)} onClose={onClose}><div className="np-menu np-full np-drop" onKeyDown={e => { if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); setHi((hi + (e.key === 'ArrowDown' ? 1 : -1) + rows.length) % rows.length); } else if (e.key === 'Enter' && (e.target as HTMLElement).tagName === 'INPUT') { e.preventDefault(); const p = rows[Math.max(0, hi)]; onPick(p, q.trim()); } }}>
     <input className="np-find" autoFocus={!narrow} value={q} placeholder="Name" aria-label="Find someone" autoComplete="off" onChange={e => { setQ(e.target.value); setHi(e.target.value ? 0 : -1); }} />
@@ -79,19 +81,20 @@ export function WithChip({ l, store }: { l: Lead; store: LeadStore }) { const [a
 
 // ---- @ in a note, or in a new task ----
 type Send = { m: Mate; way: Way; msg: string };
-export function useAt({ value, set, box, about, end }: { end?: ReactNode; value: string; set: (v: string) => void; box: RefObject<HTMLTextAreaElement | HTMLInputElement | null>; about: About | null }) {
-  const { people } = useShare(), mates = useMemo(() => people.filter(p => !p.outside), [people]), [due, setDue] = useState<string | null>(null), [by, setBy] = useState<Way | 'none' | null>(null), [skip, setSkip] = useState(false), [sel, setSel] = useState(0), [shut, setShut] = useState(''), [caret, setCaret] = useState(0), [at, setAt] = useState<{ el: HTMLElement; k: 'due' | 'by' } | null>(null), [list, setList] = useState<Send[] | null>(null);
-  useEffect(() => { if (!value.trim()) { setDue(null); setBy(null); setSkip(false); setShut(''); } }, [value]);
+export function useAt({ value, set, box, about }: { value: string; set: (v: string) => void; box: RefObject<HTMLTextAreaElement | HTMLInputElement | null>; about: About | null }) {
+  const { people } = useShare(), mates = useMemo(() => people.filter(p => !p.outside), [people]), [sel, setSel] = useState(0), [shut, setShut] = useState(''), [caret, setCaret] = useState(0), [list, setList] = useState<Send[] | null>(null);
+  useEffect(() => { if (!value.trim()) setShut(''); }, [value]);
   useEffect(() => { const f = () => { const b = box.current; if (b && document.activeElement === b) setCaret(b.selectionStart || 0); }; f(); document.addEventListener('selectionchange', f); return () => document.removeEventListener('selectionchange', f); }, [value, box]);
   // the longest names first, so @Adam Cole is never read as @Adam
   const toks = useMemo(() => mates.map(m => ({ m, t: short(m.name) })).sort((x, y) => y.t.length - x.t.length), [mates]);
   const found = useMemo(() => { const out: { m: Mate; t: string }[] = []; let v = value; for (const x of toks) { const re = new RegExp('@' + x.t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?![\\w])', 'gi'); if (re.test(v)) { out.push(x); v = v.replace(re, ''); } } return out.sort((x, y) => value.toLowerCase().indexOf('@' + x.t.toLowerCase()) - value.toLowerCase().indexOf('@' + y.t.toLowerCase())); }, [value, toks]);
-  const caps = skip ? [] : found.map(x => x.m), day = due || dayIn(value) || dayAt(1), way = by || (caps[0] ? wayOf(caps[0]) || 'none' : 'none');
+  // no strip asking about it (Hayden, 29 Dec): the day comes from the words, else tomorrow, and it goes the way they like
+  const caps = found.map(x => x.m), day = dayIn(value) || dayAt(1);
   const typing = /(?:^|\s)@([\w' ]{0,24})$/.exec(value.slice(0, caret)), q = typing?.[1].toLowerCase() ?? '', opts = typing && shut !== typing[0] && document.activeElement === box.current && !found.some(x => q.startsWith(x.t.toLowerCase())) ? mates.filter(m => m.name.toLowerCase().startsWith(q) || m.name.toLowerCase().split(' ').some(w => w.startsWith(q))) : [], hi = Math.min(sel, opts.length - 1);
   // the cursor goes to its place with the words, never a moment later, or it would jump back while someone is typing
   const want = useRef<number | null>(null); useLayoutEffect(() => { const b = box.current, c = want.current; if (c == null || !b) return; want.current = null; b.focus(); b.setSelectionRange(c, c); setCaret(c); }, [value, box]);
   const put = (v: string, c: number) => { want.current = c; set(v); };
-  const choose = (m: Mate) => { const caret = box.current?.selectionStart ?? value.length, i = value.slice(0, caret).lastIndexOf('@'), a = value.slice(0, i) + '@' + short(m.name) + ' '; put(a + value.slice(caret).replace(/^ /, ''), a.length); setSel(0); setBy(null); };
+  const choose = (m: Mate) => { const caret = box.current?.selectionStart ?? value.length, i = value.slice(0, caret).lastIndexOf('@'), a = value.slice(0, i) + '@' + short(m.name) + ' '; put(a + value.slice(caret).replace(/^ /, ''), a.length); setSel(0); };
   const start = () => { const b = box.current, c = b ? (document.activeElement === b ? b.selectionStart || 0 : value.length) : 0, a = value.slice(0, c), n = a + (a && !/\s$/.test(a) ? ' @' : '@'); setShut(''); put(n + value.slice(c), n.length); };
   const onKey = (e: KeyboardEvent): boolean => { if (!opts.length) return false; if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); setSel((hi + (e.key === 'ArrowDown' ? 1 : -1) + opts.length) % opts.length); return true; }
     if ((e.key === 'Enter' && !e.metaKey && !e.ctrlKey) || e.key === 'Tab') { e.preventDefault(); choose(opts[hi]); return true; } if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); setShut(typing![0]); return true; } return false; };
@@ -101,15 +104,10 @@ export function useAt({ value, set, box, about, end }: { end?: ReactNode; value:
   // the words behind the box scroll with it
   useEffect(() => { const b = box.current, f = () => { const m = b?.parentElement?.querySelector('.n-mir'); if (m && b) m.scrollTop = b.scrollTop; }; f(); b?.addEventListener('scroll', f); return () => b?.removeEventListener('scroll', f); }, [value, box]);
   function save(store: LeadStore | null) { const v = value.trim(), say = sentence(v, found.map(x => x.t)), names = caps.map(m => m.name), who = names.join(' and '), l = about?.lead;
-    const sends = way === 'none' ? [] : caps.map(m => ({ m, way: waysOf(m).includes(way) ? way : wayOf(m) })).filter((x): x is { m: Mate; way: Way } => !!x.way).map(x => ({ ...x, msg: askMsg(about, x.m, say, day) }));
+    const mute = caps.filter(m => !wayOf(m)).map(m => short(m.name)), sends = caps.map(m => ({ m, way: wayOf(m) })).filter((x): x is { m: Mate; way: Way } => !!x.way).map(x => ({ ...x, msg: askMsg(about, x.m, say, day) }));
     const one = sends.length === 1 ? sends[0] : null, how = sends.length ? sends[0].way : null;
-    shareSave(store, { kind: 'task', lead: l, mate: caps[0], who, due: day, by: how, about: about?.name, note: l ? noteText(`Task for ${who}`, found.reduce((s, x) => s.replace(new RegExp('@(?=' + x.t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'gi'), ''), v), day, how, one?.msg || sends[0]?.msg) : undefined, tasks: names.map(n => ({ name: say, who: n })) }, `Task for ${caps.map(m => short(m.name)).join(' and ')}`);
+    shareSave(store, { kind: 'task', lead: l, mate: caps[0], who, due: day, by: how, about: about?.name, note: l ? noteText(`Task for ${who}`, found.reduce((s, x) => s.replace(new RegExp('@(?=' + x.t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'gi'), ''), v), day, how, one?.msg || sends[0]?.msg) : undefined, tasks: names.map(n => ({ name: say, who: n })) }, `Task for ${caps.map(m => short(m.name)).join(' and ')}${mute.length ? `. Not sent, no number for ${mute.join(' or ')} yet` : ''}`);
     set(''); if (one) openWay(one.m, one.way, one.msg, about?.name || 'Task'); else if (sends.length) setList(sends); }
-  const pops = <>{opts.length > 0 && <div className="n-sug"><div className="np-menu" role="listbox" aria-label="Agents">{opts.map((m, i) => <button key={m.id} type="button" className="np-i" role="option" aria-selected={i === hi} data-highlighted={i === hi || undefined} onMouseDown={e => e.preventDefault()} onClick={() => choose(m)}><span>{m.name}</span><em>{m.job}</em></button>)}</div></div>}
-    {caps.length > 0 && <div className="n-set"><b>Task for {caps.map(m => short(m.name)).join(' and ')}</b><button type="button" className="n-chip" aria-haspopup="dialog" aria-label={`By ${dayW(day)}. Change`} onClick={e => setAt({ el: e.currentTarget, k: 'due' })}>{dayW(day)}</button>
-      {caps.length === 1 && !wayOf(caps[0]) ? <button type="button" className="n-chip" onClick={() => askMate(caps[0])}>Add {short(caps[0].name)}'s number</button> : <button type="button" className="n-chip" aria-haspopup="menu" aria-label={`${way === 'none' ? "Don't send" : WAY[way]}. Change`} onClick={e => setAt({ el: e.currentTarget, k: 'by' })}>{way === 'none' ? "Don't send" : WAY[way]}</button>}
-      {end || <button type="button" className="n-ic" aria-label="No task, only a note" data-tip="Only a note" onClick={() => { setSkip(true); box.current?.focus(); }}><Icon name="x" px={16} /></button>}</div>}
-    {at?.k === 'due' && <Cal quick at={at.el} label="By when" day={day} min={dayAt(0)} onClose={() => setAt(null)} onGo={v => { setAt(null); setDue(v); }} />}
-    {at?.k === 'by' && <Menu at={at.el} items={[...waysOf(caps[0]).slice().reverse().map(w => ({ v: w as string, label: WAY[w], on: w === way })), { v: 'none', label: "Don't send", on: way === 'none' }]} onClose={() => setAt(null)} onPick={v => { setAt(null); setBy(v as Way | 'none'); }} />}
+  const pops = <>{opts.length > 0 && <div className="n-sug"><div className="np-menu" role="listbox" aria-label="Agents">{opts.map((m, i) => <button key={m.id} type="button" className="np-i np-who" role="option" aria-selected={i === hi} data-highlighted={i === hi || undefined} onMouseDown={e => e.preventDefault()} onClick={() => choose(m)}><span>{m.name}</span><em>{does(m)}</em></button>)}</div></div>}
     {list && <Sheet title="Send to each of them" list onClose={() => setList(null)}>{list.map(x => <SheetRow key={x.m.id} icon="send" title={`${WAY[x.way]} ${short(x.m.name)}`} chev onClick={() => { openWay(x.m, x.way, x.msg, about?.name || 'Task'); setList(list.length > 1 ? list.filter(y => y !== x) : null); }} />)}</Sheet>}</>;
-  return { caps, save, pops, day, bar: { mir, onKey, start } }; }
+  return { caps, save, pops, bar: { mir, onKey, start } }; }

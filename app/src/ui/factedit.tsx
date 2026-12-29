@@ -40,6 +40,12 @@ export function readMoney(v: string): number | null | typeof NaN { const t = Str
   if (/^m/.test(m[2] || '')) n *= 1e6; else if (/^(k|t)/.test(m[2] || '')) n *= 1e3; else if (n < 100) n *= 1e6; else if (n < 10000) n *= 1e3;
   return Math.round(n); }
 export const showMoney = (v?: number | null) => !v ? '' : '$' + (v >= 1e6 ? Math.round(v / 1e4) / 100 + 'm' : Math.round(v / 1e3) + 'k');
+// a price typed the way it's said: 900k to 1.2m, 700 - 900, up to 1.1m, 1.1m, from 800k, 800k+. One price alone is the most they'd pay.
+export function readRange(v: string): { min?: number; max?: number } | null { const t = String(v || '').toLowerCase().trim(); if (!t) return {};
+  const from = /^(from|over|above|at least|min)\b|\+\s*$/.test(t), q = t.replace(/\b(from|over|above|at least|min|max|up to|under|below|around|about|between)\b|\+/g, ' ').split(/\s*(?:\bto\b|\band\b|-|–)\s*/).map(x => x.trim()).filter(Boolean), ns = q.map(readMoney);
+  if (!q.length || q.length > 2 || ns.some(n => !n || Number.isNaN(n) || n < 5e4 || n > 1e8)) return null; const [a, z] = ns as number[];
+  return q.length === 2 ? { min: Math.min(a, z), max: Math.max(a, z) } : from ? { min: a } : { max: a }; }
+export const showRange = (min?: number | null, max?: number | null) => min && max ? `${showMoney(min)} to ${showMoney(max)}` : max ? `Up to ${showMoney(max)}` : min ? `From ${showMoney(min)}` : '';
 const odd = (v: number) => v > 8e6 || v < 1e5;
 
 export const TIMEFRAMES = ['Now', '0–1 month', '1–3 months', '3–6 months', '6–12 months', '12+ months', 'Unknown'];

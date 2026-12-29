@@ -93,16 +93,16 @@ export function TasksScreen() { const narrow = useNarrow(), [pages, setPages] = 
 // Add a task, as in Microsoft To Do (Hayden, 14 Dec): type it, then only a date and who it's for. It's a single task,
 // so it sits in the list by its date with everything else.
 function AddTask({ tpl, names, who }: { tpl?: Tpl; names: string[]; who: string }) {
-  const [name, setName] = useState(''), [date, setDate] = useState(''), [to, setTo] = useState(who), [at, setAt] = useState<HTMLElement | null>(null), [busy, setBusy] = useState(false), box = useRef<HTMLInputElement>(null), at2 = useAt({ value: name, set: setName, box, about: null, end: <button className="n-chip n-go" disabled={busy} onClick={() => at2.save(null)}>Add</button> }), next = isNext(), named = next && at2.caps.length > 0, mates = useShare().people.filter(p => !p.outside).map(p => p.name);
+  const [name, setName] = useState(''), [date, setDate] = useState(''), [to, setTo] = useState(who), [at, setAt] = useState<HTMLElement | null>(null), [busy, setBusy] = useState(false), box = useRef<HTMLInputElement>(null), at2 = useAt({ value: name, set: setName, box, about: null }), next = isNext(), named = next && at2.caps.length > 0, mates = useShare().people.filter(p => !p.outside).map(p => p.name);
   useEffect(() => setTo(who), [who]);
   const add = async () => { if (named) return at2.save(null); const n = name.trim(); if (!n || !tpl || busy) return; setBusy(true);
     await startFlow(tpl, { name: n, steps: [{ id: 'a', name: n, who: to, waits: [], ...(date ? { date } : {}) }] }); setBusy(false); setName(''); setDate(''); };
   return <div className="n-aw" data-down=""><div ref={glides} {...stylex.props(s.add)}>
     <div {...stylex.props(s.addTop)}><span {...stylex.props(s.addPlus)}><Icon name="plus" px={16} /></span><input ref={box} {...stylex.props(s.addIn)} value={name} maxLength={120} placeholder="Add a task" aria-label="Add a task" onChange={e => setName(e.target.value)} onKeyDown={e => { if (next && at2.bar.onKey(e)) return; if (e.key === 'Enter') add(); if (e.key === 'Escape') setName(''); }} /></div>
     {next && <div className="n n-tset">{at2.pops}</div>}
-    {name.trim() !== '' && !named && <div {...stylex.props(s.addBar)}>
-      <WhenPick date={date || undefined} title="When" onPick={setDate}>{open => <button {...stylex.props(s.addTool, !!date && s.addToolOn)} aria-label="When" data-tip="When" onClick={e => open(e.currentTarget)}><Icon name="cal" px={16} />{date && whenTxt(date)}</button>}</WhenPick>
-      <button {...stylex.props(s.addTool, !!to && s.addToolOn)} aria-label="Who it's for" data-tip="Who it's for" onClick={e => setAt(e.currentTarget)}>{to ? <Avatar name={to} px={18} /> : <Icon name="user" px={16} />}{to}</button>
+    {name.trim() !== '' && <div {...stylex.props(s.addBar)}>
+      {!named && <><WhenPick date={date || undefined} title="When" onPick={setDate}>{open => <button {...stylex.props(s.addTool, !!date && s.addToolOn)} aria-label="When" data-tip="When" onClick={e => open(e.currentTarget)}><Icon name="cal" px={16} />{date && whenTxt(date)}</button>}</WhenPick>
+      <button {...stylex.props(s.addTool, !!to && s.addToolOn)} aria-label="Who it's for" data-tip="Who it's for" onClick={e => setAt(e.currentTarget)}>{to ? <Avatar name={to} px={18} /> : <Icon name="user" px={16} />}{to}</button></>}
       <span {...stylex.props(u.grow)} /><button {...stylex.props(u.btn, u.btnAcc)} disabled={busy} onClick={add}>Add</button></div>}
     {at && <Pop at={at} onClose={() => setAt(null)} onPick={v => setTo(v === '*' ? '' : v)} items={[{ v: '*', label: 'Anyone', icon: <Avatar px={18} />, on: !to }, ...[...new Set([...names, ...mates])].map(n => ({ v: n, label: n, icon: <Avatar name={n} px={18} />, on: n === to }))]} />}
   </div></div>;

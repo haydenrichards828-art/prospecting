@@ -91,6 +91,7 @@ No page wide `:has()` in the css: Safari rechecks the page on every key.
 - One request (`share_save`) makes the task, the "With Adam" tag and the line in the history. The message app opens in the same press. Undo takes it all back.
 - Take over: the person stays on the list under With other agents, no follow up of our own, until Take back. Their earlier follow up comes back, or tomorrow if that has passed.
 - Outside our office: needs the tick that the person said yes, and notes are left out until turned on. A group chat never gets a name, number or address. No link to Prospect in any message while this is in beta.
-- **@** in a note or a new task offers our office only. The day is read from the words (today, tomorrow, a weekday, next week), otherwise tomorrow.
+- **@** in a note or a new task offers our office only. The day is read from the words (today, tomorrow, a weekday, next week), otherwise tomorrow. No strip above the notes about it: the name and the day light up as they are typed, and the message after says if it could not be sent.
 - Lines Prospect writes itself keep their message behind See message, and can be deleted but not edited.
 - Agents came from the names on Dignam's listings, with no numbers. The first share asks for one and keeps it.
+- What they want to buy: Price is one typed box (`readRange`: 900k to 1.2m, up to 1.1m, from 800k). No Land.
