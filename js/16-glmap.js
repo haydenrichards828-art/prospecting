@@ -76,7 +76,7 @@ const BLD_VER = 'b2', BLD_Z = 14;
 S.bc = S.bc || {}; S.bgeo = S.bgeo || { type: 'FeatureCollection', features: [] }; S.bloose = S.bloose || { type: 'FeatureCollection', features: [] }; S.bpids = S.bpids || [];
 // Real app: ready made map tiles from the file servers (built in the database, tiles-build), loaded square by square as you move, like
 // Google Maps, and kept by the browser. Zoom 14 tiles have the outlines; zoom 15 tiles add the numbers and which homes are in each.
-const VT = !DEMO || !!window.__vtForce, TILE_URL = API.replace(/\/functions\/v1\/api$/, '') + '/storage/v1/object/public/maptiles/b1/{z}/{x}/{y}.pbf';
+const VT = !DEMO || !!window.__vtForce, TILE_URL = API.replace(/\/functions\/v1\/api$/, '') + '/storage/v1/object/public/maptiles/b2/{z}/{x}/{y}.pbf';
 const SB = VT ? { source: 'bld', 'source-layer': 'b' } : { source: 'bld' }, SH = VT ? { source: 'bld', 'source-layer': 'h' } : { source: 'bldl' };
 function blds16(m){ if (m.getSource('bld')) return;
   const ATT = 'Houses © Overture Maps';

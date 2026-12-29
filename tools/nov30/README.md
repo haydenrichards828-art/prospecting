@@ -30,3 +30,5 @@ House shapes as map tiles (applied 30 Nov, later): `bld_tile(z,x,y)` builds a ve
 The `tiles-build` function stores every zoom 14 and 15 tile of the patch (1,466 tiles) as public files in the `maptiles` storage bucket under `b1/`.
 The `tiles_build` table lists the batches. The map loads them like Google Maps, square by square, and the browser keeps them.
 After `buildings_match()` or a new building import, rebuild the tiles under a new folder (b2) and change `b1` in js/16-glmap.js.
+
+29 Dec 2026: 43 suburbs added since then had no links, so `buildings_match()` was run again (122,045 of 133,997 homes) and the tiles rebuilt under `b2/`. The next rebuild goes in `b3/`; change the folder in `app/src/drops/map.ts` and `js/16-glmap.js`. Run it again whenever suburbs are added. Helensburgh, Otford, Stanwell Park and Stanwell Tops sit north of the imported shapes, so they have none.
