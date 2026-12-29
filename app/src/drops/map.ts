@@ -115,8 +115,8 @@ function blds(m: GLMap) { if (isDemo() || m.getSource('bld')) return;
     paint: { 'text-color': ['case', DROP, MAP.numDrop, MAP.num], 'text-halo-color': MAP.numHalo, 'text-halo-width': .8, 'text-opacity': fade(16.4) } });
   m.addLayer({ id: 'bld-loose', type: 'circle', source: 'bld', 'source-layer': 'h', minzoom: 15, paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], BLD_Z, 2, 18, 5], 'circle-color': ['case', DROP, MAP.done, MAP.bldFill], 'circle-stroke-color': MAP.bldLine, 'circle-stroke-width': .8, 'circle-opacity': fade(15), 'circle-stroke-opacity': fade(15) } });
   m.addLayer({ id: 'bld-lnum', type: 'symbol', source: 'bld', 'source-layer': 'h', minzoom: 16.4, layout: { 'text-field': ['get', 'n'], 'text-font': ['Noto Sans Medium'], 'text-size': 11, 'text-offset': [0, 1], 'text-padding': 1 }, paint: { 'text-color': MAP.num, 'text-halo-color': MAP.white, 'text-halo-width': 1.2, 'text-opacity': fade(16.4) } });
-  let t = 0; m.on('sourcedata', e => { if (e.sourceId === 'bld' && e.isSourceLoaded) { clearTimeout(t); t = window.setTimeout(() => { if (!m.isMoving()) bstate(); }, 60); } });
-  let mt = 0; m.on('movestart', () => clearTimeout(mt)); m.on('moveend', () => { clearTimeout(mt); mt = window.setTimeout(() => { if (!m.isMoving()) { bstate(); prefetch(m); } }, 120); }); prefetch(m); }
+  let t = 0; m.on('sourcedata', e => { if (e.sourceId === 'bld' && e.isSourceLoaded) { clearTimeout(t); t = window.setTimeout(() => { if (!m.isMoving()) { bstate(); if (HL.k) houses(); } }, 60); } });
+  let mt = 0; m.on('movestart', () => clearTimeout(mt)); m.on('moveend', () => { clearTimeout(mt); mt = window.setTimeout(() => { if (!m.isMoving()) { bstate(); if (HL.k) houses(); prefetch(m); } }, 120); }); prefetch(m); }
 const vst = new Map<number, number>(), vsth = new Map<number, boolean>();
 function bstate(all = false) { const m = S.m; if (!m || !m.getSource('bld') || m.getZoom() < 14.8) return; const best = new Set(dropRows().filter(x => !isDropped(x)).map(x => x.id));
   for (const f of m.querySourceFeatures('bld', { sourceLayer: 'b' })) { if (f.id == null || !f.properties.p) continue; const p = String(f.properties.p).split(',').map(Number), d = p.every(hDropped), b = !d && p.some(x => best.has(x)), g = !d && p.some(x => gIds.has(x)), h = !d && !g && p.some(x => hiIds.has(x)), v = (d ? 1 : 0) | (b ? 2 : 0) | (h ? 4 : 0) | (g ? 8 : 0);
@@ -170,12 +170,17 @@ export async function mountMap(el: HTMLElement, askFn: (q: string, ok: string) =
     m.addLayer({ id: 'dropline', type: 'line', source: 'dropline', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': MAP.painted, 'line-width': ROADW } });
     m.addLayer({ id: 'glive', type: 'line', source: 'glive', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': MAP.painted, 'line-width': ROADW } });
     slideSetup(m);
-    m.addLayer({ id: 'hh', type: 'circle', source: 'hh', paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 13, 6, 16, 11, 18, 14], 'circle-color': ['case', ['==', ['get', 'd'], 1], MAP.painted, MAP.pin], 'circle-stroke-color': MAP.white, 'circle-stroke-width': 2 } });
-    m.addLayer({ id: 'hh-n', type: 'symbol', source: 'hh', minzoom: 14.5, layout: { 'text-field': ['get', 'n'], 'text-font': ['Noto Sans Medium'], 'text-size': 11, 'text-allow-overlap': true }, paint: { 'text-color': MAP.white } });
+    // the picked street's houses: the house itself in blue with its number in white (Hayden, 29 Dec: the circles were messy)
+    m.addLayer({ id: 'hh', type: 'fill', source: 'hh', filter: ['==', ['geometry-type'], 'Polygon'], paint: { 'fill-color': ['case', ['==', ['get', 'd'], 1], MAP.painted, MAP.pin] } });
+    m.addLayer({ id: 'hh-line', type: 'line', source: 'hh', filter: ['==', ['geometry-type'], 'Polygon'], minzoom: 15, paint: { 'line-color': MAP.white, 'line-width': 1 } });
+    const fits = (k: number): Ex => ['case', ['>=', ['*', ['get', 's'], k], 6.5], 1, 0];   // a number only shows once it fits inside its house
+    m.addLayer({ id: 'hh-n', type: 'symbol', source: 'hh', filter: ['==', ['geometry-type'], 'Point'], minzoom: 15, layout: { 'text-field': ['get', 'n'], 'text-font': ['Noto Sans Medium'], 'text-max-width': 40, 'text-allow-overlap': true, 'text-ignore-placement': true,
+      'text-size': ['interpolate', ['exponential', 2], ['zoom'], 15, ['min', 12, ['/', ['get', 's'], 2]], 16, ['min', 12, ['get', 's']], 17, ['min', 14, ['*', ['get', 's'], 2]], 18, ['min', 17, ['*', ['get', 's'], 4]]] },
+      paint: { 'text-color': MAP.white, 'text-halo-color': ['case', ['==', ['get', 'd'], 1], MAP.painted, MAP.pin], 'text-halo-width': 1.5, 'text-opacity': ['step', ['zoom'], fits(.5), 15.25, fits(.6), 15.5, fits(.71), 15.75, fits(.84), 16, fits(1), 16.5, fits(1.4), 17, fits(2), 18, fits(4)] } });
     sync(); extras();
     m.on('click', e => { if (Date.now() - slidEnd < 400) return; const layers = ['hh', 'pins', 'ext-dot', 'bld-fill', 'bld-loose', 'streets-hit'].filter(id => m.getLayer(id) && m.getLayoutProperty(id, 'visibility') !== 'none');
       const hit = m.queryRenderedFeatures([[e.point.x - 6, e.point.y - 6], [e.point.x + 6, e.point.y + 6]], { layers });
-      const hh = hit.find(h => h.layer.id === 'hh'); if (hh) { toggleDrop([+hh.properties.id], hh.properties.d === 1); return; }
+      const hh = hit.find(h => h.layer.id === 'hh'); if (hh) { const ids = String(hh.properties.ids).split(',').map(Number); if (ids.length === 1) toggleDrop(ids, hh.properties.d === 1); else housePop(m, e.lngLat, ids, hh.properties.n); return; }
       if (HL.on) { const st = hit.find(h => h.layer.id === 'streets-hit'); let x = st ? D.streets[st.properties.i] : null;
         if (!x) { const roads = m.queryRenderedFeatures([[e.point.x - 10, e.point.y - 10], [e.point.x + 10, e.point.y + 10]]).filter(f => f.sourceLayer === 'transportation_name' || (f.sourceLayer === 'transportation' && f.properties.name)), nm = roads.map(f => String(f.properties.name || '')).find(Boolean);
           if (nm) { const key = (v: string) => v.toLowerCase().replace(/\b(street|st|road|rd|avenue|ave|drive|dr|place|pl|close|cl|crescent|cres|parade|pde|lane|ln|way|court|ct|circuit|cct)\b/g, '').replace(/\s+/g, ' ').trim();
@@ -251,10 +256,37 @@ export function clearHi() { (S.m?.getSource('hi') as GeoJSONSource | undefined)?
 export const HL: { on: boolean; k: string | null } = { on: false, k: null };
 let hiIds = new Set<number>();
 function houses() { const m = S.m, src = m?.getSource('hh') as GeoJSONSource | undefined; if (!src) return; const k = HL.k;
-  if (!k) { hiIds = new Set(); src.setData(FC()); bstate(true); return; }
+  if (!k) { hiIds = new Set(); drawn = []; src.setData(FC()); bare(m!); bstate(true); return; }
   const one = D.streets.filter(st => `${st.street}, ${st.suburb}` === k), ids = new Set<number>(one.flatMap(st => st.ids || [])), rows = ids.size ? D.drops.filter(x => ids.has(x.id)) : focusRowsFor(k);
   hiIds = new Set(rows.map(x => x.id)); bstate(true);
-  src.setData(FC(rows.filter(x => x.lat != null).map(x => ({ type: 'Feature', properties: { id: x.id, d: isDropped(x) || gIds.has(x.id) ? 1 : 0, n: [x.unit && x.unit + '/', x.house_number].filter(Boolean).join('') }, geometry: { type: 'Point', coordinates: [x.lng, x.lat] } })))); }
+  src.setData(FC(shapes(m!, rows.filter(x => x.lat != null)))); bare(m!); }
+// while a street is picked, its houses lose the dot, the ring and the grey number they normally have, so nothing doubles up
+let drawn: number[] = [];
+function bare(m: GLMap) { const set = (id: string, f: Ex) => { if (m.getLayer(id)) m.setFilter(id, f); }, no = (key: Ex, l: number[]): Ex => l.length ? ['!', ['in', key, ['literal', l]]] : null;
+  set('pins', no(['get', 'b'], hiIds.size ? blocks.flatMap((o, i) => o.xs.every((x: Raw) => hiIds.has(x.id)) ? [i] : []) : [])); const ids = no(['id'], [...hiIds]); set('bld-loose', ids); set('bld-lnum', ids); set('bld-num', no(['id'], drawn)); }
+// Each house's own shape: the one it is linked to, else the one its spot is on or right beside. Flats in one building share
+// it, first to last (1-17/42). A house with no shape on the map gets a small square where it stands.
+type Ring = number[][];
+const inside = (q: number[], ring: Ring) => { let c = false; for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) { const a = ring[i], b = ring[j]; if ((a[1] > q[1]) !== (b[1] > q[1]) && q[0] < (b[0] - a[0]) * (q[1] - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; };
+const KY = 110900, KX = 111320 * Math.cos(34.4 * Math.PI / 180);   // metres in a degree here
+const away = (q: number[], ring: Ring) => { let best = Infinity; for (let i = 1; i < ring.length; i++) { const ax = (ring[i - 1][0] - q[0]) * KX, ay = (ring[i - 1][1] - q[1]) * KY, dx = (ring[i][0] - q[0]) * KX - ax, dy = (ring[i][1] - q[1]) * KY - ay, t = Math.max(0, Math.min(1, -(ax * dx + ay * dy) / (dx * dx + dy * dy || 1))); best = Math.min(best, Math.hypot(ax + t * dx, ay + t * dy)); } return best; };
+const middle = (ring: Ring) => { let a = 0, x = 0, y = 0; const o = ring[0]; for (let i = 1; i < ring.length; i++) { const p = [(ring[i - 1][0] - o[0]) * KX, (ring[i - 1][1] - o[1]) * KY], q = [(ring[i][0] - o[0]) * KX, (ring[i][1] - o[1]) * KY], c = p[0] * q[1] - q[0] * p[1]; a += c; x += (p[0] + q[0]) * c; y += (p[1] + q[1]) * c; } return { area: Math.abs(a / 2), at: a ? [o[0] + x / (3 * a) / KX, o[1] + y / (3 * a) / KY] : o }; };
+const byNum = (a: string, b: string) => a.localeCompare(b, 'en', { numeric: true }), span = (l: string[]) => { const u = [...new Set(l.filter(Boolean))].sort(byNum); return u.length > 1 ? `${u[0]}-${u[u.length - 1]}` : u[0] || ''; };
+function shapes(m: GLMap, rows: Raw[]): Raw[] { if (!rows.length) return []; const num = (x: Raw) => String(x.house_number || '').trim(), base = (x: Raw) => num(x).match(/\d+/)?.[0] || num(x);
+  const pad = 40 / KX, box = rows.reduce((a, x) => [Math.min(a[0], x.lng - pad), Math.min(a[1], x.lat - pad), Math.max(a[2], x.lng + pad), Math.max(a[3], x.lat + pad)], [180, 90, -180, -90]);
+  type B = { ring: Ring; area: number; at: number[]; p: Set<number> | null }; const blds = new Map<number, B>();
+  if (m.getSource('bld') && m.getZoom() >= 15) for (const f of m.querySourceFeatures('bld', { sourceLayer: 'b' })) { if (f.id == null) continue; const g = f.geometry as Raw; for (const poly of g.type === 'Polygon' ? [g.coordinates] : g.type === 'MultiPolygon' ? g.coordinates : []) { const ring: Ring = poly[0], o = ring[0]; if (o[0] < box[0] || o[0] > box[2] || o[1] < box[1] || o[1] > box[3]) continue;
+    const c = middle(ring), was = blds.get(+f.id); if (!was || was.area < c.area) blds.set(+f.id, { ring, ...c, p: f.properties.p ? new Set(String(f.properties.p).split(',').map(Number)) : null }); } }   // cut in two by the edge of a map square: the bigger piece
+  const near: { x: Raw; id: number; d: number }[] = []; for (const x of rows) blds.forEach((b, id) => { if (b.p?.has(x.id)) { near.push({ x, id, d: -1 }); return; } const o = b.at; if (Math.abs(o[0] - x.lng) * KX > 60 || Math.abs(o[1] - x.lat) * KY > 60) return; const q = [x.lng, x.lat], d = inside(q, b.ring) ? 0 : b.area > 50 ? away(q, b.ring) : 99; if (d <= 12) near.push({ x, id, d }); });
+  near.sort((a, b) => a.d - b.d); const got = new Map<number, Raw[]>(), has = new Set<number>();
+  for (const { x, id, d } of near) { if (has.has(x.id)) continue; const l = got.get(id); if (l && d > 0 && !l.some(y => base(y) === base(x))) continue; has.add(x.id); if (l) l.push(x); else got.set(id, [x]); }   // beside a shape that is another number's: not this house
+  const out: Raw[] = [], put = (l: Raw[], ring: Ring, area: number, at: number[], spot = false) => { const units = span(l.map(x => String(x.unit || ''))), n = spot && new Set(l.map(base)).size > 1 ? '' : (units ? units + '/' : '') + span(l.map(num)), d = l.every(x => isDropped(x) || gIds.has(x.id)) ? 1 : 0;
+    const w = Math.sqrt(area) * 1.05 / .985, props = { ids: l.map(x => x.id).join(','), d, n, s: Math.max(n.length > 2 ? 7.2 : 0, Math.min(w * .7, w * .94 / (Math.max(1, n.length) * .56))) };   // s: the text size that fits at zoom 16
+    out.push({ type: 'Feature', properties: props, geometry: { type: 'Polygon', coordinates: [ring] } }, { type: 'Feature', properties: props, geometry: { type: 'Point', coordinates: at } }); };
+  drawn = [...got.keys()]; got.forEach((l, id) => { const b = blds.get(id)!; put(l, b.ring, b.area, b.at); });
+  const spots = new Map<string, Raw[]>(); for (const x of rows) if (!has.has(x.id)) { const key = `${x.lng.toFixed(5)},${x.lat.toFixed(5)}`, l = spots.get(key); if (l) l.push(x); else spots.set(key, [x]); }
+  spots.forEach(l => { const { lng, lat } = l[0], a = 6 / KX, b = 6 / KY; put(l, [[lng - a, lat - b], [lng + a, lat - b], [lng + a, lat + b], [lng - a, lat + b], [lng - a, lat - b]], 144, [lng, lat], true); });
+  return out; }
 const focusRowsFor = (k: string) => { const [st, sub] = k.split(', '); return D.drops.filter(x => x.street === st && (x.suburb === sub || /^around /.test(sub || ''))); };
 let hiCb: ((i: number) => void) | null = null; export const onHi = (f: (i: number) => void) => { hiCb = f; };
 export function zoomTo(g: Group, i: number, fit = true) { const m = S.m; if (!m) return; HL.k = g.k.includes(', ') ? g.k : null; houses();

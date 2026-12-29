@@ -106,4 +106,5 @@ No page wide `:has()` in the css: Safari rechecks the page on every key.
 - One blue button on the page: Plan a walk, at the foot of the list. The map has 16px of room round it, with Mark dropped (was Highlight) and Full screen on it.
 - Moving the map: close by it slides; further away the old picture stays up until the new place has loaded, then fades across. Never fly over blank squares.
 - Streets are the same rows as every list: name, one grey line, letterboxes as an icon and number, a grey tick that turns green under the mouse.
+- A picked street shows the houses themselves in blue with the number in white, never circles. Flats show first to last, 1-17/42. Green once dropped. A number only shows when it fits.
 - List: suburbs on the left, that suburb's streets on the right, one row each. Press a street for its houses; a street with one house is that house. Green only when dropped. On the phone, suburbs first, then streets.
