@@ -15,6 +15,20 @@ After the quizzes Hayden found the app had too much colour and text that was too
 - Build every screen from the kit: kit.css, drawn live at kit.html. Use its k- classes instead of writing new looks. If a screen needs a part the kit does not have, add it to the kit first.
 - Before and after: run `NOPOP=1 node tools/with_server.js node tools/gallery.js /tmp/g` and `node tools/taste_gate.js /tmp/g`. No screen may get worse (more sentences, outlines, rounded corners, emptier or more colourful).
 
+## The big three references: Linear, HubSpot, Attio (Hayden, 29 Dec)
+Use these three first for any screen. Hayden has Linear; he won't make accounts for the other two, so work from their public pages. Look at the pictures, don't go by memory. Copy how they organise things, never their logos, colours or artwork. Hayden's own picks win where they differ (dark, square edges, no counts beside titles, no "..." cutting text off).
+- **Linear**: calm, spacing, motion, lists. Pictures in docs/design/linear.
+- **HubSpot**: the person page and calling. Name alone on its line, then ONE quiet line of facts (type, job, email, stage). One filled button, Call; the rest are outlines. "4 of 25" with arrows to move through people. Details are a small grey label over a plain value, not bold.
+  https://knowledge.hubspot.com/records/understand-the-default-record-layout (new layout, Sept 2026)
+  https://knowledge.hubspot.com/records/work-with-records (the older layout)
+  https://product.hubspot.com/blog/rethinking-hubspots-record-design-with-usability-in-mind (why they cut icons, colour and gaps; April 2021)
+- **Attio**: facts and history. Name and actions top left, facts under them as a grey label and a plain value on one line, activity on the right with Upcoming first, automatic events folded away. Colour only on tags, dates that are due and one button.
+  https://attio.com/changelog/2026/record-page-redesign (person page, May 2026)
+  https://attio.com/help/reference/managing-your-data/views/create-and-manage-kanban-views (board)
+  https://attio.com/help/reference/managing-your-data/views/create-and-manage-table-views (list)
+  https://www.saasframe.io/saas/attio (more screens)
+- On 27 Dec Hayden said no to Attio and Linear pictures for the CALL screen and yes to Close.com and Quo. That still stands for how the call screen looks unless he says otherwise.
+
 ## Linear is the reference (11 Dec)
 Hayden named Linear as the app to learn from: "amazing UI and animations, very thoughtful". 53 screenshots of it are in docs/design/linear (list 16, record page 21, inbox 04, board 18, pickers 38, command menu 25, settings 41, empty 10, toast 40, selection bar 47, phone 50 to 52). Take from it:
 - No stage icon. Hayden rejected the stage ring (a circle that fills as the deal moves, like Linear's status circles) on 11 Dec. Don't take Linear's status circles.
