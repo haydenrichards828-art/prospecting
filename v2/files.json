@@ -3,8 +3,8 @@
     "file": "assets/index-bgUIRnAU.css",
     "src": "_index-bgUIRnAU.css"
   },
-  "_maplibre-gl-Dp9NJmCI.js": {
-    "file": "assets/maplibre-gl-Dp9NJmCI.js",
+  "_maplibre-gl-psRUFamY.js": {
+    "file": "assets/maplibre-gl-psRUFamY.js",
     "name": "maplibre-gl",
     "imports": [
       "index.html"
@@ -18,7 +18,7 @@
     "src": "_maplibre-gl-w0GmEUh1.css"
   },
   "index.html": {
-    "file": "assets/index-dJBQ459D.js",
+    "file": "assets/index-CIlSMboC.js",
     "name": "index",
     "src": "index.html",
     "isEntry": true,
@@ -33,28 +33,28 @@
     ]
   },
   "src/drops/map.ts": {
-    "file": "assets/map-BQegNyhi.js",
+    "file": "assets/map-BqdIAuA1.js",
     "name": "map",
     "src": "src/drops/map.ts",
     "isDynamicEntry": true,
     "imports": [
-      "_maplibre-gl-Dp9NJmCI.js",
+      "_maplibre-gl-psRUFamY.js",
       "index.html"
     ]
   },
   "src/screens/Drops.tsx": {
-    "file": "assets/Drops-DcunHFJn.js",
+    "file": "assets/Drops-tsXCGgPr.js",
     "name": "Drops",
     "src": "src/screens/Drops.tsx",
     "isDynamicEntry": true,
     "imports": [
       "index.html",
-      "_maplibre-gl-Dp9NJmCI.js",
+      "_maplibre-gl-psRUFamY.js",
       "src/drops/map.ts"
     ]
   },
   "src/screens/Tasks.tsx": {
-    "file": "assets/Tasks-D2uV2p8m.js",
+    "file": "assets/Tasks-DvvXR8Q5.js",
     "name": "Tasks",
     "src": "src/screens/Tasks.tsx",
     "isDynamicEntry": true,
@@ -63,12 +63,12 @@
     ]
   },
   "src/ui/blockmap.ts": {
-    "file": "assets/blockmap-BFQEO8Dq.js",
+    "file": "assets/blockmap-C04z72LN.js",
     "name": "blockmap",
     "src": "src/ui/blockmap.ts",
     "isDynamicEntry": true,
     "imports": [
-      "_maplibre-gl-Dp9NJmCI.js",
+      "_maplibre-gl-psRUFamY.js",
       "index.html"
     ]
   }
