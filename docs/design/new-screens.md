@@ -128,3 +128,4 @@ No page wide `:has()` in the css: Safari rechecks the page on every key.
 - Ask for as little as possible up front. What it is and where you were are already filled in. No "how urgent": developers in the Bettenburg study ranked it last. What they pressed just before is ranked first and is what people leave out, so Prospect asks that one thing after a problem is sent.
 - Say plainly what state it's in: not seen yet, being looked at, fixed. Never say "seen" unless something said so. Support in the menu shows a number when Hayden has replied.
 - A reply comes from a Linear comment starting "Reply:" (linear-hook). It needs LINEAR_API_KEY in Supabase secrets, or reports are only saved.
+- Picked always beats hover: write `[aria-checked=true]:is(*, :hover)`, or a press looks like nothing happened until the mouse moves away (Hayden, 29 Dec). The new message row has icons, no boxes: picked is a solid blue icon and a bold white word. Send is the only box.
