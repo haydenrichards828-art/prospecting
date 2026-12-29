@@ -2,7 +2,8 @@
 // it is, grouped rows with a small dark tile and a coloured icon, the value and a chevron on the right. One column, as
 // now (Hayden, 13 Dec: "no one column"), so Settings scrolls like the Leads list. Integrations opens its own page
 // (screens/Integrations.tsx) and Import a file its sheet (import/ImportFile.tsx).
-import { setNext, useNext } from '../next/look';
+import { isNext, setNext, useNext } from '../next/look';
+import { NextSettings } from './SettingsNext';
 import { cachedRead, readNow } from '../reads';
 import { wipe } from '../sync';
 
@@ -27,10 +28,10 @@ import { CallHistorySheet, useCallHistory } from '../import/CallHistory';
 import { INT, intLoad, onInt, intOnCount } from '../integrations';
 
 type Hue = 'later' | 'bad' | 'win' | 'accent' | 'lead' | 'done' | 'grey' | 'warn';
-const RET: [string, string, number][] = [['noanswer_gap_days', 'Missed call', 3], ['noanswer_rest_days', '6 missed calls in a row', 90], ['not_interested_days', 'Not selling', 365], ['lead_closed_days', 'Lead closed or lost', 180], ['appraisal_days', 'After an appraisal', 365], ['sold_days', 'After it sells', 1095], ['recent_call_days', 'Any answered call', 7]];
-const t12 = (v?: string) => { const [h, m] = String(v || '').slice(0, 5).split(':').map(Number); if (isNaN(h)) return ''; return `${h % 12 || 12}${m ? ':' + String(m).padStart(2, '0') : ''}${h < 12 ? 'am' : 'pm'}`; };
-const dayMon = (d: string) => new Date(d.length === 10 ? d + 'T00:00:00' : d).toLocaleDateString('en-AU', { day: 'numeric', month: 'short' });
-const weightsPlain = (v: Raw) => { const m = String(v.notes || '').match(/current weights ([\d.]+) per 100.*?proposed ([\d.]+)/i); return m ? `Tested on past calls, the new order finds about ${m[2]} appraisals per 100 answered calls, against ${m[1]} now.` : 'Tested on past calls, the new order should find more appraisals.'; };
+export const RET: [string, string, number][] = [['noanswer_gap_days', 'Missed call', 3], ['noanswer_rest_days', '6 missed calls in a row', 90], ['not_interested_days', 'Not selling', 365], ['lead_closed_days', 'Lead closed or lost', 180], ['appraisal_days', 'After an appraisal', 365], ['sold_days', 'After it sells', 1095], ['recent_call_days', 'Any answered call', 7]];
+export const t12 = (v?: string) => { const [h, m] = String(v || '').slice(0, 5).split(':').map(Number); if (isNaN(h)) return ''; return `${h % 12 || 12}${m ? ':' + String(m).padStart(2, '0') : ''}${h < 12 ? 'am' : 'pm'}`; };
+export const dayMon = (d: string) => new Date(d.length === 10 ? d + 'T00:00:00' : d).toLocaleDateString('en-AU', { day: 'numeric', month: 'short' });
+export const weightsPlain = (v: Raw) => { const m = String(v.notes || '').match(/current weights ([\d.]+) per 100.*?proposed ([\d.]+)/i); return m ? `Tested on past calls, the new order finds about ${m[2]} appraisals per 100 answered calls, against ${m[1]} now.` : 'Tested on past calls, the new order should find more appraisals.'; };
 
 function Row({ hue, icon, label, value, on, onClick }: { hue: Hue; icon: string; label: string; value?: ReactNode; on?: boolean; onClick: () => void }) {
   const sw = on !== undefined;
@@ -39,11 +40,11 @@ function Row({ hue, icon, label, value, on, onClick }: { hue: Hue; icon: string;
     {sw ? <span {...stylex.props(k.sw, on && k.swOn)}><i {...stylex.props(k.knob, on && k.knobOn)} /></span>
       : <span {...stylex.props(k.val)}>{value}<Icon name="chev" /></span>}</button>;
 }
-export const Sec = ({ title, children }: { title: string; children: ReactNode }) => <section {...stylex.props(k.sec)}><h3 {...stylex.props(k.sh)}>{title}</h3>{children}</section>;
+export const Sec = ({ title, children }: { title: string; children: ReactNode }) => isNext() ? <>{children}</> : <section {...stylex.props(k.sec)}><h3 {...stylex.props(k.sh)}>{title}</h3>{children}</section>;
 
-type Open = '' | 'import' | 'targets' | 'return' | 'health' | 'removed' | 'tpl' | 'sheets' | 'pw' | 'phone' | 'mac' | 'when' | 'groups' | 'id4me' | 'calls';
+export type Open = '' | 'import' | 'targets' | 'return' | 'health' | 'removed' | 'tpl' | 'sheets' | 'pw' | 'phone' | 'mac' | 'when' | 'groups' | 'id4me' | 'calls';
 export function SettingsScreen({ onGo }: { onGo: (to: 'booked' | 'scheduled') => void }) {
-  const narrow = useNarrow(), ch = useCallHistory(), c = useCalls(), [open, setOpen] = useState<Open>(''), [ad, setAd] = useState(autodial()), [askNode, ask] = useAsk();
+  const narrow = useNarrow(), ch = useCallHistory(), c = useCalls(), [open, setOpen] = useState<Open>(''), [tplEd, setTplEd] = useState<Raw | undefined>(), [ad, setAd] = useState(autodial()), [askNode, ask] = useAsk();
   const [pg, setPg] = useState(''), [ov, setOv] = useState<Raw | null>(() => readNow<Raw>('overview') || null), [tpl, setTpl] = useState<Raw[] | null>(() => readNow<Raw>('templates')?.rows || null), [srv, setSrv] = useState<Raw | null>(box.srv), [int, setInt] = useState<Raw | null>(INT.x);
   const loadTpl = () => (isDemo() ? Promise.resolve({ rows: DEMO_TPL }) : cachedRead<Raw>('templates', () => send('templates', {}))).then(t => setTpl(t.rows || [])).catch(() => setTpl(x => x || []));
   useEffect(() => { refreshCalls(); loadTpl();
@@ -65,10 +66,27 @@ export function SettingsScreen({ onGo }: { onGo: (to: 'booked' | 'scheduled') =>
     toast(yes ? `Version ${pend.version} is live from tomorrow's list` : 'Proposal rejected'); setOv(o => ({ ...o, versions: (o?.versions || []).map((v: Raw) => v.version === pend.version ? { ...v, approved: true } : v) })); };
   const ph = srv?.phone, phTxt = ph ? (ph.kind === 'android' ? 'Android' : 'iPhone') + (ph.last ? ', working' : ', waiting') : 'Not set up';
   const intOn = intOnCount(int, srv);
-  const close = () => setOpen('');
+  // only the ones Settings lists; before they're read, what's in there
+  const nOn = !int || int.error ? -1 : [int.calendar?.on, int.workmail?.addr, int.leadform?.on, srv?.phone, srv?.mode === 'mac' && srv?.connected, int.slack?.on, int.notion?.on, int.zapier?.on].filter(Boolean).length, onNow = nOn < 0 ? 'Calendar, email, Slack' : nOn ? `${nOn} on` : 'None on';
+  const close = () => { setOpen(''); setTplEd(undefined); };
   const sheets = <>
     {open === 'phone' && <PhoneSetup onClose={() => { close(); if (!isDemo()) ib('load').then(d => { box.srv = d; setSrv(d); }).catch(() => {}); }} />}
     {open === 'mac' && <MacSetup onClose={close} />}</>;
+  const pops = <>
+    {open === 'targets' && <TargetsSheet s={s} onClose={close} />}
+    {open === 'return' && <ReturnSheet s={s} onClose={close} />}
+    {open === 'health' && <HealthSheet onClose={close} />}
+    {open === 'removed' && <RemovedSheet onClose={close} />}
+    {open === 'tpl' && <TemplatesSheet rows={tpl || []} reload={loadTpl} init={tplEd} onClose={close} />}
+    {open === 'sheets' && <SheetsImport onClose={close} />}
+    {open === 'import' && <ImportFile onClose={close} />}
+    {open === 'id4me' && <Id4meSheet onClose={close} />}
+    {open === 'calls' && <CallHistorySheet onClose={close} />}
+    {open === 'pw' && <PasswordSheet onClose={close} />}
+    {open === 'when' && <WhenSheet onClose={close} />}
+    {open === 'groups' && <GroupsSheet onClose={close} />}</>;
+  if (next) return <><NextSettings s={s} ready={isDemo() || !!ov} ad={ad} flip={flip} onGo={onGo} setOpen={setOpen} edit={x => { setTplEd(x); setOpen('tpl'); }} tpl={tpl} pend={pend} vote={vote} regen={regen} signOut={signOut} calls={ch ? (ch.connected ? 'From her Mac' : 'Not set up') : ''} intOn={onNow}
+    saved={v => setOv(o => ({ ...(o || {}), settings: { ...(o?.settings || s), ...v } }))} />{pops}{sheets}{askNode}</>;
   if (pg === 'int' && !narrow) return <><IntegrationsPage onBack={() => setPg('')} onPhone={() => setOpen('phone')} onMac={() => setOpen('mac')} leads={INT.leads} />{sheets}</>;
   return <div {...stylex.props(k.page)}>
     {pend && <div {...stylex.props(k.ver)}><span {...stylex.props(k.tile, k.accent)}><Icon name="trend" /></span><span {...stylex.props(k.grow)}><b>A better call order is ready</b><span {...stylex.props(k.dim, k.block)}>{weightsPlain(pend)}</span></span>
@@ -109,20 +127,9 @@ export function SettingsScreen({ onGo }: { onGo: (to: 'booked' | 'scheduled') =>
           <Row hue="grey" icon="users" label="Sign out" onClick={signOut} /></Sec>
       </div>
     </div>
-    {open === 'targets' && <TargetsSheet s={s} onClose={close} />}
-    {open === 'return' && <ReturnSheet s={s} onClose={close} />}
-    {open === 'health' && <HealthSheet onClose={close} />}
-    {open === 'removed' && <RemovedSheet onClose={close} />}
-    {open === 'tpl' && <TemplatesSheet rows={tpl || []} reload={loadTpl} onClose={close} />}
-    {open === 'sheets' && <SheetsImport onClose={close} />}
-    {open === 'import' && <ImportFile onClose={close} />}
-    {open === 'id4me' && <Id4meSheet onClose={close} />}
-    {open === 'calls' && <CallHistorySheet onClose={close} />}
-    {open === 'pw' && <PasswordSheet onClose={close} />}
+    {pops}
     {pg === 'int' && <PhonePage title="Integrations" label="Integrations" onBack={() => setPg('')}><IntegrationsPage bare onBack={() => setPg('')} onPhone={() => setOpen('phone')} onMac={() => setOpen('mac')} leads={INT.leads} /></PhonePage>}
     {sheets}
-    {open === 'when' && <WhenSheet onClose={close} />}
-    {open === 'groups' && <GroupsSheet onClose={close} />}
     {askNode}
   </div>;
 }
@@ -134,7 +141,7 @@ const DEMO_TPL = [{ id: 1, name: 'Appraisal confirmation', body: 'Hi {first_name
 const Field = ({ label, children }: { label: string; children: ReactNode }) => useInPop() ? <>{children}</> : <label {...stylex.props(k.field)}><span {...stylex.props(k.dim)}>{label}</span>{children}</label>;
 const Buttons = ({ left, right, onLeft, onRight, busy }: { left: string; right: string; onLeft: () => void; onRight: () => void; busy?: boolean }) =>
   <Foot {...stylex.props(k.pair)}><B k="no" type="button" {...stylex.props(k.btn, k.flex)} onClick={onLeft}>{left}</B><B k="go" type="button" disabled={busy} {...stylex.props(k.btn, k.btnBlue, k.flex)} onClick={onRight}>{right}</B></Foot>;
-async function saveSettings(values: Raw, msg: string) { try { if (!isDemo()) await send('settings', { values }); toast(msg); refreshCalls(); return true; } catch (e) { toast((e as Error).message); return false; } }
+export async function saveSettings(values: Raw, msg: string) { try { if (!isDemo()) await send('settings', { values }); if (msg) toast(msg); refreshCalls(); return true; } catch (e) { toast((e as Error).message); return false; } }
 
 function TargetsSheet({ s, onClose }: { s: Raw; onClose: () => void }) {
   const [start] = useState<Raw>(() => ({ daily_target: s.daily_target ?? 100, target_rate: s.target_rate ?? 3, seller_list_size: s.seller_list_size ?? '', landlord_list_size: s.landlord_list_size ?? '',
@@ -171,12 +178,10 @@ const FIX: Record<string, [string, string]> = { "Numbers on today's list not che
 const WRONG: Record<string, string> = { sold: 'Sold recently', on_market: 'For sale with another agent', dignam_listed: 'Already listed with Dignam', rented: 'Rented, another agency manages it', rented_dignam: 'Rented, Dignam manages it', recent_buyer: 'Only just bought', wrong_names: 'Names wrong or not a couple', wrong_reason: 'Reason is wrong', other: 'Something else' };
 const short = (a: string) => String(a || '').replace(/\s+/g, ' ').replace(/(\d)\/ /, '$1/').replace(/ Street\b/, ' St').replace(/ Road\b/, ' Rd').replace(/ Drive\b/, ' Dr').replace(/ Avenue\b/, ' Ave');
 type Need = { lvl: 'stop' | 'fix'; t: string; sub: string; n?: number | null; list?: string[] };
-function HealthSheet({ onClose }: { onClose: () => void }) {
-  const [h, setH] = useState<Raw | null>(() => readNow<Raw>('health')?.rows || null), [err, setErr] = useState(''), [openI, setOpenI] = useState(-1), [passOpen, setPassOpen] = useState(false);
-  useEffect(() => { (isDemo() ? Promise.resolve({ rows: { list_size: 1000, data_checked_on: new Date().toISOString().slice(0, 10), safeguards: [{ name: 'Do Not Call numbers taken off', ok: true }, { name: 'Recent sales taken off', ok: true }], data_checks: [{ name: 'Phone numbers that look wrong', level: 'info', n: 0 }], accuracy: [] } }) : cachedRead<Raw>('health', () => send('list_health', {})))
-    .then(r => setH(r.rows || {})).catch(e => { if (!readNow('health')) setErr((e as Error).message); }); }, []);
-  if (err || !h) return <Sheet title="List health" onClose={onClose}><span {...stylex.props(k.dim)}>{err || 'Checking…'}</span></Sheet>;
-  const c = (h.checks || [])[0], dc: Raw[] = h.data_checks || [], needs: Need[] = [];
+export const loadHealth = () => isDemo() ? Promise.resolve({ rows: { list_size: 1000, data_checked_on: new Date().toISOString().slice(0, 10), safeguards: [{ name: 'Do Not Call numbers taken off', ok: true }, { name: 'Recent sales taken off', ok: true }], data_checks: [{ name: 'Phone numbers that look wrong', level: 'info', n: 0 }], accuracy: [] } } as Raw) : cachedRead<Raw>('health', () => send('list_health', {}));
+// what needs her in the list's health, worst first; the row in Settings and the pop up both read it from here
+export function healthOf(h: Raw) {
+  const dc: Raw[] = h.data_checks || [], needs: Need[] = [];
   dc.filter(x => x.n > 0 && x.level !== 'info').forEach(x => { const [t, sub] = FIX[x.name] || [x.name, x.what || '']; needs.push({ lvl: x.level === 'stop' ? 'stop' : 'fix', t, sub, n: x.n, list: (x.sample || []).map((s: unknown) => typeof s === 'string' ? short(s) : null).filter(Boolean) }); });
   (h.safeguards || []).filter((g: Raw) => !g.ok && !/Do Not Call Register/i.test(g.name)).forEach((g: Raw) => needs.push({ lvl: 'fix', t: g.name, sub: g.what || '', n: g.n }));
   const br: Raw[] = h.breakers || [];
@@ -184,7 +189,14 @@ function HealthSheet({ onClose }: { onClose: () => void }) {
   const rep = (h.reports || []).filter((r: Raw) => r.reviewed === false);
   if (rep.length) needs.push({ lvl: 'fix', t: `${rep.length} problem${rep.length > 1 ? 's' : ''} you reported, not fixed yet`, sub: '', n: null, list: rep.map((r: Raw) => `${short(r.address)}: ${r.note || WRONG[r.kind] || r.kind}`) });
   needs.sort((a, b) => (a.lvl === 'stop' ? 0 : 1) - (b.lvl === 'stop' ? 0 : 1));
-  const stop = needs.some(x => x.lvl === 'stop'), passed = [...(h.safeguards || []).filter((g: Raw) => g.ok).map((g: Raw) => g.name), ...dc.filter(x => !x.n && x.level !== 'info').map(x => x.name)];
+  return { needs, stop: needs.some(x => x.lvl === 'stop'), dc }; }
+function HealthSheet({ onClose }: { onClose: () => void }) {
+  const [h, setH] = useState<Raw | null>(() => readNow<Raw>('health')?.rows || null), [err, setErr] = useState(''), [openI, setOpenI] = useState(-1), [passOpen, setPassOpen] = useState(false);
+  useEffect(() => { loadHealth()
+    .then(r => setH(r.rows || {})).catch(e => { if (!readNow('health')) setErr((e as Error).message); }); }, []);
+  if (err || !h) return <Sheet title="List health" onClose={onClose}><span {...stylex.props(k.dim)}>{err || 'Checking…'}</span></Sheet>;
+  const c = (h.checks || [])[0], { needs, stop, dc } = healthOf(h);
+  const passed = [...(h.safeguards || []).filter((g: Raw) => g.ok).map((g: Raw) => g.name), ...dc.filter(x => !x.n && x.level !== 'info').map(x => x.name)];
   const head = stop ? 'Not safe to call yet' : needs.length ? `${needs.length} thing${needs.length > 1 ? 's' : ''} to look at` : "Today's list is safe to call";
   const sub = [h.list_size != null ? `${Number(h.list_size).toLocaleString()} people on the list` : '', c && c.removed ? `${c.removed} taken off this morning` : '', h.data_checked_on ? `checked ${dayMon(h.data_checked_on)}` : ''].filter(Boolean).join(', ');
   const wk: Raw[] = (h.accuracy || []).filter((w: Raw) => w.called > 0).slice(0, 6).reverse();
@@ -216,22 +228,25 @@ function RemovedSheet({ onClose }: { onClose: () => void }) {
 
 // Message templates (js/32): a short list, each opens on its own; fill ins drop in at the cursor
 const WHEN = [['now', 'Send now'], ['tomorrow_8am', 'Tomorrow 8am'], ['1w', 'Next week']];
+export const niceText = (b: string) => String(b || '').replace(/\{(\w+)\}/g, (m, key) => (FILL.find(x => x[0] === key) || [, m])[1] as string);
+export const whenSent = (key: string) => (WHEN.find(w => w[0] === key) || WHEN[0])[1];
 const FILL = [['first_name', 'First name'], ['address', 'Address'], ['street', 'Street'], ['suburb', 'Suburb'], ['appt_date', 'Appraisal date'], ['callback_date', 'Call back date']];
-function TemplatesSheet({ rows, reload, onClose }: { rows: Raw[]; reload: () => Promise<void>; onClose: () => void }) {
-  const [ed, setEd] = useState<Raw | null>(null), [askNode, ask] = useAsk(), ta = useRef<HTMLTextAreaElement>(null);
-  const when = (key: string) => (WHEN.find(w => w[0] === key) || WHEN[0])[1];
-  const nice = (b: string) => String(b || '').replace(/\{(\w+)\}/g, (m, key) => (FILL.find(x => x[0] === key) || [, m])[1] as string);
+// init: opened straight on one message (the new Settings lists them itself), so Back and saving close it
+function TemplatesSheet({ rows, reload, onClose, init }: { init?: Raw; rows: Raw[]; reload: () => Promise<void>; onClose: () => void }) {
+  const [ed, setEd0] = useState<Raw | null>(init || null), setEd = (v: Raw | null) => v || !init ? setEd0(v) : onClose(), [askNode, ask] = useAsk(), ta = useRef<HTMLTextAreaElement>(null);
+  const when = whenSent;
+  const nice = niceText;
   const save = async () => { try { if (!isDemo()) await send('save_template', { id: ed!.id || null, name: ed!.name, body: ed!.body, default_delay: ed!.default_delay }); } catch (e) { return toast((e as Error).message); }
-    toast(ed!.id ? 'Template saved' : 'Template added'); await reload(); setEd(null); };
-  const del = async () => { if (!(await ask('Delete this template?', 'Delete'))) return; try { if (!isDemo()) await send('delete_template', { id: ed!.id }); } catch (e) { return toast((e as Error).message); } await reload(); setEd(null); };
+    toast(init ? 'Message saved' : ed!.id ? 'Template saved' : 'Template added'); await reload(); setEd(null); };
+  const del = async () => { if (!(await ask(init ? 'Delete this message?' : 'Delete this template?', 'Delete'))) return; try { if (!isDemo()) await send('delete_template', { id: ed!.id }); } catch (e) { return toast((e as Error).message); } await reload(); setEd(null); };
   const ins = (txt: string) => { const el = ta.current, v = ed!.body || '', a = el?.selectionStart ?? v.length, b = el?.selectionEnd ?? a; setEd({ ...ed, body: v.slice(0, a) + txt + v.slice(b) });
     requestAnimationFrame(() => { if (el) { el.focus(); el.selectionStart = el.selectionEnd = a + txt.length; } }); };
-  if (ed) return <Sheet title={ed.id ? 'Edit template' : 'New template'} onClose={onClose} onBack={() => setEd(null)}>
+  if (ed) return <Sheet title={init ? ed.id ? 'Edit message' : 'New message' : ed.id ? 'Edit template' : 'New template'} onClose={onClose} onBack={init ? undefined : () => setEd(null)}>
     <In {...stylex.props(k.in)} placeholder="Name" aria-label="Name" autoComplete="off" value={ed.name} onChange={e => setEd({ ...ed, name: e.target.value })} />
     <Area ref={ta} {...stylex.props(k.in, k.ta)} placeholder="Message" aria-label="Message" value={ed.body} onChange={e => setEd({ ...ed, body: e.target.value })} />
     <Bit c="np-s np-wr" {...stylex.props(k.fills)} aria-label="Add a fill in">{FILL.map(([key, l]) => <button key={key} type="button" {...stylex.props(k.chip)} onMouseDown={e => e.preventDefault()} onClick={() => ins(`{${key}}`)}><Icon name="plus" px={14} />{l}</button>)}</Bit>
     <Bit c="np-s" role="radiogroup" aria-label="Sends" {...stylex.props(k.pair)}>{WHEN.map(([key, l]) => <button key={key} type="button" role="radio" aria-checked={ed.default_delay === key} {...stylex.props(k.btn, k.flex, ed.default_delay === key && k.btnBlue)} onClick={() => setEd({ ...ed, default_delay: key })}>{l}</button>)}</Bit>
-    <Foot {...stylex.props(k.pair)}>{ed.id ? <B k="del" type="button" {...stylex.props(k.btn, k.btnRed, k.flex)} onClick={del}>Delete</B> : null}<B k="no" type="button" {...stylex.props(k.btn, k.flex)} onClick={() => setEd(null)}>Back</B><B k="go" type="button" {...stylex.props(k.btn, k.btnBlue, k.flex)} onClick={save}>{ed.id ? 'Save' : 'Add template'}</B></Foot>
+    <Foot {...stylex.props(k.pair)}>{ed.id ? <B k="del" type="button" {...stylex.props(k.btn, k.btnRed, k.flex)} onClick={del}>Delete</B> : null}<B k="no" type="button" {...stylex.props(k.btn, k.flex)} onClick={() => setEd(null)}>{init ? 'Cancel' : 'Back'}</B><B k="go" type="button" {...stylex.props(k.btn, k.btnBlue, k.flex)} onClick={save}>{ed.id ? 'Save' : init ? 'Add' : 'Add template'}</B></Foot>
     {askNode}</Sheet>;
   return <Sheet title="Message templates" onClose={onClose}>
     <div {...stylex.props(k.list)}>{rows.map(t => <B k="row" key={t.id} {...stylex.props(k.row)} onClick={() => setEd({ ...t })}><span {...stylex.props(k.grow, k.min)}><b {...stylex.props(k.block, k.ell)}>{t.name || 'Untitled'}</b><span {...stylex.props(k.dim, k.block, k.ell)}>{nice(t.body) || 'No message yet'}</span></span>

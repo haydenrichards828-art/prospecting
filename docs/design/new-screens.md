@@ -137,3 +137,9 @@ No page wide `:has()` in the css: Safari rechecks the page on every key.
 - A workflow still runs underneath. Its steps are tasks like any other and come up when it's their turn; the workflow is one press away at the top of the task. Steps that are still waiting don't show.
 - Pressing a task opens the task, not the workflow. Whose tasks is one word in the top bar (`tasks/who.tsx`), with Hand these over in the same menu. Done is folded at the bottom.
 - A date is a plain word, red once it has gone.
+
+## Settings (29 Dec 2026)
+- Five groups on the left (Calls, List, Texts, Connections, App), each with one quiet line saying what it's set to. The group is on the right and is changed right there. No tiles, no coloured icons, no scrolling at 1200 by 675.
+- A number saves when you leave its box, with Undo. A blank or a word goes back to what it was and is never sent. Nothing can be typed until the real settings are in.
+- A pop up only for a job with steps: an import, a message, the password, list health.
+- `node tools/with_server.js node tools/settings_next.js` checks every one of them sends the right thing.

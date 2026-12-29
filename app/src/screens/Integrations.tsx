@@ -11,6 +11,7 @@ import { INT, intDo, intLoad, onInt } from '../integrations';
 import { box } from '../messages/store';
 import { pipeNow, loadPipe } from '../pipe';
 import { k as sk, Sec } from './Settings';
+import { isNext } from '../next/look';
 
 type Hue = 'later' | 'bad' | 'win' | 'accent' | 'lead' | 'done' | 'grey' | 'warn';
 const ago = (t?: string | null) => { if (!t) return 'Never'; const m = Math.round((Date.now() - Date.parse(t)) / 60e3); return m < 2 ? 'Just now' : m < 60 ? m + ' min ago' : m < 60 * 36 ? Math.round(m / 60) + (Math.round(m / 60) === 1 ? ' hour ago' : ' hours ago') : Math.round(m / 1440) + ' days ago'; };
@@ -18,6 +19,7 @@ const copy = async (v: string, set?: (s: string) => void) => { try { await navig
 const run = async (f: () => Promise<unknown>, set: (b: boolean) => void) => { set(true); try { await f(); } catch (e) { toast((e as Error).message); } finally { set(false); } };
 
 function IntRow({ hue, icon, label, value, on, onFlip, onClick }: { hue: Hue; icon: string; label: string; value?: string; on?: boolean; onFlip?: () => void; onClick: () => void }) {
+  if (isNext()) return <div className="se-r se-i"><button onClick={onClick}><b>{label}</b><span>{value}</span>{!onFlip && <Icon name="chev" px={16} />}</button>{onFlip && <button role="switch" aria-checked={!!on} aria-label={label} onClick={onFlip}><i className="np-sw" /></button>}</div>;
   return <div {...stylex.props(s.pair)}><button {...stylex.props(sk.row, s.grow, s.fit)} onClick={onClick}><span {...stylex.props(sk.tile, sk[hue])}><Icon name={icon} /></span><b {...stylex.props(sk.label)}>{label}</b><span {...stylex.props(sk.val)}>{value}<Icon name="chev" /></span></button>
     {onFlip && <button {...stylex.props(s.flip)} role="switch" aria-checked={!!on} aria-label={label} onClick={onFlip}><span {...stylex.props(sk.sw, on && sk.swOn)}><i {...stylex.props(sk.knob, on && sk.knobOn)} /></span></button>}</div>; }
 
@@ -29,7 +31,7 @@ export function IntegrationsPage({ onBack, onPhone, onMac, leads, bare }: { bare
   const flip = async (kind: string, on: boolean) => { try { if (kind === 'workmail') { await intDo('off', { kind }); try { localStorage.removeItem('workmail41'); } catch { /* private */ } return toast('Work email removed'); }
     await intDo(on ? 'on' : 'off', { kind }); if (on) setOpen(kind as Open); else toast(kind === 'calendar' ? 'Calendar turned off' : 'Website enquiries turned off'); } catch (e) { toast((e as Error).message); } };
   const close = () => setOpen('');
-  return <div {...stylex.props(sk.page)}>
+  return <div {...(isNext() ? {} : stylex.props(sk.page))}>
     {!bare && <div {...stylex.props(s.head)}><b {...stylex.props(s.h)}><Back onClick={onBack} label="Back to Settings">Integrations</Back></b></div>}
     {x.error ? <div {...stylex.props(s.err)}><b>Couldn't load integrations</b><span {...stylex.props(sk.dim)}>{x.error}</span><PB k="go" {...stylex.props(sk.btn, sk.btnBlue)} onClick={() => intLoad()}>Try again</PB></div>
       : !INT.x ? <div {...stylex.props(s.err)}><span {...stylex.props(sk.dim)}>Loading</span></div> : <>
