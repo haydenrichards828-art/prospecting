@@ -21,7 +21,7 @@ const SB = /hywtghpfhhvbygunokca\.supabase\.co/;
       if (k === 'title') await p.fill(old ? '#tt43' : 'textarea[aria-label=Message]', v);
       else if (k === 'detail') { if (old) await p.fill('#wh43', v); else await p.fill('textarea[aria-label=Message]', await p.inputValue('textarea[aria-label=Message]') + '\n\n' + v); }
       else if (k === 'chip' && !old && v[0] === 'How urgent') continue;
-      else if (k === 'chip') { if (!old && v[0] !== 'Where') await p.click(`[role=radio]:text-is("${v[1]}")`); else { await p.click(`button[aria-label^="${v[0]}:"]`); await p.waitForTimeout(300); await p.click(old ? `#mn43 button:has-text("${v[1]}")` : `[role=menu] :is(button,[role^=menuitem]):has-text("${v[1]}")`); } }
+      else if (k === 'chip') { if (!old) await p.click(`[role=radio]:has-text("${v[1]}")`); else { await p.click(`button[aria-label^="${v[0]}:"]`); await p.waitForTimeout(300); await p.click(old ? `#mn43 button:has-text("${v[1]}")` : `[role=menu] :is(button,[role^=menuitem]):has-text("${v[1]}")`); } }
       else if (k === 'send') await p.click(old ? '#sd43' : 'button:text-is("Send")');
       await p.waitForTimeout(500); }
     await p.waitForTimeout(800); await c.close(); return sent; }

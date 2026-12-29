@@ -13,6 +13,7 @@ import { sup, isNew, markSeen } from './send';
 
 const KINDS: [string, string, string][] = [['problem', 'Problem', 'What went wrong?'], ['idea', 'Idea', "What's your idea?"], ['question', 'Question', 'What do you want to know?']];
 const WHERE = ['Calls', 'Pipeline', 'Leads', 'Appraisals', 'Listings', 'Stock', 'Card drops', 'Tasks', 'Stats', 'Settings', 'Something else'];
+const PIC: Record<string, string> = { Calls: 'calls', Pipeline: 'pipeline', Leads: 'leads', Appraisals: 'appraisals', Listings: 'listings', Stock: 'stock', 'Card drops': 'drops', Tasks: 'tasks', Stats: 'stats', Settings: 'settings' };   // tools/where_pics.js
 const SAY: Record<string, string> = { new: 'Opened again', seen: 'Being looked at', fixed: 'Fixed', closed: 'Closed' };
 const TZ = 'Australia/Sydney', day = (t: string) => new Date(t).toLocaleDateString('en-AU', { timeZone: TZ });
 const clock = (t: string) => new Date(t).toLocaleTimeString('en-AU', { hour: 'numeric', minute: '2-digit', timeZone: TZ });
@@ -77,17 +78,21 @@ export function Messages({ from, device, version }: { from: string; device: stri
     catch (e) { setWait(null); if (!drafts.get(k)?.text) setD(was, k); toast((e as Error).message + '. Your words are kept, try again.'); }
     setBusy(false); };
 
-  const k = KINDS.find(x => x[0] === kind)!, fresh = <><div className="nk-o" role="radiogroup" aria-label="What is it">{KINDS.map(([v, l]) => <button key={v} role="radio" aria-checked={kind === v} onClick={() => setKind(v)}><Icon name={v === 'problem' ? 'warn' : v === 'idea' ? 'star' : 'help'} px={18} solid={kind === v} />{l}</button>)}</div>
-    <button className="nk-q" aria-haspopup="menu" aria-label={`Where: ${screen || from}`} onClick={e => setAt(e.currentTarget)}>{screen || from}<Icon name="down" px={16} /></button>
-    {at && <Menu at={at} items={WHERE.map(w => ({ v: w, label: w, on: (screen || from) === w }))} onPick={v => { setScreen(v); setAt(null); }} onClose={() => setAt(null)} />}</>;
+  const where = screen || from, kinds = <div className="nk-o" role="radiogroup" aria-label="What is it">{KINDS.map(([v, l]) => <button key={v} role="radio" aria-checked={kind === v} onClick={() => setKind(v)}><i>{[false, true].map(on => <Icon key={String(on)} name={v === 'problem' ? 'warn' : v === 'idea' ? 'star' : 'help'} px={18} solid={on} />)}</i>{l}</button>)}</div>;
+  // a phone picks the screen from a menu; a computer has room to show them, so it's a picture you press (29 Dec)
+  const fresh = <>{kinds}<button className="nk-q" aria-haspopup="menu" aria-label={`Where: ${where}`} onClick={e => setAt(e.currentTarget)}>{where}<Icon name="down" px={16} /></button>
+    {at && <Menu at={at} items={WHERE.map(w => ({ v: w, label: w, on: where === w }))} onPick={v => { setScreen(v); setAt(null); }} onClose={() => setAt(null)} />}</>;
+  // every heading is there already, one on top of the other, so changing what it is fades from one to the next
+  const head = <h2 className="nk-hd">{KINDS.map(x => <span key={x[0]} data-on={x[0] === kind ? '' : undefined} aria-hidden={x[0] !== kind}>{x[2]}</span>)}</h2>;
+  const pics10 = <div className="nk-h" role="radiogroup" aria-label="Which screen">{Object.entries(PIC).map(([w, f]) => <button key={w} role="radio" aria-checked={where === w} onClick={() => setScreen(where === w ? 'Something else' : w)}><img src={`../media/where/${f}.webp?v=1`} alt="" decoding="async" /><span>{w}</span></button>)}</div>;
   const list = <><button className="nk-new" aria-current={id === 0 ? 'true' : undefined} onClick={() => setId(0)}><Icon name="plus" px={18} />New message</button>
     <div className="nk-r">{rows?.map(r => <button key={r.id} aria-current={id === r.id ? 'true' : undefined} data-new={isNew(r) ? '' : undefined} onClick={() => setId(r.id)}><b>{first(r.what)}</b><span>{line(r)}<time>{brief(newest(r))}</time></span></button>)}</div></>;
-  const box = <Box key={id || 0} {...{ d, setD, take, send, busy }} label={id ? 'Write a message' : 'Write it like a text'} big={!id}>{!id && !narrow && fresh}</Box>;
+  const box = <Box key={id || 0} {...{ d, setD, take, send, busy }} label={id ? 'Write a message' : 'Write it like a text'} big={!id}>{!id && !narrow && kinds}</Box>;
   if (narrow) return <div className="nk nk-ph">{list}
     {id != null && <PhonePage label={id ? 'Conversation' : 'New message'} title={cur ? `${(KINDS.find(x => x[0] === cur.kind) || KINDS[0])[1]}, ${cur.screen || 'Prospect'}` : 'New message'} onBack={() => setId(null)} foot={<div className="n nk-f" data-new={id ? undefined : ''}>{!id && <div className="nk-g">{fresh}</div>}{box}</div>}>
-      <div className="n nk-pg" ref={pane}>{shown ? <Talk r={shown} end={end} /> : !id && <h2>{k[2]}</h2>}</div></PhonePage>}</div>;
-  return <div className="nk"><aside>{list}</aside>
+      <div className="n nk-pg" ref={pane}>{shown ? <Talk r={shown} end={end} /> : !id && head}</div></PhonePage>}</div>;
+  return <div className="nk">{!!rows?.length && <aside>{list}</aside>}
     <section data-over={over ? '' : undefined} onDragOver={e => { e.preventDefault(); setOver(true); }} onDragLeave={e => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setOver(false); }} onDrop={e => { e.preventDefault(); setOver(false); take(e.dataTransfer.files[0]); }}>
       {shown ? <><header><b>{(KINDS.find(x => x[0] === shown.kind) || KINDS[0])[1]}</b><span>{shown.screen}</span></header><div className="nk-v" ref={pane}><Talk r={shown} end={end} /></div>{box}</>
-        : id ? null : <div className="nk-c"><h2>{k[2]}</h2>{box}</div>}</section></div>;
+        : id ? null : <div className="nk-c">{head}{box}<h3>Which screen?</h3>{pics10}</div>}</section></div>;
 }
