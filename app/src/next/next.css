@@ -364,3 +364,6 @@
   .n-wb > div { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 2px 0 10px; } .n-wb b { font-weight: 600; } .n-wb span { flex: none; color: var(--p-text3); } .n-wb p { display: flex; gap: 2px; margin: 0; } [data-over] > .n-wb { margin: 0 -16px -8px; padding: 10px 16px 8px; background: var(--p-bg); }
   [data-solo] .maplibregl-ctrl-bottom-right { bottom: 56px; } [data-solo]:has(.n-wb) .maplibregl-ctrl-bottom-right { bottom: 108px; } [data-solo][data-full] .maplibregl-ctrl-bottom-right { margin-bottom: env(safe-area-inset-bottom); }
 }
+/* phones, calmer (30 Dec): only the name, the number, the open tab and the history's headings are bold; the reason to call is by the name */
+.n-why1 { display: flex; align-items: center; gap: 8px; margin-top: 2px; line-height: 22px; color: var(--p-text1); } .n-why1 i { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--p-winText); }
+@media (max-width: 700px) { .n-pp .n-acts .n-q, .n-prm, .n-pf .n-res button { font-weight: 500; } }

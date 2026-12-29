@@ -91,9 +91,9 @@ function WidePage({ side, head, asks, body, note, results, info, k, flush, swap 
   return <div className="n n-page" data-person="" data-swap={swap ? '' : undefined} data-peek={page === 2 && bar.peek ? '' : undefined} data-side={!narrow && (bar.menu || (side && bar.side)) ? '' : undefined}>{!narrow && (side || <nav className="n-side" />)}
     <div className="n-mid" data-flush={flush ? '' : undefined}>{head}<div ref={hist} className="n-hist" data-flush={flush ? '' : undefined}>{asks}{body}</div>{note}</div>{info}{results}</div>; }
 // name, address, the number, and the few buttons beside it
-export function Head({ wrap, name, onName, addr, full, also, children, chips }: { wrap?: boolean; name: ReactNode; onName?: () => void; addr: string; full: string; also?: ReactNode; children: ReactNode; chips?: ReactNode }) {
+export function Head({ wrap, name, onName, addr, full, also, children, chips, reason }: { reason?: string; wrap?: boolean; name: ReactNode; onName?: () => void; addr: string; full: string; also?: ReactNode; children: ReactNode; chips?: ReactNode }) {
   return <div className="n-bar"><div className="n-nm"><h1>{onName ? <button data-hit="" data-tip="Edit names and numbers" onClick={onName}>{name}</button> : name}</h1>
-      {addr && <button data-hit="" className="n-ad" aria-label={`Copy ${full}`} data-tip="Copy the address" onClick={() => copyAddr(full)}>{addr}<Icon name="copy" px={14} /></button>}{also && <div className="n-also">{also}</div>}</div>
+      {addr && <button data-hit="" className="n-ad" aria-label={`Copy ${full}`} data-tip="Copy the address" onClick={() => copyAddr(full)}>{addr}<Icon name="copy" px={14} /></button>}{also && <div className="n-also">{also}</div>}{reason && <div className="n-why1"><i />{reason}</div>}</div>
     <div className="n-acts" data-wrap={wrap ? '' : undefined}>{children}</div>{chips && <div ref={flow} className="n-chips">{chips}</div>}</div>; }
 // whose number is whose, as initials, only with two of them: the home knows (first and second owner); if not, two names with two
 // numbers go in order. Nothing is shown when it isn't known.
