@@ -27,9 +27,11 @@ const PEEK = 'linear(0, .004 1%, .019 2.4%, .044 3.8%, .084 5.5%, .163 8.3%, .35
 const PARTS: Record<string, [string, string][]> = {
   copy: [['M9 9h10v10H9zM5 15V5h10', 'cp'], ['M5 12l5 5 9-10', 'ok']],
 };
-export function Icon({ name, px = 16 }: { name: string; px?: number }) {
-  const parts = PARTS[name];
-  return <svg width={px} height={px} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" data-ic={name}>
+// solid: filled in, for the page you're on. Shapes with an inside fill; the ones that are only lines get thicker
+const SHAPES = new Set(['phone', 'board', 'house', 'msg', 'more', 'drop', 'pin']);
+export function Icon({ name, px = 16, solid }: { name: string; px?: number; solid?: boolean }) {
+  const parts = PARTS[name], fill = solid && SHAPES.has(name);
+  return <svg width={px} height={px} viewBox="0 0 24 24" fill={fill ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth={solid && !fill ? 3 : 1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" data-ic={name}>
     {parts ? parts.map(([d, k]) => <path key={k} d={d} className={'ic-' + k} pathLength={k === 'ok' ? 1 : undefined} />) : <path d={ICONS[name] || ''} />}</svg>;
 }
 
@@ -89,11 +91,11 @@ const f = stylex.create({
   flyHead: { display: 'flex', alignItems: 'center', height: box.row, paddingInline: space.s4, fontSize: size.sm, fontWeight: 600, color: color.text2 },
   flyItem: { display: 'flex', alignItems: 'center', gap: space.s4, height: box.row, paddingInline: space.s4, borderWidth: 0, backgroundColor: { default: 'transparent', ':hover': color.raised2 }, color: color.text1, fontFamily: 'inherit', fontSize: size.md, fontWeight: 500, cursor: 'pointer', textAlign: 'left', outline: { default: 'none', ':focus-visible': `2px solid ${color.accent}` }, outlineOffset: '-2px' },
   flyIc: { display: 'flex', flexShrink: 0, color: color.text3 },
-  flyOn: { backgroundColor: { default: color.accentSoft, ':hover': color.accentSoft }, color: color.accentText },
+  flyOn: { color: color.accentText, fontWeight: 600 },
   flyIcOn: { color: color.accentText },
   navCount: { position: 'absolute', top: '8px', right: '8px', transition: { default: 'none', [MOVE]: `top 320ms ${FOLD_SIDE}, right 320ms ${FOLD_SIDE}` }, minWidth: '16px', height: '16px', paddingInline: '4px', borderRadius: '8px', boxSizing: 'border-box', display: 'grid', placeItems: 'center', backgroundColor: color.bad, color: color.onColour, fontSize: '10px', fontWeight: 600, lineHeight: 1, flexShrink: 0 },
   navCountMini: { top: '2px', right: '-3px', minWidth: '14px', height: '14px', fontSize: '9px', paddingInline: '3px', borderRadius: '7px' },   // sub item words line up with their parent's words (icon 16 + gap 12 + padding 8)
-  navOn: { backgroundColor: { default: color.accent, ':hover': color.accent }, color: color.onColour },   /* picked page: the same blue as the main buttons (Hayden, 14 Dec: purple, make it blue) */
+  navOn: { color: { default: color.accentText, ':hover': color.accentText }, fontWeight: 600 },   /* the page you're on: its icon filled in blue, no box, the same as the phone's tabs (Hayden, 29 Dec) */
   grow: { flexGrow: 1, minWidth: 0 },
   navLab: { flexGrow: 1, minWidth: 0, overflow: 'hidden', whiteSpace: 'nowrap', transition: 'opacity 160ms ease-out 40ms, visibility 0s' },
   labOff: { opacity: 0, visibility: 'hidden', pointerEvents: 'none', transition: 'opacity 90ms ease-out, visibility 0s 90ms' },   // still there, so it can fade; hidden from a screen reader and the keyboard
@@ -122,9 +124,9 @@ const f = stylex.create({
   cancel: { height: '44px', paddingInline: space.s4, borderWidth: 0, backgroundColor: 'transparent', color: color.accentText, fontFamily: 'inherit', fontSize: size.md, fontWeight: 600, cursor: 'pointer', flexShrink: 0 },
   tabs: { display: 'flex', flexShrink: 0, backgroundColor: color.side, borderTopWidth: '1px', borderTopStyle: 'solid', borderTopColor: color.line, paddingBottom: 'env(safe-area-inset-bottom)', paddingInline: space.s2 },
   tab: { flex: '1 1 0', minWidth: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '3px', height: '54px', padding: 0, borderWidth: 0, backgroundColor: 'transparent', color: color.text3, fontFamily: 'inherit', fontSize: size.xs, fontWeight: 500, cursor: 'pointer' },
-  tabOn: { color: color.text1, fontWeight: 600 },
+  tabOn: { color: color.accentText, fontWeight: 600 },
   tabIc: { position: 'relative', width: '48px', height: '26px', display: 'grid', placeItems: 'center' },
-  tabIcOn: { color: color.text1 },
+  tabIcOn: { color: color.accentText },
   tabN: { position: 'absolute', top: '-3px', left: 'calc(50% + 6px)', minWidth: '17px', height: '17px', paddingInline: '4px', boxSizing: 'border-box', borderRadius: '8px', display: 'grid', placeItems: 'center', backgroundColor: color.late, color: color.onColour, fontSize: '11px', fontWeight: 600, lineHeight: 1 },
   more: { display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0,1fr))', gap: '2px' },
   mrow: { display: 'flex', alignItems: 'center', gap: space.s4, height: '48px', flexShrink: 0, paddingInline: space.s5, borderWidth: 0, backgroundColor: 'transparent', color: color.text2, fontFamily: 'inherit', fontSize: size.sm, fontWeight: 600, textAlign: 'left', cursor: 'pointer' },
@@ -178,7 +180,7 @@ export function Frame({ side, title, children, panel, actions, sub, onBack, onAd
 }
 // the tabs along the bottom on a phone, and More with everything else as a grid of tiles
 export const BottomTabs = ({ items }: { items: { icon: string; label: string; on?: boolean; count?: number; onClick: () => void }[] }) =>
-  <nav {...stylex.props(f.tabs)} data-kb-hide="" aria-label="Pages">{items.map(x => <button key={x.label} {...stylex.props(f.tab, x.on && f.tabOn)} aria-current={x.on ? 'page' : undefined} onClick={x.onClick}><span {...stylex.props(f.tabIc, x.on && f.tabIcOn)}><Icon name={x.icon} px={20} />{x.count != null && <Count still n={x.count} xs={f.tabN} label={`${x.count} need you`} />}</span><span>{x.label}</span></button>)}</nav>;
+  <nav {...stylex.props(f.tabs)} data-kb-hide="" aria-label="Pages">{items.map(x => <button key={x.label} {...stylex.props(f.tab, x.on && f.tabOn)} aria-current={x.on ? 'page' : undefined} onClick={x.onClick}><span {...stylex.props(f.tabIc, x.on && f.tabIcOn)}><Icon name={x.icon} px={20} solid={x.on} />{x.count != null && <Count still n={x.count} xs={f.tabN} label={`${x.count} need you`} />}</span><span>{x.label}</span></button>)}</nav>;
 export function MoreSheet({ items, onClose }: { items: { icon: string; label: string; on?: boolean; onClick: () => void }[]; onClose: () => void }) {
   const big = items.slice(0, 6), rest = items.slice(6);
   return <Sheet title="More" onClose={onClose}><div {...stylex.props(f.more)}>{big.map(x => <button key={x.label} {...stylex.props(f.mt, x.on && f.mtOn)} onClick={() => { onClose(); x.onClick(); }}><span {...stylex.props(f.mtIc, x.on && f.mtIcOn)}><Icon name={x.icon} px={22} /></span><span>{x.label}</span></button>)}</div>
@@ -202,7 +204,7 @@ export const MiniToggle = () => { const { mini, real, setMini } = useContext(Min
 // Listings must still be one move away)
 export const NavItem = ({ icon, label, on, sub, onClick, shut, onToggle, count, fly, kidOn, onMini }: { icon?: string; kidOn?: boolean; onMini?: () => void; label: string; on?: boolean; sub?: boolean; onClick?: () => void; shut?: boolean; onToggle?: () => void; count?: number; fly?: { icon?: string; label: string; on?: boolean; onClick: () => void }[] }) => {
   const { mini } = useContext(Mini); if (mini && sub) return null;
-  const btn = <NavBtn icon={icon} label={label} on={on || (mini && (kidOn || !!fly?.some(x => x.on)))} sub={sub} onClick={mini && onMini ? onMini : onClick} shut={shut} onToggle={onToggle} count={count} mini={mini} tip={!(mini && fly)} />;
+  const btn = <NavBtn icon={icon} label={label} on={on || kidOn || (mini && (kidOn || !!fly?.some(x => x.on)))} sub={sub} onClick={mini && onMini ? onMini : onClick} shut={shut} onToggle={onToggle} count={count} mini={mini} tip={!(mini && fly)} />;
   if (!fly) return btn;
   // the safe triangle (base.css .fly::before) runs from the pointer to the sub pages, so it follows the pointer over the parent
   const aim = (e: RPointerEvent<HTMLDivElement>) => { const fl = e.currentTarget.lastElementChild as HTMLElement | null; if (!fl || fl.contains(e.target as Node)) return;
@@ -215,11 +217,11 @@ export const NavItem = ({ icon, label, on, sub, onClick, shut, onToggle, count, 
   const left = (e: React.FocusEvent<HTMLDivElement>) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) e.currentTarget.removeAttribute('data-kb'); };
   return <div {...withClass(stylex.props(f.flyWrap), "flyp")} onPointerMove={aim} onKeyDown={into} onBlur={left} onPointerLeave={e => e.currentTarget.removeAttribute('data-shut')}>{btn}{mini && <div role="menu" aria-label={label} {...withClass(stylex.props(f.fly), "fly")}>
     <div {...stylex.props(f.flyHead)}>{label}</div>
-    {fly.map(x => <button key={x.label} role="menuitem" aria-current={x.on ? 'page' : undefined} {...stylex.props(f.flyItem, x.on && f.flyOn)} onClick={e => { e.currentTarget.blur(); e.currentTarget.closest('.flyp')?.setAttribute('data-shut', ''); x.onClick(); }}>{x.icon && <i {...stylex.props(f.flyIc, x.on && f.flyIcOn)}><Icon name={x.icon} /></i>}<span {...stylex.props(f.navLab)}>{x.label}</span></button>)}</div>}</div>; };
+    {fly.map(x => <button key={x.label} role="menuitem" aria-current={x.on ? 'page' : undefined} {...stylex.props(f.flyItem, x.on && f.flyOn)} onClick={e => { e.currentTarget.blur(); e.currentTarget.closest('.flyp')?.setAttribute('data-shut', ''); x.onClick(); }}>{x.icon && <i {...stylex.props(f.flyIc, x.on && f.flyIcOn)}><Icon name={x.icon} solid={x.on} /></i>}<span {...stylex.props(f.navLab)}>{x.label}</span></button>)}</div>}</div>; };
 const withClass = (p: { className?: string }, c: string) => ({ ...p, className: ((p.className || '') + ' ' + c).trim() });   // stylex's className would replace a plain one
 const NavBtn = ({ icon, label, on, sub, onClick, shut, onToggle, count, mini, tip = true }: { icon?: string; label: string; on?: boolean; sub?: boolean; onClick?: () => void; shut?: boolean; onToggle?: () => void; count?: number; mini: boolean; tip?: boolean }) => {
   return <button {...stylex.props(f.nav, sub && f.navSub, on && f.navOn)} onClick={onClick} aria-current={on ? 'page' : undefined} aria-label={mini ? label : undefined} data-tip={mini && tip ? label : undefined} data-tip-side="right" data-tip-slow="">
-    {icon && <i {...stylex.props(f.navIc)}><Icon name={icon} /></i>}<span {...stylex.props(f.navLab, mini && f.labOff)}>{label}</span>
+    {icon && <i {...stylex.props(f.navIc)}><Icon name={icon} solid={on} /></i>}<span {...stylex.props(f.navLab, mini && f.labOff)}>{label}</span>
     {count != null && <Count still n={count} xs={[f.navCount, mini && f.navCountMini]} label={`${count} need you`} />}
     {onToggle && <span role="button" tabIndex={mini ? -1 : 0} aria-label={shut ? `Show ${label} pages` : `Hide ${label} pages`} aria-expanded={!shut} {...stylex.props(f.chevBtn, shut && f.chevShut, mini && f.labOff)}
       onClick={e => { e.stopPropagation(); onToggle(); }} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); onToggle(); } }}><Icon name="down" px={14} /></span>}</button>; };
