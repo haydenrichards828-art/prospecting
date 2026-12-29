@@ -1,3 +1,4 @@
+import { framed } from './ui/framed';   // first: it has to run before anything reads what's remembered
 import './base.css';
 import { createRoot } from 'react-dom/client';
 import App from './App';
@@ -11,12 +12,12 @@ import { startUndo } from './undo';
 import { startVisit } from './ui/visit';
 applyTheme(PRESETS.cool);
 // the device copy is read first (at most about a third of a second), so every screen opens with its data already there
-hydrate().finally(() => { startTracking(); startTips(); startMotion(); startIconMotion(); startPhone(); startUndo(); startVisit(); createRoot(document.getElementById('root')!).render(<App />); checkSwitch(); });
+hydrate().finally(() => { if (!framed) startTracking(); startTips(); startMotion(); startIconMotion(); startPhone(); startUndo(); startVisit(); createRoot(document.getElementById('root')!).render(<App />); checkSwitch(); });
 
 // Updates (14 Dec, Hayden: an update meant a long white screen). sw.js downloads a new build in the background; once it
 // is all there the app swaps to it the next time it's out of view (another tab, the phone locked), so nobody waits and
 // nothing changes under someone mid task. A part of an older build that's gone from the server reloads to the new one.
-if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost') && !/demo=1/.test(location.search)) {
+if (!framed && 'serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost') && !/demo=1/.test(location.search)) {
   navigator.serviceWorker.register('../sw.js', { scope: '../' }).catch(() => {});
   // 25 Dec: a phone freezes the app when it's put away, so that swap could never happen and an old build stayed up all day.
   // Now it also swaps on coming back after 20 seconds away, or in the first ten seconds of opening if nothing's been tapped.

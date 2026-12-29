@@ -115,6 +115,15 @@ opens a page with no movement at all (docs/design/motion.md), and a phone is the
 tells you that swiping right will take you back. A page your finger has already dragged away isn't animated a second time.
 With reduced motion on, both just appear.
 
+## The Phone page
+
+29 Dec, Hayden: "I hate working on my phone so could you make a phone in the app". Phone in the computer's menu is the app itself
+in a phone sized frame: iPhone, a small one, a large one, with made up people or the real ones. In that frame the mouse is a
+finger (a drag scrolls, swipes and pulls work, nothing lights up under it), the clock and the bottom bar take their space, a
+keyboard comes up when you type, and it keeps its own place. Real people are real: a result pressed there is saved. It only
+shows on a computer that has opened `v2/?phonepage=1` once, so other people never see it. It isn't Safari: the last look is
+still on a real iPhone. `screens/PhoneView.tsx`, `ui/framed.ts`, checked by `tools/phone_page.js`.
+
 ## Checking it
 
 `tools/v2_phone.js` opens all 66 phone screens, pages and sheets listed in `tools/phone_states.js` and fails on anything too

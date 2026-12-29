@@ -29,6 +29,7 @@ const PARTS: Record<string, [string, string][]> = {
 };
 // solid: the page you're on, filled in with the logo's own blue (Hayden, 29 Dec). Icons that are only lines have a drawing of their own
 const SOLID: Record<string, string> = {
+  mobile: 'M8 1.2h8A2.8 2.8 0 0 1 18.8 4v16a2.8 2.8 0 0 1-2.8 2.8H8A2.8 2.8 0 0 1 5.2 20V4A2.8 2.8 0 0 1 8 1.2zM10.5 18v1.8h3V18z',
   house: 'M12 2.9 2.1 10.6V20a1 1 0 0 0 1 1h6.4v-6h5v6h6.4a1 1 0 0 0 1-1v-9.4z', check: 'M12 1.8a10.2 10.2 0 1 0 0 20.4 10.2 10.2 0 0 0 0-20.4zM17.7 9.3l-6.6 6.9a1.1 1.1 0 0 1-1.6 0l-3.2-3.2 1.6-1.6 2.4 2.4 5.8-6z',
   chart: 'M2.5 10.5h5V21h-5zM9.5 3h5v18h-5zM16.5 13.5h5V21h-5z', letterbox: 'M7 2.1h5.6v2.2H9.2v1.9H17a4 4 0 0 1 4 4V21H3V10.6A4.4 4.4 0 0 1 7 6.2zM6 12.4v2.2h5.4v-2.2z',
   help: 'M12 1.8a10.2 10.2 0 1 0 0 20.4 10.2 10.2 0 0 0 0-20.4zM10.9 15.9h2.2v2.2h-2.2zM8.2 9.6a3.8 3.8 0 1 1 5.6 3.3c-.6.3-.8.6-.8 1.2v.3h-2v-.4c0-1.4.7-2.2 1.7-2.8a1.8 1.8 0 1 0-2.6-1.6z',
