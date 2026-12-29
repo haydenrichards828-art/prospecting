@@ -28,6 +28,8 @@ export type Chip = { label: string; dot: string; n?: number; quiet?: boolean }; 
 export const chipsOf = (l?: Lead): Chip[] => !l ? [] : [...(l.with ? [{ label: `With ${l.with.split(' ')[0]}`, dot: tint('lead') }] : []), { label: l.role, dot: roleDot(l.role) }, ...(l.send ? [{ label: l.send === 1 ? '1 home to send' : `${l.send} homes to send`, dot: tint('lead') }] : []), ...(l.tags || []).map(t => ({ label: t, dot: tint('win') }))];
 
 // the search icon that opens into a box: the same one, moving the same way, everywhere (Hayden, 29 Dec)
+// a filter that is on always says so, and one press takes it off (docs/memory-rules.md)
+export const ClearFilter = ({ onClick }: { onClick: () => void }) => <button className="n-clr" onClick={onClick}>Clear filter</button>;
 export function FindBox({ label, value, onChange, px = 18 }: { label: string; value: string; onChange: (v: string) => void; px?: number }) {
   return <label className="n-find" data-on={value ? '' : undefined} data-tip={label}><Icon name="search" px={px} /><input type="search" enterKeyHint="search" placeholder={label} aria-label={label} autoComplete="off" value={value} onChange={e => onChange(e.target.value)} onKeyDown={e => { if (e.key === 'Escape') { e.stopPropagation(); onChange(''); (e.target as HTMLInputElement).blur(); } }} /><button type="button" className="n-fx0" tabIndex={-1} aria-label="Close search" onMouseDown={e => e.preventDefault()} onClick={e => { e.preventDefault(); onChange(''); (document.activeElement as HTMLElement)?.blur?.(); }}><Icon name="x" px={16} /></button></label>; }
 

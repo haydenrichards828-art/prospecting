@@ -2,19 +2,22 @@
 //   useKept(key)     a list stays where you left it. Put it on the element that scrolls.
 //   useStay(key, x)  which groups are folded, what was typed in a column's search. useState that outlives the screen.
 //   draft(key)       words half typed: a chat, a note. Kept on this device for two weeks, gone once sent.
-// The first two last as long as the app is open. A phone's lists stay under the page that slides over them, so they never moved.
+// The first lasts by the rules in visit.ts, the second as long as the app is open. A phone's lists stay under the page that slides over them, so they never moved.
 import { useCallback, useEffect, useState } from 'react';
+import { keepVisit } from './visit';
 
-const at = new Map<string, number>();
+const at = new Map<string, number>(), up = new Set<HTMLElement>();   // up: the lists on screen now
+keepVisit('scroll', { get: () => Object.fromEntries(at), set: (v: Record<string, number>) => { for (const [k, n] of Object.entries(v || {})) at.set(k, n); }, reset: () => { at.clear(); up.forEach(e => { e.scrollTop = 0; }); } });
+export const toTop = () => up.forEach(e => { e.scrollTop = 0; });
 export function holdScroll(el: HTMLElement, key: string) {
-  const want = at.get(key) || 0, t0 = performance.now(); let wait = want > 0;
+  up.add(el); const want = at.get(key) || 0, t0 = performance.now(); let wait = want > 0;
   // the rows can still be on their way (Tasks and Card drops load their code first): it goes there as soon as there's room
   const put = () => { if (!wait) return; el.scrollTop = want; if (Math.abs(el.scrollTop - want) < 2 || performance.now() - t0 > 1500) wait = false; }; put();
   const seen = wait ? new MutationObserver(put) : null; seen?.observe(el, { childList: true, subtree: true });
   const mine = () => { wait = false; };   // a wheel or a finger says otherwise
   const save = () => { if (!wait) at.set(key, el.scrollTop); };
   el.addEventListener('scroll', save, { passive: true }); el.addEventListener('wheel', mine, { passive: true }); el.addEventListener('touchstart', mine, { passive: true });
-  return () => { seen?.disconnect(); el.removeEventListener('scroll', save); el.removeEventListener('wheel', mine); el.removeEventListener('touchstart', mine); };
+  return () => { up.delete(el); seen?.disconnect(); el.removeEventListener('scroll', save); el.removeEventListener('wheel', mine); el.removeEventListener('touchstart', mine); };
 }
 type Ref = (el: HTMLElement | null) => void | (() => void);
 // also: anything else that needs the same element (flow)

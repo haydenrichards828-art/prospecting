@@ -22,6 +22,7 @@ import { StepPanel } from '../tasks/StepPanel';
 import { StartSheet } from '../tasks/Templates';
 import { askMate, useAt } from '../next/share';
 import { useWhose, setWhose } from '../tasks/who';
+import { useVisit } from '../ui/visit';
 import { mateOf, noteText, openWay, remindMsg, shareSave, short, useShare, wayOf } from '../share';
 
 type Tab = 'mine' | 'flows';
@@ -31,10 +32,11 @@ function useKept<T extends string>(k: string, d: T): [T, (v: T) => void] { const
 // 24 Dec: on a phone a task, and a workflow, are pages over the list, one on top of the other in the order they were opened
 type Pg = { k: number; id: number; step?: string; full?: boolean };
 let pgk = 0;
-export function TasksScreen() { const narrow = useNarrow(), [pages, setPages] = useState<Pg[]>([]);
-  const push = (id: number, step?: string, full?: boolean) => setPages(p => [...p, { k: ++pgk, id, step, full }]), pop = (k: number) => setPages(p => p.filter(x => x.k !== k));
+export function TasksScreen() { const narrow = useNarrow(), [pages, setPages0] = useVisit<Pg[]>('tasks/pages', []), pg0 = useRef(pages); pg0.current = pages; const setPages = (f: Pg[] | ((p: Pg[]) => Pg[])) => setPages0(pg0.current = typeof f === 'function' ? f(pg0.current) : f);
+ 
+  const push = (id: number, step?: string, full?: boolean) => setPages(p => [...p, { k: pgk = Math.max(pgk, ...p.map(x => x.k)) + 1, id, step, full }]), pop = (k: number) => setPages(p => p.filter(x => x.k !== k));
   const B = useBoards(), [tab0, setTab] = useKept<Tab>('dp_ttab', 'mine'), tab: Tab = tab0 === 'flows' ? 'flows' : 'mine', who = useWhose(), setWho = setWhose, [q, setQ] = useState(''), [finding, setFinding] = useState(false), [hand, setHand] = useState<HTMLElement | null>(null);
-  const [open, setOpen] = useState<{ id: number; step?: string } | null>(null), [step, setStep] = useState<{ f: number; s: string } | null>(null);
+  const [open, setOpen] = useVisit<{ id: number; step?: string } | null>('tasks/open', null), [step, setStep] = useVisit<{ f: number; s: string } | null>('tasks/step', null);
   const [start, setStart] = useState<{ t?: Tpl | null; at?: { address?: string; property_id?: number | null } } | null>(null), [editTpl, setEditTpl] = useState<Tpl | null | undefined>(undefined);
   useEffect(() => { const f = () => setStart({}); addEventListener('v2startflow', f); return () => removeEventListener('v2startflow', f); }, []);
   useEffect(() => { const take = () => { if (PENDING.open) { if (isPhone()) setPages([{ k: ++pgk, id: PENDING.open, step: PENDING.step, full: !!PENDING.step }]); else setOpen({ id: PENDING.open }); delete PENDING.open; delete PENDING.step; } if (PENDING.start) { setStart({ at: PENDING.start }); delete PENDING.start; } };

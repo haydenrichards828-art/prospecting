@@ -11,8 +11,10 @@ import { useEffect, useRef, useState } from 'react';
 import { color, size, space } from '../tokens.stylex';
 import { isNext } from '../next/look';
 import { Icon } from '../ui/parts';
+import { keepVisit } from '../ui/visit';
 import { isDemo, send, toast, type Raw } from '../live';
 
+keepVisit('stats', { get: () => 0, set: () => {}, reset: g => { if (g === 2) try { localStorage.setItem('dp_st9', 'week'); } catch { /* private */ } } });
 type Per = 'day' | 'week' | 'month' | 'quarter' | 'year';
 const PERS: Per[] = ['day', 'week', 'month', 'quarter', 'year'];
 const K: [string, string, string][] = [['so', 'Sold', '--p-warn'], ['ap', 'Appraisal', '--p-win'], ['ld', 'Lead', '--p-accent'], ['an', 'Answered', '--p-raised2'], ['na', 'No answer', '--p-nothing']];   // Hayden, 13 Dec: these colours

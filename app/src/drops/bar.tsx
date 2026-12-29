@@ -5,7 +5,8 @@ import * as stylex from '@stylexjs/stylex';
 import { useEffect, useRef, useState } from 'react';
 import { color, size, space } from '../tokens.stylex';
 import { Icon, useNarrow } from '../ui/parts';
-import { V, setV, useDrops, downloadDrops, filtersOn } from './data';
+import { V, setV, useDrops, downloadDrops, filtersOn, clearFilters } from './data';
+import { ClearFilter } from '../next/parts';
 import { onWalk } from './walk-state';
 import { Menu } from '../ui/parts';
 import { isNext } from '../next/look';
@@ -17,7 +18,7 @@ export function DropsBar() { useDrops(); const narrow = useNarrow(); const [, t]
     {!V.focus && <select {...stylex.props(s.selN)} aria-label="How many" value={V.dtop} onChange={e => setV({ dtop: +e.target.value })}>{TOPS.map(([n, l]) => <option key={n} value={n}>{n ? 'Top ' + l : l}</option>)}</select>}
     <BarButton icon="download" label="Download" onClick={downloadDrops} /></div>;
   // the new look: plain icons like every other page, one word for how many, nothing blue (Hayden, 29 Dec)
-  if (isNext()) { const map = V.dview === 'map', top = TOPS.find(x => x[0] === V.dtop); return <>{!V.focus && <button className="n-dtop" aria-haspopup="menu" aria-label={`How many: ${top?.[0] ? 'Top ' + top[1] : 'All'}. Change`} onClick={e => setAt(e.currentTarget)}>{top?.[0] ? 'Top ' + top[1] : 'All'}<Icon name="down" px={16} /></button>}
+  if (isNext()) { const map = V.dview === 'map', top = TOPS.find(x => x[0] === V.dtop); return <>{filtersOn() && <ClearFilter onClick={clearFilters} />}{!V.focus && <button className="n-dtop" aria-haspopup="menu" aria-label={`How many: ${top?.[0] ? 'Top ' + top[1] : 'All'}. Change`} onClick={e => setAt(e.currentTarget)}>{top?.[0] ? 'Top ' + top[1] : 'All'}<Icon name="down" px={16} /></button>}
       {at && <Menu at={at} items={TOPS.map(([n, l]) => ({ v: String(n), label: n ? 'Top ' + l : l, on: n === V.dtop }))} onClose={() => setAt(null)} onPick={v => { setAt(null); setV({ dtop: +v }); }} />}
       <button className="n-ic" aria-label={map ? 'List' : 'Map'} data-tip={map ? 'Show as a list' : 'Show the map'} onClick={() => setV({ dview: map ? 'list' : 'map' })}><Icon name={map ? 'list' : 'map'} px={18} /></button>
       {map && !narrow && <button className="n-ic" aria-label="Filters" data-tip="Filters" onClick={() => dispatchEvent(new Event('v2dropsfilter'))}><Icon name="filter" px={18} />{filtersOn() && <i className="n-dot" />}</button>}</>; }

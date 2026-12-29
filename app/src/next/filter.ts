@@ -4,12 +4,14 @@ import { useEffect, useState } from 'react';
 import { yrsSince } from '../calls/logic';
 import { LF, lfCount, clearLF, setLF, type FKind } from '../leadfilter';
 import type { Lead } from '../data';
+import { keepVisit, visitChanged } from '../ui/visit';
 import type { Raw } from '../live';
 type F = Record<string, string[]>;
 const all: Record<string, F> = {}, subs = new Set<() => void>(), of = (k: string): F => k === 'leads' ? LF : all[k] ||= {};
 export const have = (k: string, g: string) => of(k)[g] || [];
-export function pickF(k: string, g: string, v: string[]) { if (k === 'leads') setLF(g as FKind, v); else of(k)[g] = v; subs.forEach(f => f()); }
-export function clearF(k: string) { if (k === 'leads') clearLF(); else all[k] = {}; subs.forEach(f => f()); }
+export function pickF(k: string, g: string, v: string[]) { if (k === 'leads') setLF(g as FKind, v); else of(k)[g] = v; subs.forEach(f => f()); visitChanged(); }
+export function clearF(k: string) { if (k === 'leads') clearLF(); else all[k] = {}; subs.forEach(f => f()); visitChanged(); }
+keepVisit('filters', { get: () => ({ all, leads: { ...LF } }), set: (v: { all: Record<string, F>; leads: F }) => { Object.assign(all, v.all); Object.assign(LF, v.leads); }, reset: () => { for (const k of Object.keys(all)) delete all[k]; clearLF(); subs.forEach(f => f()); } });
 export const countF = (k: string) => k === 'leads' ? lfCount() : Object.values(of(k)).reduce((n, v) => n + v.length, 0);
 export function useF() { const [, t] = useState(0); useEffect(() => { const f = () => t(n => n + 1); subs.add(f); return () => { subs.delete(f); }; }, []); }
 const low = (s?: string) => String(s || '').trim().toLowerCase(), any = (v: string[], has: (x: string) => boolean) => !v.length || v.some(has);

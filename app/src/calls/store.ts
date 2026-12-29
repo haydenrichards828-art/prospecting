@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import { isDemo, send, toast, todayKey } from '../live';
 import { keep, snap } from '../sync';
 import { LABEL, setListType } from './logic';
+import { keepVisit, visitChanged } from '../ui/visit';
 import demo from './demo.json';
 type Raw = Record<string, any>;
 
@@ -108,7 +109,15 @@ export const startTodayPoll = () => window.setInterval(today14, 60000);
 // where you are in the list (js/02: S.view, S.lsub, S.focusSub, S.pick, S.skipped). The view is kept on the device.
 export const nav: { view: 'call' | 'list'; lsub: string | null; focus: string | null; pick: number | null; skipped: Set<number>; elist: number | null; ohd: number | null; nn?: boolean } =
   { elist: null, ohd: null, view: (() => { try { return localStorage.getItem('dp_view') === 'list' ? 'list' : 'call'; } catch { return 'call'; } })(), lsub: null, focus: null, pick: null, skipped: new Set() };
-export function setNav(p: Partial<typeof nav>) { Object.assign(nav, p); if (p.view) { try { localStorage.setItem('dp_view', p.view); } catch { /* private mode */ } if (p.view === 'list') nav.pick = null; } tell(); }
+export function setNav(p: Partial<typeof nav>) { Object.assign(nav, p); if (p.view) { try { localStorage.setItem('dp_view', p.view); } catch { /* private mode */ } if (p.view === 'list') nav.pick = null; } visitChanged(); tell(); }
+// rang someone and the result isn't in yet: nothing about Calls is forgotten until it is
+const unfinished = () => { const id = tm.pid; if (!id || !tm.dial) return false; const r = [...st.rows, ...st.callbacks].find(x => x.property_id === id); return !r?.today_outcome; };
+const blankNav = () => { nav.lsub = null; nav.focus = null; nav.elist = null; nav.nn = false; nav.skipped = new Set(); };
+// the start of Calls: the day's first list
+export function callsStart() { if (unfinished()) return; blankNav(); nav.ohd = null; if (st.type !== 'seller') setType('seller'); setNav({ view: 'list', pick: null }); }
+keepVisit('calls', { hold: unfinished, get: () => ({ ...nav, skipped: [...nav.skipped], type: st.type, tm: unfinished() ? { ...tm } : null }),
+  set: (v: Raw) => { const { skipped, type, tm: t, ...n } = v; Object.assign(nav, n, { skipped: new Set<number>(skipped || []) }); if (t) Object.assign(tm, t); if (type === 'landlord') { st.type = 'landlord'; setListType('landlord'); } },
+  reset: g => { nav.pick = null; nav.ohd = null; nav.view = 'list'; if (g === 2) { blankNav(); if (st.loaded) { if (st.type !== 'seller') setType('seller'); refreshCalls(); } else { st.type = 'seller'; setListType('seller'); } } setNav({ view: 'list' }); } });
 export const autodial = () => { try { return localStorage.getItem('dp_autodial') === '1'; } catch { return false; } };
 // for the frame: follows the list without loading it
 export function useNav() { const [, tick] = useState(0); useEffect(() => { const f = () => tick(t => t + 1); subs.add(f); return () => { subs.delete(f); }; }, []); return nav; }

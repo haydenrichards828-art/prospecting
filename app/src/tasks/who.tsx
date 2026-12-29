@@ -5,10 +5,12 @@ import { Icon, Menu } from '../ui/parts';
 import { toast } from '../live';
 import { useBoards, reassignAll } from './store';
 import { finished } from './logic';
+import { keepVisit } from '../ui/visit';
 
 const KEY = 'dp_twho', EV = 'v2twho';
 const get = () => { try { return localStorage.getItem(KEY) || ''; } catch { return ''; } };
 export const setWhose = (v: string) => { try { localStorage.setItem(KEY, v); } catch { /* private */ } dispatchEvent(new Event(EV)); };
+keepVisit('whose', { get: () => 0, set: () => {}, reset: g => { if (g === 2) setWhose(''); } });
 export function useWhose() { const [v, set] = useState(get); useEffect(() => { const f = () => set(get()); addEventListener(EV, f); return () => removeEventListener(EV, f); }, []); return v; }
 
 export function WhoseButton() { const B = useBoards(), who = useWhose(), [at, setAt] = useState<HTMLElement | null>(null), [hand, setHand] = useState<HTMLElement | null>(null);

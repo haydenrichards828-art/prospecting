@@ -10,6 +10,8 @@ import * as stylex from '@stylexjs/stylex';
 import { In, Area, Sel, B, Foot, Two, Seg } from '../next/pop';
 import { isNext } from '../next/look';
 import { StockHome, StockList, groupOf, type HomeD } from '../next/Stock';
+import { keepVisit, useVisit } from '../ui/visit';
+import { ClearFilter } from '../next/parts';
 import { Fragment, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { color, size, space } from '../tokens.stylex';
 import { Pop } from '../ui/pickers';
@@ -51,6 +53,7 @@ const blank = (): F => ({ type: [], pmin: 0, pmax: 0, beds: 0, baths: 0, cars: 0
 const loadF = (): F => { try { const f = { ...blank(), ...(JSON.parse(localStorage.getItem('lf44') || 'null') || {}) }; f.feat = []; f.type = (f.type || []).filter((t: string) => TYPES.some(([k]) => k === t)); return f; } catch { return blank(); } };
 const fs = { f: loadF(), grp: (() => { try { return localStorage.getItem('lgrp48') || 'agent'; } catch { return 'agent'; } })(), subs: new Set<() => void>() };
 const setF = (p: Partial<F>) => { fs.f = { ...fs.f, ...p }; try { localStorage.setItem('lf44', JSON.stringify(fs.f)); } catch { /* private */ } fs.subs.forEach(f => f()); };
+const clearStock = () => setF(blank());
 const setGrp = (g: string) => { fs.grp = g; try { localStorage.setItem('lgrp48', g); } catch { /* private */ } fs.subs.forEach(f => f()); };
 function useF() { const [, tick] = useState(0); useEffect(() => { const f = () => tick(n => n + 1); fs.subs.add(f); return () => { fs.subs.delete(f); }; }, []); return fs; }
 const typeOf = (t: Raw) => { const p = String(t.ptype || ''); for (const [k, re] of TYPES) if (re.test(p)) return k; return ''; };
@@ -64,11 +67,12 @@ function keep(t: Raw, F: F) {
   return true; }
 const count = (F: F) => F.type.length + (F.pmin || F.pmax ? 1 : 0) + (F.beds ? 1 : 0) + (F.baths ? 1 : 0) + (F.cars ? 1 : 0) + (F.land ? 1 : 0) + (F.kw.trim() ? 1 : 0);
 
+keepVisit('stock', { get: () => 0, set: () => {}, reset: () => setF(blank()) });
 // the Filters button for the top bar; it drops the filters down under itself (HAY-112: not a pop up)
 let shown: Raw[] = [];   // the homes on the Stock screen, so the drop can count what's left
 export function StockFilterButton() { const s = useF(), n = count(s.f), [at, setAt] = useState<HTMLElement | null>(null);
   const narrow = useNarrow();
-  if (isNext()) return <><button className="n-ic" aria-label={n ? `Filters, ${n} on` : 'Filters'} data-tip="Filter" aria-haspopup="dialog" onClick={e => setAt(at ? null : e.currentTarget)}><Icon name="filter" px={18} />{n > 0 && <i />}</button>{at && <FilterDrop at={at} onClose={() => setAt(null)} />}</>;
+  if (isNext()) return <>{n > 0 && <ClearFilter onClick={clearStock} />}<button className="n-ic" aria-label={n ? `Filters, ${n} on` : 'Filters'} data-tip="Filter" aria-haspopup="dialog" onClick={e => setAt(at ? null : e.currentTarget)}><Icon name="filter" px={18} />{n > 0 && <i />}</button>{at && <FilterDrop at={at} onClose={() => setAt(null)} />}</>;
   if (narrow) return <><HeadButton icon="filter" label="Filters" count={n} onClick={setAt} />{at && <FilterDrop at={at} onClose={() => setAt(null)} />}</>;
   return <div {...stylex.props(k.fb)}>{n > 0 && <button {...stylex.props(k.hbtn)} onClick={() => setF(blank())}>Clear</button>}
     <button {...stylex.props(k.hbtn, (n > 0 || at) && k.hbtnOn)} aria-expanded={!!at} onClick={e => setAt(at ? null : e.currentTarget)} aria-label="Filters"><Icon name="filter" px={14} />Filters{n > 0 && <span {...stylex.props(k.n)}>{n}</span>}</button>
@@ -77,7 +81,8 @@ export function StockFilterButton() { const s = useF(), n = count(s.f), [at, set
 let pendingOpen: number | null = null;
 export const openStock = (id: number) => { pendingOpen = id; };   // search opens a listing
 export function StockScreen({ store, onLead }: { store: LeadStore; onLead: (id: number, home: number) => void }) {
-  const s = useF(), [open, setOpen] = useState<number | null>(() => { const v = pendingOpen; pendingOpen = null; return v; }), [add, setAdd] = useState(false), [, tick] = useState(0);
+  const s = useF(), [open, setOpen] = useVisit<number | null>('stock/open', null, pendingOpen), [add, setAdd] = useState(false), [, tick] = useState(0);
+  useEffect(() => { pendingOpen = null; }, []);
   useEffect(() => { const a = () => setAdd(true); addEventListener('v2addlisting', a); return () => removeEventListener('v2addlisting', a); }, []);
   const listings: Raw[] = shown = isDemo() ? demoListings() : store.listings, leads: Raw[] = isDemo() ? demoData.buyers : store.all();
   const first = listings.map(t => String(firstSeen(t) || '').slice(0, 10)).filter(Boolean).sort()[0] || '';

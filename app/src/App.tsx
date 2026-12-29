@@ -1,5 +1,7 @@
 import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useSupportNew } from './support/send';
+import { bootGap, forget, keepVisit, visitChanged } from './ui/visit';
+import { toTop } from './ui/keep';
 import { Frame, Brand, NavItem, Grow, MiniToggle, BottomTabs, MoreSheet, PanelPop, StepCtx, useNarrow } from './ui/parts';
 import { BarButton, Tabs } from './ui/phone';
 import { MateHost } from './next/share';
@@ -20,7 +22,7 @@ import { AddHost, openAdd } from './ui/addperson';
 import { TextHost } from './ui/textsheet';
 import { SoldHost } from './ui/soldsheet';
 import { LaterHost, openLater } from './ui/later';
-import { refreshCalls, useCalls } from './calls/store';
+import { refreshCalls, useCalls, callsStart } from './calls/store';
 import { Reminders } from './ui/reminders';
 import { known } from './calls/openhomes';
 import { startLive, stopLive } from './realtime';
@@ -57,28 +59,39 @@ import { NextList, StepKeys } from './next/Person';
 type Tab = 'calls' | 'board' | 'leads' | 'appraisal' | 'listed' | 'sold' | 'lost' | 'messages' | 'settings' | 'stats' | 'stock' | 'support' | 'drops' | 'tasks';
 const TITLE: Record<Tab, string> = { calls: 'Calls', board: 'Pipeline', leads: 'Leads', appraisal: 'Appraisals', listed: 'Listings', sold: 'Sold', lost: 'Lost', messages: 'Scheduled texts', settings: 'Settings', stats: 'Stats', stock: 'Stock', support: 'Support', drops: 'Card drops', tasks: 'Tasks' };
 
+// who was open on each screen, for the hour (ui/visit.ts)
+type Spot = { p: Pick; back: Tab | null };
+const PIPE: Tab[] = ['board', 'leads', 'appraisal', 'listed', 'sold', 'lost'];
+const V: { tab: Tab | null; spots: Partial<Record<Tab, Spot>>; pipe: Tab; sq: string } = { tab: null, spots: {}, pipe: 'board', sq: '' };
+let lapse: ((g: number) => void) | null = null;
+keepVisit('app', { get: () => V, set: (v: Partial<typeof V>) => { Object.assign(V, v); }, reset: g => { const s = V.tab && V.spots[V.tab]; if (s?.back) V.tab = s.back; V.spots = {}; V.sq = ''; if (g === 2) { V.tab = 'calls'; V.pipe = 'board'; } lapse?.(g); } });
+
 export default function App() {
   const q = new URLSearchParams(location.search);
   // a reload stays on the screen you were on (Hayden, 14 Dec): the tab lives in the address and in this browser
-  const [tab, setTab] = useState<Tab>(() => { let t = q.get('tab'); if (!t) try { t = localStorage.getItem('dp_tab'); } catch { /* */ } return (t as Tab) || 'calls'; });
+  const [tab, setTab] = useState<Tab>(() => { let t = q.get('tab'); if (bootGap && V.tab) t = V.tab; if (!t) try { t = localStorage.getItem('dp_tab'); } catch { /* */ } return (t as Tab) || 'calls'; });
   // the phone's back steps through history and brings back that entry's address, so the tab is written in again after it
   const tabNow = useRef(tab); tabNow.current = tab;
   useEffect(() => { const f = () => { try { const u = new URL(location.href); if (u.searchParams.get('tab') !== tabNow.current) { u.searchParams.set('tab', tabNow.current); history.replaceState(history.state, '', u); } } catch { /* */ } }; addEventListener('popstate', f); return () => removeEventListener('popstate', f); }, []);
   useEffect(() => { try { localStorage.setItem('dp_tab', tab); const u = new URL(location.href); if (u.searchParams.get('tab') !== tab) { u.searchParams.set('tab', tab); history.replaceState(history.state, '', u); } } catch { /* */ } }, [tab]);
   useEffect(() => { applyColours(); }, []);
   useEffect(() => { const f = () => setEdit(true); addEventListener('v2colours', f); return () => removeEventListener('v2colours', f); }, []);
-  const [more, setMore] = useState(false), [edit, setEdit] = useState(false), [sq, setSq] = useState(''), prevTab = useRef<Tab>('calls');
+  const [more, setMore] = useState(false), [edit, setEdit] = useState(false), [sq, setSq] = useState(() => V.tab === tab ? V.sq : ''), prevTab = useRef<Tab>('calls');
   const searching = !!sq.trim();
   // what is open beside the list: a person (lead) and, from the pipeline, the deal they were opened from
-  const [pick, setPick] = useState<Pick>({});
-  const pipeAt = useRef<Tab>('board'); if (['board', 'leads', 'appraisal', 'listed', 'sold', 'lost'].includes(tab)) pipeAt.current = tab;   // Pipeline on a phone goes back to the view you left
+  const [pick, setPick] = useState<Pick>(() => V.tab === tab ? V.spots[tab]?.p || {} : {});
+  const pipeAt = useRef<Tab>(V.pipe); if (PIPE.includes(tab)) pipeAt.current = tab;   // Pipeline on a phone goes back to the view you left
   // back at the list: whoever you just had open is lit for a moment, so you never have to find your place again (Hayden, 25 Dec)
   const lastPick = useRef<{ p: Pick; tab: Tab }>({ p: {}, tab });
   useLayoutEffect(() => { const w = lastPick.current; lastPick.current = { p: pick, tab }; if (w.tab !== tab || pick.lead || pick.deal || !(w.p.lead || w.p.deal) || !['leads', 'appraisal', 'listed', 'sold', 'lost'].includes(tab)) return;
     cameBack(tab === 'leads' ? [`lead-${w.p.lead}`] : [!!w.p.deal && `deal-${w.p.deal}`, !!w.p.lead && `lead-${w.p.lead}`]); }, [pick, tab]);
   // HAY-147 (Hayden, 25 Dec): someone opened from the board goes back to the board, not to the Leads list it opened in
-  const backTo = useRef<Tab | null>(null);
+  const backTo = useRef<Tab | null>(V.tab === tab ? V.spots[tab]?.back || null : null);
+  useEffect(() => { V.tab = tab; V.pipe = pipeAt.current; V.sq = sq; if (pick.lead || pick.deal) V.spots[tab] = { p: pick, back: backTo.current }; else delete V.spots[tab]; visitChanged(); }, [tab, pick, sq]);
+  useEffect(() => { lapse = () => { backTo.current = null; pipeAt.current = V.pipe; setPick({}); setSq(''); if (V.tab) setTab(V.tab); }; return () => { lapse = null; }; }, []);
   const go = (t: Tab) => { backTo.current = null; if (t === 'support') prevTab.current = tab; tabFocus(t); setTab(t); setPick({}); setSq(''); };
+  // pressed in the menu: a screen comes back as you left it, and the one you're already on goes to its start
+  const press = (t: Tab) => { if (t === tab && !sq.trim()) { go(t); forget(t); toTop(); if (t === 'calls') callsStart(); return; } const s = t === tab ? undefined : V.spots[t]; go(t); if (s) { backTo.current = s.back; setPick(s.p); } };
   useEffect(() => { const f = (e: Event) => go((e as CustomEvent).detail); addEventListener('v2tab', f); return () => removeEventListener('v2tab', f); }, []);
   useEffect(() => { const f = () => setSq(''); addEventListener('v2clearsearch', f); return () => removeEventListener('v2clearsearch', f); }, []);
   const [pShut, setPShut] = useState(() => { try { return localStorage.getItem('dp_pshut') === '1'; } catch { return false; } });
@@ -134,36 +147,36 @@ export default function App() {
   // phones: tabs along the bottom (the Messages tab went on 29 Dec; Stock took its place)
   const pipeTabs: Tab[] = ['board', 'leads', 'appraisal', 'listed', 'sold', 'lost'], main: Tab[] = ['calls', 'stock', 'tasks', ...pipeTabs];
   const bottom = <>{narrow && <Waiting strip />}<BottomTabs items={[
-    { icon: 'phone', label: 'Calls', on: tab === 'calls' && !more, onClick: () => go('calls') },
-    { icon: 'board', label: 'Pipeline', on: pipeTabs.includes(tab) && !more, onClick: () => go(pipeTabs.includes(tab) ? 'board' : pipeAt.current) },
-    { icon: 'check', label: 'Tasks', on: tab === 'tasks' && !more, count: taskAlerts, onClick: () => go('tasks') },
-    { icon: 'house', label: 'Stock', on: tab === 'stock' && !more, onClick: () => go('stock') },
+    { icon: 'phone', label: 'Calls', on: tab === 'calls' && !more, onClick: () => press('calls') },
+    { icon: 'board', label: 'Pipeline', on: pipeTabs.includes(tab) && !more, onClick: () => press(pipeTabs.includes(tab) ? 'board' : pipeAt.current) },
+    { icon: 'check', label: 'Tasks', on: tab === 'tasks' && !more, count: taskAlerts, onClick: () => press('tasks') },
+    { icon: 'house', label: 'Stock', on: tab === 'stock' && !more, onClick: () => press('stock') },
     { icon: 'more', label: 'More', on: more || !main.includes(tab), onClick: () => setMore(true) }]} /></>;
   const moreItems = [{ icon: 'letterbox', label: 'Card drops', t: 'drops' }, { icon: 'chart', label: 'Stats', t: 'stats' }, { icon: 'help', label: 'Support', t: 'support' }, { icon: 'gear', label: 'Settings', t: 'settings' }]
-    .map(x => ({ icon: x.icon, label: x.label, on: tab === x.t, onClick: () => go(x.t as Tab) }))
+    .map(x => ({ icon: x.icon, label: x.label, on: tab === x.t, onClick: () => press(x.t as Tab) }))
     .concat([{ icon: 'eye', label: 'Colours', on: false, onClick: () => setEdit(true) }, { icon: 'back', label: 'Old version', on: false, onClick: () => { location.href = '../index.html?old=1' + (new URLSearchParams(location.search).get('demo') ? '#demo' : ''); } }]);
   // the pipeline's five views, one tap apart on a phone (they were behind More)
-  const sub = !narrow ? undefined : pipeTabs.includes(tab) ? <Tabs label="Pipeline" at={tab} onPick={t => go(t)} items={[{ v: 'board', label: 'Board' }, { v: 'leads', label: 'Leads' }, { v: 'appraisal', label: 'Appraisals' }, { v: 'listed', label: 'Listings' }, { v: 'sold', label: 'Sold' }] as { v: Tab; label: string }[]} /> : tab === 'drops' ? <DropsBar /> : undefined;
+  const sub = !narrow ? undefined : pipeTabs.includes(tab) ? <Tabs label="Pipeline" at={tab} onPick={t => press(t)} items={[{ v: 'board', label: 'Board' }, { v: 'leads', label: 'Leads' }, { v: 'appraisal', label: 'Appraisals' }, { v: 'listed', label: 'Listings' }, { v: 'sold', label: 'Sold' }] as { v: Tab; label: string }[]} /> : tab === 'drops' ? <DropsBar /> : undefined;
   // the new look's screens (28 Dec, next/): the same top bar on all of them, in place of the old one
-  const pmenu = <PipeMenu tab={tab} store={leads} onGo={t => go(t as Tab)} />;
+  const pmenu = <PipeMenu tab={tab} store={leads} onGo={t => press(t as Tab)} />;
   const newBar = next;   // every screen, one top bar (Hayden, 29 Dec: "we need to standardise what shows up here")
 
   const addLabel = tab === 'tasks' ? 'New workflow' : tab === 'stock' ? 'Add a listing' : undefined, onAdd = narrow && tab === 'calls' && inCall ? undefined : () => tab === 'stock' ? dispatchEvent(new Event('v2addlisting')) : tab === 'tasks' ? dispatchEvent(new Event('v2startflow')) : openAdd(tab === 'calls' ? { kind: 'callback' } : tab === 'appraisal' ? { kind: 'appraisal' } : tab === 'listed' ? { kind: 'listed' } : tab === 'sold' ? { kind: 'sold' } : { kind: 'lead', side: 'seller' });
   return <NextList.Provider value={next && paged && stepItems ? { items: stepItems, at, onGo: k => setPick(order[k]) } : null}><StepCtx.Provider value={narrow && inList && at >= 0 ? { i: at, n: order.length, onGo: k => setPick(order[k]) } : null}><Frame bar={newBar ? find => <NextBar tab={paged && backTo.current ? backTo.current : tab} name={TITLE[tab]} add={onAdd && { label: addLabel || 'Add a person', go: onAdd }} extra={tab === 'stock' ? <StockFilterButton /> : tab === 'drops' ? <DropsBar /> : tab === 'tasks' ? <WhoseButton /> : undefined} store={leads} open={!!paged || (tab === 'calls' && inCall)} onBack={tab === 'stock' && paged ? close : narrow && tab === 'calls' && inCall ? outCall : undefined} search={find} /> : undefined} scene={searching || paged ? '' : tab} sub={sub} title={searching ? 'Search' : narrow && pipeTabs.includes(tab) ? 'Pipeline' : paged && backTo.current ? TITLE[backTo.current] : TITLE[tab]} bottom={bottom} searching={searching} search={<SearchBox q={sq} setQ={setSq} next={isNext() && !narrow} />} addLabel={addLabel} onAdd={onAdd} lead={paged && (stepItems?.length || 0) > 1 ? <RailToggle /> : undefined} onBack={paged ? close : !searching && tab === 'calls' && inCall ? outCall : undefined}
     actions={searching ? null : paged ? <Stepper i={at} n={order.length} items={stepItems} onGo={k => setPick(order[k])} /> : tab === 'stock' ? <StockFilterButton /> : tab === 'drops' ? (narrow ? null : <DropsBar />) : tab === 'leads' ? <LeadFilterButton leads={leads.data || []} /> : tab === 'calls' ? <><CallProgress />{narrow && inCall && !buyers && <BarButton last icon="more" px={22} label="More" onClick={() => dispatchEvent(new Event('v2callmore'))} />}</> : null}
     side={<><Brand />
-      <NavItem icon="phone" label="Calls" on={tab === 'calls'} onClick={() => go('calls')} />
-      <NavItem icon="board" label="Pipeline" on={tab === 'board' || (pShut && ['leads', 'appraisal', 'listed', 'sold', 'lost'].includes(tab))} onClick={() => go('board')} shut={pShut} onToggle={() => { setPShut(!pShut); try { localStorage.setItem('dp_pshut', pShut ? '' : '1'); } catch { /* */ } }}
-        kidOn={next && pipeTabs.includes(tab)} onMini={next ? () => go(pipeTabs.includes(tab) ? 'board' : pipeAt.current) : undefined}   /* icons only: the lists are behind the page's title now, so no pop up; it opens the one you were last on (Hayden, 28 Dec) */
-        fly={next ? undefined : [{ icon: 'users', label: 'Leads', on: tab === 'leads', onClick: () => go('leads') }, { icon: 'appr', label: 'Appraisals', on: tab === 'appraisal', onClick: () => go('appraisal') }, { icon: 'house', label: 'Listings', on: tab === 'listed', onClick: () => go('listed') }, { icon: 'check', label: 'Sold', on: tab === 'sold', onClick: () => go('sold') }]} />
-      {!pShut && <NavItem label="Leads" sub on={tab === 'leads'} onClick={() => go('leads')} />}
-      {!pShut && <NavItem label="Appraisals" sub on={tab === 'appraisal'} onClick={() => go('appraisal')} />}
-      {!pShut && <NavItem label="Listings" sub on={tab === 'listed'} onClick={() => go('listed')} />}
-      {!pShut && <NavItem label="Sold" sub on={tab === 'sold'} onClick={() => go('sold')} />}
-      <NavItem icon="house" label="Stock" on={tab === 'stock'} onClick={() => go('stock')} /><NavItem icon="letterbox" label="Card drops" on={tab === 'drops'} onClick={() => go('drops')} /><NavItem icon="check" label="Tasks" on={tab === 'tasks'} count={taskAlerts} onClick={() => go('tasks')} /><NavItem icon="chart" label="Stats" on={tab === 'stats'} onClick={() => go('stats')} />
+      <NavItem icon="phone" label="Calls" on={tab === 'calls'} onClick={() => press('calls')} />
+      <NavItem icon="board" label="Pipeline" on={tab === 'board' || (pShut && ['leads', 'appraisal', 'listed', 'sold', 'lost'].includes(tab))} onClick={() => press(pShut && !pipeTabs.includes(tab) ? pipeAt.current : 'board')} shut={pShut} onToggle={() => { setPShut(!pShut); try { localStorage.setItem('dp_pshut', pShut ? '' : '1'); } catch { /* */ } }}
+        kidOn={next && pipeTabs.includes(tab)} onMini={next ? () => press(pipeTabs.includes(tab) ? 'board' : pipeAt.current) : undefined}   /* icons only: the lists are behind the page's title now, so no pop up; it opens the one you were last on (Hayden, 28 Dec) */
+        fly={next ? undefined : [{ icon: 'users', label: 'Leads', on: tab === 'leads', onClick: () => press('leads') }, { icon: 'appr', label: 'Appraisals', on: tab === 'appraisal', onClick: () => press('appraisal') }, { icon: 'house', label: 'Listings', on: tab === 'listed', onClick: () => press('listed') }, { icon: 'check', label: 'Sold', on: tab === 'sold', onClick: () => press('sold') }]} />
+      {!pShut && <NavItem label="Leads" sub on={tab === 'leads'} onClick={() => press('leads')} />}
+      {!pShut && <NavItem label="Appraisals" sub on={tab === 'appraisal'} onClick={() => press('appraisal')} />}
+      {!pShut && <NavItem label="Listings" sub on={tab === 'listed'} onClick={() => press('listed')} />}
+      {!pShut && <NavItem label="Sold" sub on={tab === 'sold'} onClick={() => press('sold')} />}
+      <NavItem icon="house" label="Stock" on={tab === 'stock'} onClick={() => press('stock')} /><NavItem icon="letterbox" label="Card drops" on={tab === 'drops'} onClick={() => press('drops')} /><NavItem icon="check" label="Tasks" on={tab === 'tasks'} count={taskAlerts} onClick={() => press('tasks')} /><NavItem icon="chart" label="Stats" on={tab === 'stats'} onClick={() => press('stats')} />
       <Grow />
-      <NavItem icon="help" label="Support" on={tab === 'support'} count={supNew} onClick={() => go('support')} />
-      <NavItem icon="gear" label="Settings" on={tab === 'settings'} onClick={() => go('settings')} />
+      <NavItem icon="help" label="Support" on={tab === 'support'} count={supNew} onClick={() => press('support')} />
+      <NavItem icon="gear" label="Settings" on={tab === 'settings'} onClick={() => press('settings')} />
       <MiniToggle />
     </>}
     panel={paged ? undefined : tab === 'board' && (lead || dealRow) ? <PanelPop.Provider value={close}>{lead ? <LeadPanel l={lead} store={leads} ctx={pick.deal} onClose={close} onOpen={id => setPick({ lead: id })} /> : dealRow ? <DealPanel x={dealRow} store={leads} onClose={close} onLead={toLead} /> : null}</PanelPop.Provider> : lead ? <LeadPanel l={lead} store={leads} ctx={pick.deal} onClose={close} onOpen={id => setPick({ lead: id })} /> : dealRow && tab !== 'calls' ? <DealPanel x={dealRow} store={leads} onClose={close} onLead={toLead} /> : undefined}>

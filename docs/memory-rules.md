@@ -1,6 +1,6 @@
-# How long Prospect remembers things (proposed 29 Dec 2026, not built)
+# How long Prospect remembers things (built 29 Dec 2026)
 
-## Today: no rule, each part was done on its own
+## Before: no rule, each part was done on its own
 | Thing | Kept until |
 |---|---|
 | The screen you're on | for good, in the browser |
@@ -9,14 +9,16 @@
 | An open person or home | gone the moment you change screen |
 | Half typed words | two weeks |
 
-## Proposed
+## The rules (`app/src/ui/visit.ts`, checked by `tools/visit_check.js`)
 1. Away under an hour: everything as it was, reload included. Going to another screen and back counts too: the open person or home is still there.
 2. Away over an hour, same day: same screen and same call list. The open person, search and filters are cleared and the list starts at the top.
 3. A new day: opens on Calls with the day's first list. Whose tasks goes back to Everyone, Stats to Week.
 4. Never cleared: words half typed, a call with no result yet, anything not saved, settings, colours, side menu.
 5. Pressing the side menu item you are already in goes to its start.
 6. A filter that is on always shows, with one press to clear it.
-"Away" is time since the last press or key, not time since the app was hidden.
+"Away" is time since the last press, key, scroll or mouse move on that device, not since the app was hidden.
+
+Details: nothing is cleared while a box is half typed or a pop up is open. A Card drops walk stays all day. On a new day Card drops also goes back to All. A new screen that has something to remember uses `useVisit` in place of `useState`, or `keepVisit`. Never give it its own localStorage rule.
 
 ## Why
 - Android core app quality: used minutes ago, restore as closely as possible; longer, restore or start from home. No number given.
