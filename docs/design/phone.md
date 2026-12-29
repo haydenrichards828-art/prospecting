@@ -92,8 +92,9 @@ house was last, half under the results.
    keyboard, so a note and its result are one flow.
 5. The number shrinks to fit its button; nothing in that row wraps unless there are two numbers.
 
-People on a screen: 3.5 before, 8 now. House on a call: a scroll before, first thing now. 21 everyday jobs, three phone sizes: all
-work, no more taps than before except going from a call to another tab (2, was 1).
+People on a screen: about 3 and a half before, about 8 now. House on a call: a scroll before, first thing now. 21 everyday jobs
+(`tools/phone_jobs.js`) work on three phone sizes. The old layout wasn't timed with the same test. These take one tap more than they
+did: another tab, another list, the filter or search from inside a call; the previous person (under the dots); a tag from the list.
 
 ## The rules
 
