@@ -356,3 +356,11 @@
 }
 @media (max-width: 380px) { .n-pp .n-acts:not([data-wrap]) .n-tel { gap: 6px; padding: 0 4px; letter-spacing: -.02em; } }
 @media (max-width: 700px) { [data-page] > header .n-cnt { margin-inline: 8px; } }
+/* phones: Card drops is three pages, Streets, Suburbs and Map (Hayden, 30 Dec: the map and the list completely separate; Drops.tsx PhoneDrops) */
+@media (max-width: 700px) {
+  .n-pd { display: flex; flex-direction: column; flex: 1; min-height: 0; } .n-pdb { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; } .n-pdb > .n-dl[hidden] { display: none; }
+  .n-df { background: var(--p-bg); } .n-df button { flex: 1; } .n-df button[data-quiet] { background: var(--p-n3); color: var(--p-text1); } .n-df button:disabled { opacity: .5; }
+  .n-df[data-over] { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; border: 0; background: none; pointer-events: none; } .n-df[data-over] > * { pointer-events: auto; } [data-full] .n-df[data-over] { padding-bottom: calc(8px + env(safe-area-inset-bottom)); }
+  .n-wb > div { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 2px 0 10px; } .n-wb b { font-weight: 600; } .n-wb span { flex: none; color: var(--p-text3); } .n-wb p { display: flex; gap: 2px; margin: 0; } [data-over] > .n-wb { margin: 0 -16px -8px; padding: 10px 16px 8px; background: var(--p-bg); }
+  [data-solo] .maplibregl-ctrl-bottom-right { bottom: 56px; } [data-solo]:has(.n-wb) .maplibregl-ctrl-bottom-right { bottom: 108px; } [data-solo][data-full] .maplibregl-ctrl-bottom-right { margin-bottom: env(safe-area-inset-bottom); }
+}

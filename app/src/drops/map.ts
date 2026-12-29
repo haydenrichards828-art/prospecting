@@ -136,13 +136,23 @@ let lastSize = [800, 600];
 export function parkMap() { const h = S.host; if (!h || !h.parentNode) return; let p = document.getElementById('dp-park'); if (!p) { p = document.createElement('div'); p.id = 'dp-park'; p.setAttribute('aria-hidden', 'true'); document.body.appendChild(p); }
   if (h.parentNode === p) return; const r = h.getBoundingClientRect(); if (r.width > 0) lastSize = [r.width, r.height]; p.style.cssText = `position:fixed;left:-20000px;top:0;width:${Math.round(lastSize[0])}px;height:${Math.round(lastSize[1])}px;visibility:hidden;pointer-events:none;contain:strict`;
   pop?.remove(); p.appendChild(h); }
+// what is to be shown as soon as the map is ready: only the last thing asked for
+let pend: (() => void) | null = null;
+export const whenMap = (f: () => void) => { if (!GL.ok || S.m?.getSource('hh')) { pend = null; f(); } else pend = f; };
+// phones open on the lists (30 Dec): the map gets ready out of sight, at the size it will be, so it's there when its tab is pressed
+export function warmMap(w: number, h: number, askFn: (q: string, ok: string) => Promise<boolean>) { if (!GL.ok || S.host || !w || !h) return; lastSize = [w, h]; padMap(68, 68);
+  let p = document.getElementById('dp-park'); if (!p) { p = document.createElement('div'); p.id = 'dp-park'; p.setAttribute('aria-hidden', 'true'); document.body.appendChild(p); }
+  p.style.cssText = `position:fixed;left:-20000px;top:0;width:${Math.round(w)}px;height:${Math.round(h)}px;visibility:hidden;pointer-events:none;contain:strict`; mountMap(p, askFn); }
+// buttons sit over the top and bottom of a phone's map, so what's shown is centred between them
+let pad = { top: 0, bottom: 0, left: 0, right: 0 };
+export const padMap = (top: number, bottom: number) => { pad = { ...pad, top, bottom }; try { S.m?.setPadding(pad); } catch { /* not ready */ } };
 export async function mountMap(el: HTMLElement, askFn: (q: string, ok: string) => Promise<boolean>) { ask = askFn;
   if (S.m && S.host) { el.appendChild(S.host); try { S.m.resize(); } catch { /* hidden */ } if (!S.walk) { sync(); extras(); } return; }
   const host = document.createElement('div'); host.style.cssText = 'position:absolute;inset:0'; el.appendChild(host); S.host = host;
   const style = await baseStyle(); if (S.host !== host) return;
   const pts = dropRows().filter(x => x.lat != null);
   const m = new maplibregl.Map({ container: host, style, transformRequest: glyph as Ex, center: [150.91, -34.36], zoom: 11.5, maxZoom: 18, minZoom: 7, maxBounds: AREA, pixelRatio: GL.light ? 1 : Math.min(devicePixelRatio || 1, 2), keyboard: true, maxTileCacheSize: 600, cancelPendingTileRequestsWhileZooming: false, attributionControl: { compact: true }, dragRotate: false, pitchWithRotate: false, touchPitch: false });
-  S.m = m; m.touchZoomRotate.disableRotation(); try { m.scrollZoom.setWheelZoomRate(1 / 200); m.scrollZoom.setZoomRate(1 / 100); } catch { /* old */ }
+  S.m = m; m.setPadding(pad); m.touchZoomRotate.disableRotation(); try { m.scrollZoom.setWheelZoomRate(1 / 200); m.scrollZoom.setZoomRate(1 / 100); } catch { /* old */ }
   if (GL.light) { const ids = () => m.getStyle().layers.filter(l => LIGHT_MOVE.test(l.id)).map(l => l.id), set = (v: 'none' | 'visible') => { try { ids().forEach(id => m.setLayoutProperty(id, 'visibility', v)); } catch { /* loading */ } };
     m.on('movestart', () => set('none')); m.on('moveend', () => { if (!m.isMoving()) set('visible'); }); }
   const fold = () => host.querySelector('.maplibregl-compact-show')?.classList.remove('maplibregl-compact-show'); fold(); m.once('load', fold);
@@ -177,7 +187,7 @@ export async function mountMap(el: HTMLElement, askFn: (q: string, ok: string) =
     m.addLayer({ id: 'hh-n', type: 'symbol', source: 'hh', filter: ['==', ['geometry-type'], 'Point'], minzoom: 15, layout: { 'text-field': ['get', 'n'], 'text-font': ['Noto Sans Medium'], 'text-max-width': 40, 'text-allow-overlap': true, 'text-ignore-placement': true,
       'text-size': ['interpolate', ['exponential', 2], ['zoom'], 15, ['min', 12, ['/', ['get', 's'], 2]], 16, ['min', 12, ['get', 's']], 17, ['min', 14, ['*', ['get', 's'], 2]], 18, ['min', 17, ['*', ['get', 's'], 4]]] },
       paint: { 'text-color': MAP.white, 'text-halo-color': ['case', ['==', ['get', 'd'], 1], MAP.painted, MAP.pin], 'text-halo-width': 1.5, 'text-opacity': ['step', ['zoom'], fits(.5), 15.25, fits(.6), 15.5, fits(.71), 15.75, fits(.84), 16, fits(1), 16.5, fits(1.4), 17, fits(2), 18, fits(4)] } });
-    sync(); extras();
+    sync(); extras(); const f = pend; pend = null; if (f) setTimeout(f, 0);
     m.on('click', e => { if (Date.now() - slidEnd < 400) return; const layers = ['hh', 'pins', 'ext-dot', 'bld-fill', 'bld-loose', 'streets-hit'].filter(id => m.getLayer(id) && m.getLayoutProperty(id, 'visibility') !== 'none');
       const hit = m.queryRenderedFeatures([[e.point.x - 6, e.point.y - 6], [e.point.x + 6, e.point.y + 6]], { layers });
       const hh = hit.find(h => h.layer.id === 'hh'); if (hh) { const ids = String(hh.properties.ids).split(',').map(Number); if (ids.length === 1) toggleDrop(ids, hh.properties.d === 1); else housePop(m, e.lngLat, ids, hh.properties.n); return; }

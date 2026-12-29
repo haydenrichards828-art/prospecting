@@ -1,14 +1,10 @@
 {
-  "_index-97WEmUZ3.css": {
-    "file": "assets/index-97WEmUZ3.css",
-    "src": "_index-97WEmUZ3.css"
+  "_index-WMOFjE37.css": {
+    "file": "assets/index-WMOFjE37.css",
+    "src": "_index-WMOFjE37.css"
   },
-  "_maplibre-gl-w0GmEUh1.css": {
-    "file": "assets/maplibre-gl-w0GmEUh1.css",
-    "src": "_maplibre-gl-w0GmEUh1.css"
-  },
-  "_maplibre-gl-zXN7l7Zk.js": {
-    "file": "assets/maplibre-gl-zXN7l7Zk.js",
+  "_maplibre-gl-DmBWFGkx.js": {
+    "file": "assets/maplibre-gl-DmBWFGkx.js",
     "name": "maplibre-gl",
     "imports": [
       "index.html"
@@ -17,8 +13,12 @@
       "assets/maplibre-gl-w0GmEUh1.css"
     ]
   },
+  "_maplibre-gl-w0GmEUh1.css": {
+    "file": "assets/maplibre-gl-w0GmEUh1.css",
+    "src": "_maplibre-gl-w0GmEUh1.css"
+  },
   "index.html": {
-    "file": "assets/index-ztRuB1YX.js",
+    "file": "assets/index-zPQfEna9.js",
     "name": "index",
     "src": "index.html",
     "isEntry": true,
@@ -29,32 +29,32 @@
       "src/drops/map.ts"
     ],
     "css": [
-      "assets/index-97WEmUZ3.css"
+      "assets/index-WMOFjE37.css"
     ]
   },
   "src/drops/map.ts": {
-    "file": "assets/map-WvfKRnfZ.js",
+    "file": "assets/map-VSK5cp4y.js",
     "name": "map",
     "src": "src/drops/map.ts",
     "isDynamicEntry": true,
     "imports": [
-      "_maplibre-gl-zXN7l7Zk.js",
+      "_maplibre-gl-DmBWFGkx.js",
       "index.html"
     ]
   },
   "src/screens/Drops.tsx": {
-    "file": "assets/Drops-CVLFwtCW.js",
+    "file": "assets/Drops-9CpL2IWz.js",
     "name": "Drops",
     "src": "src/screens/Drops.tsx",
     "isDynamicEntry": true,
     "imports": [
       "index.html",
-      "_maplibre-gl-zXN7l7Zk.js",
+      "_maplibre-gl-DmBWFGkx.js",
       "src/drops/map.ts"
     ]
   },
   "src/screens/Tasks.tsx": {
-    "file": "assets/Tasks-ClMb1P_S.js",
+    "file": "assets/Tasks-DkilHA7q.js",
     "name": "Tasks",
     "src": "src/screens/Tasks.tsx",
     "isDynamicEntry": true,
@@ -63,12 +63,12 @@
     ]
   },
   "src/ui/blockmap.ts": {
-    "file": "assets/blockmap-Uw7H3mW-.js",
+    "file": "assets/blockmap-CXwVYO3-.js",
     "name": "blockmap",
     "src": "src/ui/blockmap.ts",
     "isDynamicEntry": true,
     "imports": [
-      "_maplibre-gl-zXN7l7Zk.js",
+      "_maplibre-gl-DmBWFGkx.js",
       "index.html"
     ]
   }

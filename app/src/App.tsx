@@ -193,7 +193,7 @@ export default function App() {
     <LaterHost />
     <WorkmailHost /><SmsQRHost who={ph => { const d = ph.replace(/\D/g, '').slice(-9); return d.length < 8 ? undefined : shareData.people.find(p => String(p.phone || '').replace(/\D/g, '').endsWith(d))?.name || leads.all().find(l => String(l.phone || '').replace(/\D/g, '').includes(d))?.name; }}
       homes={() => leads.listings.map(x => ({ address: x.address, suburb: x.suburb, url: x.url, photo: x.photo }))} />
-    <Reminders leads={allLeads} callbacks={cnavCalls.callbacks} pipe={pipe} hide={tab === 'phone' || tab === 'leads' || (narrow && tab === 'calls')} onOpen={id => { setSq(''); setTab('leads'); setPick(id != null ? { lead: id } : {}); }} />
+    <Reminders leads={allLeads} callbacks={cnavCalls.callbacks} pipe={pipe} hide={tab === 'phone' || tab === 'leads' || (narrow && (tab === 'calls' || (tab === 'drops' && next)))} onOpen={id => { setSq(''); setTab('leads'); setPick(id != null ? { lead: id } : {}); }} />
     <Toaster />
     {!narrow && <Waiting />}
     {searching ? <SearchResults q={sq} store={leads} onLead={toLead} onListing={id => { openStock(id); go('stock'); }} onTask={(id, step) => { PENDING.open = id; PENDING.step = step; go('tasks'); setTimeout(() => dispatchEvent(new Event('v2taskspending')), 50); }} />

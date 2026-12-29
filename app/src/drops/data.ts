@@ -5,7 +5,9 @@
 import { useEffect, useState } from 'react';
 import { isDemo, send, toast, type Raw } from '../live';
 import demoData from './demo.json';
-import { keepVisit } from '../ui/visit';
+import { keepVisit, visitChanged } from '../ui/visit';
+import { isNext } from '../next/look';
+import { isPhone } from '../ui/stack';
 
 export const DROP_DAYS = 60;
 export const isDroppedAt = (at?: string | null) => !!at && Date.now() - new Date(at).getTime() < DROP_DAYS * 864e5;
@@ -33,7 +35,8 @@ export const V: { dtop: number; topChosen: boolean; dview: 'map' | 'list'; dgrou
   tiers: (() => { try { const v = JSON.parse(ls('dp_stiers') || 'null'); return new Set<string>(Array.isArray(v) ? v : STREET_KEYS); } catch { return new Set(STREET_KEYS); } })(),
   mx: (() => { try { return { sales: false, pipe: false, ...JSON.parse(ls('dp_mx') || '{}') }; } catch { return { sales: false, pipe: false }; } })(),   // 14 Dec: just pins by default
   focus: (() => { try { return JSON.parse(ls('dp_dfocus') || 'null'); } catch { return null; } })() };
-export function setV(p: Partial<typeof V>) { Object.assign(V, p);
+if (isPhone() && isNext()) V.dview = 'list';   // the lists open at once, the map is its own tab
+export function setV(p: Partial<typeof V>) { Object.assign(V, p); if ('dview' in p || 'dgroup' in p) visitChanged();
   if ('lays' in p) ls('dp_dlays', JSON.stringify([...V.lays])); if ('tiers' in p) { if (V.tiers.size === STREET_KEYS.length) ls('dp_stiers', null); else ls('dp_stiers', JSON.stringify([...V.tiers])); }
   if ('mx' in p) ls('dp_mx', JSON.stringify(V.mx)); if ('focus' in p) ls('dp_dfocus', V.focus ? JSON.stringify(V.focus) : null); if ('dtop' in p) { V.topChosen = true; ls('dp_dtop', String(V.dtop)); }
   tellD(); }
@@ -127,5 +130,7 @@ export function dropTier() { if (tierCache.of === D.drops) return tierCache.f; c
 // the dot on the Filters button: something other than the plain pins is showing
 export const clearFilters = () => setV({ lays: new Set(['pins']), tiers: new Set(STREET_KEYS), mx: { sales: false, pipe: false } });
 // a walk can take all afternoon, so it and its filters stay until the next day
+// phones: the tab you were on (Streets, Suburbs or Map). A computer always opens on the map
+keepVisit('drops/tab', { get: () => V.dview === 'map' ? 'map' : V.dgroup, set: v => { if (!isPhone() || !isNext()) return; if (v !== 'map') V.dgroup = v === 'suburb' ? 'suburb' : 'street'; V.dview = v === 'map' ? 'map' : 'list'; }, reset: () => {} });
 keepVisit('drops', { get: () => 0, set: () => {}, reset: g => { if (g === 1 && V.focus) return; clearFilters(); if (g === 2) setV({ focus: null, dtop: 0 }); } });
 export const filtersOn = () => !(V.lays.size === 1 && V.lays.has('pins')) || V.tiers.size < STREET_KEYS.length || V.mx.sales || V.mx.pipe;

@@ -107,6 +107,7 @@ No page wide `:has()` in the css: Safari rechecks the page on every key.
 - Moving the map: close by it slides; further away the old picture stays up until the new place has loaded, then fades across. Never fly over blank squares.
 - Streets are the same rows as every list: name, one grey line, letterboxes as an icon and number, a grey tick that turns green under the mouse.
 - A picked street shows the houses themselves in blue with the number in white, never circles. Flats show first to last, 1-17/42. Green once dropped. A number only shows when it fits.
+- Phone (30 Dec, Hayden: "the maps and the list should be completely separate"): three tabs, each the whole page. Streets (best first, opens here), Suburbs (best first, with the search), Map. A street or a suburb opens as a page of its letterboxes to tick, with a map button. Plan a walk is the same button at the foot of all three; while a walk is on, its name, how far, Clear, Change and Steps take its place. The map gets ready out of sight so its tab opens at once. The orange follow ups button stays off this screen, it covered Plan a walk.
 - List: suburbs on the left as a quiet menu (no lines, no icons, on the dark), a 24px gap, then that suburb's streets as the one bordered list. Two lists side by side must never look the same. Press a street for its houses; a street with one house is that house. Green only when dropped. On the phone, suburbs first, then streets.
 
 ## Stats (29 Dec 2026, second version, after research)

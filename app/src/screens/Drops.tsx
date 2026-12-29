@@ -6,28 +6,29 @@ import { isNext } from '../next/look';
 import { shortAddr } from '../next/parts';
 import { isPhone } from '../ui/stack';
 import { flow, mo, out } from '../ui/motion';
-import { BottomSheet } from '../ui/phone';
+import { BarButton, BottomSheet, PhonePage } from '../ui/phone';
 import { useNarrow } from '../ui/stack';
 import * as stylex from '@stylexjs/stylex';
 import { B, Bit, Foot } from '../next/pop';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { color, size, space } from '../tokens.stylex';
 import { Icon, Sheet, SheetRow, useAsk } from '../ui/parts';
 import { isDemo, send, toast, type Raw } from '../live';
 import { MAP } from '../theme';
 import { D, V, DROP_DAYS, STREET_KEYS, STREET_LABELS, dist, dropGroups, dropRows, dropHook, dropTier, downloadDrops, filtersOn, focusRows, isDropped, setV, toggleDrop, useDrops, walkSubs, type Group } from '../drops/data';
 import maplibregl from 'maplibre-gl';
-import { GL, HL, freeMap, canStep, stepBack, stepFwd, onSteps, baseStyle, mountMap, parkMap, sync, extras, extraCounts, zoomTo, clearHi, onHi, fitStop, resizeMap } from '../drops/map';
+import { GL, HL, freeMap, canStep, stepBack, stepFwd, onSteps, baseStyle, mountMap, parkMap, sync, extras, extraCounts, zoomTo, clearHi, onHi, fitStop, resizeMap, whenMap, warmMap, padMap } from '../drops/map';
 import { W, onWalk, walk, clearWalk, walkSuburb, soldHomes, openHomes, type Home } from '../drops/walk';
 import { known } from '../calls/openhomes';
 
 const TIER_COL: Record<string, string> = { most: MAP.most, likely: MAP.likely, some: MAP.some, done: MAP.painted, rest: MAP.rest };
 const m2 = (r: number) => r >= 1000 ? '1 km' : r + ' m';
 
-export function DropsScreen() { const d = useDrops(), [askEl, ask] = useAsk(), [around, setAround] = useState<Home | null>(null);
+export function DropsScreen() { const d = useDrops(), narrow = useNarrow(), [askEl, ask] = useAsk(), [around, setAround] = useState<Home | null>(null);
   if (d.error && !d.drops.length) return <div {...stylex.props(s.empty)}><b>{d.error}</b></div>;
   if (!d.loaded) return <div {...stylex.props(s.empty)}><span {...stylex.props(s.dim)}>Loading</span></div>;
   if (!d.drops.length) return <div {...stylex.props(s.empty)}><b>No houses without a phone number yet</b></div>;
+  if (isNext() && narrow) return <div {...stylex.props(s.page)}><PhoneDrops ask={ask} onAround={setAround} />{around && <AroundSheet h={around} onClose={() => setAround(null)} />}{askEl}</div>;
   return <div {...stylex.props(s.page)}>
     {V.focus && <FocusBar onChange={() => { clearWalk(); setV({ dview: 'map' }); setPanel('home'); }} />}
     {V.dview === 'list' ? (isNext() ? <DropList ask={ask} /> : <Checklist ask={ask} />) : <MapView ask={ask} onAround={setAround} />}
@@ -42,10 +43,11 @@ function FocusBar({ onChange }: { onChange: () => void }) { const f = V.focus!, 
 
 // ---- the map and the side list ----
 let setPanel: (p: 'best' | 'home' | 'suburb') => void = () => {};
-function MapView({ ask, onAround }: { ask: (q: string, ok: string) => Promise<boolean>; onAround: (h: Home) => void }) {
+function MapView({ ask, onAround, foot }: { foot?: ReactNode; ask: (q: string, ok: string) => Promise<boolean>; onAround: (h: Home) => void }) {
   const box = useRef<HTMLDivElement>(null), [filt, setFilt] = useState(false), [hl, setHl] = useState(HL.on), [full, setFull] = useState(false), [hi, setHi] = useState(-1), [panel, setP] = useState<'best' | 'home' | 'suburb'>('best'), [, t] = useState(0);
-  setPanel = setP;
-  useEffect(() => { if (!GL.ok || !box.current) return; mountMap(box.current, ask); onHi(setHi); const off = onWalk(() => t(n => n + 1)), off2 = onSteps(() => t(n => n + 1)); return () => { off(); off2(); parkMap(); }; }, []);
+  const solo = foot !== undefined; if (!solo) setPanel = setP;   // a phone's map is a page of its own (PhoneDrops)
+  useEffect(() => { if (!GL.ok || !box.current) return; if (solo) padMap(68, W.walk || V.focus ? 128 : 68); mountMap(box.current, ask); onHi(setHi); const off = onWalk(() => t(n => n + 1)), off2 = onSteps(() => t(n => n + 1)); return () => { off(); off2(); padMap(0, 0); parkMap(); }; }, []);
+  useEffect(() => { if (solo) padMap(68, W.walk || V.focus ? 128 : 68); }, [solo, !!W.walk, !!V.focus]);   // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { sync(); }, [D.v]);
   // the sidebar folding slides the map's edge: the map takes its wider size once and is uncovered, instead of redrawing on every frame
   useEffect(() => { let t = 0; const f = (e: Event) => { const el = box.current; if (!el) return; clearTimeout(t); el.style.right = 'auto'; el.style.width = el.offsetWidth + (e as CustomEvent<number>).detail + 'px'; t = window.setTimeout(() => { el.style.right = ''; el.style.width = ''; }, 260); };
@@ -53,14 +55,14 @@ function MapView({ ask, onAround }: { ask: (q: string, ok: string) => Promise<bo
   useEffect(() => { const f = (e: KeyboardEvent) => { if (e.key === 'Escape' && full) { e.stopPropagation(); setFull(false); } }; addEventListener('keydown', f, true); [0, 120, 350].forEach(ms => setTimeout(resizeMap, ms)); return () => removeEventListener('keydown', f, true); }, [full]);
   const next = isNext(), narrow = useNarrow(), desk = next && !narrow; useEffect(() => { const f = () => setFilt(x => !x); addEventListener('v2dropsfilter', f); return () => removeEventListener('v2dropsfilter', f); }, []);
   const gs = dropGroups(V.dgroup).slice(0, next ? 40 : 12), wk = W.walk;
-  return <div {...stylex.props(s.split)} data-drops={next ? '' : undefined}>
-    <div {...stylex.props(s.map, full && s.full)} data-map="" data-full={full ? '' : undefined}>
+  return <div {...stylex.props(s.split, solo && s.solo)} data-drops={next ? '' : undefined}>
+    <div {...stylex.props(s.map, full && s.full)} data-map="" data-solo={solo ? '' : undefined} data-full={full ? '' : undefined}>
       <div ref={box} {...stylex.props(s.fill)}>{!GL.ok && <div {...stylex.props(s.empty)}><b>This browser can't draw the map</b></div>}</div>
       <div {...stylex.props(s.ctl, full && s.ctlF)}>{hl && <><button {...stylex.props(s.mb, s.ic2)} aria-label="Back" data-tip="Back" disabled={!canStep().back} onClick={stepBack}><Icon name="left" px={16} /></button><button {...stylex.props(s.mb, s.ic2)} aria-label="Forward" data-tip="Forward" disabled={!canStep().fwd} onClick={stepFwd}><Icon name="right" px={16} /></button></>}<button {...stylex.props(s.mb, hl && s.mbOn)} aria-pressed={hl} onClick={() => { HL.on = !hl; setHl(!hl); freeMap(); sync(); if (hl) clearHi(); else toast(next ? 'Drag along a street to mark it' : 'Tap a street, or drag along it to mark houses dropped'); }}><Icon name={next ? 'check' : 'pin'} px={16} />{next ? 'Mark dropped' : 'Highlight'}</button>{(!desk || full) && <button {...stylex.props(s.mb, filt && s.mbOn)} aria-expanded={filt} onClick={() => setFilt(!filt)}><Icon name="filter" px={16} />Filters{filtersOn() && <i {...stylex.props(s.dot)} />}</button>}</div>
       <button {...stylex.props(s.mb, s.fs, full && s.ctlF)} aria-label={full ? 'Leave full screen' : 'Full screen map'} data-tip="Full screen" onClick={() => setFull(!full)}><Icon name={full ? 'shrink' : 'grow'} px={16} /></button>
-      {filt && <Filters onClose={() => setFilt(false)} />}
+      {filt && <Filters onClose={() => setFilt(false)} />}{foot}
     </div>
-    {next ? <aside className="n n-ds">
+    {solo ? null : next ? <aside className="n n-ds">
       <div className="n-dh">{wk ? <><b>{`Walk in ${wk.sub}`}</b><button data-bad="" onClick={clearWalk}>Clear walk</button></> : panel === 'best' ? (['street', 'suburb'] as const).map(g => <button key={g} aria-pressed={V.dgroup === g} onClick={() => { clearHi(); setV({ dgroup: g }); }}>{g === 'street' ? 'Streets' : 'Suburbs'}</button>)
         : <>{(['home', 'suburb'] as const).map(m => <button key={m} aria-pressed={panel === m} onClick={() => setP(m)}>{m === 'home' ? 'Around a home' : 'A suburb'}</button>)}<button className="n-ic" aria-label="Stop planning" data-tip="Cancel" onClick={() => setP('best')}><Icon name="x" px={18} /></button></>}</div>
       {wk ? <WalkSteps /> : panel === 'best' ? <div ref={flow} className="n-dl">{gs.length ? gs.map((g, i) => { const [st, ...rest] = g.k.split(', '), n = g.ids.length; return <div key={g.k} className="n-dr" data-on={hi === i ? '' : undefined}><button className="n-hit" aria-label={`Show ${g.k} on the map`} onClick={() => zoomTo(g, i)} />
@@ -80,6 +82,61 @@ function MapView({ ask, onAround }: { ask: (q: string, ok: string) => Promise<bo
       </div> : <WalkPick mode={panel} setMode={setP} onPick={h => onAround(h)} />}
     </aside>}
   </div>; }
+// ---- phones: the map and the lists are separate pages (Hayden, 30 Dec: "the maps and the list should be completely separate") ----
+// Three tabs, each the whole page: Streets (best first), Suburbs (find one, or any address) and Map. A street opens its
+// letterboxes to tick off; the map button on it goes to the map. Plan a walk is the same button at the bottom of all three,
+// and while a walk is on, its name, how far, Clear and Steps are there instead.
+const goMap = (f: () => void) => { setV({ dview: 'map' }); setTimeout(() => whenMap(f), 80); };
+const noOf = (x: Raw) => [x.unit && x.unit + '/', x.house_number].filter(Boolean).join('') || '?', numOf = (x: Raw) => parseInt(String(x.house_number || '').replace(/^.*\//, '')) || 0;
+const stOf = (x: Raw) => (x.street || 'Unknown') as string, sbOf = (x: Raw) => (x.suburb || 'Unknown') as string;
+type Ask1 = (q: string, ok: string) => Promise<boolean>;
+function HouseRow({ x, name, far }: { x: Raw; name: string; far?: boolean }) { const d = isDropped(x), h = dropHook(x); return <button className="n-lr" aria-pressed={d} aria-label={`${noOf(x)} ${stOf(x)}, ${h.t}${d ? ', dropped, tap to undo' : ', tap when dropped'}`} onClick={() => toggleDrop([x.id], d)}><i>{d && <Icon name="check" px={14} />}</i><b>{name}</b><span>{far ? sbOf(x) : h.t + (h.s ? ' ' + h.s : '')}</span></button>; }
+const PlaceRow = ({ name, sub, n, label, onOpen, onTick }: { name: string; sub?: string; n: number; label: string; onOpen: () => void; onTick?: () => void }) => <div className="n-dr"><button className="n-hit" aria-label={label} onClick={onOpen} /><div><b>{name}</b>{sub && <span>{sub}</span>}</div><i aria-label={`${n} letterbox${n === 1 ? '' : 'es'}`}><Icon name="letterbox" px={16} />{n.toLocaleString('en-AU')}</i>{onTick ? <button className="n-dt" aria-label={`Mark ${name} dropped`} onClick={onTick}><Icon name="check" px={18} /></button> : <Icon name="chev" px={16} />}</div>;
+function PhoneDrops({ ask, onAround }: { ask: Ask1; onAround: (h: Home) => void }) {
+  const [, t] = useState(0), [plan, setPlan] = useState<'home' | 'suburb' | null>(null), [steps, setSteps] = useState(false), [sub, setSub] = useState(''), [st, setSt] = useState<{ st: string; sb: string; top: boolean } | null>(null), [q, setQ] = useState(''), body = useRef<HTMLDivElement>(null);
+  const at = V.dview === 'map' ? 'map' : V.dgroup, wk = W.walk, f = V.focus;
+  setPanel = p => setPlan(p === 'best' ? null : p);
+  useEffect(() => onWalk(() => t(n => n + 1)), []);
+  useEffect(() => { const e = body.current; if (!e || V.dview === 'map') return; const id = window.setTimeout(() => warmMap(e.offsetWidth, e.offsetHeight, ask), 1200); return () => clearTimeout(id); }, []);   // eslint-disable-line react-hooks/exhaustive-deps
+  const over = !!(st || sub || plan || steps), high = !!(wk || f);
+  useEffect(() => { const e = document.documentElement.style; if (over) e.removeProperty('--tb'); else e.setProperty('--tb', high ? '172px' : '126px'); return () => { e.removeProperty('--tb'); }; }, [over, high]);
+  const shut = () => { setSt(null); setSub(''); setPlan(null); setSteps(false); };
+  const left = (xs: Raw[]) => xs.filter(x => !isDropped(x)), ids = (xs: Raw[]) => xs.map(x => x.id as number);
+  // a street, or a whole suburb, on the map
+  const show = (k: string, xs: Raw[]) => { shut(); goMap(() => zoomTo({ k, n: xs.length, avg: 0, ids: ids(xs), pts: xs.filter(x => x.lat != null).map(x => [x.lat, x.lng]) }, -1)); };
+  // ---- streets, best first ----
+  const best = dropGroups('street').slice(0, 40);
+  const streets = <div className="n-dl" hidden={at !== 'street'}>{best.map(g => { const [a, ...r] = g.k.split(', '); return <PlaceRow key={g.k} name={shortAddr(a)} sub={r.join(', ')} n={g.ids.length} label={`Letterboxes on ${g.k}`} onOpen={() => setSt({ st: a, sb: r.join(', '), top: false })} onTick={() => toggleDrop(g.ids, false, ask)} />; })}
+    {!best.length && <p className="n-none">Everything has been dropped in the last {DROP_DAYS} days</p>}</div>;
+  // ---- suburbs, best first, and finding anything ----
+  const rows = at === 'suburb' || sub || st?.top ? dropRows() : [], subs = new Map<string, Map<string, Raw[]>>();
+  for (const x of rows) { let m = subs.get(sbOf(x)); if (!m) subs.set(sbOf(x), m = new Map()); const l = m.get(stOf(x)); if (l) l.push(x); else m.set(stOf(x), [x]); }
+  const rank = new Map(at === 'suburb' ? dropGroups('suburb').map((g, i) => [g.k, i]) : []), names = [...subs.keys()].sort((a, b) => (rank.get(a) ?? 999) - (rank.get(b) ?? 999) || a.localeCompare(b));
+  const words = q.trim().toLowerCase().split(/\s+/).filter(Boolean), has = (s: string) => words.every(w => s.toLowerCase().includes(w));
+  const foundS = words.length ? names.filter(has) : names, foundT = words.length ? names.flatMap(n => [...subs.get(n)!].filter(([a]) => has(`${a} ${n}`) && !has(n)).map(([a, l]) => ({ a, n, l }))).slice(0, 60) : [];
+  const foundH = words.length && !foundS.length && !foundT.length ? rows.filter(x => has(`${noOf(x)} ${stOf(x)} ${sbOf(x)}`)).slice(0, 60) : [];
+  const count = (m: Map<string, Raw[]>) => [...m.values()].reduce((n, l) => n + left(l).length, 0);
+  const suburbs = <div className="n-dl" hidden={at !== 'suburb'}><label className="n-dq"><Icon name="search" px={16} /><input type="search" placeholder="Street, suburb or address" aria-label="Find a street, suburb or address" autoComplete="off" value={q} onChange={e => setQ(e.target.value)} {...stylex.props(s.si)} /></label>
+    {foundS.map(n => <PlaceRow key={n} name={n} n={count(subs.get(n)!)} label={`Show ${n}`} onOpen={() => setSub(n)} />)}
+    {foundT.map(o => <PlaceRow key={o.a + o.n} name={shortAddr(o.a)} sub={o.n} n={left(o.l).length} label={`Letterboxes on ${o.a}, ${o.n}`} onOpen={() => setSt({ st: o.a, sb: o.n, top: true })} />)}
+    {foundH.map(x => <HouseRow key={x.id} x={x} name={`${noOf(x)} ${shortAddr(stOf(x))}`} far />)}
+    {!foundS.length && !foundT.length && !foundH.length && <p className="n-none">No match</p>}</div>;
+  // ---- one suburb's streets, and one street's letterboxes ----
+  const inSub = sub ? [...(subs.get(sub) || new Map<string, Raw[]>())].sort((a, b) => a[0].localeCompare(b[0])) : [], subAll = inSub.flatMap(([, l]) => l);
+  const topIds = st?.top && V.dtop ? new Set(ids(rows)) : null, on = st ? (f ? dropRows() : D.drops).filter(x => stOf(x) === st.st && (f || sbOf(x) === st.sb) && (!topIds || topIds.has(x.id) || isDropped(x))).sort((a, b) => numOf(a) - numOf(b) || (parseInt(a.unit) || 0) - (parseInt(b.unit) || 0)) : [];
+  const all = (xs: Raw[]) => { const l = left(xs); return <div className="n n-df">{l.length ? <button onClick={() => toggleDrop(ids(l), false, ask)}>Mark all {l.length.toLocaleString('en-AU')} dropped</button> : xs.length ? <button data-quiet="" onClick={() => toggleDrop(ids(xs), true)}>Undo all</button> : null}</div>; };
+  // ---- the bottom: plan a walk, or the one that's on ----
+  const foot = <div className="n n-df" data-over={at === 'map' ? '' : undefined}>{wk || f ? <div className="n-wb"><div><b>{f ? shortAddr(f.addr) : wk!.sub}</b><span>{wk ? `${wk.km.toFixed(1)} km, about ${wk.mins} min` : `${left(focusRows()).length.toLocaleString('en-AU')} letterboxes`}</span></div>
+      <p><button data-quiet="" onClick={() => { clearWalk(); if (f) setV({ focus: null }); }}>Clear</button>{f && <button data-quiet="" onClick={() => setPlan('home')}>Change</button>}<button disabled={W.busy} onClick={() => wk ? setSteps(true) : goMap(() => walk())}>{wk ? 'Steps' : 'Plan the walk'}</button></p></div>
+    : <button disabled={W.busy} onClick={() => setPlan('home')}>Plan a walk</button>}</div>;
+  return <div className="n n-pd"><div className="n-dh" role="tablist" aria-label="Card drops">{([['street', 'Streets'], ['suburb', 'Suburbs'], ['map', 'Map']] as const).map(([v, l]) => <button key={v} role="tab" aria-selected={at === v} aria-pressed={at === v} onClick={() => setV(v === 'map' ? { dview: 'map' } : { dview: 'list', dgroup: v })}>{l}</button>)}</div>
+    <div ref={body} className="n-pdb">{streets}{suburbs}{at === 'map' && <MapView ask={ask} onAround={onAround} foot={foot} />}</div>{at !== 'map' && foot}
+    {sub && <PhonePage label={sub} title={sub} onBack={() => setSub('')} actions={<BarButton icon="map" label="Show on the map" onClick={() => show(sub, subAll)} />} foot={all(subAll)}><div className="n n-dl">{inSub.map(([a, l]) => <PlaceRow key={a} name={shortAddr(a)} n={left(l).length} label={`Letterboxes on ${a}, ${sub}`} onOpen={() => setSt({ st: a, sb: sub, top: true })} onTick={left(l).length ? () => toggleDrop(ids(left(l)), false, ask) : undefined} />)}</div></PhonePage>}
+    {st && <PhonePage label={`${st.st}, ${st.sb}`} title={shortAddr(st.st)} onBack={() => setSt(null)} actions={<BarButton icon="map" label="Show on the map" onClick={() => show(`${st.st}, ${st.sb}`, on)} />} foot={all(on)}><div className="n n-dl">{on.map(x => <HouseRow key={x.id} x={x} name={noOf(x)} />)}</div></PhonePage>}
+    {plan && <PhonePage label="Plan a walk" title="Plan a walk" line={false} onBack={() => setPlan(null)}><div className="n n-pd"><div className="n-dh" role="tablist" aria-label="Plan a walk">{(['home', 'suburb'] as const).map(m => <button key={m} role="tab" aria-selected={plan === m} aria-pressed={plan === m} onClick={() => setPlan(m)}>{m === 'home' ? 'Around a home' : 'A suburb'}</button>)}</div><WalkPick mode={plan} setMode={setPlan} onPick={onAround} /></div></PhonePage>}
+    {steps && wk && <PhonePage label="Steps" title={f ? shortAddr(f.addr) : `Walk in ${wk.sub}`} onBack={() => setSteps(false)}><div className="n n-pd"><WalkSteps onStop={(a, b) => { shut(); goMap(() => fitStop(a, b)); }} /></div></PhonePage>}
+  </div>; }
+
 function BestRow({ g, i, on, ask }: { g: Group; i: number; on: boolean; ask: (q: string, ok: string) => Promise<boolean> }) { const [st, ...rest] = g.k.split(', '), sub = rest.join(', '), n = g.ids.length;
   return <div data-lit="" {...stylex.props(s.br, on && s.bmOn)}><button {...stylex.props(s.bm)} onClick={() => zoomTo(g, i)} data-tip={`Show ${g.k} on the map`}><span {...stylex.props(s.min, s.grow)}><b {...stylex.props(s.ell, s.block)}>{st}</b><span {...stylex.props(s.dim, s.ell, s.block)}>{sub ? sub + ', ' : ''}{n} letterbox{n === 1 ? '' : 'es'}</span></span></button>
     <button {...stylex.props(s.tick)} aria-label={`Mark ${g.k} dropped`} data-tip="Dropped" onClick={() => toggleDrop(g.ids, false, ask)}><span data-fill="" {...stylex.props(s.tickDot)}><Icon name="check" px={16} /></span></button></div>; }
@@ -110,7 +167,7 @@ function WalkPick({ mode, setMode, onPick }: { mode: 'home' | 'suburb' | 'best';
   return <div {...stylex.props(!next && s.list)} className={next ? 'n-dl' : stylex.props(s.list).className}>
     {!next && <div {...stylex.props(s.seg)}>{([['home', 'Around a home'], ['suburb', 'A suburb']] as const).map(([v, l]) => <button key={v} aria-pressed={mode === v} onClick={() => setMode(v)} {...stylex.props(s.sb, s.grow, mode === v && s.segOn)}>{l}</button>)}</div>}
     {mode === 'suburb' ? walkSubs().slice(0, 12).map(o => { const n = Math.min(8, o.n), lb = gs.filter(g => g.k.split(', ').pop() === o.sub && g.pts.length).slice(0, 8).reduce((t, g) => t + g.pts.length, 0);
-        if (next) return <button key={o.sub} className="n-dr" onClick={() => { setPanel('best'); walkSuburb(o.sub); }}><div><b>{o.sub}</b><span>{n} streets</span></div>{lb > 0 && <i data-tip="Letterboxes"><Icon name="letterbox" px={16} />{lb}</i>}<Icon name="chev" px={16} /></button>;
+        if (next) return <button key={o.sub} className="n-dr" onClick={() => { setPanel('best'); if (isPhone()) goMap(() => walkSuburb(o.sub)); else walkSuburb(o.sub); }}><div><b>{o.sub}</b><span>{n} streets</span></div>{lb > 0 && <i data-tip="Letterboxes"><Icon name="letterbox" px={16} />{lb}</i>}<Icon name="chev" px={16} /></button>;
         return <SheetRow key={o.sub} icon="pin" tone="accent" title={o.sub} sub={`${n} streets${lb ? `, ${lb} letterboxes` : ''}`} chev onClick={() => { setPanel('best'); walkSuburb(o.sub); }} />; })
       : <>
         <label {...(next ? { className: 'n-dq' } : stylex.props(s.search))}><Icon name="search" px={next ? 16 : 14} /><input type="search" placeholder="Type any address" aria-label="Type any address" autoComplete="off" value={q} onChange={e => setQ(e.target.value)} {...stylex.props(s.si)} /></label>
@@ -122,9 +179,9 @@ function WalkPick({ mode, setMode, onPick }: { mode: 'home' | 'suburb' | 'best';
       </>}
   </div>; }
 
-function WalkSteps() { const w = W.walk!;
+function WalkSteps({ onStop = fitStop }: { onStop?: typeof fitStop }) { const w = W.walk!;
   if (isNext()) return <div className="n-dl"><div className="n-dk"><b>{w.km.toFixed(1)} km</b>about {w.mins} min</div>
-    {w.steps.map((st, j) => st.kind === 'turn' ? <div key={j} className="n-dn"><span>{st.text}</span><em>{st.d}</em></div> : <button key={j} className="n-dr" onClick={() => fitStop(w.stops[st.i].a, w.stops[st.i].b)}><u>{st.i + 1}</u><div><b>{shortAddr(st.street)}</b></div><i data-tip="Letterboxes"><Icon name="letterbox" px={16} />{st.n}</i></button>)}
+    {w.steps.map((st, j) => st.kind === 'turn' ? <div key={j} className="n-dn"><span>{st.text}</span><em>{st.d}</em></div> : <button key={j} className="n-dr" onClick={() => onStop(w.stops[st.i].a, w.stops[st.i].b)}><u>{st.i + 1}</u><div><b>{shortAddr(st.street)}</b></div><i data-tip="Letterboxes"><Icon name="letterbox" px={16} />{st.n}</i></button>)}
     {!w.routed && <p className="n-none">Walking directions weren't available, so this shows the order only</p>}</div>;
   return <div {...stylex.props(s.list)}>
     <div {...stylex.props(s.wh)}><b>{w.km.toFixed(1)} km</b><span {...stylex.props(s.dim)}>about {w.mins} min</span></div>
@@ -151,7 +208,7 @@ function AroundSheet({ h: h0, onClose }: { h: Home; onClose: () => void }) {
     return () => { dead = true; mref.current?.remove(); mref.current = null; }; }, [h]);
   useEffect(() => { const m = mref.current; if (!m || !c || !m.getSource('dots')) return; (m.getSource('dots') as maplibregl.GeoJSONSource).setData(dots(pts, r) as never); (m.getSource('ring') as maplibregl.GeoJSONSource).setData(ring(c, r) as never); }, [r]);
   const make = () => { if (!h) return; clearWalk(); setV({ focus: { lat: h.lat, lng: h.lng, r, label: (h.kind === 'sold' ? 'Just sold ' : h.kind === 'open' ? 'Open home ' : 'Around ') + h.addr, addr: h.addr, suburb: h.suburb, kind: h.kind, at: Date.now() }, dview: 'map' });
-    setPanel('best'); onClose(); setTimeout(() => walk(), 600); };
+    setPanel('best'); onClose(); setTimeout(() => whenMap(() => walk()), 600); };
   return <Sheet title={(h0.kind === 'sold' ? 'Just sold ' : h0.kind === 'open' ? 'Open home ' : 'Around ') + h0.addr} onClose={onClose}>
     <div {...stylex.props(s.am)} ref={box} />
     <Bit c="np-n np-line" {...stylex.props(s.ac)}><b {...stylex.props(s.big)}>{left.toLocaleString('en-AU')}</b><span {...stylex.props(s.grow, s.dim)}>letterboxes to drop</span><span {...stylex.props(s.dim)}><b>{m2(r)}</b> {inn.length - left ? `${(inn.length - left).toLocaleString('en-AU')} already dropped` : ''}</span></Bit>
@@ -234,6 +291,7 @@ const s = stylex.create({
   fbar: { display: 'flex', alignItems: 'center', gap: space.s4, paddingInline: { default: space.s4, '@media (max-width: 700px)': space.s5 }, height: '56px', backgroundColor: color.surface, flexShrink: 0, boxShadow: `inset 3px 0 0 ${color.accent}` },
   tile: { width: '36px', height: '36px', display: 'grid', placeItems: 'center', backgroundColor: color.accent, color: color.onColour, flexShrink: 0 },
   split: { flexGrow: 1, minHeight: 0, display: 'grid', gridTemplateColumns: { default: 'minmax(0,1fr) 340px', '@media (max-width: 899px)': '1fr' }, gridTemplateRows: { default: '1fr', '@media (max-width: 899px)': 'minmax(0,1.3fr) minmax(0,1fr)' }, gap: '2px' },
+  solo: { gridTemplateColumns: '1fr', gridTemplateRows: 'minmax(0,1fr)' },
   map: { position: 'relative', minHeight: 0, minWidth: 0, overflow: 'hidden', backgroundColor: color.surface },
   full: { position: 'fixed', inset: 0, zIndex: 60 },
   fill: { position: 'absolute', inset: 0 },
