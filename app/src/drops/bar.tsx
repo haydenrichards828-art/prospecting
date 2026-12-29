@@ -5,7 +5,7 @@ import * as stylex from '@stylexjs/stylex';
 import { useEffect, useRef, useState } from 'react';
 import { color, size, space } from '../tokens.stylex';
 import { Icon, useNarrow } from '../ui/parts';
-import { V, setV, useDrops, downloadDrops } from './data';
+import { V, setV, useDrops, downloadDrops, filtersOn } from './data';
 import { onWalk } from './walk-state';
 import { Menu } from '../ui/parts';
 import { isNext } from '../next/look';
@@ -19,7 +19,8 @@ export function DropsBar() { useDrops(); const narrow = useNarrow(); const [, t]
   // the new look: plain icons like every other page, one word for how many, nothing blue (Hayden, 29 Dec)
   if (isNext()) { const map = V.dview === 'map', top = TOPS.find(x => x[0] === V.dtop); return <>{!V.focus && <button className="n-dtop" aria-haspopup="menu" aria-label={`How many: ${top?.[0] ? 'Top ' + top[1] : 'All'}. Change`} onClick={e => setAt(e.currentTarget)}>{top?.[0] ? 'Top ' + top[1] : 'All'}<Icon name="down" px={16} /></button>}
       {at && <Menu at={at} items={TOPS.map(([n, l]) => ({ v: String(n), label: n ? 'Top ' + l : l, on: n === V.dtop }))} onClose={() => setAt(null)} onPick={v => { setAt(null); setV({ dtop: +v }); }} />}
-      <button className="n-ic" aria-label={map ? 'List' : 'Map'} data-tip={map ? 'Show as a list' : 'Show the map'} onClick={() => setV({ dview: map ? 'list' : 'map' })}><Icon name={map ? 'list' : 'map'} px={18} /></button></>; }
+      <button className="n-ic" aria-label={map ? 'List' : 'Map'} data-tip={map ? 'Show as a list' : 'Show the map'} onClick={() => setV({ dview: map ? 'list' : 'map' })}><Icon name={map ? 'list' : 'map'} px={18} /></button>
+      {map && !narrow && <button className="n-ic" aria-label="Filters" data-tip="Filters" onClick={() => dispatchEvent(new Event('v2dropsfilter'))}><Icon name="filter" px={18} />{filtersOn() && <i className="n-dot" />}</button>}</>; }
   return <div {...stylex.props(s.bar)}>
     <div {...stylex.props(s.seg)} role="group" aria-label="View">{([['map', 'map', 'Map'], ['list', 'list', 'List']] as const).map(([v, ic, l]) => <button key={v} aria-pressed={V.dview === v} aria-label={l} data-tip={l} onClick={() => setV({ dview: v })} {...stylex.props(s.sb, s.ic, V.dview === v && s.sbOn)}><Icon name={ic} px={16} /></button>)}</div>
     {!V.focus && <TopPick />}
