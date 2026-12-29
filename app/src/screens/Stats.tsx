@@ -81,27 +81,17 @@ function Blocks({ d }: { d: Raw }) {
   return <div {...stylex.props(s.dots)}><canvas ref={ref} {...stylex.props(s.cv)} role="img" aria-label={`${d.calls || 0} calls of ${d.goal || 0}`} /></div>;
 }
 
-// The calls, as cubes piled by hour, day, week or month (Hayden, 29 Dec: "keep the cubes"). Each block of grey is that day's
-// goal and fills from the bottom, so one picture says how many, when, how they went and how far off. All blocks share one scale.
-function Piles({ d }: { d: Raw }) { const ref = useRef<HTMLCanvasElement>(null), narrow = useNarrow(), now = new Date(today().getTime()).toISOString().slice(0, 10), unit = d.unit as string;
-  const tot = (x: Raw) => K.reduce((t, [k]) => t + (x.mix?.[k] || 0), 0), all: Raw[] = d.steps || [], st = all.filter(x => x.goal > 0 || tot(x) > 0), n = st.length || 1, gap = n > 13 ? (narrow ? 3 : 8) : narrow ? 6 : 18, [per, setPer] = useState(1), H = narrow ? 112 : 132;
+// the new look's cubes (Hayden, 29 Dec: "keep the cubes for the calls"): always big enough to see, so over a month or a year
+// one cube stands for a few calls
+function Cubes({ d }: { d: Raw }) { const ref = useRef<HTMLCanvasElement>(null), [per, setPer] = useState(1);
   useEffect(() => { const c = ref.current; if (!c) return; const box = c.parentElement!;
-    const draw = () => { const W = box.clientWidth; if (!W) return; const cw = (W - gap * (n - 1)) / n, most = Math.max(1, ...st.map(x => Math.max(x.goal, tot(x)))), least = narrow ? 6 : 9, dpr = devicePixelRatio || 1;
-      // the biggest cubes that fit, in full rows for an ordinary goal, so a block's top edge is straight; only then more calls to a cube
-      const goals = st.map(x => x.goal).sort((p, q) => p - q), usual = goals[goals.length >> 1] || most; let k = 1, wide = 1, pitch = 0;
-      for (k of [1, 2, 5, 10, 20, 25, 50, 100, 200, 500]) { const m = Math.ceil(most / k), u = Math.ceil(usual / k); let best = 0;
-        for (const even of [true, false]) { if (best) break; for (let w = 1; w <= m; w++) { if (even && u % w) continue; const z = Math.min((cw + 2) / w, (H + 2) / Math.ceil(m / w), 26); if (z < least) continue; const q = z * z * (.5 + .5 * Math.min(1, z * w / cw)); if (q > best) { best = q; wide = w; pitch = z; } } }
-        if (best) break; }
-      setPer(k); if (!pitch) pitch = least; const g = pitch > 16 ? 3 : 2, cs = getComputedStyle(document.documentElement), v = (q: string) => cs.getPropertyValue(q).trim(), px = (z: number) => Math.round(z * dpr) / dpr;
-      c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); c.style.width = W + 'px'; c.style.height = H + 'px'; const x = c.getContext('2d')!; x.scale(dpr, dpr); const later = v('--p-n2'), empty = v('--p-n4');
-      st.forEach((o, i) => { const N = tot(o), m = Math.ceil(Math.max(o.goal, N) / k), ends: [number, string][] = []; let sum = 0; K.forEach(([key, , q]) => { sum += o.mix[key] || 0; ends.push([sum, v(q === '--p-raised2' ? '--p-text3' : q)]); });
-        for (let j = 0; j < m; j++) { const at = j * k, X = i * (cw + gap) + (j % wide) * pitch, Y = H - (Math.floor(j / wide) + 1) * pitch + g; x.fillStyle = at < N ? ends.find(e => Math.min(at + k / 2, N - .5) < e[0])?.[1] || empty : o.s.slice(0, 10) > now ? later : empty; x.fillRect(px(X), px(Y), px(X + pitch) - px(X) - g, px(Y + pitch) - px(Y) - g); } }); };
-    draw(); const ro = new ResizeObserver(draw); ro.observe(box); return () => ro.disconnect(); }, [d, narrow]);
-  const at = (x: Raw) => new Date(x.s.slice(0, 10) + 'T00:00:00Z'), f = (x: Raw, o: Intl.DateTimeFormatOptions) => at(x).toLocaleDateString('en-AU', { ...o, timeZone: 'UTC' }), hr = (x: Raw) => +x.s.slice(11);
-  const name = (x: Raw) => unit === 'hour' ? hl(hr(x)) : unit === 'month' ? f(x, { month: 'short' }) : unit === 'week' ? f(x, { day: 'numeric', month: 'short' }) : n <= 7 ? f(x, { weekday: 'short' }) : f(x, { day: 'numeric' });
-  const short = (x: Raw, i: number) => !narrow || n <= 7 ? name(x) : unit === 'hour' ? hr(x) % 12 || 12 : unit === 'month' ? name(x)[0] : i % 4 ? '' : f(x, { day: 'numeric' });
-  const say = (x: Raw) => { const N = tot(x), a = N - (x.mix.na || 0); return `${unit === 'day' ? f(x, { weekday: 'short', day: 'numeric', month: 'short' }) : unit === 'week' ? 'Week of ' + name(x) : name(x)}: ${N} calls, ${a} answered${x.mix.ld ? `, ${x.mix.ld} lead${x.mix.ld === 1 ? '' : 's'}` : ''}`; };
-  return <div className="nt-cu"><canvas ref={ref} aria-hidden="true" /><div className="nt-cl" style={{ gridTemplateColumns: `repeat(${n}, minmax(0, 1fr))`, columnGap: gap }}>{st.map((x, i) => { const N = tot(x); return <div key={x.s} role="img" aria-label={say(x)} data-tip={say(x) + (per > 1 ? `. Each cube is ${per} calls` : '')} style={{ paddingTop: H + 8 }} data-now={unit !== 'hour' && x.s.slice(0, 10) <= now && (st[i + 1] ? st[i + 1].s.slice(0, 10) > now : d.to >= now) ? '' : undefined}><span>{short(x, i)}</span>{!(narrow && n > 7) && <b>{N ? N.toLocaleString('en-AU') : ''}</b>}</div>; })}</div></div>; }
+    const draw = () => { const W = box.clientWidth; if (!W) return; const N = d.calls || 0, goal = Math.max(d.goal || 0, N, 1), dpr = devicePixelRatio || 1, H = 100;
+      let k = 1, n = goal, cols = 1; for (k of [1, 2, 5, 10, 20, 50, 100, 200]) { n = Math.ceil(goal / k); cols = Math.ceil(Math.sqrt(n * W / H)); if (W / cols >= 9) break; } setPer(k);
+      const w = W / cols, h = Math.ceil(n / cols) * w, g = w > 16 ? 3 : 2; c.width = Math.round(W * dpr); c.height = Math.round(h * dpr); c.style.width = W + 'px'; c.style.height = h + 'px'; const x = c.getContext('2d')!; x.scale(dpr, dpr);
+      const cs = getComputedStyle(document.documentElement), v = (q: string) => cs.getPropertyValue(q).trim(), ends: [number, string][] = []; let sum = 0; K.forEach(([key, , q]) => { sum += (d.mix || {})[key] || 0; ends.push([sum, v(q === '--p-raised2' ? '--p-text3' : q)]); });
+      const px = (z: number) => Math.round(z * dpr) / dpr, empty = v('--p-n3'); for (let i = 0; i < n; i++) { const at = i * k, col = at < N ? ends.find(e => Math.min(at + k / 2, N - .5) < e[0])?.[1] || empty : empty, X = i % cols * w, Y = Math.floor(i / cols) * w; x.fillStyle = col; x.fillRect(px(X), px(Y), px(X + w) - px(X) - g, px(Y + w) - px(Y) - g); } };
+    draw(); const ro = new ResizeObserver(draw); ro.observe(box); return () => ro.disconnect(); }, [d]);
+  return <div className="nt-cu" data-tip={per > 1 ? `Each cube is ${per} calls` : undefined}><canvas ref={ref} role="img" aria-label={`${d.calls || 0} calls of ${d.goal || 0}`} /></div>; }
 
 export function StatsScreen() {
   const narrow = useNarrow(), [per, setPer] = useState<Per>(() => { try { const p = localStorage.getItem('dp_st9') as Per; return PERS.includes(p) ? p : 'week'; } catch { return 'week'; } });
@@ -143,7 +133,7 @@ export function StatsScreen() {
       <div className="n-dh nt-sp"><div role="tablist" aria-label="Period">{PERS.map(p => <button key={p} role="tab" aria-selected={p === per} onClick={() => pick(p)}>{p[0].toUpperCase() + p.slice(1)}</button>)}</div>
         <div className="nt-sn"><button className="n-ic" onClick={() => setOff(off - 1)} aria-label={'Previous ' + per}><Icon name="back" px={18} /></button><b>{label(per, a, b)}</b><button className="n-ic" onClick={() => off < 0 && setOff(off + 1)} disabled={off >= 0} aria-label={'Next ' + per}><Icon name="chev" px={18} /></button></div></div>
       <div className="nt-ts">{tile('Calls', N, `of ${f(goal)}`, prev.calls)}{tile('No answer', mix.na || 0, N ? pc(mix.na || 0, N) + '%' : '', undefined, '--p-nothing')}{tile('Answered', ans, N ? pc(ans, N) + '%' : '', undefined, '--p-text3')}{tile('Leads', mix.ld || 0, '', prev.leads, '--p-accent')}{tile('Appraisals', won.ap, '', prev.ap, mix.ap ? '--p-win' : undefined)}{tile('Listings', won.li, '', prev.li)}{tile('Sold', won.so, '', prev.so, mix.so ? '--p-warn' : undefined)}</div>
-      <Piles d={d} />
+      <Cubes d={d} />
       <div className="nt-sb"><section><h3>Best time to call{bst && <span>{bst.d} {hl(bst.h)}</span>}</h3>
           {enough ? <div className="nt-sm">{dn.map((nm, i) => [<span key={nm}>{nm}</span>, ...hrs.map(h => { const x = H[(i + 1) + '|' + h]; if (!x || x.n < 5) return <i key={h} />; const r = x.a / x.n, v = hi > lo ? (r - lo) / (hi - lo) : 1;
               return <i key={h} data-on="" data-tip={`${x.a} of ${x.n} answered`} aria-label={`${nm} ${hl(h)}, ${Math.round(r * 100)}% answered`} style={{ background: `color-mix(in srgb, var(--p-accent) ${Math.round((.2 + v * .8) * 100)}%, var(--p-n2))` }}>{Math.round(r * 100)}%</i>; })])}
