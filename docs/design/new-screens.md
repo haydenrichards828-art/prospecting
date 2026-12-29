@@ -108,3 +108,9 @@ No page wide `:has()` in the css: Safari rechecks the page on every key.
 - Streets are the same rows as every list: name, one grey line, letterboxes as an icon and number, a grey tick that turns green under the mouse.
 - A picked street shows the houses themselves in blue with the number in white, never circles. Flats show first to last, 1-17/42. Green once dropped. A number only shows when it fits.
 - List: suburbs on the left as a quiet menu (no lines, no icons, on the dark), a 24px gap, then that suburb's streets as the one bordered list. Two lists side by side must never look the same. Press a street for its houses; a street with one house is that house. Green only when dropped. On the phone, suburbs first, then streets.
+
+## Stats (29 Dec 2026)
+- One board, two columns with one line between. Every number is the same row: name, bar, share in grey, value in bold.
+- Period picked with underlined words like Streets and Suburbs, the arrows on the right. No coloured boxes, no blue buttons.
+- Calls: one big number and one bar towards the goal, coloured by result, in place of the field of thousands of blocks.
+- Best time to call: every square with 5 calls or more shows its own percentage, so it needs no key.

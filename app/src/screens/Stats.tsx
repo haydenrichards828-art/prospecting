@@ -9,6 +9,7 @@ import { age } from '../sync';
 import * as stylex from '@stylexjs/stylex';
 import { useEffect, useRef, useState } from 'react';
 import { color, size, space } from '../tokens.stylex';
+import { isNext } from '../next/look';
 import { Icon } from '../ui/parts';
 import { isDemo, send, toast, type Raw } from '../live';
 
@@ -107,6 +108,27 @@ export function StatsScreen() {
   const bySuburb = <><h3 {...stylex.props(s.h)}>Appraisals by suburb</h3>
         {subs.length ? subs.map(x => <div key={x.s} {...stylex.props(s.sub)}><span {...stylex.props(s.grow)}>{x.s}</span><b>{x.ap}</b><span {...stylex.props(s.track, s.subT)}><i {...stylex.props(s.fill)} style={{ width: x.ap / mx * 100 + '%' }} /></span></div>)
           : <span {...stylex.props(s.dim)}>No appraisals booked in this period yet</span>}</>;
+  // the new look (29 Dec): one board, every number the same row (name, bar, share, value), the period picked like Streets and
+  // Suburbs on Card drops. The field of blocks was one bar's worth of news: it is now one bar towards the goal
+  if (isNext()) { const seen = (v: string) => v === '--p-raised2' ? '--p-text3' : v;   // that grey is the bar's own background
+    const f = (n: number) => n.toLocaleString('en-AU');
+    const row = (k: string, name: string, share: number, val: string, pct?: string, col = '--p-accent') => <div key={k} className="nt-sr"><span>{name}</span><u data-wide={pct == null ? '' : undefined}><i style={{ width: Math.min(100, share * 100) + '%', background: `var(${col})` }} /></u>{pct != null && <em>{pct}</em>}<b>{val}</b></div>;
+    return <div className="n nt-st" data-busy={busy ? '' : undefined}>
+      <div className="n-dh nt-sp"><div role="tablist" aria-label="Period">{PERS.map(p => <button key={p} role="tab" aria-selected={p === per} onClick={() => pick(p)}>{p[0].toUpperCase() + p.slice(1)}</button>)}</div>
+        <div className="nt-sn"><button className="n-ic" onClick={() => setOff(off - 1)} aria-label={'Previous ' + per}><Icon name="back" px={18} /></button><b>{label(per, a, b)}</b><button className="n-ic" onClick={() => off < 0 && setOff(off + 1)} disabled={off >= 0} aria-label={'Next ' + per}><Icon name="chev" px={18} /></button></div></div>
+      <div className="nt-sb"><div className="nt-sc">
+        <section><h3>Calls</h3><p className="nt-sh"><b>{f(N)}</b> of {f(goal)}</p>
+          <div className="nt-sg" role="img" aria-label={`${N} calls of ${goal}`}>{K.map(([key, , v]) => <i key={key} style={{ width: (mix[key] || 0) / Math.max(goal, N) * 100 + '%', background: `var(${seen(v)})` }} />)}</div>
+          {K.map(([key, l, v]) => row(key, l, N ? (mix[key] || 0) / N : 0, f(mix[key] || 0), pc(mix[key] || 0, N) + '%', seen(v)))}</section>
+        <section data-grow=""><h3>Best time to call{bst && <span>{bst.d} {hl(bst.h)}</span>}</h3>
+          {enough ? <div className="nt-sm">{dn.map((nm, i) => [<span key={nm}>{nm}</span>, ...hrs.map(h => { const x = H[(i + 1) + '|' + h]; if (!x || x.n < 5) return <i key={h} />; const r = x.a / x.n, v = hi > lo ? (r - lo) / (hi - lo) : 1;
+              return <i key={h} data-on="" data-tip={`${x.a} of ${x.n} answered`} aria-label={`${nm} ${hl(h)}, ${Math.round(r * 100)}% answered`} style={{ background: `color-mix(in srgb, var(--p-accent) ${Math.round((.2 + v * .8) * 100)}%, var(--p-n2))` }}>{Math.round(r * 100)}%</i>; })])}
+            <span />{hrs.map(h => <span key={h} data-h="">{narrow ? h % 12 || 12 : hl(h)}</span>)}</div>
+            : row('need', `${hc} of 100 calls`, hc / 100, '')}</section>
+      </div><div className="nt-sc" data-side="">
+        <section><h3>Phone time{hasT && <span>{hm(act)}</span>}</h3>{T.map(([key, l, v]) => row(key, l, hasT ? (tm[key] || 0) / act : 0, hasT ? hm(tm[key] || 0) : '0m', (hasT ? pc(tm[key] || 0, act) : 0) + '%', seen(v)))}</section>
+        <section><h3>Appraisals by suburb</h3>{subs.length ? subs.map(x => row(x.s, x.s, x.ap / mx, f(x.ap))) : <p className="nt-sx">None yet</p>}</section>
+      </div></div></div>; }
   if (narrow) return <div {...stylex.props(s.pageN, busy && s.busy)}>
     <div {...stylex.props(s.tabsN)}><Tabs label="Period" at={per} onPick={pick} items={PERS.map(p => ({ v: p, label: p[0].toUpperCase() + p.slice(1) }))} /></div>
     <div {...stylex.props(s.navN)}><BarButton icon="back" label={'Previous ' + per} onClick={() => setOff(off - 1)} /><b {...stylex.props(s.labN)}>{label(per, a, b)}</b><BarButton icon="chev" label={'Next ' + per} disabled={off >= 0} onClick={() => setOff(off + 1)} /></div>
