@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Frame, Brand, NavItem, Grow, MiniToggle, BottomTabs, MoreSheet, PanelPop, StepCtx, useNarrow } from './ui/parts';
 import { BarButton, Tabs } from './ui/phone';
+import { MateHost } from './next/share';
 import { LeadsList, LeadPanel, LeadFilterButton, leadOrder, showAdded } from './screens/Leads';
 import { RowTools } from './ui/rowtools';
 import { arrived, cameBack } from './ui/leave';
@@ -92,7 +93,7 @@ export default function App() {
   // 14 Dec: once the app is open, every other screen's data and code is read in the background (see preload.ts)
   const lref = useRef(leads); lref.current = leads;
   useEffect(() => { if (leads.data) preloadAll(() => ({ leads: [...(lref.current.data || []), ...lref.current.more] as unknown as Raw[], rows: cnavCalls.rows || [] })); }, [!!leads.data]);   // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { const f = (e: Event) => toLead((e as CustomEvent).detail); addEventListener('v2lead', f); return () => removeEventListener('v2lead', f); });
+  useEffect(() => { const f = (e: Event) => { const d = (e as CustomEvent).detail; if (d && typeof d === 'object') { toLead(d.id); backTo.current = d.back; } else toLead(d); }; addEventListener('v2lead', f); return () => removeEventListener('v2lead', f); });
   const toLead = (id: number) => { backTo.current = null; leads.refresh(); setSq(''); setTab('leads'); setPick({ lead: id }); };
   const who = (id?: number | null) => id == null ? undefined : (leads.data || []).find(x => x.id === id) || leads.more.find(x => x.id === id);
   const lead = tab === 'calls' || tab === 'messages' || tab === 'settings' || tab === 'stats' || tab === 'support' || tab === 'drops' || tab === 'tasks' ? undefined : who(pick.lead), dealRow = !lead && pick.deal ? pipe.find(x => x.property_id === pick.deal) : undefined;
@@ -165,7 +166,7 @@ export default function App() {
     panel={paged ? undefined : tab === 'board' && (lead || dealRow) ? <PanelPop.Provider value={close}>{lead ? <LeadPanel l={lead} store={leads} ctx={pick.deal} onClose={close} onOpen={id => setPick({ lead: id })} /> : dealRow ? <DealPanel x={dealRow} store={leads} onClose={close} onLead={toLead} /> : null}</PanelPop.Provider> : lead ? <LeadPanel l={lead} store={leads} ctx={pick.deal} onClose={close} onOpen={id => setPick({ lead: id })} /> : dealRow && tab !== 'calls' ? <DealPanel x={dealRow} store={leads} onClose={close} onLead={toLead} /> : undefined}>
     {edit && <ColourEditor onClose={() => setEdit(false)} />}
     {more && <MoreSheet items={moreItems} onClose={() => setMore(false)} />}
-    <AddHost allTags={[...new Set((leads.data || []).flatMap(x => x.tags || []))].sort()} onOpenLead={toLead}
+    <MateHost /><AddHost allTags={[...new Set((leads.data || []).flatMap(x => x.tags || []))].sort()} onOpenLead={toLead}
       onDone={(w, r) => { if (w === 'callback') return refreshCalls(); if (r.demo) leads.put(r.demo as Lead); leads.refresh(); if (w === 'lead') { if (r.id) showAdded(r.id); } else { loadPipe(); if (r.property_id) arrived([`deal-${r.property_id}`]); } }} />
     <RowTools store={leads} scene={paged || searching ? '' : tab} />
     <SoldHost />

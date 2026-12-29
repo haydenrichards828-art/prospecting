@@ -25,7 +25,7 @@ export const ROLE_DOT: Record<string, string> = { Seller: tint('later'), Buyer: 
 export const roleDot = (r: string) => ROLE_DOT[r] || tint('plain');
 export const roleRows = (now: string) => TYPES.map(([v, label]) => ({ v, label, dot: roleDot(label), on: label === now }));
 export type Chip = { label: string; dot: string };
-export const chipsOf = (l?: Lead): Chip[] => !l ? [] : [{ label: l.role, dot: roleDot(l.role) }, ...(l.send ? [{ label: l.send === 1 ? '1 home to send' : `${l.send} homes to send`, dot: tint('lead') }] : []), ...(l.tags || []).map(t => ({ label: t, dot: tint('win') }))];
+export const chipsOf = (l?: Lead): Chip[] => !l ? [] : [...(l.with ? [{ label: `With ${l.with.split(' ')[0]}`, dot: tint('lead') }] : []), { label: l.role, dot: roleDot(l.role) }, ...(l.send ? [{ label: l.send === 1 ? '1 home to send' : `${l.send} homes to send`, dot: tint('lead') }] : []), ...(l.tags || []).map(t => ({ label: t, dot: tint('win') }))];
 
 // the search icon that opens into a box: the same one, moving the same way, everywhere (Hayden, 29 Dec)
 export function FindBox({ label, value, onChange, px = 18 }: { label: string; value: string; onChange: (v: string) => void; px?: number }) {
@@ -57,7 +57,7 @@ export function Groups({ k, groups, store, all, sheetFold }: { k: string; groups
       {(!no || g.plain) && g.rows.map(d => <Row key={d.k} d={d} store={store} all={all} />)}</div>; })}</>; }
 
 // ---- the timeline: a thin grey line with a filled circle for each thing that happened ----
-export type Ev = { key: string; iso: string | null; tone: Tone; label: string; when: string; text?: string; sub?: string; up?: boolean; down?: boolean; dim?: boolean; n?: Note; tip?: string };
+export type Ev = { key: string; iso: string | null; tone: Tone; label: string; when: string; text?: string; sub?: string; up?: boolean; down?: boolean; dim?: boolean; n?: Note; tip?: string; msg?: string; fixed?: boolean };
 const thisYear = () => String(new Date().getFullYear());
 export const dayWord = (iso?: string | null, month?: boolean) => { if (!iso) return 'No date'; const y = String(iso).slice(0, 4); return month ? monShort(iso) : dayMon(iso) + (y === thisYear() ? '' : ' ' + y); };
 const ago = (d: string) => { const y = yrsSince(String(d).slice(0, 10)); return !y ? '' : `, ${y} year${y > 1 ? 's' : ''} ago`; };
@@ -78,22 +78,26 @@ export const noteIso = (n: Note) => { if (n.iso) return n.iso; const y = new Dat
 export function noteEvents(ns: Note[]): Ev[] { return ns.map((n, i) => { const na = /^no answer\b[.,:]?\s*/i.exec(n.body), iso = noteIso(n), rest = na ? n.body.slice(na[0].length) : n.body;
   const mv = /^Moved from /.test(n.body), st = /^Status: (.+)$/.exec(n.body);   // written by the database (20261229c_lead_history.sql)
   if (mv || st) return { key: 'n' + (n.id ?? 'x' + i), iso, tone: mv ? 'lead' : /^(Not ready|Do not)/.test(st![1]) ? 'bad' : 'win', label: mv ? 'Moved' : st![1], when: n.iso ? dayWord(iso) : n.at, text: mv ? n.body.slice(6).replace(/^from/, 'From') : undefined, n, tip: onDay(n.iso) || undefined };
+  const [main, msg] = n.body.split('\n\nMessage:\n'), sh = /^((?:Shared with|Task for|Taken back from|Reminded|Done by|Task done)\b[^:\n]{0,80})(?::[ ]?|\n|$)([\s\S]*)$/.exec(main);   // written by share.ts and the database (20261229d_share.sql)
+  if (sh && !n.files?.length) { const ls = sh[2].split('\n'), how = ls.length > 1 && /^(By |Sent by )/.test(ls[ls.length - 1]) ? ls.pop() : undefined;
+    return { key: 'n' + (n.id ?? 'x' + i), iso, tone: /^(Done by|Task done)/.test(sh[1]) ? 'win' : 'lead', label: sh[1].trim(), when: /^(today|yesterday)$/i.test(n.at) ? n.at : n.iso ? dayWord(iso) : n.at, text: ls.join('\n').trim() || undefined, sub: how, n, tip: onDay(n.iso) || undefined, msg, fixed: true }; }
   return { key: 'n' + (n.files?.[0]?.path && n.id == null ? n.files[0].path : n.id ?? 'x' + i), iso, tone: na ? 'nothing' : 'lead', label: na ? 'No answer' : 'Note', when: /^(today|yesterday)$/i.test(n.at) ? n.at : n.iso ? dayWord(iso) : n.at, text: rest || undefined, n, tip: onDay(n.iso) || undefined }; }); }
 const FIRST = 14;
 export function Timeline({ evs, urls = {}, onEdit, onDelete, onFiles, onRemoveFile }: { evs: Ev[]; urls?: Record<string, string>; onEdit?: (n: Note, body: string) => Promise<boolean>; onDelete?: (n: Note) => void; onFiles?: (f: FileList | File[], typed: string, n?: Note) => void; onRemoveFile?: (n: Note, f: NoteFile) => void }) {
-  const [all, setAll] = useState(false), [menu, setMenu] = useState<{ at: HTMLElement; n: Note } | null>(null), [edit, setEdit] = useState<{ id: number; body: string } | null>(null);
+  const [all, setAll] = useState(false), [menu, setMenu] = useState<{ at: HTMLElement; n: Note; fixed?: boolean } | null>(null), [seen, setSeen] = useState<string | null>(null), [edit, setEdit] = useState<{ id: number; body: string } | null>(null);
   const list = evs.slice().sort((a, b) => at0(b) - at0(a)), show = all ? list : list.slice(0, FIRST);
   async function save(n: Note) { if (!edit) return; const b = edit.body.trim(), was = edit; setEdit(null); if (b !== (n.body || '').trim() && !(await onEdit?.(n, b))) setEdit(was); }
   if (!list.length) return <p className="n-tx" data-dim="">No calls yet</p>;
   return <><div ref={flow} className="n-tl">{show.map(e => <div key={e.key} className="n-ev" style={dot(tint(e.tone))}>
       <div className="n-eh"><b>{e.label}</b><time data-tip={e.tip}>{e.when}</time></div>
-      {e.n?.id != null && onEdit && edit?.id !== e.n.id && <button className="n-em" data-hit="" aria-label="Edit or delete" aria-haspopup="menu" onClick={x => setMenu({ at: x.currentTarget, n: e.n! })}><Icon name="more" px={18} /></button>}
+      {e.n?.id != null && onEdit && edit?.id !== e.n.id && <button className="n-em" data-hit="" aria-label="Edit or delete" aria-haspopup="menu" onClick={x => setMenu({ at: x.currentTarget, n: e.n!, fixed: e.fixed })}><Icon name="more" px={18} /></button>}
       {e.n && edit && edit.id === e.n.id ? <div className="n-ed"><Grow value={edit!.body} label="Edit note" auto onChange={v => setEdit({ id: edit!.id, body: v })} onKey={k => { if (k.key === 'Enter' && !k.shiftKey) { k.preventDefault(); save(e.n!); } if (k.key === 'Escape') { k.stopPropagation(); setEdit(null); } }} /><button aria-label="Save" onClick={() => save(e.n!)}><Icon name="check" px={18} /></button></div>
         : e.text && <p className="n-tx" data-dim={e.dim ? '' : undefined}>{withPhones(e.text)}</p>}
       {e.sub && <p className="n-tx" data-dim={!e.up && !e.down ? '' : undefined} data-up={e.up ? '' : undefined} data-down={e.down ? '' : undefined}>{e.sub}</p>}
+      {e.msg && <><button className="n-see" aria-expanded={seen === e.key} onClick={() => setSeen(seen === e.key ? null : e.key)}>{seen === e.key ? 'Hide message' : 'See message'}</button>{seen === e.key && <div className="n-msg">{withPhones(e.msg)}</div>}</>}
       {!!e.n?.files?.length && <div className="n-files"><Files files={e.n.files} urls={urls} onRemove={f => onRemoveFile?.(e.n!, f)} /></div>}</div>)}</div>
     {list.length > show.length && <button data-hit="" className="n-more" onClick={() => setAll(true)}>Show {list.length - show.length} earlier</button>}
-    {menu && <Menu at={menu.at} onClose={() => setMenu(null)} items={[{ v: 'edit', label: 'Edit' }, { v: 'file', label: 'Add a photo or file' }, { v: 'del', label: 'Delete' }]} onPick={v => { const { n } = menu; setMenu(null); if (v === 'edit') setEdit({ id: n.id!, body: n.body }); else if (v === 'file') pick(fs => onFiles?.(fs, '', n)); else onDelete?.(n); }} />}</>; }
+    {menu && <Menu at={menu.at} onClose={() => setMenu(null)} items={[...(menu.fixed ? [] : [{ v: 'edit', label: 'Edit' }, { v: 'file', label: 'Add a photo or file' }]), { v: 'del', label: 'Delete' }]} onPick={v => { const { n } = menu; setMenu(null); if (v === 'edit') setEdit({ id: n.id!, body: n.body }); else if (v === 'file') pick(fs => onFiles?.(fs, '', n)); else onDelete?.(n); }} />}</>; }
 
 // a box that grows with its words
 export function Grow({ value, onChange, label, auto, onKey, boxRef }: { value: string; onChange: (v: string) => void; label: string; auto?: boolean; onKey?: (e: React.KeyboardEvent) => void; boxRef?: React.RefObject<HTMLTextAreaElement | null> }) {
@@ -101,11 +105,13 @@ export function Grow({ value, onChange, label, auto, onKey, boxRef }: { value: s
   useLayoutEffect(() => { const t = r.current; if (!t) return; t.style.height = '0'; t.style.height = t.scrollHeight + 'px'; }, [value, r]);
   useEffect(() => { const t = r.current; if (auto && t) { t.focus(); t.setSelectionRange(t.value.length, t.value.length); } }, [auto, r]);
   return <textarea ref={r} rows={1} value={value} placeholder={label} aria-label={label} onChange={e => onChange(e.target.value)} onKeyDown={onKey} />; }
-export function NoteBar({ value, onChange, onSave, onFiles, boxRef }: { value: string; onChange: (v: string) => void; onSave?: () => void; onFiles?: (f: FileList | File[]) => void; boxRef?: React.RefObject<HTMLTextAreaElement | null> }) {
+export type AtBar = { mir: ReactNode; onKey: (e: React.KeyboardEvent) => boolean; start: () => void };
+export function NoteBar({ value, onChange, onSave, onFiles, boxRef, at }: { at?: AtBar; value: string; onChange: (v: string) => void; onSave?: () => void; onFiles?: (f: FileList | File[]) => void; boxRef?: React.RefObject<HTMLTextAreaElement | null> }) {
   const [over, setOver] = useState(false), has = !!value.trim();
   return <div className="n-now" data-over={over ? '' : undefined} onDragOver={onFiles && (e => { if ([...e.dataTransfer.types].includes('Files')) { e.preventDefault(); setOver(true); } })} onDragLeave={e => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setOver(false); }}
     onDrop={onFiles && (e => { setOver(false); if (e.dataTransfer.files.length) { e.preventDefault(); onFiles(e.dataTransfer.files); } })} onPaste={onFiles && (e => { const f = [...e.clipboardData.files]; if (f.length) { e.preventDefault(); onFiles(f); } })}>
-    <Grow boxRef={boxRef} value={value} onChange={onChange} label="Notes" onKey={onSave && (e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); onSave(); } if (e.key === 'Escape') { e.stopPropagation(); (e.target as HTMLElement).blur(); } })} />
+    <div className="n-at" data-on={at ? '' : undefined}>{at?.mir}<Grow boxRef={boxRef} value={value} onChange={onChange} label="Notes" onKey={onSave && (e => { if (at?.onKey(e)) return; if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); onSave(); } if (e.key === 'Escape') { e.stopPropagation(); (e.target as HTMLElement).blur(); } })} /></div>
+    {at && <button className="n-ic" aria-label="Name an agent" data-tip="Name an agent" onClick={at.start}><Icon name="at" px={18} /></button>}
     {onFiles && <button className="n-ic" aria-label="Add a photo or file" data-tip="Photo or file" onClick={() => pick(onFiles)}><Icon name="clip" px={18} /></button>}
     {onSave && <button className="n-ic" data-off={has ? undefined : ''} disabled={!has} aria-label="Save note" data-tip="Save note" onClick={onSave}><Icon name="enter" px={18} /></button>}</div>; }
 

@@ -29,7 +29,7 @@ export const DEALS: Deal[] = [
 export type Note = { id?: number; at: string; iso?: string; body: string; files?: import('./notefiles').NoteFile[] };
 export type Lead = {
   id: number; name: string; role: 'Seller' | 'Buyer' | 'Buying and selling' | 'Investor' | 'Past client' | 'Other'; address: string; suburb: string; phone: string;
-  about: string; next: string; when?: string; group: 'Overdue' | 'Today' | 'Next 7 days' | 'Later' | 'No date';
+  about: string; next: string; when?: string; group: 'Overdue' | 'Today' | 'Next 7 days' | 'Later' | 'With other agents' | 'No date'; with?: string;
   noteAt?: string; noteIso?: string; note?: string; spoke: string; spokeAt?: string; tags?: string[]; photo?: string; temperature?: string; buy?: import('./ui/parts').Buy; status?: string; stage?: string; home?: boolean; send?: number; notes?: Note[]; sortKey?: string; followUp?: string; timeframe?: string; motivation?: string; theirPrice?: string; wants?: string;
 };
 const BASE: Lead[] = [

@@ -69,6 +69,22 @@ Deno.serve(async (req) => {
         if (!["calls", "card_drop", "crm", "referral", "open_home", "door_knock", "just_listed", "just_sold", "social", "website", "previous_buyer", "previous_seller", "other"].includes(b.source)) return json({ error: "Unknown source" }, 400);
         const { error } = await db.from("pipeline").update({ source: b.source, updated_at: new Date().toISOString() }).eq("property_id", Number(b.property_id)); if (error) throw error; return json({ ok: true });
       }
+      // sharing with other agents (29 Dec): the rules are in the database (share_save, share_undo)
+      case "share_data": {
+        const [p, h] = await Promise.all([db.from("share_people").select("id,name,job,phone,email,by,outside").eq("archived", false).order("name"),
+          db.from("shares").select("id,listing_id,who,why,due,by,created_at").not("listing_id", "is", null).is("undone_at", null).order("created_at", { ascending: false }).limit(300)]);
+        if (p.error || h.error) throw p.error || h.error; return json({ people: p.data, homes: h.data });
+      }
+      case "save_share_person": {
+        const p = b.person ?? {}, row = { name: str(p.name, 80), job: str(p.job, 80), phone: digits(p.phone), email: str(p.email, 160), by: ["text", "whatsapp", "email"].includes(p.by) ? p.by : "text", outside: p.outside === true };
+        if (!row.name) return json({ error: "Add their name" }, 400);
+        if (p.phone && !row.phone) return json({ error: "That phone number doesn't look right" }, 400);
+        if (p.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(row.email ?? "")) return json({ error: "That email doesn't look right" }, 400);
+        const q = p.id ? db.from("share_people").update({ ...row, archived: p.archived === true }).eq("id", p.id) : db.from("share_people").insert(row);
+        const { data, error } = await q.select("id,name,job,phone,email,by,outside").single(); if (error) throw error; return json({ person: data });
+      }
+      case "share_save": { const { data, error } = await db.rpc("share_save", { p: b.share ?? {} }); if (error) throw error; return json(data); }
+      case "share_undo": { const { data, error } = await db.rpc("share_undo", { p_id: b.id }); if (error) throw error; return json(data); }
       case "street_update": { const { data, error } = await db.rpc("street_update", { p_id: Number(b.property_id) }); if (error) throw error; return json({ rows: data }); }
       default: return json({ error: "Unknown action" }, 400);
     }

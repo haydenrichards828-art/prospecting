@@ -73,6 +73,9 @@ export function useBoards() { const [, t] = useState(0);
 // overdue and stuck steps and late workflows, for the red count beside Tasks in the sidebar
 export const alerts = () => B.flows.filter(f => f.status === 'running').reduce((n, f) => n + f.steps.filter(s => s.state === 'stuck' || overdue(s, f.steps)).length + (lateFlow(f) ? 1 : 0), 0);
 
+export const putFlow = (w?: Flow) => { if (w) put(w); else tell(); };
+// the demo's copy of a task the server makes in share_save
+export const localTask = (name: string, who: string, date?: string | null, lead_id?: number, about?: string) => put(demoSave({ id: Date.now() + Math.round(Math.random() * 999), name, icon: 'check', steps: [], status: 'running', started_at: now(), activity: [], files: [], lead_id, about }, [{ id: 'a', name, who, waits: [], ...(date ? { date } : {}) }]));
 const put = (w: Flow) => { const i = B.flows.findIndex(x => x.id === w.id); B.flows = i >= 0 ? B.flows.map(x => x.id === w.id ? w : x) : [w, ...B.flows]; tell(); };
 async function call(action: string, body: Raw): Promise<Flow | null> {
   const op = newOp();

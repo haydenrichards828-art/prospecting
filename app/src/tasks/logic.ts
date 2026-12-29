@@ -8,7 +8,8 @@ export type Step = { id: string; name: string; who?: string; waits?: string[]; s
 export type Check = { id: string; name: string; done?: boolean };
 export type Act = { at: string; what: string; step?: string; detail?: string };
 export type Flow = { id: number; name: string; icon: string; address?: string | null; property_id?: number | null; template_id?: number | null; steps: Step[]; status: string;
-  started_at: string; done_at?: string | null; updated_at?: string; activity?: Act[]; files?: WFile[] };
+  started_at: string; done_at?: string | null; updated_at?: string; activity?: Act[]; files?: WFile[];
+  lead_id?: number | null; listing_id?: number | null; about?: string | null };   // the person or home it's about, set when it came from Share or an @
 export type Tpl = { id: number; key?: string | null; name: string; icon: string; steps: Step[]; sort?: number };
 // what a step looks like now: needsfile is a ready step that can't be ticked until a file is on it
 export type Look = 'done' | 'skipped' | 'stuck' | 'doing' | 'ready' | 'needsfile' | 'waiting';

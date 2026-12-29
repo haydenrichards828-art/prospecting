@@ -12,6 +12,9 @@ import type { Buyer } from '../screens/Stock';
 import { FactRows, Groups, shortAddr, tint, type FactD, type RowD } from './parts';
 import { Head, Page, Side, StepKeys } from './Person';
 import { setPage } from './look';
+import { ShareSheet } from './share';
+import { WHY, short as firstOf, useShare, type Why } from '../share';
+import { dayMon } from '../calls/logic';
 
 const short = (t: Raw) => shortAddr(String(t.address || ''));
 const ROOMS: [string, string, string][] = [['beds', 'bed', 'bed'], ['baths', 'bath', 'bath'], ['cars', 'car', 'car space']];
@@ -29,7 +32,7 @@ export function StockList({ homes, onOpen }: { homes: { name: string; rows: Home
 type Info = { facts: [string, string][]; opens: string[]; agents: Raw[]; head: string; body: string };
 export function StockHome({ h, order, info, wants, onOpen, onBack, onLead, onReject, onPhoto }: { h: HomeD; order: HomeD[]; info: Info; wants: (l: Raw) => string; onOpen: (id: number) => void; onBack: () => void; onLead: (id: number) => void; onReject: (l: Raw) => void; onPhoto: (i: number) => void }) {
   const { t, by, photos } = h, narrow = useNarrow(), at = order.findIndex(x => x.t.id === t.id), go = (i: number) => onOpen(+order[i].t.id), near = by.filter(x => x.m.tier === 1), far = by.filter(x => x.m.tier !== 1);
-  const [shut, setShut] = useState<Record<string, boolean | undefined>>({}), [more, setMore] = useState(false), [say, setSay] = useState(false);
+  const [shut, setShut] = useState<Record<string, boolean | undefined>>({}), [more, setMore] = useState(false), [say, setSay] = useState(false), [share, setShare] = useState(false), shared = useShare().homes.filter(x => +x.listing_id === +t.id);
   useEffect(() => { setMore(false); setShut({}); setSay(false); }, [t.id]);
   useLayer(narrow, onBack);
   useLayoutEffect(() => { if (!narrow) return; setPage(1); return () => setPage(0); }, [narrow]);   // so a phone's top bar knows to show Back
@@ -44,7 +47,7 @@ export function StockHome({ h, order, info, wants, onOpen, onBack, onLead, onRej
   const facts: FactD[] = [...info.opens.map((o, i) => ({ k: 'o' + i, label: i ? '' : 'Open home', value: o.replace(/^(\w+), /, '$1 ').replace(/:00/g, '') })), ...info.facts.map(([label, value]) => ({ k: label, label, value }))];
   const pic = photos[0], two = photos[1], rooms = ([['bed', t.beds, 'beds'], ['bath', t.baths, 'baths'], ['car', t.cars, 'cars']] as [string, number | null, string][]).filter(x => x[1] != null);
   const head = <Head name={short(t)} addr={t.suburb || ''} also={h.under ? <span style={{ color: tint('later') }}>Under offer</span> : undefined} full={[t.address, t.suburb].filter(Boolean).join(', ')}>
-      <b className="n-pr">{priceShown(t)}</b>{order.length > 1 && <button className="n-q" disabled={at >= order.length - 1} data-tip="Next (J)" onClick={() => go(at + 1)}>Next</button>}</Head>;   // on a computer the house is the big side on the left, its buyers down the right (Hayden, 29 Dec)
+      <b className="n-pr">{priceShown(t)}</b><button className="n-q" aria-haspopup="dialog" onClick={() => setShare(true)}>Share</button>{order.length > 1 && <button className="n-q" disabled={at >= order.length - 1} data-tip="Next (J)" onClick={() => go(at + 1)}>Next</button>}</Head>;   // on a computer the house is the big side on the left, its buyers down the right (Hayden, 29 Dec)
   return <>{!narrow && <StepKeys i={at} n={order.length} onGo={go} />}<Page k={t.id} flush side={order.length > 1 ? <Side rows={order.map((x, i) => ({ k: x.t.id, name: short(x.t), group: groupOf(x), on: i === at, go: () => go(i) }))} /> : undefined}
     swap={!narrow} head={narrow ? head : null}
     body={by.length ? <div ref={flow}>{group('Buyers', near, false)}{group('Other areas', far, near.length > 0)}</div> : <p className="n-none">Nobody matches this home yet</p>}
@@ -53,7 +56,8 @@ export function StockHome({ h, order, info, wants, onOpen, onBack, onLead, onRej
         {two && <button className="n-sw" aria-label={`All ${photos.length} photos`} onClick={() => onPhoto(1)}><img src={two} alt="" />{photos.length > 2 && <b>+{photos.length - 2}</b>}</button>}</div>
       {(rooms.length > 0 || !!t.land) && <div className="n-rooms">{rooms.map(([i, n, l]) => <span key={i} aria-label={`${n} ${l}`}><Icon name={i} px={18} />{n}</span>)}{!!t.land && <div><span><small>Land </small>{Math.round(t.land).toLocaleString('en-AU')} m²</span></div>}</div>}
       <div className="n-below"><FactRows items={facts} />
+        {shared.length > 0 && <section><h2>Shared</h2><FactRows items={shared.map(x => ({ k: x.id, label: x.who === 'a group chat' ? 'Group chat' : firstOf(x.who), value: `${WHY[x.why as Why] || 'Shared'}, ${dayMon(x.created_at)}` }))} /></section>}
         {info.agents.length > 0 && <section><h2>Agents</h2><div className="n-fx">{info.agents.map(a => <div key={a.name} className="n-f"><span>{a.role || 'Agent'}</span><b>{a.name}</b>{a.photo && <img className="n-ag" src={a.photo} alt="" loading="lazy" onError={e => e.currentTarget.remove()} />}</div>)}</div></section>}
-        {(info.head || info.body) && <section className="n-abt"><h2>{info.head || 'About'}</h2>{info.body && <p>{!more && info.body.length > 320 ? info.body.slice(0, 300).replace(/\s+\S*$/, '') + ' ' : info.body}{info.body.length > 320 && <button onClick={() => setMore(!more)}>{more ? 'Less' : 'More'}</button>}</p>}</section>}</div></div>} /></>;
+        {(info.head || info.body) && <section className="n-abt"><h2>{info.head || 'About'}</h2>{info.body && <p>{!more && info.body.length > 320 ? info.body.slice(0, 300).replace(/\s+\S*$/, '') + ' ' : info.body}{info.body.length > 320 && <button onClick={() => setMore(!more)}>{more ? 'Less' : 'More'}</button>}</p>}</section>}</div></div>} />{share && <ShareSheet a={{ name: short(t), address: t.address, suburb: t.suburb, home: t }} store={null} onClose={() => setShare(false)} />}</>;
 }
 export type StockInfo = Info;

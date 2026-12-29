@@ -20,14 +20,19 @@ export async function handOver(l: Raw) {
     line('Wants to buy', wants), line('Lead type', l.lead_type), line('Source', l.source), line('Tags', (l.tags || []).join(', '))].filter(Boolean);
   const body = ['Hi,', '', `Handing over ${title}.`, '', ...facts, ...(notes.length ? ['', 'Notes:', ...notes] : []), '', 'Thanks'].join('\n');
   const subject = `Handover: ${title}${addr ? ', ' + addr : ''}`;
+  openMail({ su: subject, bo: body });
+}
+// a new email in the work mailbox saved on this device, filled in and ready to send
+export async function openMail(m: { to?: string; su: string; bo: string; quiet?: boolean }) {
   let c: Raw | null = null; try { c = JSON.parse(localStorage.getItem('workmail41') || 'null'); } catch { /* none */ }
   if (!c || !c.addr) { const x = INT.x && !INT.x.error ? INT.x : await intLoad(), w = x && x.workmail;   // saved on another device (js/76)
     if (w && w.addr) { c = { addr: w.addr, kind: w.kind || 'outlook' }; try { localStorage.setItem('workmail41', JSON.stringify(c)); } catch { /* private */ } } }
-  if (!c || !c.addr) { dispatchEvent(new CustomEvent('v2workmail', { detail: () => handOver(l) })); return; }
-  const su = encodeURIComponent(subject), bo = encodeURIComponent(body), phone = matchMedia('(pointer:coarse)').matches && /iPhone|iPad|Android/i.test(navigator.userAgent);
-  const go = (u: string) => { if (/^https:/.test(u)) { const w = window.open(u, '_blank', 'noopener'); if (!w) location.href = u; } else location.href = u; };
-  if (c.kind === 'gmail') go(`https://mail.google.com/mail/?view=cm&fs=1&authuser=${encodeURIComponent(c.addr)}&su=${su}&body=${bo}`);
-  else if (phone) { go(`ms-outlook://compose?subject=${su}&body=${bo}`); setTimeout(() => { if (document.visibilityState === 'visible') go(`https://outlook.office.com/mail/deeplink/compose?subject=${su}&body=${bo}`); }, 1600); }
-  else go(`https://outlook.office.com/mail/deeplink/compose?subject=${su}&body=${bo}`);
-  toast(`Opening ${c.kind === 'gmail' ? 'Gmail' : 'Outlook'} as ${c.addr}`, { label: 'Change', run: () => dispatchEvent(new CustomEvent('v2workmail')) });
+  if (!c || !c.addr) { dispatchEvent(new CustomEvent('v2workmail', { detail: () => openMail(m) })); return; }
+  const su = encodeURIComponent(m.su), bo = encodeURIComponent(m.bo), to = encodeURIComponent(m.to || ''), phone = matchMedia('(pointer:coarse)').matches && /iPhone|iPad|Android/i.test(navigator.userAgent);
+  const go = (u: string) => { if (/^https:/.test(u)) { const w = window.open(u, '_blank'); if (w) w.opener = null; else location.href = u; }   // 'noopener' always answers null, which sent Prospect's own tab away too
+   else location.href = u; };
+  if (c.kind === 'gmail') go(`https://mail.google.com/mail/?view=cm&fs=1&authuser=${encodeURIComponent(c.addr)}${to ? '&to=' + to : ''}&su=${su}&body=${bo}`);
+  else if (phone) { go(`ms-outlook://compose?${to ? 'to=' + to + '&' : ''}subject=${su}&body=${bo}`); setTimeout(() => { if (document.visibilityState === 'visible') go(`https://outlook.office.com/mail/deeplink/compose?${to ? 'to=' + to + '&' : ''}subject=${su}&body=${bo}`); }, 1600); }
+  else go(`https://outlook.office.com/mail/deeplink/compose?${to ? 'to=' + to + '&' : ''}subject=${su}&body=${bo}`);
+  if (!m.quiet) toast(`Opening ${c.kind === 'gmail' ? 'Gmail' : 'Outlook'} as ${c.addr}`, { label: 'Change', run: () => dispatchEvent(new CustomEvent('v2workmail')) });
 }

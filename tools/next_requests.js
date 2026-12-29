@@ -4,7 +4,7 @@
 //   PW=... node tools/with_server.js node tools/next_requests.js [name]
 const { chromium } = require(process.env.PW || 'playwright');
 const SB = /hywtghpfhhvbygunokca\.supabase\.co/;
-const READS = /^(leads|pipeline|list|today|callbacks|elists|elist|home|live|settings|boards|templates|threads|unread|upcoming_callbacks|dupes|seen_matches|street_update|building_sales|sold|sales|listings|links|note_links|status|phone_status|me|holidays|streetview|stats|partners|referrals|preview_message|list_leads|overview|ux|log|track|search|book|contacts|version|switches|flags|files|photo|sv|note_files|sign|inbox|get|calllog|load|list_boards|addresses|houses|drops)$/;
+const READS = /^(leads|share_data|pipeline|list|today|callbacks|elists|elist|home|live|settings|boards|templates|threads|unread|upcoming_callbacks|dupes|seen_matches|street_update|building_sales|sold|sales|listings|links|note_links|status|phone_status|me|holidays|streetview|stats|partners|referrals|preview_message|list_leads|overview|ux|log|track|search|book|contacts|version|switches|flags|files|photo|sv|note_files|sign|inbox|get|calllog|load|list_boards|addresses|houses|drops)$/;
 (async () => { const b = await chromium.launch(); let bad = 0;
   const d0 = await b.newPage(); await d0.route(/^https?:\/\/(?!localhost)/, r => r.abort()); await d0.goto('http://localhost:8765/index.html?old=1#demo'); await d0.waitForTimeout(1500);
   const data = await d0.evaluate(() => ({ leads: demoApi('leads', {}), pipe: demoApi('pipeline', {}), list: demoApi('list', { type: 'seller' }), ll: demoApi('list', { type: 'landlord' }), today: demoApi('today', {}), cb: demoApi('callbacks', {}), el: demoApi('elists', {}) })); await d0.close();

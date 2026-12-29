@@ -47,7 +47,7 @@ import { fmtPh } from '../phone';
 
 type G = Lead['group'];
 type Pane = 'me' | 'deal' | 'match' | 'house' | 'hist';
-const GROUPS: [G, string | undefined, boolean][] = [['Overdue', 'var(--p-late)', true], ['Today', 'var(--p-accent)', false], ['Next 7 days', undefined, false], ['Later', undefined, false], ['No date', undefined, false]];
+const GROUPS: [G, string | undefined, boolean][] = [['Overdue', 'var(--p-late)', true], ['Today', 'var(--p-accent)', false], ['Next 7 days', undefined, false], ['Later', undefined, false], ['With other agents', undefined, false], ['No date', undefined, false]];
 
 const rowData = (l: Lead): LeadRowData => ({
   name: l.name, tag: l.role === 'Seller' ? 'seller' : l.role === 'Buyer' ? 'buyer' : l.role === 'Buying and selling' ? 'both' : 'plain', tagLabel: l.role, tags: l.tags, photo: l.photo, status: l.status, send: l.send,
@@ -60,7 +60,7 @@ const asked92 = new Set<number>();
 type Going = { k: string; n?: Note; body: string; files: NoteFile[]; lead: number };
 export function LeadPanel({ l, store, onClose: close, ctx, onOpen, page }: { l: Lead; store?: LeadStore; onClose: () => void; ctx?: number; onOpen?: (id: number) => void; page?: boolean }) {
   // closing an open person with no follow up date asks for one first, once (js/92 needsDate)
-  const onClose = () => { const r = store?.raw(l.id); if (!isDemo() && r && ['Lead', 'Not Ready'].includes(r.status || 'Lead') && !r.follow_up && !asked92.has(l.id)) { asked92.add(l.id);
+  const onClose = () => { const r = store?.raw(l.id); if (!isDemo() && r && ['Lead', 'Not Ready'].includes(r.status || 'Lead') && !r.follow_up && !r.with_who && !asked92.has(l.id)) { asked92.add(l.id);
       const b = [...document.querySelectorAll('aside button, [data-person] button')].find(x => /^Follow up/.test(x.textContent || '')) as HTMLElement | undefined; if (b) { setMenu({ at: b, kind: 'fu' }); toast('Pick when to follow up'); return; } }
     close(); };
   // possible duplicates show under the name, with Merge (js/92 dupes and merge92)

@@ -24,6 +24,7 @@ import type { Lead, Note } from '../data';
 import type { NoteFile } from '../notefiles';
 import { aerial, type LeadStore, type Raw } from '../live';
 import { Ask, FactRows, House, NoteBar, Results, Timeline, copyAddr, homeEvents, dealEvents, noteEvents, openMaps, roleDot, shortAddr, tint, type FactD, type Res } from './parts';
+import { ShareSheet, WithChip, aboutLead, useAt } from './share';
 import { flipSide, setPage, useBar, usePeek } from './look';
 
 // who else is in the list, for the list beside them and Next (App.tsx fills it)
@@ -78,12 +79,13 @@ export function NextPerson(p: P) {
   const { l, r, store, home, deal, d, house, moved } = p, [menu, setMenu] = useState<M | null>(null), [draft, setDraft] = useDraft('note:' + l.id), [busy, setBusy] = useState(false), [area, setArea] = useState(false), [wants, setWants] = useState(false), [askNode, ask] = useAsk(), narrow = useNarrow(), list = useContext(NextList), step = useContext(StepCtx);
   const full = [l.address, l.suburb].filter(Boolean).join(', '), pid = (r.property_id ?? deal?.property_id) as number | undefined, phone = (r.phone as string) || l.phone, tel = tel1(phone), first = l.name.split(/\s*(?:&| and )\s*/)[0].split(' ')[0];
   const go = list ? { i: list.at, n: list.items.length, onGo: list.onGo } : step;
-  async function save(then?: () => void) { const b = draft.trim(); if (b && !busy) { setBusy(true); setDraft(''); if (!(await p.addNote(b))) setDraft(b); setBusy(false); } then?.(); }
+  async function save(then?: () => void) { const b = draft.trim(); if (at.caps.length) { at.save(store); return then?.(); } if (b && !busy) { setBusy(true); setDraft(''); if (!(await p.addNote(b))) setDraft(b); setBusy(false); } then?.(); }
   async function files(f: FileList | File[], typed?: string, n?: Note) { const t = n ? '' : draft.trim(); if (!n) setDraft(''); if (!(await p.addFiles(f, t, n)) && !n) setDraft(t); }
+  const box = useRef<HTMLTextAreaElement>(null), about = aboutLead(l, r), at = useAt({ value: draft, set: setDraft, box, about }), [share, setShare] = useState(false);
   const flush = () => { if (draft.trim()) save(); };   // words still in the box are kept with whatever is pressed
   // ---- results ----
   const results: Res[] = d && d.acts.length ? dealResults(d, flush) : d?.near ? [{ label: 'Follow up', icon: 'clock', tone: 'later', on: el => { flush(); p.openMenu(el, 'fu'); } }, { label: 'Neighbours', icon: 'phone', tone: 'lead', on: () => d.near!() }]
-    : [{ label: 'No answer', icon: 'na', tone: 'nothing', on: async () => { const t = draft.trim(); setDraft(''); if (!(await p.noAnswer(t))) setDraft(t); } }, { label: 'Not ready', icon: 'x', tone: 'bad', on: el => { flush(); setMenu({ at: el, k: 'ready' }); } },
+    : [{ label: 'No answer', icon: 'na', tone: 'nothing', on: async () => { const t = at.caps.length ? '' : draft.trim(); if (at.caps.length) at.save(store); else setDraft(''); if (!(await p.noAnswer(t)) && t) setDraft(t); } }, { label: 'Not ready', icon: 'x', tone: 'bad', on: el => { flush(); setMenu({ at: el, k: 'ready' }); } },
       { label: 'Follow up', icon: 'clock', tone: 'later', on: el => { flush(); p.openMenu(el, 'fu'); } }, ...(p.canAppraise ? [{ label: 'Appraisal', icon: 'appr', tone: 'win' as const, on: (el: HTMLElement) => { flush(); p.apTap(el); } }] : [])];
   // ---- facts ----
   const today = dayKey(0), df = d ? dealFacts(d) : [], done = /^(Done|Add details)/.test(p.ap), hasAp = df.some(f => f.label === 'Appraisal');
@@ -102,7 +104,7 @@ export function NextPerson(p: P) {
     { k: 'bed', label: 'Bedrooms', value: b?.beds ? `${b.beds} or more` : undefined, on: el => setMenu({ at: el, k: 'beds' }) }, { k: 'sub', label: 'Suburbs', value: where || undefined, on: () => setWants(true) }, { k: 'look', label: 'Looking for', value: look || undefined, on: () => setWants(true) },
     ...(p.matches.length ? [{ k: 'hm', label: 'Matches', value: `${p.matches.length} home${p.matches.length > 1 ? 's' : ''}${p.fresh.length ? `, ${p.fresh.length} new` : ''}`, chev: true, on: (el: HTMLElement) => setMenu({ at: el, k: 'homes' }) }] : [])];
   // ---- the three dots ----
-  const items: Record<string, MenuItem[]> = { dots: [{ v: 'edit', label: 'Edit details', icon: 'pencil' }, { v: 'more', label: 'Send or hand over', icon: 'send', sub: [{ v: 'send', label: 'Send info', icon: 'msg' }, { v: 'refer', label: 'Refer to an agent', icon: 'user' }, { v: 'hand', label: 'Another team', icon: 'users' }] }, ...(pid ? [{ v: 'area', label: 'Radius list', icon: 'pin' }] : []), ...(full ? [{ v: 'id4', label: 'iD4me', icon: 'ext', line: true }] : []), ...(home || full ? [{ v: 'map', label: 'Google Maps', icon: 'map', line: !full }] : []), { v: 'dnc', label: 'Do not call', icon: 'ban', line: true }, { v: 'del', label: 'Delete', icon: 'bin' }],
+  const items: Record<string, MenuItem[]> = { dots: [{ v: 'edit', label: 'Edit details', icon: 'pencil' }, { v: 'send', label: 'Send info', icon: 'msg' }, { v: 'refer', label: 'Refer to an agent', icon: 'user' }, ...(pid ? [{ v: 'area', label: 'Radius list', icon: 'pin' }] : []), ...(full ? [{ v: 'id4', label: 'iD4me', icon: 'ext', line: true }] : []), ...(home || full ? [{ v: 'map', label: 'Google Maps', icon: 'map', line: !full }] : []), { v: 'dnc', label: 'Do not call', icon: 'ban', line: true }, { v: 'del', label: 'Delete', icon: 'bin' }],
     ready: [['In a month', 30], ['In 3 months', 91], ['In 6 months', 182], ['In a year', 365]].map(([label, n]) => ({ v: String(n), label: String(label) })).concat({ v: '', label: 'No follow up' }), src: CAME.map(v => ({ v, label: v, on: v === p.det.source })), tf: TIMEFRAMES.map(v => ({ v, label: TF[v] || v, on: v === tf })),
     beds: [1, 2, 3, 4, 5, 6].map(n => ({ v: String(n), label: `${n} or more`, on: b?.beds === n })).concat(b?.beds ? [{ v: '', label: 'Any', on: false }] : []) };
   async function choose(v: string) { const m = menu!; setMenu(null);
@@ -114,17 +116,18 @@ export function NextPerson(p: P) {
   return <>{narrow && step && step.n > 1 && step.i >= 0 && <InBar><BarButton icon="upc" label="Previous person" disabled={step.i <= 0} onClick={() => step.onGo(step.i - 1)} /><BarButton icon="down" label="Next person" disabled={step.i >= step.n - 1} onClick={() => step.onGo(step.i + 1)} /></InBar>}{narrow && <InFoot><div className="n">{res}</div></InFoot>}
     <Page k={l.id} side={side} asks={asks} results={narrow ? undefined : res}
       head={<Head wrap={phList(phone || '').length > 1} name={l.name} onName={() => p.setEditing(true)} addr={[l.address && shortAddr(l.address), l.suburb].filter(Boolean).join(', ')} full={full} chips={<><button aria-haspopup="menu" aria-label={`Stage: ${p.stage[0]}. Change`} onClick={e => p.openMenu(e.currentTarget, 'stage')} className="n-chip"><i style={{ background: p.stage[1] }} />{p.stage[0]}</button>
-          <button className="n-chip" aria-haspopup="dialog" aria-label={`${role}. Change`} onClick={e => p.openMenu(e.currentTarget, 'tag')}><i style={{ background: roleDot(role) }} />{role}</button>{(l.tags || []).map(t => <button key={t} className="n-chip" aria-label={`Tag ${t}. Change tags`} onClick={e => p.openMenu(e.currentTarget, 'tag')}><i style={{ background: tint('win') }} />{t}</button>)}
+          <WithChip l={l} store={store} /><button className="n-chip" aria-haspopup="dialog" aria-label={`${role}. Change`} onClick={e => p.openMenu(e.currentTarget, 'tag')}><i style={{ background: roleDot(role) }} />{role}</button>{(l.tags || []).map(t => <button key={t} className="n-chip" aria-label={`Tag ${t}. Change tags`} onClick={e => p.openMenu(e.currentTarget, 'tag')}><i style={{ background: tint('win') }} />{t}</button>)}
           <button data-add="" aria-haspopup="dialog" aria-label="Add a tag" onClick={e => p.openMenu(e.currentTarget, 'tag')}><Icon name="plus" px={14} />Tag</button></>}>
         <Numbers phone={phone} name={l.name} home={home} /><button className="n-q" data-dots="" aria-label="More" data-tip="More" aria-haspopup="menu" onClick={e => setMenu({ at: e.currentTarget, k: 'dots' })}><Icon name="more" px={16} /></button>
-        <a className="n-q" href={tel ? 'sms:' + tel : undefined} aria-disabled={!tel || undefined} onClick={tel ? undefined : () => p.pass('send')}>Text</a>{go && go.n > 1 && <button className="n-q" disabled={go.i >= go.n - 1} data-tip="Next (J)" onClick={() => go.onGo(go.i + 1)}>Next</button>}</Head>}
+        <a className="n-q" href={tel ? 'sms:' + tel : undefined} aria-disabled={!tel || undefined} onClick={tel ? undefined : () => p.pass('send')}>Text</a><button className="n-q" aria-haspopup="dialog" onClick={() => { flush(); setShare(true); }}>Share</button>{go && go.n > 1 && <button className="n-q" disabled={go.i >= go.n - 1} data-tip="Next (J)" onClick={() => go.onGo(go.i + 1)}>Next</button>}</Head>}
       body={<Timeline evs={[...noteEvents(p.notes), ...dealEvents(deal), ...homeEvents(home).map(e => moved && e.key[0] === 's' && home?.street_address ? { ...e, text: [shortAddr(home.street_address), e.text].filter(Boolean).join(' · ') } : e)]} urls={p.urls} onEdit={p.editNote} onDelete={p.deleteNote} onFiles={files} onRemoveFile={p.removeFile} />}
-      note={<NoteBar value={draft} onChange={setDraft} onSave={() => save()} onFiles={files} />}
+      note={<div className="n-aw">{at.pops}<NoteBar boxRef={box} at={at.bar} value={draft} onChange={setDraft} onSave={() => save()} onFiles={files} /></div>}
       info={<House r={house} photo={moved ? undefined : l.photo} rooms={house ? roomsOf(house) : []}><FactRows items={facts} />
         {sells && <section><h2>Selling</h2><FactRows items={selling} /></section>}{buys && <section><h2>Buying</h2><FactRows items={buying} /></section>}
-        <div className="n-tasks"><LeadTasks address={full} property_id={pid ?? null} /></div></House>} />
+        <div className="n-tasks"><LeadTasks address={full} property_id={pid ?? null} lead_id={l.id} /></div></House>} />
     {menu && menu.k !== 'homes' && <Menu key={menu.k} at={menu.at} items={items[menu.k]} onClose={() => setMenu(null)} onPick={choose} />}
     {menu?.k === 'homes' && <Homes at={menu.at} list={p.matches} fresh={p.fresh} who={first} sms={p.sms} onNo={p.noToHome} onClose={() => setMenu(null)} />}
+    {share && <ShareSheet a={about} store={store} onClose={() => setShare(false)} />}
     {p.editing && <Sheet title="Edit details" onClose={() => p.setEditing(false)}>{p.form}</Sheet>}
     {wants && <Sheet title="What they want to buy" onClose={() => setWants(false)}><BuyEdit value={p.buy} onCancel={() => setWants(false)} onSave={x => { setWants(false); p.saveFact({ buy: x }, { wants: Object.keys(x).length ? 'Edited' : undefined }); }} /></Sheet>}
     {area && pid && <AreaSheet pid={(house?.property_id as number) || pid} onClose={() => setArea(false)} />}{askNode}</>;

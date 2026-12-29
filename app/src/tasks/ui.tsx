@@ -17,6 +17,7 @@ import { Dialog } from '@base-ui/react/dialog';
 import { addFile, stepAct, setSteps, B } from './store';
 import { dueText, dueAt, fill, look, overdue, lateFlow, dateStep, type Flow, type Look, type Step , dateOf, dayGap, people } from './logic';
 import { toast } from '../live';
+import { WAY, askMsg, mateOf, openWay, short, useShare, wayOf } from '../share';
 // stylex reads these from this file (it can't follow plain constants imported from elsewhere); same values as ui/motion.ts
 const MOVE = '@media (prefers-reduced-motion: no-preference)', EASE = 'cubic-bezier(0.23, 1, 0.32, 1)';
 
@@ -128,10 +129,12 @@ export function WhenPick({ date, title, onPick, children }: { date?: string; tit
 export const whenTxt = (d: string) => { const t = dateOf(d); return t.toLocaleDateString('en-AU', { weekday: 'short', day: 'numeric', month: 'short' }).replace(',', '') + (d.length > 10 ? ' ' + t.toLocaleTimeString('en-AU', { hour: 'numeric', minute: '2-digit' }).replace(' ', '').replace(':00', '').toLowerCase() : ''); };
 // a step's person and date are buttons wherever they show (Hayden, 14 Dec): tap the name to give it to someone,
 // tap the date for the wheel. The date is a calendar icon and the day in words, like the follow up button.
+// given to someone we have a number for: one press sends it to them
+export function tellThem(f: Flow, who: string) { const m = mateOf(who), way = wayOf(m), d = f.steps[0]?.date; if (m && way) toast(`Given to ${short(m.name)}`, { label: WAY[way] + ' it', run: () => openWay(m, way, askMsg(f.about ? { name: f.about } : null, m, f.name, d ? d.slice(0, 10) : null), f.name) }); }
 export function StepWho({ f, s, onPick, short }: { f: Flow; s: Step; onPick?: (who: string) => void; short?: boolean }) {
   const [at, setAt] = useState<HTMLElement | null>(null);
-  const names = [...new Set([...people(B.flows).map(p => p.who), 'Agent', 'Associate', ...(s.who ? [s.who] : [])])].sort();
-  return <><span {...stylex.props(u.whoCol, short && u.whoShort)}><NameChip name={s.who} onClick={setAt} short={short} /></span>{at && <Pop at={at} onClose={() => setAt(null)} onPick={v => { const w = v === '*' ? '' : v; if (onPick) onPick(w); else stepAct(f, s.id, { who: w }); }}
+  const mates = useShare().people.filter(p => !p.outside).map(p => p.name), names = [...new Set([...people(B.flows).map(p => p.who), ...mates, 'Agent', 'Associate', ...(s.who ? [s.who] : [])])].sort();
+  return <><span {...stylex.props(u.whoCol, short && u.whoShort)}><NameChip name={s.who} onClick={setAt} short={short} /></span>{at && <Pop at={at} onClose={() => setAt(null)} onPick={v => { const w = v === '*' ? '' : v; if (onPick) onPick(w); else { stepAct(f, s.id, { who: w }); if (isNext() && w && f.steps.length === 1) tellThem(f, w); } }}
     items={[{ v: '*', label: 'Anyone', icon: <Avatar px={18} />, on: !s.who }, ...names.map(n => ({ v: n, label: n, icon: <Avatar name={n} px={18} />, on: n === s.who }))]} />}</>; }
 // one date per task (HAY-114, 16 Dec): in a workflow only the step that holds the task's date shows one; the rest keep the
 // column empty so rows still line up

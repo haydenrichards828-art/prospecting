@@ -70,8 +70,8 @@ export function toLead(r: Raw, listings: Raw[] = []): Lead {
     timeframe: TFS[r.timeframe] || undefined, spoke: r.last_contact ? 'Spoke ' + ago(r.last_contact) : 'Not spoken to yet', spokeAt: r.last_contact || undefined,
     next: next ? next[0].toUpperCase() + next.slice(1).toLowerCase() : 'Follow up',
     when: n === null ? 'No date' : n < 0 ? (n === -1 ? '1 day late' : `${-n} days late`) : n === 0 ? 'Today' : n === 1 ? 'Tomorrow' : dayK3(r.follow_up),
-    group: n === null ? 'No date' : n < 0 ? 'Overdue' : n === 0 ? 'Today' : n <= 7 ? 'Next 7 days' : 'Later',
-    noteAt: note ? dayMon(note.at || note.created_at) : undefined, noteIso: note ? note.at || note.created_at : undefined, note: note ? String(note.body || '').replace(/\s+/g, ' ').trim() : 'No notes yet',
+    with: r.with_who || undefined, group: n === null && r.with_who ? 'With other agents' : n === null ? 'No date' : n < 0 ? 'Overdue' : n === 0 ? 'Today' : n <= 7 ? 'Next 7 days' : 'Later',
+    noteAt: note ? dayMon(note.at || note.created_at) : undefined, noteIso: note ? note.at || note.created_at : undefined, note: note ? String(note.body || '').split('\n\nMessage:\n')[0].replace(/\s+/g, ' ').trim() : 'No notes yet',
     followUp: r.follow_up ? dayK3(r.follow_up) : undefined, motivation: r.motivation || undefined, theirPrice: money(r.expect_price) || undefined,
     wants: hasCriteria(r.buy) ? buyText(r.buy) : undefined,
     buy: hasCriteria(r.buy) ? (() => { const b = r.buy || {};
@@ -86,10 +86,10 @@ export type LeadStore = Load<Lead[]> & { raw: (id: number) => Raw | undefined; c
 export type { Raw };
 
 // a change: shown at once, sent with a key so a resend never saves twice (api_ops), put back if the server says no
-const READS = new Set(['list', 'leads', 'drops', 'today', 'callbacks', 'elists', 'overview', 'pipeline']);
+const READS = new Set(['share_data', 'list', 'leads', 'drops', 'today', 'callbacks', 'elists', 'overview', 'pipeline']);
 const EDITS = new Set(['set_value', 'set_tags', 'delete_lead', 'delete_pipeline', 'restore_trash', 'houses', 'house', 'blds']);   // these live in the edits function
 const INTEG = new Set(['fu_time', 'building_sales']);   // the integrations function (its list and save go by name: send(x, b, { fn: 'integrations' }))
-const EXTRA = new Set(['street_update', 'referrals', 'save_partner', 'archive_partner', 'save_referral', 'log_send', 'set_sale', 'set_source']);   // the extra function (the current app's api2)
+const EXTRA = new Set(['street_update', 'referrals', 'save_partner', 'archive_partner', 'save_referral', 'log_send', 'set_sale', 'set_source', 'share_data', 'save_share_person', 'share_save', 'share_undo']);   // the extra function (the current app's api2)
 const NOTES = new Set(['edit_lead_note', 'add_note', 'upload_url', 'attach', 'unattach', 'files']);   // and these in the notes function
 export const newOp = () => 'v' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
 // an error that means the change never got an answer (no signal, the server briefly down), as opposed to the server saying no

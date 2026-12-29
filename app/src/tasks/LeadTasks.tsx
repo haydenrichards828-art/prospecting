@@ -9,14 +9,15 @@ import { useEffect, useState } from 'react';
 import { holding, progress } from './logic';
 import { Ring, u } from './ui';
 import { health } from './FlowView';
+import { dayL } from '../share';
 import { isNext } from '../next/look';
 
 const norm = (a?: string | null) => (a || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 export const goTasks = () => { dispatchEvent(new Event('v2gotasks')); setTimeout(() => dispatchEvent(new Event('v2taskspending')), 50); };
 
-export function LeadTasks({ address, property_id }: { address: string; property_id?: number | null }) {
+export function LeadTasks({ address, property_id, lead_id }: { lead_id?: number; address: string; property_id?: number | null }) {
   const B = useBoards(), a = norm(address);
-  const mine = B.flows.filter(f => f.status !== 'archived' && ((property_id && f.property_id === property_id) || (a && norm(f.address).startsWith(a.split(' ').slice(0, 3).join(' ')))));
+  const mine = B.flows.filter(f => f.status !== 'archived' && !(f.lead_id && f.status === 'done') && ((lead_id && f.lead_id === lead_id) || (property_id && f.property_id === property_id) || (a && norm(f.address).startsWith(a.split(' ').slice(0, 3).join(' ')))));
   // Start a task opens the start sheet right here, with this home filled in; you stay on the person (Hayden, 14 Dec)
   const [starting, setStarting] = useState(false);
   useEffect(() => { if (starting && !B.tpls.length) loadBoards(); }, [starting, B.tpls.length]);
@@ -24,7 +25,7 @@ export function LeadTasks({ address, property_id }: { address: string; property_
   const sheet = starting && <StartSheet tpls={B.tpls} at={{ address, property_id: property_id ?? null }} onClose={() => setStarting(false)} onStarted={() => setStarting(false)} />;
   // no tasks yet: one thin row instead of a heading and an empty box (Hayden, 14 Dec)
   // always a Tasks section, so Start a task sits inside it rather than floating (Hayden, 14 Dec)
-  if (isNext()) return <section><h2>Tasks</h2><div className="n-fx">{mine.map(f => { const next = f.status === 'done' ? '' : holding(f)[0]?.name || ''; return <button key={f.id} className="n-f" data-task="" onClick={() => { PENDING.open = f.id; goTasks(); }}><b>{f.name}{next && <small>{next}</small>}</b><i>{progress(f)}/{f.steps.length}</i></button>; })}<button className="n-add" onClick={start}><Icon name="plus" px={12} />Start a task</button></div>{sheet}</section>;
+  if (isNext()) return <section><h2>Tasks</h2><div className="n-fx">{mine.map(f => { const one = f.steps.length === 1 && !f.address ? f.steps[0] : null, next = one ? [one.who || 'Anyone', one.date && dayL(one.date.slice(0, 10))].filter(Boolean).join(', ') : f.status === 'done' ? '' : holding(f)[0]?.name || ''; return <button key={f.id} className="n-f" data-task="" onClick={() => { PENDING.open = f.id; goTasks(); }}><b>{f.name}{next && <small>{next}</small>}</b>{!one && <i>{progress(f)}/{f.steps.length}</i>}</button>; })}<button className="n-add" onClick={start}><Icon name="plus" px={12} />Start a task</button></div>{sheet}</section>;
   return <Section title="Tasks" aside={mine.length ? <SectionButton label="Start" onClick={start} /> : undefined}>
     {!mine.length && <button type="button" {...stylex.props(s.startRow)} onClick={start}><Icon name="plus" px={14} />Start a task</button>}
     {mine.map(f => { const h = health(f), next = f.status === 'done' ? '' : holding(f)[0]?.name || '', pct = Math.round(progress(f) / Math.max(1, f.steps.length) * 100);
