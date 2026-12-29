@@ -221,6 +221,6 @@
 @media (min-width: 701px) { .n-by { min-height: 52px; } .n-by > div { padding-block: 6px; } .n-by > :is(a, button):not(.n-hit) { height: 32px; } }
 .n-by .n-wt { display: flex; flex-wrap: wrap; gap: 2px 14px; color: var(--p-text1); } .n-wt i { display: inline-flex; align-items: center; gap: 6px; font-style: normal; font-weight: 500; font-variant-numeric: tabular-nums; } .n-wt svg { color: var(--p-text3); } .n-wt [data-ask] { color: var(--p-laterText); } .n-by > div > span { display: block; } .n-by > div > .n-wt { display: flex; } .n-wt [title] { pointer-events: auto; }
 /* the Stock list: a real price stands out, a home without one stays quiet, and buyers are a number, not a box */
-.n-ct { color: var(--p-text2); white-space: nowrap; } .n-ct b { display: inline-block; min-width: 20px; margin-right: 6px; font-size: 16px; font-weight: 600; color: var(--p-winText); font-variant-numeric: tabular-nums; } .n-ct[data-quiet], .n-ct[data-quiet] b { color: var(--p-text3); font-weight: 400; font-size: inherit; }
+.n-ct { display: inline-flex; align-items: center; gap: 8px; color: var(--p-text1); font-weight: 500; white-space: nowrap; font-variant-numeric: tabular-nums; } .n-ct svg { color: var(--p-text3); } .n-ct[data-quiet] { color: var(--p-text3); font-weight: 400; }
 .n-np { color: var(--p-text3); } .n-uo { display: inline-flex; align-items: center; gap: 8px; color: var(--p-text1); font-weight: 500; } .n-uo i { width: 8px; height: 8px; border-radius: 50%; background: var(--p-laterText); }
-@container (min-width: 901px) { [data-stock] .n-cols { grid-template-columns: 248px 140px minmax(0, 1fr) auto; } }
+@container (min-width: 901px) { [data-stock] .n-cols { grid-template-columns: 248px 160px minmax(0, 1fr) auto; } }
