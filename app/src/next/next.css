@@ -224,3 +224,5 @@
 .n-ct { display: inline-flex; align-items: center; gap: 8px; color: var(--p-text1); font-weight: 500; white-space: nowrap; font-variant-numeric: tabular-nums; } .n-ct svg { color: var(--p-text3); } .n-ct[data-quiet] { color: var(--p-text3); font-weight: 400; }
 .n-np { color: var(--p-text3); } .n-uo { display: inline-flex; align-items: center; gap: 8px; color: var(--p-text1); font-weight: 500; } .n-uo i { width: 8px; height: 8px; border-radius: 50%; background: var(--p-laterText); }
 @container (min-width: 901px) { [data-stock] .n-cols { grid-template-columns: 248px 160px minmax(0, 1fr) auto; } }
+/* what they want to buy: four short rows, always in the same place, filled or not */
+.n-buy { display: grid; gap: 2px; } .n-buy + .n-fx { margin-top: 2px; } .n-r3 { display: grid; grid-template-columns: repeat(3, 1fr); } .n-r3 > button { display: flex; align-items: center; gap: 10px; padding: 6px 12px; background: var(--p-n1); color: var(--p-text3); } .n-r3 > button:hover { background: var(--p-n2); color: var(--p-text1); } .n-r3 > button[data-on] { color: var(--p-text1); font-weight: 500; font-variant-numeric: tabular-nums; } .n-r3 svg { color: var(--p-text3); }

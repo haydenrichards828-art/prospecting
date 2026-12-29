@@ -26,7 +26,7 @@ type Q = { title?: string; at: HTMLElement; onClose: () => void; onOutside?: () 
 export function Anchored(q: Q) { useLit(q.at); const next = isNext(); return useNarrow() ? <BottomSheet pad={!q.plain} above title={q.title} label={q.label} role={q.role} onClose={q.onClose} onOutside={q.onOutside}>{q.children}</BottomSheet> : <InPop.Provider value={!!q.plain && next}><Under {...q} /></InPop.Provider>; }
 function Under({ at, onClose, onOutside, label, width, xs, align = 'start', gap = 4, role, stop, plain, children }: Q) { const n = isNext(), g = n ? 0 : gap;
   return <Popover.Root open modal onOpenChange={(o, d) => { if (!o) (d.reason === 'outside-press' && onOutside ? onOutside : onClose)(); }}>
-    <Popover.Portal><Popover.Positioner anchor={at} side="bottom" align={align} sideOffset={g} collisionPadding={8} {...stylex.props(f.at)}>
+    <Popover.Portal><Popover.Positioner anchor={at} side="bottom" collisionAvoidance={{ side: "flip", align: "shift", fallbackAxisSide: "none" }} align={align} sideOffset={g} collisionPadding={8} {...stylex.props(f.at)}>
       <Popover.Popup ref={out.pop} aria-label={label} {...(role ? { role } : {})} {...cx(stylex.props(!plain && xs, mo.pop, f.pop), plain ? 'np-plain' : n ? 'np-lift' : '')} style={{ width: Math.min(width, innerWidth - 16) }}
         onClick={stop ? e => e.stopPropagation() : undefined} onKeyDown={e => { if (stop || e.key === 'Escape') e.stopPropagation(); }}>{children}</Popover.Popup>
     </Popover.Positioner></Popover.Portal></Popover.Root>;

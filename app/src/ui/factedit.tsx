@@ -6,7 +6,6 @@ import { useEffect, useRef, useState } from 'react';
 import { color, size, space } from '../tokens.stylex';
 import { Icon } from './parts';
 import { useInPop } from '../next/pop';
-import { NextBuy } from '../next/buyform';
 
 const s = stylex.create({
   wrap: { display: 'flex', flexDirection: 'column', gap: space.s1, marginTop: space.s1 },
@@ -90,7 +89,6 @@ export function BuyEdit({ value, onSave, onCancel }: { value: BuyRaw; onSave: (b
       suburbs: t ? [...(b.suburbs || []), t.replace(/\b\w/g, c => c.toUpperCase())] : b.suburbs };
     (Object.keys(out) as (keyof BuyRaw)[]).forEach(k => { const v = out[k]; if (v == null || v === false || (Array.isArray(v) && !v.length)) delete out[k]; });
     onSave(out); }
-  if (useInPop()) return <NextBuy value={value} onSave={onSave} onCancel={onCancel} types={TYPES} musts={MUSTS} />;
   return <div {...stylex.props(s.wrap)}>
     <div {...stylex.props(s.grid)}>
       <label {...stylex.props(s.field)}><span {...stylex.props(s.lab)}>Price from</span><input aria-label="Price from" inputMode="decimal" {...stylex.props(s.box)} value={lo} placeholder="$900k" onChange={e => { setLo(e.target.value); setErr(''); }} /></label>

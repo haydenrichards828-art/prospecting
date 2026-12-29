@@ -10,7 +10,8 @@ import { useStay } from '../ui/keep';
 import { LeadTasks } from '../tasks/LeadTasks';
 import { AreaSheet } from '../calls/area';
 import { openId4me } from '../calls/id4me';
-import { BuyEdit, TIMEFRAMES, readMoney, readRange, showMoney, showRange, type BuyRaw } from '../ui/factedit';
+import { BuyRows } from './buyform';
+import { TIMEFRAMES, readMoney, readRange, showMoney, showRange, type BuyRaw } from '../ui/factedit';
 import { SOURCES as CAME } from '../ui/details';
 import { SOURCES } from '../pipe';
 import { moveTo } from '../ui/leadacts';
@@ -71,12 +72,12 @@ export const dealFacts = (d: DealParts): FactD[] => d.facts.map(f => ({ k: f.lab
 type P = { l: Lead; store: LeadStore; r: Raw; home?: Raw | null; house?: Raw | null; moved?: boolean; deal?: Raw; d?: DealParts; notes: Note[]; urls: Record<string, string>; addNote: (b: string) => Promise<boolean>; editNote: (n: Note, b: string) => Promise<boolean>; deleteNote: (n: Note) => void; addFiles: (f: FileList | File[], typed: string, n?: Note) => Promise<boolean>; removeFile: (n: Note, f: NoteFile) => void;
   dupes: Raw[]; merge: (d: Raw) => void; stage: [string, string]; openMenu: (at: HTMLElement, kind: 'stage' | 'tag' | 'fu' | 'appt') => void; pass: (v: string) => void; editing: boolean; setEditing: (v: boolean) => void; form: ReactNode; det: { source: string }; del: () => void;
   ap: string; apTap: (at: HTMLElement) => void; canAppraise: boolean; followUp?: string; fuDay?: string; saveFact: (f: Raw, demo: Raw) => void; buy: BuyRaw; matches: Match[]; fresh: number[]; noToHome: (m: Match) => void; sms?: (m: Match) => string; noAnswer: (more: string) => Promise<boolean>; notReady: (day: string | null) => void };
-type M = { at: HTMLElement; k: 'dots' | 'send' | 'gone' | 'ready' | 'src' | 'tf' | 'beds' | 'homes' };
+type M = { at: HTMLElement; k: 'dots' | 'send' | 'gone' | 'ready' | 'src' | 'tf' | 'homes' };
 const TF: Record<string, string> = { '0–1 month': '0 to 1 month', '1–3 months': '1 to 3 months', '3–6 months': '3 to 6 months', '6–12 months': '6 to 12 months', '12+ months': 'Over 12 months', '0–1 mth': '0 to 1 month', '1–3 mths': '1 to 3 months', '3–6 mths': '3 to 6 months', '6–12 mths': '6 to 12 months' };
 const money = (v: string) => { const n = readMoney(v); return n !== null && Number.isNaN(n) ? undefined : n; };
 
 export function NextPerson(p: P) {
-  const { l, r, store, home, deal, d, house, moved } = p, [menu, setMenu] = useState<M | null>(null), [draft, setDraft] = useDraft('note:' + l.id), [busy, setBusy] = useState(false), [area, setArea] = useState(false), [wants, setWants] = useState(false), [askNode, ask] = useAsk(), narrow = useNarrow(), list = useContext(NextList), step = useContext(StepCtx);
+  const { l, r, store, home, deal, d, house, moved } = p, [menu, setMenu] = useState<M | null>(null), [draft, setDraft] = useDraft('note:' + l.id), [busy, setBusy] = useState(false), [area, setArea] = useState(false), [askNode, ask] = useAsk(), narrow = useNarrow(), list = useContext(NextList), step = useContext(StepCtx);
   const full = [l.address, l.suburb].filter(Boolean).join(', '), pid = (r.property_id ?? deal?.property_id) as number | undefined, phone = (r.phone as string) || l.phone, tel = tel1(phone), first = l.name.split(/\s*(?:&| and )\s*/)[0].split(' ')[0];
   const go = list ? { i: list.at, n: list.items.length, onGo: list.onGo } : step;
   async function save(then?: () => void) { const b = draft.trim(); if (at.caps.length) { at.save(store); return then?.(); } if (b && !busy) { setBusy(true); setDraft(''); if (!(await p.addNote(b))) setDraft(b); setBusy(false); } then?.(); }
@@ -97,17 +98,18 @@ export function NextPerson(p: P) {
   const selling: FactD[] = [{ k: 'tf', label: 'Timeframe', value: TF[tf] || tf || undefined, on: el => setMenu({ at: el, k: 'tf' }) },
     { k: 'pr', label: 'Their price', value: l.theirPrice, type: { start: l.theirPrice || '', hint: '$1.4m', save: v => { const n = money(v); if (n === undefined) return 'Type the price like 1.4m or 950k'; p.saveFact({ expect_price: n }, { theirPrice: showMoney(n) || undefined }); } } },
     { k: 'mo', label: 'Motivation', value: (r.motivation as string) || l.motivation, type: { start: (r.motivation as string) || l.motivation || '', hint: 'Why they would sell', save: v => p.saveFact({ motivation: v || null }, { motivation: v || undefined }) } }]; void hope;
-  const setBuy = (x: Partial<BuyRaw>) => { const n = { ...p.buy, ...x } as Record<string, unknown>; Object.keys(n).forEach(k => { if (n[k] == null || (Array.isArray(n[k]) && !(n[k] as unknown[]).length)) delete n[k]; }); p.saveFact({ buy: n }, { wants: Object.keys(n).length ? 'Edited' : undefined }); };
-  const look = b ? [b.type, b.baths && `${b.baths} bath`, b.cars && `${b.cars} car`, b.land && `${b.land} m²`, ...(b.musts || [])].filter(Boolean).join(', ') : '', where = subList(b?.suburbs).join(', ') + (b?.near && b.suburbs?.length ? ' and nearby' : '');
-  const buying: FactD[] = [{ k: 'bud', label: 'Budget', value: b?.price, type: { start: showRange(p.buy.min, p.buy.max) || b?.price || '', hint: '$900k to $1.2m', save: v => { const q = readRange(v); if (!q) return 'Type it like 900k to 1.2m'; setBuy({ min: q.min, max: q.max }); } } },
-    { k: 'bed', label: 'Bedrooms', value: b?.beds ? `${b.beds} or more` : undefined, on: el => setMenu({ at: el, k: 'beds' }) }, { k: 'sub', label: 'Suburbs', value: where || undefined, on: () => setWants(true) }, { k: 'look', label: 'Looking for', value: look || undefined, on: () => setWants(true) },
+  // the demo's people only have the words, so they're read back into the same shape
+  const raw: BuyRaw = Object.keys(p.buy).length ? p.buy : b ? { ...readRange((b.price || '').replace(/^\$?([\d.]+)([mk])? to /i, (_, n, u) => n + (u || '') + ' to ')), beds: b.beds, baths: b.baths, cars: b.cars, types: b.type?.split('/'), suburbs: b.suburbs, near: b.near, musts: b.musts } : {};
+  const setBuy = (x: Partial<BuyRaw>) => { const n = { ...raw, ...x } as Record<string, unknown>; if (!subList(n.suburbs as string[]).length) delete n.near; Object.keys(n).forEach(k => { if (n[k] == null || n[k] === false || (Array.isArray(n[k]) && !(n[k] as unknown[]).length)) delete n[k]; }); const q = n as BuyRaw;
+    p.saveFact({ buy: n }, { buy: Object.keys(n).length ? { price: showRange(q.min, q.max) || undefined, beds: q.beds, baths: q.baths, cars: q.cars, type: q.types?.join('/'), suburbs: q.suburbs || [], near: q.near, musts: [...(q.flat ? ['Flat block'] : []), ...(q.musts || [])] } : undefined }); };
+  const buying: FactD[] = [
     ...(p.matches.length ? [{ k: 'hm', label: 'Matches', value: `${p.matches.length} home${p.matches.length > 1 ? 's' : ''}${p.fresh.length ? `, ${p.fresh.length} new` : ''}`, chev: true, on: (el: HTMLElement) => setMenu({ at: el, k: 'homes' }) }] : [])];
   // ---- the three dots ----
   const items: Record<string, MenuItem[]> = { dots: [{ v: 'edit', label: 'Edit details', icon: 'pencil' }, { v: 'send', label: 'Send info', icon: 'msg' }, { v: 'refer', label: 'Refer to an agent', icon: 'user' }, ...(pid ? [{ v: 'area', label: 'Radius list', icon: 'pin' }] : []), ...(full ? [{ v: 'id4', label: 'iD4me', icon: 'ext', line: true }] : []), ...(home || full ? [{ v: 'map', label: 'Google Maps', icon: 'map', line: !full }] : []), { v: 'dnc', label: 'Do not call', icon: 'ban', line: true }, { v: 'del', label: 'Delete', icon: 'bin' }],
     ready: [['In a month', 30], ['In 3 months', 91], ['In 6 months', 182], ['In a year', 365]].map(([label, n]) => ({ v: String(n), label: String(label) })).concat({ v: '', label: 'No follow up' }), src: CAME.map(v => ({ v, label: v, on: v === p.det.source })), tf: TIMEFRAMES.map(v => ({ v, label: TF[v] || v, on: v === tf })),
-    beds: [1, 2, 3, 4, 5, 6].map(n => ({ v: String(n), label: `${n} or more`, on: b?.beds === n })).concat(b?.beds ? [{ v: '', label: 'Any', on: false }] : []) };
+    };
   async function choose(v: string) { const m = menu!; setMenu(null);
-    if (m.k === 'ready') return p.notReady(v ? dayKey(+v) : null); if (m.k === 'src') return p.saveFact({ source: v }, {}); if (m.k === 'tf') return p.saveFact({ timeframe: v }, { timeframe: TF[v] || v }); if (m.k === 'beds') return setBuy({ beds: v ? +v : undefined });
+    if (m.k === 'ready') return p.notReady(v ? dayKey(+v) : null); if (m.k === 'src') return p.saveFact({ source: v }, {}); if (m.k === 'tf') return p.saveFact({ timeframe: v }, { timeframe: TF[v] || v });
     if (v === 'area') setArea(true); else if (v === 'id4') openId4me(full); else if (v === 'map') openMaps(house || { street_address: l.address, suburb: l.suburb }); else if (v === 'dnc') { if (await ask(`Do not call ${first} again?`, 'Do not call', phone || undefined)) moveTo(store, [l], 'Do Not Contact', true); }
     else if (v === 'del') { if (await ask(`Delete ${l.name}?`, 'Delete', [l.address, l.suburb].filter(Boolean).join(', ') || undefined)) p.del(); } else p.pass(v); }
   const asks = <>{((deal?.stage === 'appraisal' && !deal.appraised_on && done) || p.ap === 'Add details') && <Ask label="Add" go={() => d ? d.form() : p.apTap(document.body)}>How did the appraisal go?</Ask>}{p.dupes.map(x => <Ask key={x.id} label="Merge" go={() => p.merge(x)}><i>{x.why}</i> {x.name}</Ask>)}</>;
@@ -122,13 +124,12 @@ export function NextPerson(p: P) {
       body={<Timeline evs={[...noteEvents(p.notes), ...dealEvents(deal), ...homeEvents(home).map(e => moved && e.key[0] === 's' && home?.street_address ? { ...e, text: [shortAddr(home.street_address), e.text].filter(Boolean).join(' · ') } : e)]} urls={p.urls} onEdit={p.editNote} onDelete={p.deleteNote} onFiles={files} onRemoveFile={p.removeFile} />}
       note={<div className="n-aw">{at.pops}<NoteBar boxRef={box} at={at.bar} value={draft} onChange={setDraft} onSave={() => save()} onFiles={files} /></div>}
       info={<House r={house} photo={moved ? undefined : l.photo} rooms={house ? roomsOf(house) : []}><FactRows items={facts} />
-        {sells && <section><h2>Selling</h2><FactRows items={selling} /></section>}{buys && <section><h2>Buying</h2><FactRows items={buying} /></section>}
+        {sells && <section><h2>Selling</h2><FactRows items={selling} /></section>}{buys && <section><h2>Buying</h2><BuyRows key={l.id} b={raw} save={setBuy} />{buying.length > 0 && <FactRows items={buying} />}</section>}
         <div className="n-tasks"><LeadTasks address={full} property_id={pid ?? null} lead_id={l.id} /></div></House>} />
     {menu && menu.k !== 'homes' && <Menu key={menu.k} at={menu.at} items={items[menu.k]} onClose={() => setMenu(null)} onPick={choose} />}
     {menu?.k === 'homes' && <Homes at={menu.at} list={p.matches} fresh={p.fresh} who={first} sms={p.sms} onNo={p.noToHome} onClose={() => setMenu(null)} />}
     {share && <ShareSheet a={about} store={store} onClose={() => setShare(false)} />}
     {p.editing && <Sheet title="Edit details" onClose={() => p.setEditing(false)}>{p.form}</Sheet>}
-    {wants && <Sheet title="What they want to buy" onClose={() => setWants(false)}><BuyEdit value={p.buy} onCancel={() => setWants(false)} onSave={x => { setWants(false); p.saveFact({ buy: x }, { wants: Object.keys(x).length ? 'Edited' : undefined }); }} /></Sheet>}
     {area && pid && <AreaSheet pid={(house?.property_id as number) || pid} onClose={() => setArea(false)} />}{askNode}</>;
 }
 // the homes that fit them, opened from the Matches row: a photo and the price; press one to open it, text it, or say it's not for them
