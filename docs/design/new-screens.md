@@ -109,8 +109,11 @@ No page wide `:has()` in the css: Safari rechecks the page on every key.
 - A picked street shows the houses themselves in blue with the number in white, never circles. Flats show first to last, 1-17/42. Green once dropped. A number only shows when it fits.
 - List: suburbs on the left as a quiet menu (no lines, no icons, on the dark), a 24px gap, then that suburb's streets as the one bordered list. Two lists side by side must never look the same. Press a street for its houses; a street with one house is that house. Green only when dropped. On the phone, suburbs first, then streets.
 
-## Stats (29 Dec 2026)
-- One board, two columns with one line between. Every number is the same row: name, bar, share in grey, value in bold.
-- Period picked with underlined words like Streets and Suburbs, the arrows on the right. No coloured boxes, no blue buttons.
-- Calls: one big number over the cubes, coloured by result (Hayden: "keep the cubes for the calls"). Never smaller than 9px: over a month or year each cube stands for several calls.
-- Best time to call: every square with 5 calls or more shows its own percentage, so it needs no key.
+## Stats (29 Dec 2026, second version, after research)
+- First version (a bar row for each result) was "taking up too much space and is not that great". A row and a bar for five numbers is five times the room they need.
+- One strip of numbers, left to right in the order the job happens: Calls, No answer, Answered, Leads, Appraisals, Listings, Sold. The coloured square is the key to the cubes and only shows when that colour is there.
+- A number is never alone: the goal, a share, or how it moved on the period before (same number of days while a period is still running).
+- Appraisals, Listings and Sold are the real ones from the pipeline, whatever they came from, not only from calls.
+- Cubes stay (Hayden asked). One block per hour, day, week or month, the grey is that block's goal, filled from the bottom. Same scale across the page.
+- Then Best time to call, Phone time as one split bar, Appraisals by suburb. Fits one screen.
+- Sources: Linear's dashboard practices (few charts, each number beside a comparison, dense if looked at daily), Stephen Few (one screen, context for every number), Close (results in one strip), Quo (hours by day grid).

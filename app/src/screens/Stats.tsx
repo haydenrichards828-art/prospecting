@@ -38,8 +38,12 @@ function demo(per: Per, a: Date, b: Date, off: number): Raw { let seed = a.getTi
   const mix: Raw = { so: Math.round(calls * .006), ap: Math.round(calls * .034), ld: Math.round(calls * .045), na: Math.round(calls * .41) }; mix.an = calls - mix.so - mix.ap - mix.ld - mix.na;
   const heat: Raw[] = []; if (calls >= 100) for (let d = 1; d <= 6; d++) for (let h = 9; h <= 18; h++) { const n = Math.round(calls / 60 * (.5 + rnd())), v = Math.min(.95, .3 + .25 * Math.sin(h * .9 + d) + (h >= 16 ? .2 : 0) + rnd() * .15); heat.push({ d, h, n, a: Math.round(n * v) }); }
   const active = Math.round(calls * 190);
+  const days = Math.round((+b - +a) / 864e5) + 1, unit = days === 1 ? 'hour' : days <= 31 ? 'day' : days <= 100 ? 'week' : 'month', steps: Raw[] = [];
+  if (unit === 'hour') for (let h = 9; h <= 18; h++) steps.push({ s: iso(a) + 'T' + String(h).padStart(2, '0'), goal: 10, n: 1 });
+  else for (let q = new Date(a); q <= b;) { const e = unit === 'day' ? new Date(+q + 864e5) : unit === 'week' ? new Date(+q + (8 - (q.getUTCDay() || 7)) * 864e5) : new Date(Date.UTC(q.getUTCFullYear(), q.getUTCMonth() + 1, 1)); let g = 0; for (let z = new Date(q); z < e && z <= b; z = new Date(+z + 864e5)) if (z.getUTCDay() % 6) g += 100; steps.push({ s: iso(q) + 'T00', goal: g, n: g && q <= t ? 1 : 0 }); q = e; }
+  const wt = steps.map(x => x.n * x.goal * (.6 + rnd() * .8)), ws = wt.reduce((p, q) => p + q, 0) || 1; steps.forEach((x, i) => { x.mix = Object.fromEntries(Object.entries(mix).map(([k, v]) => [k, Math.round(v * wt[i] / ws)])); });
   const suburbs = ['Thirroul', 'Woonona', 'Bulli', 'Corrimal', 'Austinmer'].map((s, i) => ({ s, n: Math.round(calls * (.28 - i * .04)), ap: Math.round(mix.ap * (.3 - i * .04)) })).filter(x => x.ap > 0);
-  return { calls, goal, mix, time: (() => { const talk = .1 + rnd() * .16, ring = .03 + rnd() * .05; return { talk: Math.round(active * talk), ring: Math.round(active * ring), between: Math.round(active * (1 - talk - ring)), active, timed: calls }; })(), heat, heat_calls: calls, suburbs }; }
+  return { unit, steps, to: iso(b), won: { ap: mix.ap, li: Math.round(mix.ap * .5), so: mix.so }, prev: { calls: Math.round(calls * .9), answered: Math.round((calls - mix.na) * .94), leads: mix.ld + 1, ap: Math.max(0, mix.ap - 2), li: Math.round(mix.ap * .4), so: mix.so }, calls, goal, mix, time: (() => { const talk = .1 + rnd() * .16, ring = .03 + rnd() * .05; return { talk: Math.round(active * talk), ring: Math.round(active * ring), between: Math.round(active * (1 - talk - ring)), active, timed: calls }; })(), heat, heat_calls: calls, suburbs }; }
 const cache: Record<string, Raw> = {}; let all: Raw | null = null;
 // 14 Dec, the device copy: a period seen before shows straight away and is read again behind it (when over a minute old);
 // the screen hears 'v2stats' and redraws with the latest
@@ -77,17 +81,27 @@ function Blocks({ d }: { d: Raw }) {
   return <div {...stylex.props(s.dots)}><canvas ref={ref} {...stylex.props(s.cv)} role="img" aria-label={`${d.calls || 0} calls of ${d.goal || 0}`} /></div>;
 }
 
-// the new look's cubes (Hayden, 29 Dec: "keep the cubes for the calls"): always big enough to see, so over a month or a year
-// one cube stands for a few calls
-function Cubes({ d }: { d: Raw }) { const ref = useRef<HTMLCanvasElement>(null), [per, setPer] = useState(1);
+// The calls, as cubes piled by hour, day, week or month (Hayden, 29 Dec: "keep the cubes"). Each block of grey is that day's
+// goal and fills from the bottom, so one picture says how many, when, how they went and how far off. All blocks share one scale.
+function Piles({ d }: { d: Raw }) { const ref = useRef<HTMLCanvasElement>(null), narrow = useNarrow(), now = new Date(today().getTime()).toISOString().slice(0, 10), unit = d.unit as string;
+  const tot = (x: Raw) => K.reduce((t, [k]) => t + (x.mix?.[k] || 0), 0), all: Raw[] = d.steps || [], st = all.filter(x => x.goal > 0 || tot(x) > 0), n = st.length || 1, gap = n > 13 ? (narrow ? 3 : 8) : narrow ? 6 : 18, [per, setPer] = useState(1), H = narrow ? 112 : 132;
   useEffect(() => { const c = ref.current; if (!c) return; const box = c.parentElement!;
-    const draw = () => { const W = box.clientWidth; if (!W) return; const N = d.calls || 0, goal = Math.max(d.goal || 0, N, 1), dpr = devicePixelRatio || 1, H = 100;
-      let k = 1, n = goal, cols = 1; for (k of [1, 2, 5, 10, 20, 50, 100, 200]) { n = Math.ceil(goal / k); cols = Math.ceil(Math.sqrt(n * W / H)); if (W / cols >= 9) break; } setPer(k);
-      const w = W / cols, h = Math.ceil(n / cols) * w, g = w > 16 ? 3 : 2; c.width = Math.round(W * dpr); c.height = Math.round(h * dpr); c.style.width = W + 'px'; c.style.height = h + 'px'; const x = c.getContext('2d')!; x.scale(dpr, dpr);
-      const cs = getComputedStyle(document.documentElement), v = (q: string) => cs.getPropertyValue(q).trim(), ends: [number, string][] = []; let sum = 0; K.forEach(([key, , q]) => { sum += (d.mix || {})[key] || 0; ends.push([sum, v(q === '--p-raised2' ? '--p-text3' : q)]); });
-      const px = (z: number) => Math.round(z * dpr) / dpr, empty = v('--p-n3'); for (let i = 0; i < n; i++) { const at = i * k, col = at < N ? ends.find(e => Math.min(at + k / 2, N - .5) < e[0])?.[1] || empty : empty, X = i % cols * w, Y = Math.floor(i / cols) * w; x.fillStyle = col; x.fillRect(px(X), px(Y), px(X + w) - px(X) - g, px(Y + w) - px(Y) - g); } };
-    draw(); const ro = new ResizeObserver(draw); ro.observe(box); return () => ro.disconnect(); }, [d]);
-  return <div className="nt-cu" data-tip={per > 1 ? `Each cube is ${per} calls` : undefined}><canvas ref={ref} role="img" aria-label={`${d.calls || 0} calls of ${d.goal || 0}`} /></div>; }
+    const draw = () => { const W = box.clientWidth; if (!W) return; const cw = (W - gap * (n - 1)) / n, most = Math.max(1, ...st.map(x => Math.max(x.goal, tot(x)))), least = narrow ? 6 : 9, dpr = devicePixelRatio || 1;
+      // the biggest cubes that fit, in full rows for an ordinary goal, so a block's top edge is straight; only then more calls to a cube
+      const goals = st.map(x => x.goal).sort((p, q) => p - q), usual = goals[goals.length >> 1] || most; let k = 1, wide = 1, pitch = 0;
+      for (k of [1, 2, 5, 10, 20, 25, 50, 100, 200, 500]) { const m = Math.ceil(most / k), u = Math.ceil(usual / k); let best = 0;
+        for (const even of [true, false]) { if (best) break; for (let w = 1; w <= m; w++) { if (even && u % w) continue; const z = Math.min((cw + 2) / w, (H + 2) / Math.ceil(m / w), 26); if (z < least) continue; const q = z * z * (.5 + .5 * Math.min(1, z * w / cw)); if (q > best) { best = q; wide = w; pitch = z; } } }
+        if (best) break; }
+      setPer(k); if (!pitch) pitch = least; const g = pitch > 16 ? 3 : 2, cs = getComputedStyle(document.documentElement), v = (q: string) => cs.getPropertyValue(q).trim(), px = (z: number) => Math.round(z * dpr) / dpr;
+      c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); c.style.width = W + 'px'; c.style.height = H + 'px'; const x = c.getContext('2d')!; x.scale(dpr, dpr); const later = v('--p-n2'), empty = v('--p-n4');
+      st.forEach((o, i) => { const N = tot(o), m = Math.ceil(Math.max(o.goal, N) / k), ends: [number, string][] = []; let sum = 0; K.forEach(([key, , q]) => { sum += o.mix[key] || 0; ends.push([sum, v(q === '--p-raised2' ? '--p-text3' : q)]); });
+        for (let j = 0; j < m; j++) { const at = j * k, X = i * (cw + gap) + (j % wide) * pitch, Y = H - (Math.floor(j / wide) + 1) * pitch + g; x.fillStyle = at < N ? ends.find(e => Math.min(at + k / 2, N - .5) < e[0])?.[1] || empty : o.s.slice(0, 10) > now ? later : empty; x.fillRect(px(X), px(Y), px(X + pitch) - px(X) - g, px(Y + pitch) - px(Y) - g); } }); };
+    draw(); const ro = new ResizeObserver(draw); ro.observe(box); return () => ro.disconnect(); }, [d, narrow]);
+  const at = (x: Raw) => new Date(x.s.slice(0, 10) + 'T00:00:00Z'), f = (x: Raw, o: Intl.DateTimeFormatOptions) => at(x).toLocaleDateString('en-AU', { ...o, timeZone: 'UTC' }), hr = (x: Raw) => +x.s.slice(11);
+  const name = (x: Raw) => unit === 'hour' ? hl(hr(x)) : unit === 'month' ? f(x, { month: 'short' }) : unit === 'week' ? f(x, { day: 'numeric', month: 'short' }) : n <= 7 ? f(x, { weekday: 'short' }) : f(x, { day: 'numeric' });
+  const short = (x: Raw, i: number) => !narrow || n <= 7 ? name(x) : unit === 'hour' ? hr(x) % 12 || 12 : unit === 'month' ? name(x)[0] : i % 4 ? '' : f(x, { day: 'numeric' });
+  const say = (x: Raw) => { const N = tot(x), a = N - (x.mix.na || 0); return `${unit === 'day' ? f(x, { weekday: 'short', day: 'numeric', month: 'short' }) : unit === 'week' ? 'Week of ' + name(x) : name(x)}: ${N} calls, ${a} answered${x.mix.ld ? `, ${x.mix.ld} lead${x.mix.ld === 1 ? '' : 's'}` : ''}`; };
+  return <div className="nt-cu"><canvas ref={ref} aria-hidden="true" /><div className="nt-cl" style={{ gridTemplateColumns: `repeat(${n}, minmax(0, 1fr))`, columnGap: gap }}>{st.map((x, i) => { const N = tot(x); return <div key={x.s} role="img" aria-label={say(x)} data-tip={say(x) + (per > 1 ? `. Each cube is ${per} calls` : '')} style={{ paddingTop: H + 8 }} data-now={unit !== 'hour' && x.s.slice(0, 10) <= now && (st[i + 1] ? st[i + 1].s.slice(0, 10) > now : d.to >= now) ? '' : undefined}><span>{short(x, i)}</span>{!(narrow && n > 7) && <b>{N ? N.toLocaleString('en-AU') : ''}</b>}</div>; })}</div></div>; }
 
 export function StatsScreen() {
   const narrow = useNarrow(), [per, setPer] = useState<Per>(() => { try { const p = localStorage.getItem('dp_st9') as Per; return PERS.includes(p) ? p : 'week'; } catch { return 'week'; } });
@@ -120,27 +134,25 @@ export function StatsScreen() {
   const bySuburb = <><h3 {...stylex.props(s.h)}>Appraisals by suburb</h3>
         {subs.length ? subs.map(x => <div key={x.s} {...stylex.props(s.sub)}><span {...stylex.props(s.grow)}>{x.s}</span><b>{x.ap}</b><span {...stylex.props(s.track, s.subT)}><i {...stylex.props(s.fill)} style={{ width: x.ap / mx * 100 + '%' }} /></span></div>)
           : <span {...stylex.props(s.dim)}>No appraisals booked in this period yet</span>}</>;
-  // the new look (29 Dec): one board, every number the same row (name, bar, share, value), the period picked like Streets and
-  // Suburbs on Card drops. The field of blocks was one bar's worth of news: it is now one bar towards the goal
-  if (isNext()) { const seen = (v: string) => v === '--p-raised2' ? '--p-text3' : v;   // that grey is the bar's own background
-    const f = (n: number) => n.toLocaleString('en-AU');
-    const row = (k: string, name: string, share: number, val: string, pct?: string, col = '--p-accent') => <div key={k} className="nt-sr"><span>{name}</span><u data-wide={pct == null ? '' : undefined}><i style={{ width: Math.min(100, share * 100) + '%', background: `var(${col})` }} /></u>{pct != null && <em>{pct}</em>}<b>{val}</b></div>;
+  // the new look (29 Dec, second go after research): what happened in one strip read left to right like the job itself, each with
+  // the period before beside it; the calls piled up by day against the goal; then when to ring, and where the time went
+  if (isNext()) { const f = (n: number) => n.toLocaleString('en-AU'), prev = d.prev || {}, was = (prev.calls || 0) + (prev.ap || 0) + (prev.li || 0) + (prev.so || 0) > 0, won = d.won || { ap: mix.ap || 0, li: 0, so: mix.so || 0 }, ans = N - (mix.na || 0);
+    const running = off === 0, than = { day: 'the same day last week', week: 'last week', month: 'last month', quarter: 'last quarter', year: 'last year' }[per], cmp = running && per !== 'day' ? 'by this point ' + than : off < 0 && per !== 'day' ? `the ${per} before` : than;
+    const tile = (l: string, n: number, small = '', p?: number, c?: string) => { const g = n - (p || 0); return <div key={l} className="nt-t"><span>{c && <i style={{ background: `var(${c})` }} />}{l}</span><p><b>{f(n)}</b>{small && <small>{small}</small>}{was && p != null && g !== 0 && <em data-tip={`${f(p)} ${cmp}`} aria-label={`${g > 0 ? 'up' : 'down'} ${f(Math.abs(g))} on ${f(p)} ${cmp}`}>{g > 0 ? '\u2191' : '\u2193'}{f(Math.abs(g))}</em>}</p></div>; };
     return <div className="n nt-st" data-busy={busy ? '' : undefined}>
       <div className="n-dh nt-sp"><div role="tablist" aria-label="Period">{PERS.map(p => <button key={p} role="tab" aria-selected={p === per} onClick={() => pick(p)}>{p[0].toUpperCase() + p.slice(1)}</button>)}</div>
         <div className="nt-sn"><button className="n-ic" onClick={() => setOff(off - 1)} aria-label={'Previous ' + per}><Icon name="back" px={18} /></button><b>{label(per, a, b)}</b><button className="n-ic" onClick={() => off < 0 && setOff(off + 1)} disabled={off >= 0} aria-label={'Next ' + per}><Icon name="chev" px={18} /></button></div></div>
-      <div className="nt-sb"><div className="nt-sc">
-        <section><h3>Calls</h3><p className="nt-sh"><b>{f(N)}</b> of {f(goal)}</p>
-          <Cubes d={d} />
-          {K.map(([key, l, v]) => row(key, l, N ? (mix[key] || 0) / N : 0, f(mix[key] || 0), pc(mix[key] || 0, N) + '%', seen(v)))}</section>
-        <section data-grow=""><h3>Best time to call{bst && <span>{bst.d} {hl(bst.h)}</span>}</h3>
+      <div className="nt-ts">{tile('Calls', N, `of ${f(goal)}`, prev.calls)}{tile('No answer', mix.na || 0, N ? pc(mix.na || 0, N) + '%' : '', undefined, '--p-nothing')}{tile('Answered', ans, N ? pc(ans, N) + '%' : '', undefined, '--p-text3')}{tile('Leads', mix.ld || 0, '', prev.leads, '--p-accent')}{tile('Appraisals', won.ap, '', prev.ap, mix.ap ? '--p-win' : undefined)}{tile('Listings', won.li, '', prev.li)}{tile('Sold', won.so, '', prev.so, mix.so ? '--p-warn' : undefined)}</div>
+      <Piles d={d} />
+      <div className="nt-sb"><section><h3>Best time to call{bst && <span>{bst.d} {hl(bst.h)}</span>}</h3>
           {enough ? <div className="nt-sm">{dn.map((nm, i) => [<span key={nm}>{nm}</span>, ...hrs.map(h => { const x = H[(i + 1) + '|' + h]; if (!x || x.n < 5) return <i key={h} />; const r = x.a / x.n, v = hi > lo ? (r - lo) / (hi - lo) : 1;
               return <i key={h} data-on="" data-tip={`${x.a} of ${x.n} answered`} aria-label={`${nm} ${hl(h)}, ${Math.round(r * 100)}% answered`} style={{ background: `color-mix(in srgb, var(--p-accent) ${Math.round((.2 + v * .8) * 100)}%, var(--p-n2))` }}>{Math.round(r * 100)}%</i>; })])}
             <span />{hrs.map(h => <span key={h} data-h="">{narrow ? h % 12 || 12 : hl(h)}</span>)}</div>
-            : row('need', `${hc} of 100 calls`, hc / 100, '')}</section>
-      </div><div className="nt-sc" data-side="">
-        <section><h3>Phone time{hasT && <span>{hm(act)}</span>}</h3>{T.map(([key, l, v]) => row(key, l, hasT ? (tm[key] || 0) / act : 0, hasT ? hm(tm[key] || 0) : '0m', (hasT ? pc(tm[key] || 0, act) : 0) + '%', seen(v)))}</section>
-        <section><h3>Appraisals by suburb</h3>{subs.length ? subs.map(x => row(x.s, x.s, x.ap / mx, f(x.ap))) : <p className="nt-sx">None yet</p>}</section>
-      </div></div></div>; }
+            : <div className="nt-sr"><span>{hc} of 100 calls</span><u><i style={{ width: Math.min(100, hc) + '%', background: 'var(--p-accent)' }} /></u></div>}</section>
+        <div className="nt-sc"><section><h3>Phone time{hasT && <span>{act >= 600 ? `${Math.round(N / (act / 3600))} calls an hour` : hm(act)}</span>}</h3>
+          <div className="nt-pt">{hasT && T.map(([key, , v]) => <i key={key} style={{ flexGrow: tm[key] || 0, background: `var(${v === '--p-raised2' ? '--p-n4' : v})` }} />)}</div>
+          <div className="nt-pl">{T.map(([key, l, v]) => <div key={key}><span><i style={{ background: `var(${v === '--p-raised2' ? '--p-n4' : v})` }} />{l}</span><b>{hasT ? hm(tm[key] || 0) : '0m'}</b></div>)}</div></section>
+        <section><h3>Appraisals by suburb</h3>{subs.length ? subs.map(x => <div key={x.s} className="nt-sr"><span>{x.s}</span><u><i style={{ width: x.ap / mx * 100 + '%', background: 'var(--p-accent)' }} /></u><b>{f(x.ap)}</b></div>) : <p className="nt-sx">None yet</p>}</section></div></div></div>; }
   if (narrow) return <div {...stylex.props(s.pageN, busy && s.busy)}>
     <div {...stylex.props(s.tabsN)}><Tabs label="Period" at={per} onPick={pick} items={PERS.map(p => ({ v: p, label: p[0].toUpperCase() + p.slice(1) }))} /></div>
     <div {...stylex.props(s.navN)}><BarButton icon="back" label={'Previous ' + per} onClick={() => setOff(off - 1)} /><b {...stylex.props(s.labN)}>{label(per, a, b)}</b><BarButton icon="chev" label={'Next ' + per} disabled={off >= 0} onClick={() => setOff(off + 1)} /></div>
