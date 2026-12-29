@@ -21,6 +21,9 @@ const s = stylex.create({
   dim: { position: 'fixed', inset: 0, zIndex: 39, backgroundColor: color.shade },
   page: { position: 'fixed', top: 0, left: 0, right: 0, height: 'var(--app, 100dvh)', zIndex: 40, display: 'flex', flexDirection: 'column', backgroundColor: color.bg, color: color.text1, fontSize: size.md, touchAction: 'pan-y', boxShadow: `-1px 0 0 ${color.line}`, outline: 'none' },
   bar: { display: 'flex', alignItems: 'center', height: '52px', flexShrink: 0, boxSizing: 'content-box', paddingTop: 'env(safe-area-inset-top)', paddingLeft: '4px', paddingRight: '6px' },
+  // over a photo: only the arrow and the dots show, on the photo itself. Once the name has scrolled past, the bar fades in with it
+  barOver: { position: 'absolute', top: 0, left: 0, right: 0, zIndex: 6, pointerEvents: 'none', color: color.text1, borderBottomWidth: '1px', borderBottomStyle: 'solid', borderBottomColor: 'transparent', backgroundColor: 'transparent', transitionProperty: 'background-color, border-color', transitionDuration: '.12s' },
+  barFull: { backgroundColor: color.bg, borderBottomColor: color.line },
   barLine: { borderBottomWidth: '1px', borderBottomStyle: 'solid', borderBottomColor: color.line },
   back: { width: '44px', height: '44px', display: 'grid', placeItems: 'center', flexShrink: 0, padding: 0, borderWidth: 0, backgroundColor: 'transparent', color: color.text1, cursor: 'pointer' },
   title: { flexGrow: 1, minWidth: 0, display: 'flex', alignItems: 'center', gap: space.s4 },
@@ -91,7 +94,7 @@ const s = stylex.create({
 });
 
 // a page's top bar and pinned bar can be filled from deep inside it (the person's name block fills both)
-type Slots = { bar: HTMLElement | null; foot: HTMLElement | null; name: (v: string) => void };
+type Slots = { bar: HTMLElement | null; foot: HTMLElement | null; name: (v: string) => void; over: (v: boolean) => void };
 const Slot = createContext<Slots | null>(null);
 export const useSlots = () => useContext(Slot);
 export const InBar = ({ children }: { children: ReactNode }) => { const x = useSlots(); return x?.bar ? createPortal(children, x.bar) : null; };
@@ -104,18 +107,18 @@ export function useNameInBar(name: string) { const x = useSlots(), ref = useRef<
   return ref; }
 // quiet: it was already the page you were on (coming back to it), so it doesn't slide in again
 export function PhonePage({ title, label, onBack, actions, foot, children, line = true, still, quiet }: { title?: ReactNode; label: string; onBack: () => void; actions?: ReactNode; foot?: ReactNode; children: ReactNode; line?: boolean; still?: boolean; quiet?: boolean }) {
-  const [up, setUp] = useState(''), [slow] = useState(!quiet);
+  const [up, setUp] = useState(''), [over, setOver] = useState(false), [slow] = useState(!quiet);
   const box = useRef<HTMLElement>(null), dim = useRef<HTMLDivElement>(null), both = useBoth(box, out.push), both2 = useBoth(dim, out.dim), back = useRef(onBack); back.current = onBack;
   const [bar, setBar] = useState<HTMLElement | null>(null), [ft, setFt] = useState<HTMLElement | null>(null);
-  const slots = useMemo(() => ({ bar, foot: ft, name: setUp }), [bar, ft]);
+  const slots = useMemo(() => ({ bar, foot: ft, name: setUp, over: setOver }), [bar, ft]);
   useLayer(true, onBack);
   useEffect(() => box.current ? swipeAway(box.current, () => dim.current, () => back.current()) : undefined, []);
   useEffect(() => { const k = (e: KeyboardEvent) => { if (e.key === 'Escape' && !(e.target as HTMLElement).closest?.('input,textarea,[role=dialog]')) back.current(); }; addEventListener('keydown', k); return () => removeEventListener('keydown', k); }, []);
   return createPortal(<><div ref={both2} {...stylex.props(s.dim, slow && mo.dim)} />
-    <section ref={both} role="region" aria-label={label} data-page="" {...stylex.props(s.page, slow && mo.push)}>
-      <header {...stylex.props(s.bar, (line || !!up) && s.barLine)}><button {...stylex.props(s.back)} aria-label="Back" onClick={onBack}><Icon name="back" px={22} /></button>
-        <div {...stylex.props(s.title)}>{up ? null : typeof title === 'string' ? <h1 {...stylex.props(s.h)}>{title}</h1> : title}{up && <span aria-hidden="true" {...stylex.props(s.h, mo.shade)}>{up}</span>}</div>
-        <div {...stylex.props(s.acts)}>{actions}<span ref={setBar} style={{ display: 'contents' }} /></div></header>
+    <section ref={both} role="region" aria-label={label} data-page="" data-over={over ? (up ? 'name' : 'photo') : undefined} {...stylex.props(s.page, slow && mo.push)}>
+      <header {...stylex.props(s.bar, over ? s.barOver : (line || !!up) && s.barLine, over && !!up && s.barFull)}><button {...stylex.props(s.back)} aria-label="Back" onClick={onBack}><Icon name="back" px={22} /></button>
+        <div {...stylex.props(s.title)}>{up || over ? null : typeof title === 'string' ? <h1 {...stylex.props(s.h)}>{title}</h1> : title}{up && <span aria-hidden="true" {...stylex.props(s.h, mo.shade)}>{up}</span>}</div>
+        <div {...stylex.props(s.acts)}>{!over && actions}<span ref={setBar} style={{ display: 'contents' }} /></div></header>
       <Slot.Provider value={slots}><div {...stylex.props(s.body, still && s.still)} data-page-body="">{children}</div></Slot.Provider>
       <div {...stylex.props(s.foot)} ref={setFt}>{foot}</div>
     </section></>, document.body);

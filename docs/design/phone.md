@@ -74,6 +74,10 @@ What's left is the one blue button. The computer version doesn't change: every o
 
 ## 29 Dec: the new screens on a phone, first Calls and people
 
+30 Dec: a call and a person have no top bar while the house shows (Hayden: "this is taking too much space"). The photo goes to the top of the screen,
+the arrow and the dots sit on it in dark squares, and the bar comes back with the person's name once it has scrolled past. The list's name and
+0 / 100 are on the list itself.
+
 Hayden: "it needs to deeply reflect the desktop design and be completely frictionless", with Linear as the reference. Linear's own
 app was opened on a pretend Android phone and measured (420 dpi): list rows 48dp in one line, inbox rows 94dp, 13 rows to a
 screen, menus 50 to 52dp a row, one bar at the bottom, and an issue has its title in the bar, its facts in one strip that stays,

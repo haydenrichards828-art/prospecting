@@ -49,14 +49,18 @@ export function Side({ rows }: { rows: SideRow[] }) { const box = useRef<HTMLDiv
 // pinned along the bottom, notes above results, where the computer has them. Scrolling the history takes the house away and
 // leaves the number and the tabs, and the name moves up into the bar (Linear's phone app does the same with an issue).
 const tall = () => innerHeight > 740;
+const bar = (r: HTMLElement) => r.parentElement?.querySelector<HTMLElement>(':scope > header')?.offsetHeight || 0;
 function PhoneMan({ k, head, asks, body, note, results, info, second }: { second: string; k: string | number; head: ReactNode; asks?: ReactNode; body: ReactNode; note?: ReactNode; results?: ReactNode; info: ReactNode }) {
-  const [at, setAt] = useState(0), box = useRef<HTMLDivElement>(null), view = useRef<HTMLDivElement>(null), slots = useSlots(), setName = slots?.name, list = useContext(StepCtx)?.name || '', [ph] = useState(() => tall() ? 148 : 104), now = useRef(at); now.current = at;
+  const [at, setAt] = useState(0), box = useRef<HTMLDivElement>(null), view = useRef<HTMLDivElement>(null), slots = useSlots(), setName = slots?.name, setOver = slots?.over, [ph] = useState(() => tall() ? 148 : 104), now = useRef(at); now.current = at;
   const root = () => box.current?.closest<HTMLElement>('[data-page-body]');
   useLayoutEffect(() => { setAt(0); root()?.scrollTo(0, 0); }, [k]);
   // the tabs stop right under the number, however many numbers there are
   useLayoutEffect(() => { const b = box.current, a = b?.querySelector<HTMLElement>('.n-acts'); if (!b || !a) return; const f = () => b.style.setProperty('--ah', a.offsetHeight + 'px'); f(); const o = new ResizeObserver(f); o.observe(a); return () => o.disconnect(); }, [k]);
-  useEffect(() => { const r = root(), h = box.current?.querySelector('h1'); if (!r || !h || !setName) return; const o = new IntersectionObserver(([v]) => setName(v.isIntersecting || v.boundingClientRect.top > (v.rootBounds?.top ?? 0) ? list : h.textContent || ''), { root: r }); o.observe(h); return () => { o.disconnect(); setName(''); }; }, [k, setName, list]);
-  const go = (i: number, from = 0) => { if (i === now.current) return; const r = root(), b = box.current!, d = i > now.current ? 1 : -1, top = [...b.querySelectorAll<HTMLElement>('.n-pic,.n-nm,.n-chips')].reduce((n, e) => n + e.offsetHeight + parseFloat(getComputedStyle(e).marginTop), 0);
+  // the house goes right to the top of the screen with the arrow and the dots on it (Hayden, 30 Dec: the bar took too much space). The
+  // name takes their place once it has scrolled under them
+  useLayoutEffect(() => { setOver?.(true); return () => setOver?.(false); }, [setOver]);
+  useEffect(() => { const r = root(), h = box.current?.querySelector('h1'); if (!r || !h || !setName) return; const o = new IntersectionObserver(([v]) => setName(v.intersectionRatio < 1 && v.boundingClientRect.bottom < (v.rootBounds?.bottom ?? 0) ? h.textContent || '' : ''), { root: r, rootMargin: `-${bar(r)}px 0px 0px 0px`, threshold: [0, 1] }); o.observe(h); return () => { o.disconnect(); setName(''); }; }, [k, setName]);
+  const go = (i: number, from = 0) => { if (i === now.current) return; const r = root(), b = box.current!, d = i > now.current ? 1 : -1, top = [...b.querySelectorAll<HTMLElement>('.n-pic,.n-nm,.n-chips')].reduce((n, e) => n + e.offsetHeight + parseFloat(getComputedStyle(e).marginTop), 0) - (r ? bar(r) : 0);
     setAt(i); if (r && r.scrollTop > top) requestAnimationFrame(() => { r.scrollTop = top; });
     if (!calm()) requestAnimationFrame(() => view.current?.children[i]?.animate([{ transform: `translateX(${d * (from ? 60 : 24)}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 200, easing: 'cubic-bezier(.25,.46,.45,.94)' })); };
   const goRef = useRef(go); goRef.current = go;
