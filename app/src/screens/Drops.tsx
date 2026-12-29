@@ -2,6 +2,8 @@
 // js/16 the map, js/24 every house, js/27 the suburb finder, js/62 a walk around a home). Houses with no phone number,
 // best first. The map shows them as pins, a heat map or streets coloured by how likely they are to sell; the side lists
 // the best streets or suburbs with a Dropped tick; Plan a walk draws a route. The list is a checklist to walk with.
+import { isNext } from '../next/look';
+import { shortAddr } from '../next/parts';
 import { isPhone } from '../ui/stack';
 import { flow, mo, out } from '../ui/motion';
 import { BottomSheet } from '../ui/phone';
@@ -13,7 +15,7 @@ import { color, size, space } from '../tokens.stylex';
 import { Icon, Sheet, SheetRow, useAsk } from '../ui/parts';
 import { isDemo, send, toast, type Raw } from '../live';
 import { MAP } from '../theme';
-import { D, V, DROP_DAYS, STREET_KEYS, STREET_LABELS, dist, dropGroups, dropRows, dropHook, dropTier, downloadDrops, focusRows, isDropped, setV, toggleDrop, useDrops, walkSubs, type Group } from '../drops/data';
+import { D, V, DROP_DAYS, STREET_KEYS, STREET_LABELS, dist, dropGroups, dropRows, dropHook, dropTier, downloadDrops, filtersOn, focusRows, isDropped, setV, toggleDrop, useDrops, walkSubs, type Group } from '../drops/data';
 import maplibregl from 'maplibre-gl';
 import { GL, HL, freeMap, canStep, stepBack, stepFwd, onSteps, baseStyle, mountMap, parkMap, sync, extras, extraCounts, zoomTo, clearHi, onHi, fitStop, resizeMap } from '../drops/map';
 import { W, onWalk, walk, clearWalk, walkSuburb, soldHomes, openHomes, type Home } from '../drops/walk';
@@ -49,15 +51,23 @@ function MapView({ ask, onAround }: { ask: (q: string, ok: string) => Promise<bo
   useEffect(() => { let t = 0; const f = (e: Event) => { const el = box.current; if (!el) return; clearTimeout(t); el.style.right = 'auto'; el.style.width = el.offsetWidth + (e as CustomEvent<number>).detail + 'px'; t = window.setTimeout(() => { el.style.right = ''; el.style.width = ''; }, 260); };
     addEventListener('v2fold', f); return () => { removeEventListener('v2fold', f); clearTimeout(t); }; }, []);
   useEffect(() => { const f = (e: KeyboardEvent) => { if (e.key === 'Escape' && full) { e.stopPropagation(); setFull(false); } }; addEventListener('keydown', f, true); [0, 120, 350].forEach(ms => setTimeout(resizeMap, ms)); return () => removeEventListener('keydown', f, true); }, [full]);
-  const gs = dropGroups(V.dgroup).slice(0, 12), wk = W.walk;
-  return <div {...stylex.props(s.split)}>
-    <div {...stylex.props(s.map, full && s.full)}>
+  const next = isNext(), narrow = useNarrow(), desk = next && !narrow; useEffect(() => { const f = () => setFilt(x => !x); addEventListener('v2dropsfilter', f); return () => removeEventListener('v2dropsfilter', f); }, []);
+  const gs = dropGroups(V.dgroup).slice(0, next ? 40 : 12), wk = W.walk;
+  return <div {...stylex.props(s.split)} data-drops={next ? '' : undefined}>
+    <div {...stylex.props(s.map, full && s.full)} data-map="" data-full={full ? '' : undefined}>
       <div ref={box} {...stylex.props(s.fill)}>{!GL.ok && <div {...stylex.props(s.empty)}><b>This browser can't draw the map</b></div>}</div>
-      <div {...stylex.props(s.ctl, full && s.ctlF)}>{hl && <><button {...stylex.props(s.mb, s.ic2)} aria-label="Back" data-tip="Back" disabled={!canStep().back} onClick={stepBack}><Icon name="left" px={16} /></button><button {...stylex.props(s.mb, s.ic2)} aria-label="Forward" data-tip="Forward" disabled={!canStep().fwd} onClick={stepFwd}><Icon name="right" px={16} /></button></>}<button {...stylex.props(s.mb, hl && s.mbOn)} aria-pressed={hl} onClick={() => { HL.on = !hl; setHl(!hl); freeMap(); sync(); if (hl) clearHi(); else toast('Tap a street, or drag along it to mark houses dropped'); }}><Icon name="pin" px={16} />Highlight</button><button {...stylex.props(s.mb, filt && s.mbOn)} aria-expanded={filt} onClick={() => setFilt(!filt)}><Icon name="filter" px={16} />Filters{changed() && <i {...stylex.props(s.dot)} />}</button></div>
+      <div {...stylex.props(s.ctl, full && s.ctlF)}>{hl && <><button {...stylex.props(s.mb, s.ic2)} aria-label="Back" data-tip="Back" disabled={!canStep().back} onClick={stepBack}><Icon name="left" px={16} /></button><button {...stylex.props(s.mb, s.ic2)} aria-label="Forward" data-tip="Forward" disabled={!canStep().fwd} onClick={stepFwd}><Icon name="right" px={16} /></button></>}<button {...stylex.props(s.mb, hl && s.mbOn)} aria-pressed={hl} onClick={() => { HL.on = !hl; setHl(!hl); freeMap(); sync(); if (hl) clearHi(); else toast('Tap a street, or drag along it to mark houses dropped'); }}><Icon name="pin" px={16} />Highlight</button>{(!desk || full) && <button {...stylex.props(s.mb, filt && s.mbOn)} aria-expanded={filt} onClick={() => setFilt(!filt)}><Icon name="filter" px={16} />Filters{filtersOn() && <i {...stylex.props(s.dot)} />}</button>}</div>
       <button {...stylex.props(s.mb, s.fs, full && s.ctlF)} aria-label={full ? 'Leave full screen' : 'Full screen map'} data-tip="Full screen" onClick={() => setFull(!full)}><Icon name={full ? 'shrink' : 'grow'} px={16} /></button>
       {filt && <Filters onClose={() => setFilt(false)} />}
     </div>
-    <aside {...stylex.props(s.side)}>
+    {next ? <aside className="n n-ds">
+      <div className="n-dh">{wk ? <><b>{`Walk in ${wk.sub}`}</b><button data-bad="" onClick={clearWalk}>Clear walk</button></> : panel === 'best' ? (['street', 'suburb'] as const).map(g => <button key={g} aria-pressed={V.dgroup === g} onClick={() => { clearHi(); setV({ dgroup: g }); }}>{g === 'street' ? 'Streets' : 'Suburbs'}</button>)
+        : <>{(['home', 'suburb'] as const).map(m => <button key={m} aria-pressed={panel === m} onClick={() => setP(m)}>{m === 'home' ? 'Around a home' : 'A suburb'}</button>)}<button className="n-ic" aria-label="Stop planning" data-tip="Cancel" onClick={() => setP('best')}><Icon name="x" px={18} /></button></>}</div>
+      {wk ? <WalkSteps /> : panel === 'best' ? <div ref={flow} className="n-dl">{gs.length ? gs.map((g, i) => { const [st, ...rest] = g.k.split(', '), n = g.ids.length; return <div key={g.k} className="n-dr" data-on={hi === i ? '' : undefined}><button className="n-hit" aria-label={`Show ${g.k} on the map`} onClick={() => zoomTo(g, i)} />
+          <div><b>{shortAddr(st)}</b><span>{rest.join(', ')}</span></div><i aria-label={`${n} letterbox${n === 1 ? '' : 'es'}`} data-tip="Letterboxes"><Icon name="letterbox" px={16} />{n}</i><button className="n-dt" aria-label={`Mark ${g.k} dropped`} data-tip="Dropped" onClick={() => toggleDrop(g.ids, false, ask)}><Icon name="check" px={18} /></button></div>; })
+        : <p className="n-none">Everything has been dropped in the last {DROP_DAYS} days</p>}</div> : <WalkPick mode={panel} setMode={setP} onPick={h => onAround(h)} />}
+      {!wk && panel === 'best' && !V.focus && <div className="n-df"><button disabled={W.busy} onClick={() => setP('home')}>Plan a walk</button></div>}
+    </aside> : <aside {...stylex.props(s.side)}>
       <div {...stylex.props(s.sh)}>
         {panel === 'best' && !wk ? <div {...stylex.props(s.seg, s.grow)}>{(['street', 'suburb'] as const).map(g => <button key={g} aria-pressed={V.dgroup === g} onClick={() => { clearHi(); setV({ dgroup: g }); }} {...stylex.props(s.sb, s.grow, V.dgroup === g && s.segOn)}>{g === 'street' ? 'Streets' : 'Suburbs'}</button>)}</div>
           : <b {...stylex.props(s.grow, s.ell)}>{wk ? `Walk in ${wk.sub}` : 'Plan a walk'}</b>}
@@ -68,9 +78,8 @@ function MapView({ ask, onAround }: { ask: (q: string, ok: string) => Promise<bo
       {wk ? <WalkSteps /> : panel === 'best' ? <div ref={flow} {...stylex.props(s.list)}>
         {gs.length ? gs.map((g, i) => <BestRow key={g.k} g={g} i={i} on={hi === i} ask={ask} />) : <div {...stylex.props(s.none)}>Everything has been dropped in the last {DROP_DAYS} days.</div>}
       </div> : <WalkPick mode={panel} setMode={setP} onPick={h => onAround(h)} />}
-    </aside>
+    </aside>}
   </div>; }
-const changed = () => !(V.lays.size === 1 && V.lays.has('pins')) || V.tiers.size < STREET_KEYS.length || V.mx.sales || V.mx.pipe;
 function BestRow({ g, i, on, ask }: { g: Group; i: number; on: boolean; ask: (q: string, ok: string) => Promise<boolean> }) { const [st, ...rest] = g.k.split(', '), sub = rest.join(', '), n = g.ids.length;
   return <div data-lit="" {...stylex.props(s.br, on && s.bmOn)}><button {...stylex.props(s.bm)} onClick={() => zoomTo(g, i)} data-tip={`Show ${g.k} on the map`}><span {...stylex.props(s.min, s.grow)}><b {...stylex.props(s.ell, s.block)}>{st}</b><span {...stylex.props(s.dim, s.ell, s.block)}>{sub ? sub + ', ' : ''}{n} letterbox{n === 1 ? '' : 'es'}</span></span></button>
     <button {...stylex.props(s.tick)} aria-label={`Mark ${g.k} dropped`} data-tip="Dropped" onClick={() => toggleDrop(g.ids, false, ask)}><span data-fill="" {...stylex.props(s.tickDot)}><Icon name="check" px={16} /></span></button></div>; }
@@ -97,22 +106,26 @@ function WalkPick({ mode, setMode, onPick }: { mode: 'home' | 'suburb' | 'best';
   useEffect(() => { if (q.trim().length < 3) { setFound(null); return; } const t = setTimeout(async () => { try { const r = isDemo() ? { props: [{ id: 1, street_address: '6/12 Waterloo St', suburb: 'Bulli' }] } : await send('search', { q });
     setFound((r.props || []).filter((p: Raw) => p.id).slice(0, 6).map((p: Raw) => ({ id: p.id, addr: p.street_address || '', suburb: p.suburb || '', kind: 'address' as const }))); } catch (e) { toast((e as Error).message); } }, 250); return () => clearTimeout(t); }, [q]);
   const opens = openHomes(known.listings), gs = dropGroups('street');
-  const row = (h: Home, k: string) => <SheetRow key={k} icon={h.kind === 'sold' ? 'house' : h.kind === 'open' ? 'clock' : 'pin'} tone={h.kind === 'sold' ? 'win' : h.kind === 'open' ? 'lead' : 'plain'} title={h.addr} sub={h.suburb} chev onClick={() => onPick(h)} />;
-  return <div {...stylex.props(s.list)}>
-    <div {...stylex.props(s.seg)}>{([['home', 'Around a home'], ['suburb', 'A suburb']] as const).map(([v, l]) => <button key={v} aria-pressed={mode === v} onClick={() => setMode(v)} {...stylex.props(s.sb, s.grow, mode === v && s.segOn)}>{l}</button>)}</div>
+  const next = isNext(), row = (h: Home, k: string) => next ? <button key={k} className="n-dr" onClick={() => onPick(h)}><div><b>{shortAddr(h.addr)}</b><span>{h.suburb}</span></div><Icon name="chev" px={16} /></button> : <SheetRow key={k} icon={h.kind === 'sold' ? 'house' : h.kind === 'open' ? 'clock' : 'pin'} tone={h.kind === 'sold' ? 'win' : h.kind === 'open' ? 'lead' : 'plain'} title={h.addr} sub={h.suburb} chev onClick={() => onPick(h)} />;
+  return <div {...stylex.props(!next && s.list)} className={next ? 'n-dl' : stylex.props(s.list).className}>
+    {!next && <div {...stylex.props(s.seg)}>{([['home', 'Around a home'], ['suburb', 'A suburb']] as const).map(([v, l]) => <button key={v} aria-pressed={mode === v} onClick={() => setMode(v)} {...stylex.props(s.sb, s.grow, mode === v && s.segOn)}>{l}</button>)}</div>}
     {mode === 'suburb' ? walkSubs().slice(0, 12).map(o => { const n = Math.min(8, o.n), lb = gs.filter(g => g.k.split(', ').pop() === o.sub && g.pts.length).slice(0, 8).reduce((t, g) => t + g.pts.length, 0);
+        if (next) return <button key={o.sub} className="n-dr" onClick={() => { setPanel('best'); walkSuburb(o.sub); }}><div><b>{o.sub}</b><span>{n} streets</span></div>{lb > 0 && <i data-tip="Letterboxes"><Icon name="letterbox" px={16} />{lb}</i>}<Icon name="chev" px={16} /></button>;
         return <SheetRow key={o.sub} icon="pin" tone="accent" title={o.sub} sub={`${n} streets${lb ? `, ${lb} letterboxes` : ''}`} chev onClick={() => { setPanel('best'); walkSuburb(o.sub); }} />; })
       : <>
-        <label {...stylex.props(s.search)}><Icon name="search" px={14} /><input type="search" placeholder="Type any address" aria-label="Type any address" autoComplete="off" value={q} onChange={e => setQ(e.target.value)} {...stylex.props(s.si)} /></label>
+        <label {...(next ? { className: 'n-dq' } : stylex.props(s.search))}><Icon name="search" px={next ? 16 : 14} /><input type="search" placeholder="Type any address" aria-label="Type any address" autoComplete="off" value={q} onChange={e => setQ(e.target.value)} {...stylex.props(s.si)} /></label>
         {found && (found.length ? found.map((h, i) => row(h, 'f' + i)) : <div {...stylex.props(s.none)}>No address found</div>)}
-        <div {...stylex.props(s.gh)}>Just sold</div>
-        {sold === null ? <div {...stylex.props(s.none)}>Loading</div> : typeof sold === 'string' ? <div {...stylex.props(s.none)}>{sold}</div> : sold.length ? <>{sold.slice(0, all.s ? 40 : 6).map((h, i) => row(h, 's' + i))}{sold.length > 6 && !all.s && <button {...stylex.props(s.more)} onClick={() => setAll({ ...all, s: true })}>Show {sold.length - 6} more</button>}</> : <div {...stylex.props(s.none)}>Nothing sold in the last 90 days</div>}
-        <div {...stylex.props(s.gh)}>Open homes</div>
-        {opens.length ? <>{opens.slice(0, all.o ? 40 : 6).map((h, i) => row(h, 'o' + i))}{opens.length > 6 && !all.o && <button {...stylex.props(s.more)} onClick={() => setAll({ ...all, o: true })}>Show {opens.length - 6} more</button>}</> : <div {...stylex.props(s.none)}>No open homes coming up</div>}
+        <div {...(next ? { className: 'n-gh' } : stylex.props(s.gh))}>Just sold</div>
+        {sold === null ? <div {...stylex.props(s.none)}>Loading</div> : typeof sold === 'string' ? <div {...stylex.props(s.none)}>{sold}</div> : sold.length ? <>{sold.slice(0, all.s ? 40 : 6).map((h, i) => row(h, 's' + i))}{sold.length > 6 && !all.s && <button {...(next ? { className: 'n-dm' } : stylex.props(s.more))} onClick={() => setAll({ ...all, s: true })}>Show {sold.length - 6} more</button>}</> : <div {...stylex.props(s.none)}>Nothing sold in the last 90 days</div>}
+        <div {...(next ? { className: 'n-gh' } : stylex.props(s.gh))}>Open homes</div>
+        {opens.length ? <>{opens.slice(0, all.o ? 40 : 6).map((h, i) => row(h, 'o' + i))}{opens.length > 6 && !all.o && <button {...(next ? { className: 'n-dm' } : stylex.props(s.more))} onClick={() => setAll({ ...all, o: true })}>Show {opens.length - 6} more</button>}</> : <div {...stylex.props(s.none)}>No open homes coming up</div>}
       </>}
   </div>; }
 
 function WalkSteps() { const w = W.walk!;
+  if (isNext()) return <div className="n-dl"><div className="n-dk"><b>{w.km.toFixed(1)} km</b>about {w.mins} min</div>
+    {w.steps.map((st, j) => st.kind === 'turn' ? <div key={j} className="n-dn"><span>{st.text}</span><em>{st.d}</em></div> : <button key={j} className="n-dr" onClick={() => fitStop(w.stops[st.i].a, w.stops[st.i].b)}><u>{st.i + 1}</u><div><b>{shortAddr(st.street)}</b></div><i data-tip="Letterboxes"><Icon name="letterbox" px={16} />{st.n}</i></button>)}
+    {!w.routed && <p className="n-none">Walking directions weren't available, so this shows the order only</p>}</div>;
   return <div {...stylex.props(s.list)}>
     <div {...stylex.props(s.wh)}><b>{w.km.toFixed(1)} km</b><span {...stylex.props(s.dim)}>about {w.mins} min</span></div>
     {w.steps.map((st, j) => st.kind === 'turn' ? <div key={j} {...stylex.props(s.turn)}><Icon name="chev" px={14} /><span {...stylex.props(s.grow)}>{st.text}</span><em {...stylex.props(s.dim)}>{st.d}</em></div>
@@ -162,6 +175,23 @@ function Checklist({ ask }: { ask: (q: string, ok: string) => Promise<boolean> }
   const num = (x: Raw) => parseInt(String(x.house_number || '').replace(/^.*\//, '')) || 0, unitN = (x: Raw) => parseInt(x.unit) || 0, big = rows.length > 1500, tier = dropTier();
   const subsL = [...bySub.entries()].sort((a, b) => a[0].localeCompare(b[0])).map(([sb, m]) => ({ sb, m, tot: [...m.values()].reduce((a, xs) => a + xs.length, 0), left: [...m.values()].reduce((a, xs) => a + xs.filter(x => !isDropped(x)).length, 0) }));
   const one = subsL.length === 1 && !words.length;
+  // the new look (29 Dec): the same quiet rows as the other lists, the reason in plain grey, colour only on what's dropped
+  if (isNext()) return <div className="n n-dc">
+    {(all.length > 20 || words.length > 0) && <label className="n-dq"><Icon name="search" px={16} /><input type="search" placeholder="Street, suburb or address" aria-label="Find a street, suburb or address" autoComplete="off" value={q} onChange={e => setQ(e.target.value)} onKeyDown={e => { if (e.key === 'Escape') setQ(''); }} {...stylex.props(s.si)} /></label>}
+    <div className="n-dl">
+      {!rows.length && <p className="n-none">No match</p>}
+      {subsL.map(({ sb, m, tot, left }) => { const shut = big && !open.has(sb);
+        return <section key={sb}>
+          {!one && <button className="n-gh" aria-expanded={!shut} onClick={() => big && setOpen(o => { const n = new Set(o); n.has(sb) ? n.delete(sb) : n.add(sb); return n; })}>{sb}<span>{left.toLocaleString('en-AU')} / {tot.toLocaleString('en-AU')}{big && <Icon name="down" px={16} />}</span></button>}
+          {!shut && [...m.entries()].sort((a, b) => a[0].localeCompare(b[0])).map(([st, xs]) => { xs.sort((a, b) => (+isDropped(a) - +isDropped(b)) || num(a) - num(b) || unitN(a) - unitN(b)); const ids = xs.filter(x => !isDropped(x)).map(x => x.id);
+            return <div key={st} className="n-dst" style={{ containIntrinsicSize: `auto ${44 + xs.length * (isPhone() ? 48 : 40)}px` }}>
+              <div className="n-dsh" data-top={one ? '' : undefined}><b>{shortAddr(st)}</b>{ids.length > 1 && <button data-hit="" aria-label={`Tick all on ${st}`} onClick={() => toggleDrop(ids, false, ask)}>Tick all</button>}</div>
+              {xs.map(x => { const d = isDropped(x), n = [x.unit && x.unit + '/', x.house_number].filter(Boolean).join('') || '?', hk = dropHook(x), t = tier(x);
+                return <button key={x.id} className="n-dh1" aria-pressed={d} onClick={() => toggleDrop([x.id], d)} aria-label={`${n} ${st}, ${hk.t}, ${['', 'worth a card', 'good', 'one of the best'][t]}${d ? ', dropped, tap to undo' : ', tap when dropped'}`}>
+                  <i>{d && <Icon name="check" px={14} />}</i><b>{n}</b><span>{hk.t}{hk.s ? ` ${hk.s}` : ''}</span><u aria-hidden="true">{[1, 2, 3].map(b => <s key={b} data-on={b <= t ? '' : undefined} />)}</u></button>; })}
+            </div>; })}
+        </section>; })}
+    </div></div>;
   return <div {...stylex.props(s.cl)}>
     {(all.length > 20 || words.length > 0) && <label {...stylex.props(s.search)}><Icon name="search" px={14} /><input type="search" placeholder="Street, suburb or address" aria-label="Find a street, suburb or address" autoComplete="off" value={q} onChange={e => setQ(e.target.value)} onKeyDown={e => { if (e.key === 'Escape') setQ(''); }} {...stylex.props(s.si)} />{words.length > 0 && <span {...stylex.props(s.dim, s.nw)}>{rows.length.toLocaleString('en-AU')}</span>}</label>}
     <div {...stylex.props(s.cols)}>

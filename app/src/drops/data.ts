@@ -123,3 +123,5 @@ export function dropHook(x: Raw): { i: string; tone: string; t: string; s?: stri
 let tierCache: { of: Raw[] | null; f: (x: Raw) => number } = { of: null, f: () => 1 };
 export function dropTier() { if (tierCache.of === D.drops) return tierCache.f; const sc = D.drops.map(x => Number(x.score) || 0).sort((a, b) => b - a), hi = sc[Math.floor(sc.length * 0.1)] ?? Infinity, mid = sc[Math.floor(sc.length * 0.4)] ?? Infinity;
   const f = (x: Raw) => { const v = Number(x.score) || 0; return v >= hi ? 3 : v >= mid ? 2 : 1; }; tierCache = { of: D.drops, f }; return f; }
+// the dot on the Filters button: something other than the plain pins is showing
+export const filtersOn = () => !(V.lays.size === 1 && V.lays.has('pins')) || V.tiers.size < STREET_KEYS.length || V.mx.sales || V.mx.pipe;

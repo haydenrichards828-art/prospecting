@@ -100,3 +100,9 @@ No page wide `:has()` in the css: Safari rechecks the page on every key.
 - Stock list: buyers are a grey people icon and "4 buyers" as one piece, like the beds and baths beside it. Not a chip, and not a coloured number apart from its word (Hayden: worse). Only a real price is bold; Off market and Price on request are grey, Under offer has an amber dot. A buyer beside a home is a name and one grey line, all rows the same: money and bedrooms, or where they look. The rest is in the tip (icons, amber and three lines looked bad).
 - The page you are on: its icon fills in with the logo's blue (not the pale accent), white words, no box; icons that are only lines have a solid drawing (`SOLID` in `ui/parts.tsx`), the same in the sidebar and the phone tabs. Pipeline lights with whichever of its lists is open.
 - What they want to buy has no pop up (Hayden, 29 Dec): Suburbs, Budget, Beds Baths Cars on one row, Type and Must have, all in Buying (`BuyRows` in `next/buyform.tsx`). A list opens from its row; several ticks save once, on close.
+
+## Card drops (29 Dec 2026)
+- One blue button on the page: Plan a walk, at the foot of the list. How many (Top 1000) is a word that opens a menu; Map or List, Download and Filters are plain icons in the top bar, on the phone too.
+- The map has 16px of room round it and only Highlight and Full screen on it. Dots get a thin edge from far away so town names show.
+- Streets are the same rows as every list: name, one grey line, letterboxes as an icon and number, a grey tick that turns green under the mouse.
+- List: suburb bar, street, then a circle, the number and the reason in grey. Green only when dropped.
