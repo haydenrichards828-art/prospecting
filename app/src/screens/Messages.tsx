@@ -1,5 +1,6 @@
 // Messages (js/15-inbox.js, js/19-phone-link.js, index.html viewMessages): chats on the left, the chat or Needs you in
 // the middle, a lead's details on the right. Not connected: connect the phone (or a Mac). Scheduled texts one click away.
+import { isNext } from '../next/look';
 import { cachedRead, readNow } from '../reads';
 import { QR, desk } from '../ui/qr';
 import { flow, mo, out as exits, useBoth } from '../ui/motion';
@@ -156,7 +157,7 @@ function Scheduled({ onBack, bare }: { onBack: () => void; bare?: boolean }) {
   const cancel = async (id: number) => { try { await send('cancel_message', { id }); toast('Message cancelled'); load2(); } catch (e) { toast((e as Error).message); } };
   const fmt = (d: string) => new Date(d).toLocaleString('en-AU', { timeZone: 'Australia/Sydney', weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
   return <div {...stylex.props(m.old)}>
-    {!bare && <h2 {...stylex.props(m.h2, m.oldHd)}><Back onClick={onBack} label="Back to Settings">Scheduled texts</Back></h2>}
+    {!bare && <h2 {...stylex.props(m.h2, m.oldHd)}><Back onClick={onBack} label="Back to Settings">{isNext() ? 'Settings' : 'Scheduled texts'}</Back></h2>}
     {rows === null ? <Skeleton rows={4} /> : !rows.length ? <span {...stylex.props(m.note)}>No messages yet</span> : rows.map(x => { const p = x.properties || {}, st = ST[x.status] || [x.status, 'none'];
       return <div key={x.id} {...stylex.props(m.sch)}><div {...stylex.props(m.ct)}><b {...stylex.props(m.grow)}>{p.owner_name || 'Owner unknown'}</b><span {...stylex.props(m.dim)}>{fmt(x.send_at)}</span></div>
         <span {...stylex.props(m.dim)}>{[[p.house_number, p.street].filter(Boolean).join(' '), p.suburb].filter(Boolean).join(', ')}</span><span {...stylex.props(m.tx)}>{x.body}</span>

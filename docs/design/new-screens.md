@@ -38,7 +38,7 @@ Result buttons: colour turned right down at rest (`oklch(.31 .062 hue)`), light 
 
 ## Measured (30 Dec, `tools/ux_measure.js`, at 1200 by 675)
 Consistency: text sizes, button heights and button looks in use. Simplicity: words, boxes, bold share. Usability: 16 jobs (done, clicks, keystroke level time, answer time), contrast 4.5, 24px targets, half hidden buttons at 7 window sizes, unnamed buttons.
-- Computer text is 14. 20 for a name or number, 22 for a Stats number, 10 for initials. No 12, 13 or 16 (Settings is left as it is).
+- Computer text is 14. 20 for a name or number, 22 for a Stats number, 10 for initials. No 12, 13 or 16, Settings and its pop ups included (`--t-sm` is 14 on a computer, set in App.tsx).
 - Button heights: 24 tag, 32 small, 36 page, 48 beside the number, 56 results. No others.
 - Bold is for names, headings and the one main button. Buttons beside the number, results and who a task is for are not bold.
 - Tried and taken out: narrower name and tag columns in lists. Long addresses wrapped and every row grew.

@@ -125,6 +125,8 @@ export default function App() {
     addEventListener('keydown', k); return () => removeEventListener('keydown', k); });
   const inList = !searching && !!(lead || dealRow) && ['leads', 'appraisal', 'listed', 'sold', 'lost'].includes(tab), stepping = paged || (narrow && inList);
   const next = useNext(); useF();
+  // a computer has one size for everything you read, 14 (30 Dec): the 13s in Settings, its pop ups and a task's panel follow
+  useLayoutEffect(() => { const r = document.documentElement.style; if (next && !narrow) r.setProperty('--t-sm', '14px'); else r.removeProperty('--t-sm'); }, [next, narrow]);
   const live: [Pick, StepItem][] = !stepping || tab === 'stock' ? [] : tab === 'leads' ? leadOrder(leads.data || []).map(l => [{ lead: l.id }, { name: l.name, sub: [l.address, l.suburb].filter(Boolean).join(', '), group: l.group, late: l.group === 'Overdue' }])
     : pipeOrder(pipe, tab).filter(x => !next || !countF(tab) || dealFits(tab, x, who(leads.all().find(l => l.id === x.lead_id || l.property_id === x.property_id)?.id ?? x.lead_id))).map(x => { const all = leads.all(), w = (x.lead_id && all.find(l => l.id === x.lead_id)) || all.find(l => l.property_id === x.property_id) || (x.lead_id && leads.more.find(l => l.id === x.lead_id)), g = pipeGroup(x);
       return [w ? { lead: w.id, deal: x.property_id } : { deal: x.property_id }, { name: pName(x) || 'Owner unknown', sub: [x.street_address, x.suburb].filter(Boolean).join(', '), group: g, late: g === 'Overdue' }]; });
@@ -156,7 +158,7 @@ export default function App() {
     { icon: 'more', label: 'More', on: more || !main.includes(tab), onClick: () => setMore(true) }]} /></>;
   const moreItems = [{ icon: 'letterbox', label: 'Card drops', t: 'drops' }, { icon: 'chart', label: 'Stats', t: 'stats' }, { icon: 'help', label: 'Support', t: 'support' }, { icon: 'gear', label: 'Settings', t: 'settings' }]
     .map(x => ({ icon: x.icon, label: x.label, on: tab === x.t, onClick: () => press(x.t as Tab) }))
-    .concat([{ icon: 'eye', label: 'Colours', on: false, onClick: () => setEdit(true) }, { icon: 'back', label: 'Old version', on: false, onClick: () => { location.href = '../index.html?old=1' + (new URLSearchParams(location.search).get('demo') ? '#demo' : ''); } }]);
+    .concat(next ? [] : [{ icon: 'eye', label: 'Colours', on: false, onClick: () => setEdit(true) }, { icon: 'back', label: 'Old version', on: false, onClick: () => { location.href = '../index.html?old=1' + (new URLSearchParams(location.search).get('demo') ? '#demo' : ''); } }]);
   // the pipeline's five views, one tap apart on a phone (they were behind More)
   const sub = !narrow ? undefined : pipeTabs.includes(tab) ? <Tabs label="Pipeline" at={tab} onPick={t => press(t)} items={[{ v: 'board', label: 'Board' }, { v: 'leads', label: 'Leads' }, { v: 'appraisal', label: 'Appraisals' }, { v: 'listed', label: 'Listings' }, { v: 'sold', label: 'Sold' }] as { v: Tab; label: string }[]} /> : tab === 'drops' ? <DropsBar /> : undefined;
   // the new look's screens (28 Dec, next/): the same top bar on all of them, in place of the old one

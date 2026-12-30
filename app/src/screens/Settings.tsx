@@ -134,6 +134,9 @@ const Buttons = ({ left, right, onLeft, onRight, busy }: { left: string; right: 
   <Foot {...stylex.props(k.pair)}><B k="no" type="button" {...stylex.props(k.btn, k.flex)} onClick={onLeft}>{left}</B><B k="go" type="button" disabled={busy} {...stylex.props(k.btn, k.btnBlue, k.flex)} onClick={onRight}>{right}</B></Foot>;
 async function saveSettings(values: Raw, msg: string) { try { if (!isDemo()) await send('settings', { values }); toast(msg); refreshCalls(); return true; } catch (e) { toast((e as Error).message); return false; } }
 
+// its own line: beside the test group it was a No and Yes with no name (30 Dec)
+const Washed = ({ on, set }: { on: boolean; set: (b: boolean) => void }) => useInPop() ? <Switch label="DNCR washed only" on={on} onClick={() => set(!on)} />
+  : <Field label="DNCR washed only"><div {...stylex.props(k.pair)}>{([[false, 'No'], [true, 'Yes']] as const).map(([b, l]) => <button key={l} type="button" aria-pressed={on === b} {...stylex.props(k.btn, k.flex, on === b && k.btnOn)} onClick={() => set(b)}>{l}</button>)}</div></Field>;
 function TargetsSheet({ s, onClose }: { s: Raw; onClose: () => void }) {
   const [start] = useState<Raw>(() => ({ daily_target: s.daily_target ?? 100, target_rate: s.target_rate ?? 3, seller_list_size: s.seller_list_size ?? '', landlord_list_size: s.landlord_list_size ?? '',
     quiet_start: String(s.quiet_start || '08:00').slice(0, 5), quiet_end: String(s.quiet_end || '20:00').slice(0, 5), control_pct: Math.round((s.control_pct || 0) * 100), require_dncr_wash: !!s.require_dncr_wash }));
@@ -152,7 +155,8 @@ function TargetsSheet({ s, onClose }: { s: Raw; onClose: () => void }) {
   return <Sheet title="List and targets" onClose={onClose}>
     <Two {...stylex.props(k.grid)}>{f('daily_target', 'Calls per day')}{f('target_rate', 'Appraisals per 100 calls', 'number', '0.5')}{f('seller_list_size', 'Sellers on the list')}{f('landlord_list_size', 'Landlords on the list')}
       {f('quiet_start', 'Texts from', 'time')}{f('quiet_end', 'Texts until', 'time')}{f('control_pct', 'Test group %')}
-      {useInPop() ? <Switch label="DNCR washed only" on={!!v.require_dncr_wash} onClick={() => setV(x => ({ ...x, require_dncr_wash: !x.require_dncr_wash }))} /> : <Field label="DNCR washed only"><Bit c="np-s np-yn" data-label="DNCR washed only" {...stylex.props(k.pair)}>{([[false, 'No'], [true, 'Yes']] as const).map(([b, l]) => <button key={l} type="button" aria-pressed={v.require_dncr_wash === b} {...stylex.props(k.btn, k.flex, v.require_dncr_wash === b && k.btnOn)} onClick={() => setV(x => ({ ...x, require_dncr_wash: b }))}>{l}</button>)}</Bit></Field>}</Two>
+</Two>
+      <Washed on={!!v.require_dncr_wash} set={b => setV(x => ({ ...x, require_dncr_wash: b }))} />
     <Buttons left="Cancel" right="Save" onLeft={onClose} onRight={save} /></Sheet>;
 }
 function ReturnSheet({ s, onClose }: { s: Raw; onClose: () => void }) {
@@ -262,10 +266,10 @@ export const k = stylex.create({
   cols: { display: 'flex', flexDirection: 'column', gap: { default: space.s4, '@media (max-width: 700px)': 0 } },
   col: { display: 'flex', flexDirection: 'column', gap: { default: space.s4, '@media (max-width: 700px)': 0 } },
   sec: { display: 'flex', flexDirection: 'column', gap: { default: '2px', '@media (max-width: 700px)': 0 } },
-  sh: { margin: 0, height: { default: '28px', '@media (max-width: 700px)': '44px' }, paddingTop: { default: null, '@media (max-width: 700px)': space.s3 }, position: { default: null, '@media (max-width: 700px)': 'sticky' }, top: 0, zIndex: { default: null, '@media (max-width: 700px)': 2 }, backgroundColor: { default: null, '@media (max-width: 700px)': color.bg }, display: 'flex', alignItems: 'center', paddingInline: { default: space.s4, '@media (max-width: 700px)': space.s5 }, fontSize: { default: size.xs, '@media (max-width: 700px)': size.sm }, fontWeight: { default: 600, '@media (max-width: 700px)': 500 }, color: color.text3 },
+  sh: { margin: 0, height: { default: '32px', '@media (max-width: 700px)': '44px' }, paddingTop: { default: null, '@media (max-width: 700px)': space.s3 }, position: { default: null, '@media (max-width: 700px)': 'sticky' }, top: 0, zIndex: { default: null, '@media (max-width: 700px)': 2 }, backgroundColor: { default: null, '@media (max-width: 700px)': color.bg }, display: 'flex', alignItems: 'center', paddingInline: { default: '20px', '@media (max-width: 700px)': space.s5 }, fontSize: { default: size.md, '@media (max-width: 700px)': size.sm }, fontWeight: { default: 600, '@media (max-width: 700px)': 500 }, color: color.text3 },
   // phones: flat rows with a line between them, the icon on its own (docs/design/phone.md)
   row: { display: 'flex', alignItems: 'center', gap: space.s4, flexShrink: 0, minHeight: '52px', borderWidth: 0, color: color.text1, textAlign: 'left', cursor: 'pointer', fontFamily: 'inherit', fontSize: size.md,
-    width: { default: '100%', '@media (max-width: 700px)': 'calc(100% + 2 * var(--sheet-pad, 0px))' }, marginInline: { default: 0, '@media (max-width: 700px)': 'calc(-1 * var(--sheet-pad, 0px))' }, paddingInline: { default: space.s4, '@media (max-width: 700px)': space.s5 },
+    width: { default: '100%', '@media (max-width: 700px)': 'calc(100% + 2 * var(--sheet-pad, 0px))' }, marginInline: { default: 0, '@media (max-width: 700px)': 'calc(-1 * var(--sheet-pad, 0px))' }, paddingInline: { default: '20px', '@media (max-width: 700px)': space.s5 },
     backgroundColor: { default: color.surface, ':hover': color.hover, '@media (max-width: 700px)': { default: 'transparent', ':hover': color.hover } }, boxShadow: { default: 'none', '@media (max-width: 700px)': `inset 0 -1px 0 ${color.line}` } },
   tile: { width: { default: '32px', '@media (max-width: 700px)': '24px' }, height: '32px', display: 'grid', placeItems: 'center', flexShrink: 0, backgroundColor: { default: color.raised, '@media (max-width: 700px)': 'transparent' } },
   later: { color: color.laterText }, bad: { color: color.badText }, win: { color: color.winText }, accent: { color: color.accentText }, lead: { color: color.leadText }, done: { color: color.doneText }, grey: { color: color.text2 }, warn: { color: color.warnText }, none: { color: color.text3 },
@@ -277,7 +281,7 @@ export const k = stylex.create({
   knobOn: { transform: 'translateX(18px)' },
   ver: { display: 'flex', alignItems: 'center', gap: space.s4, padding: space.s4, backgroundColor: color.surface, boxShadow: `inset 3px 0 0 ${color.accent}` },
   grow: { flexGrow: 1 }, min: { minWidth: 0 }, block: { display: 'block' }, ell: { whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' },
-  dim: { color: color.text2, fontSize: size.sm }, xs: { fontSize: size.xs, opacity: 0.8 },
+  dim: { color: color.text2, fontSize: size.sm }, xs: { fontSize: size.sm, opacity: 0.8 },
   btn: { height: { default: '40px', '@media (max-width: 700px)': '44px' }, paddingInline: space.s4, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: space.s2, borderWidth: 0, backgroundColor: { default: color.raised2, ':hover': color.raised3 }, color: color.text1, fontSize: size.sm, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit', flexShrink: 0 },
   btnOn: { backgroundColor: { default: color.accent, ':hover': color.accentHover, '@media (max-width: 700px)': color.accentSoft }, color: { default: color.onColour, '@media (max-width: 700px)': color.selectedText } },
   btnBlue: { backgroundColor: { default: color.accent, ':hover': color.accentHover }, color: color.onColour },

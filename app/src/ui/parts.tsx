@@ -134,6 +134,7 @@ const f = stylex.create({
   tabIc: { position: 'relative', width: '48px', height: '26px', display: 'grid', placeItems: 'center' },
   tabIcOn: { color: color.accentText },
   tabN: { position: 'absolute', top: '-3px', left: 'calc(50% + 6px)', minWidth: '17px', height: '17px', paddingInline: '4px', boxSizing: 'border-box', borderRadius: '8px', display: 'grid', placeItems: 'center', backgroundColor: color.late, color: color.onColour, fontSize: '11px', fontWeight: 600, lineHeight: 1 },
+  more2: { gridTemplateColumns: 'repeat(2, minmax(0,1fr))' },
   more: { display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0,1fr))', gap: '2px' },
   mrow: { display: 'flex', alignItems: 'center', gap: space.s4, height: '48px', flexShrink: 0, paddingInline: space.s5, borderWidth: 0, backgroundColor: 'transparent', color: color.text2, fontFamily: 'inherit', fontSize: size.sm, fontWeight: 600, textAlign: 'left', cursor: 'pointer' },
   mtOn: { backgroundColor: color.selected, color: color.selectedText },
@@ -189,7 +190,7 @@ export const BottomTabs = ({ items }: { items: { icon: string; label: string; on
   <nav {...stylex.props(f.tabs)} data-kb-hide="" aria-label="Pages">{items.map(x => <button key={x.label} {...stylex.props(f.tab, x.on && f.tabOn)} aria-current={x.on ? 'page' : undefined} onClick={x.onClick}><span {...stylex.props(f.tabIc, x.on && f.tabIcOn)}><Icon name={x.icon} px={22} solid={x.on} />{x.count != null && <Count still n={x.count} xs={f.tabN} label={`${x.count} need you`} />}</span><span>{x.label}</span></button>)}</nav>;
 export function MoreSheet({ items, onClose }: { items: { icon: string; label: string; on?: boolean; onClick: () => void }[]; onClose: () => void }) {
   const big = items.slice(0, 6), rest = items.slice(6);
-  return <Sheet title="More" onClose={onClose}><div {...stylex.props(f.more)}>{big.map(x => <button key={x.label} {...stylex.props(f.mt, x.on && f.mtOn)} onClick={() => { onClose(); x.onClick(); }}><span {...stylex.props(f.mtIc, x.on && f.mtIcOn)}><Icon name={x.icon} px={22} /></span><span>{x.label}</span></button>)}</div>
+  return <Sheet title="More" onClose={onClose}><div {...stylex.props(f.more, big.length < 5 && f.more2)}>{big.map(x => <button key={x.label} {...stylex.props(f.mt, x.on && f.mtOn)} onClick={() => { onClose(); x.onClick(); }}><span {...stylex.props(f.mtIc, x.on && f.mtIcOn)}><Icon name={x.icon} px={22} /></span><span>{x.label}</span></button>)}</div>
     {rest.map(x => <button key={x.label} {...stylex.props(f.mrow)} onClick={() => { onClose(); x.onClick(); }}><Icon name={x.icon} px={18} />{x.label}</button>)}</Sheet>; }
 // the sidebar can fold to icons only (Hayden, 13 Dec); the button by the name folds and unfolds it
 // mini: showing icons only right now. real: folded, even while it's out over the page (then the button at the bottom keeps it open)
