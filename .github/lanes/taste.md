@@ -5,6 +5,8 @@ A picture of what Hayden tends to like, built from his real decisions on the Pro
 
 Hayden is not a designer. He describes problems in plain words and expects you to supply the design. He judges by looking, so show him real screenshots or side by side options, never long explanations.
 
+**Before designing any screen, read `docs/design/library.md`:** arrangements, shades, colours, parts, motion, references and what he has turned down.
+
 ## Hard rules (Hayden said "hard rule"; never break these)
 - Negative choices on the left, positive on the right. In any row of choices, Lost, Cancel, Delete, Withdrawn, Another agency, No answer and Not selling sit left of Save, Listed with us, Sold, Book, Confirm and the like (11 Dec). The pipeline results come from PNEXT in js/03-leads-pipeline-settings.js in that order. The gallery measures it (order) and step 14 fails any screen that breaks it.
 
