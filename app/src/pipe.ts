@@ -27,6 +27,11 @@ export function loadPipe(): Promise<void> { if (isDemo()) { cache = cache || DEM
     .catch(() => { /* the device copy (or nothing) stays; the lead panel works without it */ })
     .finally(() => { inflight = null; if (again) { again = false; loadPipe(); } }); }
 export const pipeNow = () => start();
+// whose deal it is (30 Dec): a home keeps one deal, and the people living there now may not be the ones it was with. The deal on their
+// own home first; someone who has sold keeps that sale wherever they live now
+export function dealFor(pipe: Raw[], id: number, pid?: number | null, status?: string | null, ctx?: number): Raw | undefined {
+  return (ctx ? pipe.find(x => x.property_id === ctx && x.lead_id === id) : undefined) || (pid ? pipe.find(x => x.property_id === pid && (!x.lead_id || x.lead_id === id)) : undefined)
+    || (!pid || status === 'Sold' ? pipe.find(x => x.lead_id === id) : undefined); }
 export function usePipe(): Raw[] {
   const [rows, set] = useState<Raw[]>(() => (start() || []).slice());
   useEffect(() => { subs.add(set); if (!fresh || age('pipe') > 60e3) loadPipe(); else set(cache!.slice()); return () => { subs.delete(set); }; }, []);

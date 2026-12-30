@@ -93,6 +93,14 @@ No page wide `:has()` in the css: Safari rechecks the page on every key.
 - What they want to buy (`next/buyform.tsx`): one box of dropdowns, no scrolling, 18 presses for every answer. Surrounding areas is a tick that names the suburbs it adds (`suburbs.ts`, middles within 2.5 km) and is on for anyone new. Homes beside a named suburb match, after the ones in it.
 - Sold and Purchased people come back to Leads the day their follow up is due, with their stage as the first chip, and leave when it is moved on (`get_leads`). They stay off the board's Leads column.
 - Moved, Purchased, Not ready, Do not contact and back to a lead are written into history by the database (`lead_history`).
+## Who owned it (30 Dec, `tools/who_owned_it.js`, `supabase/migrations/20261230_who_owned_it.sql`)
+- Three things are kept apart: the person (notes, tags, wants, numbers), the house (rooms, sales, value) and the deal, which belongs to one person at one house (`pipeline.lead_id`). Never find a person or a deal by the house alone: `dealFor` in `pipe.ts`.
+- When a sale is recorded or an address changes to another home, the person lets go of the old one (`home_people`: who, which home, when). Their price clears, the old home's name and number clear, call backs there stop. Still listed: nothing moves until it closes.
+- They keep their appraisal, listing and sale in their history with the old address on it, and the calls from their time there. The next owner starts clean; earlier calls on the house say Previous owner and the name.
+- Whoever we know at that address takes the home over once it has sold. Nobody known: the house has no owner until one is added. A second person at a home someone is still on is not linked: they may live together.
+- Undoing a sale, or fixing an address within ten minutes, puts everything back and leaves no trace.
+- A home for sale and its seller are linked both ways by the home itself, never by a close address (`stock/link.ts`). Matches open in Stock; Back returns to the person.
+
 ## Sharing with other agents (29 Dec)
 - **Share** sits beside Text on a person and beside the price on a Stock home. It replaced Another team in the three dots. Who, What for, by when, what goes in, the message, then Text, WhatsApp or Email. `next/share.tsx` is the look, `share.ts` the words and saving, `tools/next_share.js` the check.
 - One request (`share_save`) makes the task, the "With Adam" tag and the line in the history. The message app opens in the same press. Undo takes it all back.

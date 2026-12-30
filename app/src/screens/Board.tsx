@@ -106,7 +106,7 @@ export function Board({ store, pick, setPick, onGo }: { store: LeadStore; pick: 
   const [sorts, setSorts] = useState<Record<string, string>>(SORTS), [menu, setMenu] = useState<{ k: K; at: HTMLElement } | null>(null);
   useEffect(() => { loadPipe(); }, []);
   const people = useMemo(() => [...(store.data || []), ...store.more], [store.data, store.more]);
-  const personOf = (x: Raw) => { const all = store.all(); const r = (x.lead_id && all.find(l => l.id === x.lead_id)) || all.find(l => l.property_id === x.property_id);
+  const personOf = (x: Raw) => { const all = store.all(); const r = (x.lead_id && all.find(l => l.id === x.lead_id)) || (x.lead_id ? undefined : all.find(l => l.property_id === x.property_id));
     if (!r && x.lead_id) { const lead = people.find(p => p.id === x.lead_id); return lead ? { r: { id: lead.id } as Raw, lead } : null; }
     return r ? { r, lead: people.find(p => p.id === r.id) } : null; };
 

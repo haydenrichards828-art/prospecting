@@ -72,8 +72,12 @@ export type Ev = { key: string; iso: string | null; tone: Tone; label: string; w
 const thisYear = () => String(new Date().getFullYear());
 export const dayWord = (iso?: string | null, month?: boolean) => { if (!iso) return 'No date'; const y = String(iso).slice(0, 4); return month ? monShort(iso) : dayMon(iso) + (y === thisYear() ? '' : ' ' + y); };
 const ago = (d: string) => { const y = yrsSince(String(d).slice(0, 10)); return !y ? '' : `, ${y} year${y > 1 ? 's' : ''} ago`; };
-export function homeEvents(r?: Raw | null): Ev[] { if (!r) return [];
-  const calls = timeline(r).map((e, i): Ev => ({ key: 'c' + i, iso: e.at, tone: e.mine ? (TONE[e.o || ''] || 'nothing') as Tone : 'plain', label: e.mine ? (LABEL[e.o || ''] || e.o || 'Called') + ((e.n || 1) > 1 ? `, ${e.n} times` : '') : e.who || 'Dignam', when: (e.mine ? '' : 'Office, ') + dayWord(e.at, e.month), text: e.text || undefined }));
+// whose time a call or an office note belongs to (30 Dec, Hayden: "show that they're different people"): everyone who has left the home, with the day they left
+function whose(r: Raw, at: string | null, me?: number): string { const ps = ((r.prev || []) as Raw[]).slice().sort((a, b) => Date.parse(a.left_at) - Date.parse(b.left_at)); if (!at || !ps.length) return '';
+  const p = ps.find(x => Date.parse(at) <= Date.parse(x.left_at)); if (p) return p.lead_id === me ? '' : [p.owner === false ? 'Lived here before' : 'Previous owner', p.name].filter(Boolean).join(', ');
+  return ps.some(x => x.lead_id === me) ? 'The next owner' : ''; }
+export function homeEvents(r?: Raw | null, me?: number): Ev[] { if (!r) return [];
+  const calls = timeline(r).map((e, i): Ev => ({ ...((w => w ? { sub: w, dim: true } : {})(whose(r, e.at, me))), key: 'c' + i, iso: e.at, tone: e.mine ? (TONE[e.o || ''] || 'nothing') as Tone : 'plain', label: e.mine ? (LABEL[e.o || ''] || e.o || 'Called') + ((e.n || 1) > 1 ? `, ${e.n} times` : '') : e.who || 'Dignam', when: (e.mine ? '' : 'Office, ') + dayWord(e.at, e.month), text: e.text || undefined }));
   const sold = sales(r).map((x, i): Ev => { const d = x.d ? String(x.d).slice(0, 10) + 'T12:00:00Z' : null, price = /^\$/.test(x.val);
     return { key: 's' + i, iso: d, tone: x.warn ? 'later' : 'win', label: price ? `${x.lab} for ${x.val}` : x.lab, when: d ? monShort(d) + ago(d) : 'No date', text: price ? undefined : x.val || undefined, dim: true, sub: [x.gain, x.agency].filter(Boolean).join(' · ') || undefined, up: x.gain.startsWith('+'), down: x.gain.startsWith('−') }; });
   return [...calls, ...sold]; }
@@ -83,6 +87,9 @@ export function dealEvents(x?: Raw): Ev[] { if (!x) return []; const so = x.stag
   const low = +(x.appr_low || 0), high = +(x.appr_high || 0), our = low || high ? (low && high && low !== high ? exact(low) + ' to ' + exact(high) : exact(high || low)) : '';
   return [...(x.appraised_on ? ev('ap', x.appraised_on, our ? `Appraised at ${our}` : 'Appraised', 'win') : []), ...ev('li', x.listed_at, 'Listed', 'win'), ...(so ? ev('so', so.d, so.price ? `Sold for ${exact(so.price)}` : 'Sold', 'win') : []),
     ...(x.stage === 'withdrawn' ? ev('wd', x.withdrawn_at, 'Withdrawn', 'bad') : x.stage === 'listed_other' ? ev('lo', x.listed_other_at, 'Listed with another agency', 'bad') : x.stage === 'lost' ? ev('lt', x.lost_at, 'Lost', 'bad') : [])]; }
+// the homes they have left: what we sold for them and the calls from their time there
+export function pastEvents(homes: Raw[] | undefined, skip: { home?: number; deal?: number }): Ev[] { return (homes || []).flatMap((h, i) => { const at = [h.address && shortAddr(h.address), h.suburb].filter(Boolean).join(', ');
+  return [...(h.deal && h.property_id !== skip.deal ? dealEvents({ ...h.deal, street_address: h.address, suburb: h.suburb }) : []), ...(h.calls && h.property_id !== skip.home ? homeEvents({ history: h.calls }).filter(e => e.key[0] === 'c').map(e => ({ ...e, sub: at, dim: true })) : [])].map(e => ({ ...e, key: `h${i}${e.key}` })); }); }
 const at0 = (e: Ev) => e.iso ? Date.parse(e.iso) || 0 : 0;
 // a note with only a short date ("29 Nov", the demo) is put in this year, or last year if that's still to come
 export const noteIso = (n: Note) => { if (n.iso) return n.iso; const y = new Date().getFullYear(), d = Date.parse(`${n.at} ${y}`); return new Date(isNaN(d) ? Date.now() : d > Date.now() + 864e5 ? Date.parse(`${n.at} ${y - 1}`) : d).toISOString(); };

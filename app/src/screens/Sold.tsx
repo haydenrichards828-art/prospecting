@@ -31,7 +31,7 @@ export function SoldList({ store, pick, setPick }: { store: LeadStore; pick: Pic
   const [area, setArea] = useState<{ pid?: number; q?: string } | null>(null), [askNode, ask] = useAsk();
   const mine = pipeOrder(pipe, 'sold'), late = pipe.map(x => [x, soldAlready(x)] as const).filter((z): z is readonly [Raw, Sale] => !!z[1]), known = [...mine, ...late.map(z => z[0])];
   const office = (sales || []).filter(z => Date.now() - noon(z.d) < 90 * 864e5 && !known.some(x => sameHome(x, z)));
-  const who = (x: Raw) => { const all = store.all(); return (x.lead_id && all.find(l => l.id === x.lead_id)) || all.find(l => l.property_id === x.property_id) || (x.lead_id && store.more.find(l => l.id === x.lead_id)) || undefined; };
+  const who = (x: Raw) => { const all = store.all(); return (x.lead_id && all.find(l => l.id === x.lead_id)) || (x.lead_id ? undefined : all.find(l => l.property_id === x.property_id)) || (x.lead_id && store.more.find(l => l.id === x.lead_id)) || undefined; };
   const open = (x: Raw) => { const w = who(x); setPick(w ? { lead: w.id, deal: x.property_id } : { deal: x.property_id }); };
   // the neighbours of a home we only know by its address: find it first, so the sheet opens on the map
   async function around(z: Sale) { if (isDemo()) return setArea({ pid: 1 });

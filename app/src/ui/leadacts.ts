@@ -2,7 +2,7 @@
 // exactly the same thing and send the same requests (25 Dec; the page had these to itself before).
 import { departing, comeBack, land, animateIn, animateOut } from './leave';
 import { isDemo, send, toast, type LeadStore, type Raw } from '../live';
-import { apptTxt, loadPipe, pipeCache, sydInput, sydToISO } from '../pipe';
+import { apptTxt, dealFor, loadPipe, pipeCache, sydInput, sydToISO } from '../pipe';
 import { leadToDeal } from './addperson';
 import { dayKey } from './pickers';
 import type { Lead, Note } from '../data';
@@ -13,7 +13,7 @@ export const STAGES: [string, string, string][] = [['Lead', 'Lead', 'var(--p-acc
   ['Not Ready', 'Not ready', 'var(--p-text3)'], ['Do Not Contact', 'Do not contact', 'var(--p-badText)']];
 const DEAL90: Record<string, string> = { 'Appraisal Booked': 'appraisal', Appraisal: 'appraisal', Listed: 'listed', Sold: 'sold', 'Listed Elsewhere': 'listed_other' };   // stages that need their home on the board
 const word = (v: string) => STAGES.find(x => x[0] === v)?.[1] || v;
-export const dealOf = (l: Lead, store?: LeadStore) => { const pid = store?.raw(l.id)?.property_id as number | undefined, pipe = pipeCache(); return pid ? pipe.find(x => x.property_id === pid) : pipe.find(x => x.lead_id === l.id); };
+export const dealOf = (l: Lead, store?: LeadStore) => { const pid = store?.raw(l.id)?.property_id as number | undefined, pipe = pipeCache(); return dealFor(pipe, l.id, pid, store?.raw(l.id)?.status); };
 export const who = (l: Lead, r: Raw = {}) => ({ name: l.name, phone: r.phone || l.phone, email: r.email, lead_id: l.id, property_id: r.property_id || null, lead: r });
 
 // ---- follow up (js/87-lead-head.js): the day saves as a lead change, the time through the integrations function ----

@@ -54,13 +54,13 @@ export function PipelineList({ stage, store, pick, setPick }: { stage: 'appraisa
   const [shut, setShut] = useStay<Record<string, boolean>>('pipe:shut', {}), narrow = useNarrow();
   const pipe = usePipe(), next = useNext(), list = pipe.filter(x => stage === 'lost' ? isLost(x) : ptab(x.stage) === stage);
   useF();
-  const open = (x: Raw) => { const all = store.all(), who = (x.lead_id && all.find(l => l.id === x.lead_id)) || all.find(l => l.property_id === x.property_id) || (x.lead_id && store.more.find(l => l.id === x.lead_id));
+  const open = (x: Raw) => { const all = store.all(), who = (x.lead_id && all.find(l => l.id === x.lead_id)) || (x.lead_id ? undefined : all.find(l => l.property_id === x.property_id)) || (x.lead_id && store.more.find(l => l.id === x.lead_id));
     setPick(who ? { lead: who.id, deal: x.property_id } : { deal: x.property_id }); };
   // 17 Dec: nobody opens by themselves any more; on a computer a person fills the screen (PersonPage), so the list shows first
   if (!list.length && stage !== 'lost') return stage === 'appraisal' ? <Empty line="No appraisals yet" action="Start calling" onClick={() => window.dispatchEvent(new CustomEvent('v2tab', { detail: 'calls' }))} />
     : <Empty line="No listings yet" action="Add" onClick={() => openAdd({ kind: stage })} />;
   if (stage === 'lost' && !list.length) return <Empty line="Nobody lost" action="Leads" onClick={() => window.dispatchEvent(new CustomEvent('v2tab', { detail: 'leads' }))} />;
-  if (next) { const all = store.all(), ppl = [...(store.data || []), ...store.more], who = (x: Raw) => { const w = (x.lead_id && all.find(l => l.id === x.lead_id)) || all.find(l => l.property_id === x.property_id); return ppl.find(l => l.id === (w ? w.id : x.lead_id)); };
+  if (next) { const all = store.all(), ppl = [...(store.data || []), ...store.more], who = (x: Raw) => { const w = (x.lead_id && all.find(l => l.id === x.lead_id)) || (x.lead_id ? undefined : all.find(l => l.property_id === x.property_id)); return ppl.find(l => l.id === (w ? w.id : x.lead_id)); };
     const mk = (x: Raw): RowD => { const w = who(x), [nx, nw] = nextOf(x), tel = tel1((w && (store.raw(w.id)?.phone as string)) || w?.phone || x.lead_phone || x.phone), spoke = w?.spoke, nk = pName(x) || 'Owner unknown';
       const what = stage === 'lost' ? '' : stage === 'listed' ? '' : nx === 'Appraisal' && nw ? 'Appraisal ' + nw : nx === 'Set a time' || nx === 'Add the result' ? nx : '', at = lostAt(x);
       return { k: 'd' + x.property_id, row: `deal-${x.property_id}${x.lead_id ? ' lead-' + x.lead_id : ''}`, photo: aerial(x), name: nk, addr: [x.street_address && shortAddr(x.street_address), x.suburb].filter(Boolean).join(', '), chips: w ? chipsOf(w) : x.demo ? [{ label: 'Seller', dot: roleDot('Seller') }] : [], lead: w, said: w?.note && w.note !== 'No notes yet' ? w.note : x.notes || undefined, sub: [what, spoke].filter(Boolean).join(' · ') || undefined, subAt: w?.spokeAt,

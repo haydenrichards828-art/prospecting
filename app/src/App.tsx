@@ -112,6 +112,8 @@ export default function App() {
   const lref = useRef(leads); lref.current = leads;
   useEffect(() => { if (leads.data) preloadAll(() => ({ leads: [...(lref.current.data || []), ...lref.current.more] as unknown as Raw[], rows: cnavCalls.rows || [] })); }, [!!leads.data]);   // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { const f = (e: Event) => { const d = (e as CustomEvent).detail; if (d && typeof d === 'object') { toLead(d.id); backTo.current = d.back; } else toLead(d); }; addEventListener('v2lead', f); return () => removeEventListener('v2lead', f); });
+  // a home for sale, opened from a person: Back returns to them
+  useEffect(() => { const f = (e: Event) => { const id = (e as CustomEvent).detail as number, t = tab, p = pick, b = backTo.current; openStock(id, () => { tabFocus(t); setTab(t); setPick(p); backTo.current = b; }); setSq(''); tabFocus('stock'); setTab('stock'); setPick({}); }; addEventListener('v2stock', f); return () => removeEventListener('v2stock', f); });
   const toLead = (id: number) => { backTo.current = null; leads.refresh(); setSq(''); setTab('leads'); setPick({ lead: id }); };
   const who = (id?: number | null) => id == null ? undefined : (leads.data || []).find(x => x.id === id) || leads.more.find(x => x.id === id);
   const lead = tab === 'calls' || tab === 'messages' || tab === 'settings' || tab === 'stats' || tab === 'support' || tab === 'drops' || tab === 'tasks' || tab === 'phone' ? undefined : who(pick.lead), dealRow = !lead && pick.deal ? pipe.find(x => x.property_id === pick.deal) : undefined;
@@ -128,7 +130,7 @@ export default function App() {
   // a computer has one size for everything you read, 14 (30 Dec): the 13s in Settings, its pop ups and a task's panel follow
   useLayoutEffect(() => { const r = document.documentElement.style; if (next && !narrow) r.setProperty('--t-sm', '14px'); else r.removeProperty('--t-sm'); }, [next, narrow]);
   const live: [Pick, StepItem][] = !stepping || tab === 'stock' ? [] : tab === 'leads' ? leadOrder(leads.data || []).map(l => [{ lead: l.id }, { name: l.name, sub: [l.address, l.suburb].filter(Boolean).join(', '), group: l.group, late: l.group === 'Overdue' }])
-    : pipeOrder(pipe, tab).filter(x => !next || !countF(tab) || dealFits(tab, x, who(leads.all().find(l => l.id === x.lead_id || l.property_id === x.property_id)?.id ?? x.lead_id))).map(x => { const all = leads.all(), w = (x.lead_id && all.find(l => l.id === x.lead_id)) || all.find(l => l.property_id === x.property_id) || (x.lead_id && leads.more.find(l => l.id === x.lead_id)), g = pipeGroup(x);
+    : pipeOrder(pipe, tab).filter(x => !next || !countF(tab) || dealFits(tab, x, who(leads.all().find(l => x.lead_id ? l.id === x.lead_id : l.property_id === x.property_id)?.id ?? x.lead_id))).map(x => { const all = leads.all(), w = (x.lead_id && all.find(l => l.id === x.lead_id)) || (x.lead_id ? undefined : all.find(l => l.property_id === x.property_id)) || (x.lead_id && leads.more.find(l => l.id === x.lead_id)), g = pipeGroup(x);
       return [w ? { lead: w.id, deal: x.property_id } : { deal: x.property_id }, { name: pName(x) || 'Owner unknown', sub: [x.street_address, x.suburb].filter(Boolean).join(', '), group: g, late: g === 'Overdue' }]; });
   // HAY-148 (Hayden, 25 Dec: "how do we make it easier to move through leads"): the order is held from the moment you open someone
   // until you go back to the list. Setting a follow up used to move them to another group mid step, so Next jumped to a

@@ -10,6 +10,7 @@ import { color, size, space } from '../tokens.stylex';
 import { Icon, Sheet, Tag } from './parts';
 import { TimeWheel } from './wheel';
 import { isDemo, send, toast, todayKey, type Raw } from '../live';
+import { INT } from '../integrations';
 import { apptTxt } from '../pipe';
 import { readMoney } from './factedit';
 import { LATER, monthsAhead, longLab, people, fmtPh } from '../calls/logic';
@@ -20,6 +21,10 @@ import { toLead } from '../live';
 
 export type AddKind = 'callback' | 'lead' | 'appraisal' | 'listed' | 'sold';
 const KINDS: [AddKind, string, string][] = [['callback', 'To call', 'phone'], ['lead', 'Lead', 'lead'], ['appraisal', 'Appraisal', 'appr'], ['listed', 'Listing', 'star'], ['sold', 'Sold', 'tag']];
+// someone else already on that home stays themselves: only the same person is updated, anyone new gets their own page
+const theirs = (pid: number, name: string, phone: string) => { const x = INT.leads().find(l => +l.property_id === +pid); if (!x || (!name && !phone)) return pid;
+  const t = (p: unknown) => String(p || '').split(/[,/;]/).map(s => s.replace(/\D/g, '').slice(-9)).filter(s => s.length > 7), first = (n: unknown) => String(n || '').trim().toLowerCase().split(/\s+/);
+  return t(phone).some(p => t(x.phone).includes(p)) || (first(name)[0] && first(x.name).includes(first(name)[0])) ? pid : undefined; };
 export const SUBURBS = ['Austinmer', 'Balgownie', 'Bellambi', 'Bulli', 'Coledale', 'Coniston', 'Corrimal', 'East Corrimal', 'Fairy Meadow', 'Fernhill', 'Gwynneville', 'Keiraville', 'Mangerton', 'Mount Keira', 'Mount Ousley', 'Mount Pleasant', 'Mount Saint Thomas', 'North Wollongong', 'Russell Vale', 'Spring Hill', 'Tarrawanna', 'Thirroul', 'Towradgi', 'West Wollongong', 'Wollongong', 'Wombarra', 'Woonona'];
 const SOURCES: [string, string][] = [['card_drop', 'Card drop'], ['crm', 'Database'], ['referral', 'Referral'], ['open_home', 'Open home'], ['door_knock', 'Door knock'], ['just_listed', 'Just listed'], ['just_sold', 'Just sold'], ['social', 'Social media'], ['website', 'Website'], ['previous_buyer', 'Previous buyer'], ['previous_seller', 'Previous seller'], ['other', 'Other']];
 const LEADSRC: Record<string, string> = { referral: 'Referral', card_drop: 'Card Drop', open_home: 'Open Home', crm: 'Database', previous_buyer: 'Previous Buyer', previous_seller: 'Previous Seller' };
@@ -82,7 +87,7 @@ export function AddPerson({ kind: k0, side: s0 = 'seller', fill, allTags = [], o
       const lead: Raw = { name: nm || null, phone: ph ? ph.replace(/[^\d+]/g, '') : null, address: a || null, suburb: s || null, lead_type: side === 'buyer' ? 'Buyer' : side === 'both' ? 'Buyer/Vendor' : 'Potential Vendor', source: sr ? (LEADSRC[sr[0]] || sr[1]) : null, temperature: 'Warm', follow_up: addDaysKey(fu || 3) };
       if (tf) lead.timeframe = tf;
       if (side !== 'seller') { const buy: Raw = {}, mx = readMoney(max); if (mx) buy.max = mx; if (beds) buy.beds = beds; if (subs.length) buy.suburbs = subs; if (Object.keys(buy).length) lead.buy = buy; }
-      setBusy(true); try { const r: Raw = isDemo() ? demoLead(lead, side, nt, allT, addDaysKey(fu || 3)) : await send('save_lead', { lead, property_id: pid || undefined });
+      setBusy(true); try { const r: Raw = isDemo() ? demoLead(lead, side, nt, allT, addDaysKey(fu || 3)) : await send('save_lead', { lead, property_id: (pid && theirs(pid, nm, ph)) || undefined });
         if (nt && !isDemo()) await send('lead_note', { id: r.id, body: nt, follow_up: lead.follow_up });
         if (allT.length && !isDemo()) try { await send('set_tags', { id: r.id, tags: allT }); } catch { /* the lead is saved */ }
         onDone('lead', r); toast(r.existing ? 'Already a lead, updated' : `Added ${nm || a || 'lead'}`, { label: 'Open', run: () => onOpenLead(r.id) }); }

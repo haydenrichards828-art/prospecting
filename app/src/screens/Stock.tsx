@@ -21,6 +21,8 @@ import { Dots, PGroup, PRow, PhonePage, Tabs } from '../ui/phone';
 import { isDemo, send, toast, type Raw, type LeadStore } from '../live';
 import { matchLead, hasCriteria, ltype, priceShown, listingLine, pitch, smsLink, type Match } from '../matches';
 import demoData from '../stock/demo.json';
+import { ownerOf } from '../stock/link';
+import { usePipe } from '../pipe';
 import { fmtPh } from '../phone';
 
 const money = (v: number) => '$' + (v >= 1e6 ? Math.round(v / 1e4) / 100 + 'm' : Math.round(v / 1e3) + 'k');
@@ -78,8 +80,8 @@ export function StockFilterButton() { const s = useF(), n = count(s.f), [at, set
     <button {...stylex.props(k.hbtn, (n > 0 || at) && k.hbtnOn)} aria-expanded={!!at} onClick={e => setAt(at ? null : e.currentTarget)} aria-label="Filters"><Icon name="filter" px={14} />Filters{n > 0 && <span {...stylex.props(k.n)}>{n}</span>}</button>
     {at && <FilterDrop at={at} onClose={() => setAt(null)} />}</div>; }
 
-let pendingOpen: number | null = null;
-export const openStock = (id: number) => { pendingOpen = id; };   // search opens a listing
+let pendingOpen: number | null = null, cameFrom: { id: number; go: () => void } | null = null;
+export const openStock = (id: number, back?: () => void) => { pendingOpen = id; if (back) cameFrom = { id, go: back }; };   // search opens a listing
 export function StockScreen({ store, onLead }: { store: LeadStore; onLead: (id: number, home: number) => void }) {
   const s = useF(), [open, setOpen] = useVisit<number | null>('stock/open', null, pendingOpen), [add, setAdd] = useState(false), [, tick] = useState(0);
   useEffect(() => { pendingOpen = null; }, []);
@@ -91,14 +93,16 @@ export function StockScreen({ store, onLead }: { store: LeadStore; onLead: (id: 
     try { if (!isDemo()) await send('save_lead', { id: l.id, lead: { buy } }); }
     catch (e) { l.buy = prev; tick(n => n + 1); return toast("Couldn't save that. " + (e as Error).message); }
     toast(`${l.name || 'They'} removed from this home`, { label: 'Undo', run: () => { l.buy = prev; tick(n => n + 1); if (!isDemo()) send('save_lead', { id: l.id, lead: { buy: prev } }).catch(() => {}); } }); };
-  const t = open != null ? listings.find(x => x.id === open) : null, was = useRef<number | null>(null);
+  // Back from a home opened off a person goes back to them
+  const leave = () => { const c = cameFrom; cameFrom = null; if (c && c.id === open) c.go(); else setOpen(null); };
+  const pipe = usePipe(), t = open != null ? listings.find(x => x.id === open) : null, was = useRef<number | null>(null);
   useLayoutEffect(() => { if (open == null && was.current != null) cameBack(['stock-' + was.current]); was.current = open; }, [open]);
-  useEffect(() => { const b = () => setOpen(null); addEventListener('v2stockback', b); return () => removeEventListener('v2stockback', b); }, []);
+  useEffect(() => { const b = leave; addEventListener('v2stockback', b); return () => removeEventListener('v2stockback', b); });
   const sheet = add && <ListingSheet onClose={() => setAdd(false)} onSaved={() => { setAdd(false); store.refresh(); }} />, [shot, setShot] = useState<number | null>(null);
   if (isNext()) { const home = (x: Raw): HomeD => { const w = who(x); return { t: x, by: buyersFor(x, leads), days: dom(x).replace(' on market', ''), photos: photos(x), under: underOffer(x), agent: w.a, assoc: w.s }; };
     const ts = listings.filter(x => keep(x, s.f)), gs = s.grp === 'agent' ? grouped(ts).map(g => ({ name: groupOf(home(g.ts[0])), rows: [...g.ts].sort(newest).map(home) })) : [{ name: '', rows: [...ts].sort(newest).map(home) }], flat = gs.flatMap(g => g.rows);
     if (t) { const h = flat.find(x => x.t.id === t.id) || home(t), i = about(t), first = firstSeen(t);
-      return <><StockHome h={h} order={flat.some(x => x.t.id === t.id) ? flat : [h, ...flat]} onOpen={setOpen} onBack={() => setOpen(null)} onLead={id => onLead(id, +t.id)} onReject={l => reject(l, t)} onPhoto={setShot}
+      return <><StockHome h={h} order={flat.some(x => x.t.id === t.id) ? flat : [h, ...flat]} owner={ownerOf(t, pipe, leads)} onOpen={setOpen} onBack={leave} onLead={id => onLead(id, +t.id)} onReject={l => reject(l, t)} onPhoto={setShot}
         info={{ opens: opens(t).map((o: Raw) => o.txt), agents: i.ags, head: i.head, body: i.body, facts: ([['Type', ltype(t.ptype)], ['On market', [h.days, first && `since ${new Date(first).toLocaleDateString('en-AU', { day: 'numeric', month: 'short', timeZone: 'Australia/Sydney' })}`].filter(Boolean).join(', ')], ['Land price', i.mid && t.land ? '$' + Math.round(i.mid / t.land).toLocaleString('en-AU') + ' per m²' : '']] as [string, string][]).filter(x => x[1]) }} />
         {shot != null && <Viewer ps={photos(t)} i={shot} onClose={() => setShot(null)} />}{sheet}</>; }
     return <>{!listings.length ? <Empty line="No properties yet" action="Add a property" onClick={() => setAdd(true)} /> : !ts.length ? <Empty line="No homes match" action="Clear filters" onClick={() => setF(blank())} /> : <StockList homes={gs} onOpen={setOpen} />}{sheet}</>; }

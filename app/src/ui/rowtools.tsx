@@ -34,7 +34,7 @@ export function RowTools({ store, scene }: { store: LeadStore; scene: string }) 
   const [act, setAct] = useState<{ row: HTMLElement; who: Who; ls: Lead[]; what: What } | null>(null), dot = useRef<HTMLSpanElement>(null);
   const [peek, setPeek] = useState<{ row: HTMLElement; who: Who } | null>(null), open = useRef(false); open.current = !!peek;
   const find = (row: HTMLElement): Who | null => { const ks = (row.dataset.row || '').split(' '), id = +(ks.find(k => k.startsWith('lead-')) || '').slice(5), pid = +(ks.find(k => k.startsWith('deal-')) || '').slice(5);
-    const x = pid ? pipe.find(d => d.property_id === pid) : undefined, all = [...(store.data || []), ...store.more], l = all.find(p => p.id === id) || (x && all.find(p => p.id === x.lead_id || (store.raw(p.id)?.property_id ?? -1) === pid));
+    const x = pid ? pipe.find(d => d.property_id === pid) : undefined, all = [...(store.data || []), ...store.more], l = all.find(p => p.id === id) || (x && all.find(p => x.lead_id ? p.id === x.lead_id : (store.raw(p.id)?.property_id ?? -1) === pid));
     return l || x ? { l, x } : null; };
   const now = useRef(find); now.current = find;
   const sel = useRef(picked); sel.current = picked;

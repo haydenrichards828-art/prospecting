@@ -55,6 +55,7 @@ echo "32. Open homes and call sheets send what the current app sends (tools/open
 echo "33. Live updates read what the current app reads (tools/live_requests.js)"; $W node tools/live_requests.js || ok=0
 echo "34. Card drops send what the current app sends (tools/drops_requests.js)"; $W node tools/drops_requests.js || ok=0
 echo "34b. Card drops on a phone: three pages (tools/drops_phone.js)"; $W node tools/drops_phone.js || ok=0
+echo "34c. Two owners of one home stay two people; homes and sellers linked both ways (tools/who_owned_it.js)"; $W node tools/who_owned_it.js || ok=0
 echo "35. Integrations send what the current app sends (tools/integrations_requests.js)"; $W node tools/integrations_requests.js || ok=0
 echo "36. Events go out to Slack, Zapier and Notion as in the current app (tools/fire_requests.js)"; $W node tools/fire_requests.js || ok=0
 echo "37. Import a file sends what the current app sends (tools/import_requests.js)"; $W node tools/import_requests.js || ok=0

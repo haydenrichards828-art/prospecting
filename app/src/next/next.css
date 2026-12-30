@@ -377,3 +377,5 @@
 .n-chips button[data-add], .n-gh span { color: var(--p-text2); }   /* were 4.46 to 1, under the 4.5 the standard asks for */
 @container (max-width: 760px) { .n-bar:has(> .n-acts > :nth-child(5)) > :is(.n-nm, .n-acts) { flex: 1 0 100%; } }   /* five buttons: the name gets the whole line, so its address stays on one */
 @media (min-width: 701px) { .n-df button { height: 36px; } }
+/* 30 Dec: four things to do with a matching home on a phone, so each takes the room its word needs */
+@media (max-width: 700px) { .n-ha { grid-auto-columns: auto; } .n-ha > * { padding-inline: 8px; white-space: nowrap; } }

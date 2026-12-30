@@ -31,7 +31,7 @@ import { matchesFor, newMatches, hasCriteria, pitch, smsLink, type Match } from 
 import { TimeframeEdit, TextEdit, PriceEdit, BuyEdit, showMoney, type BuyRaw } from '../ui/factedit';
 import { TagPicker } from '../ui/pickers';
 import { TimeWheel } from '../ui/wheel';
-import { usePipe, loadPipe, appr, sydToISO, apprNoResult } from '../pipe';
+import { dealFor, usePipe, loadPipe, appr, sydToISO, apprNoResult } from '../pipe';
 import { upload, usable, waiting, links, bare, born, same, type NoteFile } from '../notefiles';
 import { DealBlock, ON_DEAL, type DealParts } from '../ui/deal';
 import { NextPerson, tel1 } from '../next/Person';
@@ -163,7 +163,7 @@ export function LeadPanel({ l, store, onClose: close, ctx, onOpen, page }: { l: 
     if (ok) toast('Saved', { label: 'Undo', run: () => { const back = (TYPES.find(t => t[0] === prev) || [prev, l.role])[1] as Lead['role'];
       store?.change(l.id, 'save_lead', { id: l.id, lead: { lead_type: prev || null } }, { raw: { lead_type: prev || null }, demo: { role: back } }, true); } }); }
   // the appraisal button (js/40-facts.js ff40 and apptLeadGo40): books the home's deal and moves the lead with it
-  const pipe = usePipe(), pid = r1.property_id as number | undefined, deal = pid ? pipe.find(x => x.property_id === pid) : pipe.find(x => x.lead_id === l.id);
+  const pipe = usePipe(), pid = r1.property_id as number | undefined, deal = dealFor(pipe, l.id, pid, r1.status, ctx);
   const [showDeal, setShowDeal] = useState(false), [pane, setPane] = useState<Pane | null>(null), [was3, setWas3] = useState(l.id); if (was3 !== l.id) { setWas3(l.id); setShowDeal(false); setPane(null); }
   const dealOn = !!deal && (ctx === deal.property_id || ON_DEAL.includes(r1.status) || showDeal);
   const ap = appr(isDemo() ? { status: l.stage } : r1, deal);   // the demo goes through the same rules as real people

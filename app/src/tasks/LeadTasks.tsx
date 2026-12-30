@@ -17,7 +17,7 @@ export const goTasks = () => { dispatchEvent(new Event('v2gotasks')); setTimeout
 
 export function LeadTasks({ address, property_id, lead_id }: { lead_id?: number; address: string; property_id?: number | null }) {
   const B = useBoards(), a = norm(address);
-  const mine = B.flows.filter(f => f.status !== 'archived' && !(f.lead_id && f.status === 'done') && ((lead_id && f.lead_id === lead_id) || (property_id && f.property_id === property_id) || (a && norm(f.address).startsWith(a.split(' ').slice(0, 3).join(' ')))));
+  const mine = B.flows.filter(f => f.status !== 'archived' && !(f.lead_id && f.status === 'done') && ((lead_id && f.lead_id === lead_id) || (!(lead_id && f.lead_id) && property_id && f.property_id === property_id) || (!(lead_id && f.lead_id) && a && norm(f.address).startsWith(a.split(' ').slice(0, 3).join(' ')))));
   // Start a task opens the start sheet right here, with this home filled in; you stay on the person (Hayden, 14 Dec)
   const [starting, setStarting] = useState(false);
   useEffect(() => { if (starting && !B.tpls.length) loadBoards(); }, [starting, B.tpls.length]);

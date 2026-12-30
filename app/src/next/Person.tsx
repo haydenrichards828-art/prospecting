@@ -14,6 +14,7 @@ import { BuyRows } from './buyform';
 import { TIMEFRAMES, readMoney, readRange, showMoney, showRange, type BuyRaw } from '../ui/factedit';
 import { SOURCES as CAME } from '../ui/details';
 import { SOURCES } from '../pipe';
+import { stockOf, toStock } from '../stock/link';
 import { moveTo } from '../ui/leadacts';
 import { dayKey } from '../ui/pickers';
 import { listingLine, type Match } from '../matches';
@@ -24,7 +25,7 @@ import { subList } from '../suburbs';
 import type { Lead, Note } from '../data';
 import type { NoteFile } from '../notefiles';
 import { aerial, type LeadStore, type Raw } from '../live';
-import { Ask, FactRows, House, HouseAs, NoteBar, Results, Timeline, copyAddr, homeEvents, dealEvents, noteEvents, openMaps, roleDot, shortAddr, tint, type FactD, type Res } from './parts';
+import { Ask, FactRows, House, HouseAs, NoteBar, Results, Timeline, copyAddr, homeEvents, dealEvents, pastEvents, noteEvents, openMaps, roleDot, shortAddr, tint, type FactD, type Res } from './parts';
 import { ShareSheet, WithChip, aboutLead, useAt } from './share';
 import { flipSide, setPage, useBar, usePeek } from './look';
 
@@ -137,8 +138,10 @@ export function NextPerson(p: P) {
       { label: 'Follow up', icon: 'clock', tone: 'later', on: el => { flush(); p.openMenu(el, 'fu'); } }, ...(p.canAppraise ? [{ label: 'Appraisal', icon: 'appr', tone: 'win' as const, on: (el: HTMLElement) => { flush(); p.apTap(el); } }] : [])];
   // ---- facts ----
   const today = dayKey(0), df = d ? dealFacts(d) : [], done = /^(Done|Add details)/.test(p.ap), hasAp = df.some(f => f.label === 'Appraisal');
+  const forSale = deal && deal.stage === 'listed' ? stockOf(deal) : undefined;   // their home in Stock
   const src = deal ? SOURCES[deal.source || 'calls'] : p.det.source;
   const facts: FactD[] = [...(p.canAppraise && !hasAp && !/^(Not yet|Book one)$/.test(p.ap) ? [{ k: 'ap', label: 'Appraisal', value: p.ap, on: p.apTap }] : []), ...df,
+    ...(forSale ? [{ k: 'sk', label: 'In Stock', value: shortAddr(String(forSale.address || '')), on: () => toStock(+forSale.id) }] : []),
     { k: 'fu', label: 'Follow up', value: p.followUp, late: !!p.fuDay && p.fuDay < today, on: el => p.openMenu(el, 'fu') }, { k: 'src', label: 'Came from', value: src || undefined, on: el => d && deal ? d.source(el) : setMenu({ at: el, k: 'src' }) }];
   const role = l.role, sells = role === 'Seller' || role === 'Buying and selling', b = l.buy, buys = role === 'Buyer' || role === 'Buying and selling' || (role !== 'Seller' && (!!b || Object.keys(p.buy).length > 0));
   const hope = (r.expect_price ? +r.expect_price : 0), tf = (r.timeframe as string) || l.timeframe || '';
@@ -170,7 +173,7 @@ export function NextPerson(p: P) {
           <button data-add="" aria-haspopup="dialog" aria-label="Add a tag" onClick={e => p.openMenu(e.currentTarget, 'tag')}><Icon name="plus" px={14} />Tag</button></>}>
         <Numbers phone={phone} name={l.name} home={home} /><Dots on={el => setMenu({ at: el, k: 'dots' })} />
         {!narrow && <><a className="n-q" href={tel ? 'sms:' + tel : undefined} aria-disabled={!tel || undefined} onClick={tel ? undefined : () => p.pass('send')}>Text</a><button className="n-q" aria-haspopup="dialog" onClick={() => { flush(); setShare(true); }}>Share</button></>}{go && go.n > 1 && <button className="n-q" data-go="" disabled={go.i >= go.n - 1} data-tip="Next (J)" onClick={() => go.onGo(go.i + 1)}>Next</button>}</Head>}
-      body={<Timeline evs={[...noteEvents(p.notes), ...dealEvents(deal), ...homeEvents(home).map(e => moved && e.key[0] === 's' && home?.street_address ? { ...e, text: [shortAddr(home.street_address), e.text].filter(Boolean).join(' · ') } : e)]} urls={p.urls} onEdit={p.editNote} onDelete={p.deleteNote} onFiles={files} onRemoveFile={p.removeFile} />}
+      body={<Timeline evs={[...noteEvents(p.notes), ...dealEvents(deal), ...pastEvents(r.homes as Raw[] | undefined, { home: home?.property_id, deal: deal?.property_id }), ...homeEvents(home, l.id).map(e => moved && e.key[0] === 's' && home?.street_address ? { ...e, text: [shortAddr(home.street_address), e.text].filter(Boolean).join(' · ') } : e)]} urls={p.urls} onEdit={p.editNote} onDelete={p.deleteNote} onFiles={files} onRemoveFile={p.removeFile} />}
       note={<div className="n-aw">{at.pops}<NoteBar boxRef={box} at={at.bar} value={draft} onChange={setDraft} onSave={() => save()} onFiles={files} /></div>}
       info={<House r={house} photo={moved ? undefined : l.photo} rooms={house ? roomsOf(house) : []}><FactRows items={facts} />
         {sells && <section><h2>Selling</h2><FactRows items={selling} /></section>}{buys && <section><h2>Buying</h2><BuyRows key={l.id} b={raw} save={setBuy} />{buying.length > 0 && <FactRows items={buying} />}</section>}
@@ -185,7 +188,7 @@ export function NextPerson(p: P) {
 function Homes({ at, list, fresh, who, sms, onNo, onClose }: { at: HTMLElement; list: Match[]; fresh: number[]; who: string; sms?: (m: Match) => string; onNo: (m: Match) => void; onClose: () => void }) { const [op, setOp] = useState<number | null>(null);
   return <Anchored at={at} title="Homes that match" label="Homes that match" width={at.offsetWidth || 360} onClose={onClose}><div ref={flow} className="n-pop">{list.map(m => { const t = m.t, id = +t.id, on = op === id;
     return <div key={id}><button className="n-mh" aria-expanded={on} onClick={() => setOp(on ? null : id)}>{t.photo ? <img src={t.photo} alt="" loading="lazy" /> : <i><Icon name="house" px={18} /></i>}<span><b>{fresh.includes(id) && <em>New</em>}{shortAddr(t.address)}{t.suburb ? ', ' + t.suburb : ''}</b><small>{m.tier === 2 ? 'Other area · ' : ''}{listingLine(t)}{m.unknown.length ? ` · check ${m.unknown.join(', ')}` : ''}</small></span></button>
-      {on && <div className="n-ha"><button onClick={() => { onNo(m); setOp(null); if (list.length < 2) onClose(); }}>Not for {who}</button>{t.url && <a href={t.url} target="_blank" rel="noopener noreferrer">Open</a>}{sms && <a href={sms(m)}>Text it</a>}</div>}</div>; })}</div></Anchored>; }
+      {on && <div className="n-ha"><button onClick={() => { onNo(m); setOp(null); if (list.length < 2) onClose(); }}>Not for {who}</button>{t.url && <a href={t.url} target="_blank" rel="noopener noreferrer">Website</a>}<button onClick={() => { onClose(); toStock(id); }}>Open</button>{sms && <a href={sms(m)}>Text it</a>}</div>}</div>; })}</div></Anchored>; }
 
 // a home in the pipeline with nobody on it yet
 export function NextDeal({ x, d, name, phone, menu, onMenu, home }: { x: Raw; d: DealParts; name: string; phone?: string; menu: MenuItem[]; onMenu: (v: string) => void; home?: Raw | null }) {
@@ -196,7 +199,7 @@ export function NextDeal({ x, d, name, phone, menu, onMenu, home }: { x: Raw; d:
       asks={x.stage === 'appraisal' && !x.appraised_on && x.appt_at && Date.parse(x.appt_at) < Date.now() ? <Ask label="Add" go={d.form}>How did the appraisal go?</Ask> : undefined}
       head={<Head wrap={phList(phone || '').length > 1} name={name} addr={[x.street_address && shortAddr(x.street_address), x.suburb].filter(Boolean).join(', ')} full={full}><Numbers phone={phone} name={name} home={home} /><Dots on={setAt} />
         {tel && !narrow && <a className="n-q" href={'sms:' + tel}>Text</a>}{go && go.n > 1 && <button className="n-q" data-go="" disabled={go.i >= go.n - 1} onClick={() => go.onGo(go.i + 1)}>Next</button>}</Head>}
-      body={<Timeline evs={[...(x.notes ? [{ key: 'x', iso: null, tone: 'lead' as const, label: 'Note', when: '', text: String(x.notes) }] : []), ...dealEvents(x), ...homeEvents(home)]} />}
+      body={<Timeline evs={[...(x.notes ? [{ key: 'x', iso: null, tone: 'lead' as const, label: 'Note', when: '', text: String(x.notes) }] : []), ...dealEvents(x), ...homeEvents(home, x.lead_id || undefined)]} />}
       info={<House r={home} photo={aerial(x)} rooms={home ? roomsOf(home) : []}><FactRows items={facts} /><div className="n-tasks"><LeadTasks address={full} property_id={x.property_id ?? null} /></div></House>} />
     {at && <Menu at={at} items={[...(narrow && step && step.i > 0 ? [{ v: 'back1', label: 'Previous person' }] : []), ...(narrow && tel ? [{ v: 'text1', label: 'Text them' }] : []), ...menu.filter(m => m.v !== 'del'), { v: 'area', label: 'Radius list' }, { v: 'map', label: 'Google Maps' }, ...menu.filter(m => m.v === 'del')]} onClose={() => setAt(null)} onPick={v => { setAt(null); if (v === 'back1') step!.onGo(step!.i - 1); else if (v === 'text1') location.href = 'sms:' + tel; else if (v === 'area') setArea(true); else if (v === 'map') openMaps(home || x); else onMenu(v); }} />}
     {area && <AreaSheet pid={x.property_id} onClose={() => setArea(false)} />}</>;
