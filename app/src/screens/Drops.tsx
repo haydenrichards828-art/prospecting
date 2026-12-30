@@ -299,7 +299,7 @@ const s = stylex.create({
   // full screen on a phone the map runs under the clock, so its buttons step down
   ctlF: { top: 'calc(12px + env(safe-area-inset-top))' },
   ctl: { position: 'absolute', top: space.s4, left: { default: space.s4, '@media (max-width: 700px)': space.s5 }, display: 'flex', gap: '2px', zIndex: 2 },
-  mb: { height: { default: '36px', '@media (max-width: 700px)': '44px' }, paddingInline: space.s4, display: 'inline-flex', alignItems: 'center', gap: space.s2, borderWidth: 0, backgroundColor: { default: color.raised, ':hover': color.raised2 }, color: color.text1, fontFamily: 'inherit', fontSize: size.sm, fontWeight: 600, cursor: 'pointer', position: 'relative' },
+  mb: { height: { default: '36px', '@media (max-width: 700px)': '44px' }, paddingInline: space.s4, display: 'inline-flex', alignItems: 'center', gap: space.s2, borderWidth: 0, backgroundColor: { default: color.raised, ':hover': color.raised2 }, color: color.text1, fontFamily: 'inherit', fontSize: { default: size.md, '@media (max-width: 700px)': size.sm }, fontWeight: 600, cursor: 'pointer', position: 'relative' },
   mbGo: { backgroundColor: { default: color.done, ':hover': color.done }, color: color.onColour },
   ic2: { order: 1, width: { default: '36px', '@media (max-width: 700px)': '44px' }, paddingInline: 0, justifyContent: 'center', ':disabled': { color: color.text4, cursor: 'default' } },
   mbOn: { backgroundColor: { default: color.accent, ':hover': color.accentHover }, color: color.onColour },

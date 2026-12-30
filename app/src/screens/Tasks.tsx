@@ -241,7 +241,7 @@ const s = stylex.create({
   leaving: { pointerEvents: 'none' },
   taskWords: { display: 'flex', flexDirection: 'column', gap: '2px', minWidth: 0, flexGrow: 1 },
   taskName: { fontSize: size.md, fontWeight: 600, color: color.text1, overflowWrap: 'anywhere' }, taskDone: { color: color.text2, fontWeight: 500 }, taskFaint: { color: color.text3, fontWeight: 500 },
-  taskSub: { fontSize: { default: size.xs, '@media (max-width: 700px)': size.sm }, color: color.text3, overflowWrap: 'anywhere' },
+  taskSub: { fontSize: { default: size.md, '@media (max-width: 700px)': size.sm }, color: color.text3, overflowWrap: 'anywhere' },
   badT: { color: color.text3 },
   fb: { display: 'flex', flexDirection: 'column', gap: space.s2, paddingBlock: space.s3, paddingLeft: space.s4, paddingRight: space.s4, backgroundColor: { default: color.surface, ':hover': color.hover }, cursor: 'pointer', outline: 'none' },
   fb_ok: {}, fb_warn: {}, fb_bad: {}, fb_done: {},

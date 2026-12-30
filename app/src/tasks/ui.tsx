@@ -115,7 +115,7 @@ function StatusMenu({ at, f, s, onClose }: { at: HTMLElement; f: Flow; s: Step; 
 // a person as a name chip with their initial (Hayden's pick, 13 Dec)
 export const NameChip = ({ name, onClick, short }: { name?: string; onClick?: (el: HTMLElement) => void; short?: boolean }) => {
   const inner = <><Avatar name={name} px={18} /><span {...stylex.props(u.ncName, !name && u.faint, short && u.ncShort)}>{name || 'Anyone'}</span></>;
-  return onClick ? <button data-hit="" {...stylex.props(u.nc, u.ncBtn)} aria-label={short ? name || 'Anyone' : undefined} onClick={e => { e.stopPropagation(); onClick(e.currentTarget); }}>{inner}</button> : <span {...stylex.props(u.nc)}>{inner}</span>; };
+  return onClick ? <button data-hit="" {...stylex.props(u.nc, u.ncBtn, short && u.ncList)} aria-label={short ? name || 'Anyone' : undefined} onClick={e => { e.stopPropagation(); onClick(e.currentTarget); }}>{inner}</button> : <span {...stylex.props(u.nc, short && u.ncList)}>{inner}</span>; };
 // a date as a small calendar tile: coloured month strip, big day. Red when late, green once booked and done.
 export function CalTile({ d, tone, label, onClick }: { d: number | Date | null; tone?: 'late' | 'done' | 'booked'; label?: string; onClick?: (el: HTMLElement) => void }) {
   const t = d == null ? null : new Date(d), mon = t ? t.toLocaleString('en-AU', { month: 'short' }).toUpperCase() : (label || 'DATE'), day = t ? t.getDate() : '+';
@@ -220,7 +220,7 @@ const ini = (n: string) => { const w = n.split(/\s+/).filter(Boolean); return w.
 export const Avatar = ({ name, px: p0 = 18 }: { name?: string; px?: number }) => { const px = useNarrow() ? Math.max(24, p0) : p0;   // two letters in 18px can't be read on a phone
   if (!name) return <span {...stylex.props(u.avEmpty)} style={{ width: px, height: px }} data-tip="Anyone"><Icon name="user" px={px - 6} /></span>;
   let h = 0; for (const c of name) h = (h * 31 + c.charCodeAt(0)) % 5;
-  return <span {...stylex.props(u.av, u[('av' + h) as 'av0'])} style={{ width: px, height: px, fontSize: Math.round(px * 0.48) }} data-tip={name}>{ini(name)}</span>; };
+  return <span {...stylex.props(u.av, u[('av' + h) as 'av0'])} style={{ width: px, height: px, fontSize: Math.max(10, Math.round(px * 0.48)) }} data-tip={name}>{ini(name)}</span>; };
 export const Chip = ({ icon, children, tone }: { icon?: string; children: ReactNode; tone?: 'warn' | 'bad' }) =>
   <span {...stylex.props(u.chip, tone === 'warn' && u.chipWarn, tone === 'bad' && u.chipBad)}>{icon && <Icon name={icon} px={14} />}{children}</span>;
 
@@ -291,6 +291,7 @@ export const u = stylex.create({
   ping: { transformOrigin: '8px 8px', opacity: 0, pointerEvents: 'none', animationName: { default: pingOut, '@media (prefers-reduced-motion: reduce)': 'none' }, animationDuration: '480ms', animationTimingFunction: EASE, animationDelay: '60ms', animationFillMode: 'both' },
   tick: { animationName: { default: tickDraw, '@media (prefers-reduced-motion: reduce)': 'none' }, animationDuration: '200ms', animationTimingFunction: EASE, animationDelay: '70ms', animationFillMode: 'both' },
   fadeIn: { transformOrigin: '8px 8px', animationName: { default: fadeIn, '@media (prefers-reduced-motion: reduce)': 'none' }, animationDuration: '160ms', animationTimingFunction: EASE },
+  ncList: { fontSize: { default: size.md, '@media (max-width: 700px)': size.xs }, fontWeight: { default: 400, '@media (max-width: 700px)': 600 } },
   nc: { display: 'inline-flex', alignItems: 'center', gap: space.s2, height: '24px', paddingLeft: '3px', paddingRight: space.s3, backgroundColor: 'transparent', color: color.text2, fontSize: size.xs, fontWeight: 600, whiteSpace: 'nowrap', flexShrink: 0, maxWidth: '160px', borderWidth: 0, fontFamily: 'inherit' },
   ncBtn: { cursor: 'pointer', backgroundColor: { default: 'transparent', ':hover': color.hover } },
   ncName: { overflow: 'hidden', textOverflow: 'ellipsis' },
