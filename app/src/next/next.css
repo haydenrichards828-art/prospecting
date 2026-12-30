@@ -335,9 +335,7 @@
   [data-over] > header button { position: relative; pointer-events: auto; } [data-over] > header svg { position: relative; } [data-over] > header button::before { content: ''; position: absolute; inset: 5px; background: var(--p-shade); opacity: 0; transition: opacity .12s; } [data-over=photo] > header button { color: var(--p-onColour); } [data-over=photo] > header button::before { opacity: 1; } .n-pp .n-nm h1 { transition: opacity .12s; } [data-over=name] .n-pp .n-nm h1 { opacity: 0; } .n-prm { position: absolute; left: 16px; bottom: 11px; z-index: 1; display: flex; gap: 18px; color: var(--p-onColour); font-weight: 600; pointer-events: none; } .n-prm span { display: flex; align-items: center; gap: 7px; } .n-pp .n-sw { width: 80px; height: 54px; z-index: 1; }
   .n-pp .n-bar { display: contents; } .n-pp .n-nm { flex: none; margin: 0 16px; padding-top: 14px; } .n-pp .n-nm h1 { font-size: 22px; line-height: 28px; } .n-pp .n-ad { margin-top: 0; min-height: 26px; }
   .n-pp .n-chips { flex: none; order: 0; margin: 10px 0 0; padding: 0 16px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; mask-image: linear-gradient(to left, transparent, black 24px); } .n-pp .n-chips button { flex: none; white-space: nowrap; }
-  .n-pp .n-acts { flex: none; order: 1; position: sticky; top: var(--bh); z-index: 4; flex-wrap: nowrap; gap: 2px; padding: 12px 16px 0; background: var(--p-bg); } .n-pp .n-acts .n-tel { flex: 1 1 0; min-width: 0; font-size: 18px; } .n-pp .n-acts .n-q { flex: none; min-width: 0; padding: 0 15px; }
-  .n-pp .n-acts[data-wrap] { flex-wrap: wrap; } .n-pp .n-acts[data-wrap] .n-tel { flex: 1 0 calc(50% - 1px); font-size: 15px; } .n-pp .n-acts[data-wrap] .n-q { flex: 1; height: 44px; }
-  .n-tb { order: 2; position: sticky; top: calc(var(--bh) + var(--ah, 64px)); z-index: 4; display: flex; gap: 24px; padding: 0 16px; border-bottom: 1px solid var(--p-n3); background: var(--p-bg); } .n-tb button { height: 48px; padding: 0; font-weight: 500; color: var(--p-text3); transition: color .12s; } .n-tb [aria-selected="true"] { color: var(--p-text1); font-weight: 600; box-shadow: inset 0 -2px var(--p-text1); }
+  .n-tb { order: 2; position: sticky; top: var(--bh); z-index: 4; display: flex; gap: 24px; padding: 0 16px; border-bottom: 1px solid var(--p-n3); background: var(--p-bg); } .n-tb button { height: 48px; padding: 0; font-weight: 500; color: var(--p-text3); transition: color .12s; } .n-tb [aria-selected="true"] { color: var(--p-text1); font-weight: 600; box-shadow: inset 0 -2px var(--p-text1); }
   .n-pv { order: 3; flex: 1 0 auto !important; overflow-x: clip; } .n-pv > section[hidden] { display: none; } .n-pv .n-hist { padding: 20px 16px 16px; } .n-pv .n-below { padding: 16px 16px 24px; } .n-pv .n-below > .n-rooms { margin: 0; padding-inline: 12px; } .n-pv .n-rooms div { margin-left: 0; }
   .n-pf .n-now { padding: 0 5px 0 16px; } .n-pf .n-now textarea { min-height: 52px; max-height: 132px; padding: 15px 0; } .n-pf .n-rs { position: static; } .n-pf .n-res button { height: 72px; }
   [data-kb] .n-pf .n-res button { height: 52px; gap: 2px; } [data-kb] .n-pf .n-res svg { width: 16px; height: 16px; }
@@ -351,10 +349,8 @@
 @media (max-width: 700px) { .n-pf .n-now .n-ic { width: 44px; height: 44px; margin-bottom: 4px; } .n-pp .n-chips button { position: relative; overflow: visible; } .n-pp .n-chips button::after { content: ''; position: absolute; inset: -5px -3px; } }
 /* found by using it (29 Dec): while a note is typed the screen is half as tall, so what was said last gets it and the house, the number and the tabs step aside (the name is in the bar); no gap above the keyboard; the number always fits its button */
 @media (max-width: 700px) {
-  [data-kb] .n-pp :is(.n-pic, .n-nm, .n-chips, .n-acts, .n-tb) { display: none; } [data-kb] .n-pp { padding-top: var(--bh); } [data-kb] [data-page] > div:last-child { padding-bottom: 0 !important; }
-  .n-pp .n-acts:not([data-wrap]) .n-tel { font-size: clamp(15px, 4.55vw, 18px); } .n-pp .n-acts:not([data-wrap]) > .n-q { padding: 0 clamp(10px, 3.3vw, 14px); }
+  [data-kb] .n-pp :is(.n-pic, .n-nm, .n-chips, .n-tb) { display: none; } [data-kb] .n-pp { padding-top: var(--bh); } [data-kb] [data-page] > div:last-child { padding-bottom: 0 !important; }
 }
-@media (max-width: 380px) { .n-pp .n-acts:not([data-wrap]) .n-tel { gap: 6px; padding: 0 4px; letter-spacing: -.02em; } }
 @media (max-width: 700px) { [data-page] > header .n-cnt { margin-inline: 8px; } }
 /* phones: Card drops is three pages, Streets, Suburbs and Map (Hayden, 30 Dec: the map and the list completely separate; Drops.tsx PhoneDrops) */
 @media (max-width: 700px) {
@@ -366,4 +362,13 @@
 }
 /* phones, calmer (30 Dec): only the name, the number, the open tab and the history's headings are bold; the reason to call is by the name */
 .n-why1 { display: flex; align-items: center; gap: 8px; margin-top: 2px; line-height: 22px; color: var(--p-text1); } .n-why1 i { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--p-winText); }
-@media (max-width: 700px) { .n-pp .n-acts .n-q, .n-prm, .n-pf .n-res button { font-weight: 500; } }
+@media (max-width: 700px) { .n-rg .n-q, .n-prm, .n-pf .n-res button { font-weight: 500; } }
+/* phones, one step at a time (30 Dec): the number, then the notes and results (Person.tsx Stage) */
+@media (max-width: 700px) {
+  .n-rg { gap: 2px; flex-wrap: nowrap; padding: 10px 16px; background: var(--p-bg); } .n-rg[hidden], .n-pf[hidden] { display: none; }
+  .n-rg > .n-tel { flex: 1 1 0; min-width: 0; padding: 0 4px; font-size: clamp(16px, 4.55vw, 18px); } .n-rg > .n-tel[data-two] { font-size: 15px; } .n-rg > .n-q { flex: none; min-width: 64px; padding: 0 12px; font-size: 15px; } .n-rg > [data-go] { order: -1; }
+  .n-rg[data-wrap] { flex-wrap: wrap; } .n-rg[data-wrap] > .n-tel { flex: 1 0 calc(50% - 1px); } .n-rg[data-wrap] > .n-q { order: 1; flex: 1; height: 44px; } .n-rg[data-wrap] > [data-go] { order: 0; }
+  .n-pfn { display: flex; align-items: flex-end; background: var(--p-n1); } .n-pfn:focus-within { background: var(--p-n2); } .n-pfn .n-now { background: none !important; } .n-pfn > .n-ic { flex: none; width: 48px; height: 52px; color: var(--p-accentText); } .n-pfn > div { flex: 1; min-width: 0; } .n-pfn .n-now { padding-left: 0 !important; border-top: 0; }
+  .n-pf .n-now:not(:focus-within, [data-has]) .n-ic { display: none; } .n-pp .n-ad svg { display: none; }
+  body:has(.n-rg:not([hidden])) .toasts { bottom: calc(84px + env(safe-area-inset-bottom)); }
+}

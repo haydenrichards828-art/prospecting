@@ -74,6 +74,11 @@ What's left is the one blue button. The computer version doesn't change: every o
 
 ## 29 Dec: the new screens on a phone, first Calls and people
 
+30 Dec, one step at a time (Hayden: "too many components ... keep all the features", he picked this from three): the bottom of a call or a person
+first has only Skip or Next, the number and Result. Ringing or Result swaps in the notes and results; the phone beside the notes brings the number
+back. iD4me, Text and Share are under the dots. The @, clip and save only show while a note is typed. With no number, the blue button is iD4me.
+A page that reloads within 15 minutes of ringing opens on the notes. Do the same elsewhere: show what's needed now, the rest one tap away.
+
 30 Dec: a call and a person have no top bar while the house shows (Hayden: "this is taking too much space"). The photo goes to the top of the screen,
 the arrow and the dots sit on it in dark squares, and the bar comes back with the person's name once it has scrolled past. The list's name and
 0 / 100 are on the list itself.
